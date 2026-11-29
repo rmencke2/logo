@@ -46,6 +46,7 @@ const { refreshListingHandshake } = require('./mcpHandshakeOverlay');
 const { registerMcpInstallRoutes } = require('./mcpInstallService');
 const { registerMcpSkillRoutes } = require('./mcpSkillService');
 const { buildInstallSnippets } = require('./mcpInstallSnippets');
+const { buildCodeModeSummary, buildCodeModeZip } = require('./mcpCodeModeExport');
 const { getSitePromo } = require('../data/mcp-affiliate-links');
 const { getDiscoveryPromo } = require('../data/mcp-discovery-promo');
 const { getMilestonePromo } = require('../data/mcp-milestone-promo');
@@ -1367,12 +1368,29 @@ ${itemsXml}
       verification: buildVerificationSummary(server),
       serverRecipes: Array.isArray(serverRecipes) ? serverRecipes : [],
       discoveryPromo: getDiscoveryPromo(),
+      codeMode: buildCodeModeSummary(server),
       assetVersion,
       navPath: req.path,
       noindex,
       robotsContent: noindex ? 'noindex, follow' : undefined,
     });
   }
+
+  app.get('/mcp/:slug/code-mode.zip', (req, res) => {
+    if (isReservedMcpPath(req.params.slug)) {
+      return res.status(404).type('text/plain').send('No code-mode export for this path.');
+    }
+    const server = findMcpServerBySlug(req.params.slug);
+    const zip = server ? buildCodeModeZip(server) : null;
+    if (!zip) {
+      return res.status(404).type('text/plain').send('This listing has no indexed tools to export.');
+    }
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${zip.filename}"`);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    return res.send(zip.buffer);
+  });
 
   app.get('/mcp/:slug', async (req, res) => {
     const bot = isSearchEngineBot(req.get('user-agent'));

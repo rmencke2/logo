@@ -381,6 +381,26 @@
                 <span class="mcp-section__count">(<%= server.tools.length %>)</span>
               <% } %>
             </div>
+            <% if (typeof codeMode !== 'undefined' && codeMode && codeMode.toolCount) { %>
+              <div class="mcp-code-mode">
+                <p>
+                  Loading every definition is about <%= codeMode.allTokensLabel %> tokens.
+                  Opening one file is about <%= codeMode.oneFileTokensLabel %>.
+                  <% if (codeMode.withSchema === codeMode.toolCount) { %>
+                    Every indexed tool includes an input schema.
+                  <% } else if (codeMode.withSchema) { %>
+                    <%= codeMode.withSchema %> of <%= codeMode.toolCount %> tools include an input schema.
+                  <% } else { %>
+                    These indexed tools have names and descriptions. Each file leaves the input open until a live tools/list includes a schema.
+                  <% } %>
+                  <% if (codeMode.truncated) { %>
+                    The download includes the first <%= codeMode.toolCount %> tools.
+                  <% } %>
+                </p>
+                <a class="mcp-btn-outline" href="/mcp/<%= encodeURIComponent(server.slug) %>/code-mode.zip">Download code-mode files</a>
+                <p class="mcp-quality-footnote">One server. About 4 characters per token of the name, description, and parameters. Drop the folder under <code>servers/</code>.</p>
+              </div>
+            <% } %>
             <% if (server.tools && server.tools.length) { %>
               <ul class="mcp-tool-list">
                 <% server.tools.forEach(function(tool) { %>
