@@ -32,7 +32,7 @@ const {
   getMcpBrowsePaths,
 } = require('./mcpDirectoryService');
 const { registerIndexNowRoutes } = require('./indexNowService');
-const { registerMcpSubmissionRoutes, isReservedMcpPath } = require('./mcpSubmissionService');
+const { registerMcpSubmissionRoutes, isReservedMcpPath, mcpSlugAlias } = require('./mcpSubmissionService');
 const { registerMcpOwnerRoutes } = require('./mcpOwnerService');
 const { registerMcpClaimRoutes } = require('./mcpListingClaimService');
 const { registerMcpDiscoveryRoutes } = require('./mcpDiscoveryMcpService');
@@ -1291,40 +1291,6 @@ ${itemsXml}
   registerMcpOwnerRoutes(app);
   registerMcpClaimRoutes(app);
 
-  const MCP_SLUG_ALIASES = {
-    'xgr-network': 'xgr-mcp',
-    'xgr-network-mcp': 'xgr-mcp',
-    'https-mcp-xgr-network-mcp': 'xgr-mcp',
-    'mcp-xgr-network-mcp': 'xgr-mcp',
-    macaly: 'macaly-cloud',
-    'macaly-com': 'macaly-cloud',
-    // Approved listing lives at /mcp/agentx; registry id still linked from elsewhere
-    'com-agentxhq-agentx': 'agentx',
-    'com-agentxhq-agentx-mcp': 'agentx',
-    'dev-agentseo-www-agentseo-mcp': 'agentseo',
-    // Approved submission slugs beat official-registry id stubs
-    'com-mostrecommendedbooks-books': 'most-recommended-books',
-    'com-transcriptfetch-youtube-transcripts': 'transcriptfetch',
-    'email-palisade-palisade': 'palisade-dmarc-agent',
-    'ai-taskfolk-mcp': 'taskfolk',
-    'com-easygroupflights-easygroupflights': 'easygroupflights-mcp',
-    'ai-lamdis-exchange': 'lamdis-exchange',
-    'io-github-changchinfu-mcp-gauge': 'truth-bear-gauge',
-    'io-github-akzar1el-mcp-trendpulse': 'mcp-trendpulse',
-    'io-github-akzar1el-mcp-geo': 'digestseo-geo-mcp',
-    'cc-yapapp-yap': 'yap-mcp',
-    'ai-eximagent-eximagent': 'eximagent',
-    'com-botsrated-botsrated': 'botsrated',
-    'ai-connectmachine-connectmachine': 'connectmachine',
-    'ai-screenweaver-screenweaver': 'screenweaver',
-    'com-callmemcp-call-me': 'callmemcp',
-    'com-aiagentcycle-aiagentcycle': 'aiagentcycle',
-    'com-geonode-mcp': 'geonode-mcp-server',
-    // Renamed / Smithery-style slugs still crawled by Google
-    'retro-diffusion-retro-diffusion-mcp': 'ai-retrodiffusion-pixel-art',
-    'ambix-ai-ambix-ai': 'ai-ambix-ambix',
-  };
-
   function renderMissingMcpListing(req, res, assetVersion) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     return res.status(404).render('mcp-server', {
@@ -1399,7 +1365,7 @@ ${itemsXml}
       'Cache-Control',
       bot ? 'public, max-age=900' : 'no-cache, no-store, must-revalidate',
     );
-    const alias = MCP_SLUG_ALIASES[req.params.slug];
+    const alias = mcpSlugAlias(req.params.slug);
     if (alias) {
       return res.redirect(301, `/mcp/${alias}`);
     }

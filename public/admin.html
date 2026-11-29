@@ -1463,9 +1463,16 @@
           </tr>`).join('');
         const pageRows = (data.topPages || []).map((row) => `
           <tr>
+            <td><code>${escapeHtml(row.page || '')}</code>${row.listingStatus === 'missing' ? ' <span style="color:#ef4444;font-weight:600;">404</span>' : ''}</td>
+            <td>${row.visitors}</td>
+            <td>${row.views}</td>
+          </tr>`).join('');
+        const missingRows = (data.missingListings || []).map((row) => `
+          <tr>
             <td><code>${escapeHtml(row.page || '')}</code></td>
             <td>${row.visitors}</td>
             <td>${row.views}</td>
+            <td style="color:#ef4444;font-weight:600;">404</td>
           </tr>`).join('');
         const sourceRows = (data.utm?.sources || []).map((row) => `
           <tr>
@@ -1490,6 +1497,7 @@
         container.innerHTML =
           trafficTable('By day (site)', ['Day', 'Visitors', 'Views'], dayRows, 'No daily traffic yet.') +
           trafficTable('Top pages (7d site)', ['Page', 'Visitors', 'Views'], pageRows, 'No pages yet.') +
+          trafficTable('Listing URLs with no page (7d)', ['Page', 'Visitors', 'Views', 'Status'], missingRows, 'No removed listing URLs in this window.') +
           trafficTable('UTM sources (7d)', ['Source', 'Visitors', 'Views'], sourceRows, 'No UTM traffic yet — use the link builder below.') +
           trafficTable('UTM campaigns (7d)', ['Campaign', 'Source', 'Visitors', 'Views'], campaignRows, 'No campaigns tagged yet.') +
           trafficTable('UTM mediums (7d)', ['Medium', 'Visitors', 'Views'], mediumRows, 'No mediums tagged yet.');

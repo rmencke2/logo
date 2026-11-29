@@ -16,6 +16,7 @@ delete require.cache[require.resolve('../database')];
 const { getDatabase } = require('../database');
 const {
   slugFromMcpPage,
+  getMissingListingPages,
   getWeeklyListingRanking,
   getHomeTopServersByTraffic,
   buildWeeklyCongratsEmail,
@@ -95,6 +96,18 @@ async function main() {
   assert.equal(ranked[0].views, 5);
   assert.equal(ranked[0].unique_visitors, 3);
   assert.equal(ranked[1].slug, 'postgres');
+
+  await insertPageView(db, '/mcp/kakao-maps', '3.3.3.3', recent);
+  await insertPageView(db, '/mcp/kakao-maps', '3.3.3.4', recent);
+  await insertPageView(db, '/mcp/xgr-network', '4.4.4.4', recent);
+  const missing = await getMissingListingPages({ days: 7, limit: 10 });
+  assert.equal(missing.length, 1);
+  assert.equal(missing[0].slug, 'kakao-maps');
+  assert.equal(missing[0].page, '/mcp/kakao-maps');
+  assert.equal(missing[0].views, 2);
+  assert.equal(missing[0].visitors, 2);
+  assert.equal(missing[0].listingStatus, 'missing');
+  assert.equal(findMcpServerBySlug('kakao-maps'), null);
 
   const home = await getHomeTopServersByTraffic(6, { days: 7 });
   assert.equal(home.items[0].server.slug, 'firecrawl');

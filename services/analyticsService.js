@@ -559,6 +559,9 @@ async function getTrafficOverview({ days = 14 } = {}) {
   // One audience scan for the selected window (was 3 full scans and ~20s+).
   const audienceWindow = await audienceSplit(sinceWindow);
 
+  const { getMissingListingPages, listingPageStatus } = require('./mcpListingTrafficService');
+  const missingListings = await getMissingListingPages({ days: 7, limit: 25 });
+
   const topAgentUas = await dbAll(
     db,
     `SELECT COALESCE(NULLIF(user_agent, ''), '(empty)') AS userAgent,
@@ -598,7 +601,9 @@ async function getTrafficOverview({ days = 14 } = {}) {
       page: row.page,
       views: Number(row.views) || 0,
       visitors: Number(row.visitors) || 0,
+      listingStatus: listingPageStatus(row.page),
     })),
+    missingListings,
     utm: {
       sources: utmSources.map((row) => ({
         key: row.key,

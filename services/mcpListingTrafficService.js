@@ -11,7 +11,7 @@ const {
   getMcpHomepagePreview,
   getAllMcpServers,
 } = require('./mcpDirectoryService');
-const { isReservedMcpPath } = require('./mcpSubmissionService');
+const { isReservedMcpPath, mcpSlugAlias } = require('./mcpSubmissionService');
 
 const SUBMISSIONS_DIR = path.join(__dirname, '..', 'data', 'mcp-submissions');
 const MANUAL_PATH = path.join(__dirname, '..', 'data', 'mcp-servers-manual.json');
@@ -145,6 +145,56 @@ async function getWeeklyListingRanking({ days = 7, limit = 50, useCache = true }
 
   rankingCache = { at: Date.now(), days, rows: ranked };
   return ranked.slice(0, limit);
+}
+
+/**
+ * /mcp/:slug URLs that still received views and would 404.
+ * Redirect aliases and reserved paths are left out.
+ */
+async function getMissingListingPages({ days = 7, limit = 25 } = {}) {
+  const db = await getDatabase();
+  const since = sinceIso(days);
+  const rows = await dbAll(
+    db,
+    `SELECT page,
+            COUNT(*) AS views,
+            COUNT(DISTINCT ip_address) AS unique_visitors
+     FROM page_views
+     WHERE created_at > ?
+       AND page LIKE '/mcp/%'
+       AND page NOT LIKE '/mcp/%/%'
+     GROUP BY page`,
+    [since],
+  );
+
+  const bySlug = new Map();
+  for (const row of rows) {
+    const slug = slugFromMcpPage(row.page);
+    if (!slug || mcpSlugAlias(slug)) continue;
+    const server = findMcpServerBySlug(slug);
+    if (server && !server.hidden) continue;
+    const current = bySlug.get(slug) || {
+      slug,
+      page: `/mcp/${slug}`,
+      views: 0,
+      visitors: 0,
+      listingStatus: 'missing',
+    };
+    current.views += Number(row.views) || 0;
+    current.visitors += Number(row.unique_visitors) || 0;
+    bySlug.set(slug, current);
+  }
+  const missing = [...bySlug.values()];
+  missing.sort((a, b) => b.views - a.views || b.visitors - a.visitors || a.slug.localeCompare(b.slug));
+  return missing.slice(0, Math.max(1, Number(limit) || 25));
+}
+
+function listingPageStatus(page) {
+  const slug = slugFromMcpPage(page);
+  if (!slug || mcpSlugAlias(slug)) return null;
+  const server = findMcpServerBySlug(slug);
+  if (server && !server.hidden) return null;
+  return 'missing';
 }
 
 /**
@@ -624,6 +674,8 @@ async function initializeMcpListingTrafficService(app, requireAdmin) {
 
 module.exports = {
   slugFromMcpPage,
+  getMissingListingPages,
+  listingPageStatus,
   getWeeklyListingRanking,
   getListingViewCounts,
   getHomeTopServersByTraffic,

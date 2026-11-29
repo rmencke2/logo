@@ -276,6 +276,42 @@ function testAccountListFields(testAccount) {
 }
 
 /** Reserved MCP path segments — must not be handled as server slugs */
+const MCP_SLUG_ALIASES = {
+  'xgr-network': 'xgr-mcp',
+  'xgr-network-mcp': 'xgr-mcp',
+  'https-mcp-xgr-network-mcp': 'xgr-mcp',
+  'mcp-xgr-network-mcp': 'xgr-mcp',
+  macaly: 'macaly-cloud',
+  'macaly-com': 'macaly-cloud',
+  'com-agentxhq-agentx': 'agentx',
+  'com-agentxhq-agentx-mcp': 'agentx',
+  'dev-agentseo-www-agentseo-mcp': 'agentseo',
+  'com-mostrecommendedbooks-books': 'most-recommended-books',
+  'com-transcriptfetch-youtube-transcripts': 'transcriptfetch',
+  'email-palisade-palisade': 'palisade-dmarc-agent',
+  'ai-taskfolk-mcp': 'taskfolk',
+  'com-easygroupflights-easygroupflights': 'easygroupflights-mcp',
+  'ai-lamdis-exchange': 'lamdis-exchange',
+  'io-github-changchinfu-mcp-gauge': 'truth-bear-gauge',
+  'io-github-akzar1el-mcp-trendpulse': 'mcp-trendpulse',
+  'io-github-akzar1el-mcp-geo': 'digestseo-geo-mcp',
+  'cc-yapapp-yap': 'yap-mcp',
+  'ai-eximagent-eximagent': 'eximagent',
+  'com-botsrated-botsrated': 'botsrated',
+  'ai-connectmachine-connectmachine': 'connectmachine',
+  'ai-screenweaver-screenweaver': 'screenweaver',
+  'com-callmemcp-call-me': 'callmemcp',
+  'com-aiagentcycle-aiagentcycle': 'aiagentcycle',
+  'com-geonode-mcp': 'geonode-mcp-server',
+  'retro-diffusion-retro-diffusion-mcp': 'ai-retrodiffusion-pixel-art',
+  'ambix-ai-ambix-ai': 'ai-ambix-ambix',
+};
+
+function mcpSlugAlias(slug) {
+  const key = String(slug || '').trim().toLowerCase();
+  return MCP_SLUG_ALIASES[key] || null;
+}
+
 const RESERVED_MCP_PATHS = new Set([
   'submit',
   'all',
@@ -419,6 +455,7 @@ module.exports = {
   initializeMcpSubmissionService,
   registerMcpSubmissionRoutes,
   isReservedMcpPath,
+  mcpSlugAlias,
   checkMcpSubmitRateLimit,
   validateSubmission,
   submissionNotification,
