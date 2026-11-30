@@ -264,6 +264,11 @@ if [[ "${SERVER_MODE}" == 1 ]] && [[ -x "${SCRIPT_DIR}/install-watchdog.sh" ]]; 
     "${SCRIPT_DIR}/install-watchdog.sh" || echo "WARN: watchdog install failed"
 fi
 
+if [[ "${SERVER_MODE}" == 1 ]] && [[ -x "${SCRIPT_DIR}/install-weekly-x-cron.sh" ]]; then
+  echo "==> Ensuring weekly X traffic cron"
+  bash "${SCRIPT_DIR}/install-weekly-x-cron.sh" || echo "WARN: weekly X cron install failed"
+fi
+
 echo "==> Current git revision"
 git rev-parse --short HEAD
 
