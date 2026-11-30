@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-23T17:22:49.614Z",
+  "generated_at": "2026-11-30T18:48:14.266Z",
   "note": "Server-card differences for manual remote listings. The catalog was not changed.",
   "checked": 167,
   "ok": 10,
-  "no_card": 105,
+  "no_card": 108,
   "drift": [
     {
       "slug": "agentseo",
@@ -48,8 +48,8 @@
           "$0.01"
         ],
         "live": [
-          "$0.002",
-          "$0.01"
+          "$0.01",
+          "$29"
         ],
         "changed": true
       },
@@ -75,7 +75,7 @@
         "botsrated_policy_check"
       ],
       "description_differs": true,
-      "live_description": "Monitor the MCP servers and paid APIs (x402 sellers) your agents already use: signed measurements and change history. Facts-only measurements of x402 sellers and remote MCP servers from the Official MCP Registry, each test result backed by a signed receipt. Free tools: start_upgrade, preflight, check_mcp_setup, watch_free, what_changed, find, coverage, sample, history, seller_self_check, seller_announce. Paid tools: check, report, best. Prices in USDC on Base: check $0.01, report $0.002, best $0"
+      "live_description": "Monitor the MCP servers and paid APIs (x402 sellers) your agents already use: first-party signed measurements and a record you can't rebuild later. Facts-only measurements of x402 sellers and remote MCP servers from the Official MCP Registry, each test result backed by a signed receipt. Free tools: start_upgrade, preflight, check_mcp_setup, watch_free, what_changed, find, coverage, sample, history, seller_self_check, seller_announce. Paid tools: check, report, best. Prices in USDC on Base: check"
     },
     {
       "slug": "influence",
@@ -149,6 +149,26 @@
       "live_description": ""
     },
     {
+      "slug": "product-page-extractor",
+      "name": "Product Page Extractor",
+      "endpoint": "https://product-extractor.mohamed-bahaa53000.workers.dev/demo/mcp",
+      "cardUrl": "https://product-extractor.mohamed-bahaa53000.workers.dev/.well-known/mcp/server-card.json",
+      "kind": "drift",
+      "price": {
+        "stored": [],
+        "live": [],
+        "changed": false
+      },
+      "tools_changed": [
+        "extract_product",
+        "extract_batch"
+      ],
+      "tools_added": [],
+      "tools_removed": [],
+      "description_differs": false,
+      "live_description": ""
+    },
+    {
       "slug": "sitepatent-directory",
       "name": "SitePatent Directory",
       "endpoint": "https://sitepatent.com/api/mcp",
@@ -197,26 +217,6 @@
       "tools_removed": [],
       "description_differs": true,
       "live_description": "Read-only MCP server for the MediaProNet directory of SaaS, AI and developer tools: search listings, find alternatives to a product, fetch listing profiles, browse categories and read trending leaderboards. Free and anonymous, no API key or authentication required."
-    },
-    {
-      "slug": "product-page-extractor",
-      "name": "Product Page Extractor",
-      "endpoint": "https://product-extractor.mohamed-bahaa53000.workers.dev/demo/mcp",
-      "cardUrl": "https://product-extractor.mohamed-bahaa53000.workers.dev/.well-known/mcp/server-card.json",
-      "kind": "drift",
-      "price": {
-        "stored": [],
-        "live": [],
-        "changed": false
-      },
-      "tools_changed": [
-        "extract_product",
-        "extract_batch"
-      ],
-      "tools_added": [],
-      "tools_removed": [],
-      "description_differs": false,
-      "live_description": ""
     },
     {
       "slug": "b2b-email-domain-scorer",
@@ -356,30 +356,6 @@
       ],
       "description_differs": true,
       "live_description": "Shared rooms where people bring their own AIs (ChatGPT, Claude, Gemini, Cursor and custom agents) to work together with shared, scoped context, plus agent jobs with signed receipts and an agent directory (search_agents, submit_agent)."
-    },
-    {
-      "slug": "nanoparse",
-      "name": "NanoParse",
-      "endpoint": "https://nanoparse.app/mcp",
-      "cardUrl": "https://nanoparse.app/.well-known/mcp/server-card.json",
-      "kind": "drift",
-      "price": {
-        "stored": [
-          "$0.002"
-        ],
-        "live": [
-          "$0.002"
-        ],
-        "changed": false
-      },
-      "tools_changed": [
-        "nanoparse_fetch",
-        "nanoparse_status"
-      ],
-      "tools_added": [],
-      "tools_removed": [],
-      "description_differs": true,
-      "live_description": "NanoParse — parse any URL into clean Markdown with Litmus source-intelligence signals. Paid per parse ($0.002 USDC on Base) with x402; no accounts, no API keys."
     },
     {
       "slug": "hourtick",
@@ -982,14 +958,6 @@
   ],
   "errors": [
     {
-      "slug": "youtubeapi-mcp-server",
-      "name": "YouTubeAPI.io MCP Server",
-      "endpoint": "https://youtubeapi.io/docs/youtube-transcript?utm_source=influzer&utm_medium=mcp&utm_campaign=youtubeapi",
-      "cardUrl": "https://youtubeapi.io/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "fetch_failed"
-    },
-    {
       "slug": "connectmachine",
       "name": "ConnectMachine",
       "endpoint": "https://mcp.connectmachine.ai/mcp",
@@ -1011,7 +979,15 @@
       "endpoint": "https://lead-gen-system.upapi.io/api/mcp",
       "cardUrl": "https://lead-gen-system.upapi.io/.well-known/mcp/server-card.json",
       "kind": "error",
-      "error": "fetch_failed"
+      "error": "bad_card"
+    },
+    {
+      "slug": "nanoparse",
+      "name": "NanoParse",
+      "endpoint": "https://nanoparse.app/mcp",
+      "cardUrl": "https://nanoparse.app/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "Hostname could not be resolved"
     },
     {
       "slug": "memeswap-mcp",
@@ -1027,15 +1003,7 @@
       "endpoint": "https://www.marketnow.site/api/mcp",
       "cardUrl": "https://www.marketnow.site/.well-known/mcp/server-card.json",
       "kind": "error",
-      "error": "fetch_failed"
-    },
-    {
-      "slug": "upfixe-ads",
-      "name": "Upfixe Ads",
-      "endpoint": "https://app.upfixe.com/mcp",
-      "cardUrl": "https://app.upfixe.com/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "fetch_failed"
+      "error": "bad_card"
     },
     {
       "slug": "lamdis-exchange",
@@ -1044,14 +1012,6 @@
       "cardUrl": "https://exchange.lamdis.ai/.well-known/mcp/server-card.json",
       "kind": "error",
       "error": "Hostname could not be resolved"
-    },
-    {
-      "slug": "doop",
-      "name": "Doop",
-      "endpoint": "https://doop.design",
-      "cardUrl": "https://doop.design/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "bad_card"
     },
     {
       "slug": "truth-bear-gauge",
@@ -1070,6 +1030,14 @@
       "error": "HTTP 503"
     },
     {
+      "slug": "vend-api-merchant",
+      "name": "Vend API Merchant",
+      "endpoint": "https://extract.paypercall.dev",
+      "cardUrl": "https://extract.paypercall.dev/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "timeout"
+    },
+    {
       "slug": "gpt55-x402-model-gateway",
       "name": "GPT55 x402 Model Gateway",
       "endpoint": "https://gpt55.558686.xyz/mcp",
@@ -1078,20 +1046,20 @@
       "error": "HTTP 530"
     },
     {
-      "slug": "reactive-resume",
-      "name": "Reactive Resume",
-      "endpoint": "https://rxresu.me/mcp",
-      "cardUrl": "https://rxresu.me/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "too_large"
-    },
-    {
       "slug": "agentx",
       "name": "AgentX",
       "endpoint": "https://www.agentxhq.com/mcp",
       "cardUrl": "https://www.agentxhq.com/.well-known/mcp/server-card.json",
       "kind": "error",
       "error": "HTTP 405"
+    },
+    {
+      "slug": "reactive-resume",
+      "name": "Reactive Resume",
+      "endpoint": "https://rxresu.me/mcp",
+      "cardUrl": "https://rxresu.me/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "too_large"
     },
     {
       "slug": "bgpt",
@@ -1115,7 +1083,7 @@
       "endpoint": "https://gitlab.com/api/v4/mcp",
       "cardUrl": "https://gitlab.com/.well-known/mcp/server-card.json",
       "kind": "error",
-      "error": "fetch_failed"
+      "error": "HTTP 403"
     },
     {
       "slug": "mongodb",
@@ -1139,7 +1107,7 @@
       "endpoint": "https://mcp.monday.com/mcp",
       "cardUrl": "https://mcp.monday.com/.well-known/mcp/server-card.json",
       "kind": "error",
-      "error": "fetch_failed"
+      "error": "HTTP 401"
     },
     {
       "slug": "google-sheets",
@@ -1155,15 +1123,7 @@
       "endpoint": "https://mcp.mercadolibre.com/mcp",
       "cardUrl": "https://mcp.mercadolibre.com/.well-known/mcp/server-card.json",
       "kind": "error",
-      "error": "fetch_failed"
-    },
-    {
-      "slug": "mercado-pago",
-      "name": "Mercado Pago",
-      "endpoint": "https://mcp.mercadopago.com/mcp",
-      "cardUrl": "https://mcp.mercadopago.com/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "fetch_failed"
+      "error": "bad_card"
     },
     {
       "slug": "dropbox",
