@@ -10,7 +10,7 @@ const { applyNoncesToHtml } = require('../middleware/cspNonce');
 
 const BLOG_POSTS_DIR = path.join(__dirname, '..', 'content', 'blog');
 const SITE_BASE_URL = 'https://www.influzer.ai';
-const SITE_DEFAULT_OG_IMAGE = `${SITE_BASE_URL}/images/blog/ai-weekly-operating-review-for-executives-cover.png`;
+const SITE_DEFAULT_OG_IMAGE = `${SITE_BASE_URL}/images/og/influzer-directory.png`;
 const {
   getAllMcpServers,
   getTop100McpServers,
@@ -282,7 +282,7 @@ function buildHomeSeo({ heroStats, featuredPost, webmcpPreview }) {
     'Cursor MCP',
     'AI insights',
   ].join(', ');
-  const ogImage = featuredPost?.coverImageAbsolute || SITE_DEFAULT_OG_IMAGE;
+  const ogImage = SITE_DEFAULT_OG_IMAGE;
   return { pageTitle, metaDescription, metaKeywords, ogImage, catalogCopy };
 }
 

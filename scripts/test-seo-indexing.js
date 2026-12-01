@@ -117,6 +117,14 @@ async function main() {
   assert.match(staticSrc, /favicon-generator[\s\S]*redirect\(301/);
   assert.match(staticSrc, /X-Robots-Tag.*noindex/);
   assert.match(staticSrc, /MCP listing render failed/);
+  assert.match(staticSrc, /\/images\/og\/influzer-directory\.png/);
+  assert.doesNotMatch(staticSrc, /ai-weekly-operating-review-for-executives-cover/);
+  const socialTpl = fs.readFileSync(
+    path.join(__dirname, '..', 'views', 'partials', 'seo-social.ejs'),
+    'utf8',
+  );
+  assert.match(socialTpl, /\/images\/og\/influzer-directory\.png/);
+  assert.match(socialTpl, /og:image:width/);
   assert.match(
     staticSrc,
     /retro-diffusion-retro-diffusion-mcp['"]:\s*['"]ai-retrodiffusion-pixel-art['"]/,

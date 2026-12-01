@@ -1,7 +1,8 @@
 <%
   const _base = 'https://www.influzer.ai';
-  const _defaultOg = _base + '/images/blog/ai-weekly-operating-review-for-executives-cover.png';
+  const _defaultOg = _base + '/images/og/influzer-directory.png';
   const _ogImage = typeof ogImage !== 'undefined' && ogImage ? ogImage : _defaultOg;
+  const _defaultAlt = 'Influzer.ai — find a server, see its tools, get the setup.';
   const _ogType = typeof ogType !== 'undefined' ? ogType : 'website';
   const _ogTitle = typeof ogTitle !== 'undefined' ? ogTitle : 'Influzer.ai';
   const _ogDescription = typeof ogDescription !== 'undefined' ? ogDescription : 'MCP server directory and AI insights for executive teams.';
@@ -16,11 +17,17 @@
 <meta property="og:description" content="<%= _ogDescription %>" />
 <meta property="og:url" content="<%= _ogUrl %>" />
 <meta property="og:image" content="<%= _ogImage %>" />
-<meta property="og:image:alt" content="<%= typeof ogImageAlt !== 'undefined' ? ogImageAlt : 'Influzer.ai MCP directory and AI insights' %>" />
+<% if (_ogImage === _defaultOg) { %>
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<% } %>
+<meta property="og:image:alt" content="<%= typeof ogImageAlt !== 'undefined' ? ogImageAlt : _defaultAlt %>" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="<%= _ogTitle %>" />
 <meta name="twitter:description" content="<%= _ogDescription %>" />
 <meta name="twitter:image" content="<%= _ogImage %>" />
+<meta name="twitter:image:alt" content="<%= typeof ogImageAlt !== 'undefined' ? ogImageAlt : _defaultAlt %>" />
 <% if (!(typeof skipGa !== 'undefined' && skipGa)) { %>
 <%- include('ga') %>
 <% } %>
