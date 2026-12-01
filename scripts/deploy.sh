@@ -269,6 +269,11 @@ if [[ "${SERVER_MODE}" == 1 ]] && [[ -x "${SCRIPT_DIR}/install-weekly-x-cron.sh"
   bash "${SCRIPT_DIR}/install-weekly-x-cron.sh" || echo "WARN: weekly X cron install failed"
 fi
 
+if [[ "${SERVER_MODE}" == 1 ]] && [[ -x "${SCRIPT_DIR}/install-daily-x-cron.sh" ]]; then
+  echo "==> Ensuring daily X listing cron"
+  bash "${SCRIPT_DIR}/install-daily-x-cron.sh" || echo "WARN: daily X cron install failed"
+fi
+
 echo "==> Current git revision"
 git rev-parse --short HEAD
 
