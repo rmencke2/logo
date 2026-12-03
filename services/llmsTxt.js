@@ -55,7 +55,7 @@ function buildLlmsTxt(copy = {}) {
     '',
     'Ask for the home, about, contact, privacy, MCP, and WebMCP pages as text with `Accept: text/markdown`, or open the `.md` URL. [robots.txt](https://www.influzer.ai/robots.txt) disallows `/api/`. Prefer the HTML guides and Discovery MCP over API routes.',
     '',
-    '[Sitemap](https://www.influzer.ai/sitemap.xml) includes every public MCP listing and every public WebMCP site, plus insights, news, and topic pages. Crawl `/mcp/browse` and `/webmcp/browse` for the same URLs as HTML links.',
+    'HTML indexes at `/mcp/browse` and `/webmcp/browse` list every public MCP listing and every public WebMCP site. [Sitemap](https://www.influzer.ai/sitemap.xml) includes insights, news, and topic pages, plus listings with indexed tools, a manual entry, or a top placement, and the WebMCP sites with the most tools.',
     '',
   );
   return lines.join('\n');

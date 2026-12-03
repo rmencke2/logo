@@ -29,14 +29,17 @@ const SELF_TOOLS_PATH = path.join(ROOT, 'data', 'influzer-webmcp-tools.json');
 
 const SITE_BASE = 'https://www.influzer.ai';
 /**
- * Optional throttle. Unset, empty, or 0 means every public site.
- * A positive WEBMCP_SITEMAP_SITE_CAP still slices the sitemap.
+ * How many WebMCP site URLs go in the sitemap. Default 250, the sites
+ * with the most declared tools. Set WEBMCP_SITEMAP_SITE_CAP to raise it
+ * (minimum 50). The HTML browse index still lists every public site.
  */
 function webmcpSitemapSiteCap() {
   const raw = process.env.WEBMCP_SITEMAP_SITE_CAP;
-  if (raw == null || String(raw).trim() === '' || String(raw).trim() === '0') return Infinity;
-  const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? n : Infinity;
+  if (raw != null && String(raw).trim() !== '') {
+    const n = Number(raw);
+    if (Number.isFinite(n) && n >= 50) return Math.floor(n);
+  }
+  return 250;
 }
 
 const WEBMCP_SITEMAP_SITE_CAP = webmcpSitemapSiteCap();
@@ -671,9 +674,8 @@ function expressJsonOptional() {
   return (req, res, next) => next();
 }
 
-function getWebmcpSitemapSites() {
-  const { sites } = loadCatalog();
-  const sorted = sites
+function sortWebmcpSites(sites) {
+  return sites
     .filter((site) => site && site.host)
     .sort((a, b) => {
       const toolDelta = (b.tool_count || 0) - (a.tool_count || 0);
@@ -682,6 +684,20 @@ function getWebmcpSitemapSites() {
       if (scoreDelta) return scoreDelta;
       return String(a.host || '').localeCompare(String(b.host || ''));
     });
+}
+
+/** Every public site, for the HTML browse index. */
+function getWebmcpListedSites() {
+  const { sites } = loadCatalog();
+  return sortWebmcpSites(sites);
+}
+
+function siteHasTools(site) {
+  return (site.tool_count || 0) > 0 || (site.tools || []).length > 0;
+}
+
+function getWebmcpSitemapSites() {
+  const sorted = getWebmcpListedSites().filter(siteHasTools);
   const cap = webmcpSitemapSiteCap();
   return Number.isFinite(cap) ? sorted.slice(0, cap) : sorted;
 }
@@ -692,7 +708,7 @@ function webmcpBrowsePath(page) {
 }
 
 function getWebmcpBrowseMeta() {
-  const total = getWebmcpSitemapSites().length;
+  const total = getWebmcpListedSites().length;
   const pages = Math.max(1, Math.ceil(total / WEBMCP_BROWSE_PAGE_SIZE));
   return { total, pages, pageSize: WEBMCP_BROWSE_PAGE_SIZE };
 }
@@ -702,7 +718,7 @@ function getWebmcpBrowsePage(page) {
   const p = Number(page);
   if (!Number.isInteger(p) || p < 1 || p > meta.pages) return null;
   const start = (p - 1) * meta.pageSize;
-  const sites = getWebmcpSitemapSites().slice(start, start + meta.pageSize).map((site) => {
+  const sites = getWebmcpListedSites().slice(start, start + meta.pageSize).map((site) => {
     const blurb = String(site.description || '').replace(/\s+/g, ' ').trim().slice(0, 140);
     const tools = site.tool_count || (site.tools || []).length || 0;
     return {

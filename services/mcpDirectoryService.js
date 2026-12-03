@@ -327,12 +327,19 @@ function getTop100McpServers() {
 }
 
 /**
- * Every public listing belongs in the sitemap.
- * Search and answer engines can only cite a page they are allowed to fetch.
+ * Listings Google should spend crawl on.
+ * The HTML browse index still lists every public server.
  * Hidden rows are already removed by getAllMcpServers().
  */
 function getSitemapMcpServers() {
-  return getAllMcpServers();
+  const topSlugs = new Set(getTop100McpServers().map((s) => s.slug));
+  return getAllMcpServers().filter(
+    (s) =>
+      topSlugs.has(s.slug) ||
+      hasIndexedTools(s) ||
+      s.source === 'manual' ||
+      s.featured,
+  );
 }
 
 const MCP_BROWSE_PAGE_SIZE = 200;

@@ -68,10 +68,9 @@ async function main() {
   const top = getTop100McpServers();
 
   assert.ok(all.length > 1000, 'expected full catalog loaded');
-  assert.equal(
-    sitemapServers.length,
-    all.length,
-    `sitemap set (${sitemapServers.length}) should include every public server (${all.length})`,
+  assert.ok(
+    sitemapServers.length < all.length,
+    `sitemap set (${sitemapServers.length}) should leave thin listings out of ${all.length}`,
   );
   assert.ok(
     sitemapServers.length >= top.length,
@@ -86,8 +85,12 @@ async function main() {
       !topSlugs.has(s.slug),
   );
   if (longTail) {
-    assert.equal(isSitemapEligibleMcpServer(longTail.slug), true);
+    assert.equal(isSitemapEligibleMcpServer(longTail.slug), false);
   }
+  const withTools = all.find((s) => (s.tools || []).length > 0);
+  if (withTools) assert.equal(isSitemapEligibleMcpServer(withTools.slug), true);
+  const manual = all.find((s) => s.source === 'manual');
+  if (manual) assert.equal(isSitemapEligibleMcpServer(manual.slug), true);
 
   // Soft-404 MCP template should pass noindex via seo-social
   const mcpServerTpl = fs.readFileSync(
@@ -125,28 +128,33 @@ async function main() {
   );
   assert.match(socialTpl, /\/images\/og\/influzer-directory\.png/);
   assert.match(socialTpl, /og:image:width/);
+  const submissionSrc = fs.readFileSync(
+    path.join(__dirname, '..', 'services', 'mcpSubmissionService.js'),
+    'utf8',
+  );
+  assert.match(staticSrc, /mcpSlugAlias/);
   assert.match(
-    staticSrc,
+    submissionSrc,
     /retro-diffusion-retro-diffusion-mcp['"]:\s*['"]ai-retrodiffusion-pixel-art['"]/,
   );
   assert.match(staticSrc, /app\.get\('\/modelspend'/);
   assert.match(staticSrc, /\/modelspend['"]/);
 
-  // Unknown slugs stay out. Every real public listing stays in.
+  // Unknown slugs stay out. Top listings stay in.
   assert.equal(isSitemapEligibleMcpServer('___not-a-real-slug___'), false);
   for (const s of getTop100McpServers().slice(0, 5)) {
     assert.equal(isSitemapEligibleMcpServer(s.slug), true);
   }
 
-  // Every public WebMCP site is in the sitemap unless an explicit cap is set.
+  // Sitemap keeps the WebMCP sites with the most tools. Browse lists every site.
   const webmcpSites = getWebmcpSitemapSites();
   const webmcpEntries = getWebmcpSitemapEntries();
   const catalogSites = loadCatalog().sites.filter((s) => s && s.host).length;
-  if (!Number.isFinite(WEBMCP_SITEMAP_SITE_CAP)) {
-    assert.equal(webmcpSites.length, catalogSites);
-  } else {
-    assert.ok(webmcpSites.length <= WEBMCP_SITEMAP_SITE_CAP);
-  }
+  assert.equal(WEBMCP_SITEMAP_SITE_CAP, 250);
+  assert.ok(webmcpSites.length > 0);
+  assert.ok(webmcpSites.length <= WEBMCP_SITEMAP_SITE_CAP);
+  assert.ok(webmcpSites.length < catalogSites);
+  assert.ok(webmcpSites.every((site) => (site.tool_count || 0) > 0 || (site.tools || []).length > 0));
   assert.ok(webmcpEntries.length > webmcpSites.length);
   assert.ok(webmcpEntries.some((e) => e.loc.endsWith('/webmcp')));
   if (webmcpSites[0]) {
@@ -161,6 +169,8 @@ async function main() {
   assert.ok(getMcpBrowsePaths()[0] === '/mcp/browse');
   const webBrowse = getWebmcpBrowsePage(1);
   assert.ok(webBrowse && webBrowse.sites.length > 0);
+  assert.equal(webBrowse.total, catalogSites);
+  assert.ok(webBrowse.pages > 1);
   assert.equal(getWebmcpBrowsePaths().length, webBrowse.pages);
 
   // IndexNow key + money-page ping payload.
