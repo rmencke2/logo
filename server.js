@@ -96,6 +96,13 @@ registerHealthRoutes(app);
     
     // 404 catch-all (must be after all valid routes)
     app.use((req, res) => {
+      const { wantsMarkdown, notFoundMarkdown } = require('./services/agentReadability');
+      if (wantsMarkdown(req)) {
+        res.status(404);
+        res.setHeader('Vary', 'Accept');
+        res.type('text/markdown; charset=utf-8');
+        return res.send(notFoundMarkdown());
+      }
       res.status(404).render('404', { title: 'Page Not Found' });
     });
 

@@ -16,6 +16,7 @@ const { ensureScanTables } = require('./webmcp/scanStore');
 const { getPromoteOffer, presentSponsorRail } = require('./mcpPromoteService');
 const { describeWebmcpCoverage } = require('./webmcp/coverage');
 const { loadSlimCatalog, readSiteRange } = require('./webmcp/catalogIndex');
+const { tryMarkdown } = require('./agentReadability');
 
 const ROOT = path.join(__dirname, '..');
 const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
@@ -360,6 +361,7 @@ function registerWebmcpRoutes(app) {
   });
 
   app.get('/webmcp', (req, res) => {
+    if (tryMarkdown(req, res)) return;
     const filtered = filterSites(req.query);
     const { items, page, limit, total, pages } = paginate(filtered, req.query.page, req.query.limit || 24);
     const facets = buildFacetCounts(loadCatalog().sites);

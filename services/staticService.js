@@ -32,6 +32,15 @@ const {
   getMcpBrowsePaths,
 } = require('./mcpDirectoryService');
 const { registerIndexNowRoutes } = require('./indexNowService');
+const {
+  HOME_SENTENCE,
+  HOME_DESCRIPTION,
+  serverCard,
+  ardCatalog,
+  linkHeaderFor,
+  markdownDocument,
+  tryMarkdown,
+} = require('./agentReadability');
 const { registerMcpSubmissionRoutes, isReservedMcpPath, mcpSlugAlias } = require('./mcpSubmissionService');
 const { registerMcpOwnerRoutes } = require('./mcpOwnerService');
 const { registerMcpClaimRoutes } = require('./mcpListingClaimService');
@@ -260,16 +269,10 @@ function getHomeWebmcpPreview(limit = 6) {
   }
 }
 
-function buildHomeSeo({ heroStats, featuredPost, webmcpPreview }) {
+function buildHomeSeo({ heroStats }) {
   const catalogCopy = heroStats.copy || describeCatalogStats(heroStats);
-  const webmcpSites = webmcpPreview?.siteCount
-    ? Number(webmcpPreview.siteCount).toLocaleString('en-US')
-    : null;
-  const baseMeta = catalogCopy.metaDescription(featuredPost ? featuredPost.title : '');
-  const metaDescription = webmcpSites
-    ? `Browse ${webmcpSites} WebMCP websites with agent tools, plus ${baseMeta}`
-    : baseMeta;
-  const pageTitle = 'WebMCP Sites & MCP Server Directory | Influzer.ai';
+  const metaDescription = HOME_DESCRIPTION;
+  const pageTitle = `${HOME_SENTENCE} | Influzer.ai`;
   const metaKeywords = [
     'WebMCP',
     'WebMCP directory',
@@ -338,14 +341,22 @@ function buildHomeJsonLd({ heroStats, topServers, featuredPost, morePosts, descr
       '@id': `${SITE_BASE_URL}/#organization`,
       name: 'Influzer.ai',
       url: SITE_BASE_URL,
+      description: HOME_DESCRIPTION,
       logo: `${SITE_BASE_URL}/favicon.svg`,
-      sameAs: ['https://x.com/Influzerai'],
+      email: 'hello@influzer.ai',
+      sameAs: ['https://x.com/Influzerai', 'https://github.com/rmencke2/logo'],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        email: 'hello@influzer.ai',
+        contactType: 'customer support',
+        url: `${SITE_BASE_URL}/support`,
+      },
     },
     {
       '@type': 'CollectionPage',
       '@id': `${SITE_BASE_URL}/#webpage`,
       url: SITE_BASE_URL,
-      name: 'MCP Server Directory & AI Insights',
+      name: HOME_SENTENCE,
       description: description || (heroStats.copy || describeCatalogStats(heroStats)).metaDescription(''),
       isPartOf: { '@id': `${SITE_BASE_URL}/#website` },
       about: [
@@ -670,7 +681,34 @@ function initializeStaticService(app) {
 
   app.use((req, res, next) => {
     res.locals.navPath = req.path;
+    res.setHeader('Link', linkHeaderFor(req.path));
+    if (markdownDocument(req.path)) res.setHeader('Vary', 'Accept');
     next();
+  });
+
+  function sendMarkdown(req, res, pathname, statusCode = 200) {
+    const body = markdownDocument(pathname);
+    if (!body) return false;
+    res.status(statusCode);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('Vary', 'Accept');
+    res.type('text/markdown; charset=utf-8');
+    res.send(body);
+    return true;
+  }
+
+  function sendDiscoveryJson(res, body) {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.json(body);
+  }
+
+  app.get(['/.well-known/ard.json', '/.well-known/ai-catalog.json'], (req, res) => {
+    sendDiscoveryJson(res, ardCatalog());
+  });
+
+  app.get(['/.well-known/mcp/server-card.json', '/.well-known/mcp.json'], (req, res) => {
+    sendDiscoveryJson(res, serverCard());
   });
 
   // Canonical host: apex → www (avoids "Alternate page with proper canonical" in GSC).
@@ -715,10 +753,15 @@ function initializeStaticService(app) {
       const qs = params.toString();
       return res.redirect(302, `/login${qs ? `?${qs}` : ''}`);
     }
+    if (tryMarkdown(req, res)) return;
     renderHomepage(req, res).catch((err) => {
       console.error('Homepage render failed:', err);
       res.status(500).render('404', { title: 'Unavailable' });
     });
+  });
+
+  app.get(['/index.md', '/about.md', '/support.md', '/privacy.md', '/terms.md', '/cookie.md', '/mcp.md', '/webmcp.md'], (req, res) => {
+    if (!sendMarkdown(req, res, req.path)) res.status(404).type('text/plain').send('Not found');
   });
 
   app.get('/preview/newsletter-bar', (req, res) => {
@@ -1164,6 +1207,7 @@ ${itemsXml}
   });
 
   app.get('/mcp', (req, res) => {
+    if (tryMarkdown(req, res)) return;
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     const totals = getMcpCatalogTotals();
     const lastUpdated = getMcpLastUpdated();
@@ -1495,6 +1539,7 @@ ${itemsXml}
   function renderLegalPage(req, res) {
     const page = legalPages[req.path];
     if (!page) return res.status(404).end();
+    if (tryMarkdown(req, res)) return;
     res.setHeader('Cache-Control', 'public, max-age=3600');
     return res.render(page.view, {
       pageTitle: page.pageTitle,
@@ -1512,6 +1557,26 @@ ${itemsXml}
       page,
       assetVersion: getHomeAssetVersion(),
       navPath: req.path,
+    });
+  });
+
+  app.get('/about', (req, res) => {
+    if (tryMarkdown(req, res)) return;
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.render('about', {
+      pageTitle: 'About',
+      metaDescription: HOME_DESCRIPTION,
+      canonicalUrl: `${SITE_BASE_URL}/about`,
+      assetVersion: getHomeAssetVersion(),
+      navPath: req.path,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        url: `${SITE_BASE_URL}/about`,
+        name: HOME_SENTENCE,
+        description: HOME_DESCRIPTION,
+        mainEntity: { '@id': `${SITE_BASE_URL}/#organization` },
+      },
     });
   });
 
@@ -1606,6 +1671,7 @@ ${urls
       { loc: `${SITE_BASE_URL}/privacy`, lastmod: '2026-10-24', changefreq: 'yearly', priority: '0.5' },
       { loc: `${SITE_BASE_URL}/cookie`, lastmod: '2026-10-24', changefreq: 'yearly', priority: '0.5' },
       { loc: `${SITE_BASE_URL}/support`, lastmod: '2026-10-24', changefreq: 'yearly', priority: '0.5' },
+      { loc: `${SITE_BASE_URL}/about`, lastmod: '2026-12-03', changefreq: 'yearly', priority: '0.5' },
     ];
     const postUrls = posts.map((post) => ({
       loc: `${SITE_BASE_URL}/insights/${post.slug}`,
