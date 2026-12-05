@@ -1,0 +1,3 @@
+<% if (typeof jsonLd !== 'undefined' && jsonLd) { %>
+<script nonce="<%= cspNonce %>" type="application/ld+json"><%- JSON.stringify(jsonLd).replace(/</g, '\\u003c') %></script>
+<% } %>

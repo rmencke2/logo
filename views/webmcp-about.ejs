@@ -7,6 +7,7 @@
     <meta name="description" content="<%= description %>" />
     <link rel="canonical" href="<%= canonicalUrl %>" />
     <%- include('partials/seo-social', { ogTitle: title, ogDescription: description, ogUrl: canonicalUrl }) %>
+    <%- include('partials/json-ld') %>
     <%- include('partials/favicon-links') %>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
@@ -14,7 +15,7 @@
   </head>
   <body class="registry-page webmcp-page">
     <%- include('partials/home-header') %>
-    <main class="dir-shell webmcp-prose" style="padding:2rem 1rem;">
+    <main class="dir-shell webmcp-prose" id="main" style="padding:2rem 1rem;">
       <p class="webmcp-note"><a href="/webmcp">← WebMCP Directory</a></p>
       <h1>About the Influzer WebMCP Directory</h1>
       <p><strong>WebMCP</strong> lets websites expose structured tools to AI agents in the browser. This directory helps you discover those websites, inspect tool schemas, and understand capability boundaries.</p>

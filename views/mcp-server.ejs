@@ -27,20 +27,7 @@
     <link rel="stylesheet" href="/css/mcp-server-page.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-sponsor.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/recipes.css?v=<%= assetVersion %>" />
-    <% if (server) { %>
-      <script nonce="<%= cspNonce %>" type="application/ld+json">
-        <%- JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'SoftwareApplication',
-          name: server.name,
-          description: listingDescription,
-          applicationCategory: 'DeveloperApplication',
-          operatingSystem: 'Web',
-          url: `https://www.influzer.ai/mcp/${server.slug}`,
-          featureList: (server.tools || []).slice(0, 12).map((t) => t.name),
-        }) %>
-      </script>
-    <% } %>
+    <%- include('partials/json-ld') %>
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -53,13 +40,13 @@
     </div>
 
     <% if (!server) { %>
-      <main class="mcp-detail-main" style="display:block;padding:48px 32px;">
+      <main class="mcp-detail-main" id="main" style="display:block;padding:48px 32px;">
         <h1>Server not found</h1>
         <p>This MCP server is not in the directory yet.</p>
         <p><a class="home-nav__submit" href="/mcp/submit">Submit an MCP server</a></p>
       </main>
     <% } else { %>
-      <main class="mcp-detail-main">
+      <main class="mcp-detail-main" id="main">
         <div class="mcp-detail-col">
           <header class="mcp-detail-header">
             <div class="mcp-detail-icon" aria-hidden="true">

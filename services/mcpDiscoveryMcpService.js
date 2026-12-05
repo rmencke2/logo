@@ -10,6 +10,8 @@ const rateLimit = require('express-rate-limit');
 const fs = require('fs');
 const path = require('path');
 const { TOOL_DEFINITIONS, handleToolCall } = require('./mcpDiscoveryTools');
+const { tryMarkdown } = require('./agentReadability');
+const { discoverySetupPage, webPage } = require('./pageJsonLd');
 const { getDiscoverySetupGuide, getDiscoveryStarterKits, MCP_DISCOVERY_SETUP, MCP_DISCOVERY_STARTERS, MCP_DISCOVERY_ENDPOINT } = require('../data/mcp-discovery-promo');
 const {
   ensureMcpDiscoveryAnalyticsTables,
@@ -101,12 +103,20 @@ function registerMcpDiscoveryRoutes(app) {
   ensureMcpDiscoveryAnalyticsTables().catch(() => {});
 
   app.get('/mcp/discovery/setup', (req, res) => {
+    if (tryMarkdown(req, res)) return;
     res.setHeader('Cache-Control', 'public, max-age=3600');
     const guide = getDiscoverySetupGuide();
     res.render('mcp-discovery-setup', {
       guide,
       canonicalUrl: MCP_DISCOVERY_SETUP,
       assetVersion: getSetupAssetVersion(),
+      jsonLd: discoverySetupPage({
+        pageUrl: MCP_DISCOVERY_SETUP,
+        name: 'Connect Influzer MCP Discovery',
+        description:
+          'Add Influzer MCP Discovery to Claude, ChatGPT, or Cursor in minutes. Search MCP servers by tool capability from inside your AI client.',
+        clients: guide.clients,
+      }),
     });
   });
 
@@ -117,6 +127,12 @@ function registerMcpDiscoveryRoutes(app) {
       endpoint: MCP_DISCOVERY_ENDPOINT,
       canonicalUrl: MCP_DISCOVERY_STARTERS,
       assetVersion: getSetupAssetVersion(),
+      jsonLd: webPage({
+        url: MCP_DISCOVERY_STARTERS,
+        name: 'MCP stacks that start with Discovery',
+        description:
+          'Copy-paste .cursor/mcp.json starter kits with Influzer MCP Discovery: coding agent, browser automation, and research stacks.',
+      }),
     });
   });
 
