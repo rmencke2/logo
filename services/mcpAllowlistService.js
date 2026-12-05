@@ -17,6 +17,7 @@ const {
 const { badgeUrlForSlug, badgeMarkdown } = require('./mcpHandshakeBadge');
 const { LIVE_STATUS_LABELS } = require('../scripts/utils/mcp-quality');
 const { LIST_ORDER } = require('./mcpListOrder');
+const { collectionPage } = require('./pageJsonLd');
 
 const SITE_BASE = 'https://www.influzer.ai';
 /** Default: live_ok only — auth_required is a separate, lower-confidence tier. */
@@ -299,6 +300,16 @@ function registerMcpAllowlistRoutes(app) {
       usableOnlyFilter: Boolean(pack.filters.usable_only),
       assetVersion: allowlistAssetVersion(),
       navPath: req.path,
+      jsonLd: collectionPage({
+        url: `${SITE_BASE}/mcp/allowlist`,
+        name: 'MCP allowlist / policy pack',
+        description:
+          'Export a Top 100 MCP allowlist from Influzer handshake facts — Cursor mcpServers JSON, CSV, or Markdown. Live OK and auth-required stay separate. Not a safe-to-install badge.',
+        items: pack.servers.map((row) => ({
+          name: row.name,
+          url: `${SITE_BASE}/mcp/${row.slug}`,
+        })),
+      }),
     });
   });
 

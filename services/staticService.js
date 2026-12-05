@@ -41,6 +41,7 @@ const {
   markdownDocument,
   tryMarkdown,
 } = require('./agentReadability');
+const { collectionPage, webPage, mcpListingPage } = require('./pageJsonLd');
 const { registerMcpSubmissionRoutes, isReservedMcpPath, mcpSlugAlias } = require('./mcpSubmissionService');
 const { registerMcpOwnerRoutes } = require('./mcpOwnerService');
 const { registerMcpClaimRoutes } = require('./mcpListingClaimService');
@@ -760,7 +761,21 @@ function initializeStaticService(app) {
     });
   });
 
-  app.get(['/index.md', '/about.md', '/support.md', '/privacy.md', '/terms.md', '/cookie.md', '/mcp.md', '/webmcp.md'], (req, res) => {
+  app.get([
+    '/index.md',
+    '/about.md',
+    '/support.md',
+    '/privacy.md',
+    '/terms.md',
+    '/cookie.md',
+    '/mcp.md',
+    '/webmcp.md',
+    '/methodology.md',
+    '/insights.md',
+    '/news.md',
+    '/recipes.md',
+    '/mcp/discovery/setup.md',
+  ], (req, res) => {
     if (!sendMarkdown(req, res, req.path)) res.status(404).type('text/plain').send('Not found');
   });
 
@@ -935,11 +950,23 @@ function initializeStaticService(app) {
       assetVersion: getHomeAssetVersion(),
       navPath: req.path,
       releaseTag: 'v0.7.0b1',
+      jsonLd: {
+        ...webPage({
+          url: `${SITE_BASE_URL}/modelspend`,
+          name: 'ModelSpend',
+          description:
+            'Open-source ModelSpend shows LLM spend per project and agent, routes to the cheapest suitable model, and can shadow cheaper models on your real traffic to project savings. Your keys. Apache-2.0.',
+          type: 'SoftwareApplication',
+        }),
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Cross-platform',
+      },
     });
   });
 
   // News index (before /news/:slug)
   app.get('/news', (req, res) => {
+    if (tryMarkdown(req, res)) return;
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     const items = getAllNewsItems().map((item) => ({
       ...item,
@@ -948,6 +975,16 @@ function initializeStaticService(app) {
     res.render('news-index', {
       items,
       assetVersion: getHomeAssetVersion(),
+      jsonLd: collectionPage({
+        url: `${SITE_BASE_URL}/news`,
+        name: 'MCP Briefs',
+        description:
+          'Short Influzer-written MCP ecosystem briefs — fast reads on connectors, IDE tooling, enterprise auth, and catalog moves.',
+        items: items.map((item) => ({
+          name: item.title,
+          url: `${SITE_BASE_URL}/news/${item.slug}`,
+        })),
+      }),
     });
   });
 
@@ -982,6 +1019,7 @@ function initializeStaticService(app) {
 
   // Blog index
   app.get('/insights', (req, res) => {
+    if (tryMarkdown(req, res)) return;
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     const allPosts = getAllBlogPosts();
     const featuredPost = allPosts.find((post) => post.featured) || null;
@@ -1381,6 +1419,10 @@ ${itemsXml}
       codeMode: buildCodeModeSummary(server),
       assetVersion,
       navPath: req.path,
+      jsonLd: mcpListingPage({
+        server,
+        description: String(server.description || '').trim() || `${server.name} MCP server${server.category ? ` in ${server.category}` : ''}.`,
+      }),
       noindex,
       robotsContent: noindex ? 'noindex, follow' : undefined,
     });
@@ -1552,11 +1594,18 @@ ${itemsXml}
   }
 
   app.get('/methodology', (req, res) => {
+    if (tryMarkdown(req, res)) return;
     const page = getMethodology();
     res.render('methodology', {
       page,
       assetVersion: getHomeAssetVersion(),
       navPath: req.path,
+      jsonLd: webPage({
+        url: `${SITE_BASE_URL}/methodology`,
+        name: page.title,
+        description: page.summary,
+        type: 'TechArticle',
+      }),
     });
   });
 
