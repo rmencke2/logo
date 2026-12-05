@@ -13,6 +13,7 @@
   const activeBriefs = path.startsWith('/news');
   const activeSubmit = path.startsWith('/mcp/submit');
 %>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="home-nav" id="siteHeader">
   <div class="home-nav__inner">
     <div class="home-nav__left">
@@ -30,13 +31,13 @@
       </button>
       <a href="/" class="home-nav__brand">influzer<span class="home-nav__brand-dot">.ai</span></a>
       <nav class="home-nav__links" id="mainSiteNav" aria-label="Main">
-        <a href="/mcp" class="home-nav__link<%= activeDirectory ? ' is-active' : '' %>">MCP Servers</a>
-        <a href="/mcp/check" class="home-nav__link<%= activeCheck ? ' is-active' : '' %>">Check server</a>
-        <a href="/webmcp" class="home-nav__link<%= activeWebmcp ? ' is-active' : '' %>">WebMCP</a>
-        <a href="/recipes" class="home-nav__link<%= activeRecipes ? ' is-active' : '' %>">Recipes</a>
-        <a href="/mcp/discovery/setup" class="home-nav__link<%= activeOurMcp ? ' is-active' : '' %>">Our MCP</a>
-        <a href="/insights" class="home-nav__link<%= activeInsights ? ' is-active' : '' %>">Insights</a>
-        <a href="/news" class="home-nav__link<%= activeBriefs ? ' is-active' : '' %>">Briefs</a>
+        <a href="/mcp" class="home-nav__link<%= activeDirectory ? ' is-active' : '' %>"<%- activeDirectory ? ' aria-current="page"' : '' %>>MCP Servers</a>
+        <a href="/mcp/check" class="home-nav__link<%= activeCheck ? ' is-active' : '' %>"<%- activeCheck ? ' aria-current="page"' : '' %>>Check server</a>
+        <a href="/webmcp" class="home-nav__link<%= activeWebmcp ? ' is-active' : '' %>"<%- activeWebmcp ? ' aria-current="page"' : '' %>>WebMCP</a>
+        <a href="/recipes" class="home-nav__link<%= activeRecipes ? ' is-active' : '' %>"<%- activeRecipes ? ' aria-current="page"' : '' %>>Recipes</a>
+        <a href="/mcp/discovery/setup" class="home-nav__link<%= activeOurMcp ? ' is-active' : '' %>"<%- activeOurMcp ? ' aria-current="page"' : '' %>>Our MCP</a>
+        <a href="/insights" class="home-nav__link<%= activeInsights ? ' is-active' : '' %>"<%- activeInsights ? ' aria-current="page"' : '' %>>Insights</a>
+        <a href="/news" class="home-nav__link<%= activeBriefs ? ' is-active' : '' %>"<%- activeBriefs ? ' aria-current="page"' : '' %>>Briefs</a>
       </nav>
     </div>
     <div class="home-nav__right">

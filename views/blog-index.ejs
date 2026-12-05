@@ -22,11 +22,29 @@
     <script nonce="<%= cspNonce %>" type="application/ld+json">
       <%- JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'Blog',
-        name: 'Influzer.ai Insights',
-        description: 'Insights on AI, leadership, product strategy, and scaling teams from an experienced technology executive.',
-        url: 'https://www.influzer.ai/insights',
-      }) %>
+        '@graph': [
+          {
+            '@type': 'Blog',
+            '@id': 'https://www.influzer.ai/insights#blog',
+            name: 'Influzer.ai Insights',
+            description: 'Insights on AI, leadership, product strategy, and scaling teams from an experienced technology executive.',
+            url: 'https://www.influzer.ai/insights',
+          },
+          {
+            '@type': 'ItemList',
+            name: 'Influzer.ai Insights',
+            numberOfItems: Math.min((posts || []).length, 24),
+            itemListElement: (posts || []).slice(0, 24).map(function(post, index) {
+              return {
+                '@type': 'ListItem',
+                position: index + 1,
+                name: post.title,
+                url: 'https://www.influzer.ai/insights/' + post.slug,
+              };
+            }),
+          },
+        ],
+      }).replace(/</g, '\\u003c') %>
     </script>
   </head>
   <body class="registry-page">
@@ -45,9 +63,9 @@
     <main class="insights-shell" id="main">
       <div class="insights-pills" id="insightsFilters" role="group" aria-label="Filter by topic">
         <% const filterCats = typeof filterCategories !== 'undefined' ? filterCategories : ['AI', 'Growth', 'Leadership']; %>
-        <button type="button" class="insights-pill is-active" data-cat="All">All</button>
+        <button type="button" class="insights-pill is-active" data-cat="All" aria-pressed="true">All</button>
         <% filterCats.forEach(function(cat) { %>
-          <button type="button" class="insights-pill" data-cat="<%= cat %>"><%= cat %></button>
+          <button type="button" class="insights-pill" data-cat="<%= cat %>" aria-pressed="false"><%= cat %></button>
         <% }); %>
       </div>
 

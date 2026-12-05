@@ -24,7 +24,9 @@
     const btn = e.target.closest('.insights-pill');
     if (!btn) return;
     filters.querySelectorAll('.insights-pill').forEach((b) => {
-      b.classList.toggle('is-active', b === btn);
+      const on = b === btn;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     apply(btn.dataset.cat || 'All');
   });

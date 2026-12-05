@@ -11,6 +11,7 @@
       ogDescription: metaDescription,
       ogUrl: canonicalUrl,
     }) %>
+    <%- include('partials/json-ld') %>
     <%- include('partials/favicon-links') %>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,7 +56,7 @@
         <nav class="dir-tabs" aria-label="Directory scope">
           <a href="/mcp">Top 100</a>
           <a href="/mcp/scoreboard">Scoreboard</a>
-          <a href="/mcp/allowlist" class="is-active">Allowlist</a>
+          <a href="/mcp/allowlist" class="is-active" aria-current="page">Allowlist</a>
           <a href="/mcp/changes">Changes</a>
           <a href="/mcp/all">Full directory</a>
         </nav>

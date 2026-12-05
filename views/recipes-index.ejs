@@ -11,6 +11,7 @@
       ogDescription: metaDescription,
       ogUrl: canonicalUrl,
     }) %>
+    <%- include('partials/json-ld') %>
     <%- include('partials/favicon-links') %>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +21,7 @@
   </head>
   <body class="registry-page recipes-page">
     <%- include('partials/home-header') %>
-    <main class="recipes-main">
+    <main class="recipes-main" id="main">
       <header class="recipes-hero">
         <p class="recipes-hero__kicker">MCP Recipes</p>
         <h1>Get something working with MCP</h1>
