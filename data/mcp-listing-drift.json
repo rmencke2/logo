@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-30T18:48:14.266Z",
+  "generated_at": "2026-12-07T18:31:08.456Z",
   "note": "Server-card differences for manual remote listings. The catalog was not changed.",
   "checked": 167,
   "ok": 10,
-  "no_card": 108,
+  "no_card": 105,
   "drift": [
     {
       "slug": "agentseo",
@@ -69,13 +69,18 @@
         "what_changed",
         "history",
         "seller_self_check",
-        "seller_announce"
+        "seller_announce",
+        "pin",
+        "verify_pin",
+        "spec_support",
+        "auth_facts",
+        "registry_lookup"
       ],
       "tools_removed": [
         "botsrated_policy_check"
       ],
       "description_differs": true,
-      "live_description": "Monitor the MCP servers and paid APIs (x402 sellers) your agents already use: first-party signed measurements and a record you can't rebuild later. Facts-only measurements of x402 sellers and remote MCP servers from the Official MCP Registry, each test result backed by a signed receipt. Free tools: start_upgrade, preflight, check_mcp_setup, watch_free, what_changed, find, coverage, sample, history, seller_self_check, seller_announce. Paid tools: check, report, best. Prices in USDC on Base: check"
+      "live_description": "Monitor the MCP servers and paid APIs (x402 sellers) your agents already use: first-party signed measurements and a record you can't rebuild later. Facts-only measurements of x402 sellers and remote MCP servers from the Official MCP Registry, each test result backed by a signed receipt. Coverage: 60,255 MCP servers checked, 60,654 listed (as of 7 Dec 2026, Official MCP Registry status of our list that day: 59,828 active, 346 deprecated, 480 removed from the Official MCP Registry). Free tools: st"
     },
     {
       "slug": "influence",
@@ -149,10 +154,10 @@
       "live_description": ""
     },
     {
-      "slug": "product-page-extractor",
-      "name": "Product Page Extractor",
-      "endpoint": "https://product-extractor.mohamed-bahaa53000.workers.dev/demo/mcp",
-      "cardUrl": "https://product-extractor.mohamed-bahaa53000.workers.dev/.well-known/mcp/server-card.json",
+      "slug": "mediapronet-directory",
+      "name": "MEDIAPRONET Directory",
+      "endpoint": "https://mediapronet.com/api/mcp",
+      "cardUrl": "https://mediapronet.com/.well-known/mcp/server-card.json",
       "kind": "drift",
       "price": {
         "stored": [],
@@ -160,13 +165,18 @@
         "changed": false
       },
       "tools_changed": [
-        "extract_product",
-        "extract_batch"
+        "search_listings",
+        "get_listing",
+        "find_alternatives",
+        "browse_category",
+        "list_categories",
+        "get_trending",
+        "get_site_of_the_day"
       ],
       "tools_added": [],
       "tools_removed": [],
-      "description_differs": false,
-      "live_description": ""
+      "description_differs": true,
+      "live_description": "Read-only MCP server for the MediaProNet directory of SaaS, AI and developer tools: search listings, find alternatives to a product, fetch listing profiles, browse categories and read trending leaderboards. Free and anonymous, no API key or authentication required."
     },
     {
       "slug": "sitepatent-directory",
@@ -194,10 +204,10 @@
       "live_description": "Read-only MCP server for the SitePatent directory of SaaS, AI and developer tools: search listings, find alternatives to a product, fetch listing profiles, browse categories and read trending leaderboards. Free and anonymous, no API key or authentication required."
     },
     {
-      "slug": "mediapronet-directory",
-      "name": "MEDIAPRONET Directory",
-      "endpoint": "https://mediapronet.com/api/mcp",
-      "cardUrl": "https://mediapronet.com/.well-known/mcp/server-card.json",
+      "slug": "product-page-extractor",
+      "name": "Product Page Extractor",
+      "endpoint": "https://product-extractor.mohamed-bahaa53000.workers.dev/demo/mcp",
+      "cardUrl": "https://product-extractor.mohamed-bahaa53000.workers.dev/.well-known/mcp/server-card.json",
       "kind": "drift",
       "price": {
         "stored": [],
@@ -205,18 +215,13 @@
         "changed": false
       },
       "tools_changed": [
-        "search_listings",
-        "get_listing",
-        "find_alternatives",
-        "browse_category",
-        "list_categories",
-        "get_trending",
-        "get_site_of_the_day"
+        "extract_product",
+        "extract_batch"
       ],
       "tools_added": [],
       "tools_removed": [],
-      "description_differs": true,
-      "live_description": "Read-only MCP server for the MediaProNet directory of SaaS, AI and developer tools: search listings, find alternatives to a product, fetch listing profiles, browse categories and read trending leaderboards. Free and anonymous, no API key or authentication required."
+      "description_differs": false,
+      "live_description": ""
     },
     {
       "slug": "b2b-email-domain-scorer",
@@ -538,6 +543,32 @@
       "tools_removed": [],
       "description_differs": true,
       "live_description": "Stateless duplicate removal for text lists and CSV/TSV rows with the removeduplicates.org engine. Text is processed in memory for each call and never stored."
+    },
+    {
+      "slug": "easygroupflights-mcp",
+      "name": "EasyGroupFlights MCP",
+      "endpoint": "https://mcp.easygroupflights.com/mcp",
+      "cardUrl": "https://mcp.easygroupflights.com/.well-known/mcp/server-card.json",
+      "kind": "drift",
+      "price": {
+        "stored": [],
+        "live": [],
+        "changed": false
+      },
+      "tools_changed": [],
+      "tools_added": [
+        "egf_get_service_info",
+        "egf_search_guides",
+        "egf_prepare_group_quote",
+        "egf_request_group_quote",
+        "egf_search_flights",
+        "egf_get_offer"
+      ],
+      "tools_removed": [
+        "get_service_info"
+      ],
+      "description_differs": true,
+      "live_description": "Group flight quotes for parties of 10 or more, from easygroupflights.com."
     },
     {
       "slug": "folklore-clinical-variant-interpretation-mcp",
@@ -954,6 +985,28 @@
       "tools_removed": [],
       "description_differs": false,
       "live_description": ""
+    },
+    {
+      "slug": "influzer-mcp-discovery",
+      "name": "Influzer MCP Discovery",
+      "endpoint": "https://www.influzer.ai/mcp/discovery",
+      "cardUrl": "https://www.influzer.ai/.well-known/mcp/server-card.json",
+      "kind": "drift",
+      "price": {
+        "stored": [],
+        "live": [],
+        "changed": false
+      },
+      "tools_changed": [
+        "search_mcp_servers",
+        "get_mcp_server",
+        "recommend_mcp_servers",
+        "list_mcp_topics"
+      ],
+      "tools_added": [],
+      "tools_removed": [],
+      "description_differs": true,
+      "live_description": "Read-only search of the Influzer MCP directory. No API key. A handshake result is not a safety score."
     }
   ],
   "errors": [
@@ -1006,6 +1059,14 @@
       "error": "bad_card"
     },
     {
+      "slug": "unsora",
+      "name": "Unsora",
+      "endpoint": "https://mcp.tryunsora.com/mcp",
+      "cardUrl": "https://mcp.tryunsora.com/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "timeout"
+    },
+    {
       "slug": "lamdis-exchange",
       "name": "Lamdis Exchange",
       "endpoint": "https://exchange.lamdis.ai/mcp",
@@ -1014,20 +1075,20 @@
       "error": "Hostname could not be resolved"
     },
     {
-      "slug": "truth-bear-gauge",
-      "name": "Truth Bear (GAUGE)",
-      "endpoint": "https://www.npmjs.com/package/mcp-gauge-x402",
-      "cardUrl": "https://www.npmjs.com/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "HTTP 403"
-    },
-    {
       "slug": "melaya",
       "name": "Melaya",
       "endpoint": "https://api.melaya.org/mcp",
       "cardUrl": "https://api.melaya.org/.well-known/mcp/server-card.json",
       "kind": "error",
       "error": "HTTP 503"
+    },
+    {
+      "slug": "truth-bear-gauge",
+      "name": "Truth Bear (GAUGE)",
+      "endpoint": "https://www.npmjs.com/package/mcp-gauge-x402",
+      "cardUrl": "https://www.npmjs.com/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "HTTP 403"
     },
     {
       "slug": "vend-api-merchant",
@@ -1102,20 +1163,20 @@
       "error": "HTTP 401"
     },
     {
-      "slug": "monday",
-      "name": "Monday.com",
-      "endpoint": "https://mcp.monday.com/mcp",
-      "cardUrl": "https://mcp.monday.com/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "HTTP 401"
-    },
-    {
       "slug": "google-sheets",
       "name": "Google Sheets",
       "endpoint": "https://sheetsmcp.googleapis.com/mcp/v1",
       "cardUrl": "https://sheetsmcp.googleapis.com/.well-known/mcp/server-card.json",
       "kind": "error",
       "error": "HTTP 400"
+    },
+    {
+      "slug": "monday",
+      "name": "Monday.com",
+      "endpoint": "https://mcp.monday.com/mcp",
+      "cardUrl": "https://mcp.monday.com/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "HTTP 401"
     },
     {
       "slug": "mercado-libre",
