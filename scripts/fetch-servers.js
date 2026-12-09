@@ -649,7 +649,7 @@ async function main() {
   const beforeBlock = servers.length;
   servers = applyListingBlocklist(servers).filter((server) => !server.hidden);
   if (servers.length !== beforeBlock) {
-    console.log(`Blocked ${beforeBlock - servers.length} listing(s) on the adult-content blocklist`);
+    console.log(`Blocked ${beforeBlock - servers.length} listing(s) on the public listing blocklist`);
   }
 
   const { enrichSmitheryTools } = require('./utils/enrich-tools');

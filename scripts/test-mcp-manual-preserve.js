@@ -126,9 +126,42 @@ function testPreserveKeepsOwnerOnExistingSlug() {
   }
 }
 
+function testPreserveSkipsBlocklistedSlug() {
+  const committedPath = path.join(ROOT, 'data', 'mcp-servers-manual.json');
+  const backup = fs.readFileSync(committedPath, 'utf8');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-manual-block-'));
+  try {
+    const preserved = JSON.parse(backup);
+    preserved.servers.unshift({
+      name: 'Lead Gen Marketing Intelligence',
+      slug: 'lead-gen-marketing-intelligence',
+      category: 'Data & Analytics',
+      description: 'Must not come back from a deploy preserve.',
+      transport: 'http',
+      mcp_endpoint: 'https://lead-gen-system.upapi.io/api/mcp',
+      tools: [],
+    });
+    const preservedPath = path.join(tmp, 'mcp-servers-manual.json');
+    fs.writeFileSync(preservedPath, `${JSON.stringify(preserved, null, 2)}\n`);
+    const result = spawnSync('node', [path.join(ROOT, 'scripts/merge-preserved-mcp-manual.js'), preservedPath], {
+      encoding: 'utf8',
+    });
+    assert.strictEqual(result.status, 0, result.stderr || result.stdout);
+    assert.match(result.stdout, /lead-gen-marketing-intelligence/);
+    const after = JSON.parse(fs.readFileSync(committedPath, 'utf8'));
+    assert.ok(
+      !after.servers.some((server) => server.slug === 'lead-gen-marketing-intelligence'),
+      'blocklisted slug must not be restored',
+    );
+  } finally {
+    fs.writeFileSync(committedPath, backup);
+  }
+}
+
 testMergeKeepsApprovedSlug();
 testPreserveScriptRestoresLocalOnly();
 testPreserveKeepsOwnerOnExistingSlug();
+testPreserveSkipsBlocklistedSlug();
 testAgentxManualPresent();
 testImagesvgManualPresent();
 console.log('mcp manual preserve ok');

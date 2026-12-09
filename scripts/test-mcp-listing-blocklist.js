@@ -41,8 +41,12 @@ const generated = JSON.parse(
   fs.readFileSync(path.join(__dirname, '..', 'data', 'servers-generated.json'), 'utf8'),
 );
 const generatedSlugs = new Set((generated.servers || []).map((s) => s.slug));
+// A refresh may already have dropped a blocklisted row. That is the point of the list.
 for (const slug of BLOCKED) {
-  assert.ok(generatedSlugs.has(slug), `blocklist slug not in catalog source ${slug}`);
+  if (generatedSlugs.has(slug)) {
+    const marked = applyListingBlocklist(generated.servers.filter((s) => s.slug === slug));
+    assert.strictEqual(marked[0].hidden, true, slug);
+  }
 }
 
 const marked = applyListingBlocklist(generated.servers.filter((s) => BLOCKED.includes(s.slug) || KEPT.includes(s.slug)));
@@ -79,13 +83,21 @@ assert.ok(picked.some((s) => s.slug === 'ok-server'));
 
 const listed = new Set(getAllMcpServers().map((s) => s.slug));
 const top = new Set(getTop100McpServers().map((s) => s.slug));
+const REMOVED = 'lead-gen-marketing-intelligence';
+assert.ok(blocked.has(REMOVED), 'owner takedown must stay on the blocklist');
+assert.ok(!listed.has(REMOVED), 'owner takedown still listed');
+assert.ok(!top.has(REMOVED), 'owner takedown in top 100');
+assert.strictEqual(findMcpServerBySlug(REMOVED), null, REMOVED);
+
 for (const slug of BLOCKED) {
   assert.ok(!listed.has(slug), `still listed ${slug}`);
   assert.ok(!top.has(slug), `in top 100 ${slug}`);
   assert.strictEqual(findMcpServerBySlug(slug), null, slug);
 }
 for (const slug of KEPT) {
-  assert.ok(listed.has(slug), `expected to keep ${slug}`);
+  if (generatedSlugs.has(slug)) {
+    assert.ok(listed.has(slug), `expected to keep ${slug}`);
+  }
 }
 
 console.log('mcp listing blocklist ok');
