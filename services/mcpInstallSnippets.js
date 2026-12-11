@@ -84,8 +84,46 @@ function parseStdioFromInstall(installCommand) {
   return null;
 }
 
-function cursorRemoteJson(key, url) {
-  return JSON.stringify({ mcpServers: { [key]: { url } } }, null, 2);
+function cursorRemoteJson(key, url, headers = null) {
+  const entry = { url };
+  if (headers && typeof headers === 'object' && Object.keys(headers).length) {
+    entry.headers = headers;
+  }
+  return JSON.stringify({ mcpServers: { [key]: entry } }, null, 2);
+}
+
+/**
+ * Official GitHub remote MCP supports a /readonly suffix (and X-MCP-Readonly).
+ * Use this for shared team mcp.json so create_issue / create_pull_request are not offered.
+ * @param {string|null} remoteUrl
+ * @returns {string|null}
+ */
+function githubReadonlyRemoteUrl(remoteUrl) {
+  const raw = String(remoteUrl || '').trim().replace(/\/+$/, '');
+  if (!/^https:\/\/api\.githubcopilot\.com\/mcp/i.test(raw)) return null;
+  if (/\/readonly$/i.test(raw)) return raw;
+  return `${raw}/readonly`;
+}
+
+/**
+ * Cheap write-surface heuristic for listing warnings (not a full ACL).
+ * @param {Array<{name?: string}>|null|undefined} tools
+ */
+function classifyWriteTools(tools) {
+  const list = Array.isArray(tools) ? tools : [];
+  const writeRe =
+    /^(create|update|delete|edit|write|merge|close|reopen|push|upload|remove|set|put|post|patch)_|^create|^update|^delete|^merge_/;
+  const writes = [];
+  for (const tool of list) {
+    const name = String(tool?.name || '').trim();
+    if (!name) continue;
+    if (writeRe.test(name.toLowerCase())) writes.push(name);
+  }
+  return {
+    write_tool_count: writes.length,
+    write_tools: writes.slice(0, 12),
+    has_write_tools: writes.length > 0,
+  };
 }
 
 function cursorStdioJson(key, stdio) {
@@ -159,6 +197,9 @@ function buildInstallSnippets(server) {
 
   const chatUnavailable =
     'This listing has no public HTTPS MCP URL. Claude and ChatGPT connectors cannot reach localhost / stdio. Use Cursor or Claude Code, or ask the vendor for a remote endpoint.';
+
+  const readonlyUrl = githubReadonlyRemoteUrl(remoteUrl);
+  const writeSurface = classifyWriteTools(server.tools);
 
   const clients = {
     cursor: remoteUrl
@@ -275,6 +316,52 @@ function buildInstallSnippets(server) {
           },
   };
 
+  /** Team-safe GitHub variant — write tools hidden by the official /readonly endpoint. */
+  const readonly = readonlyUrl
+    ? {
+        available: true,
+        remote_url: readonlyUrl,
+        note:
+          'Shared mcp.json should use the official GitHub /readonly URL so create_issue / create_pull_request are not offered to the model. Narrow tokens alone are not enough if write tools stay visible.',
+        clients: {
+          cursor: {
+            available: true,
+            label: 'Cursor (read-only)',
+            summary: 'Preferred for shared team .cursor/mcp.json — write tools hidden.',
+            language: 'json',
+            code: cursorRemoteJson(key, readonlyUrl),
+          },
+          'cursor-headers': {
+            available: true,
+            label: 'Cursor (X-MCP-Readonly)',
+            summary: 'Same full URL with X-MCP-Readonly header (official GitHub remote).',
+            language: 'json',
+            code: cursorRemoteJson(key, remoteUrl, { 'X-MCP-Readonly': 'true' }),
+          },
+          'claude-code': {
+            available: true,
+            label: 'Claude Code (read-only)',
+            summary: 'Register the /readonly HTTPS URL.',
+            language: 'bash',
+            code: claudeCodeHttp(key, readonlyUrl),
+          },
+          claude: {
+            available: true,
+            label: 'Claude (read-only)',
+            summary: 'Custom connector URL ending in /readonly.',
+            language: 'text',
+            code: [
+              'Claude → Settings → Connectors → Add → Custom → Web',
+              `Name: ${server.name} (read-only)`,
+              `URL: ${readonlyUrl}`,
+              'OAuth as required.',
+              'Save, start a new chat, enable the connector.',
+            ].join('\n'),
+          },
+        },
+      }
+    : null;
+
   clients.vscode = {
     available: clients.cursor.available,
     label: 'VS Code',
@@ -310,6 +397,22 @@ function buildInstallSnippets(server) {
     '',
     markdownBlock('ACP mcpServers', 'json', clients.acp.code).trim(),
     '',
+    readonly
+      ? [
+          '## Team / shared config (read-only)',
+          '',
+          readonly.note,
+          '',
+          `Read-only URL: \`${readonly.remote_url}\``,
+          '',
+          markdownBlock('Cursor read-only', 'json', readonly.clients.cursor.code).trim(),
+          '',
+          markdownBlock('Cursor with X-MCP-Readonly', 'json', readonly.clients['cursor-headers'].code).trim(),
+          '',
+          markdownBlock('Claude Code read-only', 'bash', readonly.clients['claude-code'].code).trim(),
+          '',
+        ].join('\n')
+      : '',
     `[${server.name} on Influzer](${pageUrl}) · [Install JSON](${installApi}) · Probe is not a SAFE badge.`,
     '',
   ]
@@ -343,6 +446,8 @@ function buildInstallSnippets(server) {
       safety_badge: null,
       note,
     },
+    write_surface: writeSurface,
+    readonly,
     clients,
     markdown,
     embed_html: embedHtml,
@@ -381,6 +486,15 @@ function slimInstallForAgent(server) {
     skill_url: `${SITE_BASE}/skills/influzer-mcp/SKILL.md`,
     skill_page: `${SITE_BASE}/mcp/discovery/skill`,
     clients,
+    write_surface: snippets.write_surface || null,
+    readonly: snippets.readonly
+      ? {
+          available: true,
+          remote_url: snippets.readonly.remote_url,
+          note: snippets.readonly.note,
+          cursor: snippets.readonly.clients.cursor.code,
+        }
+      : null,
     note: snippets.quality.note,
   };
 }
@@ -392,6 +506,8 @@ module.exports = {
   httpsRemoteUrl,
   httpsRemoteTemplate,
   remoteHostPresentation,
+  githubReadonlyRemoteUrl,
+  classifyWriteTools,
   looksLikeFixedHttps,
   looksLikeHttpsTemplate,
   parseStdioFromInstall,
