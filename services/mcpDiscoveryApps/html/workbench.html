@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Influzer MCP Discovery</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f6f4ef, #12141a);
+      --panel: light-dark(#ffffff, #1a1d26);
+      --ink: light-dark(#1a1c1f, #e8eaef);
+      --muted: light-dark(#5c6370, #9aa3b2);
+      --line: light-dark(#ddd6c8, #2c3340);
+      --accent: light-dark(#0b5fff, #6b9cff);
+      --accent-ink: light-dark(#fff, #0b1020);
+      --warn: light-dark(#8a4b12, #e0b07a);
+      --ok: light-dark(#1f6b3a, #7dcea0);
+      --bad: light-dark(#8b1e1e, #e09090);
+      --radius: 10px;
+      --font: "Segoe UI", "Helvetica Neue", sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.45 var(--font);
+    }
+    body { padding: 12px; }
+    .app { max-width: 960px; margin: 0 auto; }
+    header.bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      justify-content: space-between; margin-bottom: 12px;
+    }
+    .brand { font-weight: 700; letter-spacing: -0.02em; font-size: 1.05rem; }
+    .brand span { color: var(--muted); font-weight: 500; margin-left: 6px; font-size: 0.85rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    button, .btn {
+      appearance: none; border: 1px solid var(--line); background: var(--panel);
+      color: var(--ink); border-radius: 8px; padding: 7px 10px; cursor: pointer;
+      font: inherit;
+    }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-row input, select {
+      flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--panel);
+      color: var(--ink); border-radius: 8px; padding: 8px 10px; font: inherit;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 12px; cursor: pointer; text-align: left; width: 100%;
+    }
+    .card:hover, .card:focus-visible { border-color: var(--accent); outline: none; }
+    .card h3 { margin: 0 0 4px; font-size: 0.98rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+    .pill.warn { color: var(--warn); }
+    .pill.bad { color: var(--bad); }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px;
+    }
+    h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    .lead { color: var(--muted); margin: 0 0 12px; }
+    .cols { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .tool-list { margin: 0; padding: 0; list-style: none; }
+    .tool-list li {
+      padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.88rem;
+    }
+    .tool-list li:last-child { border-bottom: 0; }
+    .tool-list code { font-family: var(--mono); font-size: 0.82rem; }
+    pre.cfg {
+      margin: 0; padding: 10px; overflow: auto; max-height: 280px;
+      background: light-dark(#f0ece3, #0e1117); border-radius: 8px;
+      font: 12px/1.4 var(--mono); white-space: pre-wrap; word-break: break-word;
+    }
+    .stack-item {
+      display: flex; justify-content: space-between; gap: 8px; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--line);
+    }
+    .empty { color: var(--muted); padding: 24px 8px; text-align: center; }
+    .err { color: var(--bad); margin: 8px 0; }
+    .recommend { margin-top: 10px; padding: 10px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); border-radius: 0 8px 8px 0; }
+    @media (max-width: 520px) {
+      body { padding: 8px; }
+      .search-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="bar">
+      <div class="brand">Influzer Discovery <span id="viewLabel">Workbench</span></div>
+      <div class="actions">
+        <button type="button" id="btnFullscreen" title="Request fullscreen">Fullscreen</button>
+        <button type="button" id="btnStack" title="Open stack">Stack (<span id="stackCount">0</span>)</button>
+      </div>
+    </header>
+    <div id="root"></div>
+  </div>
+  <script>
+(function () {
+  'use strict';
+
+  /** Escape text for safe HTML text nodes / attributes. */
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function textEl(tag, text, className) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = text == null ? '' : String(text);
+    return el;
+  }
+
+  /* ——— MCP Apps / ChatGPT host bridge ——— */
+  const bridge = (function createBridge() {
+    let seq = 1;
+    const pending = new Map();
+    let hostContext = {
+      theme: (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light',
+      displayMode: 'inline',
+    };
+    let latest = null;
+    const resultListeners = new Set();
+
+    function applyTheme() {
+      document.documentElement.style.colorScheme = hostContext.theme === 'dark' ? 'dark' : 'light';
+    }
+
+    function post(msg) {
+      try { window.parent.postMessage(msg, '*'); } catch (_) { /* ignore */ }
+    }
+
+    function onMessage(event) {
+      const data = event && event.data;
+      if (!data || data.jsonrpc !== '2.0') return;
+
+      if (data.id != null && pending.has(data.id)) {
+        const resolve = pending.get(data.id);
+        pending.delete(data.id);
+        resolve(data.result || data.error || null);
+        return;
+      }
+
+      if (data.method === 'ui/notifications/tool-result' || data.method === 'ui/notifications/tool-input') {
+        const params = data.params || {};
+        latest = params.structuredContent || params.toolOutput || params.result || params;
+        if (params.content && !latest) {
+          latest = { content: params.content };
+        }
+        resultListeners.forEach(function (fn) { try { fn(latest); } catch (_) {} });
+        return;
+      }
+
+      if (data.method === 'ui/notifications/host-context-changed') {
+        hostContext = Object.assign({}, hostContext, data.params || {});
+        applyTheme();
+      }
+    }
+
+    window.addEventListener('message', onMessage);
+
+    function request(method, params) {
+      const id = seq++;
+      return new Promise(function (resolve) {
+        pending.set(id, resolve);
+        post({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+        setTimeout(function () {
+          if (pending.has(id)) {
+            pending.delete(id);
+            resolve(null);
+          }
+        }, 4000);
+      });
+    }
+
+    async function init() {
+      // ChatGPT compatibility globals
+      if (window.openai) {
+        try {
+          if (window.openai.toolOutput) latest = window.openai.toolOutput;
+          if (window.openai.theme) hostContext.theme = window.openai.theme;
+          if (window.openai.displayMode) hostContext.displayMode = window.openai.displayMode;
+        } catch (_) {}
+      }
+
+      const result = await request('ui/initialize', {
+        appCapabilities: {
+          availableDisplayModes: ['inline', 'fullscreen', 'pip'],
+        },
+      });
+      if (result && result.hostContext) {
+        hostContext = Object.assign({}, hostContext, result.hostContext);
+      }
+      applyTheme();
+      post({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} });
+
+      // Some hosts push tool result after init
+      if (!latest && window.openai && window.openai.toolOutput) {
+        latest = window.openai.toolOutput;
+      }
+      return latest;
+    }
+
+    async function callTool(name, args) {
+      if (window.openai && typeof window.openai.callTool === 'function') {
+        const out = await window.openai.callTool(name, args || {});
+        if (out && out.structuredContent) latest = out.structuredContent;
+        else if (out) latest = out;
+        resultListeners.forEach(function (fn) { try { fn(latest); } catch (_) {} });
+        return latest;
+      }
+      const result = await request('tools/call', { name: name, arguments: args || {} });
+      if (result && result.structuredContent) {
+        latest = result.structuredContent;
+      } else if (result) {
+        latest = result;
+      }
+      resultListeners.forEach(function (fn) { try { fn(latest); } catch (_) {} });
+      return latest;
+    }
+
+    function requestDisplayMode(mode) {
+      return request('ui/request-display-mode', { mode: mode });
+    }
+
+    function onResult(fn) {
+      resultListeners.add(fn);
+      return function () { resultListeners.delete(fn); };
+    }
+
+    return {
+      init: init,
+      callTool: callTool,
+      requestDisplayMode: requestDisplayMode,
+      onResult: onResult,
+      getLatest: function () { return latest; },
+      setLatest: function (v) { latest = v; },
+      getHostContext: function () { return hostContext; },
+    };
+  })();
+
+  /* ——— Stack (in-memory; UI-driven) ——— */
+  const stack = {
+    items: [],
+    add: function (server, opts) {
+      if (!server || !server.slug) return;
+      if (this.items.some(function (s) { return s.slug === server.slug; })) return;
+      this.items.push({
+        slug: server.slug,
+        name: server.name,
+        transport: server.transport,
+        category: server.category,
+      });
+      if (!(opts && opts.silent)) render();
+    },
+    remove: function (slug) {
+      this.items = this.items.filter(function (s) { return s.slug !== slug; });
+      render();
+    },
+    clear: function () { this.items = []; render(); },
+  };
+
+  let state = {
+    view: 'explorer',
+    data: null,
+    error: null,
+    selectedClient: 'cursor',
+  };
+
+  function qualityPill(q) {
+    if (!q) return '<span class="pill">unverified</span>';
+    const live = q.live_status || '';
+    const cls = live === 'live_ok' ? 'ok' : live === 'auth_required' ? 'warn' : live === 'unreachable' ? 'bad' : '';
+    return '<span class="pill ' + cls + '">' + esc(q.live_status_label || live || 'quality') + '</span>'
+      + '<span class="pill">' + esc(q.auth_gate || 'auth?') + '</span>';
+  }
+
+  function serverCard(s) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'card';
+    btn.innerHTML =
+      '<h3>' + esc(s.name) + '</h3>' +
+      '<p>' + esc((s.description || '').slice(0, 140)) + '</p>' +
+      '<div class="meta">' +
+        '<span class="pill">' + esc(s.category || '—') + '</span>' +
+        '<span class="pill">' + esc(s.transport_label || s.transport || '—') + '</span>' +
+        '<span class="pill">' + esc(String(s.tool_count != null ? s.tool_count : (s.tools && s.tools.length) || 0)) + ' tools</span>' +
+        qualityPill(s.quality) +
+      '</div>';
+    btn.addEventListener('click', function () {
+      bridge.callTool('get_mcp_server', { slug: s.slug }).then(function (data) {
+        if (data) {
+          state.view = 'detail';
+          state.data = data;
+          render();
+        }
+      });
+    });
+    return btn;
+  }
+
+  function renderExplorer(data) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    const title = textEl('p', data.title || data.query || data.use_case || 'Servers', 'lead');
+    root.appendChild(title);
+
+    const row = document.createElement('div');
+    row.className = 'search-row';
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.placeholder = 'Search by name, category, or tool…';
+    input.value = data.query || data.use_case || '';
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'primary';
+    go.textContent = 'Search';
+    function runSearch() {
+      const q = input.value.trim();
+      if (!q) return;
+      bridge.callTool('search_mcp_servers', { query: q, limit: 12 }).then(function (res) {
+        if (res) { state.view = 'explorer'; state.data = res; render(); }
+      });
+    }
+    go.addEventListener('click', runSearch);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') runSearch();
+    });
+    row.appendChild(input);
+    row.appendChild(go);
+    root.appendChild(row);
+
+    const servers = data.servers || [];
+    if (!servers.length) {
+      root.appendChild(textEl('div', 'No matches. Try a broader query.', 'empty'));
+      return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    servers.forEach(function (s) { grid.appendChild(serverCard(s)); });
+    root.appendChild(grid);
+    if (data.more) {
+      const more = textEl('p', 'More on Influzer: ' + data.more, 'lead');
+      root.appendChild(more);
+    }
+  }
+
+  function renderDetail(payload) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    const s = payload.server || payload;
+    if (payload.error && !s) {
+      root.appendChild(textEl('div', payload.error, 'err'));
+      return;
+    }
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.appendChild(textEl('h2', s.name || s.slug));
+    panel.appendChild(textEl('p', s.description || '', 'lead'));
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.innerHTML =
+      '<span class="pill">' + esc(s.category || '') + '</span>' +
+      '<span class="pill">' + esc(s.transport_label || s.transport || '') + '</span>' +
+      '<span class="pill">' + esc(String(s.stars || 0)) + ' stars</span>' +
+      qualityPill(s.quality);
+    panel.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.style.marginTop = '12px';
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'primary';
+    addBtn.textContent = 'Add to stack';
+    addBtn.addEventListener('click', function () { stack.add(s); });
+    const cfgBtn = document.createElement('button');
+    cfgBtn.type = 'button';
+    cfgBtn.textContent = 'Config';
+    cfgBtn.addEventListener('click', function () {
+      bridge.callTool('generate_mcp_config', { slug: s.slug, client: state.selectedClient }).then(function (res) {
+        if (res) { state.view = 'config'; state.data = res; render(); }
+      });
+    });
+    const healthBtn = document.createElement('button');
+    healthBtn.type = 'button';
+    healthBtn.textContent = 'Health';
+    healthBtn.addEventListener('click', function () {
+      bridge.callTool('check_mcp_server_health', { slug: s.slug }).then(function (res) {
+        if (res) { state.view = 'health'; state.data = res; render(); }
+      });
+    });
+    actions.appendChild(addBtn);
+    actions.appendChild(cfgBtn);
+    actions.appendChild(healthBtn);
+    panel.appendChild(actions);
+
+    if (s.tools && s.tools.length) {
+      panel.appendChild(textEl('h3', 'Tools (' + s.tools.length + (s.tool_count > s.tools.length ? '+' : '') + ')'));
+      const ul = document.createElement('ul');
+      ul.className = 'tool-list';
+      s.tools.slice(0, 20).forEach(function (t) {
+        const li = document.createElement('li');
+        const code = document.createElement('code');
+        code.textContent = t.name;
+        li.appendChild(code);
+        if (t.description) {
+          li.appendChild(document.createTextNode(' — ' + String(t.description).slice(0, 120)));
+        }
+        ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+    }
+
+    if (s.page_url) {
+      const link = document.createElement('p');
+      link.className = 'lead';
+      link.textContent = 'Listing: ' + s.page_url;
+      panel.appendChild(link);
+    }
+    root.appendChild(panel);
+  }
+
+  function renderCompare(data) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    root.appendChild(textEl('h2', 'Compare'));
+    if (data.recommendation) {
+      const rec = document.createElement('div');
+      rec.className = 'recommend';
+      rec.textContent = data.recommendation;
+      root.appendChild(rec);
+    }
+    const cols = document.createElement('div');
+    cols.className = 'cols';
+    (data.servers || []).forEach(function (s) {
+      const card = document.createElement('div');
+      card.className = 'panel';
+      card.appendChild(textEl('h3', s.name));
+      card.appendChild(textEl('p', s.category || '', 'lead'));
+      const bits = [
+        'Transport: ' + (s.transport_label || s.transport || '—'),
+        'Tools: ' + (s.tool_count != null ? s.tool_count : '—'),
+        'Auth: ' + ((s.quality && s.quality.auth_gate) || 'unknown'),
+        'Live: ' + ((s.quality && s.quality.live_status_label) || '—'),
+        'Stars: ' + (s.stars || 0),
+        'Official: ' + (s.official ? 'yes' : 'no'),
+        'License: not in catalog',
+        'Last commit: not in catalog',
+      ];
+      bits.forEach(function (b) { card.appendChild(textEl('p', b)); });
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.textContent = 'Add to stack';
+      add.addEventListener('click', function () { stack.add(s); });
+      card.appendChild(add);
+      cols.appendChild(card);
+    });
+    root.appendChild(cols);
+  }
+
+  function renderConfig(data) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.appendChild(textEl('h2', 'Config — ' + (data.name || data.slug || '')));
+    panel.appendChild(textEl('p', data.note || 'Placeholders only — no secrets. Not a SAFE badge.', 'lead'));
+
+    const select = document.createElement('select');
+    const clients = data.clients || {};
+    Object.keys(clients).forEach(function (id) {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = clients[id].label || id;
+      if (id === (data.selected_client || state.selectedClient)) opt.selected = true;
+      select.appendChild(opt);
+    });
+    select.addEventListener('change', function () {
+      state.selectedClient = select.value;
+      const code = clients[select.value] && clients[select.value].code;
+      pre.textContent = code || '';
+    });
+    panel.appendChild(select);
+
+    const pre = document.createElement('pre');
+    pre.className = 'cfg';
+    const initial = clients[select.value] || clients.cursor || Object.values(clients)[0];
+    pre.textContent = (initial && initial.code) || data.code || '';
+    panel.appendChild(pre);
+
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'primary';
+    copy.textContent = 'Copy';
+    copy.style.marginTop = '8px';
+    copy.addEventListener('click', function () {
+      const text = pre.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      }
+    });
+    panel.appendChild(copy);
+    root.appendChild(panel);
+  }
+
+  function renderHealth(data) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.appendChild(textEl('h2', 'Health — ' + (data.name || data.slug || '')));
+    panel.appendChild(textEl('p', data.note || 'Catalog / probe cache signals — not a SAFE badge.', 'lead'));
+    const rows = [
+      ['Live status', data.live_status_label || data.live_status],
+      ['Auth gate', data.auth_gate],
+      ['Tools indexed', data.tool_count],
+      ['Tools source', data.tools_source],
+      ['Probed at', data.probed_at || '—'],
+      ['Transport', data.transport],
+      ['Remote URL', data.remote_url || 'none'],
+      ['Last commit', 'not in catalog'],
+    ];
+    rows.forEach(function (pair) {
+      panel.appendChild(textEl('p', pair[0] + ': ' + (pair[1] == null ? '—' : pair[1])));
+    });
+    root.appendChild(panel);
+  }
+
+  function renderStack(data) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.appendChild(textEl('h2', 'Stack builder'));
+    if (data && data.goal) {
+      panel.appendChild(textEl('p', 'Goal: ' + data.goal, 'lead'));
+    }
+    if (data && data.recommendation) {
+      const rec = document.createElement('div');
+      rec.className = 'recommend';
+      rec.textContent = data.recommendation;
+      panel.appendChild(rec);
+    }
+
+    // Seed stack from recommended servers once (silent to avoid re-render loop)
+    if (data && Array.isArray(data.servers) && data.servers.length) {
+      data.servers.forEach(function (s) { stack.add(s, { silent: true }); });
+      data.servers = [];
+    }
+
+    if (!stack.items.length) {
+      panel.appendChild(textEl('div', 'Stack is empty. Search or open a server and tap Add to stack.', 'empty'));
+    } else {
+      stack.items.forEach(function (s) {
+        const row = document.createElement('div');
+        row.className = 'stack-item';
+        row.appendChild(textEl('div', s.name + ' (' + s.slug + ')'));
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.textContent = 'Remove';
+        rm.addEventListener('click', function () { stack.remove(s.slug); });
+        row.appendChild(rm);
+        panel.appendChild(row);
+      });
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.style.marginTop = '12px';
+    const exportBtn = document.createElement('button');
+    exportBtn.type = 'button';
+    exportBtn.className = 'primary';
+    exportBtn.textContent = 'Export combined config';
+    exportBtn.addEventListener('click', function () {
+      bridge.callTool('generate_mcp_stack_export', {
+        slugs: stack.items.map(function (s) { return s.slug; }),
+        client: state.selectedClient,
+        goal: (data && data.goal) || '',
+      }).then(function (res) {
+        if (res) { state.view = 'export'; state.data = res; render(); }
+      });
+    });
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.textContent = 'Clear';
+    clearBtn.addEventListener('click', function () { stack.clear(); });
+    actions.appendChild(exportBtn);
+    actions.appendChild(clearBtn);
+    panel.appendChild(actions);
+    root.appendChild(panel);
+  }
+
+  function renderExport(data) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.appendChild(textEl('h2', 'Stack export'));
+    panel.appendChild(textEl('p', data.note || 'Placeholders only.', 'lead'));
+    const pre = document.createElement('pre');
+    pre.className = 'cfg';
+    pre.textContent = data.config || '';
+    panel.appendChild(pre);
+    if (data.readme) {
+      panel.appendChild(textEl('h3', 'README'));
+      const readme = document.createElement('pre');
+      readme.className = 'cfg';
+      readme.textContent = data.readme;
+      panel.appendChild(readme);
+    }
+    root.appendChild(panel);
+  }
+
+  function renderTopics(data) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    root.appendChild(textEl('h2', 'Topic guides'));
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    (data.topics || []).forEach(function (t) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card';
+      btn.innerHTML =
+        '<h3>' + esc(t.short_title || t.title) + '</h3>' +
+        '<p>' + esc((t.description || '').slice(0, 120)) + '</p>' +
+        '<div class="meta"><span class="pill">' + esc(String(t.match_count || 0)) + ' matches</span></div>';
+      btn.addEventListener('click', function () {
+        bridge.callTool('recommend_mcp_servers', { topic_slug: t.slug, limit: 12 }).then(function (res) {
+          if (res) { state.view = 'explorer'; state.data = res; render(); }
+        });
+      });
+      grid.appendChild(btn);
+    });
+    root.appendChild(grid);
+  }
+
+  function detectView(data) {
+    if (!data) return 'explorer';
+    if (data.view) return data.view;
+    if (data.topics) return 'topics';
+    if (data.config && data.readme) return 'export';
+    if (data.clients && data.selected_client) return 'config';
+    if (data.live_status != null && data.slug && !data.server) return 'health';
+    if (data.recommendation && data.servers && data.compare) return 'compare';
+    if (data.goal && data.servers) return 'stack';
+    if (data.server) return 'detail';
+    if (data.servers) return 'explorer';
+    return 'explorer';
+  }
+
+  function render() {
+    document.getElementById('stackCount').textContent = String(stack.items.length);
+    const data = state.data;
+    state.view = detectView(data) || state.view;
+    document.getElementById('viewLabel').textContent = state.view;
+    if (state.error) {
+      document.getElementById('root').replaceChildren(textEl('div', state.error, 'err'));
+      return;
+    }
+    switch (state.view) {
+      case 'detail': return renderDetail(data || {});
+      case 'compare': return renderCompare(data || {});
+      case 'config': return renderConfig(data || {});
+      case 'health': return renderHealth(data || {});
+      case 'stack': return renderStack(data || {});
+      case 'export': return renderExport(data || {});
+      case 'topics': return renderTopics(data || {});
+      default: return renderExplorer(data || { servers: [] });
+    }
+  }
+
+  document.getElementById('btnFullscreen').addEventListener('click', function () {
+    bridge.requestDisplayMode('fullscreen');
+  });
+  document.getElementById('btnStack').addEventListener('click', function () {
+    state.view = 'stack';
+    state.data = state.data && state.data.goal ? state.data : { view: 'stack', servers: [] };
+    render();
+  });
+
+  bridge.onResult(function (data) {
+    state.data = data;
+    state.error = null;
+    render();
+  });
+
+  bridge.init().then(function (data) {
+    if (data) state.data = data;
+    else state.data = { view: 'explorer', title: 'Search the Influzer directory', servers: [], query: '' };
+    render();
+  });
+})();
+  </script>
+</body>
+</html>
