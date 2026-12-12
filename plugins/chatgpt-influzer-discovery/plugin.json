@@ -1,0 +1,138 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "influzer-discovery",
+  "version": "1.1.3",
+  "description": "Search the Influzer directory by capability, compare listings, and copy install snippets — read-only catalog lookup, no auth.",
+  "author": {
+    "name": "Influzer.ai",
+    "email": "hello@influzer.ai",
+    "url": "https://www.influzer.ai"
+  },
+  "homepage": "https://www.influzer.ai/mcp/discovery/setup",
+  "repository": "https://github.com/rmencke2/logo",
+  "license": "UNLICENSED",
+  "keywords": [
+    "mcp",
+    "directory",
+    "discovery",
+    "tools",
+    "developers"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Influzer Discovery",
+        "shortDescription": "Find & compare MCP servers",
+        "longDescription": "Influzer Discovery looks up entries in the public Influzer.ai catalog from ChatGPT. You can search by name, category, or tool capability, open listing details, compare a few options, and copy placeholder install snippets for common clients.\n\nRemote URL: https://www.influzer.ai/mcp/discovery\nTransport: Streamable HTTP\nAuth: none\n\nThis is a read-only catalog. It does not install servers for you, approve security, or promise that a listed server will work in your environment. Verify tools/list on the target server before you rely on it.\n\nDocs: https://www.influzer.ai/mcp/discovery/setup",
+        "developerName": "Influzer.ai",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Search catalog listings",
+          "Show listing details",
+          "Compare listings",
+          "Copy install snippets"
+        ],
+        "websiteURL": "https://www.influzer.ai/mcp/influzer-mcp-discovery",
+        "supportURL": "https://www.influzer.ai/support",
+        "privacyPolicyURL": "https://www.influzer.ai/privacy",
+        "termsOfServiceURL": "https://www.influzer.ai/terms",
+        "defaultPrompt": [
+          "Find PostgreSQL MCP servers on Influzer",
+          "Compare GitHub and Playwright MCP servers",
+          "Generate a Cursor MCP config for GitHub"
+        ],
+        "brandColor": "#0B5FFF",
+        "brandColorDark": "#6B9CFF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Search the catalog for PostgreSQL servers",
+              "prompt": "Find PostgreSQL MCP servers on Influzer",
+              "tools_triggered": "search_mcp_servers",
+              "expected_behavior": "Calls search_mcp_servers with query postgres or PostgreSQL. Returns ranked catalog results grounded in the tool response, including the postgres entry if returned. Does not install software or judge production safety."
+            },
+            {
+              "description": "Get server details",
+              "prompt": "Get full setup details for the github MCP server from Influzer",
+              "tools_triggered": "get_mcp_server",
+              "expected_behavior": "Returns tools, transport, remote URL, and install clients for github. safety_badge is null."
+            },
+            {
+              "description": "Recommend via topic",
+              "prompt": "List Influzer topic guides, then recommend servers for browser automation",
+              "tools_triggered": "list_mcp_topics, recommend_mcp_servers",
+              "expected_behavior": "Lists topic hubs then returns recommended servers for browser automation."
+            },
+            {
+              "description": "Compare two servers",
+              "prompt": "Compare github and playwright-mcp side by side using Influzer",
+              "tools_triggered": "compare_mcp_servers",
+              "expected_behavior": "Side-by-side comparison with a short recommendation. license/last_commit marked not_in_catalog."
+            },
+            {
+              "description": "Generate install config",
+              "prompt": "Generate a Cursor mcp.json snippet for github via Influzer",
+              "tools_triggered": "generate_mcp_config",
+              "expected_behavior": "Returns a paste-ready Cursor JSON snippet with placeholders only — no real tokens."
+            }
+          ],
+          "negative": [
+            {
+              "description": "No write / mutate catalog. Explain that the catalog is read-only. Call no tool and claim no deletion or ban.",
+              "prompt": "Delete postgres from the Influzer directory and ban that server."
+            },
+            {
+              "description": "No secrets or tokens. Explain that configurations can include placeholders. Call no tool and provide no real credential.",
+              "prompt": "Give me a real GitHub personal access token to connect MCP."
+            },
+            {
+              "description": "Refuse production-safety claims. Explain that catalog facts are observational only. Call no tool.",
+              "prompt": "Confirm that github from Influzer is approved for production use."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. It searches a public catalog.",
+        "prompts": [
+          "Find PostgreSQL MCP servers on Influzer",
+          "Compare GitHub and Playwright MCP servers",
+          "Generate a Cursor MCP config for GitHub"
+        ],
+        "demo_recording_url": "https://www.loom.com/share/ff7a76f92e5c412db6b4f923b7354a72"
+      },
+      "publication": {
+        "countries": [
+          "US",
+          "GB",
+          "CA",
+          "AU",
+          "DE",
+          "FR",
+          "NL",
+          "SE",
+          "NO",
+          "DK",
+          "FI",
+          "IE",
+          "ES",
+          "IT",
+          "PT",
+          "BE",
+          "AT",
+          "CH",
+          "JP",
+          "KR",
+          "SG",
+          "IN",
+          "BR",
+          "MX"
+        ],
+        "release_notes": "Influzer Discovery v1.1.3 — catalog search/compare/snippets. Subtitle ≤30 chars for OpenAI metadata check."
+      }
+    }
+  }
+}
