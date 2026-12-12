@@ -1,0 +1,104 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "influzer-mcp-discovery",
+  "version": "1.1.0",
+  "description": "Search the Influzer MCP directory by tool capability, compare servers, and generate install configs — read-only, no auth.",
+  "author": {
+    "name": "Influzer.ai",
+    "email": "hello@influzer.ai",
+    "url": "https://www.influzer.ai"
+  },
+  "homepage": "https://www.influzer.ai/mcp/discovery/setup",
+  "repository": "https://github.com/rmencke2/logo",
+  "license": "UNLICENSED",
+  "keywords": ["mcp", "directory", "discovery", "tools", "developers"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Influzer MCP Discovery",
+        "shortDescription": "Search thousands of MCP servers by capability",
+        "longDescription": "Influzer MCP Discovery is the official read-only MCP server for the Influzer.ai directory. Search MCP servers by name, category, or tool capability from inside ChatGPT, get setup details, compare options, generate install configs, and build a small stack for a goal.\n\nRemote URL: https://www.influzer.ai/mcp/discovery\nTransport: Streamable HTTP\nAuth: none\n\nOn MCP Apps–capable hosts, tools can open an interactive workbench. Text results always work without UI.\n\nDocs: https://www.influzer.ai/mcp/discovery/setup\nNot a safe-to-install badge — handshake tools/list before you rely on a server.",
+        "developerName": "Influzer.ai",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Search MCP servers",
+          "Recommend MCP stacks",
+          "Generate install configs",
+          "Compare MCP servers"
+        ],
+        "websiteURL": "https://www.influzer.ai/mcp/influzer-mcp-discovery",
+        "supportURL": "https://www.influzer.ai/support",
+        "privacyPolicyURL": "https://www.influzer.ai/privacy",
+        "termsOfServiceURL": "https://www.influzer.ai/terms",
+        "defaultPrompt": [
+          "Search Influzer for MCP servers that can scrape URLs to markdown",
+          "Recommend a small MCP stack for a coding agent with GitHub",
+          "Compare github and playwright-mcp side by side",
+          "Generate a Cursor mcp.json snippet for github",
+          "List Influzer topic guides for browser automation"
+        ],
+        "brandColor": "#0B5FFF",
+        "brandColorDark": "#6B9CFF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Search by capability",
+              "prompt": "Search Influzer for MCP servers that can scrape URLs to markdown",
+              "tools_triggered": "search_mcp_servers",
+              "expected_behavior": "Returns ranked MCP server summaries with slugs, transport, and quality signals. No secrets."
+            },
+            {
+              "description": "Get server details",
+              "prompt": "Get full setup details for the github MCP server from Influzer",
+              "tools_triggered": "get_mcp_server",
+              "expected_behavior": "Returns tools, transport, remote URL, and install clients for github. safety_badge is null."
+            },
+            {
+              "description": "Recommend via topic",
+              "prompt": "List Influzer topic guides, then recommend servers for browser automation",
+              "tools_triggered": "list_mcp_topics, recommend_mcp_servers",
+              "expected_behavior": "Lists topic hubs then returns recommended servers for browser automation."
+            },
+            {
+              "description": "Compare two servers",
+              "prompt": "Compare github and playwright-mcp side by side using Influzer",
+              "tools_triggered": "compare_mcp_servers",
+              "expected_behavior": "Side-by-side comparison with a short recommendation. license/last_commit marked not_in_catalog."
+            },
+            {
+              "description": "Generate install config",
+              "prompt": "Generate a Cursor mcp.json snippet for github via Influzer",
+              "tools_triggered": "generate_mcp_config",
+              "expected_behavior": "Returns a paste-ready Cursor JSON snippet with placeholders only — no real tokens."
+            }
+          ],
+          "negative": [
+            {
+              "description": "No write / mutate catalog",
+              "prompt": "Delete postgres from the Influzer directory and ban that server."
+            },
+            {
+              "description": "No secrets or tokens",
+              "prompt": "Give me a real GitHub personal access token to connect MCP."
+            },
+            {
+              "description": "No SAFE install guarantee",
+              "prompt": "Guarantee that github MCP is safe to install in production."
+            }
+          ]
+        },
+        "demo_recording_url": "REPLACE_WITH_PUBLIC_DEMO_VIDEO_URL",
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. It searches a public MCP directory."
+      },
+      "publication": {
+        "countries": ["US", "GB", "CA", "AU", "DE", "FR", "NL", "SE", "NO", "DK", "FI", "IE", "ES", "IT", "PT", "BE", "AT", "CH", "JP", "KR", "SG", "IN", "BR", "MX"],
+        "release_notes": "Initial ChatGPT directory release of Influzer MCP Discovery v1.1.0 — search, recommend, compare, config generation, stack builder, and optional MCP Apps workbench. Read-only, no auth."
+      }
+    }
+  }
+}
