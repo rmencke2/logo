@@ -716,7 +716,7 @@ function initializeStaticService(app) {
   app.get('/.well-known/openai-apps-challenge', (req, res) => {
     const token =
       String(process.env.OPENAI_APPS_CHALLENGE_TOKEN || '').trim() ||
-      'Xx9fmprBpeYasvXZzwi8d20tbpQR2XM7sKcRNbEG76k';
+      'Xx9fmprBpeYasvXZzwi8d2OtbpQR2XM7sKcRNbEG76k';
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.type('text/plain; charset=utf-8');
