@@ -21,8 +21,7 @@ zip -r ../../influzer-mcp-discovery-openai.zip plugin.json mcp.json assets
 
 ## Before submit
 
-1. Replace `demo_recording_url` in `plugin.json` with a public video URL.
-2. Complete OpenAI org identity verification (individual or business).
-3. After upload, complete domain verification at  
-   `https://www.influzer.ai/.well-known/openai-apps-challenge`  
-   (paste the portal token — ask the agent to host it if needed).
+1. `demo_recording_url` is set to the Loom walkthrough.
+2. Display name is `Influzer Discovery` (no “MCP” in the plugin name — OpenAI finding).
+3. Complete OpenAI individual identity verification on the Personal - Influzer org.
+4. Domain verification: `https://www.influzer.ai/.well-known/openai-apps-challenge`

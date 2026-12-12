@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "influzer-mcp-discovery",
-  "version": "1.1.0",
-  "description": "Search the Influzer MCP directory by tool capability, compare servers, and generate install configs — read-only, no auth.",
+  "name": "influzer-discovery",
+  "version": "1.1.1",
+  "description": "Search the Influzer directory by tool capability, compare servers, and generate install configs — read-only, no auth.",
   "author": {
     "name": "Influzer.ai",
     "email": "hello@influzer.ai",
@@ -15,27 +15,25 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Influzer MCP Discovery",
-        "shortDescription": "Search thousands of MCP servers by capability",
-        "longDescription": "Influzer MCP Discovery is the official read-only MCP server for the Influzer.ai directory. Search MCP servers by name, category, or tool capability from inside ChatGPT, get setup details, compare options, generate install configs, and build a small stack for a goal.\n\nRemote URL: https://www.influzer.ai/mcp/discovery\nTransport: Streamable HTTP\nAuth: none\n\nOn MCP Apps–capable hosts, tools can open an interactive workbench. Text results always work without UI.\n\nDocs: https://www.influzer.ai/mcp/discovery/setup\nNot a safe-to-install badge — handshake tools/list before you rely on a server.",
+        "displayName": "Influzer Discovery",
+        "shortDescription": "Find and compare MCP servers",
+        "longDescription": "Influzer Discovery is the official read-only directory server for Influzer.ai. Search servers by name, category, or tool capability from inside ChatGPT, get setup details, compare options, generate install configs, and build a small stack for a goal.\n\nRemote URL: https://www.influzer.ai/mcp/discovery\nTransport: Streamable HTTP\nAuth: none\n\nOn MCP Apps–capable hosts, tools can open an interactive workbench. Text results always work without UI.\n\nDocs: https://www.influzer.ai/mcp/discovery/setup\nNot a safe-to-install badge — handshake tools/list before you rely on a server.",
         "developerName": "Influzer.ai",
         "category": "Developer Tools",
         "capabilities": [
-          "Search MCP servers",
-          "Recommend MCP stacks",
+          "Search directory servers",
+          "Recommend stacks",
           "Generate install configs",
-          "Compare MCP servers"
+          "Compare servers"
         ],
         "websiteURL": "https://www.influzer.ai/mcp/influzer-mcp-discovery",
         "supportURL": "https://www.influzer.ai/support",
         "privacyPolicyURL": "https://www.influzer.ai/privacy",
         "termsOfServiceURL": "https://www.influzer.ai/terms",
         "defaultPrompt": [
-          "Search Influzer for MCP servers that can scrape URLs to markdown",
-          "Recommend a small MCP stack for a coding agent with GitHub",
+          "Search Influzer for PostgreSQL MCP servers",
           "Compare github and playwright-mcp side by side",
-          "Generate a Cursor mcp.json snippet for github",
-          "List Influzer topic guides for browser automation"
+          "Generate a Cursor mcp.json snippet for github"
         ],
         "brandColor": "#0B5FFF",
         "brandColorDark": "#6B9CFF",
@@ -47,9 +45,9 @@
           "positive": [
             {
               "description": "Search by capability",
-              "prompt": "Search Influzer for MCP servers that can scrape URLs to markdown",
+              "prompt": "Search Influzer for PostgreSQL MCP servers",
               "tools_triggered": "search_mcp_servers",
-              "expected_behavior": "Returns ranked MCP server summaries with slugs, transport, and quality signals. No secrets."
+              "expected_behavior": "Returns ranked server summaries including an expected PostgreSQL-related entry, with slugs, transport, and quality signals. No secrets."
             },
             {
               "description": "Get server details",
@@ -91,13 +89,13 @@
             }
           ]
         },
-        "demo_recording_url": "REPLACE_WITH_PUBLIC_DEMO_VIDEO_URL",
+        "demo_recording_url": "https://www.loom.com/share/ff7a76f92e5c412db6b4f923b7354a72",
         "commerce": false,
-        "commerce_description": "This plugin does not sell products or process payments. It searches a public MCP directory."
+        "commerce_description": "This plugin does not sell products or process payments. It searches a public directory."
       },
       "publication": {
         "countries": ["US", "GB", "CA", "AU", "DE", "FR", "NL", "SE", "NO", "DK", "FI", "IE", "ES", "IT", "PT", "BE", "AT", "CH", "JP", "KR", "SG", "IN", "BR", "MX"],
-        "release_notes": "Initial ChatGPT directory release of Influzer MCP Discovery v1.1.0 — search, recommend, compare, config generation, stack builder, and optional MCP Apps workbench. Read-only, no auth."
+        "release_notes": "Initial ChatGPT directory release of Influzer Discovery v1.1.1 — search, recommend, compare, config generation, stack builder, and optional workbench UI. Read-only, no auth. Display name omits the restricted MCP token."
       }
     }
   }
