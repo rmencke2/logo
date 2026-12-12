@@ -58,7 +58,16 @@ function getDiscoveryPromo(options = {}) {
       : 'Use Influzer MCP Discovery in Claude, ChatGPT, or Cursor — search listed servers by capability without leaving your chat.',
     directoryHref: MCP_DISCOVERY_PAGE,
     featured: true,
-    tools: ['search_mcp_servers', 'get_mcp_server', 'recommend_mcp_servers', 'list_mcp_topics'],
+    tools: [
+      'search_mcp_servers',
+      'get_mcp_server',
+      'recommend_mcp_servers',
+      'list_mcp_topics',
+      'compare_mcp_servers',
+      'generate_mcp_config',
+      'build_mcp_stack',
+      'check_mcp_server_health',
+    ],
   };
 }
 
@@ -140,7 +149,22 @@ function getDiscoverySetupGuide() {
       'Recommend MCP servers for a coding agent stack with GitHub and docs lookup',
       'Get full setup details for the Playwright MCP from Influzer',
       'List Influzer topic guides for browser automation',
+      'Compare github and playwright-mcp side by side',
+      'Build an MCP stack for a support bot that reads Zendesk and writes to Linear',
+      'Generate a Cursor mcp.json snippet for github',
     ],
+    mcpApps: {
+      extension: 'io.modelcontextprotocol/ui',
+      workbench: 'ui://influzer-discovery/workbench.html',
+      summary:
+        'On Claude and ChatGPT (MCP Apps hosts), Discovery tools can open an interactive workbench: explore servers, open detail, compare, copy install configs, and build a stack. Text-only clients (including Cursor today) still get concise tool text — the UI is optional.',
+      hosts: [
+        'Claude custom connector (MCP Apps UI when the host supports it)',
+        'ChatGPT developer mode custom connector',
+        'Any host implementing MCP Apps (io.modelcontextprotocol/ui)',
+      ],
+      note: 'Fullscreen / picture-in-picture depend on the host. We declare inline, fullscreen, and pip; the host chooses what it actually offers.',
+    },
   };
 }
 

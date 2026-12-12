@@ -4,12 +4,23 @@
  * Endpoint: POST/GET https://www.influzer.ai/mcp/discovery
  * Cursor config example:
  *   { "mcpServers": { "influzer-discovery": { "url": "https://www.influzer.ai/mcp/discovery" } } }
+ *
+ * MCP Apps (io.modelcontextprotocol/ui): serves ui:// workbench HTML for hosts
+ * that negotiate the extension. Non-UI hosts still get text tool results.
  */
 
 const rateLimit = require('express-rate-limit');
 const fs = require('fs');
 const path = require('path');
 const { TOOL_DEFINITIONS, handleToolCall } = require('./mcpDiscoveryTools');
+const {
+  serverUiCapabilities,
+  listUiResources,
+  readUiResource,
+  UI_EXTENSION_ID,
+  RESOURCE_MIME_TYPE,
+  WORKBENCH_URI,
+} = require('./mcpDiscoveryApps');
 const { getDiscoverySetupGuide, getDiscoveryStarterKits, MCP_DISCOVERY_SETUP, MCP_DISCOVERY_STARTERS, MCP_DISCOVERY_ENDPOINT } = require('../data/mcp-discovery-promo');
 const {
   ensureMcpDiscoveryAnalyticsTables,
@@ -35,7 +46,7 @@ function getSetupAssetVersion() {
 const PROTOCOL_VERSION = '2024-11-05';
 const SERVER_INFO = {
   name: 'influzer-mcp-discovery',
-  version: '1.0.0',
+  version: '1.1.0',
 };
 
 const discoveryLimiter = rateLimit({
@@ -65,7 +76,7 @@ async function dispatchMethod(method, params) {
     case 'initialize':
       return {
         protocolVersion: PROTOCOL_VERSION,
-        capabilities: { tools: {} },
+        capabilities: serverUiCapabilities(),
         serverInfo: SERVER_INFO,
       };
     case 'notifications/initialized':
@@ -80,6 +91,21 @@ async function dispatchMethod(method, params) {
       }
       return handleToolCall(toolName, args);
     }
+    case 'resources/list':
+      return listUiResources();
+    case 'resources/read': {
+      const uri = String(params?.uri || '').trim();
+      if (!uri) {
+        throw Object.assign(new Error('resources/read requires params.uri'), { code: -32602 });
+      }
+      const resource = readUiResource(uri);
+      if (!resource) {
+        throw Object.assign(new Error(`Unknown resource: ${uri}`), { code: -32002 });
+      }
+      return resource;
+    }
+    case 'resources/templates/list':
+      return { resourceTemplates: [] };
     case 'ping':
       return {};
     default:
@@ -132,11 +158,18 @@ function registerMcpDiscoveryRoutes(app) {
       name: SERVER_INFO.name,
       version: SERVER_INFO.version,
       description:
-        'Read-only Influzer.ai MCP server directory — search by capability, get setup details, browse topic guides.',
+        'Read-only Influzer.ai MCP directory — search, compare, generate install configs, and (on MCP Apps hosts) an interactive workbench UI. Text results always work without UI.',
       transport: 'streamable-http',
       protocol: PROTOCOL_VERSION,
       endpoint: 'https://www.influzer.ai/mcp/discovery',
       stateless: true,
+      mcp_apps: {
+        extension: UI_EXTENSION_ID,
+        mimeType: RESOURCE_MIME_TYPE,
+        workbench: WORKBENCH_URI,
+        hosts: ['Claude (MCP Apps)', 'ChatGPT developer mode', 'other MCP Apps hosts'],
+        note: 'UI is optional. Cursor and other text-only clients still get concise tool text.',
+      },
       tools: TOOL_DEFINITIONS.map((t) => ({
         name: t.name,
         description: t.description,

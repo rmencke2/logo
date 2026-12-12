@@ -92,6 +92,21 @@
         </section>
       <% }); %>
 
+      <% if (guide.mcpApps) { %>
+        <section class="setup-prompts" aria-label="MCP Apps workbench" style="margin-top:28px;">
+          <h2 class="setup-prompts__title">Interactive workbench (MCP Apps)</h2>
+          <p class="setup-panel__intro"><%= guide.mcpApps.summary %></p>
+          <ul class="setup-steps" style="list-style:disc;padding-left:1.2rem;">
+            <% (guide.mcpApps.hosts || []).forEach(function(host) { %>
+              <li class="setup-step" style="display:list-item;"><span><%= host %></span></li>
+            <% }); %>
+          </ul>
+          <% if (guide.mcpApps.note) { %>
+            <p class="setup-note"><%= guide.mcpApps.note %></p>
+          <% } %>
+        </section>
+      <% } %>
+
       <section class="setup-prompts" aria-label="Example prompts">
         <h2 class="setup-prompts__title">Example prompts</h2>
         <div class="setup-prompts__grid">
