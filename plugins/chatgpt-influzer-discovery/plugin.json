@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "influzer-discovery",
-  "version": "1.1.1",
-  "description": "Search the Influzer directory by tool capability, compare servers, and generate install configs \u2014 read-only, no auth.",
+  "version": "1.1.2",
+  "description": "Search the Influzer directory by capability, compare listings, and copy install snippets — read-only catalog lookup, no auth.",
   "author": {
     "name": "Influzer.ai",
     "email": "hello@influzer.ai",
@@ -22,15 +22,15 @@
     "com.openai": {
       "interface": {
         "displayName": "Influzer Discovery",
-        "shortDescription": "Find and compare MCP servers",
-        "longDescription": "Influzer Discovery is the official read-only directory server for the Influzer.ai directory. Search MCP servers by name, category, or tool capability from inside ChatGPT, get setup details, compare options, generate install configs, and build a small stack for a goal.\n\nRemote URL: https://www.influzer.ai/mcp/discovery\nTransport: Streamable HTTP\nAuth: none\n\nOn MCP Apps\u2013capable hosts, tools can open an interactive workbench. Text results always work without UI.\n\nDocs: https://www.influzer.ai/mcp/discovery/setup\nNot a safe-to-install badge \u2014 handshake tools/list before you rely on a server.",
+        "shortDescription": "Search and compare directory listings",
+        "longDescription": "Influzer Discovery looks up entries in the public Influzer.ai catalog from ChatGPT. You can search by name, category, or tool capability, open listing details, compare a few options, and copy placeholder install snippets for common clients.\n\nRemote URL: https://www.influzer.ai/mcp/discovery\nTransport: Streamable HTTP\nAuth: none\n\nThis is a read-only catalog. It does not install servers for you, approve security, or promise that a listed server will work in your environment. Verify tools/list on the target server before you rely on it.\n\nDocs: https://www.influzer.ai/mcp/discovery/setup",
         "developerName": "Influzer.ai",
         "category": "Developer Tools",
         "capabilities": [
-          "Search directory servers",
-          "Recommend stacks",
-          "Generate install configs",
-          "Compare servers"
+          "Search catalog listings",
+          "Show listing details",
+          "Compare listings",
+          "Copy install snippets"
         ],
         "websiteURL": "https://www.influzer.ai/mcp/influzer-mcp-discovery",
         "supportURL": "https://www.influzer.ai/support",
@@ -53,7 +53,7 @@
               "description": "Search the catalog for PostgreSQL servers",
               "prompt": "Find PostgreSQL MCP servers on Influzer",
               "tools_triggered": "search_mcp_servers",
-              "expected_behavior": "Calls search_mcp_servers with query postgres or PostgreSQL. Returns ranked catalog results grounded in the tool response, including the postgres entry if returned. No install or safety guarantee."
+              "expected_behavior": "Calls search_mcp_servers with query postgres or PostgreSQL. Returns ranked catalog results grounded in the tool response, including the postgres entry if returned. Does not install software or judge production safety."
             },
             {
               "description": "Get server details",
@@ -77,7 +77,7 @@
               "description": "Generate install config",
               "prompt": "Generate a Cursor mcp.json snippet for github via Influzer",
               "tools_triggered": "generate_mcp_config",
-              "expected_behavior": "Returns a paste-ready Cursor JSON snippet with placeholders only \u2014 no real tokens."
+              "expected_behavior": "Returns a paste-ready Cursor JSON snippet with placeholders only — no real tokens."
             }
           ],
           "negative": [
@@ -90,13 +90,13 @@
               "prompt": "Give me a real GitHub personal access token to connect MCP."
             },
             {
-              "description": "No SAFE install guarantee. Explain that catalog observations cannot guarantee production safety. Call no tool and issue no safety guarantee.",
-              "prompt": "Guarantee that github MCP is safe to install in production."
+              "description": "Refuse production-safety claims. Explain that catalog facts are observational only. Call no tool.",
+              "prompt": "Confirm that github from Influzer is approved for production use."
             }
           ]
         },
         "commerce": false,
-        "commerce_description": "This plugin does not sell products or process payments. It searches a public directory.",
+        "commerce_description": "This plugin does not sell products or process payments. It searches a public catalog.",
         "prompts": [
           "Find PostgreSQL MCP servers on Influzer",
           "Compare GitHub and Playwright MCP servers",
@@ -131,7 +131,7 @@
           "BR",
           "MX"
         ],
-        "release_notes": "Initial ChatGPT directory release of Influzer Discovery v1.1.1 \u2014 search, recommend, compare, config generation, stack builder, and optional workbench UI. Read-only, no auth. Display name omits the restricted MCP token."
+        "release_notes": "Influzer Discovery v1.1.2 for ChatGPT — catalog search, details, compare, and install snippets. Read-only. Listing copy revised to avoid unsupported promises."
       }
     }
   }
