@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { collectionPage } = require('./pageJsonLd');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const COMMITTED_PATH =
@@ -361,6 +362,18 @@ function registerMcpHandshakeDiffRoutes(app) {
       diff,
       assetVersion: changesAssetVersion(),
       navPath: req.path,
+      jsonLd: collectionPage({
+        url: 'https://www.influzer.ai/mcp/changes',
+        name: 'MCP handshake diff',
+        description:
+          'What changed since the last Influzer probe: servers that became live, hit an auth gate, went unreachable, or changed their tool list. Not a safe-to-install badge.',
+        items: (diff.groups || []).flatMap((group) =>
+          (group.events || []).map((event) => ({
+            name: event.name,
+            url: event.page_url,
+          })),
+        ),
+      }),
     });
   });
 

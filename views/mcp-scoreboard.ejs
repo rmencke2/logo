@@ -11,6 +11,7 @@
       ogDescription: metaDescription,
       ogUrl: canonicalUrl,
     }) %>
+    <%- include('partials/json-ld') %>
     <%- include('partials/favicon-links') %>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,22 +36,22 @@
           Built a server that is not listed? <a href="/mcp/submit">Submit it</a>.
         </p>
         <div class="board-stats" aria-label="Handshake counts">
-          <a class="board-stat<%= filter === '' ? ' is-active' : '' %>" href="/mcp/scoreboard" data-filter="">
+          <a class="board-stat<%= filter === '' ? ' is-active' : '' %>" href="/mcp/scoreboard" data-filter=""<%- filter === '' ? ' aria-current="page"' : '' %>>
             <b><%= board.total %></b><span>Top 100</span>
           </a>
-          <a class="board-stat board-stat--ok<%= filter === 'live_ok' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=live_ok" data-filter="live_ok">
+          <a class="board-stat board-stat--ok<%= filter === 'live_ok' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=live_ok" data-filter="live_ok"<%- filter === 'live_ok' ? ' aria-current="page"' : '' %>>
             <b><%= board.counts.live_ok %></b><span>Live OK</span>
           </a>
-          <a class="board-stat board-stat--auth<%= filter === 'auth_required' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=auth_required" data-filter="auth_required">
+          <a class="board-stat board-stat--auth<%= filter === 'auth_required' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=auth_required" data-filter="auth_required"<%- filter === 'auth_required' ? ' aria-current="page"' : '' %>>
             <b><%= board.counts.auth_required %></b><span>Auth gate</span>
           </a>
-          <a class="board-stat board-stat--down<%= filter === 'unreachable' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=unreachable" data-filter="unreachable">
+          <a class="board-stat board-stat--down<%= filter === 'unreachable' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=unreachable" data-filter="unreachable"<%- filter === 'unreachable' ? ' aria-current="page"' : '' %>>
             <b><%= board.counts.unreachable %></b><span>Unreachable</span>
           </a>
-          <a class="board-stat<%= filter === 'local_unprobed' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=local_unprobed" data-filter="local_unprobed">
+          <a class="board-stat<%= filter === 'local_unprobed' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=local_unprobed" data-filter="local_unprobed"<%- filter === 'local_unprobed' ? ' aria-current="page"' : '' %>>
             <b><%= board.counts.local_unprobed %></b><span>Stdio / local</span>
           </a>
-          <a class="board-stat<%= filter === 'not_probed' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=not_probed" data-filter="not_probed">
+          <a class="board-stat<%= filter === 'not_probed' ? ' is-active' : '' %>" href="/mcp/scoreboard?status=not_probed" data-filter="not_probed"<%- filter === 'not_probed' ? ' aria-current="page"' : '' %>>
             <b><%= board.counts.not_probed %></b><span>Not probed</span>
           </a>
         </div>
@@ -67,7 +68,7 @@
       <div class="dir-controls">
         <nav class="dir-tabs" aria-label="Directory scope">
           <a href="/mcp">Top 100</a>
-          <a href="/mcp/scoreboard" class="is-active">Scoreboard</a>
+          <a href="/mcp/scoreboard" class="is-active" aria-current="page">Scoreboard</a>
           <a href="/mcp/allowlist">Allowlist</a>
           <a href="/mcp/changes">Changes</a>
           <a href="/mcp/all">Full directory</a>

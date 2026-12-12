@@ -17,6 +17,7 @@ const { getPromoteOffer, presentSponsorRail } = require('./mcpPromoteService');
 const { describeWebmcpCoverage } = require('./webmcp/coverage');
 const { loadSlimCatalog, readSiteRange } = require('./webmcp/catalogIndex');
 const { tryMarkdown } = require('./agentReadability');
+const { collectionPage, webPage, webmcpSitePage } = require('./pageJsonLd');
 
 const ROOT = path.join(__dirname, '..');
 const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
@@ -382,6 +383,16 @@ function registerWebmcpRoutes(app) {
       filters: req.query,
       sponsorRail: presentSponsorRail(),
       promoteOffer: getPromoteOffer(),
+      jsonLd: collectionPage({
+        url: `${SITE_BASE}/webmcp`,
+        name: 'WebMCP Directory',
+        description:
+          'Find websites that expose structured WebMCP tools for AI agents. Search by site, tool, capability, or category — and inspect JSON schemas.',
+        items: items.map((site) => ({
+          name: site.name || site.host,
+          url: `${SITE_BASE}/webmcp/sites/${site.host}`,
+        })),
+      }),
     }));
   });
 
@@ -398,6 +409,15 @@ function registerWebmcpRoutes(app) {
       total,
       pages,
       filters: req.query,
+      jsonLd: collectionPage({
+        url: `${SITE_BASE}/webmcp/tools`,
+        name: 'WebMCP tools across the web',
+        description: 'Search WebMCP tools across websites — names, descriptions, and input schema properties.',
+        items: items.map((tool) => ({
+          name: tool.name,
+          url: `${SITE_BASE}/webmcp/sites/${tool.host}?tool=${encodeURIComponent(tool.name)}`,
+        })),
+      }),
     }));
   });
 
@@ -418,6 +438,15 @@ function registerWebmcpRoutes(app) {
       total,
       pages,
       filters: req.query,
+      jsonLd: collectionPage({
+        url: `${SITE_BASE}/webmcp/categories/${slug}`,
+        name: `${cat.name} WebMCP websites`,
+        description: `Browse WebMCP-enabled websites in ${cat.name}: tools, schemas, and verification status.`,
+        items: items.map((site) => ({
+          name: site.name || site.host,
+          url: `${SITE_BASE}/webmcp/sites/${site.host}`,
+        })),
+      }),
     }));
   });
 
@@ -427,6 +456,11 @@ function registerWebmcpRoutes(app) {
       description: 'Track browser, agent, and framework support for WebMCP — with evidence links and checked dates.',
       canonicalUrl: `${SITE_BASE}/webmcp/ecosystem`,
       entries: loadCatalog().ecosystemEntries,
+      jsonLd: webPage({
+        url: `${SITE_BASE}/webmcp/ecosystem`,
+        name: 'WebMCP ecosystem & compatibility',
+        description: 'Track browser, agent, and framework support for WebMCP — with evidence links and checked dates.',
+      }),
     }));
   });
 
@@ -438,6 +472,12 @@ function registerWebmcpRoutes(app) {
         'Interactive demo of Influzer.ai’s document.modelContext WebMCP tools. Search the WebMCP and MCP directories, inspect schemas, and run executeTool() in the browser.',
       canonicalUrl: `${SITE_BASE}/webmcp/demo`,
       tools: manifest.tools || [],
+      jsonLd: webPage({
+        url: `${SITE_BASE}/webmcp/demo`,
+        name: 'Influzer.ai WebMCP demo',
+        description:
+          'Interactive demo of Influzer.ai’s document.modelContext WebMCP tools. Search the WebMCP and MCP directories, inspect schemas, and run executeTool() in the browser.',
+      }),
     }));
   });
 
@@ -467,6 +507,15 @@ function registerWebmcpRoutes(app) {
       description: 'Curated WebMCP specifications, browser docs, testing tools, and Influzer implementation guides.',
       canonicalUrl: `${SITE_BASE}/webmcp/resources`,
       resources: loadCatalog().resources,
+      jsonLd: collectionPage({
+        url: `${SITE_BASE}/webmcp/resources`,
+        name: 'WebMCP resources',
+        description: 'Curated WebMCP specifications, browser docs, testing tools, and Influzer implementation guides.',
+        items: loadCatalog().resources.map((resource) => ({
+          name: resource.title,
+          url: resource.canonical_url,
+        })),
+      }),
     }));
   });
 
@@ -476,6 +525,12 @@ function registerWebmcpRoutes(app) {
       description:
         'How Influzer’s WebMCP Directory works, how it differs from MCP servers, and what “verified” means.',
       canonicalUrl: `${SITE_BASE}/webmcp/about`,
+      jsonLd: webPage({
+        url: `${SITE_BASE}/webmcp/about`,
+        name: 'About the Influzer WebMCP Directory',
+        description:
+          'How Influzer’s WebMCP Directory works, how it differs from MCP servers, and what “verified” means.',
+      }),
     }));
   });
 
@@ -573,6 +628,7 @@ function registerWebmcpRoutes(app) {
       scorecard: site.scorecard || null,
       noindex: !indexable,
       robotsContent: indexable ? undefined : 'noindex, follow',
+      jsonLd: webmcpSitePage({ site, pageUrl: `${SITE_BASE}/webmcp/sites/${site.host}` }),
     }));
   });
 

@@ -8,6 +8,9 @@
   const grid = document.getElementById('mcpGrid');
   if (!grid || typeof window.renderRegistryDirCard !== 'function' || !queryApi) return;
 
+  const staticList = document.getElementById('mcpStaticList');
+  if (staticList) staticList.hidden = true;
+
   const countEl = document.getElementById('mcpCount');
   const emptyEl = document.getElementById('mcpEmpty');
   const filtersEl = document.getElementById('mcpFilters');
@@ -285,6 +288,7 @@
       .then(function (r) { return r.json(); })
       .then(applyCatalog)
       .catch(function () {
+        if (staticList) staticList.hidden = false;
         if (loadingEl) {
           loadingEl.hidden = false;
           loadingEl.textContent = 'Could not load catalog. Refresh to try again.';

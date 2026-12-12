@@ -49,6 +49,16 @@ const MARKDOWN_ALIASES = {
   '/mcp.md': '/mcp.md',
   '/webmcp': '/webmcp.md',
   '/webmcp.md': '/webmcp.md',
+  '/methodology': '/methodology.md',
+  '/methodology.md': '/methodology.md',
+  '/insights': '/insights.md',
+  '/insights.md': '/insights.md',
+  '/news': '/news.md',
+  '/news.md': '/news.md',
+  '/recipes': '/recipes.md',
+  '/recipes.md': '/recipes.md',
+  '/mcp/discovery/setup': '/mcp/discovery/setup.md',
+  '/mcp/discovery/setup.md': '/mcp/discovery/setup.md',
 };
 
 function wantsMarkdown(req) {
@@ -139,8 +149,22 @@ function linkHeaderFor(path) {
   return links.join(', ');
 }
 
+function methodologyMarkdown() {
+  const { getMethodology } = require('../data/mcp-methodology');
+  const page = getMethodology();
+  const lines = [`# ${page.title}`, '', page.summary, '', '## What is tested'];
+  page.tested.forEach((item) => lines.push(`- ${item}`));
+  lines.push('', '## Cadence');
+  page.cadence.forEach((item) => lines.push(`- ${item}`));
+  lines.push('', '## What a handshake does not prove');
+  page.notProven.forEach((item) => lines.push(`- ${item}`));
+  lines.push('', `The full grade table is the HTML page at ${SITE}/methodology.`);
+  return lines.join('\n');
+}
+
 function markdownDocument(pathname) {
   const key = pathname === '/index.md' ? '/' : pathname.replace(/\.md$/, '') || '/';
+  if (key === '/methodology') return methodologyMarkdown();
   return PAGES[key] || null;
 }
 
@@ -163,7 +187,11 @@ A handshake is a timed HTTPS initialize and tools/list. It is not a safety score
 - [About](${SITE}/about.md)
 - [MCP directory](${SITE}/mcp.md)
 - [WebMCP directory](${SITE}/webmcp.md)
-- [Discovery setup](${SITE}/mcp/discovery/setup)
+- [Methodology](${SITE}/methodology.md)
+- [Insights](${SITE}/insights.md)
+- [Briefs](${SITE}/news.md)
+- [Recipes](${SITE}/recipes.md)
+- [Discovery setup](${SITE}/mcp/discovery/setup.md)
 - [Agent skill](${SITE}/skills/influzer-mcp/SKILL.md)
 - [Privacy](${SITE}/privacy.md)
 - [Contact](${SITE}/support.md)
@@ -222,6 +250,26 @@ Each listing has the tool list, the connection URL, and the setup. For a machine
 Browse websites that declare tools for agents at ${SITE}/webmcp. Every public site is linked from ${SITE}/webmcp/browse.
 
 WebMCP is a site declaring tools in the browser. It is not an MCP server.
+`,
+  '/insights': `# Insights
+
+Original articles on AI, leadership, and product. The HTML index is ${SITE}/insights. Each article is a BlogPosting page at ${SITE}/insights/{slug}.
+`,
+  '/news': `# MCP Briefs
+
+Short Influzer-written notes on the MCP ecosystem. The HTML index is ${SITE}/news. Each brief is a NewsArticle at ${SITE}/news/{slug}.
+`,
+  '/recipes': `# MCP Recipes
+
+Practical examples for real tasks that use one or more MCP servers. The HTML index is ${SITE}/recipes. Submissions are reviewed before they are published.
+`,
+  '/mcp/discovery/setup': `# Connect Influzer MCP Discovery
+
+The read-only Discovery server is ${SITE}/mcp/discovery. It needs no API key. The HTML guide at ${SITE}/mcp/discovery/setup has the steps for Claude, ChatGPT, Cursor, and Claude Code.
+
+Tools: search_mcp_servers, get_mcp_server, recommend_mcp_servers, list_mcp_topics.
+
+A handshake result is not a safety score.
 `,
 };
 

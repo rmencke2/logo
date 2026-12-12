@@ -52,10 +52,17 @@ assert.match(home, /Find websites agents can actually use/);
 assert.doesNotMatch(home, /successful handshake in the last 7 days/);
 assert.match(markdownDocument('/about'), /Rasmus Mencke/);
 assert.match(markdownDocument('/about'), /hello@influzer\.ai/);
+assert.match(markdownDocument('/methodology'), /not a safety score/);
+assert.match(markdownDocument('/insights.md'), /BlogPosting/);
+assert.match(markdownDocument('/news'), /NewsArticle/);
+assert.match(markdownDocument('/recipes.md'), /MCP Recipes/);
+assert.match(markdownDocument('/mcp/discovery/setup'), /search_mcp_servers/);
 assert.match(notFoundMarkdown(), /Page not found/);
+assert.match(linkHeaderFor('/methodology'), /methodology\.md/);
 
 const llms = buildLlmsTxt({});
 assert.match(llms, /\/about/);
+assert.match(llms, /methodology\.md/);
 assert.match(llms, /server-card\.json/);
 assert.doesNotMatch(llms, /\/api\/v1\/install/);
 

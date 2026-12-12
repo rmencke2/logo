@@ -14,6 +14,7 @@
       ogDescription: 'See LLM cost per project and agent, route with model=auto, and shadow cheaper models on real traffic to project savings. Your keys. Apache-2.0.',
       ogUrl: 'https://www.influzer.ai/modelspend',
     }) %>
+    <%- include('partials/json-ld') %>
     <%- include('partials/favicon-links') %>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,6 +25,7 @@
   <body class="registry-page ms-page">
     <%- include('partials/home-header') %>
 
+    <main id="main">
     <header class="ms-hero" aria-labelledby="msBrand">
       <div class="ms-hero__grid" aria-hidden="true"></div>
       <div class="ms-hero__glow" aria-hidden="true"></div>
@@ -50,7 +52,7 @@
         </div>
         <p class="ms-meta">Apache-2.0 · Python 3.10+ · beta <%= releaseTag %></p>
 
-        <aside class="ms-visual" aria-hidden="true">
+        <aside class="ms-visual">
           <div class="ms-meter">
             <p class="ms-meter__label">Savings preview</p>
             <div class="ms-meter__row">
@@ -145,6 +147,7 @@ modelspend savings</code></pre>
         </div>
       </div>
     </section>
+    </main>
 
     <%- include('partials/registry-footer') %>
 

@@ -7,6 +7,7 @@
     <meta name="description" content="<%= description %>" />
     <link rel="canonical" href="<%= canonicalUrl %>" />
     <%- include('partials/seo-social', { ogTitle: title, ogDescription: description, ogUrl: canonicalUrl }) %>
+    <%- include('partials/json-ld') %>
     <%- include('partials/favicon-links') %>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
@@ -14,7 +15,7 @@
   </head>
   <body class="registry-page webmcp-page">
     <%- include('partials/home-header') %>
-    <main class="dir-shell webmcp-demo" style="padding:2rem 1rem 3rem;">
+    <main class="dir-shell webmcp-demo" id="main" style="padding:2rem 1rem 3rem;">
       <p class="webmcp-note"><a href="/webmcp">← WebMCP Directory</a></p>
 
       <header class="webmcp-demo__hero">

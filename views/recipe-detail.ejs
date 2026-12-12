@@ -25,7 +25,7 @@
   </head>
   <body class="registry-page recipes-page">
     <%- include('partials/home-header') %>
-    <main class="recipes-main" data-recipe-id="<%= recipe.id %>" data-recipe-slug="<%= recipe.slug %>">
+    <main class="recipes-main" id="main" data-recipe-id="<%= recipe.id %>" data-recipe-slug="<%= recipe.slug %>">
       <% if (isPreview) { %>
         <div class="recipe-banner recipe-banner--preview" role="status">
           Preview — not published. <a href="/recipes/<%= recipe.slug %>/edit">Back to editor</a>

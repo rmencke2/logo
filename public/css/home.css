@@ -122,16 +122,19 @@ body.registry-page.site-header-active {
   padding-top: 0;
 }
 
-.home-page .skip-link {
+.home-page .skip-link,
+body.registry-page > .skip-link {
   position: absolute;
   left: -9999px;
 }
 
-.home-page .skip-link:focus {
+.home-page .skip-link:focus,
+body.registry-page > .skip-link:focus {
   left: 16px;
   top: 16px;
   z-index: 100;
   background: var(--hp-card);
+  color: var(--hp-text);
   padding: 8px 12px;
   border-radius: 6px;
 }

@@ -94,10 +94,10 @@
 
       <div class="dir-controls">
         <nav class="dir-tabs" aria-label="Directory scope">
-          <a href="/mcp" class="<%= catalogScope === 'top' ? 'is-active' : '' %>">Top 100</a>
+          <a href="/mcp" class="<%= catalogScope === 'top' ? 'is-active' : '' %>"<%- catalogScope === 'top' ? ' aria-current="page"' : '' %>>Top 100</a>
           <a href="/mcp/scoreboard">Scoreboard</a>
           <a href="/mcp/changes">Changes</a>
-          <a href="/mcp/all" class="<%= catalogScope === 'all' ? 'is-active' : '' %>">Full directory<% if (heroStats && heroStats.copy && heroStats.copy.listed != null) { %> (<%= heroStats.copy.listed %>)<% } %></a>
+          <a href="/mcp/all" class="<%= catalogScope === 'all' ? 'is-active' : '' %>"<%- catalogScope === 'all' ? ' aria-current="page"' : '' %>>Full directory<% if (heroStats && heroStats.copy && heroStats.copy.listed != null) { %> (<%= heroStats.copy.listed %>)<% } %></a>
         </nav>
         <div class="dir-search">
           <span class="dir-search__glyph" aria-hidden="true">⌕</span>
@@ -182,6 +182,27 @@
       <% } %>
 
       <p class="dir-loading" id="mcpLoading"<%= (typeof previewServers !== 'undefined' && previewServers && previewServers.length) || (typeof inlineCatalogJson !== 'undefined' && inlineCatalogJson) ? ' hidden' : '' %>>Loading MCP server catalog…</p>
+
+      <% if (typeof previewServers !== 'undefined' && previewServers && previewServers.length) { %>
+        <nav class="dir-static" id="mcpStaticList" aria-label="<%= catalogScope === 'top' ? 'Top MCP servers' : 'MCP servers' %>">
+          <ul class="dir-grid">
+            <% previewServers.forEach(function(server) { %>
+              <li>
+                <a class="dir-card" href="/mcp/<%= server.slug %>">
+                  <div class="dir-card__name"><%= server.name %></div>
+                  <% if (server.description) { %>
+                    <p class="dir-card__desc"><%= String(server.description).replace(/\s+/g, ' ').trim().slice(0, 140) %></p>
+                  <% } %>
+                  <% if (server.category) { %>
+                    <div class="dir-card__foot"><span class="dir-card__cat"><%= server.category %></span></div>
+                  <% } %>
+                </a>
+              </li>
+            <% }); %>
+          </ul>
+          <p class="dir-static__more"><a href="/mcp/browse">Every listing, page by page</a></p>
+        </nav>
+      <% } %>
 
       <div
         class="dir-grid"

@@ -15,6 +15,7 @@ const {
 } = require('./mcpRecipeMarkdown');
 
 const SITE_BASE_URL = 'https://www.influzer.ai';
+const { collectionPage } = require('./pageJsonLd');
 
 const USE_CASES = [
   'Productivity',
@@ -1113,6 +1114,8 @@ function recipePageLocals(extra = {}) {
 function registerMcpRecipeRoutes(app) {
   // —— Public pages ——
   app.get('/recipes', async (req, res) => {
+    const { tryMarkdown } = require('./agentReadability');
+    if (tryMarkdown(req, res)) return;
     try {
       const db = await getDatabase();
       const q = cleanText(String(req.query.q || ''), 120);
@@ -1132,6 +1135,16 @@ function registerMcpRecipeRoutes(app) {
           total: result.total,
           filters: { q, use_case: useCase, server, client },
           loadError: null,
+          jsonLd: collectionPage({
+            url: `${SITE_BASE_URL}/recipes`,
+            name: 'MCP Recipes',
+            description:
+              'Practical, community-shared examples for accomplishing real tasks with one or more MCP servers.',
+            items: result.recipes.map((recipe) => ({
+              name: recipe.revision?.title,
+              url: `${SITE_BASE_URL}/recipes/${recipe.slug}`,
+            })),
+          }),
         }),
       );
     } catch (error) {

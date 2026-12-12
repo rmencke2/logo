@@ -22,6 +22,7 @@ const {
   submitPromoteRequest,
 } = require('./mcpPromoteService');
 const { LIST_ORDER } = require('./mcpListOrder');
+const { collectionPage } = require('./pageJsonLd');
 
 const STATUS_ORDER = ['live_ok', 'auth_required', 'unreachable', 'not_probed', 'local_unprobed'];
 
@@ -181,6 +182,15 @@ function registerMcpScoreboardRoutes(app) {
       filter: String(req.query.status || '').trim(),
       assetVersion: scoreboardAssetVersion(),
       navPath: req.path,
+      jsonLd: collectionPage({
+        url: 'https://www.influzer.ai/mcp/scoreboard',
+        name: 'MCP handshake scoreboard',
+        description:
+          'Handshake status for the Top 100. Organic rows follow catalog order, not last handshake. Sponsored pins are labeled ads above the table. Not a safe-to-install badge.',
+        items: (board.rows || [])
+          .filter((row) => String(row.page_url || '').startsWith('/mcp/'))
+          .map((row) => ({ name: row.name, url: row.page_url })),
+      }),
     });
   });
 
