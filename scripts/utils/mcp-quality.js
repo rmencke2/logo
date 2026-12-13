@@ -429,6 +429,7 @@ function summarizeQuality(quality) {
     live_status: quality.live_status,
     live_status_label: quality.live_status_label,
     auth_gate: quality.auth_gate,
+    auth_gate_label: quality.auth_gate_label,
     tools_source: quality.tools_source,
     tools_indexed: quality.tools_indexed,
     demoware_tier: quality.demoware_tier,
