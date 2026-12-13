@@ -2975,8 +2975,13 @@
             alertEl.innerHTML =
               '<div class="success">Awaiting submitter reply — still in the pending queue.</div>';
           } else if (data.alreadyInCatalog) {
+            const conflictSlug = String(preview.slug || sub.slug || '').trim();
+            const conflictHref = conflictSlug
+              ? `/mcp/${encodeURIComponent(conflictSlug)}`
+              : '/mcp';
+            const conflictLabel = conflictSlug ? `/mcp/${escapeHtml(conflictSlug)}` : 'catalog listing';
             alertEl.innerHTML =
-              '<div class="error">A server with this slug already exists in the catalog. Adjust the slug before approving.</div>';
+              `<div class="error">A server with this slug already exists in the catalog. Open <a href="${conflictHref}" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:underline;">${conflictLabel}</a> to check it, or adjust the slug before approving.</div>`;
           } else {
             alertEl.innerHTML = '';
           }
@@ -3357,9 +3362,18 @@
     document.querySelectorAll('.modal').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
-          modal.classList.remove('active');
+          closeModal(modal.id);
         }
       });
+    });
+
+    // Close the topmost open modal with Escape
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openModal = [...document.querySelectorAll('.modal.active')].pop();
+      if (!openModal || !openModal.id) return;
+      event.preventDefault();
+      closeModal(openModal.id);
     });
 
     async function loadRecipeModeration() {
