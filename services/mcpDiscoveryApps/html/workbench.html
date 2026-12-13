@@ -535,14 +535,16 @@
     panel.appendChild(textEl('h2', 'Health — ' + (data.name || data.slug || '')));
     panel.appendChild(textEl('p', data.note || 'Catalog / probe cache signals — not a SAFE badge.', 'lead'));
     const rows = [
-      ['Live status', data.live_status_label || data.live_status],
-      ['Auth gate', data.auth_gate],
+      ['Probe state', data.probe_label || data.probe_state || data.live_status_label || data.live_status],
+      ['Probe reason', data.probe_reason || '—'],
+      ['Auth gate', data.auth_gate_label || data.auth_gate],
       ['Tools indexed', data.tool_count],
       ['Tools source', data.tools_source],
       ['Probed at', data.probed_at || '—'],
       ['Transport', data.transport],
       ['Remote URL', data.remote_url || 'none'],
-      ['Last commit', 'not in catalog'],
+      ['License', data.license || 'not in catalog'],
+      ['Last commit', data.last_commit || 'not in catalog'],
     ];
     rows.forEach(function (pair) {
       panel.appendChild(textEl('p', pair[0] + ': ' + (pair[1] == null ? '—' : pair[1])));
@@ -564,6 +566,11 @@
       rec.className = 'recommend';
       rec.textContent = data.recommendation;
       panel.appendChild(rec);
+    }
+    if (data && Array.isArray(data.gaps) && data.gaps.length) {
+      data.gaps.forEach(function (g) {
+        panel.appendChild(textEl('p', g.message || ('No match for ' + (g.product || 'product')), 'lead'));
+      });
     }
 
     // Seed stack from recommended servers once (silent to avoid re-render loop)

@@ -1,9 +1,11 @@
 /**
  * Match MCP catalog servers to topic hub definitions.
+ * Curated preferredSlugs + Top 100 dominate; keyword/pattern scoring is secondary.
  */
 
-const { getAllMcpServers } = require('./mcpDirectoryService');
+const { getAllMcpServers, getTop100McpServers, findMcpServerBySlug, isInTop100 } = require('./mcpDirectoryService');
 const { getMcpTopicBySlug, getAllMcpTopics } = require('../data/mcp-topics');
+const { isGeneratedOrLowQuality, qualityTieBreak } = require('./mcpDiscoveryRelevance');
 
 function haystack(server) {
   const toolText = (server.tools || [])
@@ -18,61 +20,111 @@ function haystack(server) {
  */
 function scoreServerForTopic(topic, server) {
   const text = haystack(server);
+  const slug = String(server.slug || '').toLowerCase();
   let score = 0;
+  let keywordHits = 0;
+  let toolPatternHits = 0;
 
-  for (const kw of topic.keywords) {
-    if (text.includes(kw.toLowerCase())) score += 3;
+  for (const kw of topic.keywords || []) {
+    const k = String(kw).toLowerCase();
+    // Prefer slug/name token hits over loose description substring matches.
+    const name = String(server.name || '').toLowerCase();
+    if (slug === k || slug.split('-').includes(k) || name === k || name.split(/\s+/).includes(k)) {
+      score += 14;
+      keywordHits += 1;
+    } else if (text.includes(k)) {
+      score += 3;
+      keywordHits += 1;
+    }
   }
-
-  if (topic.categories.includes(server.category)) score += 2;
 
   for (const tool of server.tools || []) {
     const toolStr = `${tool.name} ${tool.description || ''}`;
-    for (const pat of topic.toolPatterns) {
+    for (const pat of topic.toolPatterns || []) {
       if (pat.test(toolStr)) {
-        score += 8;
+        score += 12;
+        toolPatternHits += 1;
         break;
       }
     }
   }
 
-  for (const pat of topic.toolPatterns) {
-    if (pat.test(server.name) || pat.test(server.description || '')) score += 4;
-  }
+  // Require slug/name keyword or a real tool-pattern hit — not category/stars alone.
+  if (keywordHits === 0 && toolPatternHits === 0) return 0;
 
-  if (server.official) score += 5;
-  score += Math.min(server.stars || 0, 5000) / 1000;
-  score += Math.min((server.tools?.length || 0) * 0.5, 10);
+  if ((topic.categories || []).includes(server.category)) score += 1;
+  if (server.official) score += 2;
+  score += Math.min(server.stars || 0, 5000) / 2500;
+  score += Math.min((server.tools?.length || 0) * 0.2, 4);
+  if (isInTop100(server.slug)) score += 15;
+  if (isGeneratedOrLowQuality(server)) score -= 40;
 
   return score;
 }
 
 /**
  * @param {string} topicSlug
- * @param {{ limit?: number, minScore?: number }} [opts]
+ * @param {{ limit?: number, minScore?: number, includeGenerated?: boolean }} [opts]
  */
 function getServersForTopic(topicSlug, opts = {}) {
   const topic = getMcpTopicBySlug(topicSlug);
   if (!topic) return { topic: null, servers: [], total: 0 };
 
   const limit = opts.limit ?? 60;
-  const minScore = opts.minScore ?? 6;
+  const minScore = opts.minScore ?? 18;
+  const includeGenerated = Boolean(opts.includeGenerated);
 
+  const preferred = [];
+  const seen = new Set();
+  for (const slug of topic.preferredSlugs || []) {
+    const server = findMcpServerBySlug(slug);
+    if (!server || seen.has(server.slug)) continue;
+    if (!includeGenerated && isGeneratedOrLowQuality(server)) continue;
+    seen.add(server.slug);
+    preferred.push(server);
+  }
+
+  const top100Boost = new Set(getTop100McpServers().map((s) => s.slug));
   const ranked = getAllMcpServers()
-    .map((server) => ({ server, score: scoreServerForTopic(topic, server) }))
+    .filter((server) => !seen.has(server.slug))
+    .filter((server) => includeGenerated || !isGeneratedOrLowQuality(server))
+    .map((server) => ({
+      server,
+      score: scoreServerForTopic(topic, server),
+      tie: qualityTieBreak(server, { inTop100: top100Boost.has(server.slug) }),
+    }))
     .filter((row) => row.score >= minScore)
-    .sort((a, b) => b.score - a.score || (b.server.stars || 0) - (a.server.stars || 0));
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.tie - a.tie ||
+        (b.server.stars || 0) - (a.server.stars || 0) ||
+        String(a.server.slug).localeCompare(String(b.server.slug)),
+    );
+
+  // Prefer Top 100 topical matches ahead of long-tail noise within the scored set.
+  ranked.sort((a, b) => {
+    const aTop = top100Boost.has(a.server.slug) ? 1 : 0;
+    const bTop = top100Boost.has(b.server.slug) ? 1 : 0;
+    if (aTop !== bTop) return bTop - aTop;
+    return b.score - a.score || b.tie - a.tie;
+  });
+
+  const rest = ranked.map((r) => r.server);
+  const combined = [...preferred, ...rest];
+  const total = combined.length;
 
   return {
     topic,
-    servers: ranked.slice(0, limit).map((r) => r.server),
-    total: ranked.length,
+    servers: typeof limit === 'number' && limit >= 0 ? combined.slice(0, limit) : combined,
+    total,
+    preferred_count: preferred.length,
   };
 }
 
 function getTopicSummaries() {
   return getAllMcpTopics().map((topic) => {
-    const { total } = getServersForTopic(topic.slug, { limit: 0, minScore: 6 });
+    const { total } = getServersForTopic(topic.slug, { limit: 0, minScore: 10 });
     return {
       slug: topic.slug,
       title: topic.title,

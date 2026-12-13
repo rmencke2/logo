@@ -1,0 +1,163 @@
+'use strict';
+
+/**
+ * Regression + golden relevance tests for Influzer Discovery ranking.
+ */
+
+const assert = require('node:assert/strict');
+const {
+  searchMcpServers,
+  recommendMcpServers,
+  buildMcpStack,
+  checkMcpServerHealth,
+  handleToolCall,
+  textSummary,
+} = require('../services/mcpDiscoveryTools');
+const { textRelevance, isGeneratedOrLowQuality, buildProbePresentation } = require('../services/mcpDiscoveryRelevance');
+const { findMcpServerBySlug, getAllMcpServers } = require('../services/mcpDirectoryService');
+
+/** @type {Array<{ query: string, expectTopIncludes?: string[], expectTopAnyOf?: string[], maxTotal?: number }>} */
+const GOLDEN = [
+  { query: 'postgres', expectTopIncludes: ['postgres'], maxTotal: 80 },
+  { query: 'github', expectTopIncludes: ['github'], maxTotal: 120 },
+  { query: 'playwright', expectTopAnyOf: ['playwright-mcp', 'playwright'], maxTotal: 80 },
+  { query: 'browser automation', expectTopAnyOf: ['playwright-mcp', 'playwright'], maxTotal: 200 },
+  { query: 'rag', maxTotal: 200 },
+  { query: 'pdf', maxTotal: 200 },
+  { query: 'openapi', maxTotal: 200 },
+  { query: 'coding agent', maxTotal: 80 },
+  { query: 'zendesk', maxTotal: 20 },
+  { query: 'linear', expectTopIncludes: ['linear'], maxTotal: 40 },
+  { query: 'slack', maxTotal: 80 },
+  { query: 'stripe', expectTopIncludes: ['stripe'], maxTotal: 40 },
+  { query: 'firecrawl', expectTopIncludes: ['firecrawl'], maxTotal: 40 },
+  { query: 'jira', expectTopIncludes: ['jira'], maxTotal: 40 },
+  { query: 'gitlab', expectTopIncludes: ['gitlab'], maxTotal: 40 },
+  { query: 'context7', expectTopIncludes: ['context7'], maxTotal: 40 },
+  { query: 'chroma', expectTopIncludes: ['chroma'], maxTotal: 40 },
+  { query: 'memory', expectTopIncludes: ['memory'], maxTotal: 80 },
+  { query: 'create_issue', maxTotal: 120 },
+  { query: 'scrape', maxTotal: 200 },
+];
+
+async function main() {
+  // --- Repro 1: stack builder ---
+  const stack = buildMcpStack({
+    goal: 'support bot that reads Zendesk and writes to Linear',
+    limit: 4,
+  });
+  assert.equal(stack.view, 'stack');
+  const stackSlugs = stack.servers.map((s) => s.slug);
+  assert.ok(stackSlugs.includes('linear'), `expected linear in stack, got ${stackSlugs}`);
+  assert.ok(
+    !stackSlugs.some((s) => /eximagent|todoist|taplio|brandlio/i.test(s)),
+    `unrelated fillers in stack: ${stackSlugs}`,
+  );
+  assert.ok(
+    (stack.gaps || []).some((g) => /zendesk/i.test(g.product) || /zendesk/i.test(g.message)),
+    'expected explicit Zendesk gap',
+  );
+  for (const s of stack.servers) {
+    assert.ok(s.reason && String(s.reason).length > 3, 'each stack server needs a reason');
+  }
+
+  // --- Repro 2: postgres search count + ranking ---
+  const search = searchMcpServers({ query: 'postgres', limit: 5 });
+  assert.ok(search.total_matches < 200, `postgres total too high: ${search.total_matches}`);
+  assert.ok(search.total_matches >= 1);
+  assert.equal(search.shown, search.servers.length);
+  assert.equal(search.servers[0].slug, 'postgres');
+  assert.ok(!search.servers.some((s) => String(s.slug).startsWith('ai-getvda-')));
+  assert.match(textSummary(search), /Found \d+ for/);
+  assert.ok(!/Found 15\d{3}/.test(textSummary(search)), 'must not report whole-catalog count');
+
+  const withGen = searchMcpServers({ query: 'postgres', limit: 8, include_generated: true });
+  assert.ok(withGen.total_matches >= search.total_matches);
+
+  // --- Repro 3: coding agent recommend ---
+  const rec = recommendMcpServers({ use_case: 'coding agent', limit: 8 });
+  assert.equal(rec.topic_slug, 'coding-agent-mcp');
+  assert.ok(rec.total_matches < 500, `coding-agent total too high: ${rec.total_matches}`);
+  assert.ok(rec.preferred_count >= 3);
+  const top = rec.servers.map((s) => s.slug);
+  assert.ok(top.includes('github'), `github missing from coding recommendations: ${top}`);
+  assert.ok(!top.slice(0, 5).includes('postman'), 'postman should not dominate coding hub');
+  assert.ok(!top.slice(0, 5).some((s) => /openlibrary|sansfiction|summiz/i.test(s)));
+
+  // --- Health probe states ---
+  const postgres = findMcpServerBySlug('postgres');
+  assert.ok(postgres);
+  const probe = buildProbePresentation(postgres, postgres.quality);
+  assert.equal(probe.probe_reason, 'local_stdio_only');
+  assert.equal(probe.probe_state, 'not_probed');
+
+  const health = await checkMcpServerHealth({ slug: 'postgres' });
+  assert.equal(health.probe_state, 'not_probed');
+  assert.equal(health.probe_reason, 'local_stdio_only');
+  assert.match(String(health.probe_label), /Local only/i);
+  assert.ok(['not_in_catalog', health.last_commit].includes(health.last_commit) || health.last_commit);
+  assert.equal(health.quality?.safety_badge ?? null, null);
+
+  const liveDisc = await checkMcpServerHealth({ slug: 'influzer-mcp-discovery' });
+  assert.ok(['probed_ok', 'probed_failing', 'not_probed'].includes(liveDisc.probe_state));
+
+  // --- Generated heuristic ---
+  const getvda = getAllMcpServers().find((s) => String(s.slug).startsWith('ai-getvda-'));
+  if (getvda) assert.equal(isGeneratedOrLowQuality(getvda), true);
+  assert.equal(isGeneratedOrLowQuality(postgres), false);
+
+  // --- Golden relevance set ---
+  for (const caseRow of GOLDEN) {
+    const result =
+      caseRow.query === 'coding agent'
+        ? recommendMcpServers({ use_case: caseRow.query, limit: 5 })
+        : searchMcpServers({ query: caseRow.query, limit: 5 });
+    if (typeof caseRow.maxTotal === 'number') {
+      assert.ok(
+        (result.total_matches || 0) <= caseRow.maxTotal,
+        `${caseRow.query}: total ${result.total_matches} > ${caseRow.maxTotal}`,
+      );
+    }
+    const slugs = (result.servers || []).map((s) => s.slug);
+    if (caseRow.expectTopIncludes) {
+      for (const need of caseRow.expectTopIncludes) {
+        assert.ok(slugs.includes(need), `${caseRow.query}: expected ${need} in ${slugs}`);
+      }
+    }
+    if (caseRow.expectTopAnyOf) {
+      assert.ok(
+        caseRow.expectTopAnyOf.some((s) => slugs.includes(s)),
+        `${caseRow.query}: expected one of ${caseRow.expectTopAnyOf} in ${slugs}`,
+      );
+    }
+    // Exact name queries should rank exact slug first when present
+    const exact = findMcpServerBySlug(caseRow.query);
+    if (exact && result.servers?.length) {
+      assert.equal(result.servers[0].slug, exact.slug, `${caseRow.query} exact should rank first`);
+    }
+  }
+
+  // text relevance: quality alone is not a match
+  const noisy = getAllMcpServers().find((s) => !/postgres/i.test(hay(s)) && (s.stars || 0) > 100);
+  if (noisy) {
+    assert.equal(textRelevance(noisy, 'postgres').tier, 0);
+  }
+
+  // Dual payload still compact
+  const dual = await handleToolCall('search_mcp_servers', { query: 'github', limit: 3 });
+  assert.ok(dual.content[0].text.length < 2000);
+  assert.ok(dual.structuredContent.servers);
+  assert.ok(typeof dual.structuredContent.total_matches === 'number');
+  assert.ok(typeof dual.structuredContent.shown === 'number');
+
+  console.log('mcp discovery relevance tests passed');
+}
+
+function hay(server) {
+  return `${server.slug} ${server.name} ${server.description || ''}`.toLowerCase();
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

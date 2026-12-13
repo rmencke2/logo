@@ -75,7 +75,12 @@ async function main() {
     slugs: ['github', 'playwright-mcp'],
   });
   assert.equal(compare.structuredContent.view, 'compare');
-  assert.ok(compare.structuredContent.missing_fields.includes('license'));
+  assert.ok(Array.isArray(compare.structuredContent.missing_fields));
+  assert.ok(compare.structuredContent.servers.length >= 1);
+  for (const row of compare.structuredContent.servers) {
+    assert.ok(row.license === 'not_in_catalog' || typeof row.license === 'string');
+    assert.ok(row.last_commit === 'not_in_catalog' || typeof row.last_commit === 'string');
+  }
 
   const config = await handleToolCall('generate_mcp_config', {
     slug: 'influzer-mcp-discovery',
@@ -89,7 +94,13 @@ async function main() {
     slug: 'influzer-mcp-discovery',
   });
   assert.equal(health.structuredContent.view, 'health');
-  assert.equal(health.structuredContent.last_commit, 'not_in_catalog');
+  assert.ok(['probed_ok', 'probed_failing', 'not_probed'].includes(health.structuredContent.probe_state));
+  assert.ok(health.structuredContent.probe_reason);
+  assert.ok(
+    health.structuredContent.last_commit === 'not_in_catalog' ||
+      typeof health.structuredContent.last_commit === 'string',
+  );
+  assert.equal(health.structuredContent.safety_badge ?? null, null);
 
   const stack = await handleToolCall('build_mcp_stack', {
     goal: 'browser automation for QA',

@@ -15,9 +15,17 @@ const {
 } = require('./mcpDirectoryService');
 const { getServersForTopic } = require('./mcpTopicService');
 const { getAllMcpTopics, getMcpTopicBySlug } = require('../data/mcp-topics');
-const { qualityRankBoost, summarizeQuality } = require('../scripts/utils/mcp-quality');
+const { summarizeQuality } = require('../scripts/utils/mcp-quality');
 const { slimInstallForAgent, buildInstallSnippets } = require('./mcpInstallSnippets');
 const { workbenchToolMeta, READ_ONLY_ANNOTATIONS } = require('./mcpDiscoveryApps');
+const {
+  textRelevance,
+  rankByRelevance,
+  extractGoalSlots,
+  buildProbePresentation,
+  isGeneratedOrLowQuality,
+} = require('./mcpDiscoveryRelevance');
+const { lookupGithubMeta, enrichServersGithubMeta } = require('./mcpGithubMetaCache');
 
 const DEFAULT_LIMIT = 8;
 const MAX_LIMIT = 15;
@@ -51,7 +59,7 @@ const TOOL_DEFINITIONS = [
   {
     name: 'search_mcp_servers',
     description:
-      'Search the Influzer.ai MCP server directory by name, category, or tool capability (e.g. "postgres", "scrape", "create_issue"). Returns ranked summaries with honest quality signals (tools indexed, live handshake, auth gate) — never a safe-to-install badge. Opens the Discovery workbench UI in MCP Apps hosts.',
+      'Search the Influzer.ai MCP server directory by name, category, or tool capability (e.g. "postgres", "scrape", "create_issue"). Ranks exact/prefix/name matches first; quality signals are tie-breakers only. Generated/low-quality stubs (e.g. ai-getvda-*) are hidden unless include_generated=true. Returns accurate match counts — never a safe-to-install badge.',
     annotations: READ_ONLY_ANNOTATIONS,
     _meta: workbenchToolMeta(),
     inputSchema: {
@@ -68,6 +76,11 @@ const TOOL_DEFINITIONS = [
         limit: {
           type: 'number',
           description: `Max results (default ${DEFAULT_LIMIT}, max ${MAX_LIMIT})`,
+        },
+        include_generated: {
+          type: 'boolean',
+          description:
+            'Include generated/low-quality registry stubs (ai-getvda-*, zero-tool official-registry shells). Default false.',
         },
       },
       required: ['query'],
@@ -167,7 +180,7 @@ const TOOL_DEFINITIONS = [
   {
     name: 'build_mcp_stack',
     description:
-      'Recommend a small stack of MCP servers for a stated goal (e.g. "support bot that reads Zendesk and writes to Linear"). Returns ranked servers plus a short recommendation line for the workbench stack builder.',
+      'Recommend a small stack of MCP servers for a stated goal. Extracts named products (e.g. Zendesk, Linear), finds a matching server per product with a stated role, and reports explicit gaps when a product has no catalog match — never fills gaps with unrelated servers.',
     annotations: READ_ONLY_ANNOTATIONS,
     _meta: workbenchToolMeta(),
     inputSchema: {
@@ -185,6 +198,10 @@ const TOOL_DEFINITIONS = [
           type: 'number',
           description: `Max servers in the stack (default 4, max ${MAX_STACK})`,
         },
+        include_generated: {
+          type: 'boolean',
+          description: 'Include generated/low-quality stubs. Default false.',
+        },
       },
       required: ['goal'],
     },
@@ -192,7 +209,7 @@ const TOOL_DEFINITIONS = [
   {
     name: 'check_mcp_server_health',
     description:
-      'Catalog health snapshot for one server: live handshake status, auth gate, tool count, transport, remote URL, last probed time. Last-commit is not in the catalog. Does not mint a SAFE badge.',
+      'Catalog health snapshot for one server: probe_state (probed_ok / probed_failing / not_probed) with probe_reason (local_stdio_only, not_yet_scheduled, auth_required, …), auth gate, tools, transport. License/last-commit from GitHub cache when github_url exists. Not a SAFE badge.',
     annotations: READ_ONLY_ANNOTATIONS,
     _meta: workbenchToolMeta(),
     inputSchema: {
@@ -237,13 +254,6 @@ function clampLimit(limit) {
   return Math.min(Math.floor(n), MAX_LIMIT);
 }
 
-function haystack(server) {
-  const toolText = (server.tools || [])
-    .map((t) => `${t.name} ${t.description || ''}`)
-    .join(' ');
-  return `${server.name} ${server.description || ''} ${server.category || ''} ${toolText}`.toLowerCase();
-}
-
 function findServerFlexible(id) {
   const q = String(id || '').trim().toLowerCase();
   if (!q) return null;
@@ -262,42 +272,16 @@ function findServerFlexible(id) {
   const bySlugContains = all.filter((s) => s.slug === q || s.slug.startsWith(`${q}-`) || s.slug.endsWith(`-${q}`));
   if (bySlugContains.length === 1) return bySlugContains[0];
 
-  const ranked = all
-    .map((s) => ({ server: s, score: scoreSearch(s, q) }))
-    .filter((row) => row.score >= 20)
-    .sort((a, b) => b.score - a.score);
-
+  const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
+  const { ranked } = rankByRelevance(all, q, { top100Slugs, minTier: 2, limit: 1, includeGenerated: true });
   return ranked[0]?.server || null;
 }
 
+/** @deprecated kept for callers/tests that still import scoreSearch — text relevance only */
 function scoreSearch(server, query) {
-  const q = String(query || '')
-    .toLowerCase()
-    .trim();
-  if (!q) return 0;
-
-  const text = haystack(server);
-  let score = 0;
-
-  if (server.slug === q || server.name.toLowerCase() === q) score += 100;
-  if (server.slug.split('-').includes(q)) score += 40;
-  if (text.includes(q)) score += 20;
-
-  const words = q.split(/\s+/).filter(Boolean);
-  for (const word of words) {
-    if (text.includes(word)) score += 4;
-    for (const tool of server.tools || []) {
-      if (tool.name.toLowerCase().includes(word)) score += 10;
-    }
-  }
-
-  if (server.official) score += 8;
-  score += Math.min(server.stars || 0, 5000) / 500;
-  score += Math.min((server.tools?.length || 0), 20) * 0.5;
-  if (isInTop100(server.slug)) score += 6;
-  score += qualityRankBoost(server.quality);
-
-  return score;
+  const rel = textRelevance(server, query);
+  if (rel.tier <= 0) return 0;
+  return rel.score + (isInTop100(server.slug) ? 8 : 0);
 }
 
 function summarizeServer(server, { includeTools = true } = {}) {
@@ -352,26 +336,43 @@ function detailServer(server) {
   };
 }
 
-function searchMcpServers({ query, category, limit }) {
+function searchMcpServers({ query, category, limit, include_generated }) {
   const q = String(query || '').trim();
   if (!q) {
-    return { error: 'query is required', servers: [] };
+    return { error: 'query is required', servers: [], total_matches: 0, shown: 0 };
   }
 
   const max = clampLimit(limit);
-  const ranked = getAllMcpServers()
-    .filter((s) => !category || s.category === category)
-    .map((s) => ({ server: s, score: scoreSearch(s, q) }))
-    .filter((row) => row.score > 0)
-    .sort((a, b) => b.score - a.score || (b.server.stars || 0) - (a.server.stars || 0));
+  const includeGenerated = Boolean(include_generated);
+  const pool = getAllMcpServers().filter((s) => !category || s.category === category);
+  const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
+  const result = rankByRelevance(pool, q, {
+    includeGenerated,
+    top100Slugs,
+    minTier: 1,
+    limit: max,
+  });
+
+  const servers = result.ranked.map((r) => ({
+    ...summarizeServer(r.server),
+    match_reason: r.reason,
+    match_tier: r.tier,
+  }));
 
   return {
     view: 'explorer',
     query: q,
     category: category || null,
-    total_matches: ranked.length,
-    servers: ranked.slice(0, max).map((r) => summarizeServer(r.server)),
-    more: ranked.length > max ? `${SITE_BASE}/mcp/all?q=${encodeURIComponent(q)}` : null,
+    total_matches: result.total_matches,
+    shown: result.shown,
+    hidden_generated: result.hidden_generated,
+    include_generated: includeGenerated,
+    no_good_match: result.no_good_match,
+    message: result.no_good_match
+      ? `No good catalog match for “${q}”. Try a more specific name or set include_generated=true.`
+      : null,
+    servers,
+    more: result.total_matches > max ? `${SITE_BASE}/mcp/all?q=${encodeURIComponent(q)}` : null,
   };
 }
 
@@ -418,12 +419,16 @@ function resolveTopicSlug({ use_case, topic_slug }) {
   return null;
 }
 
-function recommendMcpServers({ use_case, topic_slug, limit }) {
+function recommendMcpServers({ use_case, topic_slug, limit, include_generated }) {
   const max = clampLimit(limit);
+  const includeGenerated = Boolean(include_generated);
   const resolvedSlug = resolveTopicSlug({ use_case, topic_slug });
 
   if (resolvedSlug) {
-    const { topic, servers, total } = getServersForTopic(resolvedSlug, { limit: max });
+    const { topic, servers, total, preferred_count } = getServersForTopic(resolvedSlug, {
+      limit: max,
+      includeGenerated,
+    });
     return {
       view: 'explorer',
       use_case: use_case || null,
@@ -431,6 +436,8 @@ function recommendMcpServers({ use_case, topic_slug, limit }) {
       topic_title: topic.title,
       topic_url: `${SITE_BASE}/mcp/topics/${resolvedSlug}`,
       total_matches: total,
+      shown: servers.length,
+      preferred_count: preferred_count || 0,
       servers: servers.map((s) => summarizeServer(s)),
       more: total > max ? `${SITE_BASE}/mcp/topics/${resolvedSlug}` : null,
     };
@@ -442,26 +449,28 @@ function recommendMcpServers({ use_case, topic_slug, limit }) {
       error: 'Provide use_case or topic_slug (e.g. "browser automation", "coding-agent-mcp")',
       topics_url: `${SITE_BASE}/mcp/topics`,
       servers: [],
+      total_matches: 0,
+      shown: 0,
     };
   }
 
   const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
-  const ranked = getAllMcpServers()
-    .map((s) => {
-      let score = scoreSearch(s, q);
-      if (top100Slugs.has(s.slug)) score += 12;
-      return { server: s, score };
-    })
-    .filter((row) => row.score > 0)
-    .sort((a, b) => b.score - a.score);
+  const result = rankByRelevance(getAllMcpServers(), q, {
+    includeGenerated,
+    top100Slugs,
+    minTier: 1,
+    limit: max,
+  });
 
   return {
     view: 'explorer',
     use_case: q,
     topic_slug: null,
     topic_url: `${SITE_BASE}/mcp/topics`,
-    total_matches: ranked.length,
-    servers: ranked.slice(0, max).map((r) => summarizeServer(r.server)),
+    total_matches: result.total_matches,
+    shown: result.shown,
+    no_good_match: result.no_good_match,
+    servers: result.ranked.map((r) => summarizeServer(r.server)),
     hint: 'For curated guides, call list_mcp_topics then recommend with topic_slug',
   };
 }
@@ -506,7 +515,7 @@ function normalizeSlugList(raw, { min = 1, max = MAX_COMPARE } = {}) {
   return { slugs };
 }
 
-function compareMcpServers({ slugs }) {
+async function compareMcpServers({ slugs }) {
   const normalized = normalizeSlugList(slugs, { min: 2, max: MAX_COMPARE });
   if (normalized.error) {
     return {
@@ -518,7 +527,7 @@ function compareMcpServers({ slugs }) {
     };
   }
 
-  const servers = [];
+  const rawServers = [];
   const missing = [];
   for (const slug of normalized.slugs) {
     const server = findServerFlexible(slug);
@@ -526,13 +535,21 @@ function compareMcpServers({ slugs }) {
       missing.push(slug);
       continue;
     }
-    servers.push({
-      ...summarizeServer(server),
-      stars: server.stars || 0,
-      license: 'not_in_catalog',
-      last_commit: 'not_in_catalog',
-    });
+    rawServers.push(server);
   }
+
+  const metas = await enrichServersGithubMeta(rawServers, { refresh: true, maxRefresh: 4 });
+  const servers = rawServers.map((server, i) => ({
+    ...summarizeServer(server),
+    stars: server.stars || 0,
+    github_url: server.github_url || null,
+    license: metas[i].license,
+    last_commit: metas[i].last_commit,
+  }));
+
+  const missingFields = [];
+  if (servers.some((s) => s.license === 'not_in_catalog')) missingFields.push('license');
+  if (servers.some((s) => s.last_commit === 'not_in_catalog')) missingFields.push('last_commit');
 
   let recommendation = null;
   if (servers.length >= 2) {
@@ -547,7 +564,7 @@ function compareMcpServers({ slugs }) {
       );
     });
     const top = ranked[0];
-    recommendation = `Lean ${top.name} (${top.slug}) first among this set — stronger live/auth/popularity signals in the catalog. Re-check tools/list yourself; not a SAFE badge. License/last-commit not compared (missing from catalog).`;
+    recommendation = `Lean ${top.name} (${top.slug}) first among this set — stronger live/auth/popularity signals in the catalog. Re-check tools/list yourself; not a SAFE badge.`;
   }
 
   return {
@@ -556,7 +573,7 @@ function compareMcpServers({ slugs }) {
     servers,
     missing_slugs: missing,
     recommendation,
-    missing_fields: ['license', 'last_commit'],
+    missing_fields: missingFields,
   };
 }
 
@@ -605,48 +622,104 @@ function generateMcpConfig({ slug, client }) {
   };
 }
 
-function buildMcpStack({ goal, constraints, limit }) {
+function passesConstraints(server, constraintText) {
+  if (!constraintText) return true;
+  if (constraintText.includes('remote') || constraintText.includes('https')) {
+    const t = String(server.transport || '').toLowerCase();
+    const ok = t === 'http' || t === 'sse' || Boolean(server.mcp_endpoint);
+    if (!ok) return false;
+  }
+  if (constraintText.includes('top 100') || constraintText.includes('top100')) {
+    if (!isInTop100(server.slug)) return false;
+  }
+  if (constraintText.includes('no auth')) {
+    if (server.quality?.auth_gate !== 'none_detected') return false;
+  }
+  return true;
+}
+
+function buildMcpStack({ goal, constraints, limit, include_generated }) {
   const g = String(goal || '').trim();
   if (!g) {
-    return { view: 'stack', error: 'goal is required', servers: [] };
+    return { view: 'stack', error: 'goal is required', servers: [], gaps: [] };
   }
 
   const max = Math.min(Math.max(Number(limit) || 4, 1), MAX_STACK);
   const constraintText = String(constraints || '').toLowerCase();
-  let ranked = getAllMcpServers()
-    .map((s) => ({ server: s, score: scoreSearch(s, `${g} ${constraints || ''}`) }))
-    .filter((row) => row.score > 0);
+  const includeGenerated = Boolean(include_generated);
+  const all = getAllMcpServers().filter((s) => passesConstraints(s, constraintText));
+  const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
+  const { products, residual } = extractGoalSlots(g);
 
-  if (constraintText.includes('remote') || constraintText.includes('https')) {
-    ranked = ranked.filter((row) => {
-      const t = String(row.server.transport || '').toLowerCase();
-      return t === 'http' || t === 'sse' || row.server.mcp_endpoint;
+  const slots = [];
+  const gaps = [];
+  const used = new Set();
+
+  const productQueries = products.length ? products : residual.slice(0, 4).map((w) => w);
+
+  for (const product of productQueries) {
+    if (slots.length >= max) break;
+    const result = rankByRelevance(all, product, {
+      includeGenerated,
+      top100Slugs,
+      minTier: 2,
+      limit: 5,
+    });
+    const pick = result.ranked.find((r) => !used.has(r.server.slug));
+    if (!pick) {
+      gaps.push({
+        product,
+        message: `No ${product} server found in the directory`,
+      });
+      continue;
+    }
+    used.add(pick.server.slug);
+    slots.push({
+      ...summarizeServer(pick.server),
+      role: product,
+      reason: `Matches “${product}” (${pick.reason}).`,
     });
   }
-  if (constraintText.includes('top 100') || constraintText.includes('top100')) {
-    ranked = ranked.filter((row) => isInTop100(row.server.slug));
-  }
-  if (constraintText.includes('no auth')) {
-    ranked = ranked.filter((row) => row.server.quality?.auth_gate === 'none_detected');
+
+  // Optional capability fill only when we still have room and no product slots were requested
+  if (!products.length && slots.length < max) {
+    const result = rankByRelevance(all, g, {
+      includeGenerated,
+      top100Slugs,
+      minTier: 2,
+      limit: max,
+    });
+    for (const row of result.ranked) {
+      if (slots.length >= max) break;
+      if (used.has(row.server.slug)) continue;
+      used.add(row.server.slug);
+      slots.push({
+        ...summarizeServer(row.server),
+        role: 'capability',
+        reason: `Relevant to goal (${row.reason}).`,
+      });
+    }
   }
 
-  ranked.sort((a, b) => b.score - a.score || (b.server.stars || 0) - (a.server.stars || 0));
-  const servers = ranked.slice(0, max).map((r) => summarizeServer(r.server));
-  const names = servers.map((s) => s.name).join(', ') || 'none matched';
+  const gapText = gaps.map((x) => x.message).join('; ');
+  const names = slots.map((s) => `${s.name}←${s.role}`).join(', ') || 'none';
 
   return {
     view: 'stack',
     goal: g,
     constraints: constraints || null,
-    servers,
-    recommendation: servers.length
-      ? `Suggested stack for “${g}”: ${names}. Add/remove in the workbench, then export a combined config. Not a SAFE badge.`
+    servers: slots,
+    gaps,
+    total_matches: slots.length,
+    shown: slots.length,
+    recommendation: slots.length || gaps.length
+      ? `Stack for “${g}”: ${names}.${gapText ? ` Gaps: ${gapText}.` : ''} Not a SAFE badge.`
       : `No catalog matches for “${g}”. Try recommend_mcp_servers or search_mcp_servers.`,
     missing_fields: ['license', 'last_commit'],
   };
 }
 
-function checkMcpServerHealth({ slug }) {
+async function checkMcpServerHealth({ slug }) {
   const id = String(slug || '')
     .trim()
     .toLowerCase();
@@ -660,6 +733,9 @@ function checkMcpServerHealth({ slug }) {
   const quality = summarizeQuality(server.quality);
   const remote =
     server.mcp_endpoint || server.deployment_url || server.connection_url || null;
+  const probe = buildProbePresentation(server, server.quality || quality);
+  const metas = await enrichServersGithubMeta([server], { refresh: true, maxRefresh: 1 });
+  const meta = metas[0] || lookupGithubMeta(server.github_url);
 
   return {
     view: 'health',
@@ -669,17 +745,26 @@ function checkMcpServerHealth({ slug }) {
     transport_label: transportLabel(server.transport),
     remote_url: remote,
     tool_count: (server.tools || []).length,
-    live_status: quality?.live_status || null,
-    live_status_label: quality?.live_status_label || null,
+    live_status: probe.live_status,
+    live_status_label: probe.probe_label,
+    probe_state: probe.probe_state,
+    probe_reason: probe.probe_reason,
+    probe_label: probe.probe_label,
     auth_gate: quality?.auth_gate || null,
+    auth_gate_label: server.quality?.auth_gate_label || null,
     tools_source: quality?.tools_source || null,
     demoware_tier: quality?.demoware_tier || null,
     probed_at: quality?.probed_at || null,
-    last_commit: 'not_in_catalog',
+    license: meta.license,
+    last_commit: meta.last_commit,
+    github_url: server.github_url || null,
     probe_url: remote
       ? `${SITE_BASE}/mcp/probe?url=${encodeURIComponent(remote)}`
       : `${SITE_BASE}/mcp/probe`,
-    note: 'Catalog / daily probe cache — not a live tools/list in this call, and not a SAFE badge.',
+    note:
+      probe.probe_reason === 'local_stdio_only'
+        ? 'STDIO/local listing — Influzer cannot probe it remotely. Auth unknown until you run tools/list locally. Not a SAFE badge.'
+        : 'Catalog / daily probe cache — not a live tools/list in this call, and not a SAFE badge.',
   };
 }
 
@@ -781,7 +866,7 @@ function textSummary(data) {
     return `Config for ${data.slug} (${data.selected_client || 'cursor'}). ${data.note || ''}`.trim();
   }
   if (data.view === 'health') {
-    return `Health ${data.slug}: live=${data.live_status || '?'}, auth=${data.auth_gate || '?'}, tools=${data.tool_count ?? '?'}. ${data.note || ''}`.trim();
+    return `Health ${data.slug}: probe=${data.probe_state || data.live_status || '?'} (${data.probe_reason || 'n/a'}), auth=${data.auth_gate || '?'}, tools=${data.tool_count ?? '?'}. ${data.note || ''}`.trim();
   }
   if (data.view === 'export') {
     return `Stack export (${data.client}): ${(data.slugs || []).join(', ') || 'empty'}`;
@@ -792,7 +877,11 @@ function textSummary(data) {
   if (Array.isArray(data.servers)) {
     const q = data.query || data.use_case || 'results';
     const names = data.servers.map((s) => s.slug).slice(0, 8).join(', ');
-    return `Found ${data.total_matches ?? data.servers.length} for “${q}”. Top: ${names || 'none'}.`;
+    if (data.no_good_match) {
+      return `No good match for “${q}”. ${data.message || ''}`.trim();
+    }
+    const shown = data.shown ?? data.servers.length;
+    return `Found ${data.total_matches ?? shown} for “${q}” (showing ${shown}). Top: ${names || 'none'}.`;
   }
   return JSON.stringify(data).slice(0, 1200);
 }
@@ -820,13 +909,13 @@ async function handleToolCall(name, args) {
     case 'list_mcp_topics':
       return toolResult(listMcpTopics());
     case 'compare_mcp_servers':
-      return toolResult(compareMcpServers(args || {}));
+      return toolResult(await compareMcpServers(args || {}));
     case 'generate_mcp_config':
       return toolResult(generateMcpConfig(args || {}));
     case 'build_mcp_stack':
       return toolResult(buildMcpStack(args || {}));
     case 'check_mcp_server_health':
-      return toolResult(checkMcpServerHealth(args || {}));
+      return toolResult(await checkMcpServerHealth(args || {}));
     case 'generate_mcp_stack_export':
       return toolResult(generateMcpStackExport(args || {}));
     default:
@@ -847,6 +936,8 @@ module.exports = {
   checkMcpServerHealth,
   generateMcpStackExport,
   textSummary,
+  scoreSearch,
+  isGeneratedOrLowQuality,
   toolResult,
   SITE_BASE,
 };
