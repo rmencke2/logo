@@ -5,7 +5,7 @@
 <% const dp = typeof discoveryPromo !== 'undefined' ? discoveryPromo : null; %>
 <% if (dp) { %>
   <aside class="discovery-banner" aria-label="Influzer MCP Discovery">
-    <p class="discovery-banner__eyebrow">Official · Remote MCP · No auth required</p>
+    <p class="discovery-banner__eyebrow"><%= dp.eyebrow || 'Live in Claude directory · Read-only · No auth' %></p>
     <h2 class="discovery-banner__title"><%= dp.headline %></h2>
     <p class="discovery-banner__text"><%= dp.blurb %></p>
     <div class="discovery-banner__tools" aria-label="Available tools">
@@ -14,8 +14,8 @@
       <% }); %>
     </div>
     <div class="discovery-banner__actions">
-      <a class="discovery-banner__btn discovery-banner__btn--primary" href="<%= dp.setupUrl %>"><%= dp.promoCta || dp.cta %></a>
-      <a class="discovery-banner__btn discovery-banner__btn--secondary" href="<%= dp.startersUrl || '/mcp/discovery/starters' %>">Starter kits</a>
+      <a class="discovery-banner__btn discovery-banner__btn--primary" href="<%= dp.setupUrl %>"><%= dp.promoCta || dp.cta || 'Connect in Claude' %></a>
+      <a class="discovery-banner__btn discovery-banner__btn--secondary" href="<%= dp.directoryHref || dp.pageUrl %>"><%= dp.secondaryCta || 'View listing' %></a>
       <span class="discovery-banner__endpoint"><%= dp.endpoint %></span>
     </div>
   </aside>

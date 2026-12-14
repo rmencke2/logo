@@ -22,6 +22,20 @@
     tab.addEventListener('click', () => activate(tab.dataset.tab));
   });
 
+  // Deep-link: ?client=claude or #setup-tab-claude / #setup-panel-claude
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = String(params.get('client') || '').toLowerCase();
+    const hash = String(window.location.hash || '').replace(/^#/, '');
+    const fromHash = hash.replace(/^setup-(tab|panel)-/, '');
+    const wanted = fromQuery || fromHash;
+    if (wanted && tabs.some((tab) => tab.dataset.tab === wanted)) {
+      activate(wanted);
+    }
+  } catch (err) {
+    /* ignore */
+  }
+
   if (copyBtn && endpointEl) {
     copyBtn.addEventListener('click', () => {
       const url = endpointEl.textContent.trim();

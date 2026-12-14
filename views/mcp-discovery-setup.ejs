@@ -24,13 +24,25 @@
     <main class="setup-shell" id="main">
       <a class="setup-back" href="<%= guide.pageUrl %>">← Influzer MCP Discovery</a>
 
-      <p class="setup-eyebrow">Official · Remote · No auth</p>
+      <p class="setup-eyebrow">Live in Claude directory · Remote · No auth</p>
       <h1 class="setup-title">Connect Influzer MCP Discovery</h1>
       <p class="setup-lead">
-        Our official remote MCP server lets Claude, ChatGPT, and Cursor
-        <strong>search the Influzer directory by capability</strong>
-        — tool names, categories, setup steps, and topic guides — without opening the website.
+        An MCP server for MCP servers. Search the Influzer catalog by capability
+        — then compare options and copy install snippets — from Claude, Cursor, or ChatGPT.
+        Read-only. Not a SAFE badge.
       </p>
+
+      <aside class="setup-claude-callout" aria-label="Claude directory">
+        <p class="setup-claude-callout__status">Now in the Claude directory</p>
+        <p class="setup-claude-callout__text">
+          Find <strong>Influzer MCP Discovery</strong> in Claude → Connectors / Directory,
+          or follow the Claude tab below to add the URL manually.
+        </p>
+        <p class="setup-claude-callout__links">
+          <a href="<%= guide.pageUrl %>">View Influzer listing</a>
+          · <a href="#setup-tab-claude">Jump to Claude setup</a>
+        </p>
+      </aside>
 
       <div class="setup-endpoint">
         <p class="setup-endpoint__label">MCP ENDPOINT — COPY EXACTLY</p>
@@ -44,7 +56,7 @@
         <% guide.clients.forEach(function(client, i) { %>
           <button
             type="button"
-            class="setup-tab<%= i === 0 ? ' is-active' : '' %>"
+            class="setup-tab<%= i === 0 ? ' is-active' : '' %><%= client.highlight ? ' setup-tab--featured' : '' %>"
             role="tab"
             aria-selected="<%= i === 0 ? 'true' : 'false' %>"
             aria-controls="setup-panel-<%= client.id %>"
@@ -61,7 +73,7 @@
           if (client.codeKey === 'claude-code') codeBlock = guide.claudeCodeCommand;
         %>
         <section
-          class="setup-panel"
+          class="setup-panel<%= client.highlight ? ' setup-panel--featured' : '' %>"
           id="setup-panel-<%= client.id %>"
           role="tabpanel"
           aria-labelledby="setup-tab-<%= client.id %>"

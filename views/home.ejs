@@ -166,16 +166,21 @@
 
       <section class="home-section home-discovery" id="embed" aria-labelledby="homeDiscoveryHeading">
         <div class="home-section__head">
-          <h2 class="home-section__title" id="homeDiscoveryHeading">Discovery MCP and API</h2>
+          <h2 class="home-section__title" id="homeDiscoveryHeading">
+            <%= discoveryPromo && discoveryPromo.headline ? discoveryPromo.headline : 'An MCP server for MCP servers' %>
+          </h2>
         </div>
+        <% if (discoveryPromo && discoveryPromo.statusLine) { %>
+          <p class="home-discovery__status"><%= discoveryPromo.statusLine %></p>
+        <% } %>
         <p class="home-section__note">
-          <%= discoveryPromo && discoveryPromo.promoBlurb ? discoveryPromo.promoBlurb : 'Read-only search of this catalog from Cursor, Claude, or ChatGPT. No auth.' %>
+          <%= discoveryPromo && discoveryPromo.promoBlurb ? discoveryPromo.promoBlurb : 'Live in the Claude directory. Read-only catalog search from chat — no auth.' %>
         </p>
         <p class="home-discovery__code">https://www.influzer.ai/mcp/discovery</p>
         <p class="home-discovery__links">
-          <a href="<%= discoveryPromo && discoveryPromo.setupUrl ? discoveryPromo.setupUrl : '/mcp/discovery/setup' %>">Connect Discovery</a>
+          <a class="home-discovery__cta" href="<%= discoveryPromo && discoveryPromo.setupUrl ? discoveryPromo.setupUrl : '/mcp/discovery/setup?client=claude' %>">Connect in Claude</a>
+          · <a href="<%= discoveryPromo && discoveryPromo.pageUrl ? discoveryPromo.pageUrl : '/mcp/influzer-mcp-discovery' %>">View listing</a>
           · <a href="/api/v1/install/influzer-mcp-discovery">Install JSON</a>
-          · <a href="/mcp/probe">Probe badge</a>
           · <a href="/mcp/discovery/skill">Agent skill</a>
         </p>
       </section>

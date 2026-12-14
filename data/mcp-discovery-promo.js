@@ -40,22 +40,27 @@ function listedPhrase(explicit) {
 function getDiscoveryPromo(options = {}) {
   const countPhrase = listedPhrase(options.serverCount);
   const ref = options.ref ? `?ref=${encodeURIComponent(options.ref)}` : '';
+  const setupUrl = `${MCP_DISCOVERY_SETUP}${ref}${ref ? '&' : '?'}client=claude`;
   return {
     slug: 'influzer-mcp-discovery',
     endpoint: MCP_DISCOVERY_ENDPOINT,
     pageUrl: MCP_DISCOVERY_PAGE,
-    setupUrl: `${MCP_DISCOVERY_SETUP}${ref}`,
+    setupUrl,
+    setupUrlBase: `${MCP_DISCOVERY_SETUP}${ref}`,
     startersUrl: `${MCP_DISCOVERY_STARTERS}${ref}`,
     provider: 'Influzer.ai',
-    headline: 'Search MCP servers from inside Claude, Cursor, or ChatGPT',
+    statusLine: 'Live in the Claude directory',
+    eyebrow: 'Live in Claude directory · Read-only · No auth',
+    headline: 'An MCP server for MCP servers',
     blurb: countPhrase
-      ? `Before you add another MCP, search Influzer from inside your chat. Our official Discovery server indexes ${countPhrase} by tool capability — Postgres, browser automation, scrape-to-markdown, and more.`
-      : 'Before you add another MCP, search Influzer from inside your chat. Our official Discovery server indexes the catalog by tool capability — Postgres, browser automation, scrape-to-markdown, and more.',
-    cta: 'Setup guide',
-    promoCta: 'Connect in 2 minutes',
+      ? `Now in the Claude directory. Search ${countPhrase} by capability, compare options, and copy install snippets from chat — not a SAFE badge.`
+      : 'Now in the Claude directory. Search the Influzer catalog by capability, compare options, and copy install snippets from chat — not a SAFE badge.',
+    cta: 'Connect in Claude',
+    promoCta: 'Connect in Claude',
+    secondaryCta: 'View listing',
     promoBlurb: countPhrase
-      ? `Use Influzer MCP Discovery in Claude, ChatGPT, or Cursor — search ${countPhrase} by capability without leaving your chat.`
-      : 'Use Influzer MCP Discovery in Claude, ChatGPT, or Cursor — search listed servers by capability without leaving your chat.',
+      ? `An MCP server for MCP servers — live in the Claude directory. Search ${countPhrase} by capability without leaving chat. Read-only, no auth.`
+      : 'An MCP server for MCP servers — live in the Claude directory. Search the Influzer catalog by capability without leaving chat. Read-only, no auth.',
     directoryHref: MCP_DISCOVERY_PAGE,
     featured: true,
     tools: [
@@ -84,24 +89,25 @@ function getDiscoverySetupGuide() {
         tab: 'Claude',
         name: 'Claude (Desktop, web, mobile)',
         summary:
-          'Add a custom Web connector — Anthropic connects from their cloud to our public HTTPS endpoint. No local install.',
+          'Live in the Claude directory. Search “Influzer MCP Discovery” under Connectors / Directory, or add the URL as a custom Web connector.',
         steps: [
-          'Open Claude → Settings → Connectors (or visit claude.ai/customize/connectors).',
-          'Click Add connector → choose Custom → Web.',
+          'In Claude, open Connectors / Directory and search “Influzer MCP Discovery” (fastest path).',
+          'Or: Settings → Connectors → Add connector → Custom → Web (claude.ai/customize/connectors).',
           'Name it “Influzer MCP Discovery”.',
           'URL: https://www.influzer.ai/mcp/discovery',
           'Leave OAuth blank — this server is read-only and needs no auth.',
           'Save, start a new chat, and enable the connector for that conversation.',
         ],
-        note: 'Remote connectors require a public HTTPS URL. Free plans can add one custom connector; Pro/Max/Team get more.',
+        note: 'Directory listing is live. Remote connectors need a public HTTPS URL. Free plans can add one custom connector; Pro/Max/Team get more.',
         docsUrl: 'https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp',
+        highlight: true,
       },
       {
         id: 'chatgpt',
         tab: 'ChatGPT',
         name: 'ChatGPT',
         summary:
-          'Enable Developer Mode, create a custom connector pointing at our /mcp/discovery endpoint, then turn it on per chat.',
+          'OpenAI directory listing is in review. Until it ships, enable Developer Mode and add our /mcp/discovery URL as a custom connector.',
         steps: [
           'Settings → Apps & Connectors → Advanced → enable Developer mode (beta).',
           'Connectors → Create (custom connector).',
@@ -110,7 +116,7 @@ function getDiscoverySetupGuide() {
           'Authentication: None — our server is public read-only.',
           'Create, approve access, then enable it per chat via + → More → Developer mode.',
         ],
-        note: 'ChatGPT connects from OpenAI infrastructure — localhost will not work. Our production URL is already public HTTPS.',
+        note: 'ChatGPT directory submission is in review — not published yet. The public HTTPS endpoint already works via Developer Mode. Localhost will not work.',
         docsUrl: 'https://platform.openai.com/docs/mcp',
       },
       {
