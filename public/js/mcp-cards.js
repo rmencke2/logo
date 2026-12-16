@@ -173,6 +173,37 @@
     return parts.join(' · ');
   }
 
+  function qualityChipsHtml(s) {
+    const quality = (s && s.quality) || {};
+    const chips = [];
+    if (quality.demoware_tier_label) {
+      const kind =
+        quality.demoware_tier === 'thin' || quality.demoware_tier === 'unverified'
+          ? 'caution'
+          : 'tools';
+      chips.push(
+        '<span class="dir-card__qchip dir-card__qchip--' +
+          kind +
+          '">' +
+          esc(quality.demoware_tier_label) +
+          '</span>',
+      );
+    }
+    if (quality.tool_count > 0 && quality.tool_desc_usable === false && quality.tool_desc_label) {
+      chips.push(
+        '<span class="dir-card__qchip dir-card__qchip--caution">' +
+          esc(quality.tool_desc_label) +
+          '</span>',
+      );
+    } else if (quality.tool_count > 40) {
+      chips.push(
+        '<span class="dir-card__qchip dir-card__qchip--caution">Large tool surface</span>',
+      );
+    }
+    if (!chips.length) return '';
+    return '<div class="dir-card__quality" aria-label="Listing quality">' + chips.join('') + '</div>';
+  }
+
   function shortText(value, max) {
     const text = String(value || '').replace(/\s+/g, ' ').trim();
     if (text.length <= max) return text;
@@ -190,6 +221,7 @@
       '<p class="dir-card__desc">' +
       esc(shortText(s.description, 140)) +
       '</p>' +
+      qualityChipsHtml(s) +
       '<div class="dir-card__foot">' +
       '<span class="dir-card__status">' +
       esc(statusGradeLine(s)) +

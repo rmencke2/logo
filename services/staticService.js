@@ -59,6 +59,7 @@ const { buildCodeModeSummary, buildCodeModeZip } = require('./mcpCodeModeExport'
 const { getSitePromo } = require('../data/mcp-affiliate-links');
 const { getDiscoveryPromo } = require('../data/mcp-discovery-promo');
 const { getMilestonePromo } = require('../data/mcp-milestone-promo');
+const { getStartHereServers } = require('../data/mcp-start-here');
 const { getHomeSeoContent, getMcpSeoContent, appendFaqToJsonLd } = require('../data/mcp-seo-content');
 const { describeCatalogStats, formatExactCount } = require('./mcpCatalogStats');
 const { getMcpTopicBySlug, getMcpTopicSeoContent, getMcpTopicsIndexSeoContent } = require('../data/mcp-topics');
@@ -657,6 +658,7 @@ async function renderHomepage(req, res) {
     promo: getSitePromo(),
     discoveryPromo: getDiscoveryPromo({ ref: 'home', serverCount: heroStats.totalServers }),
     milestonePromo: getMilestonePromo(heroStats.totalServers),
+    startHere: getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }),
     scoreboard: buildScoreboard(),
     promoteOffer: getPromoteOffer(),
     sponsorAudience: presentSponsorAudience({
@@ -1214,6 +1216,7 @@ ${itemsXml}
       topicSummaries: getTopicSummaries(),
       discoveryPromo: getDiscoveryPromo({ ref: 'mcp-all', serverCount: totals.total }),
       milestonePromo: getMilestonePromo(totals.total),
+      startHere: getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }),
       assetVersion: getHomeAssetVersion(),
     });
   });
@@ -1270,6 +1273,7 @@ ${itemsXml}
       topicSummaries: getTopicSummaries(),
       discoveryPromo: getDiscoveryPromo({ ref: 'mcp-top', serverCount: totals.total }),
       milestonePromo: getMilestonePromo(totals.total),
+      startHere: getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }),
       assetVersion: getHomeAssetVersion(),
     });
   });

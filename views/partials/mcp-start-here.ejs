@@ -1,0 +1,43 @@
+<%#
+  Editorial Start here shortlist.
+  Expects startHere = { headline, blurb, servers: [...] } from getStartHereServers().
+%>
+<% const sh = typeof startHere !== 'undefined' ? startHere : null; %>
+<% if (sh && sh.servers && sh.servers.length) { %>
+  <section class="start-here" aria-labelledby="startHereHeading">
+    <div class="start-here__head">
+      <div>
+        <h2 class="start-here__title" id="startHereHeading"><%= sh.headline || 'Start here' %></h2>
+        <% if (sh.blurb) { %>
+          <p class="start-here__blurb"><%= sh.blurb %></p>
+        <% } %>
+      </div>
+      <a class="start-here__link" href="/mcp/topics">Topic guides →</a>
+    </div>
+    <ul class="start-here__list">
+      <% sh.servers.forEach(function(server) { %>
+        <li>
+          <a class="start-here__row" href="/mcp/<%= server.slug %>">
+            <span class="start-here__icon" aria-hidden="true"><%= server.initial %></span>
+            <div class="start-here__body">
+              <div class="start-here__name-row">
+                <span class="start-here__name"><%= server.name %></span>
+                <% if (server.job) { %><span class="start-here__job"><%= server.job %></span><% } %>
+              </div>
+              <p class="start-here__why"><%= server.why || server.shortDesc %></p>
+            </div>
+            <div class="start-here__meta">
+              <% if (server.surfaceLabel) { %>
+                <span class="start-here__chip<%= server.demowareTier === 'thin' || server.demowareTier === 'unverified' ? ' start-here__chip--caution' : '' %>"><%= server.surfaceLabel %></span>
+              <% } %>
+              <% if (server.gradeLetter || server.statusLabel) { %>
+                <span class="start-here__status"><% if (server.gradeLetter) { %><%= server.gradeLetter %><% if (server.statusLabel) { %> · <% } %><% } %><%= server.statusLabel || '' %></span>
+              <% } %>
+            </div>
+          </a>
+        </li>
+      <% }); %>
+    </ul>
+    <p class="start-here__foot">Editorial picks · handshake ≠ usable tools · <a href="/methodology">methodology</a></p>
+  </section>
+<% } %>

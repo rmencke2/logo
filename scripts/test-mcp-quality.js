@@ -38,6 +38,7 @@ function main() {
   assert.ok(ready.badges.some((b) => b.label === 'Ready surface'));
   assert.ok(ready.badges.some((b) => b.label === 'Live OK'));
   assert.ok(qualityRankBoost(ready) > 0);
+  assert.equal(ready.tool_desc_usable, true);
 
   const weakTools = scoreToolDescriptionUsability([
     { name: 'x', description: '' },
@@ -46,6 +47,37 @@ function main() {
   assert.ok(weakTools.tool_desc_flags.includes('empty_descriptions'));
   assert.ok(weakTools.tool_desc_flags.includes('duplicate_names'));
   assert.equal(weakTools.tool_desc_usable, false);
+
+  const weakListing = computeQualitySignals(
+    {
+      slug: 'weak-desc',
+      transport: 'http',
+      tools: [
+        { name: 'x', description: '' },
+        { name: 'x', description: '' },
+      ],
+      mcp_endpoint: 'https://example.com/mcp',
+    },
+    { endpoint_status: 'ok', validation_method: 'live_mcp', validated_at: '2026-09-16T00:00:00.000Z' },
+  );
+  assert.equal(weakListing.tool_desc_usable, false);
+  assert.ok(weakListing.badges.some((b) => b.key === 'weak_tool_desc' || b.kind === 'caution'));
+  assert.ok(qualityRankBoost(weakListing) < qualityRankBoost(ready));
+
+  const sprawl = computeQualitySignals(
+    {
+      slug: 'openapi-dump',
+      transport: 'http',
+      tools: Array.from({ length: 45 }, (_, i) => ({
+        name: `get_resource_${i}`,
+        description: `Get resource ${i} from the upstream REST API`,
+      })),
+      mcp_endpoint: 'https://example.com/mcp',
+    },
+    { endpoint_status: 'ok', validation_method: 'live_mcp', validated_at: '2026-09-16T00:00:00.000Z' },
+  );
+  assert.ok(sprawl.badges.some((b) => b.key === 'large_tool_surface'));
+  assert.ok(qualityRankBoost(sprawl) < qualityRankBoost(ready));
 
   const auth = computeQualitySignals(
     {
@@ -110,6 +142,13 @@ function main() {
   const summary = summarizeQuality(ready);
   assert.equal(summary.safety_badge, null);
   assert.equal(summary.demoware_tier, 'ready');
+  assert.equal(summary.tool_desc_usable, true);
+  assert.ok(summary.tool_desc_label);
+
+  const { top100RankScore } = require('./utils/normalize');
+  const few = top100RankScore({ tools: Array.from({ length: 5 }, (_, i) => ({ name: `t${i}` })) });
+  const many = top100RankScore({ tools: Array.from({ length: 80 }, (_, i) => ({ name: `t${i}` })) });
+  assert.ok(few > many, 'more tools must not outrank a focused surface in Top 100 score');
 
   // Join against real validation state for a known probed slug when present
   const {

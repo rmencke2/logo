@@ -332,8 +332,17 @@
                   <dt>Tools source</dt>
                   <dd><%= server.quality.tools_source_label %></dd>
                 </div>
+                <div>
+                  <dt>Tool descriptions</dt>
+                  <dd>
+                    <%= server.quality.tool_desc_label || '—' %>
+                    <% if (server.quality.tool_count != null) { %>
+                      · <%= server.quality.tool_count %> indexed
+                    <% } %>
+                  </dd>
+                </div>
               </dl>
-              <p class="mcp-quality-panel__note"><%= server.quality.note %> <a href="/methodology">How we verify</a>.</p>
+              <p class="mcp-quality-panel__note"><%= server.quality.note %> More tools is not a better MCP. <a href="/methodology">How we verify</a>.</p>
             </section>
           <% } %>
 
@@ -484,6 +493,12 @@
                 <span class="mcp-glance__key">Auth gate</span>
                 <span class="mcp-glance__val"><%= server.quality.auth_gate_label %></span>
               </div>
+              <% if (server.quality.tool_desc_label) { %>
+                <div class="mcp-glance__row">
+                  <span class="mcp-glance__key">Tool text</span>
+                  <span class="mcp-glance__val"><%= server.quality.tool_desc_label %></span>
+                </div>
+              <% } %>
             <% } else { %>
               <div class="mcp-glance__row">
                 <span class="mcp-glance__key">Status</span>

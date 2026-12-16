@@ -360,6 +360,21 @@ function computeQualitySignals(server, validationEntry = null) {
       kind: liveStatus === 'live_ok' ? 'live' : liveStatus === 'auth_required' ? 'auth' : 'caution',
     });
   }
+  // Tertiary: tool descriptions — handshake ≠ agent-usable tool text
+  if (toolCount > 0 && !toolDesc.tool_desc_usable) {
+    badges.push({
+      key: 'weak_tool_desc',
+      label: toolDesc.tool_desc_label || 'Weak tool descriptions',
+      kind: 'caution',
+    });
+  } else if (toolCount >= 40) {
+    // Large flat tool surfaces often signal thin API wraps — caution, not a veto
+    badges.push({
+      key: 'large_tool_surface',
+      label: 'Large tool surface',
+      kind: 'caution',
+    });
+  }
 
   return {
     live_status: liveStatus,
@@ -386,7 +401,7 @@ function computeQualitySignals(server, validationEntry = null) {
     verification_grade_letter: verificationGrade.letter,
     verification_grade_parts: verificationGrade.parts,
     verification_grade_label: 'Verification grade',
-    badges: badges.slice(0, 2),
+    badges: badges.slice(0, 3),
     // Explicit: this is not a safety verdict
     safety_badge: null,
     note:
@@ -398,6 +413,7 @@ function computeQualitySignals(server, validationEntry = null) {
 
 /**
  * Ranking nudge for Discovery / search (never a veto).
+ * More tools is not better — usable descriptions and a focused surface beat raw count.
  * @param {object} quality
  * @returns {number}
  */
@@ -406,8 +422,8 @@ function qualityRankBoost(quality) {
   let boost = 0;
   if (quality.demoware_tier === 'ready') boost += 10;
   else if (quality.demoware_tier === 'indexed') boost += 6;
-  else if (quality.demoware_tier === 'thin') boost -= 4;
-  else if (quality.demoware_tier === 'unverified') boost -= 8;
+  else if (quality.demoware_tier === 'thin') boost -= 8;
+  else if (quality.demoware_tier === 'unverified') boost -= 10;
 
   if (quality.live_status === 'live_ok') boost += 5;
   else if (quality.live_status === 'auth_required') boost += 3;
@@ -415,6 +431,14 @@ function qualityRankBoost(quality) {
 
   if (quality.tools_source === 'live') boost += 3;
   else if (quality.tools_source === 'none') boost -= 2;
+
+  if (quality.tool_desc_usable === true) boost += 4;
+  else if (quality.tool_desc_usable === false && (quality.tool_count || 0) > 0) boost -= 6;
+
+  const n = Number(quality.tool_count) || 0;
+  // Soft-penalize sprawling tool dumps typical of OpenAPI→MCP wraps
+  if (n > 50) boost -= 6;
+  else if (n > 25) boost -= 3;
 
   return boost;
 }
@@ -432,6 +456,9 @@ function summarizeQuality(quality) {
     auth_gate_label: quality.auth_gate_label,
     tools_source: quality.tools_source,
     tools_indexed: quality.tools_indexed,
+    tool_count: quality.tool_count,
+    tool_desc_usable: quality.tool_desc_usable,
+    tool_desc_label: quality.tool_desc_label,
     demoware_tier: quality.demoware_tier,
     demoware_tier_label: quality.demoware_tier_label,
     probed_at: quality.probed_at,

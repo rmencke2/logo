@@ -76,6 +76,13 @@ function getMethodology() {
       'The score is capped at 100. A is 80–100, B is 60–79, C is 40–59, D is 0–39.',
       'Latency is measured and stored when a probe runs. It is not part of the grade.',
       '30-day uptime is the share of stored samples in that window whose status shows the server responded (live_ok, auth_required, ok, or ok_empty). It is omitted until samples exist on two different UTC days.',
+      'More tools does not raise the grade past the five-tool bonus. Sprawl is not treated as quality.',
+    ],
+    agentSurface: [
+      'Separately from the verification grade, listings show a surface tier (ready / indexed / thin / unverified) and a tool-description usability check.',
+      'Weak or duplicate tool descriptions lower Discovery ranking as a soft signal; they do not claim the server is unsafe.',
+      'Large tool dumps (typical of thin OpenAPI→MCP wraps) can show a Large tool surface caution.',
+      'Start here is an editorial shortlist for common agent jobs. It is curated by humans, not computed from tool count.',
     ],
     notProven: [
       'That the server is safe to install or that its tools do what they claim.',
@@ -83,6 +90,7 @@ function getMethodology() {
       'That resources/list, prompts/list, or sampling work.',
       'That authentication will keep working, or that an open initialize stays open.',
       'That a stdio server runs on your machine. Those are marked local and are not probed over the network.',
+      'That a high tool count means a better MCP. Wrappers often expose many CRUD tools with little agent narrative.',
     ],
   };
 }
@@ -100,6 +108,7 @@ function methodologyPlainText() {
     ...page.toolSources.flatMap((row) => [row.key, row.label, row.meaning]),
     ...page.tiers.flatMap((row) => [row.key, row.label, row.meaning]),
     ...page.grade,
+    ...(page.agentSurface || []),
     ...page.notProven,
   ];
   return chunks.join('\n');

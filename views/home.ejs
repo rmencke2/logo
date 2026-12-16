@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-sponsor.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-milestone.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/mcp-start-here.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/recipes.css?v=<%= assetVersion %>" />
     <%- include('partials/seo-social', {
       ogTitle: seo.pageTitle,
@@ -111,6 +112,8 @@
           </p>
         </section>
       <% } %>
+
+      <%- include('partials/mcp-start-here', { startHere: typeof startHere !== 'undefined' ? startHere : null }) %>
 
       <section class="home-section" aria-labelledby="homeServersHeading">
         <div class="home-section__head">

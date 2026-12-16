@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="/css/seo-content.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-discovery-promo.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-sponsor.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/mcp-start-here.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -77,6 +78,7 @@
       <%- include('partials/mcp-promote-pitch', { promotePitchSurface: 'mcp', promoteOffer: typeof promoteOffer !== 'undefined' ? promoteOffer : null }) %>
       <%- include('partials/mcp-sponsor-rail', { compact: true }) %>
       <%- include('partials/mcp-discovery-banner', { discoveryPromo: typeof discoveryPromo !== 'undefined' ? discoveryPromo : null }) %>
+      <%- include('partials/mcp-start-here', { startHere: typeof startHere !== 'undefined' ? startHere : null }) %>
 
       <% if (typeof featuredPromo !== 'undefined' && featuredPromo && featuredPromo.slug !== 'influzer-mcp-discovery') { %>
         <aside class="dir-featured" aria-label="Featured server">

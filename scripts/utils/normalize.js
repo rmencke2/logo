@@ -289,7 +289,13 @@ const TOP100_SIZE = 100;
 function top100RankScore(s) {
   let score = Math.min(s.stars || 0, 50000);
   if (s.official) score += 5000;
-  score += (s.tools?.length || 0) * 80;
+  // Diminishing returns: more tools ≠ better MCP (caps wrapper dumps)
+  const toolCount = Array.isArray(s.tools) ? s.tools.length : 0;
+  const cappedTools = Math.min(toolCount, 8);
+  score += cappedTools * 80;
+  if (toolCount > 40) score -= 800;
+  else if (toolCount > 25) score -= 400;
+  else if (toolCount > 12) score -= 120;
   if (s.source === 'manual') score += 20000;
   if (s.description && s.description.length > 80) score += 40;
   return score;

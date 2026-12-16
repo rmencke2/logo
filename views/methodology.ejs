@@ -69,6 +69,13 @@
         <% page.grade.forEach(function(item) { %><li><%= item %></li><% }); %>
       </ul>
 
+      <% if (page.agentSurface && page.agentSurface.length) { %>
+        <h2>Agent surface vs verification</h2>
+        <ul>
+          <% page.agentSurface.forEach(function(item) { %><li><%= item %></li><% }); %>
+        </ul>
+      <% } %>
+
       <h2>What this does not prove</h2>
       <ul>
         <% page.notProven.forEach(function(item) { %><li><%= item %></li><% }); %>
