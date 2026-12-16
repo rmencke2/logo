@@ -8,8 +8,31 @@
 const { normalizeTools } = require('./normalize');
 
 const DEFAULT_TIMEOUT_MS = Number(process.env.MCP_LIVE_TIMEOUT_MS) || 20000;
-const PROTOCOL_VERSION = '2024-11-05';
+/** Prefer current MCP versions; fall back when a host rejects an older one (e.g. Stripe). */
+const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const PROTOCOL_VERSION = PROTOCOL_VERSIONS[PROTOCOL_VERSIONS.length - 1];
 const CLIENT_INFO = { name: 'influzer-mcp-validator', version: '1.0.0' };
+
+function isUnsupportedProtocolFailure(initRes) {
+  const blob = [
+    initRes?.rawError,
+    initRes?.body,
+    ...(Array.isArray(initRes?.messages)
+      ? initRes.messages.map((m) => m?.error?.message || '')
+      : []),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return /unsupported\/?unrecognized protocol version|unsupported protocol/i.test(blob);
+}
+
+/** Manual-redirect probes: login / OAuth bounce means the host is gated, not dead. */
+function isAuthRedirect(initRes) {
+  const status = Number(initRes?.status) || 0;
+  if (status < 300 || status >= 400) return false;
+  const location = String(initRes?.location || '');
+  return /login|signin|sign-in|oauth|authorize|auth\b|sso/i.test(location);
+}
 
 /**
  * @param {string} text
@@ -201,44 +224,74 @@ async function probeLiveMcpTools(endpoint, opts = {}) {
     return { status: 'skipped', reason: 'no_http_endpoint', tools: [] };
   }
 
-  const initPayload = {
-    jsonrpc: '2.0',
-    id: 1,
-    method: 'initialize',
-    params: {
-      protocolVersion: PROTOCOL_VERSION,
-      capabilities: {},
-      clientInfo: opts.clientInfo || CLIENT_INFO,
-    },
-  };
+  const versions = Array.isArray(opts.protocolVersions) && opts.protocolVersions.length
+    ? opts.protocolVersions
+    : PROTOCOL_VERSIONS;
 
-  const initRes = await postMcpMessage(endpoint, initPayload, opts);
-  if (initRes.networkError) {
-    return { status: 'unreachable', reason: initRes.networkError, tools: [], httpStatus: initRes.status };
-  }
-  if (initRes.authError) {
-    return {
-      status: 'auth_required',
-      reason: initRes.rawError || 'Authentication required',
-      tools: [],
-      httpStatus: initRes.status,
-      wwwAuthenticate: initRes.wwwAuthenticate || null,
+  let initRes = null;
+  let initReply = null;
+  for (let i = 0; i < versions.length; i += 1) {
+    const protocolVersion = versions[i];
+    const initPayload = {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion,
+        capabilities: {},
+        clientInfo: opts.clientInfo || CLIENT_INFO,
+      },
     };
-  }
-  if (!initRes.ok) {
-    return {
-      status: 'error',
-      reason: humanizeHandshakeFailure(initRes),
-      tools: [],
-      httpStatus: initRes.status,
-    };
+
+    initRes = await postMcpMessage(endpoint, initPayload, opts);
+    if (initRes.networkError) {
+      return { status: 'unreachable', reason: initRes.networkError, tools: [], httpStatus: initRes.status };
+    }
+    if (initRes.authError) {
+      return {
+        status: 'auth_required',
+        reason: initRes.rawError || 'Authentication required',
+        tools: [],
+        httpStatus: initRes.status,
+        wwwAuthenticate: initRes.wwwAuthenticate || null,
+      };
+    }
+    if (isAuthRedirect(initRes)) {
+      return {
+        status: 'auth_required',
+        reason: `Redirect to auth: ${initRes.location || initRes.status}`,
+        tools: [],
+        httpStatus: initRes.status,
+        wwwAuthenticate: initRes.wwwAuthenticate || null,
+      };
+    }
+
+    initReply = initRes.ok ? pickJsonRpcReply(initRes.messages, 1) : null;
+    const rpcUnsupported =
+      initReply?.error && /unsupported|protocol version/i.test(String(initReply.error.message || ''));
+    const httpUnsupported = !initRes.ok && isUnsupportedProtocolFailure(initRes);
+    if ((rpcUnsupported || httpUnsupported) && i < versions.length - 1) {
+      continue;
+    }
+
+    if (!initRes.ok) {
+      return {
+        status: 'error',
+        reason: humanizeHandshakeFailure(initRes),
+        tools: [],
+        httpStatus: initRes.status,
+      };
+    }
+    if (initReply?.error) {
+      return { status: 'error', reason: initReply.error.message || 'initialize failed', tools: [] };
+    }
+    if (!initReply?.result) {
+      return { status: 'error', reason: 'No initialize result', tools: [] };
+    }
+    break;
   }
 
-  const initReply = pickJsonRpcReply(initRes.messages, 1);
-  if (initReply?.error) {
-    return { status: 'error', reason: initReply.error.message || 'initialize failed', tools: [] };
-  }
-  if (!initReply?.result) {
+  if (!initRes || !initReply?.result) {
     return { status: 'error', reason: 'No initialize result', tools: [] };
   }
 

@@ -24,7 +24,7 @@ function getMethodology() {
       'A handshake is a timed HTTPS request that speaks MCP initialize and, when that succeeds, tools/list. The verification grade adds that result to other stored facts. It is not a safety score.',
     tested: [
       'The URL is an HTTP or HTTPS address. Anything else is skipped and not probed.',
-      'initialize is sent as JSON-RPC with protocol version 2024-11-05 and client name influzer-mcp-validator.',
+      'initialize is sent as JSON-RPC (protocol versions 2025-06-18 → 2025-03-26 → 2024-11-05) with client name influzer-mcp-validator.',
       'A notifications/initialized message is sent after initialize returns a result.',
       'tools/list is sent on the same session. Tool names and descriptions from that reply are what “live” tools means.',
       'The round trip is timed. The default timeout is MCP_LIVE_TIMEOUT_MS, or 20 seconds when that is unset.',
