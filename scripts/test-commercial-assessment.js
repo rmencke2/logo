@@ -1,0 +1,270 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const http = require('http');
+const os = require('os');
+const path = require('path');
+const express = require('express');
+const { openDatabase, closeDatabase, applyCommercialSchema, get, all } = require('../services/commercialDb');
+const { seedCommercialCatalog } = require('../services/commercialCatalog');
+const { createOrg, createAssessment } = require('../services/commercialAssessment');
+const { signPayload } = require('../services/commercialBilling');
+const { registerCommercialApi, registerCommercialWebhook } = require('../services/commercialRoutes');
+
+function cleanup(file) {
+  for (const suffix of ['', '-wal', '-shm']) {
+    const target = `${file}${suffix}`;
+    if (fs.existsSync(target)) fs.unlinkSync(target);
+  }
+}
+
+function listen(app) {
+  return new Promise((resolve) => {
+    const server = app.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+function request(server, { method, path: urlPath, headers = {}, body = null }) {
+  const payload = body == null ? null : Buffer.isBuffer(body) ? body : Buffer.from(body);
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        hostname: '127.0.0.1',
+        port: server.address().port,
+        path: urlPath,
+        method,
+        headers: {
+          ...(payload ? { 'content-type': 'application/json', 'content-length': String(payload.length) } : {}),
+          ...headers,
+        },
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => {
+          const raw = Buffer.concat(chunks).toString('utf8');
+          let json = null;
+          try {
+            json = raw ? JSON.parse(raw) : null;
+          } catch {
+            json = null;
+          }
+          resolve({ status: res.statusCode, json, raw });
+        });
+      },
+    );
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+function close(server) {
+  return new Promise((resolve, reject) => {
+    server.close((err) => (err ? reject(err) : resolve()));
+  });
+}
+
+async function main() {
+  const previous = process.env.COMMERCIAL_ASSESSMENTS;
+  const previousStripe = process.env.STRIPE_SECRET_KEY;
+  const file = path.join(os.tmpdir(), `commercial-assess-${process.pid}.db`);
+  const db = await openDatabase(file);
+  await applyCommercialSchema(db);
+  try {
+    const items = ['a', 'b', 'c', 'd', 'e'].map((slug) => ({
+      slug,
+      status: 'listed',
+      service: slug,
+      category: 'Finance & accounting',
+      docs_url: `https://${slug}.example/docs`,
+      official: 'official_ga',
+      readiness: 'production',
+    }));
+    await seedCommercialCatalog(db, items, async (slug) => ({
+      name: slug.toUpperCase(),
+      website: `https://${slug}.example`,
+      tools: [{ name: 'list_invoices', description: 'Reconcile inbound invoices for the ledger' }],
+    }));
+
+    const orgA = await createOrg(db, { name: 'A', userId: 11 });
+    const orgB = await createOrg(db, { name: 'B', userId: 22 });
+    const goal = 'reconcile inbound invoices for acme-fixture';
+
+    const created = await createAssessment(db, {
+      userId: 11,
+      orgId: orgA,
+      idempotencyKey: 'assess-key-001',
+      input: { goal, company_size: '50-199', region: 'EU', existing_software: ['Xero'] },
+    });
+    assert.equal(created.entitled, false);
+    assert.equal(created.report.kind, 'preview');
+    assert.equal(created.report.recommendations.length, 3);
+    const again = await createAssessment(db, {
+      userId: 11,
+      orgId: orgA,
+      idempotencyKey: 'assess-key-001',
+      input: { goal },
+    });
+    assert.equal(again.id, created.id);
+    assert.equal(again.version, 1);
+    const count = await get(db, 'SELECT COUNT(*) AS n FROM commercial_assessments');
+    assert.equal(count.n, 1);
+
+    await assert.rejects(
+      () => createAssessment(db, { userId: 11, orgId: orgB, idempotencyKey: 'assess-key-002', input: { goal } }),
+      (err) => err.status === 403,
+    );
+    await assert.rejects(
+      () => createAssessment(db, { userId: 22, orgId: orgA, idempotencyKey: 'assess-key-003', input: { goal } }),
+      (err) => err.status === 403,
+    );
+
+    const events = await all(db, 'SELECT properties_json FROM commercial_events');
+    for (const event of events) {
+      assert.equal(event.properties_json.includes('acme-fixture'), false);
+      assert.equal(event.properties_json.includes(goal), false);
+    }
+
+    process.env.COMMERCIAL_ASSESSMENTS = 'true';
+    process.env.STRIPE_SECRET_KEY = 'sk_test_should_not_be_sent';
+    const app = express();
+    app.use((req, _res, next) => {
+      req.session = { csrfToken: 'tok' };
+      const user = req.get('x-user');
+      if (user) req.user = { id: Number(user) };
+      next();
+    });
+    app.use(express.json());
+    let dbCalls = 0;
+    const gated = express();
+    registerCommercialApi(gated, {
+      getDb() {
+        dbCalls += 1;
+        return db;
+      },
+      requireAuth(_req, res) {
+        res.status(401).json({ error: 'nope' });
+      },
+    });
+    process.env.COMMERCIAL_ASSESSMENTS = 'false';
+    const gatedServer = await listen(gated);
+    const hidden = await request(gatedServer, {
+      method: 'POST',
+      path: '/api/v1/assessments',
+      headers: { 'x-user': '11', 'idempotency-key': 'assess-key-004' },
+      body: JSON.stringify({ goal }),
+    });
+    assert.equal(hidden.status, 404);
+    assert.equal(dbCalls, 0);
+    await close(gatedServer);
+
+    process.env.COMMERCIAL_ASSESSMENTS = 'true';
+    registerCommercialApi(app, {
+      getDb: async () => db,
+      requireAuth(req, res, next) {
+        if (!req.user) return res.status(401).json({ error: 'Authentication required' });
+        return next();
+      },
+    });
+    const server = await listen(app);
+    const paidIntent = await request(server, {
+      method: 'POST',
+      path: '/api/v1/billing/checkout',
+      headers: { 'x-user': '11', 'x-csrf-token': 'tok' },
+      body: JSON.stringify({ org_id: orgA, assessment_id: created.id }),
+    });
+    assert.equal(paidIntent.status, 200);
+    assert.equal(paidIntent.json.checkout_url, null);
+    assert.equal(paidIntent.json.delivery, 'not_sent');
+
+    const view = await request(server, {
+      method: 'GET',
+      path: `/api/v1/assessments/${created.id}`,
+      headers: { 'x-user': '11' },
+    });
+    assert.equal(view.status, 200);
+    assert.equal(view.json.report.recommendations.length, 3);
+    const outsider = await request(server, {
+      method: 'GET',
+      path: `/api/v1/assessments/${created.id}`,
+      headers: { 'x-user': '22' },
+    });
+    assert.equal(outsider.status, 404);
+    const missing = await request(server, {
+      method: 'GET',
+      path: '/api/v1/assessments/99999',
+      headers: { 'x-user': '11' },
+    });
+    assert.equal(missing.status, 404);
+
+    const now = Date.now();
+    const intent = paidIntent.json.intent_id;
+    const event = {
+      id: 'evt_assess_1',
+      type: 'checkout.session.completed',
+      livemode: false,
+      data: {
+        object: {
+          payment_status: 'paid',
+          amount_total: paidIntent.json.amount_cents,
+          currency: paidIntent.json.currency,
+          metadata: { intent_id: intent, product: 'assessment' },
+        },
+      },
+    };
+    const raw = Buffer.from(JSON.stringify(event));
+    const stamp = String(Math.floor(now / 1000));
+    const signature = signPayload('whsec_test_local', stamp, raw.toString('utf8'));
+    process.env.COMMERCIAL_WEBHOOK_SECRET = 'whsec_test_local';
+    const hookApp = express();
+    registerCommercialWebhook(hookApp, { getDb: async () => db, now: () => now });
+    const hookServer = await listen(hookApp);
+    const granted = await request(hookServer, {
+      method: 'POST',
+      path: '/api/v1/billing/webhook',
+      headers: { 'stripe-signature': `t=${stamp},v1=${signature}` },
+      body: raw,
+    });
+    assert.equal(granted.status, 200);
+    assert.equal(granted.json.granted, true);
+    const replay = await request(hookServer, {
+      method: 'POST',
+      path: '/api/v1/billing/webhook',
+      headers: { 'stripe-signature': `t=${stamp},v1=${signature}` },
+      body: raw,
+    });
+    assert.equal(replay.status, 200);
+    assert.equal(replay.json.outcome, 'duplicate');
+    const entitlements = await get(db, `SELECT COUNT(*) AS n FROM commercial_entitlements`);
+    assert.equal(entitlements.n, 1);
+
+    const unlocked = await request(server, {
+      method: 'GET',
+      path: `/api/v1/assessments/${created.id}`,
+      headers: { 'x-user': '11' },
+    });
+    assert.equal(unlocked.json.entitled, true);
+    assert.equal(unlocked.json.report.kind, 'full');
+    assert.equal(unlocked.json.report.recommendations.length, 5);
+    assert.equal(outsider.json.report == null || outsider.status === 404, true);
+
+    await close(server);
+    await close(hookServer);
+    console.log('commercial assessment ok');
+  } finally {
+    if (previous == null) delete process.env.COMMERCIAL_ASSESSMENTS;
+    else process.env.COMMERCIAL_ASSESSMENTS = previous;
+    if (previousStripe == null) delete process.env.STRIPE_SECRET_KEY;
+    else process.env.STRIPE_SECRET_KEY = previousStripe;
+    delete process.env.COMMERCIAL_WEBHOOK_SECRET;
+    await closeDatabase(db);
+    cleanup(file);
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

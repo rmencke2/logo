@@ -1,44 +1,43 @@
 # Project status
 
-Updated: 16 Dec 2026 (Europe/Rome).
+Updated: 16 Dec 2026 (Europe/Rome), after the local commercial slice.
 
 ## Current milestone
 
-Harness installed and audited. First paid assessment slice is not started.
+Catalog seed, deterministic assessment, and test-mode entitlement are implemented behind `COMMERCIAL_ASSESSMENTS` (default off). Hosted checkout and production are not.
 
 ## Last verified environment
 
-Local Linux, Node v22.24.0, repository `/agent/repos/logo`, branch `cursor/engineering-harness-readiness-4211`. No staging host was provided. Production credentials were not read.
+Local Linux, Node v22.24.0. `npm test` passed, including the commercial catalog, rank, assessment, and billing scripts. No Stripe API call. Production credentials were not read.
 
 ## Completed tasks and evidence
 
-None marked done until this note. Independent review of `BOOT-01` and `BOOT-02` approved with no required changes. `npm test` passed on that review. `CAT-01` continues on the commercial slice branch.
+`BOOT-01` and `BOOT-02` are done. Independent review approved them with no required changes, and `npm test` passed on that review.
+
+`CAT-01`, `DISC-01`, `ADV-01`, `PAY-01`, and `ADV-02` are in review on this branch. They are not done until that review finishes.
+
+Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped rows (no slug). `azure` is listed twice and stored once. No pricing snapshots. No `verified_pass` rows.
 
 ## Decisions
 
-- `docs/decisions/0001-keep-the-stack.md`
-- `docs/decisions/0002-billing-boundary.md`
-- `docs/decisions/0003-preserve-routes.md`
-- `docs/decisions/0004-verification-gates.md`
-- `docs/decisions/0005-do-not-retune-mcp-rank.md`
-- `docs/decisions/0006-scope-cut.md`
+- `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0006-scope-cut.md`
+- `docs/decisions/0007-commercial-slice-without-live-billing.md`
 
 ## Risks and blockers
 
-- No sandbox Stripe price, webhook secret, sample assessment, approval channel, or model-cost ceiling (`GATE-01`). `PAY-01` is blocked.
-- No organization or entitlement model yet. Do not bolt assessment access onto `subscription_tier`.
-- Sponsored checkout has no webhook. Do not copy that pattern for assessments.
-- `npm run lint:js` is broken (ESLint 8 vs Expo flat config). Documented, not bypassed.
-- GitHub branch protection and required checks are an owner setting. Catalog cron jobs can still push to the default branch.
-- Commercial targets (10 accounts, $5k MRR) are hypotheses. This audit does not validate demand.
+- `GATE-01` stays blocked for a real Stripe secret, a customer sample, and production sign-off. The owner allowed local work to continue without those.
+- Checkout returns `delivery: "not_sent"`. Turning on a live charge is an approval gate.
+- No assessment page. Keyboard and responsive checks are not done.
+- `npm run lint:js` is still broken and is not a gate.
+- Branch protection on `main` is still an owner setting.
 - Prices in the spec are hypotheses. One-time assessment fees are not MRR.
 
 ## Next task
 
-After this review: the commercial slice branch.
+Independent review of this slice. After that, an intake page can be added without enabling `LIVE_BILLING`.
 
-Do not enable live billing or deploy this branch to production.
+Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
 ## Checks
 
-`npm test` is the gate (`scripts/verify.sh`). Results belong in the commit that introduces a change. The pre-change discovery failure and the Zendesk assertion update are described in `docs/CURRENT_STATE.md` and `docs/decisions/0005-do-not-retune-mcp-rank.md`.
+`npm test` runs `scripts/verify.sh`. The Zendesk assertion change is described in `docs/decisions/0005-do-not-retune-mcp-rank.md`.

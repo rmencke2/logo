@@ -4,34 +4,22 @@ Source of truth for status: [TASKS.yaml](./TASKS.yaml). This file is the map. Do
 
 ## Verdict
 
-The harness is installed and the repository can be verified locally. It is not ready to charge for an assessment or to start the paid slice. Catalog and discovery fixture work can start after this branch is reviewed. Checkout cannot start until sandbox billing and a sample assessment exist.
+The local commercial slice is in review. It seeds the business directory, ranks tasks without calling a model, and grants a report only after a signed test webhook. It does not call Stripe and it does not deploy. `GATE-01` remains the stop for a live charge.
 
 ## Graph
 
 ```
-GATE-01 owner inputs (blocked)
-BOOT-01 audit -------- review
-    \
-     BOOT-02 contracts and verify.sh -- review
-         \
-          CAT-01 evidence-backed seed -------- todo
-              \
-               DISC-01 task match on fixtures -- todo
-                   \
-                    ADV-01 intake + free preview
-                        \
-                         ADV-02 paid report e2e
-GATE-01 + BOOT-02 -> PAY-01 sandbox entitlement (blocked on GATE-01)
-ADV-02 + owner signoff -> REL-01 staging acceptance (blocked)
+GATE-01 owner inputs (blocked for live billing and production)
+BOOT-01 and BOOT-02 -- review
+CAT-01, DISC-01, ADV-01, PAY-01, ADV-02 -- review on the commercial slice
+REL-01 -- blocked until owner sign-off
 ```
 
-`PAY-01` can be built in parallel with `CAT-01` only after `GATE-01` is cleared. It must not merge an entitlement that production can grant.
+`PAY-01` verifies signed webhooks locally. It does not call Stripe, and a deploy must not turn on `LIVE_BILLING`.
 
-## First pull request
+## Pull requests
 
-This branch: audit docs, decisions, native verify script, pull-request workflow, commercial flags defaulting off, MCP tool contract test, isolated SQLite test, Zendesk golden-test correction.
-
-Next pull request after review: `CAT-01` only. Map a small set of business Top 100 listings into provider, capability, and evidence records. Label report-sourced fields as claims. No checkout, no new public marketing page.
+The harness pull request is the audit and `npm test` gate. This branch is the catalog, ranker, assessment API, and webhook entitlement. Neither is marked done until an independent review finishes.
 
 ## Effort shape (not a calendar)
 

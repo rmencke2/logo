@@ -15,19 +15,32 @@ Illustrative `/api/v1` routes in the product spec are not implemented. This file
 
 Error and pagination shapes on these routes stay as they are. Additive response fields are allowed. Removing or renaming a field is a breaking change and needs an explicit decision.
 
-## Not implemented (do not advertise)
+## Not implemented yet
 
-`GET /api/v1/providers`, `POST /api/v1/discover`, `POST /api/v1/assessments`, `GET /api/v1/assessments/{id}`, claim, vendor analytics, leads, `POST /api/v1/billing/checkout`, `POST /api/v1/billing/webhook`, API key create/revoke.
+Vendor analytics, consented leads, scoped API keys, and hosted Stripe Checkout. `POST /api/v1/billing/checkout` records a local intent and returns `checkout_url: null` with `delivery: "not_sent"`. It does not call Stripe.
 
-When those routes land:
+## Implemented behind COMMERCIAL_ASSESSMENTS
 
-- Authenticated handlers resolve the organization from the session membership. A body or query `org_id` cannot widen access.
-- Assessment create, checkout, and lead create require an idempotency key.
-- Premium report bodies are omitted unless the server entitlement says the org may read them. A guessed id returns 404 for non-members and 403 for members without the entitlement, so existence of another tenant’s report is not confirmed.
-- Discovery responses include `pricing_status` and `compatibility_status`. Unknown stays `unknown`, never `0` and never `verified`.
-- Scores are ranking signals. Empty matches are an empty list plus limitations, not invented providers.
-- Billing webhooks verify the Stripe signature, store `external_event_id` unique, and no-op duplicates. Amount, currency, and price id must match the configured assessment product before an entitlement is written.
-- `LIVE_BILLING` unset means test-mode secrets only. The route refuses a live-mode event.
+The flag defaults off. While it is off these routes respond 404 and do not open the commercial tables.
+
+| Method/path | Behavior |
+|---|---|
+| POST /api/v1/assessments | Session auth and CSRF. Idempotency-Key header. Creates a deterministic report from the catalog. Free response is a preview of at most 3 matches. |
+| GET /api/v1/assessments/{id} | Member of the owning org only. Other orgs get 404. Full recommendations require an `assessment_report` entitlement. |
+| POST /api/v1/billing/checkout | Local intent only. No card collection and no Stripe API call. |
+| POST /api/v1/billing/webhook | Raw body, Stripe signature, 5 minute tolerance. Live-mode events are rejected unless `LIVE_BILLING` is on. Amount, currency, product, and intent must match or nothing is granted. Duplicate event ids grant once. |
+
+`npm test` covers the flag-off 404, tenant isolation, idempotency, signature, unpaid and mismatched payments, and live-mode rejection.
+
+## Rules these routes follow
+
+- The organization is taken from the caller's membership. A body `org_id` the caller does not belong to is rejected.
+- Assessment create requires an `Idempotency-Key` header. The same key returns the same assessment.
+- A member without the report entitlement receives the preview. Another tenant, or a guessed id, gets 404.
+- Match payloads include `pricing_status` and `compatibility_status`. Unknown stays `unknown`. The catalog seed never writes `verified_pass`.
+- Scores are ranking signals. An empty match list is an empty list plus limitations.
+- Webhooks verify the Stripe signature, store `external_event_id` unique, and no-op duplicates. Amount, currency, product, and local intent must match before an entitlement is written.
+- `LIVE_BILLING` unset refuses live-mode events. A Stripe secret does not turn that flag on, and this slice does not call the Stripe API.
 
 ## MCP additions, later
 

@@ -35,13 +35,18 @@ const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '127.0
 
 // Liveness before heavy init — watchdog curls this when the event loop is wedged.
 const { registerHealthRoutes } = require('./services/healthService');
+const { registerCommercialWebhook } = require('./services/commercialRoutes');
 registerHealthRoutes(app);
+// Webhook must see the raw body, so it is registered before the JSON parser in core.
+registerCommercialWebhook(app);
 
 // Initialize all services
 (async () => {
   try {
     // 1. Core service (middleware, auth, session)
     await initializeCore(app);
+    const { registerCommercialApi } = require('./services/commercialRoutes');
+    registerCommercialApi(app);
 
     // 2. Analytics service (page views, service tracking) - must be early for tracking
     await initializeAnalyticsService(app);
