@@ -26,6 +26,11 @@ async function main() {
   assert.ok(slugs.includes('macaly-cloud'), 'homepage remote Macaly should be warmed');
   assert.equal(slugs.includes('influzer-mcp-discovery'), false);
   assert.ok(slugs.includes('firecrawl'), 'Firecrawl now has a published HTTPS MCP URL');
+  // Business Top 100 remotes that still need a probe must be eligible (Slack already auth_required).
+  assert.ok(
+    slugs.includes('mailchimp') || slugs.includes('zoom') || slugs.includes('stripe') || slugs.includes('zapier'),
+    'business HTTPS remotes should be in the warm-probe pool when not yet live/auth',
+  );
   assert.ok(targets.every((t) => /^https:\/\//i.test(t.url)));
 
   const skipped = await warmProbeHttpsListings({

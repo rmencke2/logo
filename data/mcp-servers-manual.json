@@ -677,7 +677,9 @@
         }
       ],
       "docs_url": "https://mailchimp.com/developer/mcp/guides/connect",
-      "website": "https://mailchimp.com"
+      "website": "https://mailchimp.com",
+      "mcp_endpoint": "https://mcp.mailchimp.com/mcp",
+      "install_command": "claude mcp add mailchimp --transport http https://mcp.mailchimp.com/mcp"
     },
     {
       "name": "ZoomInfo",
@@ -9140,7 +9142,7 @@
       "category": "Automation",
       "description": "5,000+ app integrations via Zapier actions.",
       "official": false,
-      "transport": "stdio",
+      "transport": "http",
       "icon": "boxes",
       "tools": [
         {
@@ -9152,7 +9154,10 @@
           "description": "Execute a Zapier action"
         }
       ],
-      "docs_url": "https://platform.zapier.com"
+      "docs_url": "https://platform.zapier.com",
+      "mcp_endpoint": "https://mcp.zapier.com/mcp",
+      "install_command": "claude mcp add zapier --transport http https://mcp.zapier.com/mcp",
+      "featured": true
     },
     {
       "name": "Pipedream",

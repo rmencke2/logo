@@ -62,7 +62,7 @@ function persistWarmFile() {
   }
   const payload = {
     updated_at: new Date().toISOString(),
-    note: 'Boot warm-probe of featured / Top 100 HTTPS remotes. Not a SAFE badge. Stdio is skipped.',
+    note: 'Boot warm-probe of featured / traffic Top 100 / business Top 100 HTTPS remotes. Not a SAFE badge. Stdio is skipped.',
     servers,
   };
   fs.mkdirSync(path.dirname(WARM_PATH), { recursive: true });
@@ -73,12 +73,23 @@ function persistWarmFile() {
 const HANDSHAKE_DONE = new Set(['live_ok', 'auth_required', 'unreachable']);
 
 function listWarmProbeTargets() {
-  const { getTop100McpServers, getAllMcpServers } = require('./mcpDirectoryService');
+  const {
+    getTop100McpServers,
+    getAllMcpServers,
+    findMcpServerBySlug,
+  } = require('./mcpDirectoryService');
+  const { loadBusinessTop100Config } = require('../data/mcp-business-top100');
   const seen = new Set();
   const targets = [];
   const pool = [...getTop100McpServers()];
   for (const server of getAllMcpServers()) {
     if (server.featured) pool.push(server);
+  }
+  for (const item of loadBusinessTop100Config().items || []) {
+    const slug = String(item.slug || '').trim().toLowerCase();
+    if (!slug) continue;
+    const server = findMcpServerBySlug(slug);
+    if (server) pool.push(server);
   }
   for (const server of pool) {
     const slug = String(server.slug || '').trim().toLowerCase();
@@ -95,7 +106,7 @@ function listWarmProbeTargets() {
 }
 
 /**
- * Handshake featured + Top 100 HTTPS remotes that still say not_probed.
+ * Handshake featured + traffic Top 100 + business Top 100 HTTPS remotes that still need a probe.
  * Stdio is skipped. Results overlay listings and persist to the warm file.
  */
 async function warmProbeHttpsListings(opts = {}) {

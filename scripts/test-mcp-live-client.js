@@ -70,6 +70,48 @@ async function main() {
     global.fetch = originalFetch;
   }
 
+  let protocolAttempts = [];
+  global.fetch = async (_url, init) => {
+    const payload = JSON.parse(String(init.body || '{}'));
+    const version = payload?.params?.protocolVersion;
+    protocolAttempts.push(version);
+    if (version === '2025-06-18') {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          error: { code: -32022, message: 'Unsupported/unrecognized protocol version' },
+        }),
+        { status: 400, headers: { 'content-type': 'application/json' } },
+      );
+    }
+    return new Response('Unauthorized', {
+      status: 401,
+      headers: { 'content-type': 'text/plain' },
+    });
+  };
+  try {
+    const retried = await fetchLiveMcpTools('https://mcp.example.com/');
+    assert.deepEqual(protocolAttempts, ['2025-06-18', '2025-03-26']);
+    assert.equal(retried.status, 'auth_required');
+  } finally {
+    global.fetch = originalFetch;
+  }
+
+  global.fetch = async () =>
+    new Response('', {
+      status: 307,
+      headers: { location: '/login?redirectTo=%2Fmcp' },
+    });
+  try {
+    const gatedRedirect = await fetchLiveMcpTools('https://mcp.zapier.com/mcp', {
+      redirect: 'manual',
+    });
+    assert.equal(gatedRedirect.status, 'auth_required');
+    assert.match(String(gatedRedirect.reason), /login/i);
+  } finally {
+    global.fetch = originalFetch;
+  }
+
   console.log('mcp live client tests passed');
 }
 
