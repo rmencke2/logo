@@ -53,14 +53,7 @@
 
     <main class="dir-shell board-shell allowlist-shell" id="main">
       <div class="dir-controls">
-        <nav class="dir-tabs" aria-label="Directory scope">
-          <a href="/mcp">Top 100</a>
-          <a href="/mcp/business">Business Top 100</a>
-          <a href="/mcp/scoreboard">Scoreboard</a>
-          <a href="/mcp/allowlist" class="is-active">Allowlist</a>
-          <a href="/mcp/changes">Changes</a>
-          <a href="/mcp/all">Full directory</a>
-        </nav>
+        <%- include('partials/mcp-dir-tabs', { activeTab: 'allowlist' }) %>
       </div>
 
       <section class="allowlist-panel" aria-labelledby="allowlistFiltersHeading">

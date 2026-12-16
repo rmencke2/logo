@@ -65,13 +65,7 @@
 
     <main class="dir-shell board-shell" id="main">
       <div class="dir-controls">
-        <nav class="dir-tabs" aria-label="Directory scope">
-          <a href="/mcp">Top 100</a>
-          <a href="/mcp/scoreboard" class="is-active">Scoreboard</a>
-          <a href="/mcp/allowlist">Allowlist</a>
-          <a href="/mcp/changes">Changes</a>
-          <a href="/mcp/all">Full directory</a>
-        </nav>
+        <%- include('partials/mcp-dir-tabs', { activeTab: 'scoreboard' }) %>
         <a class="board-promote-cta" href="/mcp/promote">Get a labeled top slot · $<%= offer.product.price_usd %>/mo</a>
       </div>
 

@@ -79,6 +79,7 @@
       <%- include('partials/mcp-sponsor-rail', { compact: true }) %>
       <%- include('partials/mcp-discovery-banner', { discoveryPromo: typeof discoveryPromo !== 'undefined' ? discoveryPromo : null }) %>
       <%- include('partials/mcp-start-here', { startHere: typeof startHere !== 'undefined' ? startHere : null }) %>
+      <%- include('partials/mcp-business-band') %>
 
       <% if (typeof featuredPromo !== 'undefined' && featuredPromo && featuredPromo.slug !== 'influzer-mcp-discovery') { %>
         <aside class="dir-featured" aria-label="Featured server">
@@ -95,12 +96,7 @@
       <% } %>
 
       <div class="dir-controls">
-        <nav class="dir-tabs" aria-label="Directory scope">
-          <a href="/mcp" class="<%= catalogScope === 'top' ? 'is-active' : '' %>">Top 100</a>
-          <a href="/mcp/scoreboard">Scoreboard</a>
-          <a href="/mcp/changes">Changes</a>
-          <a href="/mcp/all" class="<%= catalogScope === 'all' ? 'is-active' : '' %>">Full directory<% if (heroStats && heroStats.copy && heroStats.copy.listed != null) { %> (<%= heroStats.copy.listed %>)<% } %></a>
-        </nav>
+        <%- include('partials/mcp-dir-tabs', { activeTab: catalogScope === 'all' ? 'all' : 'top' }) %>
         <div class="dir-search">
           <span class="dir-search__glyph" aria-hidden="true">⌕</span>
           <input type="search" id="mcpSearch" placeholder="Search servers or tools…" aria-label="Search MCP servers" autocomplete="off" />
@@ -219,6 +215,8 @@
         Know a server we should list?
         <a href="/mcp/submit">Submit an MCP server</a>
         · <a href="/mcp/browse">All listings</a>
+        · <a href="/mcp/business">Business Top 100</a>
+        · <a href="/mcp/allowlist">Allowlist packs</a>
         · <a href="/mcp/topics">Topic guides</a>
         · <a href="/mcp/discovery/setup">Our MCP</a>
         · <a href="/mcp/scoreboard">Handshake scoreboard</a>

@@ -1738,3 +1738,88 @@ body.registry-page.site-header-active {
     padding: 8px 10px;
   }
 }
+
+/* Business discovery band (shared with directory pages) */
+.biz-band {
+  margin: 0 0 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--hp-border, #e6e4dd);
+  border-radius: 14px;
+  background: var(--hp-card, #fff);
+}
+
+.biz-band__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.biz-band__title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.biz-band__lead {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--hp-muted, #4b4e57);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.biz-band__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.biz-band__primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--hp-text, #16181d);
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.biz-band__primary:hover {
+  opacity: 0.92;
+}
+
+.biz-band__packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.biz-band__packs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--hp-border2, #dddbd3);
+  border-radius: 999px;
+  background: var(--hp-bg, #fafaf8);
+  color: var(--hp-text, #16181d) !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.biz-band__packs a:hover {
+  border-color: var(--hp-text, #16181d);
+}
+
+@media (max-width: 640px) {
+  .biz-band__actions {
+    width: 100%;
+  }
+}

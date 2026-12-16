@@ -1,0 +1,14 @@
+<%#
+  Shared directory scope tabs.
+  Pass activeTab: 'top' | 'business' | 'scoreboard' | 'allowlist' | 'changes' | 'topics' | 'all'
+%>
+<% const tab = typeof activeTab !== 'undefined' ? activeTab : ''; %>
+<nav class="dir-tabs" aria-label="Directory scope">
+  <a href="/mcp" class="<%= tab === 'top' ? 'is-active' : '' %>">Top 100</a>
+  <a href="/mcp/business" class="<%= tab === 'business' ? 'is-active' : '' %>">Business Top 100</a>
+  <a href="/mcp/scoreboard" class="<%= tab === 'scoreboard' ? 'is-active' : '' %>">Scoreboard</a>
+  <a href="/mcp/allowlist" class="<%= tab === 'allowlist' ? 'is-active' : '' %>">Allowlist</a>
+  <a href="/mcp/topics" class="<%= tab === 'topics' ? 'is-active' : '' %>">Topics</a>
+  <a href="/mcp/changes" class="<%= tab === 'changes' ? 'is-active' : '' %>">Changes</a>
+  <a href="/mcp/all" class="<%= tab === 'all' ? 'is-active' : '' %>">Full directory</a>
+</nav>
