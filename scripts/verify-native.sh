@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Repository-native checks for Influzer. Fail closed. No placeholder success.
+# See docs/decisions/0004-verification-gates.md for checks that are intentionally absent.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+echo "node $(node -v)"
+node -e 'const [maj,min,pat]=process.versions.node.split(".").map(Number); if (maj<22 || (maj===22 && (min<23 || (min===23 && pat<4)))) { console.error("node must be >=22.23.4"); process.exit(1); }'
+
+echo "== security utils =="
+node --test scripts/test-security-utils.js
+
+echo "== mcp source safety =="
+node scripts/test-mcp-source-safety.js
+
+echo "== mcp pricing =="
+node scripts/test-mcp-pricing.js
+
+echo "== listing claim proofs =="
+node scripts/test-mcp-listing-claims.js
+
+echo "== agent readability =="
+node scripts/test-agent-readability.js
+
+echo "== mcp discovery relevance =="
+node scripts/test-mcp-discovery-relevance.js
+
+echo "== mcp tool contract =="
+node scripts/test-mcp-tool-contract.js
+
+echo "== commercial flags =="
+node scripts/test-commercial-flags.js
+
+echo "== isolated sqlite =="
+node scripts/test-isolated-db.js
+
+echo "verify-native ok"

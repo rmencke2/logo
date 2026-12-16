@@ -49,13 +49,16 @@ async function main() {
   assert.equal(stack.view, 'stack');
   const stackSlugs = stack.servers.map((s) => s.slug);
   assert.ok(stackSlugs.includes('linear'), `expected linear in stack, got ${stackSlugs}`);
+  assert.ok(stackSlugs.includes('zendesk'), `expected zendesk in stack, got ${stackSlugs}`);
   assert.ok(
     !stackSlugs.some((s) => /eximagent|todoist|taplio|brandlio/i.test(s)),
     `unrelated fillers in stack: ${stackSlugs}`,
   );
+  // Official Zendesk listing is in the manual catalog (exact slug match).
+  // A gap is only correct when that listing is absent.
   assert.ok(
-    (stack.gaps || []).some((g) => /zendesk/i.test(g.product) || /zendesk/i.test(g.message)),
-    'expected explicit Zendesk gap',
+    !(stack.gaps || []).some((g) => /zendesk/i.test(String(g.product || '')) || /zendesk/i.test(String(g.message || ''))),
+    `zendesk should not be reported as a gap, got ${JSON.stringify(stack.gaps)}`,
   );
   for (const s of stack.servers) {
     assert.ok(s.reason && String(s.reason).length > 3, 'each stack server needs a reason');
