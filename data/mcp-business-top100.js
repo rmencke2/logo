@@ -40,6 +40,12 @@ function getBusinessTop100Servers(opts = {}) {
       auth_label: item.auth_label || null,
       auth_detail: item.auth_detail || null,
       docs_url: item.docs_url || null,
+      official: item.official || null,
+      official_label: item.official_label || null,
+      official_detail: item.official_detail || null,
+      readiness: item.readiness || null,
+      readiness_label: item.readiness_label || null,
+      readiness_detail: item.readiness_detail || null,
       featured_facts: Number(item.rank) <= 25 && Boolean(item.access && item.auth),
     };
     const server = item.slug && findBySlug ? findBySlug(item.slug) : null;

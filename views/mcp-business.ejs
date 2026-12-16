@@ -31,6 +31,7 @@
           Curated by business relevance for SaaS teams — separate from the
           <a href="/mcp">traffic / quality Top 100</a>.
           Top 25 include report-sourced OAuth and read/write facts (not probe handshake).
+          Official-status and readiness labels are editorial from the same report — not a SAFE badge.
           Missing rows mean we do not yet list a credible official server.
           Export department packs from the <a href="/mcp/allowlist">allowlist</a>,
           or browse <a href="/mcp/topics">CRM, support, finance, and ops topics</a>.
@@ -74,6 +75,8 @@
               <th scope="col">#</th>
               <th scope="col">Service</th>
               <th scope="col">Catalog</th>
+              <th scope="col">Official</th>
+              <th scope="col">Ready</th>
               <th scope="col">Access</th>
               <th scope="col">Auth</th>
               <th scope="col">Category</th>
@@ -102,6 +105,26 @@
                     <span class="board-pill board-pill--live_ok">Listed</span>
                   <% } else { %>
                     <span class="board-pill board-pill--unreachable">Missing</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (row.official_label) { %>
+                    <span
+                      class="board-pill board-pill--official-<%= row.official || 'other' %>"
+                      title="<%= row.official_detail || row.official_label %>"
+                    ><%= row.official_label %></span>
+                  <% } else { %>
+                    —
+                  <% } %>
+                </td>
+                <td>
+                  <% if (row.readiness_label) { %>
+                    <span
+                      class="board-pill board-pill--ready-<%= row.readiness || 'other' %>"
+                      title="<%= row.readiness_detail || row.readiness_label %>"
+                    ><%= row.readiness_label %></span>
+                  <% } else { %>
+                    —
                   <% } %>
                 </td>
                 <td>

@@ -40,10 +40,20 @@ function main() {
   assert.ok(gmail);
   assert.equal(gmail.access, 'read_write');
   assert.equal(gmail.auth, 'oauth');
+  assert.equal(gmail.official, 'official_ga');
+  assert.equal(gmail.readiness, 'production');
 
   const ga4 = top25.find((r) => /analytics|ga4/i.test(r.slug) || /Analytics/i.test(r.service));
   assert.ok(ga4, 'expected GA4 in Top 25');
   assert.equal(ga4.access, 'read_only');
+  assert.equal(ga4.official, 'official_oss');
+
+  for (const row of resolved.servers) {
+    assert.ok(row.official, `missing official at #${row.rank}`);
+    assert.ok(row.official_label, `missing official_label at #${row.rank}`);
+    assert.ok(row.readiness, `missing readiness at #${row.rank}`);
+    assert.ok(row.readiness_label, `missing readiness_label at #${row.rank}`);
+  }
 
   for (const slug of [
     'slack',
