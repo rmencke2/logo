@@ -114,6 +114,7 @@
       <% } %>
 
       <%- include('partials/mcp-start-here', { startHere: typeof startHere !== 'undefined' ? startHere : null }) %>
+      <%- include('partials/mcp-business-band') %>
 
       <section class="home-section" aria-labelledby="homeServersHeading">
         <div class="home-section__head">
@@ -363,10 +364,16 @@
             <span class="home-tool__desc">Handshake status for the Top 100. Sponsored pins are ads and do not change the row.</span>
             <code class="home-tool__code">/mcp/scoreboard</code>
           </a>
+          <a class="home-tool" href="/mcp/business">
+            <span class="home-tool__kicker">Business</span>
+            <span class="home-tool__name">Business Top 100</span>
+            <span class="home-tool__desc">SaaS leaders by business relevance — separate from the traffic Top 100. Department packs for Sales, Support, Finance, Ops.</span>
+            <code class="home-tool__code">/mcp/business</code>
+          </a>
           <a class="home-tool" href="/mcp/allowlist">
             <span class="home-tool__kicker">Policy</span>
             <span class="home-tool__name">Allowlist pack</span>
-            <span class="home-tool__desc">Export answering HTTPS remotes as Cursor mcpServers JSON, CSV, or Markdown. Not a SAFE badge.</span>
+            <span class="home-tool__desc">Export Top 100 or department packs as Cursor mcpServers JSON, CSV, or Markdown. Not a SAFE badge.</span>
             <code class="home-tool__code">/api/v1/mcp/allowlist</code>
           </a>
           <a class="home-tool" href="/modelspend">
