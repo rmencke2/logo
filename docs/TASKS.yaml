@@ -5,7 +5,7 @@ tasks:
     title: Audit existing application and baseline tests
     depends_on: []
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Current state documented in docs/CURRENT_STATE.md
       - Baseline commands and results recorded, including the pre-existing Zendesk failure
@@ -13,12 +13,13 @@ tasks:
       - docs/CURRENT_STATE.md
       - docs/PROJECT_STATUS.md
     blockers: []
+    notes: Independent review approved with no required changes. npm test passed on that review.
 
   - id: BOOT-02
     title: Establish contracts and executable verification
     depends_on: [BOOT-01]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Architecture, API, data model, security, and design docs exist
       - scripts/verify.sh runs repository checks and fails on a real assertion failure
@@ -31,6 +32,7 @@ tasks:
       - docs/decisions/0004-verification-gates.md
     blockers:
       - Owner must require the Verify workflow on main; this agent cannot change branch protection
+    notes: Independent review approved. Branch protection remains an owner step and does not block local work.
 
   - id: GATE-01
     title: Owner inputs for a real paid pilot

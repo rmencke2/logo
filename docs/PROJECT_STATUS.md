@@ -12,7 +12,7 @@ Local Linux, Node v22.24.0, repository `/agent/repos/logo`, branch `cursor/engin
 
 ## Completed tasks and evidence
 
-None marked done. `BOOT-01` and `BOOT-02` are in review on this branch. Independent review was not available in this session. A human needs to accept the audit before `CAT-01`.
+None marked done until this note. Independent review of `BOOT-01` and `BOOT-02` approved with no required changes. `npm test` passed on that review. `CAT-01` continues on the commercial slice branch.
 
 ## Decisions
 
@@ -35,9 +35,9 @@ None marked done. `BOOT-01` and `BOOT-02` are in review on this branch. Independ
 
 ## Next task
 
-After review of this branch: `CAT-01`.
+After this review: the commercial slice branch.
 
-Do not start `ADV-02` or any live charge. Do not expand into vendor dashboards, enterprise gateways, or a marketplace.
+Do not enable live billing or deploy this branch to production.
 
 ## Checks
 
