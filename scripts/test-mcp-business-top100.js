@@ -24,7 +24,26 @@ function main() {
     assert.equal(row.status, 'listed', `Top 25 gap at #${row.rank} ${row.service}`);
     assert.ok(row.slug);
     assert.ok(findMcpServerBySlug(row.slug));
+    assert.ok(row.featured_facts, `Top 25 missing featured facts at #${row.rank}`);
+    assert.ok(
+      row.access === 'read_only' || row.access === 'read_write',
+      `Top 25 access at #${row.rank}: ${row.access}`,
+    );
+    assert.ok(row.access_label, `Top 25 access_label at #${row.rank}`);
+    assert.ok(row.auth, `Top 25 auth at #${row.rank}`);
+    assert.ok(row.auth_label, `Top 25 auth_label at #${row.rank}`);
+    assert.ok(row.docs_url, `Top 25 docs_url at #${row.rank}`);
+    assert.match(row.docs_url, /^https:\/\//, `Top 25 docs_url scheme at #${row.rank}`);
   }
+
+  const gmail = top25.find((r) => r.slug === 'gmail');
+  assert.ok(gmail);
+  assert.equal(gmail.access, 'read_write');
+  assert.equal(gmail.auth, 'oauth');
+
+  const ga4 = top25.find((r) => /analytics|ga4/i.test(r.slug) || /Analytics/i.test(r.service));
+  assert.ok(ga4, 'expected GA4 in Top 25');
+  assert.equal(ga4.access, 'read_only');
 
   for (const slug of [
     'slack',
