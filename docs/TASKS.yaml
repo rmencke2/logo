@@ -53,7 +53,7 @@ tasks:
     title: Evidence-backed catalog seed for business use cases
     depends_on: [BOOT-02]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Existing MCP rows reused by slug
       - Provenance retained
@@ -62,7 +62,7 @@ tasks:
       - npm test still passes
       - No new public listings invented to hit a count of 100
     notes: >
-      Seed stores 97 providers and 19 category use cases.
+      Independent review approved. Seed stores 97 providers and 19 category use cases.
       azure is duplicated in the source file. Two rows have no slug and are skipped.
       Compatibility from that file is vendor_claimed. No numeric prices are invented.
 
@@ -70,7 +70,7 @@ tasks:
     title: Task-to-capability matching on fixtures
     depends_on: [CAT-01]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Fixed evaluation queries, including a no-match case
       - Ranked results cite evidence
@@ -78,7 +78,7 @@ tasks:
       - Unknowns labeled
       - Payment does not change score
       - Existing MCP discovery golden tests still pass
-    notes: Ranker is services/commercialRank.js. textRelevance is unchanged. Precision on 50 judged queries is not claimed.
+    notes: Independent review approved. Ranker is services/commercialRank.js. textRelevance is unchanged. Precision on 50 judged queries is not claimed.
 
   - id: ADV-01
     title: Assessment intake and free preview
@@ -92,13 +92,13 @@ tasks:
       - Preview shows at most the free subset
       - Flag defaults off
       - Accessible empty and error states
-    notes: API tests cover validation, tenancy, idempotency, and the 3-match preview. No HTML intake page, so accessibility is not done.
+    notes: Independent review approved the API. No HTML intake page, so the accessibility acceptance is still open.
 
   - id: PAY-01
     title: Sandbox checkout and server-side premium entitlement
     depends_on: [BOOT-02, GATE-01]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Signed webhook
       - Duplicate events grant once
@@ -106,21 +106,21 @@ tasks:
       - Unauthorized caller denied
       - Promote checkout behavior unchanged
     notes: >
-      Webhook tests cover signature, duplicates, unpaid, amount mismatch, and live-mode rejection.
-      The checkout route does not call Stripe. Promote checkout code was not edited.
+      Independent review approved the local webhook path.
+      The checkout route does not call Stripe. A real hosted checkout still waits on GATE-01.
 
   - id: ADV-02
     title: Paid assessment end to end
     depends_on: [ADV-01, PAY-01]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Test purchase unlocks the matching report
       - Another tenant cannot read it
       - Direct API without entitlement receives the preview
       - Failure paths covered
       - Independent review, or human review if no second agent
-    notes: scripts/test-commercial-assessment.js covers unlock and the other tenant. Independent review is still open. There is no browser pass.
+    notes: Independent review approved. The purchase is a signed local webhook, not a hosted Stripe checkout. There is no browser pass.
 
   - id: REL-01
     title: Staging release and owner acceptance

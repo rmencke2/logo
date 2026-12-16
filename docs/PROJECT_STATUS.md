@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 16 Dec 2026 (Europe/Rome), after the local commercial slice.
+Updated: 17 Dec 2026 (Europe/Rome), after independent review of the commercial slice.
 
 ## Current milestone
 
@@ -12,9 +12,9 @@ Local Linux, Node v22.24.0. `npm test` passed, including the commercial catalog,
 
 ## Completed tasks and evidence
 
-`BOOT-01` and `BOOT-02` are done. Independent review approved them with no required changes, and `npm test` passed on that review.
+`BOOT-01`, `BOOT-02`, `CAT-01`, `DISC-01`, `PAY-01`, and `ADV-02` are done. Independent review of the commercial slice approved with no required changes. Verify passed on commit `aa3efa1`.
 
-`CAT-01`, `DISC-01`, `ADV-01`, `PAY-01`, and `ADV-02` are in review on this branch. They are not done until that review finishes.
+`ADV-01` stays open for an intake page. The API review passed. Keyboard and responsive checks are not done.
 
 Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped rows (no slug). `azure` is listed twice and stored once. No pricing snapshots. No `verified_pass` rows.
 
@@ -34,7 +34,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-Independent review of this slice. After that, an intake page can be added without enabling `LIVE_BILLING`.
+An intake page, still with `LIVE_BILLING` off. Hosted Stripe checkout waits on `GATE-01`.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
