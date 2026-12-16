@@ -15,6 +15,1143 @@
   ],
   "servers": [
     {
+      "name": "Meta Ads",
+      "slug": "meta-ads",
+      "category": "Data & Analytics",
+      "description": "Official Meta-hosted Ads MCP for Facebook/Instagram ads (and related commerce connectors). Beta/preview; OAuth. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "bar-chart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_ad_accounts",
+          "description": "List Meta ad accounts"
+        },
+        {
+          "name": "list_campaigns",
+          "description": "List ad campaigns"
+        },
+        {
+          "name": "get_insights",
+          "description": "Get campaign / ad insights"
+        },
+        {
+          "name": "list_ads",
+          "description": "List ads in an ad set"
+        }
+      ],
+      "docs_url": "https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/",
+      "website": "https://www.facebook.com/business/ads"
+    },
+    {
+      "name": "Google Ads",
+      "slug": "google-ads",
+      "category": "Data & Analytics",
+      "description": "Official Google open-source Ads MCP (googleads/google-ads-mcp) for campaigns, reports, and account reads/writes. Self-hosted with Google Ads API credentials. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "bar-chart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_campaigns",
+          "description": "List Google Ads campaigns"
+        },
+        {
+          "name": "get_campaign",
+          "description": "Get campaign details"
+        },
+        {
+          "name": "run_report",
+          "description": "Run a Google Ads report"
+        },
+        {
+          "name": "list_ad_groups",
+          "description": "List ad groups"
+        }
+      ],
+      "github_url": "https://github.com/googleads/google-ads-mcp",
+      "docs_url": "https://github.com/googleads/google-ads-mcp",
+      "website": "https://ads.google.com",
+      "install_command": "claude mcp add google-ads -- npx -y google-ads-mcp"
+    },
+    {
+      "name": "Google Search Console",
+      "slug": "google-search-console",
+      "category": "Search & Web",
+      "description": "Community mcp-gsc (AminForou) for Google Search Console performance and sitemaps. Read (+ sitemap submit). Not official Google; not a SAFE badge.",
+      "official": false,
+      "transport": "stdio",
+      "icon": "search",
+      "featured": false,
+      "tools": [
+        {
+          "name": "list_sites",
+          "description": "List Search Console sites"
+        },
+        {
+          "name": "query_analytics",
+          "description": "Query search analytics"
+        },
+        {
+          "name": "list_sitemaps",
+          "description": "List sitemaps"
+        },
+        {
+          "name": "submit_sitemap",
+          "description": "Submit a sitemap URL"
+        }
+      ],
+      "github_url": "https://github.com/AminForou/mcp-gsc",
+      "docs_url": "https://github.com/AminForou/mcp-gsc",
+      "website": "https://search.google.com/search-console/about"
+    },
+    {
+      "name": "WooCommerce",
+      "slug": "woocommerce",
+      "category": "Payments & Commerce",
+      "description": "WooCommerce abilities via the WordPress MCP Adapter — products, orders, and store ops. Self-hosted; read/write. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "shopping-cart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_products",
+          "description": "List WooCommerce products"
+        },
+        {
+          "name": "list_orders",
+          "description": "List orders"
+        },
+        {
+          "name": "get_order",
+          "description": "Get an order"
+        },
+        {
+          "name": "update_product",
+          "description": "Update a product"
+        }
+      ],
+      "docs_url": "https://developer.woocommerce.com/docs/features/mcp/",
+      "website": "https://woocommerce.com"
+    },
+    {
+      "name": "Zoho CRM",
+      "slug": "zoho-crm",
+      "category": "Automation",
+      "description": "Official Zoho MCP / Zoho CRM MCP servers for CRM modules and Zoho One context. Read/write (Data Insights read-only). Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "briefcase",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_modules",
+          "description": "List Zoho CRM modules"
+        },
+        {
+          "name": "search_records",
+          "description": "Search CRM records"
+        },
+        {
+          "name": "get_record",
+          "description": "Get a CRM record"
+        },
+        {
+          "name": "create_record",
+          "description": "Create a CRM record"
+        }
+      ],
+      "docs_url": "https://www.zoho.com/mcp/",
+      "website": "https://www.zoho.com/crm/"
+    },
+    {
+      "name": "Ahrefs",
+      "slug": "ahrefs",
+      "category": "Search & Web",
+      "description": "Official Ahrefs hosted MCP for SEO research — keywords, backlinks, and site audit data. Read; credits apply. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "search",
+      "featured": true,
+      "tools": [
+        {
+          "name": "site_explorer",
+          "description": "Run Ahrefs Site Explorer style queries"
+        },
+        {
+          "name": "keywords_explorer",
+          "description": "Explore keyword metrics"
+        },
+        {
+          "name": "backlinks",
+          "description": "Get backlink data"
+        },
+        {
+          "name": "site_audit",
+          "description": "Get site audit findings"
+        }
+      ],
+      "docs_url": "https://docs.ahrefs.com/",
+      "website": "https://ahrefs.com"
+    },
+    {
+      "name": "ClickUp",
+      "slug": "clickup",
+      "category": "Automation",
+      "description": "Official ClickUp MCP at mcp.clickup.com for tasks, docs, and spaces. Read/write. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "check-square",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_tasks",
+          "description": "List ClickUp tasks"
+        },
+        {
+          "name": "create_task",
+          "description": "Create a task"
+        },
+        {
+          "name": "update_task",
+          "description": "Update a task"
+        },
+        {
+          "name": "search",
+          "description": "Search ClickUp workspace content"
+        }
+      ],
+      "docs_url": "https://developer.clickup.com/",
+      "mcp_endpoint": "https://mcp.clickup.com/mcp",
+      "website": "https://clickup.com",
+      "install_command": "claude mcp add clickup --transport http https://mcp.clickup.com/mcp"
+    },
+    {
+      "name": "Klaviyo",
+      "slug": "klaviyo",
+      "category": "Automation",
+      "description": "Official Klaviyo MCP server for profiles, campaigns, flows, and metrics. Read/write. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "mail",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_profiles",
+          "description": "List Klaviyo profiles"
+        },
+        {
+          "name": "get_campaign",
+          "description": "Get a campaign"
+        },
+        {
+          "name": "list_flows",
+          "description": "List flows"
+        },
+        {
+          "name": "query_metrics",
+          "description": "Query metrics"
+        }
+      ],
+      "docs_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "website": "https://www.klaviyo.com"
+    },
+    {
+      "name": "Semrush",
+      "slug": "semrush",
+      "category": "Search & Web",
+      "description": "Official Semrush hosted MCP for SEO and competitive research APIs. Read; API units apply. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "search",
+      "featured": true,
+      "tools": [
+        {
+          "name": "domain_overview",
+          "description": "Get Semrush domain overview"
+        },
+        {
+          "name": "keyword_overview",
+          "description": "Get keyword metrics"
+        },
+        {
+          "name": "backlinks",
+          "description": "Get backlink data"
+        },
+        {
+          "name": "organic_positions",
+          "description": "Get organic keyword positions"
+        }
+      ],
+      "docs_url": "https://developer.semrush.com/api/v4/",
+      "website": "https://www.semrush.com"
+    },
+    {
+      "name": "WordPress",
+      "slug": "wordpress",
+      "category": "Automation",
+      "description": "Official WordPress MCP Adapter (Abilities API) for CMS content and site capabilities. Self-hosted; read/write per WP caps. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "globe",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_posts",
+          "description": "List WordPress posts"
+        },
+        {
+          "name": "get_post",
+          "description": "Get a post"
+        },
+        {
+          "name": "create_post",
+          "description": "Create a post"
+        },
+        {
+          "name": "update_post",
+          "description": "Update a post"
+        }
+      ],
+      "github_url": "https://github.com/WordPress/mcp-adapter",
+      "docs_url": "https://github.com/WordPress/mcp-adapter",
+      "website": "https://wordpress.org"
+    },
+    {
+      "name": "Elasticsearch",
+      "slug": "elasticsearch",
+      "category": "Databases",
+      "description": "Official Elastic Agent Builder / Elasticsearch MCP (elastic/mcp-server-elasticsearch) for search and custom tools. Read (+ custom). Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "database",
+      "featured": true,
+      "tools": [
+        {
+          "name": "search",
+          "description": "Search an Elasticsearch index"
+        },
+        {
+          "name": "list_indices",
+          "description": "List indices"
+        },
+        {
+          "name": "get_mapping",
+          "description": "Get index mapping"
+        },
+        {
+          "name": "esql",
+          "description": "Run an ES|QL query"
+        }
+      ],
+      "github_url": "https://github.com/elastic/mcp-server-elasticsearch",
+      "docs_url": "https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/",
+      "website": "https://www.elastic.co"
+    },
+    {
+      "name": "Splunk",
+      "slug": "splunk",
+      "category": "Security & Monitoring",
+      "description": "Official Splunk MCP Server (Splunkbase app) for search and observability queries. Read (search). Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "activity",
+      "featured": true,
+      "tools": [
+        {
+          "name": "search",
+          "description": "Run a Splunk search"
+        },
+        {
+          "name": "list_indexes",
+          "description": "List indexes"
+        },
+        {
+          "name": "get_job",
+          "description": "Get search job status/results"
+        }
+      ],
+      "docs_url": "https://splunkbase.splunk.com/",
+      "website": "https://www.splunk.com"
+    },
+    {
+      "name": "Amazon Selling Partner",
+      "slug": "amazon-selling-partner",
+      "category": "Payments & Commerce",
+      "description": "Amazon Selling Partner Connector remote MCP for Seller Central / SP-API workflows. Read/write per SP-API roles. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "shopping-cart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_orders",
+          "description": "List seller orders"
+        },
+        {
+          "name": "get_order",
+          "description": "Get order details"
+        },
+        {
+          "name": "list_catalog_items",
+          "description": "List catalog items"
+        },
+        {
+          "name": "get_inventory",
+          "description": "Get inventory summaries"
+        }
+      ],
+      "docs_url": "https://developer.amazonservices.com/amazon-selling-partner-plugin",
+      "website": "https://sellercentral.amazon.com"
+    },
+    {
+      "name": "PostHog",
+      "slug": "posthog",
+      "category": "Data & Analytics",
+      "description": "Official PostHog MCP at mcp.posthog.com for product analytics, feature flags, and dashboards. Read/write with a read-only option. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "bar-chart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "query_insights",
+          "description": "Query PostHog insights / events"
+        },
+        {
+          "name": "list_feature_flags",
+          "description": "List feature flags"
+        },
+        {
+          "name": "get_dashboard",
+          "description": "Get a dashboard"
+        },
+        {
+          "name": "create_insight",
+          "description": "Create an insight (disable if read-only)"
+        }
+      ],
+      "github_url": "https://github.com/PostHog/posthog",
+      "docs_url": "https://posthog.com/docs/model-context-protocol",
+      "mcp_endpoint": "https://mcp.posthog.com/mcp",
+      "website": "https://posthog.com",
+      "install_command": "claude mcp add posthog --transport http https://mcp.posthog.com/mcp"
+    },
+    {
+      "name": "Freshdesk",
+      "slug": "freshdesk",
+      "category": "Communication",
+      "description": "Official Freshworks MCP for Freshdesk tickets and replies. Read/write (reply tool listed). Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "message-square",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_tickets",
+          "description": "List Freshdesk tickets"
+        },
+        {
+          "name": "get_ticket",
+          "description": "Get a ticket"
+        },
+        {
+          "name": "reply_ticket",
+          "description": "Reply to a ticket"
+        },
+        {
+          "name": "create_ticket",
+          "description": "Create a ticket"
+        }
+      ],
+      "docs_url": "https://support.freshdesk.com/support/solutions/articles/50000012670",
+      "website": "https://www.freshworks.com/freshdesk/"
+    },
+    {
+      "name": "Workato",
+      "slug": "workato",
+      "category": "Automation",
+      "description": "Workato Enterprise MCP (AI Hub) for recipe-backed enterprise automation. Read/write via Workato connections. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "zap",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_recipes",
+          "description": "List Workato recipes"
+        },
+        {
+          "name": "run_recipe",
+          "description": "Trigger a recipe"
+        },
+        {
+          "name": "list_connections",
+          "description": "List app connections"
+        },
+        {
+          "name": "get_job",
+          "description": "Get job / run status"
+        }
+      ],
+      "docs_url": "https://docs.workato.com/en/mcp.html",
+      "website": "https://www.workato.com"
+    },
+    {
+      "name": "Rippling",
+      "slug": "rippling",
+      "category": "Automation",
+      "description": "Official Rippling MCP for HR, IT, and payroll context. Read/write within Rippling permissions. High-sensitivity employee data. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "users",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_workers",
+          "description": "List Rippling workers"
+        },
+        {
+          "name": "get_worker",
+          "description": "Get worker details"
+        },
+        {
+          "name": "list_devices",
+          "description": "List IT devices"
+        },
+        {
+          "name": "run_payroll_query",
+          "description": "Query payroll summary (scoped)"
+        }
+      ],
+      "docs_url": "https://www.rippling.com",
+      "website": "https://www.rippling.com"
+    },
+    {
+      "name": "Pipedrive",
+      "slug": "pipedrive",
+      "category": "Automation",
+      "description": "Official Pipedrive MCP for deals, people, organizations, and activities. OAuth; read/write. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "briefcase",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_deals",
+          "description": "List Pipedrive deals"
+        },
+        {
+          "name": "get_deal",
+          "description": "Get a deal"
+        },
+        {
+          "name": "create_deal",
+          "description": "Create a deal"
+        },
+        {
+          "name": "search_persons",
+          "description": "Search people"
+        }
+      ],
+      "docs_url": "https://developers.pipedrive.com/docs/mcp",
+      "website": "https://www.pipedrive.com"
+    },
+    {
+      "name": "Composio",
+      "slug": "composio",
+      "category": "Automation",
+      "description": "Composio unified tool gateway MCP — connect many SaaS apps through one agent tool surface. Review per-app scopes carefully. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "zap",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_apps",
+          "description": "List connected Composio apps"
+        },
+        {
+          "name": "list_actions",
+          "description": "List actions for an app"
+        },
+        {
+          "name": "execute_action",
+          "description": "Execute a Composio action"
+        }
+      ],
+      "github_url": "https://github.com/ComposioHQ/composio",
+      "docs_url": "https://docs.composio.dev",
+      "website": "https://composio.dev"
+    },
+    {
+      "name": "Looker",
+      "slug": "looker",
+      "category": "Data & Analytics",
+      "description": "Looker via Google MCP Toolbox for Databases — explores, Looks, dashboards, and LookML. Read/write dashboards with Looker credentials. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "bar-chart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_explores",
+          "description": "List Looker explores"
+        },
+        {
+          "name": "run_look",
+          "description": "Run a Look / query"
+        },
+        {
+          "name": "list_dashboards",
+          "description": "List dashboards"
+        },
+        {
+          "name": "get_lookml",
+          "description": "Read LookML for a model"
+        }
+      ],
+      "github_url": "https://github.com/googleapis/mcp-toolbox",
+      "docs_url": "https://docs.cloud.google.com/looker/docs/connect-ide-to-looker-using-mcp-toolbox",
+      "website": "https://cloud.google.com/looker"
+    },
+    {
+      "name": "CrowdStrike Falcon",
+      "slug": "crowdstrike",
+      "category": "Security & Monitoring",
+      "description": "Official CrowdStrike Falcon MCP (CrowdStrike/falcon-mcp) for detections, hosts, and security operations. High-sensitivity; restrict scopes. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "shield",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_detections",
+          "description": "List Falcon detections"
+        },
+        {
+          "name": "get_detection",
+          "description": "Get detection details"
+        },
+        {
+          "name": "list_hosts",
+          "description": "List managed hosts"
+        },
+        {
+          "name": "search_indicators",
+          "description": "Search threat indicators"
+        }
+      ],
+      "github_url": "https://github.com/CrowdStrike/falcon-mcp",
+      "docs_url": "https://github.com/CrowdStrike/falcon-mcp",
+      "website": "https://www.crowdstrike.com"
+    },
+    {
+      "name": "Mailchimp",
+      "slug": "mailchimp",
+      "category": "Automation",
+      "description": "Official Mailchimp MCP for audiences, campaigns, and reporting. OAuth; read/write. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "mail",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_audiences",
+          "description": "List Mailchimp audiences"
+        },
+        {
+          "name": "list_campaigns",
+          "description": "List campaigns"
+        },
+        {
+          "name": "get_campaign_report",
+          "description": "Get campaign performance"
+        },
+        {
+          "name": "add_subscriber",
+          "description": "Add or update a subscriber"
+        }
+      ],
+      "docs_url": "https://mailchimp.com/developer/mcp/guides/connect",
+      "website": "https://mailchimp.com"
+    },
+    {
+      "name": "ZoomInfo",
+      "slug": "zoominfo",
+      "category": "Automation",
+      "description": "Official ZoomInfo MCP at mcp.zoominfo.com for company/contact intelligence, intent, and enrichment. Per-user OAuth; plan limits apply. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "users",
+      "featured": true,
+      "tools": [
+        {
+          "name": "search_companies",
+          "description": "Search ZoomInfo companies"
+        },
+        {
+          "name": "search_contacts",
+          "description": "Search ZoomInfo contacts"
+        },
+        {
+          "name": "get_company",
+          "description": "Get company intelligence"
+        },
+        {
+          "name": "get_intent",
+          "description": "Get intent signals for a company"
+        }
+      ],
+      "docs_url": "https://www.zoominfo.com",
+      "mcp_endpoint": "https://mcp.zoominfo.com/mcp",
+      "website": "https://www.zoominfo.com"
+    },
+    {
+      "name": "Apollo.io",
+      "slug": "apollo",
+      "category": "Automation",
+      "description": "Official Apollo MCP at mcp.apollo.io for contact/company search, enrichment, and sequences. OAuth; credit consumption applies. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "users",
+      "featured": true,
+      "tools": [
+        {
+          "name": "search_people",
+          "description": "Search Apollo people / contacts"
+        },
+        {
+          "name": "search_organizations",
+          "description": "Search companies"
+        },
+        {
+          "name": "enrich_person",
+          "description": "Enrich a person record"
+        },
+        {
+          "name": "add_to_sequence",
+          "description": "Add contacts to a sequence"
+        }
+      ],
+      "docs_url": "https://docs.apollo.io/",
+      "mcp_endpoint": "https://mcp.apollo.io/mcp",
+      "website": "https://www.apollo.io",
+      "install_command": "claude mcp add apollo --transport http https://mcp.apollo.io/mcp"
+    },
+    {
+      "name": "Dynamics 365 Business Central",
+      "slug": "business-central",
+      "category": "Payments & Commerce",
+      "description": "Microsoft Dynamics 365 Finance / Business Central MCP — ERP reads by default; writes when admin-enabled. Entra ID OAuth. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "credit-card",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_customers",
+          "description": "List Business Central customers"
+        },
+        {
+          "name": "list_vendors",
+          "description": "List vendors"
+        },
+        {
+          "name": "get_item",
+          "description": "Get an inventory item"
+        },
+        {
+          "name": "run_report",
+          "description": "Run an allowed BC / Finance report"
+        }
+      ],
+      "docs_url": "https://learn.microsoft.com/en-us/dynamics365/business-central/",
+      "website": "https://www.microsoft.com/dynamics-365/products/business-central"
+    },
+    {
+      "name": "Glean",
+      "slug": "glean",
+      "category": "Search & Web",
+      "description": "Official Glean Remote MCP for enterprise search and retrieval across connected apps. Read (+ admin-enabled actions). Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "search",
+      "featured": true,
+      "tools": [
+        {
+          "name": "search",
+          "description": "Enterprise search across Glean-connected sources"
+        },
+        {
+          "name": "chat",
+          "description": "Ask Glean chat grounded in company knowledge"
+        },
+        {
+          "name": "get_document",
+          "description": "Fetch a document by Glean ID"
+        }
+      ],
+      "github_url": "https://github.com/gleanwork/remote-mcp-server",
+      "docs_url": "https://developers.glean.com/guides/mcp/",
+      "website": "https://www.glean.com"
+    },
+    {
+      "name": "Intercom",
+      "slug": "intercom",
+      "category": "Communication",
+      "description": "Official Intercom MCP at mcp.intercom.com for helpdesk conversations, contacts, and articles. Read + limited write (notes, articles). Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "message-square",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_conversations",
+          "description": "List Intercom conversations"
+        },
+        {
+          "name": "get_conversation",
+          "description": "Get a conversation thread"
+        },
+        {
+          "name": "search_contacts",
+          "description": "Search Intercom contacts"
+        },
+        {
+          "name": "add_note",
+          "description": "Add an internal note to a conversation"
+        },
+        {
+          "name": "search_articles",
+          "description": "Search help center articles"
+        }
+      ],
+      "docs_url": "https://developers.intercom.com/docs/guides/mcp",
+      "mcp_endpoint": "https://mcp.intercom.com/mcp",
+      "website": "https://www.intercom.com",
+      "install_command": "claude mcp add intercom --transport http https://mcp.intercom.com/mcp"
+    },
+    {
+      "name": "Databricks",
+      "slug": "databricks",
+      "category": "Databases",
+      "description": "Databricks managed MCP servers (Genie, SQL, AI Search, Unity Catalog functions). Read (+ UC functions). Workspace-hosted. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "database",
+      "featured": true,
+      "tools": [
+        {
+          "name": "run_sql",
+          "description": "Run a SQL query in a Databricks warehouse"
+        },
+        {
+          "name": "list_catalogs",
+          "description": "List Unity Catalog catalogs"
+        },
+        {
+          "name": "search_tables",
+          "description": "Search tables and schemas"
+        },
+        {
+          "name": "ask_genie",
+          "description": "Ask Databricks Genie about a space"
+        }
+      ],
+      "docs_url": "https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-servers",
+      "website": "https://www.databricks.com"
+    },
+    {
+      "name": "Microsoft Entra ID",
+      "slug": "entra-id",
+      "category": "Security & Monitoring",
+      "description": "Microsoft MCP Server for Enterprise (Graph / Entra) — read-only preview for directory users, groups, and apps. Entra ID OAuth. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "shield",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_users",
+          "description": "List Entra ID users via Microsoft Graph"
+        },
+        {
+          "name": "get_user",
+          "description": "Get an Entra ID user"
+        },
+        {
+          "name": "list_groups",
+          "description": "List Entra ID groups"
+        },
+        {
+          "name": "list_applications",
+          "description": "List registered applications"
+        }
+      ],
+      "docs_url": "https://learn.microsoft.com/en-us/graph/mcp-server/overview",
+      "website": "https://www.microsoft.com/security/business/microsoft-entra"
+    },
+    {
+      "name": "Okta",
+      "slug": "okta",
+      "category": "Security & Monitoring",
+      "description": "Official Okta MCP server (okta/okta-mcp-server) plus Okta Managed MCP (preview) for workforce identity — users, groups, apps. Read/write. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "shield",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_users",
+          "description": "List Okta users"
+        },
+        {
+          "name": "get_user",
+          "description": "Get an Okta user profile"
+        },
+        {
+          "name": "list_groups",
+          "description": "List Okta groups"
+        },
+        {
+          "name": "list_applications",
+          "description": "List Okta applications"
+        }
+      ],
+      "github_url": "https://github.com/okta/okta-mcp-server",
+      "docs_url": "https://github.com/okta/okta-mcp-server",
+      "website": "https://www.okta.com",
+      "install_command": "claude mcp add okta -- npx -y @okta/okta-mcp-server"
+    },
+    {
+      "name": "Oracle NetSuite",
+      "slug": "netsuite",
+      "category": "Payments & Commerce",
+      "description": "NetSuite AI Connector Service (MCP Standard Tools SuiteApp) for ERP records by role. Read/write within NetSuite permissions. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "credit-card",
+      "featured": true,
+      "tools": [
+        {
+          "name": "search_records",
+          "description": "Search NetSuite records"
+        },
+        {
+          "name": "get_record",
+          "description": "Get a NetSuite record by type and ID"
+        },
+        {
+          "name": "create_record",
+          "description": "Create a NetSuite record"
+        },
+        {
+          "name": "update_record",
+          "description": "Update a NetSuite record"
+        }
+      ],
+      "docs_url": "https://www.netsuite.com",
+      "website": "https://www.netsuite.com"
+    },
+    {
+      "name": "ServiceNow",
+      "slug": "servicenow",
+      "category": "Automation",
+      "description": "Official ServiceNow MCP Server Console & ITSM MCP for incidents, requests, and AI Platform tools. Read/write within roles. Tenant-hosted. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "life-buoy",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_incidents",
+          "description": "List ServiceNow incidents"
+        },
+        {
+          "name": "get_incident",
+          "description": "Get an incident record"
+        },
+        {
+          "name": "create_incident",
+          "description": "Create an incident"
+        },
+        {
+          "name": "update_incident",
+          "description": "Update an incident"
+        },
+        {
+          "name": "search_kb",
+          "description": "Search knowledge base articles"
+        }
+      ],
+      "docs_url": "https://www.servicenow.com",
+      "website": "https://www.servicenow.com"
+    },
+    {
+      "name": "Microsoft Dynamics 365",
+      "slug": "dynamics-365",
+      "category": "Automation",
+      "description": "Official Dynamics 365 / Dataverse MCP servers for Sales, Customer Service, and Dataverse records. Entra ID OAuth; read/write. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "briefcase",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_records",
+          "description": "List Dataverse / Dynamics records for an entity"
+        },
+        {
+          "name": "get_record",
+          "description": "Get a record by ID"
+        },
+        {
+          "name": "create_record",
+          "description": "Create a Dynamics / Dataverse record"
+        },
+        {
+          "name": "update_record",
+          "description": "Update a record"
+        },
+        {
+          "name": "search_records",
+          "description": "Search across Dynamics entities"
+        }
+      ],
+      "docs_url": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp",
+      "website": "https://www.microsoft.com/dynamics-365"
+    },
+    {
+      "name": "Tableau",
+      "slug": "tableau",
+      "category": "Data & Analytics",
+      "description": "Official Tableau MCP (tableau/tableau-mcp) for published data sources, views, and metadata via VizQL Data Service. OAuth (Cloud) or PAT; mostly read. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "bar-chart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_datasources",
+          "description": "List published Tableau data sources"
+        },
+        {
+          "name": "query_datasource",
+          "description": "Query a published data source"
+        },
+        {
+          "name": "list_views",
+          "description": "List workbook views"
+        },
+        {
+          "name": "get_view_data",
+          "description": "Get data from a view"
+        }
+      ],
+      "github_url": "https://github.com/tableau/tableau-mcp",
+      "docs_url": "https://github.com/tableau/tableau-mcp",
+      "website": "https://www.tableau.com",
+      "install_command": "claude mcp add tableau -- npx -y @tableau/mcp-server"
+    },
+    {
+      "name": "Workday",
+      "slug": "workday",
+      "category": "Automation",
+      "description": "Workday Agent-Ready Tools / Trusted Agent Platform MCP for HCM and financials context. Primarily read; custom agent actions for writes. Tenant-hosted. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "users",
+      "featured": true,
+      "tools": [
+        {
+          "name": "search_workers",
+          "description": "Search workers in the Workday tenant"
+        },
+        {
+          "name": "get_worker",
+          "description": "Get worker profile details"
+        },
+        {
+          "name": "list_organizations",
+          "description": "List organizations / orgs"
+        },
+        {
+          "name": "run_report",
+          "description": "Run an allowed Workday report"
+        }
+      ],
+      "docs_url": "https://blog.workday.com/en-us/trusted-agent-platform.html",
+      "website": "https://www.workday.com"
+    },
+    {
+      "name": "Zendesk",
+      "slug": "zendesk",
+      "category": "Communication",
+      "description": "Official Zendesk Bridge MCP server (early access) for tickets, users, and helpdesk workflows. OAuth; read/write. Prefer limited scopes in production. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "message-square",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_tickets",
+          "description": "List Zendesk support tickets"
+        },
+        {
+          "name": "get_ticket",
+          "description": "Get a ticket and its comments"
+        },
+        {
+          "name": "create_ticket",
+          "description": "Create a support ticket"
+        },
+        {
+          "name": "update_ticket",
+          "description": "Update ticket fields or status"
+        },
+        {
+          "name": "search_tickets",
+          "description": "Search tickets by query"
+        }
+      ],
+      "docs_url": "https://www.zendesk.com",
+      "website": "https://www.zendesk.com"
+    },
+    {
+      "name": "DocuSign",
+      "slug": "docusign",
+      "category": "Automation",
+      "description": "Official DocuSign MCP server (GA) for eSignature, IAM/CLM workflows — envelopes, templates, and agreement actions. OAuth; read/write. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "file-text",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_envelopes",
+          "description": "List DocuSign envelopes the user can access"
+        },
+        {
+          "name": "get_envelope",
+          "description": "Get envelope status and details"
+        },
+        {
+          "name": "send_envelope",
+          "description": "Send an envelope for signature"
+        },
+        {
+          "name": "list_templates",
+          "description": "List available DocuSign templates"
+        }
+      ],
+      "docs_url": "https://www.docusign.com/blog/developers/docusign-mcp-server-general-availability",
+      "website": "https://www.docusign.com"
+    },
+    {
       "name": "Zoom",
       "slug": "zoom",
       "category": "Communication",
@@ -6646,7 +7783,7 @@
       "slug": "google-cloud",
       "category": "Cloud & Infra",
       "description": "Google Cloud SDK/CLI remote MCP at https://cloudcli.googleapis.com/mcp. Sibling hosts: storage.googleapis.com/storage/mcp, cloudbilling.googleapis.com/mcp, run.googleapis.com/mcp, cloudresourcemanager.googleapis.com/mcp. OAuth. Not a SAFE badge.",
-      "official": false,
+      "official": true,
       "transport": "http",
       "icon": "cloud",
       "tools": [

@@ -314,6 +314,20 @@ const MCP_SLUG_ALIASES = {
   'sharepoint-onedrive': 'sharepoint',
   'microsoft-sharepoint': 'sharepoint',
   postgresql: 'postgres',
+  entra: 'entra-id',
+  'microsoft-entra': 'entra-id',
+  'microsoft-entra-id': 'entra-id',
+  'microsoft-entra-id-mcp-server': 'entra-id',
+  dynamics: 'dynamics-365',
+  'dynamics365': 'dynamics-365',
+  'ms-dynamics': 'dynamics-365',
+  'zoho': 'zoho-crm',
+  'zoho-one': 'zoho-crm',
+  gsc: 'google-search-console',
+  'search-console': 'google-search-console',
+  falcon: 'crowdstrike',
+  'amazon-sp': 'amazon-selling-partner',
+  'selling-partner': 'amazon-selling-partner',
 };
 
 function mcpSlugAlias(slug) {
