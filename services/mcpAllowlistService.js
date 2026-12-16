@@ -8,7 +8,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const { getTop100McpServers } = require('./mcpDirectoryService');
+const {
+  getTop100McpServers,
+  findMcpServerBySlug,
+} = require('./mcpDirectoryService');
 const {
   httpsRemoteUrl,
   remoteHostPresentation,
@@ -19,6 +22,7 @@ const { LIVE_STATUS_LABELS } = require('../scripts/utils/mcp-quality');
 const { LIST_ORDER } = require('./mcpListOrder');
 
 const SITE_BASE = 'https://www.influzer.ai';
+const PACKS_PATH = path.join(__dirname, '../data/mcp-allowlist-packs.json');
 /** Default: live_ok only — auth_required is a separate, lower-confidence tier. */
 const DEFAULT_STATUSES = ['live_ok'];
 const ALLOWED_STATUSES = new Set([
@@ -28,6 +32,44 @@ const ALLOWED_STATUSES = new Set([
   'not_probed',
   'local_unprobed',
 ]);
+/** Department packs include unprobed remotes so curated slugs still export. */
+const PACK_DEFAULT_STATUSES = [
+  'live_ok',
+  'auth_required',
+  'not_probed',
+  'local_unprobed',
+  'unreachable',
+];
+
+let packsCache = null;
+
+function loadAllowlistPacks() {
+  if (packsCache) return packsCache;
+  try {
+    const raw = JSON.parse(fs.readFileSync(PACKS_PATH, 'utf8'));
+    packsCache = Array.isArray(raw.packs) ? raw.packs : [];
+  } catch {
+    packsCache = [];
+  }
+  return packsCache;
+}
+
+function getAllowlistPackById(id) {
+  const key = String(id || '')
+    .trim()
+    .toLowerCase();
+  if (!key) return null;
+  return loadAllowlistPacks().find((p) => p.id === key) || null;
+}
+
+function listAllowlistPacks() {
+  return loadAllowlistPacks().map((p) => ({
+    id: p.id,
+    title: p.title,
+    blurb: p.blurb || '',
+    slug_count: Array.isArray(p.slugs) ? p.slugs.length : 0,
+  }));
+}
 
 const DISCLAIMER =
   'Policy pack from Influzer handshake facts (initialize + tools/list). ' +
@@ -113,14 +155,40 @@ function allowlistRow(server) {
 }
 
 function buildAllowlistPack(options = {}) {
-  const statuses = parseStatusFilter(options.status);
-  const host = parseHostFilter(options.host);
+  const packDef = getAllowlistPackById(options.pack);
+  const packActive = Boolean(packDef);
+  const statusRaw =
+    options.status == null || options.status === ''
+      ? packActive
+        ? PACK_DEFAULT_STATUSES.join(',')
+        : undefined
+      : options.status;
+  const statuses = parseStatusFilter(statusRaw);
+  const host = parseHostFilter(
+    options.host == null || options.host === ''
+      ? packActive
+        ? 'any'
+        : undefined
+      : options.host,
+  );
   const tiers = parseTier(options.tier);
   const maxTools = parseMaxTools(options.max_tools ?? options.maxTools);
   const usableOnly = parseUsableOnly(options.usable_only ?? options.usableOnly);
   const limit = Math.min(100, Math.max(1, Number(options.limit) || 100));
 
-  const servers = getTop100McpServers();
+  let servers;
+  let skippedSlugs = [];
+  if (packDef) {
+    servers = [];
+    for (const slug of packDef.slugs || []) {
+      const hit = findMcpServerBySlug(slug);
+      if (hit) servers.push(hit);
+      else skippedSlugs.push(String(slug));
+    }
+  } else {
+    servers = getTop100McpServers();
+  }
+
   const rows = [];
   for (const server of servers) {
     if (rows.length >= limit) break;
@@ -148,23 +216,31 @@ function buildAllowlistPack(options = {}) {
     version: 2,
     kind: 'influzer_mcp_allowlist',
     filters: {
-      scope: 'top100',
+      scope: packDef ? `pack:${packDef.id}` : 'top100',
+      pack: packDef ? packDef.id : null,
+      pack_title: packDef ? packDef.title : null,
       status: statuses,
       host,
       tier: tiers,
       max_tools: maxTools,
       usable_only: usableOnly,
       limit,
+      skipped_slugs: skippedSlugs.length ? skippedSlugs : undefined,
     },
     total: rows.length,
-    note: DISCLAIMER,
-    order_caption: LIST_ORDER.scoreboard,
+    note: packDef
+      ? `${packDef.blurb || packDef.title} ${DISCLAIMER}`
+      : DISCLAIMER,
+    order_caption: packDef
+      ? `Department pack: ${packDef.title} (curated slugs, missing skipped).`
+      : LIST_ORDER.scoreboard,
     safety_badge: null,
     page_url: `${SITE_BASE}/mcp/allowlist`,
     api_url: `${SITE_BASE}/api/v1/mcp/allowlist`,
     methodology_url: `${SITE_BASE}/methodology`,
     servers: rows,
     cursor: { mcpServers },
+    available_packs: listAllowlistPacks(),
   };
 }
 
@@ -273,6 +349,7 @@ function allowlistAssetVersion() {
 
 function packQueryFromRequest(req) {
   return {
+    pack: req.query.pack,
     status: req.query.status,
     host: req.query.host,
     tier: req.query.tier,
@@ -286,12 +363,16 @@ function registerMcpAllowlistRoutes(app) {
   app.get('/mcp/allowlist', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
     const pack = buildAllowlistPack(packQueryFromRequest(req));
+    const activePack = pack.filters.pack || '';
     res.render('mcp-allowlist', {
-      pageTitle: 'MCP allowlist / policy pack',
+      pageTitle: activePack
+        ? `MCP allowlist — ${pack.filters.pack_title || activePack}`
+        : 'MCP allowlist / policy pack',
       metaDescription:
-        'Export a Top 100 MCP allowlist from Influzer handshake facts — Cursor mcpServers JSON, CSV, or Markdown. Live OK and auth-required stay separate. Not a safe-to-install badge.',
+        'Export department or Top 100 MCP allowlists from Influzer handshake facts — Cursor mcpServers JSON, CSV, or Markdown. Live OK and auth-required stay separate. Not a safe-to-install badge.',
       canonicalUrl: `${SITE_BASE}/mcp/allowlist`,
       pack,
+      packFilter: activePack,
       statusFilter: (pack.filters.status || []).join(','),
       hostFilter: pack.filters.host,
       maxToolsFilter:
@@ -339,5 +420,8 @@ module.exports = {
   formatAllowlistCursorJson,
   formatAllowlistMarkdown,
   registerMcpAllowlistRoutes,
+  loadAllowlistPacks,
+  getAllowlistPackById,
+  listAllowlistPacks,
   DISCLAIMER,
 };

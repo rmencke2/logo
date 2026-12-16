@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <title><%= pageTitle %> — Influzer.ai</title>
+    <meta name="description" content="<%= metaDescription %>" />
+    <link rel="canonical" href="<%= canonicalUrl %>" />
+    <%- include('partials/seo-social', {
+      ogTitle: pageTitle + ' — Influzer.ai',
+      ogDescription: metaDescription,
+      ogUrl: canonicalUrl,
+    }) %>
+    <%- include('partials/favicon-links') %>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/mcp-directory-page.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/mcp-scoreboard.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/mcp-allowlist.css?v=<%= assetVersion %>" />
+  </head>
+  <body class="registry-page">
+    <%- include('partials/home-header') %>
+
+    <header class="dir-hero">
+      <div class="dir-hero__inner">
+        <p class="dir-hero__eyebrow">Business relevance · not traffic rank</p>
+        <h1 class="dir-hero__title">Business Top 100 MCP servers</h1>
+        <p class="dir-hero__lead">
+          Curated by business relevance for SaaS teams — separate from the
+          <a href="/mcp">traffic / quality Top 100</a>.
+          Missing rows mean we do not yet list a credible official server.
+          Export department packs from the <a href="/mcp/allowlist">allowlist</a>,
+          or browse <a href="/mcp/topics">CRM, support, finance, and ops topics</a>.
+        </p>
+        <div class="board-stats" aria-label="Coverage summary">
+          <div class="board-stat is-active">
+            <b><%= business.listed %></b><span>Listed in catalog</span>
+          </div>
+          <div class="board-stat">
+            <b><%= business.missing %></b><span>Still missing</span>
+          </div>
+          <div class="board-stat">
+            <b><%= business.total %></b><span>Report ranks</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dir-shell board-shell allowlist-shell" id="main">
+      <div class="dir-controls">
+        <nav class="dir-tabs" aria-label="Directory scope">
+          <a href="/mcp">Top 100</a>
+          <a href="/mcp/business" class="is-active">Business Top 100</a>
+          <a href="/mcp/scoreboard">Scoreboard</a>
+          <a href="/mcp/allowlist">Allowlist</a>
+          <a href="/mcp/topics">Topics</a>
+          <a href="/mcp/all">Full directory</a>
+        </nav>
+      </div>
+
+      <section class="allowlist-panel" aria-labelledby="bizPacksHeading">
+        <div class="allowlist-panel__head">
+          <h2 class="allowlist-panel__title" id="bizPacksHeading">Department allowlists</h2>
+          <p class="allowlist-panel__note"><%= business.note %></p>
+        </div>
+        <div class="allowlist-packs" role="group" aria-label="Department packs">
+          <a class="allowlist-pack" href="/mcp/allowlist?pack=sales">Sales</a>
+          <a class="allowlist-pack" href="/mcp/allowlist?pack=support">Support</a>
+          <a class="allowlist-pack" href="/mcp/allowlist?pack=finance">Finance</a>
+          <a class="allowlist-pack" href="/mcp/allowlist?pack=ops">Ops</a>
+        </div>
+      </section>
+
+      <div class="board-table-wrap">
+        <table class="board-table" id="businessBoard">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Service</th>
+              <th scope="col">Catalog</th>
+              <th scope="col">Category</th>
+              <th scope="col">Score</th>
+              <th scope="col">Handshake</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% business.servers.forEach(function(row) { %>
+              <tr>
+                <td><%= row.rank %></td>
+                <td>
+                  <% if (row.page_url) { %>
+                    <a href="<%= row.page_url %>"><%= row.service %></a>
+                    <div class="allowlist-slug"><%= row.slug %></div>
+                  <% } else { %>
+                    <%= row.service %>
+                    <div class="allowlist-slug">Not listed yet</div>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (row.status === 'listed') { %>
+                    <span class="board-pill board-pill--live_ok">Listed</span>
+                  <% } else { %>
+                    <span class="board-pill board-pill--unreachable">Missing</span>
+                  <% } %>
+                </td>
+                <td><%= row.category %></td>
+                <td><%= row.score == null ? '—' : row.score %></td>
+                <td>
+                  <% if (row.quality && row.quality.live_status_label) { %>
+                    <span class="board-pill board-pill--<%= row.quality.live_status %>"><%= row.quality.live_status_label %></span>
+                  <% } else { %>
+                    —
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <%- include('partials/registry-footer') %>
+    <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
+  </body>
+</html>

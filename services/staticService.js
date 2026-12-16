@@ -60,6 +60,7 @@ const { getSitePromo } = require('../data/mcp-affiliate-links');
 const { getDiscoveryPromo } = require('../data/mcp-discovery-promo');
 const { getMilestonePromo } = require('../data/mcp-milestone-promo');
 const { getStartHereServers } = require('../data/mcp-start-here');
+const { getBusinessTop100Servers } = require('../data/mcp-business-top100');
 const { getHomeSeoContent, getMcpSeoContent, appendFaqToJsonLd } = require('../data/mcp-seo-content');
 const { describeCatalogStats, formatExactCount } = require('./mcpCatalogStats');
 const { getMcpTopicBySlug, getMcpTopicSeoContent, getMcpTopicsIndexSeoContent } = require('../data/mcp-topics');
@@ -1131,6 +1132,23 @@ ${itemsXml}
   registerMcpAllowlistRoutes(app);
   registerMcpHandshakeDiffRoutes(app);
 
+  app.get('/mcp/business', (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
+    const business = getBusinessTop100Servers({
+      findBySlug: findMcpServerBySlug,
+      limit: 100,
+    });
+    res.render('mcp-business', {
+      pageTitle: 'Business Top 100 MCP servers',
+      metaDescription:
+        'Business-relevance Top 100 MCP servers for SaaS teams — separate from Influzer traffic Top 100. Department allowlists for Sales, Support, Finance, and Ops.',
+      canonicalUrl: `${SITE_BASE_URL}/mcp/business`,
+      business,
+      assetVersion: getHomeAssetVersion(),
+      navPath: req.path,
+    });
+  });
+
   function renderMcpBrowse(req, res, page) {
     const browse = getMcpBrowsePage(page);
     if (!browse) return res.status(404).render('404', { title: 'Page Not Found' });
@@ -1677,6 +1695,7 @@ ${urls
       { loc: `${SITE_BASE_URL}/mcp/check`, lastmod: latestPostDate, changefreq: 'monthly', priority: '0.84' },
       { loc: `${SITE_BASE_URL}/mcp/scoreboard`, lastmod: latestPostDate, changefreq: 'daily', priority: '0.88' },
       { loc: `${SITE_BASE_URL}/mcp/allowlist`, lastmod: latestPostDate, changefreq: 'weekly', priority: '0.86' },
+      { loc: `${SITE_BASE_URL}/mcp/business`, lastmod: latestPostDate, changefreq: 'weekly', priority: '0.87' },
       { loc: `${SITE_BASE_URL}/mcp/changes`, lastmod: latestPostDate, changefreq: 'daily', priority: '0.86' },
       { loc: `${SITE_BASE_URL}/mcp/promote`, lastmod: latestPostDate, changefreq: 'monthly', priority: '0.7' },
       { loc: `${SITE_BASE_URL}/mcp/promote/terms`, lastmod: latestPostDate, changefreq: 'monthly', priority: '0.55' },

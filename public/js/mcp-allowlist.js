@@ -25,7 +25,9 @@
       filters.max_tools == null || filters.max_tools === ''
         ? 'any'
         : String(filters.max_tools);
-    let q = `status=${status}&host=${host}&max_tools=${encodeURIComponent(maxTools)}`;
+    let q = '';
+    if (filters.pack) q += `pack=${encodeURIComponent(filters.pack)}&`;
+    q += `status=${status}&host=${host}&max_tools=${encodeURIComponent(maxTools)}`;
     if (filters.usable_only) q += '&usable_only=1';
     return q;
   }

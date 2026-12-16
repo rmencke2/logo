@@ -305,6 +305,15 @@ const MCP_SLUG_ALIASES = {
   'com-geonode-mcp': 'geonode-mcp-server',
   'retro-diffusion-retro-diffusion-mcp': 'ai-retrodiffusion-pixel-art',
   'ambix-ai-ambix-ai': 'ai-ambix-ambix',
+  ga4: 'google-analytics',
+  'google-analytics-4': 'google-analytics',
+  powerbi: 'power-bi',
+  'power-bi-fabric': 'power-bi',
+  'quickbooks-online': 'quickbooks',
+  qbo: 'quickbooks',
+  'sharepoint-onedrive': 'sharepoint',
+  'microsoft-sharepoint': 'sharepoint',
+  postgresql: 'postgres',
 };
 
 function mcpSlugAlias(slug) {
@@ -325,6 +334,7 @@ const RESERVED_MCP_PATHS = new Set([
   'skill',
   'scoreboard',
   'allowlist',
+  'business',
   'promote',
   'changes',
   'claim',

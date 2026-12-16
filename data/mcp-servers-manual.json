@@ -15,6 +15,165 @@
   ],
   "servers": [
     {
+      "name": "Zoom",
+      "slug": "zoom",
+      "category": "Communication",
+      "description": "Official Zoom-hosted MCP servers (mcp.zoom.us) for meetings, recordings, transcripts, notes, chat, docs, phone, and admin. OAuth via Zoom Marketplace app. Transcripts are sensitive — apply retention and consent policies. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "video",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_meetings",
+          "description": "List upcoming or past Zoom meetings"
+        },
+        {
+          "name": "get_meeting",
+          "description": "Get meeting details"
+        },
+        {
+          "name": "get_recording",
+          "description": "Fetch a cloud recording metadata or download link"
+        },
+        {
+          "name": "get_transcript",
+          "description": "Fetch a meeting transcript when available"
+        },
+        {
+          "name": "list_users",
+          "description": "List Zoom users (admin scopes)"
+        }
+      ],
+      "docs_url": "https://developers.zoom.us/docs/mcp/",
+      "mcp_endpoint": "https://mcp.zoom.us/mcp",
+      "install_command": "claude mcp add zoom --transport http https://mcp.zoom.us/mcp"
+    },
+    {
+      "name": "QuickBooks Online",
+      "slug": "quickbooks",
+      "category": "Payments & Commerce",
+      "description": "Official Intuit open-source MCP for QuickBooks Online (~145 tools across entities) with flags to disable write/update/delete. OAuth via Intuit Developer app; self-hosted (hosted AI Pilot invite-only). Prefer read-only until reviewed. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "credit-card",
+      "featured": true,
+      "tools": [
+        {
+          "name": "list_customers",
+          "description": "List QuickBooks Online customers"
+        },
+        {
+          "name": "list_invoices",
+          "description": "List invoices and AR balances"
+        },
+        {
+          "name": "create_invoice",
+          "description": "Create an invoice (disable writes until reviewed)"
+        },
+        {
+          "name": "run_report",
+          "description": "Run a financial report (P&L, balance sheet, etc.)"
+        }
+      ],
+      "github_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "docs_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "install_command": "claude mcp add quickbooks -- npx -y @intuit/quickbooks-online-mcp-server"
+    },
+    {
+      "name": "Microsoft Power BI",
+      "slug": "power-bi",
+      "category": "Data & Analytics",
+      "description": "Official Microsoft Power BI MCP servers for querying and authoring semantic models/reports (DAX) and Fabric items. Entra ID OAuth; modeling tools are read/write. See Learn overview. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "bar-chart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "query_semantic_model",
+          "description": "Run a DAX or natural-language query against a Power BI model"
+        },
+        {
+          "name": "list_workspaces",
+          "description": "List Power BI / Fabric workspaces the user can access"
+        },
+        {
+          "name": "get_report",
+          "description": "Get report or semantic model metadata"
+        },
+        {
+          "name": "update_model",
+          "description": "Author or update semantic model measures (requires workspace role)"
+        }
+      ],
+      "github_url": "https://github.com/microsoft/powerbi-modeling-mcp",
+      "docs_url": "https://learn.microsoft.com/en-us/power-bi/developer/mcp/mcp-servers-overview",
+      "install_command": "See Power BI MCP Learn docs for remote + modeling server setup"
+    },
+    {
+      "name": "Google Analytics 4",
+      "slug": "google-analytics",
+      "category": "Data & Analytics",
+      "description": "Official Google open-source MCP for GA4 reports, realtime, and admin reads (read-only). Self-hosted via googleanalytics/google-analytics-mcp with Google OAuth / ADC. Not a SAFE badge.",
+      "official": true,
+      "transport": "stdio",
+      "icon": "bar-chart",
+      "featured": true,
+      "tools": [
+        {
+          "name": "run_report",
+          "description": "Run a GA4 report for a property and date range"
+        },
+        {
+          "name": "run_realtime_report",
+          "description": "Run a GA4 realtime report"
+        },
+        {
+          "name": "get_property_details",
+          "description": "Read GA4 property admin metadata"
+        },
+        {
+          "name": "list_accounts",
+          "description": "List accessible Google Analytics accounts"
+        }
+      ],
+      "github_url": "https://github.com/googleanalytics/google-analytics-mcp",
+      "docs_url": "https://github.com/googleanalytics/google-analytics-mcp",
+      "install_command": "claude mcp add google-analytics -- npx -y google-analytics-mcp"
+    },
+    {
+      "name": "SharePoint & OneDrive (Work IQ)",
+      "slug": "sharepoint",
+      "category": "Files & Docs",
+      "description": "Microsoft Work IQ MCP for SharePoint and OneDrive — files, sites, lists, and semantic search across the Microsoft 365 tenant. Entra ID OAuth; read/write when admin-enabled. Companion listing to OneDrive. Not a SAFE badge.",
+      "official": true,
+      "transport": "http",
+      "icon": "folder",
+      "featured": true,
+      "tools": [
+        {
+          "name": "search_files",
+          "description": "Semantic search across SharePoint and OneDrive"
+        },
+        {
+          "name": "retrieve",
+          "description": "Retrieve a document or list item by path or ID"
+        },
+        {
+          "name": "list_sites",
+          "description": "List SharePoint sites the user can access"
+        },
+        {
+          "name": "fetch_file",
+          "description": "Fetch file content from SharePoint or OneDrive"
+        }
+      ],
+      "github_url": "https://github.com/microsoft/work-iq",
+      "docs_url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview",
+      "install_command": "See Microsoft Work IQ MCP docs for tenant-hosted endpoint setup"
+    },
+    {
       "name": "AgentSEO",
       "slug": "agentseo",
       "category": "Search & Web",
@@ -5641,31 +5800,32 @@
       "name": "Filesystem",
       "slug": "filesystem",
       "category": "Dev Tools",
-      "description": "Official reference server for secure local file read, write, and directory operations within allowed paths.",
+      "description": "Official MCP reference server for secure local file read, write, and directory operations within allowed paths. stdio / local. Not a SAFE badge.",
       "official": true,
       "transport": "stdio",
       "icon": "folder",
       "tools": [
         {
           "name": "read_file",
-          "description": "Read contents of a file"
+          "description": "Read contents of a file within allowed paths"
         },
         {
           "name": "write_file",
-          "description": "Create or overwrite a file"
+          "description": "Create or overwrite a file within allowed paths"
         },
         {
           "name": "list_directory",
-          "description": "List files and directories"
+          "description": "List files and directories in an allowed path"
         },
         {
           "name": "search_files",
-          "description": "Search for files by pattern"
+          "description": "Search for files by name pattern"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers",
+      "github_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
       "install_command": "claude mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem /path/to/allowed",
-      "stars": 4200
+      "stars": 4200,
+      "docs_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem"
     },
     {
       "name": "E2B",
@@ -5835,22 +5995,23 @@
       "name": "Brave Search",
       "slug": "brave-search",
       "category": "Search & Web",
-      "description": "Web search via the Brave Search API for up-to-date information retrieval.",
+      "description": "Official MCP reference server for Brave Search API web and local search. stdio / API key. Prefer the ready remote listing at /mcp/brave when you want a hosted endpoint. Not a SAFE badge.",
       "official": true,
       "transport": "stdio",
       "icon": "search",
       "tools": [
         {
           "name": "brave_web_search",
-          "description": "Search the web via Brave"
+          "description": "Search the web via the Brave Search API"
         },
         {
           "name": "brave_local_search",
-          "description": "Search local businesses and places"
+          "description": "Search local businesses and places via Brave"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers",
-      "install_command": "claude mcp add brave-search -- npx -y @modelcontextprotocol/server-brave-search"
+      "github_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/brave-search",
+      "install_command": "claude mcp add brave-search -- npx -y @modelcontextprotocol/server-brave-search",
+      "docs_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/brave-search"
     },
     {
       "name": "Firecrawl",
@@ -5904,7 +6065,7 @@
       "name": "Fetch",
       "slug": "fetch",
       "category": "Search & Web",
-      "description": "Raw HTML and Markdown fetching for LLM consumption.",
+      "description": "Official MCP reference server for fetching a URL and returning HTML or Markdown for LLM consumption. stdio / local. Not a SAFE badge.",
       "official": true,
       "transport": "stdio",
       "icon": "globe",
@@ -5912,10 +6073,15 @@
         {
           "name": "fetch",
           "description": "Fetch a URL and return markdown or HTML content"
+        },
+        {
+          "name": "fetch_json",
+          "description": "Fetch a URL and return parsed JSON when available"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers",
-      "install_command": "claude mcp add fetch -- npx -y @modelcontextprotocol/server-fetch"
+      "github_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+      "install_command": "claude mcp add fetch -- npx -y @modelcontextprotocol/server-fetch",
+      "docs_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch"
     },
     {
       "name": "Perplexity",
@@ -6029,30 +6195,31 @@
       "name": "Puppeteer",
       "slug": "puppeteer",
       "category": "Search & Web",
-      "description": "Headless browser automation for navigation, screenshots, and DOM interaction.",
+      "description": "Official MCP reference server for headless browser automation — navigate, screenshot, click, and evaluate. Prefer Playwright MCP for most new agent browser work. Not a SAFE badge.",
       "official": true,
       "transport": "stdio",
       "icon": "monitor",
       "tools": [
         {
           "name": "puppeteer_navigate",
-          "description": "Navigate to a URL"
+          "description": "Navigate the browser to a URL"
         },
         {
           "name": "puppeteer_screenshot",
-          "description": "Capture a screenshot"
+          "description": "Capture a screenshot of the page"
         },
         {
           "name": "puppeteer_click",
-          "description": "Click an element"
+          "description": "Click an element on the page"
         },
         {
           "name": "puppeteer_evaluate",
-          "description": "Run JavaScript in the page"
+          "description": "Run JavaScript in the page context"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers",
-      "install_command": "claude mcp add puppeteer -- npx -y @modelcontextprotocol/server-puppeteer"
+      "github_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/puppeteer",
+      "install_command": "claude mcp add puppeteer -- npx -y @modelcontextprotocol/server-puppeteer",
+      "docs_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/puppeteer"
     },
     {
       "name": "PostgreSQL",
@@ -6076,8 +6243,9 @@
           "description": "Get column definitions for a table"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers",
-      "install_command": "claude mcp add postgres -- npx -y @modelcontextprotocol/server-postgres postgresql://user:pass@localhost/db"
+      "github_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/postgres",
+      "install_command": "claude mcp add postgres -- npx -y @modelcontextprotocol/server-postgres postgresql://user:pass@localhost/db",
+      "docs_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/postgres"
     },
     {
       "name": "MySQL",
@@ -6125,7 +6293,7 @@
           "description": "List all tables"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers"
+      "github_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/sqlite"
     },
     {
       "name": "Supabase",
@@ -6690,26 +6858,41 @@
       "name": "Slack",
       "slug": "slack",
       "category": "Communication",
-      "description": "Channels, messages, threads, and workspace collaboration.",
+      "description": "Official Slack-hosted MCP at https://mcp.slack.com/mcp — search channels, read/send messages, canvases, users, files, lists, to-dos, and pins. User-token OAuth 2.0; admin approval of MCP client apps. Read/write within user permissions. Not a SAFE badge.",
       "official": true,
-      "transport": "stdio",
+      "transport": "http",
       "icon": "message-square",
+      "featured": true,
       "tools": [
         {
-          "name": "list_channels",
-          "description": "List accessible channels"
+          "name": "search_channels",
+          "description": "Search Slack channels the user can access"
         },
         {
-          "name": "post_message",
-          "description": "Send a message to a channel"
+          "name": "read_messages",
+          "description": "Read recent messages from a channel or thread"
         },
         {
-          "name": "get_channel_history",
-          "description": "Read recent messages"
+          "name": "send_message",
+          "description": "Send a message to a channel or thread"
+        },
+        {
+          "name": "search_messages",
+          "description": "Search workspace messages within user permissions"
+        },
+        {
+          "name": "list_users",
+          "description": "List or look up workspace users"
+        },
+        {
+          "name": "manage_canvas",
+          "description": "Read or update a Slack canvas"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers",
-      "install_command": "claude mcp add slack -- npx -y @modelcontextprotocol/server-slack"
+      "docs_url": "https://docs.slack.dev/ai/mcp-server",
+      "mcp_endpoint": "https://mcp.slack.com/mcp",
+      "install_command": "claude mcp add slack --transport http https://mcp.slack.com/mcp",
+      "pricing": "Included with Slack plans (API rate limits apply)"
     },
     {
       "name": "Gmail",
@@ -7483,7 +7666,7 @@
           "description": "Read full memory graph"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers",
+      "github_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
       "install_command": "claude mcp add memory -- npx -y @modelcontextprotocol/server-memory"
     },
     {
@@ -7664,7 +7847,7 @@
           "description": "List files in a folder"
         }
       ],
-      "github_url": "https://github.com/modelcontextprotocol/servers",
+      "github_url": "https://github.com/modelcontextprotocol/servers/tree/main/src/gdrive",
       "install_command": "claude mcp add google-drive --transport http https://drivemcp.googleapis.com/mcp/v1",
       "mcp_endpoint": "https://drivemcp.googleapis.com/mcp/v1",
       "docs_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server"

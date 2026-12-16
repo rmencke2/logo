@@ -28,12 +28,13 @@
         <p class="dir-hero__eyebrow">Policy before plugins</p>
         <h1 class="dir-hero__title">MCP allowlist / policy pack</h1>
         <p class="dir-hero__lead">
-          Export a filtered Top 100 pack from Influzer handshake facts —
+          Export a filtered Top 100 or department pack from Influzer handshake facts —
           Cursor <code>mcpServers</code> JSON, CSV, or Markdown.
           Live OK and auth-required stay separate; tool-description usability is scored separately from the handshake.
           <strong>Not a safe-to-install badge.</strong>
           <%= pack.order_caption %>
-          Read <a href="/insights/policy-before-plugins-mcp-allowlist">Policy before plugins</a>
+          Browse the <a href="/mcp/business">business Top 100</a>,
+          read <a href="/insights/policy-before-plugins-mcp-allowlist">Policy before plugins</a>,
           or <a href="/methodology">how we verify</a>.
         </p>
         <div class="board-stats" aria-label="Pack summary">
@@ -54,6 +55,7 @@
       <div class="dir-controls">
         <nav class="dir-tabs" aria-label="Directory scope">
           <a href="/mcp">Top 100</a>
+          <a href="/mcp/business">Business Top 100</a>
           <a href="/mcp/scoreboard">Scoreboard</a>
           <a href="/mcp/allowlist" class="is-active">Allowlist</a>
           <a href="/mcp/changes">Changes</a>
@@ -67,13 +69,27 @@
           <p class="allowlist-panel__note"><%= pack.note %></p>
         </div>
 
+        <% const packs = pack.available_packs || []; %>
+        <% if (packs.length) { %>
+        <div class="allowlist-packs" role="group" aria-label="Department packs">
+          <a class="allowlist-pack<%= !packFilter ? ' is-active' : '' %>" href="/mcp/allowlist">Top 100 filters</a>
+          <% packs.forEach(function (p) { %>
+            <a class="allowlist-pack<%= packFilter === p.id ? ' is-active' : '' %>" href="/mcp/allowlist?pack=<%= encodeURIComponent(p.id) %>" title="<%= p.blurb %>"><%= p.title %></a>
+          <% }) %>
+        </div>
+        <% } %>
+
         <form class="allowlist-filters" id="allowlistFilters" method="get" action="/mcp/allowlist">
+          <% if (packFilter) { %>
+            <input type="hidden" name="pack" value="<%= packFilter %>" />
+          <% } %>
           <label class="allowlist-field">
             <span>Handshake status</span>
             <select name="status" id="allowlistStatus">
               <option value="live_ok"<%= statusFilter === 'live_ok' ? ' selected' : '' %>>Live OK only</option>
               <option value="auth_required"<%= statusFilter === 'auth_required' ? ' selected' : '' %>>Auth gate only</option>
               <option value="live_ok,auth_required"<%= statusFilter === 'live_ok,auth_required' ? ' selected' : '' %>>Live OK + auth gate (combined)</option>
+              <option value="live_ok,auth_required,not_probed,local_unprobed,unreachable"<%= statusFilter === 'live_ok,auth_required,not_probed,local_unprobed,unreachable' ? ' selected' : '' %>>Any probed status</option>
             </select>
           </label>
           <label class="allowlist-field">
@@ -109,7 +125,7 @@
           <button type="button" class="allowlist-btn" data-download="cursor">Download mcp.allowlist.json</button>
           <button type="button" class="allowlist-btn" data-download="csv">Download CSV</button>
           <button type="button" class="allowlist-btn" data-download="md">Download Markdown</button>
-          <a class="allowlist-btn allowlist-btn--ghost" href="/api/v1/mcp/allowlist?status=<%= encodeURIComponent(statusFilter) %>&amp;host=<%= encodeURIComponent(hostFilter) %>&amp;max_tools=<%= encodeURIComponent(maxToolsFilter) %><%= usableOnlyFilter ? '&amp;usable_only=1' : '' %>">API</a>
+          <a class="allowlist-btn allowlist-btn--ghost" href="/api/v1/mcp/allowlist?<%= packFilter ? ('pack=' + encodeURIComponent(packFilter) + '&amp;') : '' %>status=<%= encodeURIComponent(statusFilter) %>&amp;host=<%= encodeURIComponent(hostFilter) %>&amp;max_tools=<%= encodeURIComponent(maxToolsFilter) %><%= usableOnlyFilter ? '&amp;usable_only=1' : '' %>">API</a>
         </div>
         <p class="allowlist-status" id="allowlistStatusMsg" role="status" aria-live="polite"></p>
       </section>

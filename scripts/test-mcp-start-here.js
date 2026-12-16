@@ -21,6 +21,9 @@ function main() {
   }
   assert.ok(resolved.servers.some((s) => s.slug === 'influzer-mcp-discovery'));
   assert.ok(resolved.servers.some((s) => s.slug === 'github'));
+  assert.ok(resolved.servers.some((s) => s.slug === 'slack'));
+  assert.ok(resolved.servers.some((s) => s.slug === 'gmail'));
+  assert.ok(!resolved.servers.some((s) => !findMcpServerBySlug(s.slug)));
 
   console.log('MCP Start here tests passed');
 }

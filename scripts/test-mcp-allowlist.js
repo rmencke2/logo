@@ -127,6 +127,19 @@ assert.match(llms, /api\/v1\/mcp\/allowlist/);
 
 assert.match(DISCLAIMER, /Not a safe-to-install badge/);
 
+const sales = buildAllowlistPack({ pack: 'sales' });
+assert.equal(sales.filters.pack, 'sales');
+assert.match(sales.filters.scope, /^pack:sales$/);
+assert.ok(sales.total >= 4, `sales pack too small: ${sales.total}`);
+assert.ok(Array.isArray(sales.available_packs));
+assert.ok(sales.available_packs.some((p) => p.id === 'finance'));
+assert.equal(sales.filters.host, 'any');
+assert.match(pageTpl, /pack=<%= encodeURIComponent\(p\.id\) %>/);
+assert.match(pageTpl, /Department packs/);
+assert.match(pageTpl, /\/mcp\/business/);
+
+assert.equal(isReservedMcpPath('business'), true);
+
 console.log(
-  `mcp allowlist tests passed (default live_ok=${pack.total}; combined=${combined.total}; auth_only=${authOnly.total}; max8=${capped.total}; usable=${usable.total})`,
+  `mcp allowlist tests passed (default live_ok=${pack.total}; combined=${combined.total}; auth_only=${authOnly.total}; max8=${capped.total}; usable=${usable.total}; sales=${sales.total})`,
 );

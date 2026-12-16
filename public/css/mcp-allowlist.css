@@ -31,6 +31,33 @@
   line-height: 1.5;
 }
 
+.allowlist-packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.allowlist-pack {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--hp-border2, #dddbd3);
+  border-radius: 999px;
+  background: var(--hp-bg, #fafaf8);
+  color: var(--hp-text, #16181d);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.allowlist-pack:hover,
+.allowlist-pack.is-active {
+  border-color: var(--hp-text, #16181d);
+  background: var(--hp-card, #fff);
+}
+
 .allowlist-filters {
   display: flex;
   flex-wrap: wrap;

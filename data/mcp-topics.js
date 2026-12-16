@@ -274,6 +274,162 @@ const MCP_TOPICS = [
     relatedSlugs: ['browser-automation-mcp', 'openapi-mcp'],
     searchQuery: 'github context7 filesystem',
   },
+  {
+    slug: 'crm-sales-mcp',
+    title: 'CRM & Sales MCP Servers',
+    shortTitle: 'CRM & Sales',
+    metaDescription:
+      'Compare MCP servers for CRM and sales — HubSpot, Salesforce, Gmail, Slack, Zoom, and pipeline workflows with OAuth and handshake facts.',
+    intro:
+      'Connect agents to CRM and revenue tools. Prefer official remotes with clear auth gates over thin community wraps.',
+    keywords: [
+      'crm', 'sales', 'hubspot', 'salesforce', 'pipeline', 'leads', 'contacts',
+      'outreach', 'deal', 'account',
+    ],
+    toolPatterns: [
+      /hubspot/i, /salesforce/i, /create_contact/i, /list_deals/i, /crm_/i,
+      /pipeline/i, /opportunity/i,
+    ],
+    categories: ['Communication', 'Payments & Commerce', 'Automation'],
+    checklist: [
+      'Start with HubSpot or Salesforce plus Gmail/Slack for context.',
+      'Review OAuth scopes before enabling write tools on production CRM.',
+      'Export a Sales department allowlist from /mcp/allowlist?pack=sales.',
+    ],
+    chooseTips: [
+      'Official HubSpot and Salesforce remotes beat open-API dumps for agent usability.',
+      'Pair CRM with Zoom or Slack for meeting and channel context.',
+      'Keep enrichment tools (Apollo, ZoomInfo) out of the first pack until credit spend is clear.',
+    ],
+    faqs: [
+      {
+        q: 'Which MCP servers should sales teams install first?',
+        a: 'A practical pack: <a href="/mcp/hubspot">HubSpot</a> or <a href="/mcp/salesforce">Salesforce</a>, <a href="/mcp/gmail">Gmail</a>, and <a href="/mcp/slack">Slack</a>. Export via the <a href="/mcp/allowlist?pack=sales">Sales allowlist pack</a>.',
+        aPlain:
+          'Start with HubSpot or Salesforce, Gmail, and Slack — then export the Sales allowlist pack.',
+      },
+    ],
+    preferredSlugs: ['hubspot', 'salesforce', 'gmail', 'slack', 'zoom', 'notion'],
+    relatedSlugs: ['customer-support-mcp', 'finance-payments-mcp'],
+    searchQuery: 'hubspot salesforce crm sales',
+  },
+  {
+    slug: 'customer-support-mcp',
+    title: 'Customer Support MCP Servers',
+    shortTitle: 'Customer Support',
+    metaDescription:
+      'Find MCP servers for support workflows — Slack, Gmail, Notion, Confluence, Linear, and helpdesk context with handshake facts.',
+    intro:
+      'Give support agents retrieval and ticket context without dumping every API. Prefer read-first scopes on customer data.',
+    keywords: [
+      'support', 'helpdesk', 'ticket', 'zendesk', 'intercom', 'customer',
+      'conversation', 'sla',
+    ],
+    toolPatterns: [
+      /ticket/i, /zendesk/i, /intercom/i, /create_issue/i, /list_conversations/i,
+      /helpdesk/i,
+    ],
+    categories: ['Communication', 'Dev Tools'],
+    checklist: [
+      'Ground replies in Notion/Confluence before enabling send/post tools.',
+      'Use Slack + Gmail for channel and inbox context.',
+      'Export a Support pack from /mcp/allowlist?pack=support.',
+    ],
+    chooseTips: [
+      'Many helpdesk vendors still lack ready first-party MCP — do not treat thin wraps as official.',
+      'Linear/Jira work well when support creates engineering tickets.',
+      'Sentry helps when tickets are error-driven.',
+    ],
+    faqs: [
+      {
+        q: 'Is there an official Zendesk or Intercom MCP?',
+        a: 'Coverage varies — check the <a href="/mcp/business">business Top 100</a> for listed vs missing vendors, and prefer servers with clear OAuth docs over scrapers.',
+        aPlain:
+          'Coverage varies; prefer listed servers with clear OAuth over scrapers. See the business Top 100.',
+      },
+    ],
+    preferredSlugs: ['slack', 'gmail', 'notion', 'confluence', 'linear', 'sentry'],
+    relatedSlugs: ['crm-sales-mcp', 'ops-workflow-mcp'],
+    searchQuery: 'support zendesk intercom ticket',
+  },
+  {
+    slug: 'finance-payments-mcp',
+    title: 'Finance & Payments MCP Servers',
+    shortTitle: 'Finance & Payments',
+    metaDescription:
+      'Compare MCP servers for finance and payments — Stripe, QuickBooks, Xero, Power BI, and analytics with read/write caveats.',
+    intro:
+      'Bookkeeping and payments tools for agents. Disable ledger writes until an accountant reviews the blast radius.',
+    keywords: [
+      'finance', 'accounting', 'stripe', 'quickbooks', 'xero', 'invoice',
+      'payments', 'ledger', 'power bi', 'analytics',
+    ],
+    toolPatterns: [
+      /invoice/i, /stripe/i, /quickbooks/i, /xero/i, /payment/i, /balance/i,
+      /ledger/i, /dax/i,
+    ],
+    categories: ['Payments & Commerce', 'Data & Analytics'],
+    checklist: [
+      'Start Stripe + reporting (Power BI / GA4) before enabling QuickBooks writes.',
+      'Use Intuit disable-write flags on QuickBooks Online MCP.',
+      'Export Finance pack from /mcp/allowlist?pack=finance.',
+    ],
+    chooseTips: [
+      'Stripe is the default payments surface for product teams.',
+      'QuickBooks Online MCP is powerful — treat deletes as high risk.',
+      'Power BI honors RLS on queries; authoring needs workspace roles.',
+    ],
+    faqs: [
+      {
+        q: 'Should agents write to the ledger?',
+        a: 'Not by default. Use read-only scopes first, then enable create/update with human approval. See <a href="/mcp/quickbooks">QuickBooks</a> and <a href="/mcp/stripe">Stripe</a>.',
+        aPlain:
+          'Keep ledger tools read-only until reviewed; enable writes only with human approval.',
+      },
+    ],
+    preferredSlugs: ['stripe', 'quickbooks', 'xero', 'power-bi', 'google-analytics'],
+    relatedSlugs: ['crm-sales-mcp', 'ops-workflow-mcp'],
+    searchQuery: 'stripe quickbooks finance payments',
+  },
+  {
+    slug: 'ops-workflow-mcp',
+    title: 'Ops & Workflow MCP Servers',
+    shortTitle: 'Ops & Workflow',
+    metaDescription:
+      'MCP servers for engineering and ops workflows — GitHub, Linear, Jira, Sentry, Datadog, AWS, Cloudflare, and Slack.',
+    intro:
+      'The default ops stack for incident response, shipping, and infrastructure context — with department allowlist export.',
+    keywords: [
+      'ops', 'devops', 'github', 'linear', 'jira', 'sentry', 'datadog',
+      'aws', 'cloudflare', 'incident', 'observability',
+    ],
+    toolPatterns: [
+      /create_issue/i, /pull_request/i, /sentry/i, /datadog/i, /deploy/i,
+      /incident/i, /cloudflare/i,
+    ],
+    categories: ['Dev Tools', 'Cloud & Infra', 'Security & Monitoring'],
+    checklist: [
+      'GitHub + Linear/Jira cover ship and triage.',
+      'Add Sentry/Datadog for production signal.',
+      'Export Ops pack from /mcp/allowlist?pack=ops.',
+    ],
+    chooseTips: [
+      'Keep the first pack under 8 servers to avoid overlapping tools.',
+      'AWS and Cloudflare remotes vary — prefer fixed HTTPS hosts when exporting Cursor JSON.',
+      'Slack is the coordination layer for on-call.',
+    ],
+    faqs: [
+      {
+        q: 'Ops pack vs coding-agent topic?',
+        a: 'Coding-agent hubs focus on builder tooling (repos, docs, browser). Ops packs add observability and infra for production teams. See <a href="/mcp/topics/coding-agent-mcp">Coding Agents</a> and <a href="/mcp/allowlist?pack=ops">Ops allowlist</a>.',
+        aPlain:
+          'Coding-agent hubs are for builders; Ops packs add observability and infra for production teams.',
+      },
+    ],
+    preferredSlugs: ['github', 'linear', 'jira', 'sentry', 'datadog', 'aws', 'slack'],
+    relatedSlugs: ['coding-agent-mcp', 'crm-sales-mcp'],
+    searchQuery: 'github sentry datadog ops',
+  },
 ];
 
 function getAllMcpTopics() {
@@ -324,8 +480,8 @@ function getMcpTopicsIndexSeoContent() {
   return {
     introTitle: 'MCP topic guides',
     introParagraphs: [
-      'Focused guides for high-intent MCP workflows — browser automation, web scraping, RAG, PDF, OpenAPI, and coding-agent stacks. Each hub matches servers from our catalog by capability and indexed tools.',
-      'New to MCP? Start with <a href="/insights/get-started-with-mcp-servers">Get started with MCP servers</a>, then read <a href="/insights/what-is-model-context-protocol">What is the Model Context Protocol?</a> and browse the <a href="/mcp">Top 100 directory</a>.',
+      'Focused guides for high-intent MCP workflows — browser automation, web scraping, RAG, PDF, OpenAPI, coding-agent stacks, plus CRM, support, finance, and ops. Each hub matches servers from our catalog by capability and indexed tools.',
+      'Business buyers: start with the <a href="/mcp/business">business Top 100</a> and department <a href="/mcp/allowlist">allowlist packs</a>. New to MCP? Read <a href="/insights/get-started-with-mcp-servers">Get started with MCP servers</a> and browse the <a href="/mcp">traffic Top 100</a>.',
     ],
     faqs: [
       {
