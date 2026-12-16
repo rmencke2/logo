@@ -30,6 +30,7 @@
         <p class="dir-hero__lead">
           Curated by business relevance for SaaS teams — separate from the
           <a href="/mcp">traffic / quality Top 100</a>.
+          Top 25 include report-sourced OAuth and read/write facts (not probe handshake).
           Missing rows mean we do not yet list a credible official server.
           Export department packs from the <a href="/mcp/allowlist">allowlist</a>,
           or browse <a href="/mcp/topics">CRM, support, finance, and ops topics</a>.
@@ -73,6 +74,8 @@
               <th scope="col">#</th>
               <th scope="col">Service</th>
               <th scope="col">Catalog</th>
+              <th scope="col">Access</th>
+              <th scope="col">Auth</th>
               <th scope="col">Category</th>
               <th scope="col">Score</th>
               <th scope="col">Handshake</th>
@@ -80,7 +83,7 @@
           </thead>
           <tbody>
             <% business.servers.forEach(function(row) { %>
-              <tr>
+              <tr<%= row.featured_facts ? ' class="biz-row--featured"' : '' %>>
                 <td><%= row.rank %></td>
                 <td>
                   <% if (row.page_url) { %>
@@ -90,12 +93,35 @@
                     <%= row.service %>
                     <div class="allowlist-slug">Not listed yet</div>
                   <% } %>
+                  <% if (row.featured_facts && row.docs_url) { %>
+                    <div class="biz-docs"><a href="<%= row.docs_url %>" rel="noopener noreferrer" target="_blank">Install docs</a></div>
+                  <% } %>
                 </td>
                 <td>
                   <% if (row.status === 'listed') { %>
                     <span class="board-pill board-pill--live_ok">Listed</span>
                   <% } else { %>
                     <span class="board-pill board-pill--unreachable">Missing</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (row.access_label) { %>
+                    <span
+                      class="board-pill board-pill--access-<%= row.access || 'unknown' %>"
+                      title="<%= row.access_detail || row.access_label %>"
+                    ><%= row.access_label %></span>
+                  <% } else { %>
+                    —
+                  <% } %>
+                </td>
+                <td>
+                  <% if (row.auth_label) { %>
+                    <span
+                      class="board-pill board-pill--auth-<%= row.auth || 'unknown' %>"
+                      title="<%= row.auth_detail || row.auth_label %>"
+                    ><%= row.auth_label %></span>
+                  <% } else { %>
+                    —
                   <% } %>
                 </td>
                 <td><%= row.category %></td>

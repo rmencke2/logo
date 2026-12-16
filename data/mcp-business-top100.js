@@ -32,6 +32,16 @@ function getBusinessTop100Servers(opts = {}) {
   let missing = 0;
 
   for (const item of config.items.slice(0, limit)) {
+    const facts = {
+      access: item.access || null,
+      access_label: item.access_label || null,
+      access_detail: item.access_detail || null,
+      auth: item.auth || null,
+      auth_label: item.auth_label || null,
+      auth_detail: item.auth_detail || null,
+      docs_url: item.docs_url || null,
+      featured_facts: Number(item.rank) <= 25 && Boolean(item.access && item.auth),
+    };
     const server = item.slug && findBySlug ? findBySlug(item.slug) : null;
     if (server) {
       listed += 1;
@@ -46,6 +56,7 @@ function getBusinessTop100Servers(opts = {}) {
         shortDesc: server.shortDesc || server.description || '',
         quality: server.quality || null,
         page_url: `/mcp/${encodeURIComponent(server.slug)}`,
+        ...facts,
       });
     } else {
       missing += 1;
@@ -60,6 +71,7 @@ function getBusinessTop100Servers(opts = {}) {
         shortDesc: '',
         quality: null,
         page_url: null,
+        ...facts,
       });
     }
   }

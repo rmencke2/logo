@@ -1,7 +1,7 @@
 {
   "description": "Business-relevance Top 100 curated from the Dec 2026 business MCP report. Separate from traffic/quality Top 100. Slugs point at Influzer catalog listings when available.",
   "source": "top-100-mcp-servers report (business relevance)",
-  "generated_note": "Editorial mapping — missing means no credible catalog listing yet (LinkedIn has no official MCP; SAP is build-your-own only).",
+  "generated_note": "Editorial mapping \u2014 missing means no credible catalog listing yet (LinkedIn has no official MCP; SAP is build-your-own only). Top 25 include report-sourced OAuth and read/write facts (Dec 2026).",
   "items": [
     {
       "rank": 1,
@@ -9,7 +9,14 @@
       "category": "Communication & collaboration",
       "score": 91.3,
       "slug": "gmail",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (send requires write scope; form-elicitation approvals on /mcp/v1)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth 2.0 (AI-agent OAuth client in a Google Cloud project)",
+      "docs_url": "https://developers.google.com/workspace/guides/configure-mcp-servers"
     },
     {
       "rank": 2,
@@ -17,7 +24,14 @@
       "category": "Knowledge management & productivity",
       "score": 90.7,
       "slug": "google-drive",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (Drive: no delete tool listed; trash supported)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth 2.0",
+      "docs_url": "https://developers.google.com/workspace/guides/mcp-server-tools"
     },
     {
       "rank": 3,
@@ -25,7 +39,14 @@
       "category": "Communication & collaboration",
       "score": 90.3,
       "slug": "outlook",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (writes blocked by default; admin enablement)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Microsoft Entra ID OAuth",
+      "docs_url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview"
     },
     {
       "rank": 4,
@@ -33,7 +54,14 @@
       "category": "Knowledge management & productivity",
       "score": 88.5,
       "slug": "sharepoint",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (admin-enabled writes)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Microsoft Entra ID OAuth",
+      "docs_url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview"
     },
     {
       "rank": 5,
@@ -41,7 +69,14 @@
       "category": "Software engineering",
       "score": 88,
       "slug": "github",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (toolsets configurable, read-only mode)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or PAT / GitHub App",
+      "docs_url": "https://github.com/github/github-mcp-server"
     },
     {
       "rank": 6,
@@ -49,7 +84,14 @@
       "category": "Sales & CRM",
       "score": 87.7,
       "slug": "salesforce",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (separately enabled servers)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth 2.0 + PKCE; third-party agent registration",
+      "docs_url": "https://developer.salesforce.com/blogs/2026/04/salesforce-hosted-mcp-servers-are-now-generally-available"
     },
     {
       "rank": 7,
@@ -57,7 +99,14 @@
       "category": "Communication & collaboration",
       "score": 87.7,
       "slug": "google-calendar",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth 2.0 (scopes incl. calendar.events, freebusy)",
+      "docs_url": "https://developers.google.com/workspace/calendar/api/guides/configure-mcp-server"
     },
     {
       "rank": 8,
@@ -65,7 +114,14 @@
       "category": "Communication & collaboration",
       "score": 87.7,
       "slug": "slack",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write within user permissions",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "User-token OAuth 2.0; registered Slack app (Marketplace or internal); no DCR",
+      "docs_url": "https://docs.slack.dev/ai/slack-mcp-server"
     },
     {
       "rank": 9,
@@ -73,7 +129,14 @@
       "category": "Communication & collaboration",
       "score": 85.4,
       "slug": "microsoft-teams",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (admin-enabled writes)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Microsoft Entra ID OAuth",
+      "docs_url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview"
     },
     {
       "rank": 10,
@@ -81,7 +144,14 @@
       "category": "Sales & CRM",
       "score": 84.2,
       "slug": "hubspot",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (some objects read-only)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth 2.1 + PKCE (MCP Auth App)",
+      "docs_url": "https://developers.hubspot.com/ai-tools/mcp"
     },
     {
       "rank": 11,
@@ -89,7 +159,14 @@
       "category": "Software engineering",
       "score": 82.9,
       "slug": "jira",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth 2.1 or API token",
+      "docs_url": "https://atlassian.github.io/atlassian-mcp-server/"
     },
     {
       "rank": 12,
@@ -97,7 +174,14 @@
       "category": "Cloud & infrastructure",
       "score": 82.2,
       "slug": "aws",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (IAM-governed)",
+      "auth": "iam",
+      "auth_label": "IAM",
+      "auth_detail": "AWS IAM / SigV4 (mcp-proxy-for-aws)",
+      "docs_url": "https://awslabs.github.io/mcp/"
     },
     {
       "rank": 13,
@@ -105,7 +189,14 @@
       "category": "Finance & accounting",
       "score": 81.7,
       "slug": "stripe",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (refunds, Treasury tools in preview)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or restricted agent API key",
+      "docs_url": "https://docs.stripe.com/mcp"
     },
     {
       "rank": 14,
@@ -113,7 +204,14 @@
       "category": "Knowledge management & productivity",
       "score": 81.6,
       "slug": "confluence",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth 2.1 or API token",
+      "docs_url": "https://atlassian.github.io/atlassian-mcp-server/"
     },
     {
       "rank": 15,
@@ -121,7 +219,14 @@
       "category": "Marketing & growth",
       "score": 81.4,
       "slug": "google-analytics",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read-only",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "Google OAuth / ADC (Analytics read-only scope)",
+      "docs_url": "https://github.com/googleanalytics/google-analytics-mcp"
     },
     {
       "rank": 16,
@@ -129,7 +234,14 @@
       "category": "Business intelligence & analytics",
       "score": 81,
       "slug": "power-bi",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (modeling)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Entra ID OAuth",
+      "docs_url": "https://learn.microsoft.com/en-us/power-bi/developer/mcp/mcp-servers-overview"
     },
     {
       "rank": 17,
@@ -137,7 +249,14 @@
       "category": "Workflow automation & integration",
       "score": 80.1,
       "slug": "zapier",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or API key",
+      "docs_url": "https://zapier.com/mcp"
     },
     {
       "rank": 18,
@@ -145,7 +264,14 @@
       "category": "Knowledge management & productivity",
       "score": 79.5,
       "slug": "notion",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth (MCP tokens on Business/Enterprise) or integration token",
+      "docs_url": "https://developers.notion.com/guides/mcp/overview"
     },
     {
       "rank": 19,
@@ -153,7 +279,14 @@
       "category": "Databases & data infrastructure",
       "score": 78.9,
       "slug": "postgres",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (restricted/read-only modes)",
+      "auth": "iam",
+      "auth_label": "IAM",
+      "auth_detail": "DB credentials / IAM",
+      "docs_url": "https://googleapis.github.io/mcp-toolbox/"
     },
     {
       "rank": 20,
@@ -161,7 +294,14 @@
       "category": "E-commerce & commerce operations",
       "score": 78.8,
       "slug": "shopify",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (varies by server)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (customer/merchant)",
+      "docs_url": "https://shopify.dev/docs/api/ai-toolkit"
     },
     {
       "rank": 21,
@@ -169,7 +309,14 @@
       "category": "Cloud & infrastructure",
       "score": 78.8,
       "slug": "azure",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Entra ID (Azure identity)",
+      "docs_url": "https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/"
     },
     {
       "rank": 22,
@@ -177,7 +324,14 @@
       "category": "Databases & data infrastructure",
       "score": 77.8,
       "slug": "snowflake",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read (SQL tools can write if granted)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Snowflake OAuth / External OAuth",
+      "docs_url": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp"
     },
     {
       "rank": 23,
@@ -185,7 +339,14 @@
       "category": "Search, browsing & external intelligence",
       "score": 77.8,
       "slug": "playwright",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (acts in browser)",
+      "auth": "none",
+      "auth_label": "Browser session",
+      "auth_detail": "n/a (browser sessions)",
+      "docs_url": "https://github.com/microsoft/playwright-mcp"
     },
     {
       "rank": 24,
@@ -193,7 +354,14 @@
       "category": "Finance & accounting",
       "score": 77.2,
       "slug": "quickbooks",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (configurable)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (Intuit Developer app)",
+      "docs_url": "https://github.com/intuit/quickbooks-online-mcp-server"
     },
     {
       "rank": 25,
@@ -201,7 +369,14 @@
       "category": "Communication & collaboration",
       "score": 76.8,
       "slug": "zoom",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (Zoom Marketplace app, manual client registration)",
+      "docs_url": "https://developers.zoom.us/docs/mcp/"
     },
     {
       "rank": 26,
@@ -209,7 +384,14 @@
       "category": "Legal & contract management",
       "score": 76.6,
       "slug": "docusign",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://www.docusign.com/blog/developers/docusign-mcp-server-general-availability"
     },
     {
       "rank": 27,
@@ -217,7 +399,14 @@
       "category": "Databases & data infrastructure",
       "score": 76.3,
       "slug": "bigquery",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "Cloud IAM (OAuth)",
+      "docs_url": "https://docs.cloud.google.com/bigquery/docs/use-bigquery-mcp"
     },
     {
       "rank": 28,
@@ -225,7 +414,14 @@
       "category": "Observability & IT operations",
       "score": 76.2,
       "slug": "datadog",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (+ some actions)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://docs.datadoghq.com/mcp_server/"
     },
     {
       "rank": 29,
@@ -233,7 +429,14 @@
       "category": "Customer service",
       "score": 76.1,
       "slug": "zendesk",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://www.zendesk.com"
     },
     {
       "rank": 30,
@@ -241,7 +444,14 @@
       "category": "Human resources",
       "score": 75.9,
       "slug": "workday",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (per FDE Info; actions via custom agent actions)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth 2.1 PKCE; agent registration",
+      "docs_url": "https://blog.workday.com/en-us/trusted-agent-platform.html"
     },
     {
       "rank": 31,
@@ -249,7 +459,14 @@
       "category": "Search, browsing & external intelligence",
       "score": 75.4,
       "slug": "brave",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read-only",
+      "auth": "api_key",
+      "auth_label": "API key",
+      "auth_detail": "API key",
+      "docs_url": "https://github.com/brave/brave-search-mcp-server"
     },
     {
       "rank": 32,
@@ -257,7 +474,14 @@
       "category": "Marketing & growth",
       "score": 75,
       "slug": "google-ads",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read + limited write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Google Ads developer token + OAuth",
+      "docs_url": "https://github.com/googleads/google-ads-mcp"
     },
     {
       "rank": 33,
@@ -265,7 +489,14 @@
       "category": "Business intelligence & analytics",
       "score": 74.9,
       "slug": "tableau",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (mostly)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth (Cloud) or PAT (self-hosted)",
+      "docs_url": "https://github.com/tableau/tableau-mcp"
     },
     {
       "rank": 34,
@@ -273,7 +504,14 @@
       "category": "Workflow automation & integration",
       "score": 74.9,
       "slug": "n8n",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (runs workflows)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "API key / OAuth",
+      "docs_url": "https://docs.n8n.io/connect/connect-to-n8n-mcp-server"
     },
     {
       "rank": 35,
@@ -281,7 +519,14 @@
       "category": "Sales & CRM",
       "score": 74.8,
       "slug": "dynamics-365",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Entra ID OAuth via Agent 365 Tooling Gateway",
+      "docs_url": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp"
     },
     {
       "rank": 36,
@@ -289,7 +534,14 @@
       "category": "Cloud & infrastructure",
       "score": 74.7,
       "slug": "google-cloud",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "Cloud IAM (OAuth)",
+      "docs_url": "https://docs.cloud.google.com/mcp/overview"
     },
     {
       "rank": 37,
@@ -297,7 +549,14 @@
       "category": "Customer service",
       "score": 74.5,
       "slug": "servicenow",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://www.servicenow.com"
     },
     {
       "rank": 38,
@@ -305,7 +564,14 @@
       "category": "Marketing & growth",
       "score": 74.3,
       "slug": "meta-ads",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Meta app OAuth",
+      "docs_url": "https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-overview"
     },
     {
       "rank": 39,
@@ -313,7 +579,14 @@
       "category": "Finance & accounting",
       "score": 73.4,
       "slug": "xero",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (PKCE app)",
+      "docs_url": "https://developer.xero.com/documentation/guides/mcp/"
     },
     {
       "rank": 40,
@@ -321,7 +594,14 @@
       "category": "Search, browsing & external intelligence",
       "score": 73,
       "slug": "firecrawl",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read-only",
+      "auth": "api_key",
+      "auth_label": "API key",
+      "auth_detail": "API key",
+      "docs_url": "https://docs.firecrawl.dev/mcp-server"
     },
     {
       "rank": 41,
@@ -329,7 +609,14 @@
       "category": "Finance & accounting",
       "score": 72.6,
       "slug": null,
-      "status": "missing"
+      "status": "missing",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (whatever you build)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "SAP BTP identity / OAuth",
+      "docs_url": "https://www.sap.com/products/technology-platform/integration-suite.html"
     },
     {
       "rank": 42,
@@ -337,7 +624,14 @@
       "category": "Finance & accounting",
       "score": 72.5,
       "slug": "netsuite",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (by role)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (NetSuite roles)",
+      "docs_url": "https://www.netsuite.com"
     },
     {
       "rank": 43,
@@ -345,7 +639,14 @@
       "category": "Software engineering",
       "score": 72.4,
       "slug": "gitlab",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://docs.gitlab.com/user/model_context_protocol/mcp_server/"
     },
     {
       "rank": 44,
@@ -353,7 +654,14 @@
       "category": "Software engineering",
       "score": 72.1,
       "slug": "sentry",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read (+ some write, experimental tools)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://mcp.sentry.dev/"
     },
     {
       "rank": 45,
@@ -361,7 +669,14 @@
       "category": "Cloud & infrastructure",
       "score": 72,
       "slug": "cloudflare",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or API token",
+      "docs_url": "https://developers.cloudflare.com/agents/model-context-protocol/"
     },
     {
       "rank": 46,
@@ -369,7 +684,14 @@
       "category": "Databases & data infrastructure",
       "score": 71.7,
       "slug": "mongodb",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (readOnly flag)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth / service account / connection string",
+      "docs_url": "https://www.mongodb.com/docs/mcp-server/"
     },
     {
       "rank": 47,
@@ -377,7 +699,14 @@
       "category": "Security, identity & compliance",
       "score": 71.7,
       "slug": "okta",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (OIDC PKCE)",
+      "docs_url": "https://github.com/okta/okta-mcp-server"
     },
     {
       "rank": 48,
@@ -385,7 +714,14 @@
       "category": "Security, identity & compliance",
       "score": 71.2,
       "slug": "entra-id",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read-only",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Entra ID OAuth (app registration)",
+      "docs_url": "https://learn.microsoft.com/en-us/graph/mcp-server/overview"
     },
     {
       "rank": 49,
@@ -393,7 +729,14 @@
       "category": "Databases & data infrastructure",
       "score": 71.2,
       "slug": "databricks",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (+ UC functions)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (per-server scopes)",
+      "docs_url": "https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services"
     },
     {
       "rank": 50,
@@ -401,7 +744,14 @@
       "category": "Customer service",
       "score": 71,
       "slug": "intercom",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read + limited write (notes, articles)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or API key",
+      "docs_url": "https://developers.intercom.com/docs/guides/mcp"
     },
     {
       "rank": 51,
@@ -409,7 +759,14 @@
       "category": "Search, browsing & external intelligence",
       "score": 70.9,
       "slug": "tavily",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read-only",
+      "auth": "api_key",
+      "auth_label": "API key",
+      "auth_detail": "API key",
+      "docs_url": "https://docs.tavily.com/documentation/mcp"
     },
     {
       "rank": 52,
@@ -417,7 +774,14 @@
       "category": "Knowledge management & productivity",
       "score": 70.8,
       "slug": "glean",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (search/retrieval) + admin-enabled actions",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth / SSO",
+      "docs_url": "https://developers.glean.com/guides/mcp/"
     },
     {
       "rank": 53,
@@ -425,7 +789,14 @@
       "category": "Finance & accounting",
       "score": 70.4,
       "slug": "business-central",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read (default) / write admin-enabled",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Entra ID OAuth",
+      "docs_url": "https://learn.microsoft.com/en-us/dynamics365/business-central/"
     },
     {
       "rank": 54,
@@ -433,7 +804,14 @@
       "category": "Observability & IT operations",
       "score": 70.4,
       "slug": "grafana",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Service account token / OAuth (Cloud)",
+      "docs_url": "https://github.com/grafana/mcp-grafana"
     },
     {
       "rank": 55,
@@ -441,7 +819,14 @@
       "category": "Operations & project management",
       "score": 70.2,
       "slug": "asana",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write/delete (no read-only mode)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://developers.asana.com/docs/using-asanas-mcp-server"
     },
     {
       "rank": 56,
@@ -449,7 +834,14 @@
       "category": "Sales & CRM",
       "score": 70.2,
       "slug": "apollo",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (enrichment, sequences)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://docs.apollo.io/"
     },
     {
       "rank": 57,
@@ -457,7 +849,14 @@
       "category": "Search, browsing & external intelligence",
       "score": 70.2,
       "slug": "exa",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read-only",
+      "auth": "api_key",
+      "auth_label": "API key",
+      "auth_detail": "API key",
+      "docs_url": "https://exa.ai/docs/get-started/exa-mcp"
     },
     {
       "rank": 58,
@@ -465,7 +864,14 @@
       "category": "Knowledge management & productivity",
       "score": 70.1,
       "slug": "box",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://developer.box.com/guides/box-mcp/"
     },
     {
       "rank": 59,
@@ -473,7 +879,14 @@
       "category": "Search, browsing & external intelligence",
       "score": 69.7,
       "slug": "perplexity",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read-only",
+      "auth": "api_key",
+      "auth_label": "API key",
+      "auth_detail": "API key",
+      "docs_url": "https://github.com/perplexityai/modelcontextprotocol"
     },
     {
       "rank": 60,
@@ -481,7 +894,14 @@
       "category": "Operations & project management",
       "score": 69.3,
       "slug": "monday",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or API token",
+      "docs_url": "https://github.com/mondaycom/mcp"
     },
     {
       "rank": 61,
@@ -489,7 +909,14 @@
       "category": "Sales & CRM",
       "score": 69.2,
       "slug": "zoominfo",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (per-user)",
+      "docs_url": "https://www.zoominfo.com"
     },
     {
       "rank": 62,
@@ -497,7 +924,14 @@
       "category": "Search, browsing & external intelligence",
       "score": 68.9,
       "slug": "apify",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (runs actors)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth / API token",
+      "docs_url": "https://docs.apify.com/mcp"
     },
     {
       "rank": 63,
@@ -505,7 +939,14 @@
       "category": "Marketing & growth",
       "score": 68.7,
       "slug": "mailchimp",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read (default); Write and Send opt-in at sign-in",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (Mailchimp login)",
+      "docs_url": "https://mailchimp.com/developer/mcp/guides/connect"
     },
     {
       "rank": 64,
@@ -513,7 +954,14 @@
       "category": "Software engineering",
       "score": 68.4,
       "slug": "linear",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (no delete)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth 2.1 (DCR) or API key",
+      "docs_url": "https://linear.app/docs/mcp"
     },
     {
       "rank": 65,
@@ -521,7 +969,14 @@
       "category": "Databases & data infrastructure",
       "score": 68,
       "slug": "mysql",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "iam",
+      "auth_label": "IAM",
+      "auth_detail": "DB credentials",
+      "docs_url": "https://googleapis.github.io/mcp-toolbox/"
     },
     {
       "rank": 66,
@@ -529,7 +984,14 @@
       "category": "Security, identity & compliance",
       "score": 68,
       "slug": "crowdstrike",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (mostly)",
+      "auth": "other",
+      "auth_label": "Falcon API client credentials",
+      "auth_detail": "Falcon API client credentials",
+      "docs_url": "https://github.com/CrowdStrike/falcon-mcp"
     },
     {
       "rank": 67,
@@ -537,7 +999,14 @@
       "category": "Search, browsing & external intelligence",
       "score": 68,
       "slug": "chrome-devtools-mcp",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (browser control)",
+      "auth": "none",
+      "auth_label": "None",
+      "auth_detail": "n/a",
+      "docs_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
     },
     {
       "rank": 68,
@@ -545,7 +1014,14 @@
       "category": "Cloud & infrastructure",
       "score": 67.8,
       "slug": "kubernetes",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (read-only mode available)",
+      "auth": "other",
+      "auth_label": "kubeconfig / service account",
+      "auth_detail": "kubeconfig / service account",
+      "docs_url": "https://github.com/containers/kubernetes-mcp-server"
     },
     {
       "rank": 69,
@@ -553,7 +1029,14 @@
       "category": "Cloud & infrastructure",
       "score": 67.8,
       "slug": "docker",
-      "status": "listed"
+      "status": "listed",
+      "access": "unknown",
+      "access_label": "n/a (runtime/gateway)",
+      "access_detail": "n/a (runtime/gateway)",
+      "auth": "other",
+      "auth_label": "Docker Desktop / secrets store",
+      "auth_detail": "Docker Desktop / secrets store",
+      "docs_url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/"
     },
     {
       "rank": 70,
@@ -561,7 +1044,14 @@
       "category": "Software engineering",
       "score": 67.7,
       "slug": "context7",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read-only",
+      "auth": "api_key",
+      "auth_label": "API key",
+      "auth_detail": "API key (optional)",
+      "docs_url": "https://github.com/upstash/context7"
     },
     {
       "rank": 71,
@@ -569,7 +1059,14 @@
       "category": "Cloud & infrastructure",
       "score": 67.6,
       "slug": "terraform",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (HCP workspace ops)",
+      "auth": "other",
+      "auth_label": "HCP token",
+      "auth_detail": "HCP token",
+      "docs_url": "https://github.com/hashicorp/terraform-mcp-server"
     },
     {
       "rank": 72,
@@ -577,7 +1074,14 @@
       "category": "Business intelligence & analytics",
       "score": 67.5,
       "slug": "looker",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (dashboards)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Looker API credentials / OAuth",
+      "docs_url": "https://docs.cloud.google.com/looker/docs/connect-ide-to-looker-using-mcp-toolbox"
     },
     {
       "rank": 73,
@@ -585,7 +1089,14 @@
       "category": "Software engineering",
       "score": 67.3,
       "slug": "figma",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read (+ beta write)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://developers.figma.com/docs/figma-mcp-server/"
     },
     {
       "rank": 74,
@@ -593,7 +1104,14 @@
       "category": "AI & agent infrastructure",
       "score": 67.3,
       "slug": "composio",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "Managed OAuth / API key",
+      "docs_url": "https://mcp.pipedream.com"
     },
     {
       "rank": 75,
@@ -601,7 +1119,14 @@
       "category": "Sales & CRM",
       "score": 67.2,
       "slug": "pipedrive",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (no delete tools)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://developers.pipedrive.com/docs/mcp"
     },
     {
       "rank": 76,
@@ -609,7 +1134,14 @@
       "category": "Workflow automation & integration",
       "score": 67.2,
       "slug": "make",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth / token",
+      "docs_url": "https://developers.make.com/mcp-server"
     },
     {
       "rank": 77,
@@ -617,7 +1149,14 @@
       "category": "Human resources",
       "score": 67,
       "slug": "rippling",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://www.rippling.com"
     },
     {
       "rank": 78,
@@ -625,7 +1164,14 @@
       "category": "Workflow automation & integration",
       "score": 67,
       "slug": "workato",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or API key",
+      "docs_url": "https://docs.workato.com/en/mcp.html"
     },
     {
       "rank": 79,
@@ -633,7 +1179,14 @@
       "category": "Customer service",
       "score": 66.7,
       "slug": "freshdesk",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (reply tool listed)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "API key only (no OAuth)",
+      "docs_url": "https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk"
     },
     {
       "rank": 80,
@@ -641,7 +1194,14 @@
       "category": "Business intelligence & analytics",
       "score": 66.7,
       "slug": "posthog",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (flags, dashboards; read-only option)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or personal API key",
+      "docs_url": "https://posthog.com/docs/model-context-protocol"
     },
     {
       "rank": 81,
@@ -649,7 +1209,14 @@
       "category": "E-commerce & commerce operations",
       "score": 66.4,
       "slug": "amazon-selling-partner",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (per SP-API roles)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Login with Amazon (LWA) OAuth",
+      "docs_url": "https://developer.amazonservices.com/amazon-selling-partner-plugin"
     },
     {
       "rank": 82,
@@ -657,7 +1224,14 @@
       "category": "Observability & IT operations",
       "score": 66.4,
       "slug": "splunk",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (search)",
+      "auth": "other",
+      "auth_label": "Splunk tokens / RBAC",
+      "auth_detail": "Splunk tokens / RBAC",
+      "docs_url": "https://splunkbase.splunk.com/"
     },
     {
       "rank": 83,
@@ -665,7 +1239,14 @@
       "category": "Operations & project management",
       "score": 66.4,
       "slug": "airtable",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or API key",
+      "docs_url": "https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-server"
     },
     {
       "rank": 84,
@@ -673,7 +1254,14 @@
       "category": "Observability & IT operations",
       "score": 66.3,
       "slug": "pagerduty",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or API key",
+      "docs_url": "https://docs.pagerduty.com/"
     },
     {
       "rank": 85,
@@ -681,7 +1269,14 @@
       "category": "Databases & data infrastructure",
       "score": 66.2,
       "slug": "dbt",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (+ execute_sql)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth or token",
+      "docs_url": "https://github.com/dbt-labs/dbt-mcp"
     },
     {
       "rank": 86,
@@ -689,7 +1284,14 @@
       "category": "Knowledge management & productivity",
       "score": 66.2,
       "slug": "dropbox",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://www.dropbox.com/developers"
     },
     {
       "rank": 87,
@@ -697,7 +1299,14 @@
       "category": "Databases & data infrastructure",
       "score": 66,
       "slug": "elasticsearch",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (+ custom tools)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "Kibana API key / OAuth (Serverless)",
+      "docs_url": "https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/mcp-server"
     },
     {
       "rank": 88,
@@ -705,7 +1314,14 @@
       "category": "Business intelligence & analytics",
       "score": 66,
       "slug": "amplitude",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (content creation)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://amplitude.com/docs/amplitude-ai/amplitude-mcp"
     },
     {
       "rank": 89,
@@ -713,7 +1329,14 @@
       "category": "Finance & accounting",
       "score": 65.9,
       "slug": "ramp",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (consent choice)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://docs.ramp.com/developer-api/v1/mcp"
     },
     {
       "rank": 90,
@@ -721,7 +1344,14 @@
       "category": "Marketing & growth",
       "score": 65.8,
       "slug": "wordpress",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (per WordPress capabilities)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "WordPress application passwords / OAuth",
+      "docs_url": "https://github.com/WordPress/mcp-adapter"
     },
     {
       "rank": 91,
@@ -729,7 +1359,14 @@
       "category": "Marketing & growth",
       "score": 65.7,
       "slug": "semrush",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth / API units",
+      "docs_url": "https://developer.semrush.com/api/v4/"
     },
     {
       "rank": 92,
@@ -737,7 +1374,14 @@
       "category": "Marketing & growth",
       "score": 65.7,
       "slug": "klaviyo",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth (remote) / private API key (local)",
+      "docs_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
     },
     {
       "rank": 93,
@@ -745,7 +1389,14 @@
       "category": "Software engineering",
       "score": 65.7,
       "slug": "azure",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Entra ID OAuth",
+      "docs_url": "https://github.com/microsoft/azure-devops-mcp"
     },
     {
       "rank": 94,
@@ -753,7 +1404,14 @@
       "category": "Databases & data infrastructure",
       "score": 65,
       "slug": "supabase",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (read-only mode)",
+      "auth": "mixed",
+      "auth_label": "OAuth / key",
+      "auth_detail": "OAuth or PAT",
+      "docs_url": "https://supabase.com/docs/guides/ai-tools/mcp"
     },
     {
       "rank": 95,
@@ -761,7 +1419,13 @@
       "category": "Sales & CRM",
       "score": 64.9,
       "slug": null,
-      "status": "missing"
+      "status": "missing",
+      "access": "unknown",
+      "access_label": "n/a",
+      "access_detail": "n/a",
+      "auth": "none",
+      "auth_label": "None",
+      "auth_detail": "n/a"
     },
     {
       "rank": 96,
@@ -769,7 +1433,14 @@
       "category": "Operations & project management",
       "score": 64.8,
       "slug": "clickup",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://developer.clickup.com/"
     },
     {
       "rank": 97,
@@ -777,7 +1448,14 @@
       "category": "Marketing & growth",
       "score": 64.6,
       "slug": "ahrefs",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read-only",
+      "access_detail": "Read",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth (MCP-scoped key)",
+      "docs_url": "https://docs.ahrefs.com/"
     },
     {
       "rank": 98,
@@ -785,7 +1463,14 @@
       "category": "Sales & CRM",
       "score": 64.5,
       "slug": "zoho-crm",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write (Data Insights read-only)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "OAuth",
+      "docs_url": "https://www.zoho.com/mcp/"
     },
     {
       "rank": 99,
@@ -793,7 +1478,14 @@
       "category": "E-commerce & commerce operations",
       "score": 64.4,
       "slug": "woocommerce",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_write",
+      "access_label": "Read/write",
+      "access_detail": "Read/write",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "WordPress app passwords / OAuth",
+      "docs_url": "https://developer.woocommerce.com/docs/features/mcp/"
     },
     {
       "rank": 100,
@@ -801,7 +1493,14 @@
       "category": "Marketing & growth",
       "score": 64.3,
       "slug": "google-search-console",
-      "status": "listed"
+      "status": "listed",
+      "access": "read_only",
+      "access_label": "Read",
+      "access_detail": "Read (plus sitemap submit)",
+      "auth": "oauth",
+      "auth_label": "OAuth",
+      "auth_detail": "Google OAuth / service account",
+      "docs_url": "https://github.com/AminForou/mcp-gsc"
     }
   ]
 }

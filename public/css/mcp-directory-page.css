@@ -786,3 +786,84 @@
     text-align: center;
   }
 }
+
+/* Business Top 100 — report-sourced access / auth facts */
+.board-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--hp-surface2);
+  color: var(--hp-text);
+  white-space: nowrap;
+}
+
+.board-pill--live_ok {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.board-pill--auth_required {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.board-pill--unreachable,
+.board-pill--not_probed,
+.board-pill--local_unprobed {
+  background: var(--hp-surface2);
+  color: var(--hp-muted);
+}
+
+.board-pill--access-read_only {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.board-pill--access-read_write {
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.board-pill--auth-oauth {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.board-pill--auth-mixed {
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.board-pill--auth-api_key,
+.board-pill--auth-iam,
+.board-pill--auth-other {
+  background: #f8fafc;
+  color: #334155;
+}
+
+.board-pill--auth-none {
+  background: var(--hp-surface2);
+  color: var(--hp-muted);
+}
+
+.biz-docs {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.biz-docs a {
+  color: var(--hp-muted) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.biz-docs a:hover {
+  color: var(--hp-text) !important;
+}
+
+.biz-row--featured td:first-child {
+  font-weight: 700;
+}

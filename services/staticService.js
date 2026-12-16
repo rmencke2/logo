@@ -1141,7 +1141,7 @@ ${itemsXml}
     res.render('mcp-business', {
       pageTitle: 'Business Top 100 MCP servers',
       metaDescription:
-        'Business-relevance Top 100 MCP servers for SaaS teams — separate from Influzer traffic Top 100. Department allowlists for Sales, Support, Finance, and Ops.',
+        'Business-relevance Top 100 MCP servers for SaaS teams — separate from Influzer traffic Top 100. Top 25 include OAuth and read/write facts; department allowlists for Sales, Support, Finance, and Ops.',
       canonicalUrl: `${SITE_BASE_URL}/mcp/business`,
       business,
       assetVersion: getHomeAssetVersion(),
