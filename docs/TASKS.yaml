@@ -1,0 +1,130 @@
+# Expanded after the 16 Dec 2026 audit. Status is not "done" without review.
+# Independence of review is unavailable in this session; BOOT tasks stay in review.
+tasks:
+  - id: BOOT-01
+    title: Audit existing application and baseline tests
+    depends_on: []
+    owner: lead
+    status: done
+    acceptance:
+      - Current state documented in docs/CURRENT_STATE.md
+      - Baseline commands and results recorded, including the pre-existing Zendesk failure
+    evidence:
+      - docs/CURRENT_STATE.md
+      - docs/PROJECT_STATUS.md
+    blockers: []
+    notes: Independent review approved with no required changes. npm test passed on that review.
+
+  - id: BOOT-02
+    title: Establish contracts and executable verification
+    depends_on: [BOOT-01]
+    owner: lead
+    status: done
+    acceptance:
+      - Architecture, API, data model, security, and design docs exist
+      - scripts/verify.sh runs repository checks and fails on a real assertion failure
+      - Isolated SQLite test does not open logo_generator.db
+      - Commercial and live-billing flags default off
+      - Lint and typecheck gaps are documented as not applicable, not stubbed green
+    evidence:
+      - scripts/verify-native.sh
+      - .github/workflows/verify.yml
+      - docs/decisions/0004-verification-gates.md
+    blockers:
+      - Owner must require the Verify workflow on main; this agent cannot change branch protection
+    notes: Independent review approved. Branch protection remains an owner step and does not block local work.
+
+  - id: GATE-01
+    title: Owner inputs for a real paid pilot
+    depends_on: []
+    owner: owner
+    status: blocked
+    acceptance:
+      - Sandbox Stripe price id and webhook secret available via secret manager
+      - One sample business assessment with the expected recommendation and explicit unknowns
+      - Staging host or a written acceptance of local SQLite as the only stage
+      - Named approval channel for live billing, production deploy, and privacy changes
+      - Model-call cost ceiling for report generation
+    blockers:
+      - None of these inputs were in the harness bundle
+
+  - id: CAT-01
+    title: Evidence-backed catalog seed for business use cases
+    depends_on: [BOOT-02]
+    owner: lead
+    status: todo
+    acceptance:
+      - Existing MCP rows reused by slug
+      - Provenance retained
+      - Unknown price and compatibility stored as unknown
+      - Synthetic fixtures labeled synthetic
+      - npm test still passes
+      - No new public listings invented to hit a count of 100
+    notes: >
+      Business Top 100 has 98 listed slugs and is the seed.
+      servers-generated.json has 15412 rows and is not the commercial catalog of record.
+
+  - id: DISC-01
+    title: Task-to-capability matching on fixtures
+    depends_on: [CAT-01]
+    owner: lead
+    status: todo
+    acceptance:
+      - Fixed evaluation queries, including a no-match case
+      - Ranked results cite evidence ids
+      - Hard constraint mismatches excluded
+      - Unknowns labeled
+      - Payment does not change score
+      - Existing MCP discovery golden tests still pass
+    notes: Do not retune textRelevance. See docs/decisions/0005-do-not-retune-mcp-rank.md.
+
+  - id: ADV-01
+    title: Assessment intake and free preview
+    depends_on: [DISC-01]
+    owner: lead
+    status: todo
+    acceptance:
+      - Input validation
+      - Tenant isolation
+      - Retry does not duplicate the assessment
+      - Preview shows at most the free subset
+      - Flag defaults off
+      - Accessible empty and error states
+
+  - id: PAY-01
+    title: Sandbox checkout and server-side premium entitlement
+    depends_on: [BOOT-02, GATE-01]
+    owner: lead
+    status: blocked
+    acceptance:
+      - Signed webhook
+      - Duplicate and reordered events grant once
+      - Failed or canceled payment does not unlock
+      - Unauthorized caller denied
+      - Promote checkout behavior unchanged
+    blockers:
+      - GATE-01 sandbox credentials
+
+  - id: ADV-02
+    title: Paid assessment end to end
+    depends_on: [ADV-01, PAY-01]
+    owner: lead
+    status: blocked
+    acceptance:
+      - Test purchase unlocks the matching report
+      - Another tenant cannot read it
+      - Direct API without entitlement cannot read it
+      - Failure and retry covered
+      - Independent review, or human review if no second agent
+
+  - id: REL-01
+    title: Staging release and owner acceptance
+    depends_on: [ADV-02, GATE-01]
+    owner: owner
+    status: blocked
+    acceptance:
+      - Regression suite passes on the release commit
+      - Allowlisted analytics reconciled
+      - Rollback steps written against the real deploy
+      - Owner signoff recorded
+      - No production deploy until that signoff

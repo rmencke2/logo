@@ -1,0 +1,25 @@
+# Pull-request gate for the engineering harness. Does not replace catalog refresh workflows.
+name: Verify
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Repository checks
+        run: bash scripts/verify.sh

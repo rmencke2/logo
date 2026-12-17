@@ -14,6 +14,16 @@ Open http://localhost:4000
 
 See [LOCAL_SETUP.md](LOCAL_SETUP.md) for full local development setup and [DEPLOY_INSTRUCTIONS.md](DEPLOY_INSTRUCTIONS.md) for production deploy.
 
+## Engineering harness
+
+Commercial work starts from [START_HERE.md](START_HERE.md), [AGENTS.md](AGENTS.md), and [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). Current architecture and blockers are in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md).
+
+```bash
+npm test   # scripts/verify.sh → scripts/verify-native.sh
+```
+
+`npm test` uses a temporary SQLite file (`DB_PATH` in the isolated-db check). It does not read production credentials. Assessment billing stays off unless `COMMERCIAL_ASSESSMENTS` and `LIVE_BILLING` are set; both default off. Sponsored-placement checkout is a separate existing flow and is not gated by those flags.
+
 ## Influzer MCP Discovery
 
 Public endpoint: `https://www.influzer.ai/mcp/discovery` (read-only Streamable HTTP).

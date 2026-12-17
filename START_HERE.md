@@ -1,0 +1,8 @@
+# Start here
+Installed into this repository on 16 Dec 2026 (Europe/Rome). Audit, contracts, and the native verification script are in `docs/CURRENT_STATE.md`, `docs/PROJECT_STATUS.md`, and `scripts/verify-native.sh`. `scripts/verify.sh` runs those checks. Copy/merge these files into the existing repository (do not overwrite existing instructions or CI). Give the lead agent repository read/write access on a development branch, a test environment, approved tools, and the prompt below. Do not grant production credentials.
+
+## Lead agent kickoff prompt
+Read AGENTS.md and docs/PRODUCT_SPEC.md, docs/ENGINEERING_HARNESS.md, docs/TASKS.yaml and docs/PROJECT_STATUS.md. Inspect the repository and existing agent instructions. Execute BOOT-01 and BOOT-02 first. Produce actual architecture, test baseline, integration contracts and an executable verification harness using the existing stack. Report the resulting task graph and blockers. Then implement the first paid assessment vertical slice, one reviewed task at a time, with independent verification and evidence. Keep the working product intact. Use isolated branches, staging and sandbox billing only. Stop irreversible operations at approval gates. Do not claim completion from mock UI or unexecuted tests. Do not expand into vendor dashboards, enterprise gateways or marketplaces before the first milestone is accepted.
+
+## Owner inputs
+Current repository and branch; staging/test environment; existing brand and design examples; authorized data sources; sandbox API and billing access via secret manager; one sample business assessment and expected result; owner approval channel; initial operating cost budget. If unavailable, document blockers and use synthetic fixtures for safe local work.
