@@ -42,6 +42,16 @@
           };
           return labels[item] || item;
         }
+        function matchLimitWords(item) {
+          const labels = {
+            evidence_missing: 'Evidence is missing for this listing.',
+            pricing_unknown: 'Price is unknown for this listing.',
+            compatibility_unverified: 'Compatibility is vendor-claimed for this listing.',
+            compatibility_unknown: 'Compatibility is unknown for this listing.',
+            region_unknown: 'Region is not stored for this listing.',
+          };
+          return labels[item] || item;
+        }
         function capabilityWords(id) {
           const parts = String(id || '').split('--');
           const name = parts.length > 1 ? parts.slice(1).join(' ') : String(id || '');
@@ -184,6 +194,13 @@
                     <ul class="assessment-reasons">
                       <% match.reasons.forEach(function (reason) { %>
                         <li><%= reason %></li>
+                      <% }) %>
+                    </ul>
+                  <% } %>
+                  <% if (match.limitations && match.limitations.length) { %>
+                    <ul class="assessment-match-limits">
+                      <% match.limitations.forEach(function (item) { %>
+                        <li><%= matchLimitWords(item) %></li>
                       <% }) %>
                     </ul>
                   <% } %>

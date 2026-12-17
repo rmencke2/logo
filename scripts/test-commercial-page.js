@@ -167,6 +167,7 @@ async function main() {
     assert.equal(created.body.includes('>Sources<'), false);
     assert.equal(created.body.includes('.example/docs'), false);
     assert.equal((created.body.match(/task term\(s\) matched catalog text/g) || []).length, 3);
+    assert.equal((created.body.match(/for this listing/g) || []).length, 6);
     assert.match(created.body, /browser print command/);
     const printCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'assessment.css'), 'utf8');
     assert.match(printCss, /@media print/);
@@ -201,6 +202,7 @@ async function main() {
     }), { 'x-user': '11' });
     assert.match(empty.body, /No catalog match/);
     assert.equal(empty.body.includes('task term(s) matched catalog text'), false);
+    assert.equal(empty.body.includes('for this listing'), false);
 
     const checkout = await request(server, {
       method: 'POST',
@@ -266,6 +268,7 @@ async function main() {
     assert.match(fullPage.body, />Sources</);
     assert.match(fullPage.body, /href="https:\/\/a\.example\/docs"/);
     assert.equal((fullPage.body.match(/task term\(s\) matched catalog text/g) || []).length, 5);
+    assert.equal((fullPage.body.match(/for this listing/g) || []).length, 10);
     assert.match(fullPage.body, /<strong>e<\/strong>/);
     assert.equal(fullPage.body.includes('Request full report'), false);
     assert.match(fullPage.body, /reconcile inbound invoices/);
