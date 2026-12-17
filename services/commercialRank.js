@@ -37,6 +37,7 @@ function scoreMatch(row, tokens, constraints = {}) {
     .join(' ')
     .toLowerCase();
   const hits = tokens.filter((token) => hay.includes(token));
+  const missed = tokens.filter((token) => !hits.includes(token));
   if (!hits.length) return { excluded: true, reason: 'no_token_overlap' };
 
   const relevance = Math.round((hits.length / tokens.length) * WEIGHTS.relevance);
@@ -83,6 +84,7 @@ function scoreMatch(row, tokens, constraints = {}) {
     limitations,
     reasons: [`${hits.length} task term(s) matched catalog text`],
     matched_terms: hits.slice(),
+    unmatched_terms: missed.slice(),
     use_case_terms: useCaseHits.slice(),
     components: { relevance, fit, evidence, pricing, compatibility: compatibilityPoints },
   };
@@ -125,6 +127,7 @@ function rankMatches(rows, task, constraints = {}, limit = 10) {
       compatibility_status: item.row.compatibility_status || 'unknown',
       limitations: item.scored.limitations,
       matched_terms: item.scored.matched_terms.slice(),
+      unmatched_terms: item.scored.unmatched_terms.slice(),
       use_case_terms: item.scored.use_case_terms.slice(),
       components: {
         relevance: item.scored.components.relevance,

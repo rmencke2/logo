@@ -143,7 +143,7 @@ async function main() {
       idempotencyKey: 'assess-key-plain',
       input: { goal, company_size: '50-199', region: 'EU' },
     });
-    const rankLine = (item) => [item.provider_id, item.score, item.pricing_status, item.compatibility_status, item.components, item.matched_terms, item.use_case_terms];
+    const rankLine = (item) => [item.provider_id, item.score, item.pricing_status, item.compatibility_status, item.components, item.matched_terms, item.unmatched_terms, item.use_case_terms];
     const fullFor = async (id) => JSON.parse((await get(
       db,
       'SELECT full_json FROM commercial_reports WHERE assessment_id = ?',
@@ -166,6 +166,8 @@ async function main() {
     assert.equal(JSON.stringify(created.report.next_steps).includes(goal), false);
     assert.equal(JSON.stringify(created.report.next_steps).includes('Xero'), false);
     assert.deepEqual(created.report.recommendations[0].matched_terms, ['reconcile', 'inbound', 'invoices']);
+    assert.deepEqual(created.report.recommendations[0].unmatched_terms, ['acme', 'fixture']);
+    assert.equal(created.report.recommendations[0].components.relevance, 24);
     assert.deepEqual(created.report.recommendations[0].use_case_terms, []);
     assert.equal(created.report.recommendations[0].matched_terms.includes('acme'), false);
     assert.deepEqual(plain.report.assumptions, [
@@ -203,6 +205,8 @@ async function main() {
       assert.equal(event.properties_json.includes('Xero'), false);
       assert.equal(event.properties_json.includes('secret-budget-fixture'), false);
       assert.equal(event.properties_json.includes('reconcile'), false);
+      assert.equal(event.properties_json.includes('acme'), false);
+      assert.equal(event.properties_json.includes('fixture'), false);
     }
 
     process.env.COMMERCIAL_ASSESSMENTS = 'true';
