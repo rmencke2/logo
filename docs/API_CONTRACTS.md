@@ -29,7 +29,7 @@ The flag defaults off. While it is off these routes respond 404 and do not open 
 | GET /api/v1/assessments/{id} | Member of the owning org only. Other orgs get 404. Full recommendations require an `assessment_report` entitlement. |
 | POST /api/v1/billing/checkout | Local intent only. No card collection and no Stripe API call. |
 | POST /api/v1/billing/webhook | Raw body, Stripe signature, 5 minute tolerance. Live-mode events are rejected unless `LIVE_BILLING` is on. Amount, currency, product, and intent must match or nothing is granted. Duplicate event ids grant once. |
-| GET /assessments | HTML form. Lists saved assessments for the signed-in member only. 404 while the flag is off. Anonymous visitors redirect to `/login`. |
+| GET /assessments | HTML form. Lists saved assessments for the signed-in member only. A member of more than one organization chooses one before a new assessment is stored. 404 while the flag is off. Anonymous visitors redirect to `/login`. |
 | GET /assessments/{id} | HTML for that assessment. Members see the preview until `assessment_report` exists, then the full ranked list. Another tenant gets 404. |
 | POST /assessments | Same form, CSRF, and a hidden idempotency key. Renders the preview or a field error. |
 | POST /assessments/{id}/revise | Saves the current version, then ranks the edited goal as the next version. The same idempotency key does not create another version. |
@@ -39,7 +39,7 @@ The flag defaults off. While it is off these routes respond 404 and do not open 
 
 ## Rules these routes follow
 
-- The organization is taken from the caller's membership. A body `org_id` the caller does not belong to is rejected.
+- One membership stores the assessment there. More than one membership requires `org_id` for that member. A body `org_id` the caller does not belong to is rejected and does not create an organization.
 - Assessment create requires an `Idempotency-Key` header. The same key returns the same assessment.
 - A member without the report entitlement receives the preview. Another tenant, or a guessed id, gets 404.
 - Match payloads include `pricing_status` and `compatibility_status`. Unknown stays `unknown`. The catalog seed never writes `verified_pass`.

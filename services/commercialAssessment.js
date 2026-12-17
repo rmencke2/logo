@@ -85,7 +85,11 @@ async function membership(db, orgId, userId) {
 async function orgsForUser(db, userId) {
   return all(
     db,
-    `SELECT org_id, role FROM commercial_memberships WHERE user_id = ? ORDER BY org_id`,
+    `SELECT m.org_id, m.role, o.name
+     FROM commercial_memberships m
+     JOIN commercial_orgs o ON o.id = m.org_id
+     WHERE m.user_id = ?
+     ORDER BY o.name COLLATE NOCASE, m.org_id`,
     [userId],
   );
 }
@@ -93,9 +97,10 @@ async function orgsForUser(db, userId) {
 async function listAssessments(db, userId) {
   const rows = await all(
     db,
-    `SELECT a.id, a.input_json, a.version, a.updated_at
+    `SELECT a.id, a.org_id, o.name AS org_name, a.input_json, a.version, a.updated_at
      FROM commercial_assessments a
      JOIN commercial_memberships m ON m.org_id = a.org_id
+     JOIN commercial_orgs o ON o.id = a.org_id
      WHERE m.user_id = ? AND a.status = 'ready'
      ORDER BY a.updated_at DESC, a.id DESC
      LIMIT 20`,
@@ -108,8 +113,32 @@ async function listAssessments(db, userId) {
     } catch {
       goal = '';
     }
-    return { id: row.id, goal, version: row.version, updated_at: row.updated_at };
+    return {
+      id: row.id,
+      org_id: row.org_id,
+      org_name: row.org_name,
+      goal,
+      version: row.version,
+      updated_at: row.updated_at,
+    };
   });
+}
+
+async function orgForNewAssessment(db, userId, requestedRaw) {
+  const orgs = await orgsForUser(db, userId);
+  const requested = String(requestedRaw ?? '').trim();
+  if (orgs.length > 1) {
+    if (!requested) throw fail(400, 'org_required', 'Choose an organization');
+    return resolveOrg(db, userId, requested);
+  }
+  if (orgs.length === 1) {
+    if (requested && Number(requested) !== Number(orgs[0].org_id)) {
+      throw fail(403, 'wrong_org', 'Choose an organization');
+    }
+    return orgs[0].org_id;
+  }
+  if (requested) throw fail(403, 'wrong_org', 'Choose an organization');
+  return createOrg(db, { name: 'Workspace', userId, role: 'owner' });
 }
 
 async function ensurePersonalOrg(db, userId) {
@@ -422,6 +451,8 @@ module.exports = {
   PREVIEW_LIMIT,
   createOrg,
   ensurePersonalOrg,
+  orgForNewAssessment,
+  orgsForUser,
   listAssessments,
   membership,
   createAssessment,

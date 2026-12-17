@@ -51,16 +51,21 @@
       <h1>Assessment</h1>
       <p class="assessment__lead">Describe the job. The preview ranks catalog listings. Prices and compatibility stay unknown unless a source says otherwise. This is not a verification badge.</p>
       <% if (assessmentId) { %>
-        <p><a href="/assessments">All saved assessments</a></p>
+        <p class="assessment-saved-link"><a href="/assessments">All saved assessments</a></p>
+        <% if (orgs.length > 1) {
+          var currentOrg = orgs.filter(function (org) { return String(org.org_id) === String(orgId); })[0];
+        %>
+          <% if (currentOrg) { %><p>Stored in <%= currentOrg.name %>.</p><% } %>
+        <% } %>
       <% } %>
-      <% if (saved && saved.length) { %>
+      <% if (assessmentId && saved && saved.length) { %>
         <nav class="assessment-card assessment-saved" aria-label="Saved assessments">
           <h2>Saved assessments</h2>
           <ul class="assessment-list">
             <% saved.forEach(function (item) { %>
               <li>
                 <a href="/assessments/<%= item.id %>"<% if (String(item.id) === String(assessmentId)) { %> aria-current="page"<% } %>><%= item.goal %></a>
-                <span class="assessment-meta"> · version <%= item.version %></span>
+                <span class="assessment-meta"> · version <%= item.version %><% if (orgs.length > 1) { %> · <%= item.org_name %><% } %></span>
               </li>
             <% }) %>
           </ul>
@@ -70,18 +75,32 @@
         <p class="assessment-print-note">Use the browser print command. It prints this version, including the goal, and leaves out the site header and buttons.</p>
       <% } %>
 
-      <% if (pageError) { %>
+      <% if (pageError || (errors.org && orgs.length < 2)) { %>
         <div class="assessment-banner" role="alert">
-          <p><%= pageError %></p>
+          <p><%= pageError || errors.org %></p>
         </div>
       <% } %>
 
       <form method="post" action="<%= assessmentId ? '/assessments/' + assessmentId + '/revise' : '/assessments' %>" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
         <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
+        <% if (!assessmentId && orgs.length > 1) { %>
+          <div class="assessment-field">
+            <label for="org_id">Organization</label>
+            <select id="org_id" name="org_id" required aria-invalid="<%= errors.org ? 'true' : 'false' %>"<% if (errors.org) { %> aria-describedby="org-error"<% } %> autofocus>
+              <option value="">Choose</option>
+              <% orgs.forEach(function (org) { %>
+                <option value="<%= org.org_id %>" <%= String(values.org_id) === String(org.org_id) ? 'selected' : '' %>><%= org.name %></option>
+              <% }) %>
+            </select>
+            <% if (errors.org) { %>
+              <p class="assessment-error" id="org-error" role="alert"><%= errors.org %></p>
+            <% } %>
+          </div>
+        <% } %>
         <div class="assessment-field">
           <label for="goal">Goal</label>
-          <textarea id="goal" name="goal" maxlength="500" required aria-invalid="<%= errors.goal ? 'true' : 'false' %>"<% if (errors.goal) { %> aria-describedby="goal-error" autofocus<% } %>><%= values.goal || '' %></textarea>
+          <textarea id="goal" name="goal" maxlength="500" required aria-invalid="<%= errors.goal ? 'true' : 'false' %>"<% if (errors.goal) { %> aria-describedby="goal-error"<% } %><% if (errors.goal && !errors.org) { %> autofocus<% } %>><%= values.goal || '' %></textarea>
           <% if (errors.goal) { %>
             <p class="assessment-error" id="goal-error" role="alert"><%= errors.goal %></p>
           <% } %>
@@ -111,6 +130,20 @@
           <button class="assessment-submit" type="submit"><%= assessmentId ? 'Update ranking' : 'See preview' %></button>
         </div>
       </form>
+
+      <% if (!assessmentId && saved && saved.length) { %>
+        <nav class="assessment-card assessment-saved" aria-label="Saved assessments">
+          <h2>Saved assessments</h2>
+          <ul class="assessment-list">
+            <% saved.forEach(function (item) { %>
+              <li>
+                <a href="/assessments/<%= item.id %>"><%= item.goal %></a>
+                <span class="assessment-meta"> · version <%= item.version %><% if (orgs.length > 1) { %> · <%= item.org_name %><% } %></span>
+              </li>
+            <% }) %>
+          </ul>
+        </nav>
+      <% } %>
 
       <% if (versions && versions.length > 1) { %>
         <nav class="assessment-card" aria-label="Versions">
