@@ -8,7 +8,7 @@ const path = require('path');
 const express = require('express');
 const { openDatabase, closeDatabase, applyCommercialSchema, get, all } = require('../services/commercialDb');
 const { seedCommercialCatalog } = require('../services/commercialCatalog');
-const { createOrg, createAssessment } = require('../services/commercialAssessment');
+const { createOrg, createAssessment, summaryFor } = require('../services/commercialAssessment');
 const { signPayload } = require('../services/commercialBilling');
 const { registerCommercialApi, registerCommercialWebhook } = require('../services/commercialRoutes');
 
@@ -108,6 +108,10 @@ async function main() {
     assert.equal(created.entitled, false);
     assert.equal(created.report.kind, 'preview');
     assert.equal(created.report.recommendations.length, 3);
+    assert.equal(created.report.summary, summaryFor(5, 3));
+    assert.equal(summaryFor(0, 0), 'No catalog match for the stated goal.');
+    assert.equal(summaryFor(1, 1), 'Ranked 1 catalog match for the stated goal. Unmatched prices and compatibility stay unknown or vendor-claimed.');
+    assert.equal(summaryFor(3, 3), 'Ranked 3 catalog matches for the stated goal. Unmatched prices and compatibility stay unknown or vendor-claimed.');
     assert.deepEqual(created.report.assumptions, [
       'Company size was given as 50-199 and was not verified.',
       'Region constraint EU excludes only providers with a conflicting stored region.',
@@ -129,6 +133,8 @@ async function main() {
     )).full_json);
     const createdFull = await fullFor(created.id);
     const plainFull = await fullFor(plain.id);
+    assert.equal(createdFull.summary, summaryFor(5, 5));
+    assert.equal(createdFull.recommendations.length, 5);
     assert.deepEqual(plainFull.recommendations.map(rankLine), createdFull.recommendations.map(rankLine));
     assert.deepEqual(plain.report.assumptions, [
       'Company size was given as 50-199 and was not verified.',

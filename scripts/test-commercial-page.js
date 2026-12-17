@@ -162,6 +162,8 @@ async function main() {
     }), { 'x-user': '11' });
     assert.equal(created.status, 200);
     assert.match(created.body, /Free preview/);
+    assert.match(created.body, /Showing 3 of 5 catalog matches\. The full report includes the rest\./);
+    assert.equal(created.body.includes('Ranked 5 catalog matches'), false);
     assert.match(created.body, /Assumptions/);
     assert.match(created.body, /Company size was given as 10-49 and was not verified/);
     assert.match(created.body, /No region was provided/);
@@ -290,6 +292,8 @@ async function main() {
     });
     assert.equal(fullPage.status, 200);
     assert.match(fullPage.body, /Full report/);
+    assert.match(fullPage.body, /Ranked 5 catalog matches for the stated goal/);
+    assert.equal(fullPage.body.includes('Showing 3 of 5'), false);
     assert.match(fullPage.body, /Assumptions/);
     assert.match(fullPage.body, /Industry was not provided/);
     assert.match(fullPage.body, /Existing software was not provided/);
