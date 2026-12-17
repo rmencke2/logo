@@ -180,7 +180,8 @@ async function main() {
     assert.equal(created.body.includes('e.example/docs'), false);
     assert.equal((created.body.match(/task term\(s\) matched catalog text/g) || []).length, 3);
     assert.equal((created.body.match(/Matched terms: reconcile, inbound, invoices\./g) || []).length, 3);
-    assert.equal((created.body.match(/The stored use case does not include those terms\./g) || []).length, 3);
+    assert.equal(created.body.includes('Unmatched terms:'), false);
+    assert.equal((created.body.match(/The stored use case does not include the matched terms\./g) || []).length, 3);
     assert.equal((created.body.match(/Relevance \d+ of 40/g) || []).length, 3);
     assert.match(created.body, /Score parts under each match add up to its ranking score\. They are not prices or probabilities\./);
     assert.equal((created.body.match(/Fit \d+ of 25/g) || []).length, 3);
@@ -193,6 +194,17 @@ async function main() {
     assert.match(created.body, /An unknown price means the ranking score is not a cost comparison\./);
     assert.match(created.body, /Vendor-claimed compatibility is not a verified pass\./);
     assert.match(created.body, /The full report includes the other 2 catalog matches from this same ranking\./);
+    const partial = await follow(server, await request(server, {
+      method: 'POST',
+      urlPath: '/assessments',
+      headers: { 'x-user': '11' },
+      body: '_csrf=tok&idempotency_key=page-key-partial&goal=reconcile+inbound+invoices+for+acme-fixture',
+    }), { 'x-user': '11' });
+    assert.equal(partial.status, 200);
+    assert.equal((partial.body.match(/Matched terms: reconcile, inbound, invoices\./g) || []).length, 3);
+    assert.equal((partial.body.match(/Unmatched terms: acme, fixture\./g) || []).length, 3);
+    assert.equal((partial.body.match(/Relevance 24 of 40/g) || []).length, 3);
+    assert.equal(partial.body.includes('>e<'), false);
     assert.match(created.body, /browser print command/);
     const printCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'assessment.css'), 'utf8');
     assert.match(printCss, /@media print/);
@@ -243,6 +255,7 @@ async function main() {
     assert.match(empty.body, /No catalog match/);
     assert.equal(empty.body.includes('task term(s) matched catalog text'), false);
     assert.equal(empty.body.includes('Matched terms:'), false);
+    assert.equal(empty.body.includes('Unmatched terms:'), false);
     assert.equal(empty.body.includes('stored use case'), false);
     assert.equal(empty.body.includes('Relevance '), false);
     assert.equal(empty.body.includes('Score parts under each match'), false);
@@ -326,7 +339,8 @@ async function main() {
     assert.match(fullPage.body, /aria-label="Evidence for e"/);
     assert.equal((fullPage.body.match(/task term\(s\) matched catalog text/g) || []).length, 5);
     assert.equal((fullPage.body.match(/Matched terms: reconcile, inbound, invoices\./g) || []).length, 5);
-    assert.equal((fullPage.body.match(/The stored use case does not include those terms\./g) || []).length, 5);
+    assert.equal(fullPage.body.includes('Unmatched terms:'), false);
+    assert.equal((fullPage.body.match(/The stored use case does not include the matched terms\./g) || []).length, 5);
     assert.equal((fullPage.body.match(/Relevance \d+ of 40/g) || []).length, 5);
     assert.equal((fullPage.body.match(/for this listing/g) || []).length, 10);
     assert.match(fullPage.body, /<h3>Next steps<\/h3>/);

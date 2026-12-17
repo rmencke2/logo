@@ -53,6 +53,8 @@ function main() {
   assert.notEqual(adversarial.matches[0].score, 1);
   assert.deepEqual(adversarial.matches[0].matched_terms, ['stripe']);
   assert.equal(adversarial.matches[0].matched_terms.includes('verified'), false);
+  assert.ok(adversarial.matches[0].unmatched_terms.includes('verified'));
+  assert.equal(adversarial.matches[0].unmatched_terms.includes('stripe'), false);
 
   const empty = rankMatches([row()], 'underwater basket weaving mainframe', {}, 5);
   assert.deepEqual(empty.matches, []);
@@ -82,6 +84,7 @@ function main() {
     assert.equal(Math.round((sum / 100) * 1000) / 1000, match.score);
     assert.equal(parts.pricing, 0);
     assert.deepEqual(match.matched_terms, ['invoices']);
+    assert.deepEqual(match.unmatched_terms, []);
     assert.deepEqual(match.use_case_terms, []);
     assert.equal(match.components.fit, 13);
   }
@@ -91,7 +94,23 @@ function main() {
     {},
   );
   assert.deepEqual(ordered.matched_terms, ['alpha', 'beta', 'gamma']);
+  assert.deepEqual(ordered.unmatched_terms, []);
   assert.deepEqual(ordered.use_case_terms, ['alpha', 'gamma']);
+  const partial = scoreMatch(
+    row({ capability_description: 'alpha only' }),
+    ['alpha', 'beta', 'gamma'],
+    {},
+  );
+  assert.deepEqual(partial.matched_terms, ['alpha']);
+  assert.deepEqual(partial.unmatched_terms, ['beta', 'gamma']);
+  const middle = scoreMatch(
+    row({ capability_description: 'alpha gamma' }),
+    ['gamma', 'beta', 'alpha'],
+    {},
+  );
+  assert.deepEqual(middle.matched_terms, ['gamma', 'alpha']);
+  assert.deepEqual(middle.unmatched_terms, ['beta']);
+  assert.equal(partial.components.relevance, 13);
   const useCaseHit = scoreMatch(row({ use_case: 'Collect invoices' }), tokens, {});
   assert.deepEqual(useCaseHit.use_case_terms, ['invoices']);
   assert.equal(useCaseHit.components.fit, 25);
