@@ -91,6 +91,7 @@ function registerCommercialApi(app, deps = {}) {
       });
       return res.status(200).json(body);
     } catch (err) {
+      if (err.status === 502) return res.status(502).json({ error: 'checkout_unavailable' });
       return sendError(res, err);
     }
   });

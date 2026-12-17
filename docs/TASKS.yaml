@@ -122,7 +122,7 @@ tasks:
       - Promote checkout behavior unchanged
     notes: >
       Independent review approved the local webhook path.
-      The checkout route does not call Stripe. A real hosted checkout still waits on GATE-01.
+      The checkout route does not call Stripe while `LIVE_BILLING` is off. With that flag on and `STRIPE_ASSESSMENT_PRICE_ID` set, it creates a payment Checkout Session for the assessment price. A real charge still waits on the owner turning the flag on.
 
   - id: ADV-02
     title: Paid assessment end to end

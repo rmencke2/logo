@@ -24,7 +24,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 ## Risks and blockers
 
 - `GATE-01` stays blocked for a real Stripe secret, a customer sample, and production sign-off. The owner allowed local work to continue without those.
-- Checkout returns `delivery: "not_sent"`. Turning on a live charge is an approval gate.
+- Checkout returns `delivery: "not_sent"` while `LIVE_BILLING` is off, even if a Stripe secret is present. Turning that flag on is the approval gate for a hosted charge.
 - A member of more than one organization chooses one on the intake form. A foreign organization id is rejected.
 - `npm run lint:js` is still broken and is not a gate.
 - Branch protection on `main` is still an owner setting.
