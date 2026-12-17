@@ -90,6 +90,28 @@ async function orgsForUser(db, userId) {
   );
 }
 
+async function listAssessments(db, userId) {
+  const rows = await all(
+    db,
+    `SELECT a.id, a.input_json, a.version, a.updated_at
+     FROM commercial_assessments a
+     JOIN commercial_memberships m ON m.org_id = a.org_id
+     WHERE m.user_id = ? AND a.status = 'ready'
+     ORDER BY a.updated_at DESC, a.id DESC
+     LIMIT 20`,
+    [userId],
+  );
+  return rows.map((row) => {
+    let goal = '';
+    try {
+      goal = JSON.parse(row.input_json).goal || '';
+    } catch {
+      goal = '';
+    }
+    return { id: row.id, goal, version: row.version, updated_at: row.updated_at };
+  });
+}
+
 async function ensurePersonalOrg(db, userId) {
   const memberships = await orgsForUser(db, userId);
   if (memberships.length === 1) return memberships[0].org_id;
@@ -400,6 +422,7 @@ module.exports = {
   PREVIEW_LIMIT,
   createOrg,
   ensurePersonalOrg,
+  listAssessments,
   membership,
   createAssessment,
   reviseAssessment,

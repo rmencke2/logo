@@ -6,7 +6,7 @@ const path = require('path');
 const { commercialAssessmentsEnabled } = require('./commercialFlags');
 const { applyWebhookEvent, createCheckoutIntent } = require('./commercialBilling');
 const { get } = require('./commercialDb');
-const { createAssessment, readAssessment, reviseAssessment, ensurePersonalOrg, SIZE_BANDS } = require('./commercialAssessment');
+const { createAssessment, readAssessment, reviseAssessment, ensurePersonalOrg, listAssessments, SIZE_BANDS } = require('./commercialAssessment');
 const { ensureCsrfToken } = require('../middleware/csrf');
 
 function notFound(res) {
@@ -164,6 +164,7 @@ function renderAssessment(req, res, model) {
     versions: model.versions || [],
     shownVersion: model.shownVersion || '',
     currentVersion: model.currentVersion || '',
+    saved: model.saved || [],
   });
 }
 
@@ -234,8 +235,17 @@ function registerAssessmentPages(app, deps) {
   app.get('/assessments', (req, res, next) => {
     if (!commercialAssessmentsEnabled()) return res.status(404).type('text/plain').send('Not found');
     return next();
-  }, pageAuth, (req, res) => {
-    renderAssessment(req, res, { idempotencyKey: idempotencyKey(req), values: {} });
+  }, pageAuth, async (req, res) => {
+    try {
+      const db = await databaseFor(deps);
+      const saved = await listAssessments(db, req.user.id);
+      return renderAssessment(req, res, { idempotencyKey: idempotencyKey(req), values: {}, saved });
+    } catch (err) {
+      return renderAssessment(req, res.status(err.status || 500), {
+        idempotencyKey: idempotencyKey(req),
+        pageError: 'Saved assessments could not be listed.',
+      });
+    }
   });
 
   app.post('/assessments', (req, res, next) => {
@@ -287,7 +297,8 @@ function registerAssessmentPages(app, deps) {
         assessmentId: Number(req.params.id),
         version: req.query.version,
       });
-      return renderAssessment(req, res, pageModelFromAssessment(req, assessment));
+      const saved = await listAssessments(db, req.user.id);
+      return renderAssessment(req, res, pageModelFromAssessment(req, assessment, { saved }));
     } catch (err) {
       if (err.status === 404) return res.status(404).type('text/plain').send('Not found');
       return renderAssessment(req, res.status(err.status || 500), {
