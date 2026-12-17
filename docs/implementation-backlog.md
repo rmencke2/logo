@@ -4,14 +4,13 @@ Source of truth for status: [TASKS.yaml](./TASKS.yaml). This file is the map. Do
 
 ## Verdict
 
-Independent review approved the local commercial slice. It seeds the business directory, ranks tasks without calling a model, and grants a report only after a signed test webhook. It does not call Stripe and it does not deploy. `GATE-01` remains the stop for a live charge. The intake page is still open.
+Independent review approved the local commercial slice and the `/assessments` page. The page shows a three-item preview and a local checkout note. It does not call Stripe and it does not deploy. `GATE-01` remains the stop for a live charge.
 
 ## Graph
 
 ```
 GATE-01 owner inputs (blocked for live billing and production)
-BOOT-01 and BOOT-02 -- review
-CAT-01, DISC-01, ADV-01, PAY-01, ADV-02 -- review on the commercial slice
+BOOT-01, BOOT-02, CAT-01, DISC-01, ADV-01, PAY-01, ADV-02 -- done for the local path
 REL-01 -- blocked until owner sign-off
 ```
 

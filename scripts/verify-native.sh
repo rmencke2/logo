@@ -44,6 +44,9 @@ node scripts/test-commercial-assessment.js
 echo "== commercial billing =="
 node scripts/test-commercial-billing.js
 
+echo "== commercial page =="
+node scripts/test-commercial-page.js
+
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 

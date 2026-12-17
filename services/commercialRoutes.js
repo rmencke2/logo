@@ -1,9 +1,13 @@
 'use strict';
 
 const express = require('express');
+const crypto = require('crypto');
+const path = require('path');
 const { commercialAssessmentsEnabled } = require('./commercialFlags');
 const { applyWebhookEvent, createCheckoutIntent } = require('./commercialBilling');
-const { createAssessment, readAssessment } = require('./commercialAssessment');
+const { get } = require('./commercialDb');
+const { createAssessment, readAssessment, ensurePersonalOrg, SIZE_BANDS } = require('./commercialAssessment');
+const { ensureCsrfToken } = require('../middleware/csrf');
 
 function notFound(res) {
   return res.status(404).json({ error: 'not_found' });
@@ -102,6 +106,184 @@ function registerCommercialApi(app, deps = {}) {
     } catch (err) {
       return sendError(res, err);
     }
+  });
+
+  registerAssessmentPages(app, deps);
+}
+
+function pageValues(body) {
+  return {
+    goal: String(body?.goal || ''),
+    company_size: String(body?.company_size || ''),
+    region: String(body?.region || ''),
+    industry: String(body?.industry || ''),
+    existing_software: String(body?.existing_software || ''),
+  };
+}
+
+function assessmentInput(body) {
+  const software = String(body?.existing_software || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return {
+    goal: body?.goal,
+    company_size: body?.company_size,
+    region: body?.region,
+    industry: body?.industry,
+    budget: body?.budget,
+    existing_software: software,
+  };
+}
+
+function idempotencyKey(req) {
+  const provided = String(req.body?.idempotency_key || '').trim();
+  if (/^[A-Za-z0-9_-]{8,80}$/.test(provided)) return provided;
+  if (!req.session.assessmentKey) req.session.assessmentKey = crypto.randomBytes(16).toString('hex');
+  return req.session.assessmentKey;
+}
+
+function renderAssessment(req, res, model) {
+  if (!req.app.get('view engine')) {
+    req.app.set('view engine', 'ejs');
+    req.app.set('views', path.join(__dirname, '..', 'views'));
+  }
+  res.render('assessment', {
+    title: 'Assessment — Influzer.ai',
+    cspNonce: res.locals.cspNonce || '',
+    csrfToken: ensureCsrfToken(req) || '',
+    idempotencyKey: model.idempotencyKey,
+    sizes: [...SIZE_BANDS],
+    values: model.values || {},
+    errors: model.errors || {},
+    pageError: model.pageError || '',
+    report: model.report || null,
+    assessmentId: model.assessmentId || '',
+    orgId: model.orgId || '',
+    checkout: model.checkout || null,
+  });
+}
+
+async function storedFormValues(db, assessmentId) {
+  const row = await get(db, 'SELECT input_json FROM commercial_assessments WHERE id = ?', [assessmentId]);
+  let input = {};
+  try {
+    input = JSON.parse(row?.input_json || '{}');
+  } catch {
+    input = {};
+  }
+  const software = Array.isArray(input.existing_software) ? input.existing_software.join(', ') : '';
+  return {
+    goal: input.goal || '',
+    company_size: input.company_size || '',
+    region: input.region || '',
+    industry: input.industry || '',
+    existing_software: software,
+  };
+}
+
+function requirePageUser(req, res, next) {
+  if (req.user && req.user.id) return next();
+  if (req.session && req.session.userId) {
+    const { getDatabase } = require('../database');
+    return getDatabase()
+      .then((database) => database.getUserById(req.session.userId))
+      .then((user) => {
+        if (!user) return res.redirect('/login');
+        req.user = user;
+        return next();
+      })
+      .catch(() => res.redirect('/login'));
+  }
+  return res.redirect('/login');
+}
+
+function registerAssessmentPages(app, deps) {
+  const pageAuth = deps.requirePageAuth || requirePageUser;
+
+  app.get('/assessments', (req, res, next) => {
+    if (!commercialAssessmentsEnabled()) return res.status(404).type('text/plain').send('Not found');
+    return next();
+  }, pageAuth, (req, res) => {
+    renderAssessment(req, res, { idempotencyKey: idempotencyKey(req), values: {} });
+  });
+
+  app.post('/assessments', (req, res, next) => {
+    if (!commercialAssessmentsEnabled()) return res.status(404).type('text/plain').send('Not found');
+    return next();
+  }, pageAuth, async (req, res) => {
+    const csrf = deps.requireCsrf || require('../middleware/csrf').requireCsrfToken;
+    csrf(req, res, async () => {
+      try {
+        const db = await databaseFor(deps);
+        const orgId = await ensurePersonalOrg(db, req.user.id);
+        if (!orgId) {
+          return renderAssessment(req, res, {
+            idempotencyKey: idempotencyKey(req),
+            values: pageValues(req.body),
+            pageError: 'Choose an organization before starting an assessment.',
+          });
+        }
+        const result = await createAssessment(db, {
+          userId: req.user.id,
+          orgId,
+          idempotencyKey: idempotencyKey(req),
+          input: assessmentInput(req.body),
+        });
+        if (req.session) req.session.assessmentKey = crypto.randomBytes(16).toString('hex');
+        return renderAssessment(req, res, {
+          idempotencyKey: req.session?.assessmentKey || idempotencyKey(req),
+          values: pageValues(req.body),
+          report: result.report,
+          assessmentId: result.id,
+          orgId: result.org_id,
+        });
+      } catch (err) {
+        const errors = {};
+        if (err.code === 'invalid_goal') errors.goal = err.message;
+        const status = errors.goal ? 200 : (err.status || 500);
+        return renderAssessment(req, res.status(status), {
+          idempotencyKey: idempotencyKey(req),
+          values: pageValues(req.body),
+          errors,
+          pageError: errors.goal ? '' : 'The assessment could not be created.',
+        });
+      }
+    });
+  });
+
+  app.post('/assessments/:id/checkout', (req, res, next) => {
+    if (!commercialAssessmentsEnabled()) return res.status(404).type('text/plain').send('Not found');
+    return next();
+  }, pageAuth, async (req, res) => {
+    const csrf = deps.requireCsrf || require('../middleware/csrf').requireCsrfToken;
+    csrf(req, res, async () => {
+      try {
+        const db = await databaseFor(deps);
+        const assessment = await readAssessment(db, {
+          userId: req.user.id,
+          assessmentId: Number(req.params.id),
+        });
+        const checkout = await createCheckoutIntent(db, {
+          userId: req.user.id,
+          orgId: assessment.org_id,
+          assessmentId: assessment.id,
+        });
+        return renderAssessment(req, res, {
+          idempotencyKey: idempotencyKey(req),
+          values: await storedFormValues(db, assessment.id),
+          report: assessment.report,
+          assessmentId: assessment.id,
+          orgId: assessment.org_id,
+          checkout,
+        });
+      } catch (err) {
+        return renderAssessment(req, res.status(err.status || 500), {
+          idempotencyKey: idempotencyKey(req),
+          pageError: 'The full report was not unlocked.',
+        });
+      }
+    });
   });
 }
 

@@ -84,7 +84,7 @@ tasks:
     title: Assessment intake and free preview
     depends_on: [DISC-01]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Input validation
       - Tenant isolation
@@ -92,7 +92,11 @@ tasks:
       - Preview shows at most the free subset
       - Flag defaults off
       - Accessible empty and error states
-    notes: Independent review approved the API. No HTML intake page, so the accessibility acceptance is still open.
+    notes: >
+      Independent review of pull request 206 approved the page with no required changes.
+      /assessments returns 404 while the flag is off, redirects anonymous visitors to
+      /login, ties a bad goal to the field, shows at most three matches, and records
+      a local checkout intent. It does not call Stripe.
 
   - id: PAY-01
     title: Sandbox checkout and server-side premium entitlement

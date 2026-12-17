@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 17 Dec 2026 (Europe/Rome), after independent review of the commercial slice.
+Updated: 17 Dec 2026 (Europe/Rome), after independent review of the assessment page.
 
 ## Current milestone
 
@@ -12,9 +12,7 @@ Local Linux, Node v22.24.0. `npm test` passed, including the commercial catalog,
 
 ## Completed tasks and evidence
 
-`BOOT-01`, `BOOT-02`, `CAT-01`, `DISC-01`, `PAY-01`, and `ADV-02` are done. Independent review of the commercial slice approved with no required changes. Verify passed on commit `aa3efa1`.
-
-`ADV-01` stays open for an intake page. The API review passed. Keyboard and responsive checks are not done.
+`BOOT-01`, `BOOT-02`, `CAT-01`, `DISC-01`, `ADV-01`, `PAY-01`, and `ADV-02` are done. Independent review of the assessment page approved pull request 206 with no required changes. Verify passed on commit `9c1c71c`.
 
 Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped rows (no slug). `azure` is listed twice and stored once. No pricing snapshots. No `verified_pass` rows.
 
@@ -27,14 +25,14 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 - `GATE-01` stays blocked for a real Stripe secret, a customer sample, and production sign-off. The owner allowed local work to continue without those.
 - Checkout returns `delivery: "not_sent"`. Turning on a live charge is an approval gate.
-- No assessment page. Keyboard and responsive checks are not done.
+- A visitor who already belongs to more than one organization is asked to choose, and the page does not pick one. There is no organization picker yet.
 - `npm run lint:js` is still broken and is not a gate.
 - Branch protection on `main` is still an owner setting.
 - Prices in the spec are hypotheses. One-time assessment fees are not MRR.
 
 ## Next task
 
-An intake page, still with `LIVE_BILLING` off. Hosted Stripe checkout waits on `GATE-01`.
+`GATE-01` is the stop. Hosted Stripe checkout waits on a sandbox price id and webhook secret. `LIVE_BILLING` stays off.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
