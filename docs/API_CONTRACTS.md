@@ -32,6 +32,7 @@ The flag defaults off. While it is off these routes respond 404 and do not open 
 | GET /assessments | HTML form. 404 while the flag is off. Anonymous visitors redirect to `/login`. |
 | GET /assessments/{id} | HTML for that assessment. Members see the preview until `assessment_report` exists, then the full ranked list. Another tenant gets 404. |
 | POST /assessments | Same form, CSRF, and a hidden idempotency key. Renders the preview or a field error. |
+| POST /assessments/{id}/revise | Saves the current version, then ranks the edited goal as the next version. The same idempotency key does not create another version. |
 | POST /assessments/{id}/checkout | Renders the local `not_sent` note. Does not redirect to Stripe. |
 
 `npm test` covers the flag-off 404, tenant isolation, idempotency, signature, unpaid and mismatched payments, and live-mode rejection.

@@ -6,7 +6,7 @@ const path = require('path');
 const { commercialAssessmentsEnabled } = require('./commercialFlags');
 const { applyWebhookEvent, createCheckoutIntent } = require('./commercialBilling');
 const { get } = require('./commercialDb');
-const { createAssessment, readAssessment, ensurePersonalOrg, SIZE_BANDS } = require('./commercialAssessment');
+const { createAssessment, readAssessment, reviseAssessment, ensurePersonalOrg, SIZE_BANDS } = require('./commercialAssessment');
 const { ensureCsrfToken } = require('../middleware/csrf');
 
 function notFound(res) {
@@ -161,7 +161,21 @@ function renderAssessment(req, res, model) {
     assessmentId: model.assessmentId || '',
     orgId: model.orgId || '',
     checkout: model.checkout || null,
+    versions: model.versions || [],
+    shownVersion: model.shownVersion || '',
+    currentVersion: model.currentVersion || '',
   });
+}
+
+function valuesFromInput(input) {
+  const software = Array.isArray(input?.existing_software) ? input.existing_software.join(', ') : '';
+  return {
+    goal: input?.goal || '',
+    company_size: input?.company_size || '',
+    region: input?.region || '',
+    industry: input?.industry || '',
+    existing_software: software,
+  };
 }
 
 async function storedFormValues(db, assessmentId) {
@@ -179,6 +193,22 @@ async function storedFormValues(db, assessmentId) {
     region: input.region || '',
     industry: input.industry || '',
     existing_software: software,
+  };
+}
+
+function pageModelFromAssessment(req, assessment, extra = {}) {
+  return {
+    idempotencyKey: extra.idempotencyKey || idempotencyKey(req),
+    values: extra.values || valuesFromInput(assessment.input),
+    report: assessment.report,
+    assessmentId: assessment.id,
+    orgId: assessment.org_id,
+    versions: assessment.versions || [],
+    shownVersion: assessment.shown_version,
+    currentVersion: assessment.version,
+    checkout: extra.checkout || null,
+    errors: extra.errors || {},
+    pageError: extra.pageError || '',
   };
 }
 
@@ -231,13 +261,7 @@ function registerAssessmentPages(app, deps) {
           input: assessmentInput(req.body),
         });
         if (req.session) req.session.assessmentKey = crypto.randomBytes(16).toString('hex');
-        return renderAssessment(req, res, {
-          idempotencyKey: req.session?.assessmentKey || idempotencyKey(req),
-          values: pageValues(req.body),
-          report: result.report,
-          assessmentId: result.id,
-          orgId: result.org_id,
-        });
+        return res.redirect(`/assessments/${result.id}`);
       } catch (err) {
         const errors = {};
         if (err.code === 'invalid_goal') errors.goal = err.message;
@@ -261,14 +285,9 @@ function registerAssessmentPages(app, deps) {
       const assessment = await readAssessment(db, {
         userId: req.user.id,
         assessmentId: Number(req.params.id),
+        version: req.query.version,
       });
-      return renderAssessment(req, res, {
-        idempotencyKey: idempotencyKey(req),
-        values: await storedFormValues(db, assessment.id),
-        report: assessment.report,
-        assessmentId: assessment.id,
-        orgId: assessment.org_id,
-      });
+      return renderAssessment(req, res, pageModelFromAssessment(req, assessment));
     } catch (err) {
       if (err.status === 404) return res.status(404).type('text/plain').send('Not found');
       return renderAssessment(req, res.status(err.status || 500), {
@@ -276,6 +295,38 @@ function registerAssessmentPages(app, deps) {
         pageError: 'The assessment could not be opened.',
       });
     }
+  });
+
+  app.post('/assessments/:id/revise', (req, res, next) => {
+    if (!commercialAssessmentsEnabled()) return res.status(404).type('text/plain').send('Not found');
+    return next();
+  }, pageAuth, async (req, res) => {
+    const csrf = deps.requireCsrf || require('../middleware/csrf').requireCsrfToken;
+    csrf(req, res, async () => {
+      try {
+        const db = await databaseFor(deps);
+        const assessment = await reviseAssessment(db, {
+          userId: req.user.id,
+          assessmentId: Number(req.params.id),
+          idempotencyKey: idempotencyKey(req),
+          input: assessmentInput(req.body),
+        });
+        if (req.session) req.session.assessmentKey = crypto.randomBytes(16).toString('hex');
+        return res.redirect(`/assessments/${assessment.id}`);
+      } catch (err) {
+        if (err.status === 404) return res.status(404).type('text/plain').send('Not found');
+        const errors = {};
+        if (err.code === 'invalid_goal') errors.goal = err.message;
+        const status = errors.goal ? 200 : (err.status || 500);
+        return renderAssessment(req, res.status(status), {
+          idempotencyKey: idempotencyKey(req),
+          values: pageValues(req.body),
+          errors,
+          assessmentId: req.params.id,
+          pageError: errors.goal ? '' : 'The assessment could not be updated.',
+        });
+      }
+    });
   });
 
   app.post('/assessments/:id/checkout', (req, res, next) => {
@@ -295,14 +346,7 @@ function registerAssessmentPages(app, deps) {
           orgId: assessment.org_id,
           assessmentId: assessment.id,
         });
-        return renderAssessment(req, res, {
-          idempotencyKey: idempotencyKey(req),
-          values: await storedFormValues(db, assessment.id),
-          report: assessment.report,
-          assessmentId: assessment.id,
-          orgId: assessment.org_id,
-          checkout,
-        });
+        return renderAssessment(req, res, pageModelFromAssessment(req, assessment, { checkout }));
       } catch (err) {
         return renderAssessment(req, res.status(err.status || 500), {
           idempotencyKey: idempotencyKey(req),

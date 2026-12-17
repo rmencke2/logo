@@ -28,6 +28,13 @@ function close(server) {
   return new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
 }
 
+function follow(server, response, headers) {
+  if (response.status >= 300 && response.status < 400 && response.location) {
+    return request(server, { method: 'GET', urlPath: response.location, headers });
+  }
+  return response;
+}
+
 function request(server, { method, urlPath, headers = {}, body = null }) {
   const payload = body == null ? null : Buffer.from(body);
   return new Promise((resolve, reject) => {
@@ -142,12 +149,12 @@ async function main() {
     assert.match(invalid.body, /aria-invalid="true"/);
     assert.match(invalid.body, /aria-describedby="goal-error"/);
 
-    const created = await request(server, {
+    const created = await follow(server, await request(server, {
       method: 'POST',
       urlPath: '/assessments',
       headers: { 'x-user': '11' },
       body: '_csrf=tok&idempotency_key=page-key-0002&goal=reconcile+inbound+invoices&company_size=10-49',
-    });
+    }), { 'x-user': '11' });
     assert.equal(created.status, 200);
     assert.match(created.body, /Free preview/);
     assert.equal((created.body.match(/<li>/g) || []).length >= 3, true);
@@ -155,12 +162,12 @@ async function main() {
     const idMatch = created.body.match(/action="\/assessments\/(\d+)\/checkout"/);
     assert.ok(idMatch);
 
-    const empty = await request(server, {
+    const empty = await follow(server, await request(server, {
       method: 'POST',
       urlPath: '/assessments',
       headers: { 'x-user': '11' },
       body: '_csrf=tok&idempotency_key=page-key-0003&goal=underwater+basket+weaving+mainframe',
-    });
+    }), { 'x-user': '11' });
     assert.match(empty.body, /No catalog match/);
 
     const checkout = await request(server, {
@@ -243,6 +250,46 @@ async function main() {
     });
     assert.equal(hiddenReport.status, 404);
     assert.equal(hiddenReport.body.includes('Full report'), false);
+    process.env.COMMERCIAL_ASSESSMENTS = 'true';
+
+    const revised = await follow(server, await request(server, {
+      method: 'POST',
+      urlPath: `/assessments/${idMatch[1]}/revise`,
+      headers: { 'x-user': '11' },
+      body: '_csrf=tok&idempotency_key=page-key-revise-1&goal=underwater+basket+weaving+mainframe',
+    }), { 'x-user': '11' });
+    assert.equal(revised.status, 200);
+    assert.match(revised.body, /Version 2/);
+    assert.match(revised.body, /No catalog match/);
+    assert.match(revised.body, /Update ranking/);
+
+    const prior = await request(server, {
+      method: 'GET',
+      urlPath: `/assessments/${idMatch[1]}?version=1`,
+      headers: { 'x-user': '11' },
+    });
+    assert.equal(prior.status, 200);
+    assert.match(prior.body, /Showing version 1 of 2/);
+    assert.match(prior.body, /reconcile inbound invoices/);
+    assert.match(prior.body, /<strong>a<\/strong>/);
+
+    const replay = await follow(server, await request(server, {
+      method: 'POST',
+      urlPath: `/assessments/${idMatch[1]}/revise`,
+      headers: { 'x-user': '11' },
+      body: '_csrf=tok&idempotency_key=page-key-revise-1&goal=reconcile+inbound+invoices',
+    }), { 'x-user': '11' });
+    assert.equal(replay.body.includes('Version 3'), false);
+    assert.match(replay.body, /No catalog match/);
+
+    const hiddenRevise = await request(server, {
+      method: 'POST',
+      urlPath: `/assessments/${idMatch[1]}/revise`,
+      headers: { 'x-user': '99' },
+      body: '_csrf=tok&idempotency_key=page-key-revise-2&goal=reconcile+inbound+invoices',
+    });
+    assert.equal(hiddenRevise.status, 404);
+    assert.equal(hiddenRevise.body, 'Not found');
 
     await close(server);
     console.log('commercial page ok');

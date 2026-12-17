@@ -57,7 +57,7 @@
         </div>
       <% } %>
 
-      <form method="post" action="/assessments" novalidate>
+      <form method="post" action="<%= assessmentId ? '/assessments/' + assessmentId + '/revise' : '/assessments' %>" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
         <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
         <div class="assessment-field">
@@ -89,9 +89,24 @@
           <input id="existing_software" name="existing_software" maxlength="400" value="<%= values.existing_software || '' %>" />
         </div>
         <div class="assessment-actions">
-          <button class="assessment-submit" type="submit">See preview</button>
+          <button class="assessment-submit" type="submit"><%= assessmentId ? 'Update ranking' : 'See preview' %></button>
         </div>
       </form>
+
+      <% if (versions && versions.length > 1) { %>
+        <nav class="assessment-card" aria-label="Versions">
+          <h2>Versions</h2>
+          <p>Showing version <%= shownVersion %> of <%= currentVersion %>. Updating writes a new latest version and keeps the earlier ones.</p>
+          <ul class="assessment-list">
+            <% versions.forEach(function (item) { %>
+              <li>
+                <a href="/assessments/<%= assessmentId %>?version=<%= item.version %>"<% if (item.version === shownVersion) { %> aria-current="page"<% } %>>Version <%= item.version %></a>
+                <span class="assessment-meta"> · <%= item.goal %></span>
+              </li>
+            <% }) %>
+          </ul>
+        </nav>
+      <% } %>
 
       <% if (report) { %>
         <section class="assessment-card" id="result" tabindex="-1" aria-labelledby="preview-heading"<% if (!checkout) { %> autofocus<% } %>>
