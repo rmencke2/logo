@@ -140,6 +140,10 @@
           <label for="existing_software">Existing software</label>
           <input id="existing_software" name="existing_software" maxlength="400" value="<%= values.existing_software || '' %>" />
         </div>
+        <div class="assessment-field">
+          <label for="budget">Budget</label>
+          <input id="budget" name="budget" maxlength="120" value="<%= values.budget || '' %>" />
+        </div>
         <div class="assessment-actions">
           <button class="assessment-submit" type="submit"><%= assessmentId ? 'Update ranking' : 'See preview' %></button>
         </div>

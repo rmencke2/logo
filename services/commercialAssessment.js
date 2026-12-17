@@ -177,6 +177,9 @@ function buildReport(input, ranked) {
     software.length
       ? `Existing software was given as ${software.join('; ')} and was not checked for compatibility.`
       : 'Existing software was not provided.',
+    input.budget
+      ? `Budget was given as ${input.budget} and was not used to rank or price matches.`
+      : 'Budget was not provided.',
   ];
   const sources = [];
   for (const match of ranked.matches) {

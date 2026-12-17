@@ -102,6 +102,7 @@ async function main() {
         region: 'EU',
         industry: 'secret-industry-fixture',
         existing_software: ['Xero'],
+        budget: 'secret-budget-fixture',
       },
     });
     assert.equal(created.entitled, false);
@@ -112,6 +113,7 @@ async function main() {
       'Region constraint EU excludes only providers with a conflicting stored region.',
       'Industry was given as secret-industry-fixture and was not verified.',
       'Existing software was given as Xero and was not checked for compatibility.',
+      'Budget was given as secret-budget-fixture and was not used to rank or price matches.',
     ]);
     const plain = await createAssessment(db, {
       userId: 11,
@@ -133,6 +135,7 @@ async function main() {
       'Region constraint EU excludes only providers with a conflicting stored region.',
       'Industry was not provided.',
       'Existing software was not provided.',
+      'Budget was not provided.',
     ]);
     const again = await createAssessment(db, {
       userId: 11,
@@ -160,6 +163,7 @@ async function main() {
       assert.equal(event.properties_json.includes(goal), false);
       assert.equal(event.properties_json.includes('secret-industry-fixture'), false);
       assert.equal(event.properties_json.includes('Xero'), false);
+      assert.equal(event.properties_json.includes('secret-budget-fixture'), false);
     }
 
     process.env.COMMERCIAL_ASSESSMENTS = 'true';
