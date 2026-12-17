@@ -50,6 +50,8 @@ function main() {
   );
   assert.equal(adversarial.matches.length, 1);
   assert.equal(adversarial.matches[0].compatibility_status, 'vendor_claimed');
+  assert.equal(adversarial.matches[0].evidence_confidence, 'claimed');
+  assert.equal(adversarial.matches[0].components.evidence, 8);
   assert.notEqual(adversarial.matches[0].score, 1);
   assert.deepEqual(adversarial.matches[0].matched_terms, ['stripe']);
   assert.equal(adversarial.matches[0].matched_terms.includes('verified'), false);
@@ -87,7 +89,23 @@ function main() {
     assert.deepEqual(match.unmatched_terms, []);
     assert.deepEqual(match.use_case_terms, []);
     assert.equal(match.components.fit, 13);
+    assert.equal(match.evidence_confidence, 'claimed');
+    assert.equal(match.components.evidence, 8);
   }
+  const verified = scoreMatch(row({ confidence: 'verified' }), tokens, {});
+  assert.equal(verified.evidence_confidence, 'verified');
+  assert.equal(verified.components.evidence, 15);
+  assert.equal(verified.limitations.includes('evidence_missing'), false);
+  const bare = scoreMatch(row({ evidence_url: null, confidence: 'unknown' }), tokens, {});
+  assert.equal(bare.evidence_confidence, null);
+  assert.equal(bare.components.evidence, 0);
+  assert.ok(bare.limitations.includes('evidence_missing'));
+  const claimedNoUrl = scoreMatch(row({ evidence_url: null, confidence: 'claimed' }), tokens, {});
+  assert.equal(claimedNoUrl.evidence_confidence, null);
+  assert.ok(claimedNoUrl.limitations.includes('evidence_missing'));
+  const rankedVerified = rankMatches([row({ confidence: 'verified' })], 'invoices', {}, 5);
+  assert.equal(rankedVerified.matches[0].evidence_confidence, 'verified');
+  assert.equal(rankedVerified.matches[0].components.evidence, 15);
   const ordered = scoreMatch(
     row({ capability_description: 'alpha beta gamma', use_case: 'gamma alpha' }),
     ['alpha', 'beta', 'gamma'],

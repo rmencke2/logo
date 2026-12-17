@@ -46,9 +46,14 @@ function scoreMatch(row, tokens, constraints = {}) {
   const fit = useCaseHits.length ? WEIGHTS.fit : Math.round(WEIGHTS.fit / 2);
 
   let evidence = 0;
-  if (row.evidence_url && row.confidence === 'claimed') evidence = Math.round(WEIGHTS.evidence * 0.5);
-  else if (row.evidence_url && row.confidence === 'verified') evidence = WEIGHTS.evidence;
-  else limitations.push('evidence_missing');
+  let evidenceConfidence = null;
+  if (row.evidence_url && row.confidence === 'claimed') {
+    evidence = Math.round(WEIGHTS.evidence * 0.5);
+    evidenceConfidence = 'claimed';
+  } else if (row.evidence_url && row.confidence === 'verified') {
+    evidence = WEIGHTS.evidence;
+    evidenceConfidence = 'verified';
+  } else limitations.push('evidence_missing');
 
   let pricing = 0;
   if (row.pricing_status === 'known') pricing = WEIGHTS.pricing;
@@ -86,6 +91,7 @@ function scoreMatch(row, tokens, constraints = {}) {
     matched_terms: hits.slice(),
     unmatched_terms: missed.slice(),
     use_case_terms: useCaseHits.slice(),
+    evidence_confidence: evidenceConfidence,
     components: { relevance, fit, evidence, pricing, compatibility: compatibilityPoints },
   };
 }
@@ -129,6 +135,7 @@ function rankMatches(rows, task, constraints = {}, limit = 10) {
       matched_terms: item.scored.matched_terms.slice(),
       unmatched_terms: item.scored.unmatched_terms.slice(),
       use_case_terms: item.scored.use_case_terms.slice(),
+      evidence_confidence: item.scored.evidence_confidence,
       components: {
         relevance: item.scored.components.relevance,
         fit: item.scored.components.fit,
