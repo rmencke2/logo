@@ -108,6 +108,10 @@ async function main() {
     assert.equal(created.entitled, false);
     assert.equal(created.report.kind, 'preview');
     assert.equal(created.report.recommendations.length, 3);
+    const shownParts = created.report.recommendations[0].components;
+    const shownSum = shownParts.relevance + shownParts.fit + shownParts.evidence + shownParts.pricing + shownParts.compatibility;
+    assert.equal(Math.round((shownSum / 100) * 1000) / 1000, created.report.recommendations[0].score);
+    assert.deepEqual(created.report.weights, { relevance: 40, fit: 25, evidence: 15, pricing: 10, compatibility: 10 });
     assert.equal(created.report.summary, summaryFor(5, 3));
     assert.equal(summaryFor(0, 0), 'No catalog match for the stated goal.');
     assert.equal(summaryFor(1, 1), 'Ranked 1 catalog match for the stated goal. Unmatched prices and compatibility stay unknown or vendor-claimed.');
@@ -125,7 +129,7 @@ async function main() {
       idempotencyKey: 'assess-key-plain',
       input: { goal, company_size: '50-199', region: 'EU' },
     });
-    const rankLine = (item) => [item.provider_id, item.score, item.pricing_status, item.compatibility_status];
+    const rankLine = (item) => [item.provider_id, item.score, item.pricing_status, item.compatibility_status, item.components];
     const fullFor = async (id) => JSON.parse((await get(
       db,
       'SELECT full_json FROM commercial_reports WHERE assessment_id = ?',
