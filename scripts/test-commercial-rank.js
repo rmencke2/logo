@@ -29,6 +29,9 @@ function main() {
   const unpaid = scoreMatch(row({ paid_placement: 0 }), tokens, {});
   assert.equal(paid.score, unpaid.score);
   assert.equal(paid.components.pricing, 0);
+  const knownPrice = scoreMatch(row({ pricing_status: 'known' }), tokens, {});
+  assert.equal(knownPrice.components.pricing, 10);
+  assert.equal(knownPrice.limitations.includes('pricing_unknown'), false);
   assert.ok(paid.limitations.includes('pricing_unknown'));
   assert.ok(paid.limitations.includes('compatibility_unverified'));
   assert.equal(paid.score < 1, true);

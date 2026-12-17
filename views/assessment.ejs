@@ -100,6 +100,18 @@
           if (points == null || max == null) return 'Compatibility is vendor-claimed, so it does not score its full weight.';
           return 'Compatibility is vendor-claimed, so it scores ' + points + ' of ' + max + ' instead of the full weight.';
         }
+        function pricingScoreLine(match, weights) {
+          const status = match && match.pricing_status;
+          if (status !== 'known' && status !== 'unknown') return '';
+          const points = match.components && typeof match.components.pricing === 'number' ? match.components.pricing : null;
+          const max = weights && typeof weights.pricing === 'number' ? weights.pricing : null;
+          if (status === 'known') {
+            if (points == null || max == null) return 'The price is known, so pricing scores its full weight.';
+            return 'The price is known, so pricing scores its full weight, ' + points + ' of ' + max + '.';
+          }
+          if (points == null || max == null) return 'Price is unknown, so pricing does not add to the score.';
+          return 'Price is unknown, so pricing scores ' + points + ' of ' + max + '.';
+        }
         function fitScoreLine(match, weights) {
           if (!match || !Array.isArray(match.use_case_terms)) return '';
           const included = match.use_case_terms.length
@@ -116,7 +128,9 @@
         function shownLimits(match) {
           const items = match && Array.isArray(match.limitations) ? match.limitations : [];
           return items.filter(function (item) {
-            return !(item === 'compatibility_unverified' && match.compatibility_status === 'vendor_claimed');
+            if (item === 'compatibility_unverified' && match.compatibility_status === 'vendor_claimed') return false;
+            if (item === 'pricing_unknown' && match.pricing_status === 'unknown') return false;
+            return true;
           });
         }
         function sourceHref(url) {
@@ -274,6 +288,10 @@
                   <% const compatibilityLine = compatibilityScoreLine(match, report.weights); %>
                   <% if (compatibilityLine) { %>
                     <p class="assessment-meta"><%= compatibilityLine %></p>
+                  <% } %>
+                  <% const pricingLine = pricingScoreLine(match, report.weights); %>
+                  <% if (pricingLine) { %>
+                    <p class="assessment-meta"><%= pricingLine %></p>
                   <% } %>
                   <% if (match.matched_terms && match.matched_terms.length) { %>
                     <p class="assessment-meta">Matched terms: <%= match.matched_terms.join(', ') %>.</p>

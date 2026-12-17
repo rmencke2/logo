@@ -189,7 +189,9 @@ async function main() {
     assert.equal((created.body.match(/The evidence link is vendor-claimed, so evidence scores half its weight, rounded to 8 of 15\./g) || []).length, 3);
     assert.equal((created.body.match(/Pricing \d+ of 10/g) || []).length, 3);
     assert.equal((created.body.match(/Compatibility \d+ of 10/g) || []).length, 3);
-    assert.equal((created.body.match(/for this listing/g) || []).length, 3);
+    assert.equal((created.body.match(/for this listing/g) || []).length, 0);
+    assert.equal((created.body.match(/Price is unknown, so pricing scores 0 of 10\./g) || []).length, 3);
+    assert.equal(created.body.includes('Price is unknown for this listing.'), false);
     assert.equal((created.body.match(/Compatibility is vendor-claimed, so it scores 4 of 10 instead of the full weight\./g) || []).length, 3);
     assert.equal(created.body.includes('Compatibility is vendor-claimed for this listing.'), false);
     assert.match(created.body, /<h3>Next steps<\/h3>/);
@@ -270,6 +272,7 @@ async function main() {
     assert.equal(empty.body.includes('not a cost comparison'), false);
     assert.equal(empty.body.includes('Vendor-claimed compatibility is not a verified pass'), false);
     assert.equal(empty.body.includes('for this listing'), false);
+    assert.equal(empty.body.includes('pricing scores'), false);
     assert.equal(empty.body.includes('.example/docs'), false);
 
     const checkout = await request(server, {
@@ -348,7 +351,9 @@ async function main() {
     assert.equal((fullPage.body.match(/The stored use case does not include the matched terms, so fit scores half its weight, rounded to 13 of 25\./g) || []).length, 5);
     assert.equal((fullPage.body.match(/Relevance \d+ of 40/g) || []).length, 5);
     assert.equal((fullPage.body.match(/The evidence link is vendor-claimed, so evidence scores half its weight, rounded to 8 of 15\./g) || []).length, 5);
-    assert.equal((fullPage.body.match(/for this listing/g) || []).length, 5);
+    assert.equal((fullPage.body.match(/for this listing/g) || []).length, 0);
+    assert.equal((fullPage.body.match(/Price is unknown, so pricing scores 0 of 10\./g) || []).length, 5);
+    assert.equal(fullPage.body.includes('Price is unknown for this listing.'), false);
     assert.equal((fullPage.body.match(/Compatibility is vendor-claimed, so it scores 4 of 10 instead of the full weight\./g) || []).length, 5);
     assert.equal(fullPage.body.includes('Compatibility is vendor-claimed for this listing.'), false);
     assert.match(fullPage.body, /<h3>Next steps<\/h3>/);
