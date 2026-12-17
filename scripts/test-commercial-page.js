@@ -165,7 +165,13 @@ async function main() {
     assert.match(created.body, /Company size was given as 10-49 and was not verified/);
     assert.match(created.body, /No region was provided/);
     assert.equal(created.body.includes('>Sources<'), false);
-    assert.equal(created.body.includes('.example/docs'), false);
+    assert.match(created.body, /href="https:\/\/a\.example\/docs"/);
+    assert.match(created.body, /aria-label="Evidence for a"/);
+    assert.equal(created.body.includes('Evidence for e'), false);
+    assert.match(created.body, /href="https:\/\/b\.example\/docs"/);
+    assert.match(created.body, /href="https:\/\/c\.example\/docs"/);
+    assert.equal(created.body.includes('d.example/docs'), false);
+    assert.equal(created.body.includes('e.example/docs'), false);
     assert.equal((created.body.match(/task term\(s\) matched catalog text/g) || []).length, 3);
     assert.equal((created.body.match(/for this listing/g) || []).length, 6);
     assert.match(created.body, /browser print command/);
@@ -203,6 +209,7 @@ async function main() {
     assert.match(empty.body, /No catalog match/);
     assert.equal(empty.body.includes('task term(s) matched catalog text'), false);
     assert.equal(empty.body.includes('for this listing'), false);
+    assert.equal(empty.body.includes('.example/docs'), false);
 
     const checkout = await request(server, {
       method: 'POST',
@@ -267,6 +274,8 @@ async function main() {
     assert.match(fullPage.body, /Assumptions/);
     assert.match(fullPage.body, />Sources</);
     assert.match(fullPage.body, /href="https:\/\/a\.example\/docs"/);
+    assert.match(fullPage.body, /href="https:\/\/e\.example\/docs"/);
+    assert.match(fullPage.body, /aria-label="Evidence for e"/);
     assert.equal((fullPage.body.match(/task term\(s\) matched catalog text/g) || []).length, 5);
     assert.equal((fullPage.body.match(/for this listing/g) || []).length, 10);
     assert.match(fullPage.body, /<strong>e<\/strong>/);

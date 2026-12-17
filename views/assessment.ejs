@@ -204,6 +204,24 @@
                       <% }) %>
                     </ul>
                   <% } %>
+                  <% if (match.evidence && match.evidence.length) { %>
+                    <ul class="assessment-match-evidence">
+                      <% match.evidence.forEach(function (item) { %>
+                        <% if (item && item.url) { %>
+                          <li>
+                            <% if (sourceHref(item.url)) { %>
+                              <a href="<%= sourceHref(item.url) %>" aria-label="Evidence for <%= match.provider_id %>">Evidence</a>
+                            <% } else { %>
+                              <%= item.url %>
+                            <% } %>
+                            <% if (item.observed_at) { %>
+                              <span class="assessment-meta"> Observed <%= item.observed_at %>.</span>
+                            <% } %>
+                          </li>
+                        <% } %>
+                      <% }) %>
+                    </ul>
+                  <% } %>
                 </li>
               <% }) %>
             </ol>
