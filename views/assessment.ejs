@@ -50,6 +50,22 @@
       %>
       <h1>Assessment</h1>
       <p class="assessment__lead">Describe the job. The preview ranks catalog listings. Prices and compatibility stay unknown unless a source says otherwise. This is not a verification badge.</p>
+      <% if (assessmentId) { %>
+        <p><a href="/assessments">All saved assessments</a></p>
+      <% } %>
+      <% if (saved && saved.length) { %>
+        <nav class="assessment-card assessment-saved" aria-label="Saved assessments">
+          <h2>Saved assessments</h2>
+          <ul class="assessment-list">
+            <% saved.forEach(function (item) { %>
+              <li>
+                <a href="/assessments/<%= item.id %>"<% if (String(item.id) === String(assessmentId)) { %> aria-current="page"<% } %>><%= item.goal %></a>
+                <span class="assessment-meta"> · version <%= item.version %></span>
+              </li>
+            <% }) %>
+          </ul>
+        </nav>
+      <% } %>
       <% if (report) { %>
         <p class="assessment-print-note">Use the browser print command. It prints this version, including the goal, and leaves out the site header and buttons.</p>
       <% } %>

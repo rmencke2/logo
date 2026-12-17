@@ -137,6 +137,7 @@ async function main() {
     assert.match(form.body, /<label for="goal">Goal<\/label>/);
     assert.match(form.body, /name="_csrf"/);
     assert.equal(form.body.includes('Free preview'), false);
+    assert.equal(form.body.includes('Saved assessments'), false);
 
     const invalid = await request(server, {
       method: 'POST',
@@ -166,6 +167,21 @@ async function main() {
     assert.equal(created.body.includes('>e<'), false);
     const idMatch = created.body.match(/action="\/assessments\/(\d+)\/checkout"/);
     assert.ok(idMatch);
+    const list = await request(server, {
+      method: 'GET',
+      urlPath: '/assessments',
+      headers: { 'x-user': '11' },
+    });
+    assert.equal(list.status, 200);
+    assert.match(list.body, /Saved assessments/);
+    assert.match(list.body, new RegExp(`href="/assessments/${idMatch[1]}"`));
+    assert.match(list.body, /reconcile inbound invoices/);
+    const otherList = await request(server, {
+      method: 'GET',
+      urlPath: '/assessments',
+      headers: { 'x-user': '99' },
+    });
+    assert.equal(otherList.body.includes('reconcile inbound invoices'), false);
 
     const empty = await follow(server, await request(server, {
       method: 'POST',
