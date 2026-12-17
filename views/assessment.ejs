@@ -180,6 +180,13 @@
                   <strong><%= match.provider_id %></strong>
                   <span> · <%= capabilityWords(match.capability_id) %></span>
                   <div class="assessment-meta">Ranking score <%= match.score %>. Price <%= priceWords(match.pricing_status) %>. Compatibility <%= compatWords(match.compatibility_status) %>.</div>
+                  <% if (match.reasons && match.reasons.length) { %>
+                    <ul class="assessment-reasons">
+                      <% match.reasons.forEach(function (reason) { %>
+                        <li><%= reason %></li>
+                      <% }) %>
+                    </ul>
+                  <% } %>
                 </li>
               <% }) %>
             </ol>
