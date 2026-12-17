@@ -154,3 +154,37 @@
     width: 100%;
   }
 }
+
+@media print {
+  .site-header,
+  .skip-link,
+  .assessment-submit,
+  .assessment-checkout,
+  .assessment-print-note {
+    display: none !important;
+  }
+
+  body.home-page {
+    background: #fff;
+  }
+
+  .assessment {
+    width: auto;
+    margin: 0;
+  }
+
+  .assessment-card,
+  .assessment-empty {
+    break-inside: avoid;
+  }
+
+  .assessment :focus,
+  .assessment :focus-visible {
+    outline: none;
+  }
+
+  .assessment a {
+    color: #16181d;
+    text-decoration: none;
+  }
+}

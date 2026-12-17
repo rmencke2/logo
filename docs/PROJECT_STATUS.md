@@ -32,7 +32,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The saved assessment page shows the full ranked list after a local entitlement. Editing that page keeps the earlier version and ranks the new goal as the latest version. That version history is in review. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+The saved assessment page shows the full ranked list after a local entitlement. Editing that page keeps the earlier version. The browser print command prints the version on screen and leaves out the site header and buttons. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
