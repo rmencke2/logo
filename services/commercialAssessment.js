@@ -170,6 +170,28 @@ function summaryFor(total, shown) {
   return `Ranked ${total} catalog ${noun} for the stated goal. ${tail}`;
 }
 
+function nextStepsFor(matches, total) {
+  const shown = Array.isArray(matches) ? matches : [];
+  if (!total) {
+    return ['Change the goal and run the preview again. No provider was added to fill the empty list.'];
+  }
+  const steps = [];
+  const hasEvidence = shown.some((match) => Array.isArray(match.evidence) && match.evidence.some((item) => item && item.url));
+  if (hasEvidence) steps.push('Read each evidence link before treating that match as a fit.');
+  if (shown.some((match) => match.pricing_status !== 'known')) {
+    steps.push('An unknown price means the ranking score is not a cost comparison.');
+  }
+  if (shown.some((match) => match.compatibility_status === 'vendor_claimed')) {
+    steps.push('Vendor-claimed compatibility is not a verified pass.');
+  }
+  if (shown.length < total) {
+    const rest = total - shown.length;
+    const noun = rest === 1 ? 'match' : 'matches';
+    steps.push(`The full report includes the other ${rest} catalog ${noun} from this same ranking.`);
+  }
+  return steps;
+}
+
 function buildReport(input, ranked) {
   const limitations = [
     ...ranked.limitations,
@@ -215,6 +237,7 @@ async function writeReport(db, assessmentId, input) {
     recommendations: report.recommendations.slice(0, PREVIEW_LIMIT),
     weights: ranked.weights,
   };
+  preview.next_steps = nextStepsFor(preview.recommendations, total);
   const full = {
     kind: 'full',
     summary: report.summary,
@@ -224,6 +247,7 @@ async function writeReport(db, assessmentId, input) {
     recommendations: report.recommendations,
     weights: ranked.weights,
   };
+  full.next_steps = nextStepsFor(full.recommendations, total);
   const at = nowIso();
   await run(
     db,
@@ -469,6 +493,7 @@ module.exports = {
   SIZE_BANDS,
   PREVIEW_LIMIT,
   summaryFor,
+  nextStepsFor,
   createOrg,
   ensurePersonalOrg,
   orgForNewAssessment,

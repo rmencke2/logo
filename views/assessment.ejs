@@ -290,6 +290,14 @@
               <% }) %>
             </ul>
           <% } %>
+          <% if (report.next_steps && report.next_steps.length) { %>
+            <h3>Next steps</h3>
+            <ol class="assessment-list">
+              <% report.next_steps.forEach(function (item) { %>
+                <li><%= item %></li>
+              <% }) %>
+            </ol>
+          <% } %>
         </section>
         <% if (report.kind !== 'full') { %>
           <form class="assessment-checkout" method="post" action="/assessments/<%= assessmentId %>/checkout">

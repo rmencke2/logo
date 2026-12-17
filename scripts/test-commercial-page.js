@@ -186,6 +186,11 @@ async function main() {
     assert.equal((created.body.match(/Pricing \d+ of 10/g) || []).length, 3);
     assert.equal((created.body.match(/Compatibility \d+ of 10/g) || []).length, 3);
     assert.equal((created.body.match(/for this listing/g) || []).length, 6);
+    assert.match(created.body, /<h3>Next steps<\/h3>/);
+    assert.match(created.body, /Read each evidence link before treating that match as a fit\./);
+    assert.match(created.body, /An unknown price means the ranking score is not a cost comparison\./);
+    assert.match(created.body, /Vendor-claimed compatibility is not a verified pass\./);
+    assert.match(created.body, /The full report includes the other 2 catalog matches from this same ranking\./);
     assert.match(created.body, /browser print command/);
     const printCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'assessment.css'), 'utf8');
     assert.match(printCss, /@media print/);
@@ -237,6 +242,11 @@ async function main() {
     assert.equal(empty.body.includes('task term(s) matched catalog text'), false);
     assert.equal(empty.body.includes('Relevance '), false);
     assert.equal(empty.body.includes('Score parts under each match'), false);
+    assert.match(empty.body, /<h3>Next steps<\/h3>/);
+    assert.match(empty.body, /Change the goal and run the preview again\. No provider was added to fill the empty list\./);
+    assert.equal(empty.body.includes('Read each evidence link'), false);
+    assert.equal(empty.body.includes('not a cost comparison'), false);
+    assert.equal(empty.body.includes('Vendor-claimed compatibility is not a verified pass'), false);
     assert.equal(empty.body.includes('for this listing'), false);
     assert.equal(empty.body.includes('.example/docs'), false);
 
@@ -313,6 +323,11 @@ async function main() {
     assert.equal((fullPage.body.match(/task term\(s\) matched catalog text/g) || []).length, 5);
     assert.equal((fullPage.body.match(/Relevance \d+ of 40/g) || []).length, 5);
     assert.equal((fullPage.body.match(/for this listing/g) || []).length, 10);
+    assert.match(fullPage.body, /<h3>Next steps<\/h3>/);
+    assert.match(fullPage.body, /Read each evidence link before treating that match as a fit\./);
+    assert.match(fullPage.body, /An unknown price means the ranking score is not a cost comparison\./);
+    assert.match(fullPage.body, /Vendor-claimed compatibility is not a verified pass\./);
+    assert.equal(fullPage.body.includes('the other 2 catalog matches'), false);
     assert.match(fullPage.body, /<strong>e<\/strong>/);
     assert.equal(fullPage.body.includes('Request full report'), false);
     assert.match(fullPage.body, /reconcile inbound invoices/);
@@ -344,6 +359,7 @@ async function main() {
     assert.equal(revised.status, 200);
     assert.match(revised.body, /Version 2/);
     assert.match(revised.body, /No catalog match/);
+    assert.match(revised.body, /Change the goal and run the preview again\. No provider was added to fill the empty list\./);
     assert.match(revised.body, /Update ranking/);
 
     const prior = await request(server, {

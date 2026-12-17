@@ -8,7 +8,7 @@ const path = require('path');
 const express = require('express');
 const { openDatabase, closeDatabase, applyCommercialSchema, get, all } = require('../services/commercialDb');
 const { seedCommercialCatalog } = require('../services/commercialCatalog');
-const { createOrg, createAssessment, summaryFor } = require('../services/commercialAssessment');
+const { createOrg, createAssessment, summaryFor, nextStepsFor } = require('../services/commercialAssessment');
 const { signPayload } = require('../services/commercialBilling');
 const { registerCommercialApi, registerCommercialWebhook } = require('../services/commercialRoutes');
 
@@ -116,6 +116,20 @@ async function main() {
     assert.equal(summaryFor(0, 0), 'No catalog match for the stated goal.');
     assert.equal(summaryFor(1, 1), 'Ranked 1 catalog match for the stated goal. Unmatched prices and compatibility stay unknown or vendor-claimed.');
     assert.equal(summaryFor(3, 3), 'Ranked 3 catalog matches for the stated goal. Unmatched prices and compatibility stay unknown or vendor-claimed.');
+    assert.deepEqual(nextStepsFor([], 0), [
+      'Change the goal and run the preview again. No provider was added to fill the empty list.',
+    ]);
+    assert.deepEqual(nextStepsFor([
+      { evidence: [{ url: 'https://a.example/docs' }], pricing_status: 'unknown', compatibility_status: 'vendor_claimed' },
+    ], 2), [
+      'Read each evidence link before treating that match as a fit.',
+      'An unknown price means the ranking score is not a cost comparison.',
+      'Vendor-claimed compatibility is not a verified pass.',
+      'The full report includes the other 1 catalog match from this same ranking.',
+    ]);
+    assert.deepEqual(nextStepsFor([
+      { evidence: [], pricing_status: 'known', compatibility_status: 'unknown' },
+    ], 1), []);
     assert.deepEqual(created.report.assumptions, [
       'Company size was given as 50-199 and was not verified.',
       'Region constraint EU excludes only providers with a conflicting stored region.',
@@ -140,6 +154,17 @@ async function main() {
     assert.equal(createdFull.summary, summaryFor(5, 5));
     assert.equal(createdFull.recommendations.length, 5);
     assert.deepEqual(plainFull.recommendations.map(rankLine), createdFull.recommendations.map(rankLine));
+    assert.deepEqual(created.report.next_steps, [
+      'Read each evidence link before treating that match as a fit.',
+      'An unknown price means the ranking score is not a cost comparison.',
+      'Vendor-claimed compatibility is not a verified pass.',
+      'The full report includes the other 2 catalog matches from this same ranking.',
+    ]);
+    assert.deepEqual(createdFull.next_steps, created.report.next_steps.slice(0, 3));
+    assert.deepEqual(plainFull.next_steps, createdFull.next_steps);
+    assert.equal(JSON.stringify(created.report.next_steps).includes('secret-'), false);
+    assert.equal(JSON.stringify(created.report.next_steps).includes(goal), false);
+    assert.equal(JSON.stringify(created.report.next_steps).includes('Xero'), false);
     assert.deepEqual(plain.report.assumptions, [
       'Company size was given as 50-199 and was not verified.',
       'Region constraint EU excludes only providers with a conflicting stored region.',
