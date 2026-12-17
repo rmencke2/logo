@@ -224,6 +224,12 @@
                       <% }) %>
                     </ul>
                   <% } %>
+                  <% if (match.matched_terms && match.matched_terms.length) { %>
+                    <p class="assessment-meta">Matched terms: <%= match.matched_terms.join(', ') %>.</p>
+                  <% } %>
+                  <% if (Array.isArray(match.use_case_terms)) { %>
+                    <p class="assessment-meta"><%= match.use_case_terms.length ? 'The stored use case includes ' + match.use_case_terms.join(', ') + '.' : 'The stored use case does not include those terms.' %></p>
+                  <% } %>
                   <% if (match.reasons && match.reasons.length) { %>
                     <ul class="assessment-reasons">
                       <% match.reasons.forEach(function (reason) { %>
