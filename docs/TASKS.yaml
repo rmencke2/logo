@@ -92,7 +92,11 @@ tasks:
       - Preview shows at most the free subset
       - Flag defaults off
       - Accessible empty and error states
-    notes: Independent review approved the API. No HTML intake page, so the accessibility acceptance is still open.
+    notes: >
+      The API review passed. /assessments is now a server-rendered page: 404 while
+      the flag is off, login redirect when anonymous, goal errors tied to the field,
+      preview of at most three, empty catalog state, and a local checkout note that
+      does not call Stripe. Independent review of the page is still required.
 
   - id: PAY-01
     title: Sandbox checkout and server-side premium entitlement

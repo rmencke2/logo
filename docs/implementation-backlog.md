@@ -4,7 +4,7 @@ Source of truth for status: [TASKS.yaml](./TASKS.yaml). This file is the map. Do
 
 ## Verdict
 
-Independent review approved the local commercial slice. It seeds the business directory, ranks tasks without calling a model, and grants a report only after a signed test webhook. It does not call Stripe and it does not deploy. `GATE-01` remains the stop for a live charge. The intake page is still open.
+Independent review approved the local commercial slice. It seeds the business directory, ranks tasks without calling a model, and grants a report only after a signed test webhook. It does not call Stripe and it does not deploy. `GATE-01` remains the stop for a live charge. `/assessments` is the intake page and still needs its own review.
 
 ## Graph
 

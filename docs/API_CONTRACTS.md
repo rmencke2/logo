@@ -29,6 +29,9 @@ The flag defaults off. While it is off these routes respond 404 and do not open 
 | GET /api/v1/assessments/{id} | Member of the owning org only. Other orgs get 404. Full recommendations require an `assessment_report` entitlement. |
 | POST /api/v1/billing/checkout | Local intent only. No card collection and no Stripe API call. |
 | POST /api/v1/billing/webhook | Raw body, Stripe signature, 5 minute tolerance. Live-mode events are rejected unless `LIVE_BILLING` is on. Amount, currency, product, and intent must match or nothing is granted. Duplicate event ids grant once. |
+| GET /assessments | HTML form. 404 while the flag is off. Anonymous visitors redirect to `/login`. |
+| POST /assessments | Same form, CSRF, and a hidden idempotency key. Renders the preview or a field error. |
+| POST /assessments/{id}/checkout | Renders the local `not_sent` note. Does not redirect to Stripe. |
 
 `npm test` covers the flag-off 404, tenant isolation, idempotency, signature, unpaid and mismatched payments, and live-mode rejection.
 

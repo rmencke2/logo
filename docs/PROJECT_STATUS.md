@@ -14,7 +14,7 @@ Local Linux, Node v22.24.0. `npm test` passed, including the commercial catalog,
 
 `BOOT-01`, `BOOT-02`, `CAT-01`, `DISC-01`, `PAY-01`, and `ADV-02` are done. Independent review of the commercial slice approved with no required changes. Verify passed on commit `aa3efa1`.
 
-`ADV-01` stays open for an intake page. The API review passed. Keyboard and responsive checks are not done.
+`ADV-01` stays in review. The API review passed. `/assessments` now renders the intake form, a three-item preview, an empty catalog state, and a local checkout note. An independent review of the page is still required.
 
 Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped rows (no slug). `azure` is listed twice and stored once. No pricing snapshots. No `verified_pass` rows.
 
@@ -27,14 +27,14 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 - `GATE-01` stays blocked for a real Stripe secret, a customer sample, and production sign-off. The owner allowed local work to continue without those.
 - Checkout returns `delivery: "not_sent"`. Turning on a live charge is an approval gate.
-- No assessment page. Keyboard and responsive checks are not done.
+- The assessment page is in this branch and still needs an independent review.
 - `npm run lint:js` is still broken and is not a gate.
 - Branch protection on `main` is still an owner setting.
 - Prices in the spec are hypotheses. One-time assessment fees are not MRR.
 
 ## Next task
 
-An intake page, still with `LIVE_BILLING` off. Hosted Stripe checkout waits on `GATE-01`.
+Independent review of `/assessments`, still with `LIVE_BILLING` off. Hosted Stripe checkout waits on `GATE-01`.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

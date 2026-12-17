@@ -90,6 +90,13 @@ async function orgsForUser(db, userId) {
   );
 }
 
+async function ensurePersonalOrg(db, userId) {
+  const memberships = await orgsForUser(db, userId);
+  if (memberships.length === 1) return memberships[0].org_id;
+  if (memberships.length > 1) return null;
+  return createOrg(db, { name: 'Workspace', userId, role: 'owner' });
+}
+
 async function resolveOrg(db, userId, requestedOrgId) {
   const memberships = await orgsForUser(db, userId);
   if (!memberships.length) throw fail(403, 'no_org', 'No organization for this account');
@@ -276,6 +283,7 @@ module.exports = {
   SIZE_BANDS,
   PREVIEW_LIMIT,
   createOrg,
+  ensurePersonalOrg,
   membership,
   createAssessment,
   readAssessment,

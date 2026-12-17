@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <meta name="robots" content="noindex, nofollow" />
+    <%- include('partials/favicon-links') %>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/site-header.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/assessment.css" />
+  </head>
+  <body class="home-page">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <%- include('partials/site-header', { navPath: '/assessments' }) %>
+    <script nonce="<%= cspNonce %>" src="/js/site-header.js" defer></script>
+    <main class="assessment" id="main">
+      <%
+        function priceWords(status) {
+          if (status === 'known') return 'on file';
+          if (status === 'vendor_claimed') return 'vendor-claimed';
+          return 'unknown';
+        }
+        function compatWords(status) {
+          if (status === 'verified_pass') return 'verified pass';
+          if (status === 'verified_fail') return 'verified fail';
+          if (status === 'vendor_claimed') return 'vendor-claimed';
+          return 'unknown';
+        }
+        function limitWords(item) {
+          const labels = {
+            no_catalog_match: 'No catalog listing matched.',
+            evidence_missing: 'Evidence is missing for at least one match.',
+            pricing_unknown: 'At least one price is unknown.',
+            compatibility_unverified: 'Compatibility is vendor-claimed, not verified.',
+            compatibility_unknown: 'Compatibility is unknown for at least one match.',
+            region_unknown: 'A region was requested and at least one listing has no stored region.',
+            empty_task: 'The goal was empty.',
+          };
+          return labels[item] || item;
+        }
+        function capabilityWords(id) {
+          const parts = String(id || '').split('--');
+          const name = parts.length > 1 ? parts.slice(1).join(' ') : String(id || '');
+          return name.replace(/-/g, ' ');
+        }
+      %>
+      <h1>Assessment</h1>
+      <p class="assessment__lead">Describe the job. The preview ranks catalog listings. Prices and compatibility stay unknown unless a source says otherwise. This is not a verification badge.</p>
+
+      <% if (pageError) { %>
+        <div class="assessment-banner" role="alert">
+          <p><%= pageError %></p>
+        </div>
+      <% } %>
+
+      <form method="post" action="/assessments" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
+        <div class="assessment-field">
+          <label for="goal">Goal</label>
+          <textarea id="goal" name="goal" maxlength="500" required aria-invalid="<%= errors.goal ? 'true' : 'false' %>"<% if (errors.goal) { %> aria-describedby="goal-error" autofocus<% } %>><%= values.goal || '' %></textarea>
+          <% if (errors.goal) { %>
+            <p class="assessment-error" id="goal-error" role="alert"><%= errors.goal %></p>
+          <% } %>
+        </div>
+        <div class="assessment-field">
+          <label for="company_size">Company size</label>
+          <select id="company_size" name="company_size">
+            <option value="">Not provided</option>
+            <% sizes.forEach(function (size) { %>
+              <option value="<%= size %>" <%= values.company_size === size ? 'selected' : '' %>><%= size %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="assessment-field">
+          <label for="region">Region</label>
+          <input id="region" name="region" maxlength="40" value="<%= values.region || '' %>" />
+        </div>
+        <div class="assessment-field">
+          <label for="industry">Industry</label>
+          <input id="industry" name="industry" maxlength="120" value="<%= values.industry || '' %>" />
+        </div>
+        <div class="assessment-field">
+          <label for="existing_software">Existing software</label>
+          <input id="existing_software" name="existing_software" maxlength="400" value="<%= values.existing_software || '' %>" />
+        </div>
+        <div class="assessment-actions">
+          <button class="assessment-submit" type="submit">See preview</button>
+        </div>
+      </form>
+
+      <% if (report) { %>
+        <section class="assessment-card" id="result" tabindex="-1" aria-labelledby="preview-heading"<% if (!checkout) { %> autofocus<% } %>>
+          <h2 id="preview-heading"><%= report.kind === 'full' ? 'Full report' : 'Free preview' %></h2>
+          <p><%= report.summary %></p>
+          <% if (!report.recommendations || !report.recommendations.length) { %>
+            <div class="assessment-empty">
+              <h2>No catalog match</h2>
+              <p>Nothing in the seeded catalog matched this goal. The preview is empty. No provider was invented.</p>
+            </div>
+          <% } else { %>
+            <ol class="assessment-list">
+              <% report.recommendations.forEach(function (match) { %>
+                <li>
+                  <strong><%= match.provider_id %></strong>
+                  <span> · <%= capabilityWords(match.capability_id) %></span>
+                  <div class="assessment-meta">Ranking score <%= match.score %>. Price <%= priceWords(match.pricing_status) %>. Compatibility <%= compatWords(match.compatibility_status) %>.</div>
+                </li>
+              <% }) %>
+            </ol>
+          <% } %>
+          <% if (report.limitations && report.limitations.length) { %>
+            <ul class="assessment-list">
+              <% report.limitations.forEach(function (item) { %>
+                <li><%= limitWords(item) %></li>
+              <% }) %>
+            </ul>
+          <% } %>
+        </section>
+        <% if (report.kind !== 'full') { %>
+          <form method="post" action="/assessments/<%= assessmentId %>/checkout">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="org_id" value="<%= orgId %>" />
+            <p class="assessment__note">The full list stays on the server until a paid entitlement exists. This button does not open Stripe.</p>
+            <button class="assessment-submit" type="submit">Request full report</button>
+          </form>
+        <% } %>
+      <% } %>
+
+      <% if (checkout) { %>
+        <div class="assessment-banner" id="checkout-note" tabindex="-1" role="status" autofocus>
+          <p>Checkout was not sent. No card was charged.</p>
+        </div>
+      <% } %>
+    </main>
+  </body>
+</html>
