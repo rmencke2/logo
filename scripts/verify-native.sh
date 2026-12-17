@@ -32,6 +32,18 @@ node scripts/test-mcp-tool-contract.js
 echo "== commercial flags =="
 node scripts/test-commercial-flags.js
 
+echo "== commercial catalog =="
+node scripts/test-commercial-catalog.js
+
+echo "== commercial rank =="
+node scripts/test-commercial-rank.js
+
+echo "== commercial assessment =="
+node scripts/test-commercial-assessment.js
+
+echo "== commercial billing =="
+node scripts/test-commercial-billing.js
+
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 

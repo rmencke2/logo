@@ -22,7 +22,7 @@ Commercial work starts from [START_HERE.md](START_HERE.md), [AGENTS.md](AGENTS.m
 npm test   # scripts/verify.sh → scripts/verify-native.sh
 ```
 
-`npm test` uses a temporary SQLite file (`DB_PATH` in the isolated-db check). It does not read production credentials. Assessment billing stays off unless `COMMERCIAL_ASSESSMENTS` and `LIVE_BILLING` are set; both default off. Sponsored-placement checkout is a separate existing flow and is not gated by those flags.
+`npm test` uses a temporary SQLite file (`DB_PATH` in the isolated-db check). It does not read production credentials. Assessment routes stay 404 unless `COMMERCIAL_ASSESSMENTS` is set. `LIVE_BILLING` defaults off and is required before a live-mode webhook can grant access. Neither flag is implied by a Stripe secret. Sponsored-placement checkout is a separate existing flow and is not gated by those flags. The assessment checkout route does not call Stripe.
 
 ## Influzer MCP Discovery
 
