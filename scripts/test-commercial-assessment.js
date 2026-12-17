@@ -96,11 +96,44 @@ async function main() {
       userId: 11,
       orgId: orgA,
       idempotencyKey: 'assess-key-001',
-      input: { goal, company_size: '50-199', region: 'EU', existing_software: ['Xero'] },
+      input: {
+        goal,
+        company_size: '50-199',
+        region: 'EU',
+        industry: 'secret-industry-fixture',
+        existing_software: ['Xero'],
+      },
     });
     assert.equal(created.entitled, false);
     assert.equal(created.report.kind, 'preview');
     assert.equal(created.report.recommendations.length, 3);
+    assert.deepEqual(created.report.assumptions, [
+      'Company size was given as 50-199 and was not verified.',
+      'Region constraint EU excludes only providers with a conflicting stored region.',
+      'Industry was given as secret-industry-fixture and was not verified.',
+      'Existing software was given as Xero and was not checked for compatibility.',
+    ]);
+    const plain = await createAssessment(db, {
+      userId: 11,
+      orgId: orgA,
+      idempotencyKey: 'assess-key-plain',
+      input: { goal, company_size: '50-199', region: 'EU' },
+    });
+    const rankLine = (item) => [item.provider_id, item.score, item.pricing_status, item.compatibility_status];
+    const fullFor = async (id) => JSON.parse((await get(
+      db,
+      'SELECT full_json FROM commercial_reports WHERE assessment_id = ?',
+      [id],
+    )).full_json);
+    const createdFull = await fullFor(created.id);
+    const plainFull = await fullFor(plain.id);
+    assert.deepEqual(plainFull.recommendations.map(rankLine), createdFull.recommendations.map(rankLine));
+    assert.deepEqual(plain.report.assumptions, [
+      'Company size was given as 50-199 and was not verified.',
+      'Region constraint EU excludes only providers with a conflicting stored region.',
+      'Industry was not provided.',
+      'Existing software was not provided.',
+    ]);
     const again = await createAssessment(db, {
       userId: 11,
       orgId: orgA,
@@ -110,7 +143,7 @@ async function main() {
     assert.equal(again.id, created.id);
     assert.equal(again.version, 1);
     const count = await get(db, 'SELECT COUNT(*) AS n FROM commercial_assessments');
-    assert.equal(count.n, 1);
+    assert.equal(count.n, 2);
 
     await assert.rejects(
       () => createAssessment(db, { userId: 11, orgId: orgB, idempotencyKey: 'assess-key-002', input: { goal } }),
@@ -125,6 +158,8 @@ async function main() {
     for (const event of events) {
       assert.equal(event.properties_json.includes('acme-fixture'), false);
       assert.equal(event.properties_json.includes(goal), false);
+      assert.equal(event.properties_json.includes('secret-industry-fixture'), false);
+      assert.equal(event.properties_json.includes('Xero'), false);
     }
 
     process.env.COMMERCIAL_ASSESSMENTS = 'true';

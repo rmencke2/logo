@@ -164,6 +164,8 @@ async function main() {
     assert.match(created.body, /Assumptions/);
     assert.match(created.body, /Company size was given as 10-49 and was not verified/);
     assert.match(created.body, /No region was provided/);
+    assert.match(created.body, /Industry was not provided/);
+    assert.match(created.body, /Existing software was not provided/);
     assert.equal(created.body.includes('>Sources<'), false);
     assert.match(created.body, /href="https:\/\/a\.example\/docs"/);
     assert.match(created.body, /aria-label="Evidence for a"/);
@@ -199,6 +201,19 @@ async function main() {
     });
     assert.equal(otherList.body.includes('reconcile inbound invoices'), false);
     assert.equal(list.body.includes('for="org_id"'), false);
+
+    const stated = await follow(server, await request(server, {
+      method: 'POST',
+      urlPath: '/assessments',
+      headers: { 'x-user': '11' },
+      body: '_csrf=tok&idempotency_key=page-key-0004&goal=reconcile+inbound+invoices&industry=Retail+%26+Co&existing_software=Xero%2C+Slack',
+    }), { 'x-user': '11' });
+    assert.equal(stated.status, 200);
+    assert.match(stated.body, /Industry was given as Retail &amp; Co and was not verified/);
+    assert.match(stated.body, /Existing software was given as Xero; Slack and was not checked for compatibility/);
+    assert.match(stated.body, /name="industry"[^>]*value="Retail &amp; Co"/);
+    assert.match(stated.body, /name="existing_software"[^>]*value="Xero, Slack"/);
+    assert.equal((stated.body.match(/task term\(s\) matched catalog text/g) || []).length, 3);
 
     const empty = await follow(server, await request(server, {
       method: 'POST',
@@ -272,6 +287,8 @@ async function main() {
     assert.equal(fullPage.status, 200);
     assert.match(fullPage.body, /Full report/);
     assert.match(fullPage.body, /Assumptions/);
+    assert.match(fullPage.body, /Industry was not provided/);
+    assert.match(fullPage.body, /Existing software was not provided/);
     assert.match(fullPage.body, />Sources</);
     assert.match(fullPage.body, /href="https:\/\/a\.example\/docs"/);
     assert.match(fullPage.body, /href="https:\/\/e\.example\/docs"/);
