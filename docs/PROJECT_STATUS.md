@@ -32,7 +32,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The intake page asks a member of more than one organization to choose one. The saved list names that organization. Another account does not see those goals. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+The assessment page shows the assumptions stored with the report. Source links appear only after the report entitlement. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
