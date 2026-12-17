@@ -251,22 +251,76 @@ async function hasReportEntitlement(db, orgId) {
   return true;
 }
 
-async function readAssessment(db, { userId, assessmentId }) {
+function reportForEntitlement(reportRow, entitled) {
+  if (!reportRow) return null;
+  const preview = JSON.parse(reportRow.preview_json);
+  const full = JSON.parse(reportRow.full_json);
+  return entitled ? full : preview;
+}
+
+function versionSummary(version, inputJson) {
+  let goal = '';
+  try {
+    goal = JSON.parse(inputJson).goal || '';
+  } catch {
+    goal = '';
+  }
+  return { version, goal };
+}
+
+async function listVersionSummaries(db, assessmentId, current) {
+  const rows = await all(
+    db,
+    `SELECT version, input_json FROM commercial_assessment_versions
+     WHERE assessment_id = ? ORDER BY version`,
+    [assessmentId],
+  );
+  return [
+    ...rows.map((row) => versionSummary(row.version, row.input_json)),
+    versionSummary(current.version, current.input_json),
+  ];
+}
+
+async function readAssessment(db, { userId, assessmentId, version }) {
   const row = await get(db, `SELECT * FROM commercial_assessments WHERE id = ?`, [assessmentId]);
   if (!row) throw fail(404, 'not_found', 'Assessment not found');
   const member = await membership(db, row.org_id, userId);
   if (!member) throw fail(404, 'not_found', 'Assessment not found');
-  const reportRow = await get(db, `SELECT * FROM commercial_reports WHERE assessment_id = ?`, [row.id]);
+  const requested = version == null || version === '' ? null : Number(version);
+  if (requested != null && (!Number.isInteger(requested) || requested < 1)) {
+    throw fail(404, 'not_found', 'Assessment not found');
+  }
+
+  let source = null;
+  let inputJson = row.input_json;
+  let shownVersion = row.version;
+  if (requested == null || requested === row.version) {
+    source = await get(db, `SELECT * FROM commercial_reports WHERE assessment_id = ?`, [row.id]);
+  } else {
+    source = await get(
+      db,
+      `SELECT preview_json, full_json, input_json FROM commercial_assessment_versions
+       WHERE assessment_id = ? AND version = ?`,
+      [row.id, requested],
+    );
+    if (!source) throw fail(404, 'not_found', 'Assessment not found');
+    inputJson = source.input_json;
+    shownVersion = requested;
+  }
+
   const entitled = await hasReportEntitlement(db, row.org_id);
-  let report = null;
-  if (reportRow) {
-    report = entitled ? JSON.parse(reportRow.full_json) : JSON.parse(reportRow.preview_json);
+  const report = reportForEntitlement(source, entitled);
+  let input = {};
+  try {
+    input = JSON.parse(inputJson || '{}');
+  } catch {
+    input = {};
   }
   await recordEvent(db, {
     type: entitled ? 'report_unlocked' : 'preview_viewed',
     orgId: row.org_id,
     actorId: userId,
-    dedupeKey: `${entitled ? 'report_unlocked' : 'preview_viewed'}:${row.id}:${userId}`,
+    dedupeKey: `${entitled ? 'report_unlocked' : 'preview_viewed'}:${row.id}:${shownVersion}:${userId}`,
     properties: { assessment_id: row.id },
   });
   return {
@@ -274,9 +328,71 @@ async function readAssessment(db, { userId, assessmentId }) {
     org_id: row.org_id,
     status: row.status,
     version: row.version,
+    shown_version: shownVersion,
+    input,
+    versions: await listVersionSummaries(db, row.id, row),
     entitled,
     report,
   };
+}
+
+async function reviseAssessment(db, { userId, assessmentId, idempotencyKey, input }) {
+  const key = String(idempotencyKey || '').trim();
+  if (!/^[A-Za-z0-9_-]{8,80}$/.test(key)) {
+    throw fail(400, 'invalid_idempotency_key', 'Idempotency-Key must be 8 to 80 letters, numbers, _ or -');
+  }
+  const clean = validateInput(input);
+  const row = await get(db, `SELECT * FROM commercial_assessments WHERE id = ?`, [assessmentId]);
+  if (!row || row.status !== 'ready') throw fail(404, 'not_found', 'Assessment not found');
+  const member = await membership(db, row.org_id, userId);
+  if (!member) throw fail(404, 'not_found', 'Assessment not found');
+  if (row.idempotency_key === key) return readAssessment(db, { userId, assessmentId });
+  const archived = await get(
+    db,
+    `SELECT version FROM commercial_assessment_versions WHERE assessment_id = ? AND idempotency_key = ?`,
+    [row.id, key],
+  );
+  if (archived) return readAssessment(db, { userId, assessmentId, version: archived.version });
+  if (row.input_json === JSON.stringify(clean)) return readAssessment(db, { userId, assessmentId });
+
+  const reportRow = await get(db, `SELECT * FROM commercial_reports WHERE assessment_id = ?`, [row.id]);
+  if (!reportRow) throw fail(404, 'not_found', 'Assessment not found');
+  await run(db, 'BEGIN');
+  try {
+    await run(
+      db,
+      `INSERT INTO commercial_assessment_versions
+        (assessment_id, version, idempotency_key, input_json, preview_json, full_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [row.id, row.version, row.idempotency_key, row.input_json, reportRow.preview_json, reportRow.full_json, row.updated_at],
+    );
+    const nextVersion = row.version + 1;
+    await run(
+      db,
+      `UPDATE commercial_assessments
+       SET idempotency_key = ?, input_json = ?, status = 'running', version = ?, error = NULL, updated_at = ?
+       WHERE id = ?`,
+      [key, JSON.stringify(clean), nextVersion, nowIso(), row.id],
+    );
+    const written = await writeReport(db, row.id, clean);
+    await run(
+      db,
+      `UPDATE commercial_assessments SET status = 'ready', error = NULL, updated_at = ? WHERE id = ?`,
+      [nowIso(), row.id],
+    );
+    await run(db, 'COMMIT');
+    await recordEvent(db, {
+      type: 'assessment_revised',
+      orgId: row.org_id,
+      actorId: userId,
+      dedupeKey: `assessment_revised:${row.id}:${nextVersion}`,
+      properties: { match_count: written.full.recommendations.length },
+    });
+  } catch (err) {
+    await run(db, 'ROLLBACK');
+    throw err;
+  }
+  return readAssessment(db, { userId, assessmentId: row.id });
 }
 
 module.exports = {
@@ -286,6 +402,7 @@ module.exports = {
   ensurePersonalOrg,
   membership,
   createAssessment,
+  reviseAssessment,
   readAssessment,
   hasReportEntitlement,
   validateInput,

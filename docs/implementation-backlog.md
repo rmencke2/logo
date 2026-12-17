@@ -4,7 +4,7 @@ Source of truth for status: [TASKS.yaml](./TASKS.yaml). This file is the map. Do
 
 ## Verdict
 
-Independent review approved the local commercial slice and the `/assessments` intake. A saved assessment shows the full ranked list only after a local entitlement. That read is in review. Nothing calls Stripe and nothing is deployed. `GATE-01` remains the stop for a live charge.
+Independent review approved the local commercial slice and the assessment pages now on main. Editing a saved assessment keeps the earlier version and ranks the new goal as the latest. That version history is in review. Nothing calls Stripe. `GATE-01` remains the stop for a live charge.
 
 ## Graph
 
