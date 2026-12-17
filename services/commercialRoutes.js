@@ -6,7 +6,7 @@ const path = require('path');
 const { commercialAssessmentsEnabled } = require('./commercialFlags');
 const { applyWebhookEvent, createCheckoutIntent } = require('./commercialBilling');
 const { get } = require('./commercialDb');
-const { createAssessment, readAssessment, reviseAssessment, ensurePersonalOrg, listAssessments, SIZE_BANDS } = require('./commercialAssessment');
+const { createAssessment, readAssessment, reviseAssessment, orgForNewAssessment, orgsForUser, listAssessments, SIZE_BANDS } = require('./commercialAssessment');
 const { ensureCsrfToken } = require('../middleware/csrf');
 
 function notFound(res) {
@@ -118,6 +118,7 @@ function pageValues(body) {
     region: String(body?.region || ''),
     industry: String(body?.industry || ''),
     existing_software: String(body?.existing_software || ''),
+    org_id: String(body?.org_id || ''),
   };
 }
 
@@ -165,7 +166,14 @@ function renderAssessment(req, res, model) {
     shownVersion: model.shownVersion || '',
     currentVersion: model.currentVersion || '',
     saved: model.saved || [],
+    orgs: model.orgs || [],
   });
+}
+
+async function intakeContext(db, userId) {
+  const saved = await listAssessments(db, userId);
+  const orgs = await orgsForUser(db, userId);
+  return { saved, orgs };
 }
 
 function valuesFromInput(input) {
@@ -210,6 +218,8 @@ function pageModelFromAssessment(req, assessment, extra = {}) {
     checkout: extra.checkout || null,
     errors: extra.errors || {},
     pageError: extra.pageError || '',
+    saved: extra.saved || [],
+    orgs: extra.orgs || [],
   };
 }
 
@@ -238,8 +248,8 @@ function registerAssessmentPages(app, deps) {
   }, pageAuth, async (req, res) => {
     try {
       const db = await databaseFor(deps);
-      const saved = await listAssessments(db, req.user.id);
-      return renderAssessment(req, res, { idempotencyKey: idempotencyKey(req), values: {}, saved });
+      const intake = await intakeContext(db, req.user.id);
+      return renderAssessment(req, res, { idempotencyKey: idempotencyKey(req), values: {}, ...intake });
     } catch (err) {
       return renderAssessment(req, res.status(err.status || 500), {
         idempotencyKey: idempotencyKey(req),
@@ -256,14 +266,7 @@ function registerAssessmentPages(app, deps) {
     csrf(req, res, async () => {
       try {
         const db = await databaseFor(deps);
-        const orgId = await ensurePersonalOrg(db, req.user.id);
-        if (!orgId) {
-          return renderAssessment(req, res, {
-            idempotencyKey: idempotencyKey(req),
-            values: pageValues(req.body),
-            pageError: 'Choose an organization before starting an assessment.',
-          });
-        }
+        const orgId = await orgForNewAssessment(db, req.user.id, req.body?.org_id);
         const result = await createAssessment(db, {
           userId: req.user.id,
           orgId,
@@ -275,12 +278,20 @@ function registerAssessmentPages(app, deps) {
       } catch (err) {
         const errors = {};
         if (err.code === 'invalid_goal') errors.goal = err.message;
-        const status = errors.goal ? 200 : (err.status || 500);
+        if (err.code === 'org_required' || err.code === 'wrong_org') errors.org = 'Choose an organization';
+        const status = errors.goal || errors.org ? 200 : (err.status || 500);
+        let intake = { saved: [], orgs: [] };
+        try {
+          intake = await intakeContext(await databaseFor(deps), req.user.id);
+        } catch {
+          intake = { saved: [], orgs: [] };
+        }
         return renderAssessment(req, res.status(status), {
           idempotencyKey: idempotencyKey(req),
           values: pageValues(req.body),
           errors,
-          pageError: errors.goal ? '' : 'The assessment could not be created.',
+          pageError: errors.goal || errors.org ? '' : 'The assessment could not be created.',
+          ...intake,
         });
       }
     });
@@ -297,8 +308,8 @@ function registerAssessmentPages(app, deps) {
         assessmentId: Number(req.params.id),
         version: req.query.version,
       });
-      const saved = await listAssessments(db, req.user.id);
-      return renderAssessment(req, res, pageModelFromAssessment(req, assessment, { saved }));
+      const intake = await intakeContext(db, req.user.id);
+      return renderAssessment(req, res, pageModelFromAssessment(req, assessment, intake));
     } catch (err) {
       if (err.status === 404) return res.status(404).type('text/plain').send('Not found');
       return renderAssessment(req, res.status(err.status || 500), {

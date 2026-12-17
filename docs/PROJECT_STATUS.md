@@ -25,14 +25,14 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 - `GATE-01` stays blocked for a real Stripe secret, a customer sample, and production sign-off. The owner allowed local work to continue without those.
 - Checkout returns `delivery: "not_sent"`. Turning on a live charge is an approval gate.
-- A visitor who already belongs to more than one organization is asked to choose, and the page does not pick one. There is no organization picker yet.
+- A member of more than one organization chooses one on the intake form. A foreign organization id is rejected.
 - `npm run lint:js` is still broken and is not a gate.
 - Branch protection on `main` is still an owner setting.
 - Prices in the spec are hypotheses. One-time assessment fees are not MRR.
 
 ## Next task
 
-The intake page lists saved assessments for the signed-in member. Another account does not see those goals. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+The intake page asks a member of more than one organization to choose one. The saved list names that organization. Another account does not see those goals. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

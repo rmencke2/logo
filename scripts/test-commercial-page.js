@@ -10,6 +10,8 @@ const { openDatabase, closeDatabase, applyCommercialSchema } = require('../servi
 const { seedCommercialCatalog } = require('../services/commercialCatalog');
 const { registerCommercialApi } = require('../services/commercialRoutes');
 const { createCheckoutIntent, applyWebhookEvent, signPayload } = require('../services/commercialBilling');
+const { createOrg } = require('../services/commercialAssessment');
+const { get } = require('../services/commercialDb');
 
 function cleanup(file) {
   for (const suffix of ['', '-wal', '-shm']) {
@@ -138,6 +140,7 @@ async function main() {
     assert.match(form.body, /name="_csrf"/);
     assert.equal(form.body.includes('Free preview'), false);
     assert.equal(form.body.includes('Saved assessments'), false);
+    assert.equal(form.body.includes('for="org_id"'), false);
 
     const invalid = await request(server, {
       method: 'POST',
@@ -182,6 +185,7 @@ async function main() {
       headers: { 'x-user': '99' },
     });
     assert.equal(otherList.body.includes('reconcile inbound invoices'), false);
+    assert.equal(list.body.includes('for="org_id"'), false);
 
     const empty = await follow(server, await request(server, {
       method: 'POST',
@@ -311,6 +315,93 @@ async function main() {
     });
     assert.equal(hiddenRevise.status, 404);
     assert.equal(hiddenRevise.body, 'Not found');
+
+    const north = await createOrg(db, { name: 'North ledger', userId: 77 });
+    const south = await createOrg(db, { name: 'South ledger', userId: 77 });
+    const foreign = await createOrg(db, { name: 'Foreign books', userId: 88 });
+    const chooser = await request(server, {
+      method: 'GET',
+      urlPath: '/assessments',
+      headers: { 'x-user': '77' },
+    });
+    assert.equal(chooser.status, 200);
+    assert.match(chooser.body, /<label for="org_id">Organization<\/label>/);
+    assert.match(chooser.body, /North ledger/);
+    assert.match(chooser.body, /South ledger/);
+    assert.equal(chooser.body.includes('Foreign books'), false);
+
+    const missingOrg = await request(server, {
+      method: 'POST',
+      urlPath: '/assessments',
+      headers: { 'x-user': '77' },
+      body: '_csrf=tok&idempotency_key=page-key-org-0001&goal=reconcile+inbound+invoices',
+    });
+    assert.equal(missingOrg.status, 200);
+    assert.match(missingOrg.body, /Choose an organization/);
+    assert.match(missingOrg.body, /id="org-error"/);
+    const noneForChooser = await get(
+      db,
+      `SELECT COUNT(*) AS n FROM commercial_assessments a
+       JOIN commercial_memberships m ON m.org_id = a.org_id
+       WHERE m.user_id = ?`,
+      [77],
+    );
+    assert.equal(noneForChooser.n, 0);
+
+    const stolen = await request(server, {
+      method: 'POST',
+      urlPath: '/assessments',
+      headers: { 'x-user': '77' },
+      body: `_csrf=tok&idempotency_key=page-key-org-0002&org_id=${foreign}&goal=reconcile+inbound+invoices`,
+    });
+    assert.equal(stolen.status, 200);
+    assert.match(stolen.body, /Choose an organization/);
+    const foreignRows = await get(
+      db,
+      'SELECT COUNT(*) AS n FROM commercial_assessments WHERE org_id = ?',
+      [foreign],
+    );
+    assert.equal(foreignRows.n, 0);
+
+    const outsider = await request(server, {
+      method: 'POST',
+      urlPath: '/assessments',
+      headers: { 'x-user': '66' },
+      body: `_csrf=tok&idempotency_key=page-key-org-0003&org_id=${foreign}&goal=reconcile+inbound+invoices`,
+    });
+    assert.equal(outsider.status, 200);
+    assert.match(outsider.body, /Choose an organization/);
+    const outsiderMembership = await get(
+      db,
+      'SELECT COUNT(*) AS n FROM commercial_memberships WHERE user_id = ?',
+      [66],
+    );
+    assert.equal(outsiderMembership.n, 0);
+
+    const chosen = await follow(server, await request(server, {
+      method: 'POST',
+      urlPath: '/assessments',
+      headers: { 'x-user': '77' },
+      body: `_csrf=tok&idempotency_key=page-key-org-0004&org_id=${north}&goal=reconcile+inbound+invoices`,
+    }), { 'x-user': '77' });
+    assert.equal(chosen.status, 200);
+    const chosenId = chosen.body.match(/action="\/assessments\/(\d+)\/checkout"/);
+    assert.ok(chosenId);
+    const stored = await get(db, 'SELECT org_id FROM commercial_assessments WHERE id = ?', [Number(chosenId[1])]);
+    assert.equal(stored.org_id, north);
+    assert.match(chosen.body, /North ledger/);
+
+    const otherOrg = await follow(server, await request(server, {
+      method: 'POST',
+      urlPath: '/assessments',
+      headers: { 'x-user': '77' },
+      body: `_csrf=tok&idempotency_key=page-key-org-0005&org_id=${south}&goal=underwater+basket+weaving+mainframe`,
+    }), { 'x-user': '77' });
+    const otherId = otherOrg.body.match(/action="\/assessments\/(\d+)\/checkout"/);
+    assert.ok(otherId);
+    const storedSouth = await get(db, 'SELECT org_id FROM commercial_assessments WHERE id = ?', [Number(otherId[1])]);
+    assert.equal(storedSouth.org_id, south);
+    assert.notEqual(Number(chosenId[1]), Number(otherId[1]));
 
     await close(server);
     console.log('commercial page ok');
