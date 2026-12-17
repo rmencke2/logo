@@ -51,6 +51,8 @@ function main() {
   assert.equal(adversarial.matches.length, 1);
   assert.equal(adversarial.matches[0].compatibility_status, 'vendor_claimed');
   assert.notEqual(adversarial.matches[0].score, 1);
+  assert.deepEqual(adversarial.matches[0].matched_terms, ['stripe']);
+  assert.equal(adversarial.matches[0].matched_terms.includes('verified'), false);
 
   const empty = rankMatches([row()], 'underwater basket weaving mainframe', {}, 5);
   assert.deepEqual(empty.matches, []);
@@ -79,7 +81,20 @@ function main() {
     const sum = parts.relevance + parts.fit + parts.evidence + parts.pricing + parts.compatibility;
     assert.equal(Math.round((sum / 100) * 1000) / 1000, match.score);
     assert.equal(parts.pricing, 0);
+    assert.deepEqual(match.matched_terms, ['invoices']);
+    assert.deepEqual(match.use_case_terms, []);
+    assert.equal(match.components.fit, 13);
   }
+  const ordered = scoreMatch(
+    row({ capability_description: 'alpha beta gamma', use_case: 'gamma alpha' }),
+    ['alpha', 'beta', 'gamma'],
+    {},
+  );
+  assert.deepEqual(ordered.matched_terms, ['alpha', 'beta', 'gamma']);
+  assert.deepEqual(ordered.use_case_terms, ['alpha', 'gamma']);
+  const useCaseHit = scoreMatch(row({ use_case: 'Collect invoices' }), tokens, {});
+  assert.deepEqual(useCaseHit.use_case_terms, ['invoices']);
+  assert.equal(useCaseHit.components.fit, 25);
 
   console.log('commercial rank ok');
 }

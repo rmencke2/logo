@@ -41,9 +41,8 @@ function scoreMatch(row, tokens, constraints = {}) {
 
   const relevance = Math.round((hits.length / tokens.length) * WEIGHTS.relevance);
   const useCase = String(row.use_case || '').toLowerCase();
-  const fit = tokens.some((token) => useCase.includes(token))
-    ? WEIGHTS.fit
-    : Math.round(WEIGHTS.fit / 2);
+  const useCaseHits = hits.filter((token) => useCase.includes(token));
+  const fit = useCaseHits.length ? WEIGHTS.fit : Math.round(WEIGHTS.fit / 2);
 
   let evidence = 0;
   if (row.evidence_url && row.confidence === 'claimed') evidence = Math.round(WEIGHTS.evidence * 0.5);
@@ -83,6 +82,8 @@ function scoreMatch(row, tokens, constraints = {}) {
     score: Math.round((points / 100) * 1000) / 1000,
     limitations,
     reasons: [`${hits.length} task term(s) matched catalog text`],
+    matched_terms: hits.slice(),
+    use_case_terms: useCaseHits.slice(),
     components: { relevance, fit, evidence, pricing, compatibility: compatibilityPoints },
   };
 }
@@ -123,6 +124,8 @@ function rankMatches(rows, task, constraints = {}, limit = 10) {
       pricing_status: item.row.pricing_status === 'known' ? 'known' : 'unknown',
       compatibility_status: item.row.compatibility_status || 'unknown',
       limitations: item.scored.limitations,
+      matched_terms: item.scored.matched_terms.slice(),
+      use_case_terms: item.scored.use_case_terms.slice(),
       components: {
         relevance: item.scored.components.relevance,
         fit: item.scored.components.fit,
