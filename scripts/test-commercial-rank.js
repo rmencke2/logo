@@ -91,7 +91,14 @@ function main() {
     assert.equal(match.components.fit, 13);
     assert.equal(match.evidence_confidence, 'claimed');
     assert.equal(match.components.evidence, 8);
+    assert.equal(match.components.compatibility, 4);
   }
+  const verifiedPass = scoreMatch(row({ compatibility_status: 'verified_pass' }), tokens, {});
+  assert.equal(verifiedPass.components.compatibility, 10);
+  assert.equal(verifiedPass.limitations.includes('compatibility_unverified'), false);
+  const unknownCompat = scoreMatch(row({ compatibility_status: 'unknown' }), tokens, {});
+  assert.equal(unknownCompat.components.compatibility, 0);
+  assert.ok(unknownCompat.limitations.includes('compatibility_unknown'));
   const verified = scoreMatch(row({ confidence: 'verified' }), tokens, {});
   assert.equal(verified.evidence_confidence, 'verified');
   assert.equal(verified.components.evidence, 15);

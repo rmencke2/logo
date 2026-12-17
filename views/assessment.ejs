@@ -88,6 +88,24 @@
           if (points == null || max == null) return 'The evidence link is vendor-claimed, so evidence scores half its weight.';
           return 'The evidence link is vendor-claimed, so evidence scores half its weight, rounded to ' + points + ' of ' + max + '.';
         }
+        function compatibilityScoreLine(match, weights) {
+          const status = match && match.compatibility_status;
+          if (status !== 'vendor_claimed' && status !== 'verified_pass') return '';
+          const points = match.components && typeof match.components.compatibility === 'number' ? match.components.compatibility : null;
+          const max = weights && typeof weights.compatibility === 'number' ? weights.compatibility : null;
+          if (status === 'verified_pass') {
+            if (points == null || max == null) return 'Compatibility is a verified pass, so it scores its full weight.';
+            return 'Compatibility is a verified pass, so it scores its full weight, ' + points + ' of ' + max + '.';
+          }
+          if (points == null || max == null) return 'Compatibility is vendor-claimed, so it does not score its full weight.';
+          return 'Compatibility is vendor-claimed, so it scores ' + points + ' of ' + max + ' instead of the full weight.';
+        }
+        function shownLimits(match) {
+          const items = match && Array.isArray(match.limitations) ? match.limitations : [];
+          return items.filter(function (item) {
+            return !(item === 'compatibility_unverified' && match.compatibility_status === 'vendor_claimed');
+          });
+        }
         function sourceHref(url) {
           const text = String(url || '').trim();
           return /^https:\/\/[^\s<>"]+$/.test(text) ? text : '';
@@ -240,6 +258,10 @@
                   <% if (claim) { %>
                     <p class="assessment-meta"><%= claim %></p>
                   <% } %>
+                  <% const compatibilityLine = compatibilityScoreLine(match, report.weights); %>
+                  <% if (compatibilityLine) { %>
+                    <p class="assessment-meta"><%= compatibilityLine %></p>
+                  <% } %>
                   <% if (match.matched_terms && match.matched_terms.length) { %>
                     <p class="assessment-meta">Matched terms: <%= match.matched_terms.join(', ') %>.</p>
                   <% } %>
@@ -256,9 +278,10 @@
                       <% }) %>
                     </ul>
                   <% } %>
-                  <% if (match.limitations && match.limitations.length) { %>
+                  <% const limits = shownLimits(match); %>
+                  <% if (limits.length) { %>
                     <ul class="assessment-match-limits">
-                      <% match.limitations.forEach(function (item) { %>
+                      <% limits.forEach(function (item) { %>
                         <li><%= matchLimitWords(item) %></li>
                       <% }) %>
                     </ul>
