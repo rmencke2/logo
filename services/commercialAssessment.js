@@ -169,9 +169,14 @@ function buildReport(input, ranked) {
   const summary = ranked.matches.length
     ? `Ranked ${ranked.matches.length} catalog match(es) for the stated goal. Unmatched prices and compatibility stay unknown or vendor-claimed.`
     : 'No catalog match for the stated goal.';
+  const software = Array.isArray(input.existing_software) ? input.existing_software.filter(Boolean) : [];
   const assumptions = [
     input.company_size ? `Company size was given as ${input.company_size} and was not verified.` : 'Company size was not provided.',
     input.region ? `Region constraint ${input.region} excludes only providers with a conflicting stored region.` : 'No region was provided.',
+    input.industry ? `Industry was given as ${input.industry} and was not verified.` : 'Industry was not provided.',
+    software.length
+      ? `Existing software was given as ${software.join('; ')} and was not checked for compatibility.`
+      : 'Existing software was not provided.',
   ];
   const sources = [];
   for (const match of ranked.matches) {
