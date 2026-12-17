@@ -9,6 +9,7 @@ const express = require('express');
 const { openDatabase, closeDatabase, applyCommercialSchema } = require('../services/commercialDb');
 const { seedCommercialCatalog } = require('../services/commercialCatalog');
 const { registerCommercialApi } = require('../services/commercialRoutes');
+const { createCheckoutIntent, applyWebhookEvent, signPayload } = require('../services/commercialBilling');
 
 function cleanup(file) {
   for (const suffix of ['', '-wal', '-shm']) {
@@ -176,6 +177,72 @@ async function main() {
     assert.equal(empty.body.includes('no_catalog_match'), false);
     assert.equal(checkout.body.includes('api.stripe.com'), false);
     assert.equal(checkout.body.includes('checkout.stripe.com'), false);
+    assert.match(checkout.body, /Open this assessment/);
+
+    const previewPage = await request(server, {
+      method: 'GET',
+      urlPath: `/assessments/${idMatch[1]}`,
+      headers: { 'x-user': '11' },
+    });
+    assert.equal(previewPage.status, 200);
+    assert.match(previewPage.body, /Free preview/);
+    assert.equal(previewPage.body.includes('>e<'), false);
+
+    const orgMatch = created.body.match(/name="org_id" value="(\d+)"/);
+    assert.ok(orgMatch);
+    const intent = await createCheckoutIntent(db, {
+      userId: 11,
+      orgId: Number(orgMatch[1]),
+      assessmentId: Number(idMatch[1]),
+    });
+    const now = Date.now();
+    const secret = 'whsec_page_local';
+    const event = {
+      id: 'evt_page_grant',
+      type: 'checkout.session.completed',
+      livemode: false,
+      data: {
+        object: {
+          payment_status: 'paid',
+          amount_total: intent.amount_cents,
+          currency: intent.currency,
+          metadata: { intent_id: intent.intent_id, product: 'assessment' },
+        },
+      },
+    };
+    const raw = Buffer.from(JSON.stringify(event));
+    const stamp = String(Math.floor(now / 1000));
+    const header = `t=${stamp},v1=${signPayload(secret, stamp, raw.toString('utf8'))}`;
+    const granted = await applyWebhookEvent(db, event, { secret, header, raw, now });
+    assert.equal(granted.outcome, 'granted');
+
+    const fullPage = await request(server, {
+      method: 'GET',
+      urlPath: `/assessments/${idMatch[1]}`,
+      headers: { 'x-user': '11' },
+    });
+    assert.equal(fullPage.status, 200);
+    assert.match(fullPage.body, /Full report/);
+    assert.match(fullPage.body, /<strong>e<\/strong>/);
+    assert.equal(fullPage.body.includes('Request full report'), false);
+    assert.match(fullPage.body, /reconcile inbound invoices/);
+
+    const stranger = await request(server, {
+      method: 'GET',
+      urlPath: `/assessments/${idMatch[1]}`,
+      headers: { 'x-user': '99' },
+    });
+    assert.equal(stranger.status, 404);
+    assert.equal(stranger.body, 'Not found');
+
+    process.env.COMMERCIAL_ASSESSMENTS = 'false';
+    const hiddenReport = await request(server, {
+      method: 'GET',
+      urlPath: `/assessments/${idMatch[1]}`,
+      headers: { 'x-user': '11' },
+    });
+    assert.equal(hiddenReport.status, 404);
+    assert.equal(hiddenReport.body.includes('Full report'), false);
 
     await close(server);
     console.log('commercial page ok');

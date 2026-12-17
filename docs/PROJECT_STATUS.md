@@ -32,7 +32,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-`GATE-01` is the stop. Hosted Stripe checkout waits on a sandbox price id and webhook secret. `LIVE_BILLING` stays off.
+`GATE-01` is still the stop for a hosted charge. The saved assessment page now shows the full ranked list after a local entitlement. That page read is in review. `LIVE_BILLING` stays off.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
