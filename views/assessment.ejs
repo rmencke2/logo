@@ -100,6 +100,19 @@
           if (points == null || max == null) return 'Compatibility is vendor-claimed, so it does not score its full weight.';
           return 'Compatibility is vendor-claimed, so it scores ' + points + ' of ' + max + ' instead of the full weight.';
         }
+        function fitScoreLine(match, weights) {
+          if (!match || !Array.isArray(match.use_case_terms)) return '';
+          const included = match.use_case_terms.length
+            ? 'The stored use case includes ' + match.use_case_terms.join(', ')
+            : 'The stored use case does not include the matched terms';
+          const points = match.components && typeof match.components.fit === 'number' ? match.components.fit : null;
+          const max = weights && typeof weights.fit === 'number' ? weights.fit : null;
+          if (points == null || max == null) return included + '.';
+          if (match.use_case_terms.length) {
+            return included + ', so fit scores its full weight, ' + points + ' of ' + max + '.';
+          }
+          return included + ', so fit scores half its weight, rounded to ' + points + ' of ' + max + '.';
+        }
         function shownLimits(match) {
           const items = match && Array.isArray(match.limitations) ? match.limitations : [];
           return items.filter(function (item) {
@@ -268,8 +281,9 @@
                   <% if (match.unmatched_terms && match.unmatched_terms.length) { %>
                     <p class="assessment-meta">Unmatched terms: <%= match.unmatched_terms.join(', ') %>.</p>
                   <% } %>
-                  <% if (Array.isArray(match.use_case_terms)) { %>
-                    <p class="assessment-meta"><%= match.use_case_terms.length ? 'The stored use case includes ' + match.use_case_terms.join(', ') + '.' : 'The stored use case does not include the matched terms.' %></p>
+                  <% const fitLine = fitScoreLine(match, report.weights); %>
+                  <% if (fitLine) { %>
+                    <p class="assessment-meta"><%= fitLine %></p>
                   <% } %>
                   <% if (match.reasons && match.reasons.length) { %>
                     <ul class="assessment-reasons">

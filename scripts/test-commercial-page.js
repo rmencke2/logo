@@ -181,7 +181,7 @@ async function main() {
     assert.equal((created.body.match(/task term\(s\) matched catalog text/g) || []).length, 3);
     assert.equal((created.body.match(/Matched terms: reconcile, inbound, invoices\./g) || []).length, 3);
     assert.equal(created.body.includes('Unmatched terms:'), false);
-    assert.equal((created.body.match(/The stored use case does not include the matched terms\./g) || []).length, 3);
+    assert.equal((created.body.match(/The stored use case does not include the matched terms, so fit scores half its weight, rounded to 13 of 25\./g) || []).length, 3);
     assert.equal((created.body.match(/Relevance \d+ of 40/g) || []).length, 3);
     assert.match(created.body, /Score parts under each match add up to its ranking score\. They are not prices or probabilities\./);
     assert.equal((created.body.match(/Fit \d+ of 25/g) || []).length, 3);
@@ -345,7 +345,7 @@ async function main() {
     assert.equal((fullPage.body.match(/task term\(s\) matched catalog text/g) || []).length, 5);
     assert.equal((fullPage.body.match(/Matched terms: reconcile, inbound, invoices\./g) || []).length, 5);
     assert.equal(fullPage.body.includes('Unmatched terms:'), false);
-    assert.equal((fullPage.body.match(/The stored use case does not include the matched terms\./g) || []).length, 5);
+    assert.equal((fullPage.body.match(/The stored use case does not include the matched terms, so fit scores half its weight, rounded to 13 of 25\./g) || []).length, 5);
     assert.equal((fullPage.body.match(/Relevance \d+ of 40/g) || []).length, 5);
     assert.equal((fullPage.body.match(/The evidence link is vendor-claimed, so evidence scores half its weight, rounded to 8 of 15\./g) || []).length, 5);
     assert.equal((fullPage.body.match(/for this listing/g) || []).length, 5);
