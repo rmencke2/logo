@@ -160,15 +160,23 @@ async function resolveOrg(db, userId, requestedOrgId) {
   return orgId;
 }
 
+function summaryFor(total, shown) {
+  if (!total) return 'No catalog match for the stated goal.';
+  const tail = 'Unmatched prices and compatibility stay unknown or vendor-claimed.';
+  if (shown < total) {
+    return `Showing ${shown} of ${total} catalog matches. The full report includes the rest. ${tail}`;
+  }
+  const noun = total === 1 ? 'match' : 'matches';
+  return `Ranked ${total} catalog ${noun} for the stated goal. ${tail}`;
+}
+
 function buildReport(input, ranked) {
   const limitations = [
     ...ranked.limitations,
     'Scores are ranking signals, not probabilities or ROI.',
     'Report text is deterministic catalog matching. No model was called.',
   ];
-  const summary = ranked.matches.length
-    ? `Ranked ${ranked.matches.length} catalog match(es) for the stated goal. Unmatched prices and compatibility stay unknown or vendor-claimed.`
-    : 'No catalog match for the stated goal.';
+  const summary = summaryFor(ranked.matches.length, ranked.matches.length);
   const software = Array.isArray(input.existing_software) ? input.existing_software.filter(Boolean) : [];
   const assumptions = [
     input.company_size ? `Company size was given as ${input.company_size} and was not verified.` : 'Company size was not provided.',
@@ -198,9 +206,10 @@ async function writeReport(db, assessmentId, input) {
   const rows = await loadRankRows(db);
   const ranked = rankMatches(rows, input.goal, input.constraints, FULL_LIMIT);
   const report = buildReport(input, ranked);
+  const total = report.recommendations.length;
   const preview = {
     kind: 'preview',
-    summary: report.summary,
+    summary: summaryFor(total, Math.min(PREVIEW_LIMIT, total)),
     limitations: report.limitations,
     assumptions: report.assumptions,
     recommendations: report.recommendations.slice(0, PREVIEW_LIMIT),
@@ -457,6 +466,7 @@ async function reviseAssessment(db, { userId, assessmentId, idempotencyKey, inpu
 module.exports = {
   SIZE_BANDS,
   PREVIEW_LIMIT,
+  summaryFor,
   createOrg,
   ensurePersonalOrg,
   orgForNewAssessment,
