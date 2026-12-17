@@ -74,6 +74,12 @@ function main() {
   );
   assert.equal(ranked.matches[0].pricing_status, 'unknown');
   assert.equal(ranked.matches[0].evidence[0].url, 'https://acme.example/docs');
+  for (const match of ranked.matches) {
+    const parts = match.components;
+    const sum = parts.relevance + parts.fit + parts.evidence + parts.pricing + parts.compatibility;
+    assert.equal(Math.round((sum / 100) * 1000) / 1000, match.score);
+    assert.equal(parts.pricing, 0);
+  }
 
   console.log('commercial rank ok');
 }

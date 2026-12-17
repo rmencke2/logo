@@ -213,6 +213,7 @@ async function writeReport(db, assessmentId, input) {
     limitations: report.limitations,
     assumptions: report.assumptions,
     recommendations: report.recommendations.slice(0, PREVIEW_LIMIT),
+    weights: ranked.weights,
   };
   const full = {
     kind: 'full',
@@ -221,6 +222,7 @@ async function writeReport(db, assessmentId, input) {
     assumptions: report.assumptions,
     sources: report.sources,
     recommendations: report.recommendations,
+    weights: ranked.weights,
   };
   const at = nowIso();
   await run(

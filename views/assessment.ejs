@@ -57,6 +57,25 @@
           const name = parts.length > 1 ? parts.slice(1).join(' ') : String(id || '');
           return name.replace(/-/g, ' ');
         }
+        function componentLines(match, weights) {
+          const parts = match && match.components;
+          if (!parts || typeof parts !== 'object') return [];
+          const order = [
+            ['Relevance', 'relevance'],
+            ['Fit', 'fit'],
+            ['Evidence', 'evidence'],
+            ['Pricing', 'pricing'],
+            ['Compatibility', 'compatibility'],
+          ];
+          const lines = [];
+          order.forEach(function (pair) {
+            const points = parts[pair[1]];
+            if (typeof points !== 'number') return;
+            const max = weights && typeof weights[pair[1]] === 'number' ? weights[pair[1]] : null;
+            lines.push(max == null ? pair[0] + ' ' + points + '.' : pair[0] + ' ' + points + ' of ' + max + '.');
+          });
+          return lines;
+        }
         function sourceHref(url) {
           const text = String(url || '').trim();
           return /^https:\/\/[^\s<>"]+$/.test(text) ? text : '';
@@ -182,6 +201,9 @@
         <section class="assessment-card" id="result" tabindex="-1" aria-labelledby="preview-heading"<% if (!checkout) { %> autofocus<% } %>>
           <h2 id="preview-heading"><%= report.kind === 'full' ? 'Full report' : 'Free preview' %></h2>
           <p><%= report.summary %></p>
+          <% if (report.recommendations && report.recommendations.some(function (match) { return match.components; })) { %>
+            <p class="assessment-meta">Score parts under each match add up to its ranking score. They are not prices or probabilities.</p>
+          <% } %>
           <% if (!report.recommendations || !report.recommendations.length) { %>
             <div class="assessment-empty">
               <h2>No catalog match</h2>
@@ -194,6 +216,14 @@
                   <strong><%= match.provider_id %></strong>
                   <span> · <%= capabilityWords(match.capability_id) %></span>
                   <div class="assessment-meta">Ranking score <%= match.score %>. Price <%= priceWords(match.pricing_status) %>. Compatibility <%= compatWords(match.compatibility_status) %>.</div>
+                  <% const parts = componentLines(match, report.weights); %>
+                  <% if (parts.length) { %>
+                    <ul class="assessment-components">
+                      <% parts.forEach(function (line) { %>
+                        <li><%= line %></li>
+                      <% }) %>
+                    </ul>
+                  <% } %>
                   <% if (match.reasons && match.reasons.length) { %>
                     <ul class="assessment-reasons">
                       <% match.reasons.forEach(function (reason) { %>

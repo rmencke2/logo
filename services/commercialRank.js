@@ -123,6 +123,13 @@ function rankMatches(rows, task, constraints = {}, limit = 10) {
       pricing_status: item.row.pricing_status === 'known' ? 'known' : 'unknown',
       compatibility_status: item.row.compatibility_status || 'unknown',
       limitations: item.scored.limitations,
+      components: {
+        relevance: item.scored.components.relevance,
+        fit: item.scored.components.fit,
+        evidence: item.scored.components.evidence,
+        pricing: item.scored.components.pricing,
+        compatibility: item.scored.components.compatibility,
+      },
     });
     if (matches.length >= capped) break;
   }
