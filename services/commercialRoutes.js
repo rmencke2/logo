@@ -252,6 +252,32 @@ function registerAssessmentPages(app, deps) {
     });
   });
 
+  app.get('/assessments/:id', (req, res, next) => {
+    if (!commercialAssessmentsEnabled()) return res.status(404).type('text/plain').send('Not found');
+    return next();
+  }, pageAuth, async (req, res) => {
+    try {
+      const db = await databaseFor(deps);
+      const assessment = await readAssessment(db, {
+        userId: req.user.id,
+        assessmentId: Number(req.params.id),
+      });
+      return renderAssessment(req, res, {
+        idempotencyKey: idempotencyKey(req),
+        values: await storedFormValues(db, assessment.id),
+        report: assessment.report,
+        assessmentId: assessment.id,
+        orgId: assessment.org_id,
+      });
+    } catch (err) {
+      if (err.status === 404) return res.status(404).type('text/plain').send('Not found');
+      return renderAssessment(req, res.status(err.status || 500), {
+        idempotencyKey: idempotencyKey(req),
+        pageError: 'The assessment could not be opened.',
+      });
+    }
+  });
+
   app.post('/assessments/:id/checkout', (req, res, next) => {
     if (!commercialAssessmentsEnabled()) return res.status(404).type('text/plain').send('Not found');
     return next();
