@@ -118,6 +118,7 @@ function pageValues(body) {
     region: String(body?.region || ''),
     industry: String(body?.industry || ''),
     existing_software: String(body?.existing_software || ''),
+    budget: String(body?.budget || ''),
     org_id: String(body?.org_id || ''),
   };
 }
@@ -184,6 +185,7 @@ function valuesFromInput(input) {
     region: input?.region || '',
     industry: input?.industry || '',
     existing_software: software,
+    budget: input?.budget || '',
   };
 }
 
@@ -202,6 +204,7 @@ async function storedFormValues(db, assessmentId) {
     region: input.region || '',
     industry: input.industry || '',
     existing_software: software,
+    budget: input.budget || '',
   };
 }
 
