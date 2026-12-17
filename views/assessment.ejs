@@ -50,6 +50,9 @@
       %>
       <h1>Assessment</h1>
       <p class="assessment__lead">Describe the job. The preview ranks catalog listings. Prices and compatibility stay unknown unless a source says otherwise. This is not a verification badge.</p>
+      <% if (report) { %>
+        <p class="assessment-print-note">Use the browser print command. It prints this version, including the goal, and leaves out the site header and buttons.</p>
+      <% } %>
 
       <% if (pageError) { %>
         <div class="assessment-banner" role="alert">
@@ -137,7 +140,7 @@
           <% } %>
         </section>
         <% if (report.kind !== 'full') { %>
-          <form method="post" action="/assessments/<%= assessmentId %>/checkout">
+          <form class="assessment-checkout" method="post" action="/assessments/<%= assessmentId %>/checkout">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
             <input type="hidden" name="org_id" value="<%= orgId %>" />
             <p class="assessment__note">The full list stays on the server until a paid entitlement exists. This button does not open Stripe.</p>

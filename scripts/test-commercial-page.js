@@ -157,6 +157,11 @@ async function main() {
     }), { 'x-user': '11' });
     assert.equal(created.status, 200);
     assert.match(created.body, /Free preview/);
+    assert.match(created.body, /browser print command/);
+    const printCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'assessment.css'), 'utf8');
+    assert.match(printCss, /@media print/);
+    assert.match(printCss, /\.assessment-submit/);
+    assert.match(printCss, /\.site-header/);
     assert.equal((created.body.match(/<li>/g) || []).length >= 3, true);
     assert.equal(created.body.includes('>e<'), false);
     const idMatch = created.body.match(/action="\/assessments\/(\d+)\/checkout"/);
