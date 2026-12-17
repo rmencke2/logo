@@ -47,6 +47,10 @@
           const name = parts.length > 1 ? parts.slice(1).join(' ') : String(id || '');
           return name.replace(/-/g, ' ');
         }
+        function sourceHref(url) {
+          const text = String(url || '').trim();
+          return /^https:\/\/[^\s<>"]+$/.test(text) ? text : '';
+        }
       %>
       <h1>Assessment</h1>
       <p class="assessment__lead">Describe the job. The preview ranks catalog listings. Prices and compatibility stay unknown unless a source says otherwise. This is not a verification badge.</p>
@@ -181,9 +185,32 @@
             </ol>
           <% } %>
           <% if (report.limitations && report.limitations.length) { %>
+            <h3>Limitations</h3>
             <ul class="assessment-list">
               <% report.limitations.forEach(function (item) { %>
                 <li><%= limitWords(item) %></li>
+              <% }) %>
+            </ul>
+          <% } %>
+          <% if (report.assumptions && report.assumptions.length) { %>
+            <h3>Assumptions</h3>
+            <ul class="assessment-list">
+              <% report.assumptions.forEach(function (item) { %>
+                <li><%= item %></li>
+              <% }) %>
+            </ul>
+          <% } %>
+          <% if (report.sources && report.sources.length) { %>
+            <h3>Sources</h3>
+            <ul class="assessment-list assessment-sources">
+              <% report.sources.forEach(function (item) { %>
+                <li>
+                  <% if (sourceHref(item)) { %>
+                    <a href="<%= sourceHref(item) %>"><%= item %></a>
+                  <% } else { %>
+                    <%= item %>
+                  <% } %>
+                </li>
               <% }) %>
             </ul>
           <% } %>

@@ -161,6 +161,11 @@ async function main() {
     }), { 'x-user': '11' });
     assert.equal(created.status, 200);
     assert.match(created.body, /Free preview/);
+    assert.match(created.body, /Assumptions/);
+    assert.match(created.body, /Company size was given as 10-49 and was not verified/);
+    assert.match(created.body, /No region was provided/);
+    assert.equal(created.body.includes('>Sources<'), false);
+    assert.equal(created.body.includes('.example/docs'), false);
     assert.match(created.body, /browser print command/);
     const printCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'assessment.css'), 'utf8');
     assert.match(printCss, /@media print/);
@@ -255,6 +260,9 @@ async function main() {
     });
     assert.equal(fullPage.status, 200);
     assert.match(fullPage.body, /Full report/);
+    assert.match(fullPage.body, /Assumptions/);
+    assert.match(fullPage.body, />Sources</);
+    assert.match(fullPage.body, /href="https:\/\/a\.example\/docs"/);
     assert.match(fullPage.body, /<strong>e<\/strong>/);
     assert.equal(fullPage.body.includes('Request full report'), false);
     assert.match(fullPage.body, /reconcile inbound invoices/);
