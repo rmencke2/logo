@@ -32,7 +32,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-Each shown catalog match lists the ranking reason already stored with it. The free preview lists reasons for its three matches. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+Each shown catalog match lists the limitations stored on that match. The free preview lists them for its three matches. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
