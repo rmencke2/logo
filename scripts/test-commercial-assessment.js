@@ -143,7 +143,7 @@ async function main() {
       idempotencyKey: 'assess-key-plain',
       input: { goal, company_size: '50-199', region: 'EU' },
     });
-    const rankLine = (item) => [item.provider_id, item.score, item.pricing_status, item.compatibility_status, item.components, item.matched_terms, item.unmatched_terms, item.use_case_terms];
+    const rankLine = (item) => [item.provider_id, item.score, item.pricing_status, item.compatibility_status, item.components, item.matched_terms, item.unmatched_terms, item.use_case_terms, item.evidence_confidence];
     const fullFor = async (id) => JSON.parse((await get(
       db,
       'SELECT full_json FROM commercial_reports WHERE assessment_id = ?',
@@ -168,6 +168,8 @@ async function main() {
     assert.deepEqual(created.report.recommendations[0].matched_terms, ['reconcile', 'inbound', 'invoices']);
     assert.deepEqual(created.report.recommendations[0].unmatched_terms, ['acme', 'fixture']);
     assert.equal(created.report.recommendations[0].components.relevance, 24);
+    assert.equal(created.report.recommendations[0].evidence_confidence, 'claimed');
+    assert.equal(created.report.recommendations[0].components.evidence, 8);
     assert.deepEqual(created.report.recommendations[0].use_case_terms, []);
     assert.equal(created.report.recommendations[0].matched_terms.includes('acme'), false);
     assert.deepEqual(plain.report.assumptions, [

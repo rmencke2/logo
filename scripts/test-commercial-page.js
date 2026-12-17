@@ -186,6 +186,7 @@ async function main() {
     assert.match(created.body, /Score parts under each match add up to its ranking score\. They are not prices or probabilities\./);
     assert.equal((created.body.match(/Fit \d+ of 25/g) || []).length, 3);
     assert.equal((created.body.match(/Evidence \d+ of 15/g) || []).length, 3);
+    assert.equal((created.body.match(/The evidence link is vendor-claimed, so evidence scores half its weight, rounded to 8 of 15\./g) || []).length, 3);
     assert.equal((created.body.match(/Pricing \d+ of 10/g) || []).length, 3);
     assert.equal((created.body.match(/Compatibility \d+ of 10/g) || []).length, 3);
     assert.equal((created.body.match(/for this listing/g) || []).length, 6);
@@ -256,6 +257,7 @@ async function main() {
     assert.equal(empty.body.includes('task term(s) matched catalog text'), false);
     assert.equal(empty.body.includes('Matched terms:'), false);
     assert.equal(empty.body.includes('Unmatched terms:'), false);
+    assert.equal(empty.body.includes('evidence scores half its weight'), false);
     assert.equal(empty.body.includes('stored use case'), false);
     assert.equal(empty.body.includes('Relevance '), false);
     assert.equal(empty.body.includes('Score parts under each match'), false);
@@ -342,6 +344,7 @@ async function main() {
     assert.equal(fullPage.body.includes('Unmatched terms:'), false);
     assert.equal((fullPage.body.match(/The stored use case does not include the matched terms\./g) || []).length, 5);
     assert.equal((fullPage.body.match(/Relevance \d+ of 40/g) || []).length, 5);
+    assert.equal((fullPage.body.match(/The evidence link is vendor-claimed, so evidence scores half its weight, rounded to 8 of 15\./g) || []).length, 5);
     assert.equal((fullPage.body.match(/for this listing/g) || []).length, 10);
     assert.match(fullPage.body, /<h3>Next steps<\/h3>/);
     assert.match(fullPage.body, /Read each evidence link before treating that match as a fit\./);

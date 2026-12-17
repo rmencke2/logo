@@ -76,6 +76,18 @@
           });
           return lines;
         }
+        function evidenceClaimLine(match, weights) {
+          const confidence = match && match.evidence_confidence;
+          if (confidence !== 'claimed' && confidence !== 'verified') return '';
+          const points = match.components && typeof match.components.evidence === 'number' ? match.components.evidence : null;
+          const max = weights && typeof weights.evidence === 'number' ? weights.evidence : null;
+          if (confidence === 'verified') {
+            if (points == null || max == null) return 'The evidence link is verified, so evidence scores its full weight.';
+            return 'The evidence link is verified, so evidence scores its full weight, ' + points + ' of ' + max + '.';
+          }
+          if (points == null || max == null) return 'The evidence link is vendor-claimed, so evidence scores half its weight.';
+          return 'The evidence link is vendor-claimed, so evidence scores half its weight, rounded to ' + points + ' of ' + max + '.';
+        }
         function sourceHref(url) {
           const text = String(url || '').trim();
           return /^https:\/\/[^\s<>"]+$/.test(text) ? text : '';
@@ -223,6 +235,10 @@
                         <li><%= line %></li>
                       <% }) %>
                     </ul>
+                  <% } %>
+                  <% const claim = evidenceClaimLine(match, report.weights); %>
+                  <% if (claim) { %>
+                    <p class="assessment-meta"><%= claim %></p>
                   <% } %>
                   <% if (match.matched_terms && match.matched_terms.length) { %>
                     <p class="assessment-meta">Matched terms: <%= match.matched_terms.join(', ') %>.</p>
