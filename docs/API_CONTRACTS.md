@@ -17,7 +17,7 @@ Error and pagination shapes on these routes stay as they are. Additive response 
 
 ## Not implemented yet
 
-Vendor analytics, consented leads, scoped API keys, and hosted Stripe Checkout. `POST /api/v1/billing/checkout` records a local intent and returns `checkout_url: null` with `delivery: "not_sent"`. It does not call Stripe.
+Vendor analytics, consented leads, and scoped API keys. `POST /api/v1/billing/checkout` records a local intent. While `LIVE_BILLING` is off it returns `checkout_url: null` with `delivery: "not_sent"` and does not call Stripe. A Stripe secret does not turn that flag on.
 
 ## Implemented behind COMMERCIAL_ASSESSMENTS
 
@@ -27,13 +27,13 @@ The flag defaults off. While it is off these routes respond 404 and do not open 
 |---|---|
 | POST /api/v1/assessments | Session auth and CSRF. Idempotency-Key header. Creates a deterministic report from the catalog. Free response is a preview of at most 3 matches. |
 | GET /api/v1/assessments/{id} | Member of the owning org only. Other orgs get 404. Full recommendations require an `assessment_report` entitlement. |
-| POST /api/v1/billing/checkout | Local intent only. No card collection and no Stripe API call. |
+| POST /api/v1/billing/checkout | Local intent. With `LIVE_BILLING` off, `checkout_url` is null and Stripe is not called. With `LIVE_BILLING` on and `STRIPE_SECRET_KEY` plus `STRIPE_ASSESSMENT_PRICE_ID` set, it creates a payment Checkout Session for that price. Session metadata is `product=assessment` and the local intent id. A session URL outside `https://checkout.stripe.com/` returns 502 `checkout_unavailable` and grants nothing. |
 | POST /api/v1/billing/webhook | Raw body, Stripe signature, 5 minute tolerance. Live-mode events are rejected unless `LIVE_BILLING` is on. Amount, currency, product, and intent must match or nothing is granted. Duplicate event ids grant once. |
 | GET /assessments | HTML form. Lists saved assessments for the signed-in member only. A member of more than one organization chooses one before a new assessment is stored. 404 while the flag is off. Anonymous visitors redirect to `/login`. |
 | GET /assessments/{id} | HTML for that assessment. Members see the preview until `assessment_report` exists, then the full ranked list. Assumptions are on both. Each shown match lists its stored ranking reason, the task terms that matched catalog text, the goal terms that did not match when that list is not empty, whether any matched terms appear in the stored use case and why that makes fit the stored points, the five score parts against the weights stored on that report, whether a stored evidence link is vendor-claimed or verified, why a vendor-claimed or verified compatibility status scores the points it does, why a known or unknown price scores the stored pricing points, and how many task terms matched so relevance scores the stored points. That sentence replaces the ranking-reason bullet when the bullet only restates the term count. The vendor-claimed compatibility limitation and the unknown-price limitation are shown as those sentences instead of second bullets. Other limitations stay listed, and each match links to its own evidence. The combined source list stays on the full report. Both reports list next steps drawn only from the matches on that report. Another tenant gets 404. |
 | POST /assessments | Same form, CSRF, and a hidden idempotency key. Renders the preview or a field error. |
 | POST /assessments/{id}/revise | Saves the current version, then ranks the edited goal as the next version. The same idempotency key does not create another version. |
-| POST /assessments/{id}/checkout | Renders the local `not_sent` note. Does not redirect to Stripe. |
+| POST /assessments/{id}/checkout | Renders the local `not_sent` note while `LIVE_BILLING` is off. When a Checkout Session exists, the page links to it and does not charge a card itself. |
 
 `npm test` covers the flag-off 404, tenant isolation, idempotency, signature, unpaid and mismatched payments, and live-mode rejection.
 

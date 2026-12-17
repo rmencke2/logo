@@ -212,6 +212,7 @@ async function main() {
     }
 
     process.env.COMMERCIAL_ASSESSMENTS = 'true';
+    delete process.env.LIVE_BILLING;
     process.env.STRIPE_SECRET_KEY = 'sk_test_should_not_be_sent';
     const app = express();
     app.use((req, _res, next) => {

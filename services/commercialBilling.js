@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const { run, get } = require('./commercialDb');
 const { recordEvent } = require('./commercialEvents');
+const { getPublicSiteOrigin } = require('../utils/siteUrl');
 
 const FEATURE = 'assessment_report';
 const DEFAULT_AMOUNT_CENTS = 49900;
@@ -54,7 +55,35 @@ function verifyStripeSignature(secret, header, rawBuffer, now = Date.now()) {
   });
 }
 
-async function createCheckoutIntent(db, { userId, orgId, assessmentId }) {
+async function postStripeCheckout({ secret, priceId, intentId, assessmentId }) {
+  const origin = getPublicSiteOrigin();
+  const returnPath = assessmentId ? `/assessments/${assessmentId}` : '/assessments';
+  const params = new URLSearchParams();
+  params.set('mode', 'payment');
+  params.set('success_url', `${origin}${returnPath}?paid=1`);
+  params.set('cancel_url', `${origin}${returnPath}?canceled=1`);
+  params.set('line_items[0][price]', priceId);
+  params.set('line_items[0][quantity]', '1');
+  params.set('metadata[intent_id]', intentId);
+  params.set('metadata[product]', 'assessment');
+  const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: params,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.url || !/^https:\/\/checkout\.stripe\.com\//.test(json.url)) {
+    const err = new Error('Stripe checkout failed');
+    err.status = 502;
+    throw err;
+  }
+  return { id: json.id, url: json.url };
+}
+
+async function createCheckoutIntent(db, { userId, orgId, assessmentId, createSession } = {}) {
   const { membership } = require('./commercialAssessment');
   const member = await membership(db, orgId, userId);
   if (!member) {
@@ -80,13 +109,31 @@ async function createCheckoutIntent(db, { userId, orgId, assessmentId }) {
     dedupeKey: `checkout_started:${id}`,
     properties: { amount_cents: cents, currency: unit },
   });
+  const { liveBillingEnabled } = require('./commercialFlags');
+  const secret = process.env.STRIPE_SECRET_KEY;
+  const priceId = String(process.env.STRIPE_ASSESSMENT_PRICE_ID || '').trim();
+  let session = null;
+  if (liveBillingEnabled() && secret && priceId) {
+    const open = createSession || postStripeCheckout;
+    session = await open({ secret, priceId, intentId: id, assessmentId });
+  }
+  if (!session) {
+    return {
+      intent_id: id,
+      amount_cents: cents,
+      currency: unit,
+      checkout_url: null,
+      delivery: 'not_sent',
+      note: 'Hosted Stripe checkout is not called. Live billing stays off until the owner approves it.',
+    };
+  }
   return {
     intent_id: id,
     amount_cents: cents,
     currency: unit,
-    checkout_url: null,
-    delivery: 'not_sent',
-    note: 'Hosted Stripe checkout is not called. Live billing stays off until the owner approves it.',
+    checkout_url: session.url,
+    delivery: 'stripe',
+    note: 'Stripe Checkout is ready. No card has been charged yet.',
   };
 }
 

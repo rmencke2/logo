@@ -415,7 +415,12 @@
         <% } %>
       <% } %>
 
-      <% if (checkout) { %>
+      <% if (checkout && checkout.checkout_url) { %>
+        <div class="assessment-banner" id="checkout-note" tabindex="-1" role="status" autofocus>
+          <p>Stripe Checkout is ready. No card has been charged yet.</p>
+          <p><a href="<%= checkout.checkout_url %>">Continue to Stripe</a></p>
+        </div>
+      <% } else if (checkout) { %>
         <div class="assessment-banner" id="checkout-note" tabindex="-1" role="status" autofocus>
           <p>Checkout was not sent. No card was charged.</p>
           <p><a href="/assessments/<%= assessmentId %>">Open this assessment</a> after the report entitlement exists. The full list appears on that page.</p>
