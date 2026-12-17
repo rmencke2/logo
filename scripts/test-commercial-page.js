@@ -178,7 +178,7 @@ async function main() {
     assert.match(created.body, /href="https:\/\/c\.example\/docs"/);
     assert.equal(created.body.includes('d.example/docs'), false);
     assert.equal(created.body.includes('e.example/docs'), false);
-    assert.equal((created.body.match(/task term\(s\) matched catalog text/g) || []).length, 3);
+    assert.equal((created.body.match(/task term\(s\) matched catalog text/g) || []).length, 0);
     assert.equal((created.body.match(/Matched terms: reconcile, inbound, invoices\./g) || []).length, 3);
     assert.equal(created.body.includes('Unmatched terms:'), false);
     assert.equal((created.body.match(/The stored use case does not include the matched terms, so fit scores half its weight, rounded to 13 of 25\./g) || []).length, 3);
@@ -191,6 +191,7 @@ async function main() {
     assert.equal((created.body.match(/Compatibility \d+ of 10/g) || []).length, 3);
     assert.equal((created.body.match(/for this listing/g) || []).length, 0);
     assert.equal((created.body.match(/Price is unknown, so pricing scores 0 of 10\./g) || []).length, 3);
+    assert.equal((created.body.match(/3 of 3 task terms matched catalog text, so relevance scores its full weight, 40 of 40\./g) || []).length, 3);
     assert.equal(created.body.includes('Price is unknown for this listing.'), false);
     assert.equal((created.body.match(/Compatibility is vendor-claimed, so it scores 4 of 10 instead of the full weight\./g) || []).length, 3);
     assert.equal(created.body.includes('Compatibility is vendor-claimed for this listing.'), false);
@@ -209,6 +210,7 @@ async function main() {
     assert.equal((partial.body.match(/Matched terms: reconcile, inbound, invoices\./g) || []).length, 3);
     assert.equal((partial.body.match(/Unmatched terms: acme, fixture\./g) || []).length, 3);
     assert.equal((partial.body.match(/Relevance 24 of 40/g) || []).length, 3);
+    assert.equal((partial.body.match(/3 of 5 task terms matched catalog text, so relevance scores 24 of 40\./g) || []).length, 3);
     assert.equal(partial.body.includes('>e<'), false);
     assert.match(created.body, /browser print command/);
     const printCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'assessment.css'), 'utf8');
@@ -249,7 +251,8 @@ async function main() {
     assert.match(stated.body, /name="existing_software"[^>]*value="Xero, Slack"/);
     assert.match(stated.body, /Budget was given as under \$10k and was not used to rank or price matches/);
     assert.match(stated.body, /name="budget"[^>]*value="under \$10k"/);
-    assert.equal((stated.body.match(/task term\(s\) matched catalog text/g) || []).length, 3);
+    assert.equal((stated.body.match(/task term\(s\) matched catalog text/g) || []).length, 0);
+    assert.equal((stated.body.match(/3 of 3 task terms matched catalog text, so relevance scores its full weight, 40 of 40\./g) || []).length, 3);
 
     const empty = await follow(server, await request(server, {
       method: 'POST',
@@ -273,6 +276,7 @@ async function main() {
     assert.equal(empty.body.includes('Vendor-claimed compatibility is not a verified pass'), false);
     assert.equal(empty.body.includes('for this listing'), false);
     assert.equal(empty.body.includes('pricing scores'), false);
+    assert.equal(empty.body.includes('task terms matched'), false);
     assert.equal(empty.body.includes('.example/docs'), false);
 
     const checkout = await request(server, {
@@ -345,7 +349,7 @@ async function main() {
     assert.match(fullPage.body, /href="https:\/\/a\.example\/docs"/);
     assert.match(fullPage.body, /href="https:\/\/e\.example\/docs"/);
     assert.match(fullPage.body, /aria-label="Evidence for e"/);
-    assert.equal((fullPage.body.match(/task term\(s\) matched catalog text/g) || []).length, 5);
+    assert.equal((fullPage.body.match(/task term\(s\) matched catalog text/g) || []).length, 0);
     assert.equal((fullPage.body.match(/Matched terms: reconcile, inbound, invoices\./g) || []).length, 5);
     assert.equal(fullPage.body.includes('Unmatched terms:'), false);
     assert.equal((fullPage.body.match(/The stored use case does not include the matched terms, so fit scores half its weight, rounded to 13 of 25\./g) || []).length, 5);
@@ -353,6 +357,7 @@ async function main() {
     assert.equal((fullPage.body.match(/The evidence link is vendor-claimed, so evidence scores half its weight, rounded to 8 of 15\./g) || []).length, 5);
     assert.equal((fullPage.body.match(/for this listing/g) || []).length, 0);
     assert.equal((fullPage.body.match(/Price is unknown, so pricing scores 0 of 10\./g) || []).length, 5);
+    assert.equal((fullPage.body.match(/3 of 3 task terms matched catalog text, so relevance scores its full weight, 40 of 40\./g) || []).length, 5);
     assert.equal(fullPage.body.includes('Price is unknown for this listing.'), false);
     assert.equal((fullPage.body.match(/Compatibility is vendor-claimed, so it scores 4 of 10 instead of the full weight\./g) || []).length, 5);
     assert.equal(fullPage.body.includes('Compatibility is vendor-claimed for this listing.'), false);

@@ -100,6 +100,20 @@
           if (points == null || max == null) return 'Compatibility is vendor-claimed, so it does not score its full weight.';
           return 'Compatibility is vendor-claimed, so it scores ' + points + ' of ' + max + ' instead of the full weight.';
         }
+        function relevanceScoreLine(match, weights) {
+          if (!match || !Array.isArray(match.matched_terms) || !match.matched_terms.length) return '';
+          if (!Array.isArray(match.unmatched_terms)) return '';
+          const matched = match.matched_terms.length;
+          const total = matched + match.unmatched_terms.length;
+          const count = matched + ' of ' + total + ' task terms matched catalog text';
+          const points = match.components && typeof match.components.relevance === 'number' ? match.components.relevance : null;
+          const max = weights && typeof weights.relevance === 'number' ? weights.relevance : null;
+          if (points == null || max == null) return count + '.';
+          if (!match.unmatched_terms.length) {
+            return count + ', so relevance scores its full weight, ' + points + ' of ' + max + '.';
+          }
+          return count + ', so relevance scores ' + points + ' of ' + max + '.';
+        }
         function pricingScoreLine(match, weights) {
           const status = match && match.pricing_status;
           if (status !== 'known' && status !== 'unknown') return '';
@@ -124,6 +138,13 @@
             return included + ', so fit scores its full weight, ' + points + ' of ' + max + '.';
           }
           return included + ', so fit scores half its weight, rounded to ' + points + ' of ' + max + '.';
+        }
+        function shownReasons(match, weights) {
+          const items = match && Array.isArray(match.reasons) ? match.reasons : [];
+          if (!relevanceScoreLine(match, weights)) return items;
+          return items.filter(function (reason) {
+            return !/^\d+ task term\(s\) matched catalog text$/.test(String(reason || ''));
+          });
         }
         function shownLimits(match) {
           const items = match && Array.isArray(match.limitations) ? match.limitations : [];
@@ -293,6 +314,10 @@
                   <% if (pricingLine) { %>
                     <p class="assessment-meta"><%= pricingLine %></p>
                   <% } %>
+                  <% const relevanceLine = relevanceScoreLine(match, report.weights); %>
+                  <% if (relevanceLine) { %>
+                    <p class="assessment-meta"><%= relevanceLine %></p>
+                  <% } %>
                   <% if (match.matched_terms && match.matched_terms.length) { %>
                     <p class="assessment-meta">Matched terms: <%= match.matched_terms.join(', ') %>.</p>
                   <% } %>
@@ -303,9 +328,10 @@
                   <% if (fitLine) { %>
                     <p class="assessment-meta"><%= fitLine %></p>
                   <% } %>
-                  <% if (match.reasons && match.reasons.length) { %>
+                  <% const reasons = shownReasons(match, report.weights); %>
+                  <% if (reasons.length) { %>
                     <ul class="assessment-reasons">
-                      <% match.reasons.forEach(function (reason) { %>
+                      <% reasons.forEach(function (reason) { %>
                         <li><%= reason %></li>
                       <% }) %>
                     </ul>
