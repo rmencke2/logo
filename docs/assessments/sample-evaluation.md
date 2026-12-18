@@ -8,11 +8,11 @@ Profiles are synthetic. Catalog evidence was not re-fetched. No model API was ca
 
 | Report | Personalization (20) | Recommendations (20) | Evidence (20) | Actionability (20) | Cost and value (10) | Presentation (10) | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Harbor Ledger | 16 | 16 | 11 | 15 | 8 | 8 | 74 |
-| Northline Goods | 17 | 16 | 10 | 14 | 8 | 8 | 73 |
-| Fieldnote | 18 | 17 | 12 | 16 | 8 | 8 | 79 |
+| Harbor Ledger | 16 | 16 | 15 | 15 | 8 | 8 | 78 |
+| Northline Goods | 17 | 16 | 14 | 14 | 8 | 8 | 77 |
+| Fieldnote | 18 | 17 | 16 | 16 | 8 | 8 | 83 |
 
-Average: (74 + 73 + 79) / 3 = 75.333, reported as 75.3. Release target is 85. The target is missed.
+Average: (78 + 77 + 83) / 3 = 79.333, reported as 79.3. Release target is 85. The target is missed. Evidence moved up after the 18 Dec 2026 fetch because claims were cut to sentences on the pages, and failed fetches were marked failed. It did not reach 20 because prices are still absent and no call was execution-tested. Presentation stays at 8: the PDF has the Influzer mark and a readable layout, and it is still a memo rather than a designed deliverable.
 
 Why the point losses are shared:
 

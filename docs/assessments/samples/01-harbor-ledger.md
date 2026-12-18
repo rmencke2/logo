@@ -55,9 +55,9 @@ Two opportunities are the set. A third was not invented to fill a quota.
 
 Retain QuickBooks Online, Gmail, and Google Drive. Use QuickBooks as the ledger and Drive as the file cabinet. Add nothing until a trial meets the tests in the playbook. Do not add a CRM, Xero, or a helpdesk.
 
-How the work would connect, if a trial is allowed: Gmail is read for bill messages, a draft is prepared, the bookkeeper posts in QuickBooks, and the attachment is filed in Drive. No send scope on Gmail is required for this. The catalog says Gmail send needs a write scope. Do not request that scope for bill entry.
+How the work would connect, if a trial is allowed: Gmail is read for bill messages, a draft is prepared, the bookkeeper posts in QuickBooks, and the attachment is filed in Drive. Zapier's page, fetched 18 Dec 2026, lists Gmail actions that include Send email, Find email, and Create draft. The trial must leave Send email off. The Google Workspace configure page fetched the same day describes remote MCP servers and says tools are rolling out and might be unavailable. It did not restate a specific Gmail send-scope rule, so that catalog sentence is not treated as re-verified.
 
-An agent is optional and later. The catalog's QuickBooks path is the GitHub server `intuit/quickbooks-online-mcp-server`, labeled Official OSS and Pilot, with OAuth via an Intuit developer app and configurable read/write. That is an implementer's project. It is the wrong first week for a firm with no engineer.
+An agent is optional and later. The QuickBooks README was fetched on 18 Dec 2026 from `intuit/quickbooks-online-mcp-server`. It says the server is local, runs as a stdio process on a developer or partner machine, uses OAuth 2.0, and exposes full create, read, update, and delete for 29 entity types. Intuit's developer-portal app setup is required before it runs. That is an implementer's project, and delete access is the wrong first week for a firm with no engineer. The catalog's Pilot label was not on this README.
 
 ## E. Comparison
 
@@ -135,7 +135,7 @@ You prepare bill drafts for a bookkeeper. Use only the attachment and email I pa
 
 ## J. Risks
 
-Client ledgers are sensitive. A helpful wrong account code is still wrong if it is posted. Gmail write scope can send mail and is unnecessary here. The QuickBooks catalog entry can write and is only a pilot MCP server. Vendor dependency starts the moment the draft lives in a third-party workflow tool. No tool in this report is certified by Influzer. Compliance with any client engagement letter was not assessed.
+Client ledgers are sensitive. A helpful wrong account code is still wrong if it is posted. Gmail write scope can send mail and is unnecessary here. The fetched QuickBooks README describes delete access on a local developer server. It does not describe a bookkeeper feature. Vendor dependency starts the moment the draft lives in a third-party workflow tool. No tool in this report is certified by Influzer. Compliance with any client engagement letter was not assessed.
 
 ## K. Sources and methodology
 
@@ -143,11 +143,11 @@ Generated 18 Dec 2026. Inputs are the synthetic profile in this file. Assumption
 
 | Source | Subject | Confidence | Observed |
 | --- | --- | --- | --- |
-| https://github.com/intuit/quickbooks-online-mcp-server | QuickBooks MCP, OAuth, configurable read/write, Pilot | Vendor-reported in the catalog seed | Seed file, not re-fetched on 18 Dec 2026 |
-| https://developer.xero.com/documentation/guides/mcp/ | Xero as the accounting alternative | Vendor-reported | Seed file |
-| https://developers.google.com/workspace/guides/configure-mcp-servers | Gmail OAuth and send scope | Vendor-reported | Seed file |
-| https://developers.google.com/workspace/guides/mcp-server-tools | Drive read/write, no delete tool listed | Vendor-reported | Seed file |
-| https://zapier.com/mcp | Zapier listed connector | Vendor-reported | Seed file |
-| https://docs.n8n.io/connect/connect-to-n8n-mcp-server | n8n listed connector | Vendor-reported | Seed file |
+| https://github.com/intuit/quickbooks-online-mcp-server and the raw README | Local stdio server, OAuth, full CRUD including delete, Intuit developer app required | Verified documentation | Fetched 18 Dec 2026 |
+| https://developer.xero.com/documentation/guides/mcp/ | Xero MCP guide | Not re-verified. The fetch returned the text "Not Authorized." | Fetch failed 18 Dec 2026. Catalog claim only. |
+| https://developers.google.com/workspace/guides/configure-mcp-servers | Remote Workspace MCP servers, tools rolling out | Verified documentation of that sentence. Send-scope rule not on the fetched page. | Fetched 18 Dec 2026 |
+| https://developers.google.com/workspace/guides/mcp-server-tools | Nine generally available Workspace toolsets. Drive delete behavior was not restated. | Verified documentation of the toolset sentence. Catalog delete claim not re-verified. | Fetched 18 Dec 2026 |
+| https://zapier.com/mcp | Managed OAuth, and Gmail actions that include Send email | Verified documentation of the marketing page. Not an execution test. | Fetched 18 Dec 2026 |
+| https://docs.n8n.io/connect/connect-to-n8n-mcp-server | User-scoped workflow access, previews rather than full workflow data | Verified documentation | Fetched 18 Dec 2026 |
 
-Methodology: an agent read the catalog and applied the readiness rubric and the labor formula. No provider was added that is absent from the catalog. No price was filled in. Limitations: docs were not re-fetched, so a page may have changed; compatibility was not execution-tested; ROI cannot be estimated until a software price and a timed pilot exist. Further validation required: the vendor's current price, and one timed week of bills.
+Methodology: the catalog supplied the candidate list. The pages above were fetched on 18 Dec 2026 and the claims were narrowed to sentences on those pages. No provider was added. No price was filled in. Compatibility was not execution-tested. ROI cannot be estimated until a software price and a timed pilot exist. The fetch log is `docs/assessments/evidence-register.md`.

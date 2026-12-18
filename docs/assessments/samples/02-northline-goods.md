@@ -10,7 +10,7 @@ Northline Goods is a 50-person e-commerce company. Customer data must stay in th
 
 The bottleneck is lookup and copy, not the lack of a helpdesk product. Keep Shopify and Klaviyo. Do not add Mailchimp or a new support suite in this window.
 
-The agent path is not confirmed suitable. The catalog does not store a region for Shopify, Klaviyo, or Gmail, so an EU-only processing requirement cannot be checked. Until a vendor document shows where this data is processed, do not connect an agent to orders or customer mail.
+The agent path is not confirmed suitable. Pages for Shopify, Klaviyo, and Gmail were fetched on 18 Dec 2026. None of those pages states where order or mailbox data is processed. Intercom's fetched page does name US and EU endpoints, and says AU workspaces are not supported. Northline does not use Intercom, and a new helpdesk is still the wrong project for this 60-day window. Until a page for a tool they already use states the processing location, do not connect an agent to orders or customer mail.
 
 The action that does not wait on that evidence is a manual change: a Shopify search the support team repeats the same way, and a stop to maintaining a second list in the sheet when Shopify already shows the order.
 
@@ -51,7 +51,7 @@ They did not name Zendesk, Freshdesk, or Intercom. The pain is status lookup, no
 
 Retain Shopify, Klaviyo, and Gmail. Use Shopify as the order record so the sheet is not a second system of record. Add no support suite and no second email tool. Add no agent until residency evidence exists.
 
-How the manual path connects: the person searches Shopify, writes the reply in Gmail from the checklist, and leaves Klaviyo for the marketing mail it already sends. No MCP server is in this path. Shopify's catalog evidence is a developer AI toolkit (`https://shopify.dev/docs/api/ai-toolkit`), with OAuth and read/write that varies by server, readiness marked Ready*. That is not a confirmation that an operations person can turn on a safe, EU-resident agent.
+How the manual path connects: the person searches Shopify, writes the reply in Gmail from the checklist, and leaves Klaviyo for the marketing mail it already sends. No MCP server is in this path. The Shopify page fetched on 18 Dec 2026 is the developer AI Toolkit, listing Shopify MCP next to the CLI, Admin API, and app packages. It does not say an operations person can turn on an EU-resident agent, and it does not state a processing region. Klaviyo's MCP page, fetched the same day, says it was last updated 2026-09-04 and points at a tool list that marks some tools read-only. That is not a residency statement.
 
 ## E. Comparison
 
@@ -125,7 +125,7 @@ Draft a short order-status reply from the order facts I paste. Do not invent tra
 
 ## J. Risks
 
-Order and mailbox data are personal data. An unverified residency claim would be a false assurance, so this report does not make one. A connector with write access can refund or edit if those tools are enabled; the catalog says Shopify read/write varies by server. Klaviyo's private API key must not be placed in a support prompt. The sheet can drift from Shopify and cause a wrong reply. No certification is claimed for Shopify, Klaviyo, or Gmail.
+Order and mailbox data are personal data. An unverified residency claim would be a false assurance, so this report does not make one. A connector with write access can refund or edit if those tools are enabled. The fetched Shopify page does not list a refund tool, and it also does not promise that writes are absent. Klaviyo's private API key must not be placed in a support prompt. The catalog's private-key sentence was not the sentence on the fetched MCP page, so it is not treated as re-verified. The sheet can drift from Shopify and cause a wrong reply. No certification is claimed for Shopify, Klaviyo, or Gmail.
 
 ## K. Sources and methodology
 
@@ -133,10 +133,11 @@ Generated 18 Dec 2026. The EU rule, the 12 hours, the $28 rate, the 400 tickets,
 
 | Source | Subject | Confidence | Observed |
 | --- | --- | --- | --- |
-| https://shopify.dev/docs/api/ai-toolkit | Shopify AI toolkit, OAuth, variable read/write | Vendor-reported in the seed | Not re-fetched |
-| https://developers.klaviyo.com/en/docs/klaviyo_mcp_server | Klaviyo OAuth or private key | Vendor-reported | Not re-fetched |
-| https://developers.google.com/workspace/guides/configure-mcp-servers | Gmail scopes | Vendor-reported | Not re-fetched |
-| https://www.zendesk.com | Stored Zendesk docs URL, homepage only | Unknown as MCP evidence | Not used as a recommendation |
-| https://mailchimp.com/developer/mcp/guides/connect | Mailchimp, cited only as the tool not to add | Vendor-reported | Not re-fetched |
+| https://shopify.dev/docs/api/ai-toolkit | Developer AI Toolkit. No processing region on the page. | Verified documentation of what the page is. Not a residency pass. | Fetched 18 Dec 2026 |
+| https://developers.klaviyo.com/en/docs/klaviyo_mcp_server | Page last updated 2026-09-04. Some tools are described as read-only. No processing region. | Verified documentation of those sentences. OAuth-or-key catalog sentence not re-verified. | Fetched 18 Dec 2026 |
+| https://developers.google.com/workspace/guides/configure-mcp-servers | Remote servers, tools rolling out. No EU processing statement. | Verified documentation | Fetched 18 Dec 2026 |
+| https://developers.intercom.com/docs/guides/mcp | US and EU endpoints exist. AU is not supported. | Verified documentation. Not a recommendation to buy Intercom. | Fetched 18 Dec 2026 |
+| https://www.zendesk.com | Marketing homepage. No MCP setup steps. | Unknown as MCP evidence | Fetched 18 Dec 2026 |
+| https://mailchimp.com/developer/mcp/guides/connect | Read is on by default. Write and Send stay off until sign-in. | Verified documentation. Still not a tool to add. | Fetched 18 Dec 2026 |
 
-Methodology: catalog constraints were applied before any workflow was called suitable. The agent path failed the residency check and was labeled not confirmed. Labor math was withheld for that reason. No provider outside the catalog was introduced. Further validation: a current data-processing statement for any tool that would see orders, and one timed week of the checklist.
+Methodology: the pages were fetched before the agent path was called suitable. None of the tools Northline already uses states an EU processing location, so the agent path stays not confirmed. Intercom's region sentence shows what a passing page looks like, and it does not justify a new helpdesk. Labor math stays withheld. No price was filled in. Further validation: a data-processing statement for Shopify or Gmail, and one timed week of the checklist.

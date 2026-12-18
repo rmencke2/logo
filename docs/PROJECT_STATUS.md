@@ -33,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The owner reviews the three synthetic premium samples and `docs/assessments/sample-evaluation.md`. Average rubric score is 75.3 of 100. The 85 release bar is not met. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
+The owner reviews the three synthetic premium samples and `docs/assessments/sample-evaluation.md`. After a fetch of the cited pages on 18 Dec 2026, the author-scored average is 79.3 of 100. The 85 release bar is not met. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

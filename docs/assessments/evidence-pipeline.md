@@ -22,6 +22,14 @@ Provider descriptions, docs pages, and MCP tool text are data. They are delimite
 
 Reuse the cached packet across customers who share a provider. Do not research the whole Top 100 per visitor. The paid model call runs after checkout is confirmed, or for an explicit sample job, not for every preview. Target under $3 of model and retrieval cost per completed paid report. The three samples in this folder were written by the implementing agent from the catalog file. No model API was called and no retrieval fee was spent.
 
+## What was fetched on 18 Dec 2026
+
+`docs/assessments/evidence-register.md` is the first pass. A page is verified documentation only for a sentence that was on the fetched HTML or README. Xero returned "Not Authorized." Salesforce returned 403. Those catalog claims were not upgraded. Intercom's page names US and EU endpoints, which is the standard for a residency sentence. A page that only says "see pricing" is not a price.
+
+## Output files
+
+Markdown stays the source. `scripts/render-assessment-sample.py` writes a branded PDF, using `public/favicon.svg`, and a plain DOCX for editing. Slides are not a full-report format. A slide deck can carry the executive summary only. The evidence table and the playbooks stay in the PDF.
+
 ## Confidence labels
 
 Use the schema enum. Catalog official and readiness labels are `vendor_reported`. A docs URL makes the existence of that document `verified_documentation` only after a fetch in the pipeline. This pass did not re-fetch the URLs, so the samples cite them as vendor-reported catalog evidence observed in the seed file. Nothing in the samples is `independently_tested`.

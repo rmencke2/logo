@@ -67,13 +67,13 @@ Decision: where should the support draft live?
 
 | Option | Price | Compatibility | Implementation | Security note | Fit |
 | --- | --- | --- | --- | --- | --- |
-| Intercom, already in place, human sends | Pricing not verified | In use. Catalog: OAuth or API key, write limited to notes and articles. Not execution-tested. | Engineering already planned | Send stays human | Recommended queue |
+| Intercom, already in place, human sends | Pricing not verified | Fetched 18 Dec 2026: US and EU endpoints, AU not supported. The write-limited-to-notes catalog sentence was not on that page. | Engineering already planned | Use the US endpoint for a US workspace. Send stays human. | Recommended queue |
 | Intercom Fin, named in the catalog product string | Pricing not verified. Contact vendor. | No test result in the catalog | A vendor product, not this team's first build | Would process tickets inside Intercom. Certification not evidenced. | Do not buy from this assessment |
-| Move the queue to Zendesk or Freshdesk | Pricing not verified | A new queue. Zendesk's stored URL is only the homepage. Freshdesk is a listed pilot with API key auth. | Migration of 150 people's support | Another processor, no certification claim | Do not switch |
+| Move the queue to Zendesk or Freshdesk | Pricing not verified. Freshdesk's page points at a pricing article that was not opened. | Zendesk's fetched URL is a marketing homepage. Freshdesk's fetched article says the integration is generally available starting 10 Sep 2026. | Migration of 150 people's support | Another processor, no certification claim | Do not switch |
 
 Recommendation: keep Intercom and draft beside it. Fin may be worth a later price check. It is not a finding of this report. Listing rank was not a factor.
 
-Second decision, sales notes: HubSpot draft versus Salesforce. Salesforce evidence is https://developer.salesforce.com/blogs/2026/04/salesforce-hosted-mcp-servers-are-now-generally-available, vendor-reported GA, OAuth. Fit for a company already on HubSpot: poor, because the stated problem is late notes, not a missing CRM. Price comparison: not available.
+Second decision, sales notes: HubSpot draft versus Salesforce. HubSpot's page, fetched 18 Dec 2026, says writes wait for approval and every change is logged, and that the server has been in production for over a year. That matches a human save. It is not a price and it is not a test Influzer ran. The Salesforce blog returned HTTP 403, so its GA claim stays catalog-only and was not re-verified. Fit for a company already on HubSpot remains poor, because the stated problem is late notes. Price comparison: not available.
 
 ## F. Estimated investment
 
@@ -188,7 +188,7 @@ Add a Stripe read for subscription status using a restricted key from the enviro
 
 ## J. Risks
 
-Wrong docs create wrong answers that a tired reviewer may send. Intercom, HubSpot, and Stripe can all write if the credential is wide. Stripe's catalog entry explicitly includes refunds in preview. Customer names in notes and tickets are personal data. US-only was stated; no finer residency rule was stated, so none was invented. Vendor SOC reports were not read. A questionnaire the company sends to vendors is not a certification of those vendors. Slack was retained and not given new scopes, so it is not a new risk in this plan.
+Wrong docs create wrong answers that a tired reviewer may send. Intercom, HubSpot, and Stripe can all write if the credential is wide. Stripe's MCP docs, fetched 18 Dec 2026, label the server Public preview and list "Create a refund" among supported methods. Treasury send and transfer tools on that page are marked Human confirmation. The refund line sits in a tool list, and this report does not claim the page attaches Human confirmation to the refund itself. Customer names in notes and tickets are personal data. US-only was stated; no finer residency rule was stated, so none was invented. Vendor SOC reports were not read. A questionnaire the company sends to vendors is not a certification of those vendors. Slack was retained and not given new scopes, so it is not a new risk in this plan.
 
 ## K. Sources and methodology
 
@@ -196,12 +196,13 @@ Generated 18 Dec 2026. The headcount, hours, and rates are synthetic profile inp
 
 | Source | Subject | Confidence | Observed |
 | --- | --- | --- | --- |
-| https://developers.notion.com/guides/mcp/overview | Notion MCP, OAuth or integration token | Vendor-reported in the seed | Not re-fetched |
-| https://github.com/github/github-mcp-server | GitHub MCP, OAuth or PAT, configurable toolsets | Vendor-reported | Not re-fetched |
-| https://developers.intercom.com/docs/guides/mcp | Intercom, write limited to notes and articles | Vendor-reported | Not re-fetched |
-| https://docs.stripe.com/mcp | Stripe, refunds and Treasury in preview | Vendor-reported | Not re-fetched |
-| https://developers.hubspot.com/ai-tools/mcp | HubSpot, some objects read-only | Vendor-reported | Not re-fetched |
-| https://docs.slack.dev/ai/slack-mcp-server | Slack, retained, not expanded | Vendor-reported | Not re-fetched |
-| https://developer.salesforce.com/blogs/2026/04/salesforce-hosted-mcp-servers-are-now-generally-available | Salesforce, cited as the CRM not to add | Vendor-reported | Not re-fetched |
+| https://developers.notion.com/guides/mcp/overview | Notion MCP overview. The catalog sentence about Business or Enterprise tokens was not on this page. | Verified documentation that an MCP overview exists. Token claim not re-verified. | Fetched 18 Dec 2026 |
+| https://github.com/github/github-mcp-server README | Official server. Can read repositories and manage issues and pull requests. | Verified documentation of the README. Not an execution test. | Fetched 18 Dec 2026 |
+| https://developers.intercom.com/docs/guides/mcp | US and EU endpoints. AU not supported. Notes-only write was not on this page. | Verified documentation of the region sentence. | Fetched 18 Dec 2026 |
+| https://docs.stripe.com/mcp | Public preview. "Create a refund" is listed. Treasury sends are marked Human confirmation. | Verified documentation of those words. Refund confirmation was not clearly attached. | Fetched 18 Dec 2026 |
+| https://developers.hubspot.com/ai-tools/mcp | Writes wait for approval and are logged. OAuth. In production for over a year, as the page states. | Verified documentation. Not an Influzer test. | Fetched 18 Dec 2026 |
+| https://docs.slack.dev/ai/slack-mcp-server | Slack MCP overview. Not given new scopes in this plan. | Verified documentation that the page exists. | Fetched 18 Dec 2026 |
+| https://developer.salesforce.com/blogs/2026/04/salesforce-hosted-mcp-servers-are-now-generally-available | Salesforce GA blog | Not re-verified. HTTP 403. | Fetch failed 18 Dec 2026 |
+| https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk | Generally available starting 10 Sep 2026. Price is on a page that was not opened. | Verified documentation of the availability date. Price unknown. | Fetched 18 Dec 2026 |
 
-Methodology: two labor pools were calculated separately with the shared formula. Providers came from the catalog. Fin was not given a price or a recommendation to buy. The Stripe playbook is conditional because the stored access note includes refunds. Further validation: re-fetch the five docs before an engineer builds, confirm credentials cannot refund or auto-send, and replace the 25/40/55 shares with the timed hours from days 60 and 90.
+Methodology: two labor pools were calculated separately with the shared formula. Providers came from the catalog, then the pages were fetched and claims were cut back to sentences on those pages. Fin was not given a price. The Stripe playbook stays conditional because the fetched page lists Create a refund. Further validation: open Freshdesk's pricing page before anyone quotes it, confirm a Stripe credential cannot call Create a refund, and replace the 25/40/55 shares with timed hours.
