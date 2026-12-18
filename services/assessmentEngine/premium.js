@@ -4,6 +4,9 @@ const { runAssessment } = require('./pipeline');
 const { loadRegistry, loadPrompt } = require('./promptRegistry');
 const { validateWorkflows, validatePlans, interpretEvaluation } = require('./schemas');
 const { checkReport } = require('./quality');
+const { completionCeilingUsd, roundUsd } = require('./pricing');
+
+const INPUT_ALLOWANCE_USD = 0.25;
 
 function knownUrls(report) {
   const urls = new Set();
@@ -168,9 +171,13 @@ function composeMarkdown(report, prose) {
   return lines.join('\n');
 }
 
+function profileNameFor(stage) {
+  return stage === 'independent-evaluator' ? 'evaluation' : 'reasoning';
+}
+
 async function callStage(provider, stage, input, config) {
   const prompt = loadPrompt(stage);
-  const profileName = stage === 'independent-evaluator' ? 'evaluation' : 'reasoning';
+  const profileName = profileNameFor(stage);
   const model = config?.models?.[profileName]?.model || null;
   const started = Date.now();
   const result = await provider.complete({
@@ -180,12 +187,31 @@ async function callStage(provider, stage, input, config) {
     model,
     max_tokens: config?.models?.[profileName]?.max_tokens,
     timeout_ms: config?.models?.[profileName]?.timeout_ms,
+    reasoning_effort: config?.models?.[profileName]?.reasoning_effort,
   });
   return {
     prompt,
     result,
     latency_ms: Date.now() - started,
   };
+}
+
+function rollupCost(manifest) {
+  const stages = manifest.stages;
+  manifest.tokens = stages.reduce((tokens, stage) => ({
+    input: tokens.input + (stage.input_tokens || 0),
+    output: tokens.output + (stage.output_tokens || 0),
+    cached_input: tokens.cached_input + (stage.cached_input_tokens || 0),
+    cache_write: tokens.cache_write + (stage.cache_write_tokens || 0),
+    reasoning: tokens.reasoning + (stage.reasoning_tokens || 0),
+  }), { input: 0, output: 0, cached_input: 0, cache_write: 0, reasoning: 0 });
+  if (!stages.length) return;
+  const missing = stages.some((stage) => stage.cost_usd == null);
+  manifest.cost_usd = missing ? null : roundUsd(stages.reduce((sum, stage) => sum + stage.cost_usd, 0));
+  if (missing) manifest.cost_status = 'unknown';
+  else if (stages.some((stage) => stage.cost_status === 'partial_unknown' || stage.unmetered_attempts > 0)) manifest.cost_status = 'partial_unknown';
+  else if (stages.some((stage) => stage.cost_status === 'usage_inconsistent')) manifest.cost_status = 'usage_inconsistent';
+  else manifest.cost_status = 'configured_rate';
 }
 
 async function runPremiumAssessment(input, options = {}) {
@@ -202,7 +228,7 @@ async function runPremiumAssessment(input, options = {}) {
     stages: [],
     repairs: 0,
     dropped: [],
-    tokens: { input: 0, output: 0 },
+    tokens: { input: 0, output: 0, cached_input: 0, cache_write: 0, reasoning: 0 },
     cost_usd: null,
     cost_status: 'unknown',
   };
@@ -226,31 +252,71 @@ async function runPremiumAssessment(input, options = {}) {
     })),
   };
 
-  async function tracked(stage, packet) {
-    const call = await callStage(provider, stage, packet, options.config);
+  function recordStage(stage, prompt, result, latency) {
     manifest.stages.push({
       stage,
-      prompt: call.prompt.id,
-      prompt_version: call.prompt.version,
-      prompt_sha256: call.prompt.sha256,
-      model: call.result.model || null,
-      request_id: call.result.request_id || null,
-      used: call.result.used === true,
-      attempts: call.result.attempts || 1,
-      input_tokens: call.result.input_tokens || 0,
-      output_tokens: call.result.output_tokens || 0,
-      cost_usd: call.result.cost_usd,
-      cost_status: call.result.cost_status || 'unknown',
-      latency_ms: call.latency_ms,
+      prompt: prompt.id,
+      prompt_version: prompt.version,
+      prompt_sha256: prompt.sha256,
+      model: result.model || null,
+      request_id: result.request_id || null,
+      request_ids: result.request_ids || [],
+      used: result.used === true,
+      attempts: result.attempts || 1,
+      unmetered_attempts: result.unmetered_attempts || 0,
+      input_tokens: result.input_tokens || 0,
+      cached_input_tokens: result.cached_input_tokens || 0,
+      cache_write_tokens: result.cache_write_tokens || 0,
+      output_tokens: result.output_tokens || 0,
+      reasoning_tokens: result.reasoning_tokens || 0,
+      long_context: result.long_context === true,
+      rate_id: result.rate_id || null,
+      cost_usd: result.cost_usd,
+      cost_status: result.cost_status || 'unknown',
+      latency_ms: latency,
     });
-    manifest.tokens.input += call.result.input_tokens || 0;
-    manifest.tokens.output += call.result.output_tokens || 0;
-    if (call.result.used !== true) {
-      const error = new Error(`${stage} did not use a model`);
-      error.code = 'degraded_fallback';
+    rollupCost(manifest);
+  }
+
+  function assertRoom(stage) {
+    if (options.maxCostUsd == null) return;
+    const profileName = profileNameFor(stage);
+    const model = options.config?.models?.[profileName]?.model;
+    const maxTokens = options.config?.models?.[profileName]?.max_tokens;
+    const outputCap = completionCeilingUsd(model, maxTokens);
+    if (outputCap == null) return;
+    const spent = manifest.stages.reduce((sum, item) => sum + (item.cost_usd || 0), 0);
+    if (spent + outputCap + INPUT_ALLOWANCE_USD > options.maxCostUsd) {
+      const error = new Error('Assessment cost ceiling reached');
+      error.code = 'cost_ceiling';
       throw error;
     }
-    return call.result.json;
+  }
+
+  async function tracked(stage, packet) {
+    assertRoom(stage);
+    const started = Date.now();
+    let recorded = false;
+    try {
+      const call = await callStage(provider, stage, packet, options.config);
+      recordStage(stage, call.prompt, call.result, call.latency_ms);
+      recorded = true;
+      if (call.result.used !== true) {
+        const error = new Error(`${stage} did not use a model`);
+        error.code = 'degraded_fallback';
+        throw error;
+      }
+      return call.result.json;
+    } catch (error) {
+      if (!recorded && error.result) recordStage(stage, loadPrompt(stage), error.result, Date.now() - started);
+      throw error;
+    }
+  }
+
+  function seal(publishable) {
+    rollupCost(manifest);
+    manifest.outcome = publishable ? 'passed_gates' : 'rejected';
+    report.run = manifest;
   }
 
   try {
@@ -290,7 +356,7 @@ async function runPremiumAssessment(input, options = {}) {
       manifest.live_validation = options.live === true;
       report.methodology.model_called = true;
       report.methodology.degraded_fallback = true;
-      report.run = manifest;
+      seal(false);
       return { status: 'complete', publishable: false, live_validation: manifest.live_validation === true, report, manifest };
     }
     const prose = await tracked('report-author', { ...profilePacket, workflows: workflowCheck.workflows });
@@ -318,15 +384,10 @@ async function runPremiumAssessment(input, options = {}) {
     });
     const evaluation = interpretEvaluation(evaluationJson);
     manifest.evaluation = evaluation;
-    const costs = manifest.stages.map((stage) => stage.cost_usd).filter((value) => value != null);
-    if (costs.length === manifest.stages.length && costs.length) {
-      manifest.cost_usd = Math.round(costs.reduce((sum, value) => sum + value, 0) * 10000) / 10000;
-      manifest.cost_status = 'configured_rate';
-    }
     manifest.live_validation = options.live === true;
-    report.run = manifest;
     const publishable = quality.acceptable && evaluation.ok;
     manifest.quality_failures = quality.failures.map((item) => item.code);
+    seal(publishable);
     return {
       status: 'complete',
       publishable,
@@ -341,7 +402,7 @@ async function runPremiumAssessment(input, options = {}) {
     report.methodology.degraded_fallback = true;
     manifest.blocked = error.code || error.message;
     manifest.live_validation = options.live === true && called;
-    report.run = manifest;
+    seal(false);
     return { status: 'failed', publishable: false, live_validation: manifest.live_validation === true, report, manifest, error: { code: error.code || 'failed', message: error.message } };
   }
 }

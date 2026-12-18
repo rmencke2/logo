@@ -20,9 +20,7 @@ function premiumDocument(report) {
     if (!line.trim()) return '';
     return `<p>${escapeHtml(line)}</p>`;
   }).join('\n');
-  const banner = report.run?.live_validation === true
-    ? 'Internal QA rendering. A live model ran. Not publishable until release review.'
-    : 'Internal QA rendering. Not publishable. Not a live model assessment.';
+  const banner = liveBanner(report);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(report.company_name)} — Influzer</title>
 <style>
@@ -41,6 +39,16 @@ svg { height: auto; display: block; margin: 8px 0 16px; }
 ${body}
 <footer>influzer.ai · internal QA · not publishable · prices not verified</footer>
 </body></html>`;
+}
+
+function liveBanner(report) {
+  if (report.run?.live_validation === true && report.run?.outcome === 'rejected') {
+    return 'Internal QA. This live model output was rejected by the quality harness. Not publishable.';
+  }
+  if (report.run?.live_validation === true) {
+    return 'Internal QA. A live model ran. Not publishable until release review.';
+  }
+  return 'Internal QA rendering. Not publishable. Not a live model assessment.';
 }
 
 function renderHtml(report) {
@@ -92,7 +100,7 @@ footer.running { position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px;
 </style></head><body>
 <header class="brand">${LOGO}<div>influzer<span>.ai</span></div></header>
 <p class="kicker">AI Business Assessment</p>
-<p class="banner">${report.run?.live_validation === true ? 'Internal QA rendering. A live model ran. Not publishable until release review.' : (report.run ? 'Internal QA rendering. Not publishable. Not a live model assessment.' : 'Sample assessment. Not a quotation.')}</p>
+<p class="banner">${report.run ? liveBanner(report) : 'Sample assessment. Not a quotation.'}</p>
 <h1>${escapeHtml(report.company_name)}</h1>
 <p>${escapeHtml(report.summary || '')}</p>
 <h2>Findings</h2>

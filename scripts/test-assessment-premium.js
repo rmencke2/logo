@@ -6,6 +6,7 @@ const http = require('http');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const { createOpenAICompatible } = require('../services/assessmentEngine/providers/openaiCompatible');
+const { priceUsage, completionCeilingUsd } = require('../services/assessmentEngine/pricing');
 const { runPremiumAssessment } = require('../services/assessmentEngine/premium');
 const { renderHtml } = require('../services/assessmentEngine/html');
 const { checkRenderedParity } = require('../services/assessmentEngine/quality');
@@ -103,7 +104,33 @@ async function main() {
   assert.equal(blockedLive.status, 2);
   assert.match(blockedLive.stderr, /ASSESSMENT_MODEL_API_KEY/);
   assert.equal(blockedLive.stderr.includes('sk-'), false);
+  const astra = priceUsage({
+    prompt_tokens: 1000,
+    completion_tokens: 500,
+    prompt_tokens_details: { cached_tokens: 200, cache_write_tokens: 100 },
+    completion_tokens_details: { reasoning_tokens: 300 },
+  }, 'gpt-6.3-astra');
+  assert.equal(astra.usd, 0.0267);
+  assert.equal(astra.reasoning_tokens, 300);
+  assert.equal(astra.status, 'configured_rate');
+  assert.notEqual(astra.usd, 0.0387);
+  const sol = priceUsage({
+    prompt_tokens: 1000,
+    completion_tokens: 500,
+    prompt_tokens_details: { cached_tokens: 200, cache_write_tokens: 100 },
+    completion_tokens_details: { reasoning_tokens: 300 },
+  }, 'gpt-6.2-sol');
+  assert.equal(sol.usd, 0.0067);
+  assert.equal(sol.rate_id, 'gpt-6.2-sol');
+  const longAstra = priceUsage({ prompt_tokens: 272001, completion_tokens: 1 }, 'gpt-6.3-astra');
+  assert.equal(longAstra.long_context, true);
+  assert.equal(longAstra.usd, 4.3521);
+  assert.equal(completionCeilingUsd('gpt-6.3-astra', 25000), 1);
+  assert.equal(completionCeilingUsd('gpt-6.2-sol', 12000), 0.12);
+
   let rateHits = 0;
+  let meteredHits = 0;
+  const seenBodies = [];
   const server = await listen((req, res) => {
     const chunks = [];
     req.on('data', (chunk) => chunks.push(chunk));
@@ -117,6 +144,32 @@ async function main() {
         return;
       }
       try {
+      seenBodies.push(body);
+      if (body.messages?.[1]?.content?.includes('"probe":"metered"')) {
+        meteredHits += 1;
+        if (meteredHits === 1) {
+          res.writeHead(500, { 'content-type': 'application/json', connection: 'close' });
+          res.end(JSON.stringify({
+            id: 'req-meter-1',
+            usage: { prompt_tokens: 10, completion_tokens: 10 },
+            error: 'unavailable',
+          }));
+          return;
+        }
+        res.writeHead(200, { 'content-type': 'application/json', connection: 'close' });
+        res.end(JSON.stringify({
+          id: 'req-meter-2',
+          model: 'gpt-6.2-sol',
+          choices: [{ message: { content: '{"ok":true}' } }],
+          usage: {
+            prompt_tokens: 10,
+            completion_tokens: 10,
+            prompt_tokens_details: { cached_tokens: 0, cache_write_tokens: 0 },
+            completion_tokens_details: { reasoning_tokens: 4 },
+          },
+        }));
+        return;
+      }
       if (body.messages?.[1]?.content?.includes('"probe":"rate"')) {
         rateHits += 1;
         if (rateHits === 1) {
@@ -174,8 +227,42 @@ async function main() {
   assert.equal(rated.output_tokens, 500);
   assert.equal(rated.cost_usd, 0.006);
   assert.equal(rated.cost_status, 'configured_rate');
+  assert.equal(seenBodies[0].max_tokens, undefined);
+  assert.equal(seenBodies[0].temperature, undefined);
+  assert.equal(seenBodies[0].max_completion_tokens, 2000);
+  assert.equal(seenBodies[0].response_format.type, 'json_object');
+
+  const cardProvider = createOpenAICompatible({
+    apiKey: 'test-key',
+    baseUrl: `http://127.0.0.1:${port}/v1`,
+    model: 'gpt-6.2-sol',
+    retryDelayMs: 0,
+  });
+  const metered = await cardProvider.complete({ system: 'id: business-analysis', input: { probe: 'metered' }, model: 'gpt-6.2-sol' });
+  assert.equal(metered.attempts, 2);
+  assert.equal(metered.input_tokens, 20);
+  assert.equal(metered.output_tokens, 20);
+  assert.equal(metered.reasoning_tokens, 4);
+  assert.equal(metered.cost_usd, 0.0002);
+  assert.equal(metered.rate_id, 'gpt-6.2-sol');
+  assert.equal(metered.request_ids[0], 'req-meter-1');
 
   await assert.rejects(provider.complete({ system: 'id: business-analysis', input: { probe: 'bad' } }), (error) => error.code === 'bad_response');
+
+  const capped = await runPremiumAssessment(harbor, {
+    provider,
+    maxCostUsd: 0,
+    config: {
+      models: {
+        reasoning: { model: 'gpt-6.3-astra', max_tokens: 2000 },
+        evaluation: { model: 'gpt-6.2-sol', max_tokens: 2000 },
+      },
+    },
+  });
+  assert.equal(capped.publishable, false);
+  assert.equal(capped.manifest.blocked, 'cost_ceiling');
+  assert.equal(capped.manifest.stages.length, 0);
+  assert.equal(capped.manifest.outcome, 'rejected');
 
   const blocked = await runPremiumAssessment(harbor);
   assert.equal(blocked.publishable, false);

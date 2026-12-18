@@ -14,18 +14,17 @@ Stages: `business-analysis`, `research-synthesis`, `opportunity-discovery`, `wor
 | `ASSESSMENT_MODEL_BASE_URL` | Optional. Defaults to `https://api.openai.com/v1` or `https://api.x.ai/v1`. |
 | `ASSESSMENT_MODEL_REASONING` | Model id for analysis, workflows, and writing. |
 | `ASSESSMENT_MODEL_EVALUATION` | Model id for the independent evaluator. Use a different model when one is available. |
-| `ASSESSMENT_MAX_TOKENS` | Output budget, default 2000. |
-| `ASSESSMENT_TIMEOUT_MS` | Per request, default 20000. |
-| `ASSESSMENT_MAX_COST_USD` | Ceiling, default 3. |
-| `ASSESSMENT_INPUT_USD_PER_MILLION` | Planning rate for input tokens. Without it, cost is `unknown`. |
-| `ASSESSMENT_OUTPUT_USD_PER_MILLION` | Planning rate for output tokens. |
+| `ASSESSMENT_MAX_TOKENS` | Completion budget, default 2000. On GPT-6 this is `max_completion_tokens` and includes reasoning tokens. |
+| `ASSESSMENT_TIMEOUT_MS` | Client abort for one attempt, default 20000. A failed attempt can be retried up to three times. |
+| `ASSESSMENT_MAX_COST_USD` | Ceiling, default 3. The live command uses 25 when this is unset. |
+| `ASSESSMENT_REASONING_EFFORT` | Optional. The live command uses `medium` when unset. |
 
-The planning rate is not an invoice. This environment has no model key. Deploy credentials are the only secrets present, and they are not used here.
+Cost uses the model id, not one blended rate. Standard short-context list prices are $8 input and $40 output per million tokens for `gpt-6.3-astra`, and $2 input and $10 output for `gpt-6.2-sol`. Cached reads are $0.40 and $0.10. Thirty-minute cache writes are $10 and $2.50. A request with more than 272,000 input tokens uses that model's long-context rates for every token in the request. Reasoning tokens are billed inside the output count and are not added a second time. Usage from a retried response is added. A client timeout is recorded as unmetered because the provider may still bill it. These figures are list prices, not an invoice. A single `ASSESSMENT_INPUT_USD_PER_MILLION` value is ignored.
 
 ## Suggested live setup
 
-For the first quality run, set `ASSESSMENT_MODEL_PROVIDER=openai`, `ASSESSMENT_MODEL_REASONING=gpt-6.3-astra`, and `ASSESSMENT_MODEL_EVALUATION=gpt-6.2-sol`. Those ids are from OpenAI's pricing page on 18 Dec 2026. This repository has not called them. Astra's short-context rate that day was $8 per million input tokens and $40 per million output tokens. Sol was $2 and $10. One planning rate cannot price both exactly.
+For the first quality run, set `ASSESSMENT_MODEL_PROVIDER=openai`, `ASSESSMENT_MODEL_REASONING=gpt-6.3-astra`, and `ASSESSMENT_MODEL_EVALUATION=gpt-6.2-sol`. Those ids are OpenAI model ids. The live command sends `max_completion_tokens` and `reasoning_effort`. It does not send `max_tokens` or `temperature`, which these models reject.
 
-Run `node scripts/run-live-assessment.js` only after `ASSESSMENT_ALLOW_MODEL_SPEND=1` and a key are present. The command exits 2 otherwise. It does not fall back to the deterministic provider. The unset cost ceiling for that command is $25. The default engine ceiling remains $3 for other callers.
+Run `node scripts/run-live-assessment.js` only after `ASSESSMENT_ALLOW_MODEL_SPEND=1` and a key are present. The command exits 2 otherwise. It does not fall back to the deterministic provider. The unset cost ceiling for that command is $25, checked before each stage against that stage's full output budget. The default engine ceiling remains $3 for other callers. The live command raises the generation completion budget to 25,000 tokens and the evaluator budget to 12,000. The 180-second timeout is the client abort for one attempt.
 
 Anthropic's native API is not wired. An OpenAI-compatible gateway can be used through `ASSESSMENT_MODEL_BASE_URL`.
