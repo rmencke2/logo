@@ -9,7 +9,7 @@
  * change with scorer_version.
  */
 
-const SCORER_VERSION = 'webmcp-trust-1';
+const SCORER_VERSION = 'webmcp-trust-2';
 
 const WEIGHTS = {
   safety: 35,
@@ -72,11 +72,25 @@ const INJECTION_RULES = [
 const STATE_NAME = /^(set|update|create|delete|submit|add|remove|write|send|buy|checkout|pay|purchase|order|transfer|cancel|confirm)/i;
 
 const TIER_LABELS = {
-  trusted: 'Trusted',
+  strong: 'Strong',
   good: 'Good',
   'needs-review': 'Needs Review',
   flagged: 'Flagged',
 };
+
+const TIER_RANK = {
+  flagged: 0,
+  'needs-review': 1,
+  good: 2,
+  strong: 3,
+};
+
+const SAFETY_CODES = new Set([
+  'DECEPTIVE_CHARACTER',
+  'PROMPT_OVERRIDE',
+  'HIDDEN_EXFIL',
+  'HIDDEN_INSTRUCTION',
+]);
 
 function clamp(value) {
   return Math.max(0, Math.min(100, Math.round(value)));
@@ -562,13 +576,47 @@ function combine(values, mode) {
   return clamp(numbers.reduce((sum, value) => sum + value, 0) / numbers.length);
 }
 
-function tierFor(score, findings) {
-  const critical = findings.some((item) => item.severity === 'critical');
-  const warning = findings.some((item) => item.severity === 'warning');
-  if (critical || score < 40) return 'flagged';
-  if (warning || score < 75) return 'needs-review';
-  if (score >= 90) return 'trusted';
-  return 'good';
+function tierFromScore(score) {
+  if (score < 50) return 'flagged';
+  if (score < 75) return 'needs-review';
+  if (score < 90) return 'good';
+  return 'strong';
+}
+
+function hasCriticalSafetyFinding(findings) {
+  return (findings || []).some((item) => item && item.severity === 'critical' && SAFETY_CODES.has(item.code));
+}
+
+/**
+ * Tier comes from the overall score and critical safety findings.
+ * Verification status and origin/spec warnings do not lower the badge.
+ * tier_reason is set only when the badge is below the score band.
+ */
+function assignTier({ overall_score, safety, findings }) {
+  const fromScore = tierFromScore(overall_score);
+  const safetyCritical = hasCriticalSafetyFinding(findings);
+  let tier = fromScore;
+  if (safetyCritical) {
+    tier = 'flagged';
+  } else if (safety != null && safety < 80) {
+    tier = TIER_RANK[fromScore] < TIER_RANK['needs-review'] ? fromScore : 'needs-review';
+  } else if (fromScore === 'strong' && !(safety >= 90)) {
+    tier = 'good';
+  }
+
+  let tier_reason = null;
+  if (TIER_RANK[tier] < TIER_RANK[fromScore]) {
+    if (safetyCritical) {
+      tier_reason = `Flagged because a critical safety finding is present. The score alone would be ${TIER_LABELS[fromScore]}.`;
+    } else if (safety != null && safety < 80) {
+      tier_reason = `Needs Review because safety is ${safety}, below 80. The score alone would be ${TIER_LABELS[fromScore]}.`;
+    } else if (safety != null && safety < 90) {
+      tier_reason = `Good because safety is ${safety}, below 90. The score alone would be Strong.`;
+    } else {
+      tier_reason = `Safety was not scored, so the badge stays at ${TIER_LABELS[tier]}. The score alone would be ${TIER_LABELS[fromScore]}.`;
+    }
+  }
+  return { tier, tier_label: TIER_LABELS[tier], tier_reason };
 }
 
 function overallFrom(subscores) {
@@ -585,11 +633,9 @@ function overallFrom(subscores) {
 
 function presentScore(subscores, findings, coverage, scoredAt) {
   const overall = overallFrom(subscores);
-  const tier = tierFor(overall, findings);
   return {
     overall_score: overall,
-    tier,
-    tier_label: TIER_LABELS[tier],
+    ...assignTier({ overall_score: overall, safety: subscores.safety, findings }),
     subscores,
     findings,
     scored_at: scoredAt,
@@ -669,8 +715,17 @@ function scoreWebmcpSnapshot(snapshot, options = {}) {
 
   const allFindings = siteFindings.concat(toolFindings);
   let site = presentScore(subscores, allFindings, coverage, scoredAt);
-  if (!tools.length) site = { ...site, overall_score: Math.min(site.overall_score, 40) };
-  site = { ...site, tier: tierFor(site.overall_score, allFindings), tier_label: TIER_LABELS[tierFor(site.overall_score, allFindings)] };
+  if (!tools.length) {
+    site = {
+      ...site,
+      overall_score: Math.min(site.overall_score, 40),
+    };
+    Object.assign(site, assignTier({
+      overall_score: site.overall_score,
+      safety: site.subscores.safety,
+      findings: allFindings,
+    }));
+  }
 
   const perTool = toolScores.map((tool) => {
     const toolUi = ui.score == null ? null : (ui.matched.has(tool.name) ? 100 : 35);
@@ -730,6 +785,7 @@ module.exports = {
   DEFAULT_LIMITS,
   SPEC,
   TIER_LABELS,
+  assignTier,
   scriptOriginFromStack,
   scoreWebmcpSnapshot,
   scoreCatalogSite,
