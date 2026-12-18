@@ -38,6 +38,31 @@
             <option value="declarative" <%= filters.implementation === 'declarative' ? 'selected' : '' %>>Declarative</option>
           </select>
         </label>
+        <label>Tool surface
+          <select name="tool_surface">
+            <option value="">All</option>
+            <option value="webmcp_ui_tools" <%= filters.tool_surface === 'webmcp_ui_tools' ? 'selected' : '' %>>UI WebMCP tools</option>
+            <option value="server_mcp_tools" <%= filters.tool_surface === 'server_mcp_tools' ? 'selected' : '' %>>Server MCP tools</option>
+          </select>
+        </label>
+        <label>Category
+          <select name="category">
+            <option value="">All</option>
+            <% categories.forEach(function(c) { %>
+              <option value="<%= c.slug %>" <%= filters.category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label>API version
+          <select name="api_version">
+            <option value="">All</option>
+            <option value="navigator.modelContext" <%= filters.api_version === 'navigator.modelContext' ? 'selected' : '' %>>navigator.modelContext</option>
+            <option value="document.modelContext" <%= filters.api_version === 'document.modelContext' ? 'selected' : '' %>>document.modelContext</option>
+            <option value="window.toolManager" <%= filters.api_version === 'window.toolManager' ? 'selected' : '' %>>window.toolManager</option>
+            <option value="declarative-form" <%= filters.api_version === 'declarative-form' ? 'selected' : '' %>>declarative-form</option>
+            <option value="unknown" <%= filters.api_version === 'unknown' ? 'selected' : '' %>>Not detected yet</option>
+          </select>
+        </label>
         <button class="webmcp-btn webmcp-btn--primary" type="submit">Search</button>
       </form>
       <p class="webmcp-note"><%= total.toLocaleString() %> tools</p>
@@ -50,6 +75,8 @@
             <div class="webmcp-badges">
               <span class="webmcp-badge"><%= tool.kind %></span>
               <span class="webmcp-badge"><%= tool.implementation_type %></span>
+              <% if (tool.tool_surface === 'webmcp_ui_tools') { %><span class="webmcp-badge webmcp-badge--ui">UI WebMCP tool</span><% } %>
+              <% if (tool.tool_surface === 'server_mcp_tools') { %><span class="webmcp-badge webmcp-badge--server">Server MCP tool</span><% } %>
               <% if ((tool.required || []).length) { %><span class="webmcp-badge">requires <%= tool.required.join(', ') %></span><% } %>
             </div>
           </a>

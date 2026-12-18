@@ -53,4 +53,10 @@ node scripts/verify-assessment-harness.js
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 
+echo "== webmcp api generations =="
+node scripts/test-webmcp-api-generations.js
+
+echo "== webmcp chatgpt plugin category =="
+node scripts/test-webmcp-mcp-apps.js
+
 echo "verify-native ok"

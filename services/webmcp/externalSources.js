@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebMcpDiscoveryProvider, fetchJson } = require('./discoveryProvider');
 const { normalizeHost, normalizeHttpsUrl, normalizeSite } = require('./normalize');
+const { parseAwesomeReadme } = require('./awesomeSeed');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SOURCES_PATH = path.join(ROOT, 'data', 'webmcp-external-sources.json');
@@ -348,6 +349,33 @@ async function fetchMonitorOnly(source) {
   }
 }
 
+async function fetchAwesomeWebmcp(source) {
+  const md = await fetchText(source.markdown_url);
+  const parsed = parseAwesomeReadme(md);
+  const candidates = [];
+  const seen = new Set();
+  for (const entry of parsed.entries) {
+    if (!entry.crawlable || seen.has(entry.host)) continue;
+    seen.add(entry.host);
+    const c = makeCandidate({
+      host: entry.host,
+      url: entry.url,
+      name: entry.title || entry.host,
+      description: '',
+      site_type: entry.section === 'demos' ? 'demo' : 'live',
+      source_id: source.id,
+      source_name: source.name,
+      source_url: source.markdown_url,
+      raw_ref: entry.url,
+    });
+    if (c) candidates.push(c);
+  }
+  return {
+    candidates,
+    meta: { ...parsed.counts, kept: candidates.length },
+  };
+}
+
 async function fetchGithubCodeSearch(source) {
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
   if (!token) {
@@ -422,6 +450,7 @@ const ADAPTERS = {
   webmcpDirectorySitemap: fetchWebmcpDirectorySitemap,
   registryDevSitemap: fetchRegistryDevSitemap,
   awesomeMarkdown: fetchAwesomeMarkdown,
+  awesomeWebmcp: fetchAwesomeWebmcp,
   genericSitemap: fetchGenericSitemap,
   monitorOnly: fetchMonitorOnly,
   githubCodeSearch: fetchGithubCodeSearch,

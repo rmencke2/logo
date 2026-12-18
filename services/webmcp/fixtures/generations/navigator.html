@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Legacy navigator.modelContext</title></head>
+  <body>
+    <script>
+      navigator.modelContext.provideContext({
+        tools: [{
+          name: 'legacy_context_tool',
+          description: 'Provided by navigator.modelContext.provideContext',
+          inputSchema: {
+            type: 'object',
+            properties: { q: { type: 'string', description: 'Query' } },
+            required: ['q']
+          },
+          annotations: { readOnlyHint: true }
+        }]
+      });
+      navigator.modelContext.registerTool({
+        name: 'legacy_register_tool',
+        description: 'Registered on navigator.modelContext',
+        inputSchema: { type: 'object', properties: { id: { type: 'number' } } },
+        annotations: { readOnlyHint: false },
+        execute: async function () { return { ok: true }; }
+      });
+      document.documentElement.dataset.webmcpReady = '1';
+    </script>
+  </body>
+</html>
