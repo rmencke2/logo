@@ -181,9 +181,20 @@ Daily job: `.github/workflows/monitor-openai-webmcp.yml`. It alerts when Web, iO
 
 ## 11. Trust & Quality score
 
-`services/webmcp/webmcpScorer.js` (`webmcp-trust-1`) scores a page snapshot without rewriting tool text and without rewriting `data/webmcp-sites.json`. Catalog load attaches `trust` to each slim site. A site page scores the full record again so tool findings stay with the schemas.
+`services/webmcp/webmcpScorer.js` (`webmcp-trust-2`) scores a page snapshot without rewriting tool text and without rewriting `data/webmcp-sites.json`. Catalog load attaches `trust` to each slim site. A site page scores the full record again so tool findings stay with the schemas.
 
-`trust` has `overall_score` (0–100), `tier` (`trusted`, `good`, `needs-review`, `flagged`), `subscores` (`safety`, `spec_hygiene`, `origin_permissions`, `ui_parity`), `findings`, `scored_at`, and `scorer_version`. A subscore is `null` when that check had no evidence. Null subscores are left out of the total. The older readiness `score` / `grade` is unchanged.
+`trust` has `overall_score` (0–100), `tier` (`strong`, `good`, `needs-review`, `flagged`), `tier_label`, `tier_reason`, `subscores` (`safety`, `spec_hygiene`, `origin_permissions`, `ui_parity`), `findings`, `scored_at`, and `scorer_version`. A subscore is `null` when that check had no evidence. Null subscores are left out of the total. The older readiness `score` / `grade` is unchanged. Verification stays on the Verified badge and does not change the tier.
+
+The badge follows the score, then safety:
+
+| Badge | Rule |
+|---|---|
+| Flagged | A critical safety finding, or `overall_score` below 50 |
+| Needs Review | `overall_score` 50–74, or safety below 80 |
+| Good | `overall_score` 75–89, with safety at least 80 and no critical safety finding |
+| Strong | `overall_score` at least 90, with safety at least 90 and no critical safety finding |
+
+`tier_reason` is set only when that safety rule puts the badge below the band the score alone would earn. Origin warnings and an unverified seed import do not lower it.
 
 Checks:
 
