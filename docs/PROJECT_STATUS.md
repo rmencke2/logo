@@ -33,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The owner reviews the generated V2 samples in `docs/assessments/v2/`. The engine in `services/assessmentEngine/` regenerated Harbor Ledger, Northline Goods, and Fieldnote from the original inputs. No model was called. Measured model cost is $0. The automated structural score is 70/100, under the 85 bar. The hand-written V1 memos remain the previous baseline at 79.3. The live assessment page, the 49900-cent default, and `LIVE_BILLING` are unchanged. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
+The V2 generated assessments are rejected. `docs/assessment/ROOT_CAUSE.md` records why the Harbor draft is thinner than the V1 memo. `scripts/verify-assessment-quality.js` rejects that draft, and `scripts/run-assessment-v2-samples.js` will not write another one. A publishable Harbor candidate needs a configured model provider. None is available in this environment. Northline and Fieldnote stay stopped. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

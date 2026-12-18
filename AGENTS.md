@@ -20,3 +20,6 @@ There was no AGENTS.md in the repo when this harness was installed (16 Dec 2026,
 - No fabricated vendor facts, prices, compatibility checks, customer analytics or benchmarks. Distinguish unknown, claimed and verified.
 - No new dependencies without rationale. No silent scope expansion, unrelated refactoring or disabling checks.
 - Treat product pricing as configurable hypotheses. One-time payments are not MRR.
+
+## Assessment quality
+A premium assessment is publishable only when `scripts/verify-assessment-quality.js` and `services/assessmentEngine/quality.js` accept it. A deterministic draft, a generic workflow box, a missing implementation section, or an unverified price presented as fact is not a premium report. Do not copy a golden customer report into the generator, and do not embed one customer's vendors, workflows, or figures in production code. The contracts live in `docs/assessment/`.

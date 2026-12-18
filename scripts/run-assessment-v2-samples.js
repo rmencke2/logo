@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { loadConfig } = require('../services/assessmentEngine/config');
 const { runAssessment, projectReport, evaluateReport, renderHtml, applyAnswers, harbor, northline, fieldnote } = require('../services/assessmentEngine');
+const { assertPublishable } = require('../services/assessmentEngine/quality');
 
 const out = path.join(__dirname, '..', 'docs', 'assessments', 'v2');
 fs.mkdirSync(out, { recursive: true });
@@ -20,6 +21,13 @@ for (const input of samples) {
     process.exit(1);
   }
   const report = job.report;
+  try {
+    assertPublishable(report, { renderedText: renderHtml(report) });
+  } catch (error) {
+    console.error(`${input.id} is a degraded draft and was not written.`);
+    console.error(error.quality.failures.map((item) => item.code).join(', '));
+    process.exit(1);
+  }
   const evaluation = evaluateReport(report);
   const stem = input.id;
   fs.writeFileSync(path.join(out, `${stem}.json`), JSON.stringify(report, null, 2));

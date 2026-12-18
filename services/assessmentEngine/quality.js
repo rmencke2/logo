@@ -1,0 +1,126 @@
+'use strict';
+
+const REQUIRED_HEADINGS = [
+  ['executive', /executive/i],
+  ['readiness', /readiness/i],
+  ['opportunities', /opportunit/i],
+  ['recommendations', /recommendation/i],
+  ['workflow', /^##\s+.*workflow/im],
+  ['finance', /financial|investment/i],
+  ['roadmap', /^##\s+.*roadmap/im],
+  ['playbook', /^##\s+.*(playbook|implementation)/im],
+  ['security', /security|privacy/i],
+  ['sources', /source/i],
+];
+
+const GENERIC_WORKFLOW = /a person, existing system|person keeps the system|person keeps the existing system/i;
+
+const NODE_ROLES = ['trigger', 'action', 'decision', 'approval', 'exception', 'outcome'];
+
+function checkReport(report, extras = {}) {
+  const failures = [];
+  const markdown = String(report?.markdown || '');
+  const rendered = `${markdown}\n${extras.renderedText || ''}`;
+  const words = markdown.split(/\s+/).filter(Boolean).length;
+
+  if (!report || report.methodology?.model_called === false || report.methodology?.degraded_fallback === true) {
+    failures.push({ code: 'degraded_fallback', detail: 'No model produced this report. A deterministic draft cannot be published as a premium assessment.' });
+  }
+
+  for (const [name, pattern] of REQUIRED_HEADINGS) {
+    if (!pattern.test(markdown)) failures.push({ code: 'missing_section', detail: name });
+  }
+
+  if (GENERIC_WORKFLOW.test(rendered)) {
+    failures.push({ code: 'generic_workflow', detail: 'The rendered workflow is a placeholder, not the operating steps.' });
+  }
+
+  const graphs = Array.isArray(report?.workflows) ? report.workflows : [];
+  if (!graphs.length) {
+    failures.push({ code: 'missing_workflow_graph', detail: 'No structured workflow graph is attached to the report.' });
+  }
+  for (const graph of graphs) {
+    const roles = new Set((graph.nodes || []).map((node) => node.role));
+    for (const role of NODE_ROLES) {
+      if (!roles.has(role)) failures.push({ code: 'incomplete_workflow', detail: `${graph.id || 'workflow'} is missing a ${role} node` });
+    }
+    const edges = graph.edges || [];
+    if (edges.length < 3) failures.push({ code: 'invalid_workflow_connection', detail: `${graph.id || 'workflow'} has too few directed edges` });
+  }
+
+  const supplier = (report?.opportunities || []).find((item) => item.id === 'supplier-bills' || /supplier bill/i.test(item.title || ''));
+  if (supplier) {
+    const blob = JSON.stringify(graphs).toLowerCase();
+    if (!graphs.length || !blob.includes('supplier') || !blob.includes('sales invoice') || !blob.includes('expense')) {
+      failures.push({ code: 'supplier_bill_collapsed', detail: 'A supplier-bill workflow must keep supplier bills, sales invoices, and paid expenses distinct.' });
+    }
+  }
+
+  for (const plan of report?.plans || []) {
+    const steps = plan.steps || [];
+    if (steps.length < 6) failures.push({ code: 'thin_playbook', detail: plan.opportunity_id || 'plan' });
+  }
+  if (!(report?.plans || []).length) failures.push({ code: 'thin_playbook', detail: 'no plan' });
+
+  const vendors = (report?.research || []).flatMap((bundle) => bundle.vendors || []);
+  if (!vendors.length) failures.push({ code: 'missing_vendor_research', detail: 'No vendor records.' });
+  const priced = vendors.filter((vendor) => vendor.price != null || vendor.pricing_scenario);
+  if (vendors.length && !priced.length) {
+    failures.push({ code: 'pricing_not_modeled', detail: 'Every vendor price is empty and no labeled price scenario is stored.' });
+  }
+  for (const vendor of vendors) {
+    if (vendor.price != null && !(vendor.claims || []).some((claim) => claim.state === 'verified_documentation' && claim.supports_price)) {
+      failures.push({ code: 'unsupported_price', detail: vendor.slug || vendor.name });
+    }
+  }
+
+  for (const bundle of report?.research || []) {
+    const forbiddenPost = (report.profile?.forbidden || []).includes('auto_post_ledger');
+    for (const tool of bundle.tool_policy?.allow || []) {
+      if (forbiddenPost && /create_invoice|delete|refund|send/i.test(tool.name || '')) {
+        failures.push({ code: 'constraint_violation', detail: `${tool.slug}.${tool.name} is allowed while ledger posting or sending is forbidden` });
+      }
+    }
+  }
+
+  for (const item of report?.finance || []) {
+    for (const pool of item.pools || []) {
+      const weekly = expectedWeekly(pool, report);
+      if (weekly != null && pool.weekly_usd != null && Math.abs(weekly - pool.weekly_usd) > 0.02) {
+        failures.push({ code: 'finance_mismatch', detail: `${item.opportunity_id} weekly ${pool.weekly_usd} does not match ${weekly}` });
+      }
+    }
+  }
+
+  return {
+    acceptable: failures.length === 0,
+    failures,
+    word_count: words,
+    word_count_is_not_the_gate: true,
+  };
+}
+
+function expectedWeekly(pool, report) {
+  const workflow = (report?.profile?.workflows || []).find((item) => item.id === pool.id);
+  if (!workflow) return null;
+  const hours = Number(workflow.hours_per_week);
+  const rate = Number(workflow.hourly_rate_usd);
+  const people = Number(workflow.people);
+  if (!Number.isFinite(hours) || !Number.isFinite(rate)) return null;
+  if (workflow.hours_are_total) return Math.round(hours * rate * 100) / 100;
+  if (!Number.isFinite(people)) return null;
+  return Math.round(people * hours * rate * 100) / 100;
+}
+
+function assertPublishable(report, extras) {
+  const result = checkReport(report, extras);
+  if (!result.acceptable) {
+    const error = new Error(`Assessment is not publishable: ${result.failures.map((item) => item.code).join(', ')}`);
+    error.code = 'not_publishable';
+    error.quality = result;
+    throw error;
+  }
+  return result;
+}
+
+module.exports = { checkReport, assertPublishable, REQUIRED_HEADINGS };
