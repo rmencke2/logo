@@ -8,10 +8,14 @@ const LOGO = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'assessmen
 
 function premiumDocument(report) {
   const diagrams = new Map((report.workflows || []).map((graph) => [graph.id, renderWorkflowSvg(graph)]));
+  const placed = new Set();
   const body = String(report.markdown || '').split('\n').map((line) => {
     if (line.startsWith('### ')) {
       const id = line.slice(4).trim();
-      const diagram = diagrams.get(id) || '';
+      const diagram = diagrams.get(id);
+      if (!diagram) return `<h3>${escapeHtml(id)}</h3>`;
+      if (placed.has(id)) return `<p>Workflow diagram: ${escapeHtml(id)}. It is shown once, in the workflow section.</p>`;
+      placed.add(id);
       return `<h3>${escapeHtml(id)}</h3>${diagram}`;
     }
     if (line.startsWith('## ')) return `<h2>${escapeHtml(line.slice(3))}</h2>`;
@@ -24,7 +28,11 @@ function premiumDocument(report) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(report.company_name)} — Influzer</title>
 <style>
-@page { size: A4; margin: 16mm 14mm 18mm; }
+@page { size: A4; margin: 18mm 14mm 16mm;
+  @top-left { content: "Influzer assessment"; font-size: 9px; color: #78716c; }
+  @top-right { content: "${escapeHtml(report.company_name || '')}"; font-size: 9px; color: #78716c; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 9px; color: #78716c; }
+}
 body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
 .brand { display: flex; gap: 8px; align-items: center; font-weight: 700; }
 .brand svg { width: 28px; height: 28px; }
@@ -33,15 +41,36 @@ h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
 h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
 h3 { break-after: avoid; }
 table, svg, pre, p { break-inside: avoid; max-width: 100%; }
-svg { height: auto; display: block; margin: 8px 0 16px; }
+svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
+.edge-note { font-size: 10pt; margin: 2px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }
+th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
 .banner { background: #fff4ef; border: 1px solid #C65D3B; padding: 8px 10px; }
 </style></head><body>
 <header class="brand">${LOGO}<div>influzer<span>.ai</span></div></header>
 <p class="banner">${banner}</p>
 <h1>${escapeHtml(report.company_name)}</h1>
 ${body}
-<footer>influzer.ai · internal QA · not publishable · prices not verified</footer>
+${financeTable(report)}
+<footer>influzer.ai · internal QA · not publishable · published page prices are not contracts</footer>
 </body></html>`;
+}
+
+function financeTable(report) {
+  const rows = (report.finance || []).map((item) => {
+    const pool = item.pools?.[0];
+    const terms = item.commercial || {};
+    const title = (report.opportunities || []).find((entry) => entry.id === item.opportunity_id)?.title || item.opportunity_id;
+    const weekly = pool?.weekly_usd == null ? 'Not stated' : String(pool.weekly_usd);
+    const monthly = terms.incremental_monthly_software_usd == null ? 'Unknown' : String(terms.incremental_monthly_software_usd);
+    const firstYear = terms.first_year_investment_usd == null ? 'Conditional' : String(terms.first_year_investment_usd);
+    const payback = terms.payback_months == null ? 'Unpriced' : String(terms.payback_months);
+    const budget = item.commercial_at_budget;
+    const budgetCell = budget ? `$${budget.incremental_monthly_software_usd} budget assumption` : '';
+    return `<tr><td>${escapeHtml(title)}</td><td>${escapeHtml(weekly)}</td><td>${escapeHtml(monthly)}</td><td>${escapeHtml(firstYear)}</td><td>${escapeHtml(payback)}</td><td>${escapeHtml(terms.price_status || 'unknown')}${budgetCell ? `; ${escapeHtml(budgetCell)}` : ''}</td></tr>`;
+  }).join('');
+  if (!rows) return '';
+  return `<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Monthly software</th><th>First year</th><th>Payback months</th><th>Price status</th></tr></thead><tbody>${rows}</tbody></table><p>Productivity value is capacity, not guaranteed cash savings. A budget row is a planning assumption.</p>`;
 }
 
 function liveBanner(report) {
@@ -153,4 +182,4 @@ function escapeHtml(value) {
   return String(value || '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
-module.exports = { renderHtml, escapeHtml };
+module.exports = { renderHtml, premiumDocument, escapeHtml };

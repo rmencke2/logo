@@ -71,7 +71,13 @@ function writeArtifacts(input, result) {
   fs.writeFileSync(path.join(OUT, `${stem}-manifest.json`), JSON.stringify(result.manifest, null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-evaluation.json`), JSON.stringify(result.manifest.evaluation || null, null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-workflows.json`), JSON.stringify(result.report.workflows || [], null, 2));
-  fs.writeFileSync(path.join(OUT, `${stem}-research.json`), JSON.stringify(result.report.research || [], null, 2));
+  fs.writeFileSync(path.join(OUT, `${stem}-research.json`), JSON.stringify({
+    catalog: result.report.research || [],
+    external: result.report.external_research || [],
+    actions: result.manifest.research_actions || [],
+  }, null, 2));
+  fs.writeFileSync(path.join(OUT, `${stem}-proposals.json`), JSON.stringify(result.report.proposals || null, null, 2));
+  fs.writeFileSync(path.join(OUT, `${stem}-recommendations.json`), JSON.stringify(result.report.recommendations || [], null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-finance.json`), JSON.stringify(result.report.finance || [], null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-cost.json`), JSON.stringify({
     outcome: result.manifest.outcome || null,
@@ -79,6 +85,9 @@ function writeArtifacts(input, result) {
     cost_status: result.manifest.cost_status,
     tokens: result.manifest.tokens,
     stages: result.manifest.stages,
+    prompt_accounting: result.manifest.prompt_accounting || [],
+    research_actions: result.manifest.research_actions || [],
+    recommendation_conflicts: result.manifest.recommendation_conflicts || [],
   }, null, 2));
   const pdf = writePdf(htmlPath, path.join(OUT, `${stem}.pdf`));
   return { htmlPath, pdf };
@@ -132,6 +141,14 @@ async function main() {
     console.log(JSON.stringify(summary));
     if (typeof result.manifest?.cost_usd === 'number') spent += result.manifest.cost_usd;
     const harborReady = input.id === 'harbor-ledger' && result.publishable === true && summary.words >= 3000 && result.manifest?.evaluation?.ok === true;
+    if (input.id === 'harbor-ledger' && process.env.ASSESSMENT_CONTINUE !== '1') {
+      if (!harborReady) {
+        console.error('Harbor did not reach the continuation bar. Northline and Fieldnote were not generated.');
+        process.exit(result.live_validation ? 1 : 2);
+      }
+      console.error('Harbor passed the continuation bar. Northline and Fieldnote stay ungenerated until the owner asks.');
+      process.exit(0);
+    }
     if (input.id === 'harbor-ledger' && !harborReady) {
       console.error('Harbor did not reach the continuation bar. Northline and Fieldnote were not generated.');
       process.exit(result.live_validation ? 1 : 2);

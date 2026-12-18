@@ -76,6 +76,24 @@ function breakEvenMonthly(annualBenefit) {
   return money(annualBenefit / 12);
 }
 
+function commercialTerms({ annualCapacity, monthlySoftware, setupCost, priceStatus }) {
+  const softwareYear = monthlySoftware == null ? null : money(monthlySoftware * 12);
+  const firstYear = softwareYear == null ? null : money(softwareYear + (setupCost || 0));
+  const net = annualCapacity == null || firstYear == null ? null : money(annualCapacity - firstYear);
+  return {
+    incremental_monthly_software_usd: monthlySoftware,
+    one_time_setup_usd: setupCost == null ? null : money(setupCost),
+    first_year_investment_usd: firstYear,
+    annual_capacity_usd: annualCapacity,
+    conditional_net_capacity_usd: net,
+    break_even_monthly_software_usd: breakEvenMonthly(annualCapacity),
+    payback_months: paybackMonths({ annualBenefit: annualCapacity, monthlySoftware, setupCost }),
+    payback_note: setupCost == null && monthlySoftware != null ? 'Payback assumes no setup fee because none was published.' : null,
+    price_status: priceStatus || 'unknown',
+    guaranteed_cash_savings: false,
+  };
+}
+
 function modelPools(pools, { conditional = false } = {}) {
   assertNoDoubleCount(pools);
   const valued = pools.map(poolValue);
@@ -97,6 +115,7 @@ module.exports = {
   modelPools,
   paybackMonths,
   breakEvenMonthly,
+  commercialTerms,
   assertNoDoubleCount,
   money,
 };
