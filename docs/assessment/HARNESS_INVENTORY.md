@@ -15,12 +15,13 @@ Audit date: 18 Dec 2026 (Europe/Rome), on the assessment-harness branch. This co
 | Quality gate for a premium report | Implemented and verified | `services/assessmentEngine/quality.js` rejects the V2 Harbor draft. |
 | Golden pack | Implemented and verified | `docs/assessment/golden/`. The starter checker passes the golden PDF and fails the V2 PDF. |
 | Sample runner fail-closed | Implemented and verified | `scripts/run-assessment-v2-samples.js` exits before it writes a degraded draft. |
-| Model configuration | Partially implemented | `services/assessmentEngine/config.js` reads provider, model, token, timeout, and spend flags. The provider implementation returns `used: false`. |
-| Specialist prompts | Missing | No versioned prompt files. `docs/assessment/prompts/README.md` records that. |
+| Model configuration | Implemented against a mock, live call missing | `providers/openaiCompatible.js` retries, records tokens, and prices only from a configured rate. No API key is present, so live validation is blocked. |
+| Prompt registry | Implemented and verified by the mock test | Eight versioned files under `services/assessmentEngine/prompts/`. Hashes are copied into the run manifest. |
+| Specialist prompts | Implemented, not yet used by a live model | See the prompt registry row. `docs/assessment/prompts/README.md` points at the files. |
 | Live model evaluation | Missing | `node scripts/verify-assessment-release.js` reports it as unconfigured and exits 1. |
-| Assessment generation pipeline | Incorrectly implemented | The stages run, then the deterministic provider fills them. The HTML workflow is two generic boxes. A fresh run is evaluated and is not publishable. |
+| Assessment generation pipeline | Two paths | The default path is still deterministic and not publishable. `runPremiumAssessment` calls a model when a provider is passed. Without a key, that path stops. |
 | Structural score in `evaluate.js` | Incorrectly implemented as an approval signal | It can print 70. It is not the release gate. The comment in that file says so. |
-| PDF rendering | Partially implemented | `scripts/render-assessment-sample.py` exists. Parity is now checked. A fallback run does not write a new PDF. |
+| PDF rendering | Implemented for internal QA | Headless Chrome wrote the labeled mock Harbor PDF. A fallback run still does not publish a customer PDF. |
 | Evaluation datasets | Partially implemented | `services/assessmentEngine/fixtures.js` has Harbor, Northline, Fieldnote, and 27 other profiles. They are structural fixtures, not scored golden businesses. |
 | Lint and typecheck | Missing, recorded | `docs/decisions/0004-verification-gates.md`. They are not given a passing result. |
 | Browser end-to-end tests | Missing, recorded | Same decision. |

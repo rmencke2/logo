@@ -220,6 +220,21 @@ tasks:
       Demonstrated 18 Dec 2026. Release is blocked on a model provider, an
       approved prompt version, and independent review. No Harbor PDF was written.
 
+  - id: ASSESS-MODEL-PIPELINE
+    title: Model-backed assessment pipeline
+    depends_on: [ASSESS-HARNESS]
+    owner: lead
+    status: review
+    acceptance:
+      - A provider records model id, request id, tokens, and cost when a rate is set
+      - Prompt versions and hashes are stored on the run
+      - Workflow diagrams are drawn from the graph
+      - A deterministic run is not publishable
+      - Live validation stays blocked when no key is configured
+    notes: >
+      Mock runs for Harbor, Northline, Fieldnote, and the legal fixture passed
+      the structural gate and are documented as not live. Release still exits 1.
+
   - id: ASSESS-GOLDEN-HARBOR
     title: Publishable Harbor Ledger assessment
     depends_on: [ASSESS-P0-BUILD]

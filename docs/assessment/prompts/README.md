@@ -1,7 +1,5 @@
 # Assessment prompts
 
-No specialist prompt is versioned yet.
+The versioned prompts are in `services/assessmentEngine/prompts/`. Each file has an id, a version, a purpose, and the instruction body. `promptRegistry.js` hashes the body into the run manifest.
 
-A future prompt belongs in this directory with a version in its name. The generation trace must record that version. Until a prompt exists, `services/assessmentEngine/harness.js` reports `prompt_version: null`, and the release gate blocks on `prompt_unversioned`.
-
-Do not paste the golden Harbor report, or any one customer's vendors and prices, into a prompt.
+No live model has used these prompts yet. The mock test loads the same files and checks that the pipeline records their versions. Do not paste the golden Harbor report into a prompt.
