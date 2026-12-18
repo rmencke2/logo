@@ -3,6 +3,7 @@
 const { assertSafePublicUrl } = require('../webmcp/ssrf');
 const cache = require('./researchCache');
 const { diagnosePricingText, isPricingUrl, pricingQuestion } = require('./pricingResearch');
+const { recordsFromPages } = require('./vendorIntelligence');
 
 const MAX_PAGES = 12;
 const MAX_PER_OPPORTUNITY = 4;
@@ -99,6 +100,24 @@ function decodeDuckLink(raw) {
   if (!/^https:\/\//i.test(target)) return null;
   if (/duckduckgo\.com/i.test(target)) return null;
   return target;
+}
+
+function parseBingCites(html) {
+  const hits = [];
+  const seen = new Set();
+  const pattern = /<cite[^>]*>([\s\S]*?)<\/cite>/gi;
+  let match = pattern.exec(html);
+  while (match && hits.length < 5) {
+    const text = stripHtml(match[1]).replace(/\s+/g, ' ').trim();
+    const urlMatch = text.match(/https?:\/\/[^\s›<]+/i);
+    const url = urlMatch ? urlMatch[0].replace(/[.,)]$/, '') : null;
+    if (url && !seen.has(url) && !/bing\.com|microsoft\.com/i.test(url)) {
+      seen.add(url);
+      hits.push({ url, title: text.slice(0, 160) });
+    }
+    match = pattern.exec(html);
+  }
+  return hits;
 }
 
 function parseSearchHits(html) {
@@ -209,11 +228,58 @@ async function searchPublicWebUnlocked(query) {
   const fallback = await searchProvider(query, 'duckduckgo_lite');
   if (fallback.prior) diagnostics.push(fallback.prior);
   diagnostics.push(fallback.diagnostic);
+  if (fallback.hits.length) {
+    return { hits: fallback.hits, diagnostics, provider: 'duckduckgo_lite', failure: null };
+  }
+  const bing = await searchBing(query);
+  diagnostics.push(bing.diagnostic);
   return {
-    hits: fallback.hits,
+    hits: bing.hits,
     diagnostics,
-    provider: fallback.hits.length ? 'duckduckgo_lite' : null,
-    failure: fallback.hits.length ? null : (fallback.diagnostic.failure || primary.diagnostic.failure),
+    provider: bing.hits.length ? 'bing_html' : null,
+    failure: bing.hits.length ? null : (bing.diagnostic.failure || fallback.diagnostic.failure || primary.diagnostic.failure),
+  };
+}
+
+async function searchBing(query) {
+  const started = Date.now();
+  const endpoint = `https://www.bing.com/search?q=${encodeURIComponent(query)}`;
+  let status = 0;
+  let html = '';
+  try {
+    const response = await fetch(endpoint, {
+      headers: { 'user-agent': SEARCH_AGENT, accept: 'text/html' },
+      signal: AbortSignal.timeout(12000),
+    });
+    status = response.status;
+    html = await response.text();
+  } catch (error) {
+    return {
+      hits: [],
+      diagnostic: {
+        provider: 'bing_html',
+        status: 0,
+        hits: 0,
+        failure: 'provider_unavailable',
+        elapsed_ms: Date.now() - started,
+        attempt: 0,
+        reason: error.message,
+      },
+    };
+  }
+  const hits = status === 200 ? parseBingCites(html) : [];
+  const failure = hits.length ? null : (status >= 400 || status === 429 ? 'provider_unavailable' : 'no_results');
+  return {
+    hits,
+    diagnostic: {
+      provider: 'bing_html',
+      status,
+      hits: hits.length,
+      failure,
+      elapsed_ms: Date.now() - started,
+      attempt: 0,
+      reason: failure ? `bing_html returned ${status} with ${hits.length} cites.` : null,
+    },
   };
 }
 
@@ -233,7 +299,8 @@ function pageLinks(html, pageUrl) {
       const host = new URL(absolute).hostname;
       const same = new URL(pageUrl).hostname === host;
       const skip = /duckduckgo|google|facebook|linkedin|youtube|twitter|^x\.com$|wikipedia|instagram/.test(host);
-      if (!same && !skip) links.push({ url: absolute, title: label });
+      const useful = /pricing|plans|help|docs|support|receipt|bill|invoice|draft|email/i.test(`${absolute} ${label}`);
+      if (!skip && (!same || useful)) links.push({ url: absolute, title: label });
     }
     match = pattern.exec(html);
   }
@@ -337,7 +404,7 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
         continue;
       }
       const host = hostOf(hit.url);
-      if (/youtube|youtu\.be|accounts\.intuit\.com/.test(host)) {
+      if (/youtube|youtu\.be|accounts\.(intuit|quickbooks)|dictionary\.|wikipedia/.test(host)) {
         outcomes.push({ stage: 'filter', query: question, url: hit.url, failure: 'url_rejected', reason: 'Video and sign-in pages are not used as product evidence.' });
         rejected.push({ url: hit.url, reason: 'Video and sign-in pages are not used as product evidence.', failure: 'url_rejected' });
         continue;
@@ -532,7 +599,8 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
         && pricing.length > 0
         && pricing.every((item) => item.failure == null || item.failure === 'sales_quote' || item.failure === 'plan_not_applicable'),
     },
-    note: 'A fetched page is not a completed research result. A pricing page does not by itself select a product. Compatibility on a page is not an execution test.',
+    vendor_intelligence: recordsFromPages(pages),
+    note: 'A fetched page is not a completed research result. A pricing page does not by itself select a product. Compatibility on a page is not an execution test. A published price is not a customer contract.',
   };
 }
 
@@ -577,6 +645,8 @@ module.exports = {
   fetchPublicPage,
   stripHtml,
   parseSearchHits,
+  parseBingCites,
+  pageLinks,
   responseShape,
   failureFor,
   SOURCE_TYPES,

@@ -11,7 +11,8 @@ const { design } = require('./architecture');
 const { planFor } = require('./plan');
 const { validateProposals, fieldIndex } = require('./proposals');
 const { investigatePriority } = require('./vendorResearch');
-const { reconcileRecommendation, alignNarrative, narrativeConflicts } = require('./recommendation');
+const { reconcileRecommendation, alignNarrative, narrativeConflicts, explainRecommendation } = require('./recommendation');
+const { reviewRecommendations, applyAdvisory } = require('./advisoryReview');
 const { writeCheckpoint, readCheckpoint, reusable, hash } = require('./checkpoints');
 
 const INPUT_ALLOWANCE_USD = 0.25;
@@ -120,7 +121,8 @@ function composeMarkdown(report, prose) {
     if (graph.bottleneck) lines.push(`Bottleneck: ${graph.bottleneck}`);
     if (graph.metrics) lines.push(`Metrics: ${graph.metrics}`);
     lines.push('');
-    for (const node of graph.nodes) lines.push(`- ${node.role}: ${node.label}`);
+    const path = graph.nodes.map((node) => `${node.role}: ${node.label}`).join(' → ');
+    lines.push(path);
     lines.push('');
   }
   lines.push('## Financial model');
@@ -132,8 +134,10 @@ function composeMarkdown(report, prose) {
     lines.push('');
     const terms = item.commercial;
     if (terms) {
-      lines.push(`Gross monthly productivity value: ${terms.gross_monthly_productivity_usd == null ? 'unknown' : `$${terms.gross_monthly_productivity_usd}`}. This is capacity, not cash.`);
-      lines.push(`Monthly incremental software: ${terms.incremental_monthly_software_usd == null ? 'unknown' : `$${terms.incremental_monthly_software_usd}`} (${terms.price_status}).`);
+      lines.push(`Gross monthly productivity value: ${terms.gross_monthly_productivity_usd == null ? 'unknown' : `$${terms.gross_monthly_productivity_usd}`}. This is capacity, not cash, and not a revenue forecast.`);
+      const softwareLabel = terms.incremental_monthly_software_usd == null ? 'unknown' : `$${terms.incremental_monthly_software_usd}`;
+      const softwareStatus = terms.price_status && terms.price_status !== 'unknown' ? ` (${terms.price_status})` : '';
+      lines.push(`Monthly incremental software: ${softwareLabel}${softwareStatus}.`);
       lines.push(`One-time setup: ${terms.one_time_setup_usd == null ? 'unpublished' : `$${terms.one_time_setup_usd}`}.`);
       lines.push(`First-year investment: ${terms.first_year_investment_usd == null ? 'conditional until a published price is known' : `$${terms.first_year_investment_usd}`}.`);
       lines.push(`First-year modeled net productivity: ${terms.first_year_modeled_net_productivity_usd == null ? 'conditional' : `$${terms.first_year_modeled_net_productivity_usd}`}.`);
@@ -148,7 +152,7 @@ function composeMarkdown(report, prose) {
     for (const pool of item.pools || []) {
       lines.push(`Weekly labor: ${pool.weekly_usd == null ? 'unknown' : `$${pool.weekly_usd}`}.`);
       for (const scenario of pool.scenarios || []) {
-        lines.push(`- ${scenario.id}: share ${scenario.share}, annual $${scenario.annual_usd}`);
+        lines.push(`- ${scenario.id}: assumed share ${scenario.share}, annual capacity $${scenario.annual_usd}, monthly $${scenario.monthly_usd}. Not measured savings.`);
       }
     }
     lines.push('');
@@ -191,6 +195,12 @@ function composeMarkdown(report, prose) {
     lines.push(prose.assumptions);
     lines.push('');
   }
+  lines.push('## Customer actions');
+  lines.push('');
+  for (const record of report.recommendations || []) {
+    lines.push(`- ${record.opportunity_id}: ${record.next_action}`);
+  }
+  lines.push('');
   lines.push('## Sources');
   lines.push('');
   for (const bundle of report.research) {
@@ -209,6 +219,14 @@ function composeMarkdown(report, prose) {
       const price = page.published_price ? ` Published price seen on the page: ${page.published_price.quote}.` : '';
       lines.push(`- Fetched page for ${bundle.opportunity_id}: ${page.name || 'untitled'}. ${page.url} (${page.retrieved_at}). ${page.evidence_status}.${price}`);
     }
+    const stackNames = (report.profile?.stack || []).map((item) => String(item.name || '').toLowerCase());
+    for (const item of bundle.pricing || []) {
+      const host = String(item.host || item.url || '').toLowerCase();
+      const related = stackNames.some((name) => name.split(/\s+/).some((word) => word.length >= 4 && host.includes(word.replace(/[^a-z0-9]/g, ''))));
+      const amount = item.price?.quote ? ` Parsed published text: ${item.price.quote}. Not a customer contract.` : ' No unit price was parsed.';
+      const scope = related ? 'This host matches software named in the profile.' : 'This host is not the customer\'s current software, so the amount is not their price.';
+      lines.push(`- Pricing investigation for ${bundle.opportunity_id}: ${item.status || item.failure || 'unknown'}. ${item.host || 'no host'}. ${item.url || 'no url'}.${amount} ${scope}`);
+    }
     for (const item of bundle.rejected || []) lines.push(`- Research not used: ${item.reason || item.url || 'rejected'}`);
   }
   lines.push('');
@@ -216,7 +234,8 @@ function composeMarkdown(report, prose) {
 }
 
 function profileNameFor(stage) {
-  return stage === 'independent-evaluator' ? 'evaluation' : 'reasoning';
+  if (stage === 'independent-evaluator' || stage === 'advisory-review') return 'evaluation';
+  return 'reasoning';
 }
 
 function loadStagePrompt(stage) {
@@ -240,7 +259,7 @@ async function callStage(provider, stage, input, config) {
     model,
     max_tokens: config?.models?.[profileName]?.max_tokens,
     timeout_ms: config?.models?.[profileName]?.timeout_ms,
-    reasoning_effort: config?.models?.[profileName]?.reasoning_effort,
+    reasoning_effort: config?.stage_effort?.[stage] || config?.models?.[profileName]?.reasoning_effort,
   });
   return {
     prompt,
@@ -543,7 +562,8 @@ async function runPremiumAssessment(input, options = {}) {
   }
 
   try {
-    const resumeAtWorkflow = options.resumeFrom === 'workflow-architecture' && options.resumeSnapshot;
+    const resumeSavedAuthor = options.resumeFrom === 'report-author' && options.resumeSnapshot;
+    const resumeAtWorkflow = (options.resumeFrom === 'workflow-architecture' || resumeSavedAuthor) && options.resumeSnapshot;
     let discovered = null;
     if (resumeAtWorkflow) {
       const promptShas = options.resumeSnapshot.prompt_shas || {};
@@ -656,16 +676,60 @@ async function runPremiumAssessment(input, options = {}) {
     const records = report.designs.map((item) => {
       const proposal = (research?.recommendations || []).find((entry) => entry.opportunity_id === item.opportunity_id);
       const evidence = (report.external_research || []).find((entry) => entry.opportunity_id === item.opportunity_id);
-      const record = reconcileRecommendation(item, proposal, evidence, retain);
+      const record = reconcileRecommendation(item, proposal, evidence, retain, report.profile);
       item.canonical = record;
       item.recommended = record.path;
       return record;
     });
     report.recommendations = records;
+    const localReview = reviewRecommendations(report);
+    let modelReview = [];
+    if (options.resumeFrom === 'workflow-architecture') {
+      manifest.dropped.push('advisory-review: skipped because the run resumed at workflow-architecture');
+    } else try {
+      const reviewed = await tracked('advisory-review', {
+        profile: report.profile,
+        recommendations: records.map((record) => ({
+          opportunity_id: record.opportunity_id,
+          path: record.path,
+          next_action: record.next_action,
+          new_software: record.new_software,
+          comparison: record.comparison,
+          unresolved: record.unresolved,
+        })),
+        fetched_pages: profilePacket.fetched_pages || [],
+      });
+      modelReview = Array.isArray(reviewed?.findings) ? reviewed.findings : [];
+    } catch (error) {
+      if (error.code === 'degraded_fallback' || error.code === 'cost_ceiling') throw error;
+      modelReview = [];
+      manifest.dropped.push(`advisory-review: ${error.message}`);
+    }
+    report.advisory_review = [...localReview, ...modelReview];
+    applyAdvisory(records, report.advisory_review);
+    for (const record of records) {
+      if (record.advisory_changed) explainRecommendation(record, report.profile);
+    }
+    for (const design of report.designs) {
+      const record = records.find((item) => item.opportunity_id === design.opportunity_id);
+      if (!record) continue;
+      design.canonical = record;
+      design.recommended = record.path;
+    }
     attachCommercial(records);
     refreshPacket();
-    let workflowPayload = await tracked('workflow-architecture', profilePacket);
-    let planPayload = await tracked('implementation-roadmap', profilePacket);
+    const savedWorkflowPayload = resumeSavedAuthor ? { workflows: options.resumeSnapshot.workflows || [] } : null;
+    const savedPlanPayload = resumeSavedAuthor ? { plans: options.resumeSnapshot.plans || [] } : null;
+    const savedWorkflowCheck = savedWorkflowPayload ? validateWorkflows(savedWorkflowPayload, { opportunityIds }) : { ok: false };
+    const savedPlanCheck = savedPlanPayload ? validatePlans(savedPlanPayload, { opportunityIds }) : { ok: false };
+    let workflowPayload = savedWorkflowCheck.ok && savedPlanCheck.ok ? savedWorkflowPayload : null;
+    let planPayload = savedWorkflowCheck.ok && savedPlanCheck.ok ? savedPlanPayload : null;
+    if (workflowPayload) {
+      manifest.resumed = [...(manifest.resumed || []), 'workflow-architecture', 'implementation-roadmap'];
+    } else {
+      workflowPayload = await tracked('workflow-architecture', profilePacket);
+      planPayload = await tracked('implementation-roadmap', profilePacket);
+    }
     let workflowCheck = validateWorkflows(workflowPayload, { opportunityIds });
     let planCheck = validatePlans(planPayload, { opportunityIds });
     while ((!workflowCheck.ok || !planCheck.ok) && manifest.repairs < maxRepairs) {

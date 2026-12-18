@@ -33,6 +33,11 @@
       "sha256": "57b24e71f5fc0748c0a5ad10301fb07ec40591f21805d31c7a500228b71c8e9d"
     },
     {
+      "id": "advisory-review",
+      "version": "v1",
+      "sha256": "6e11eceb9ebe7da5421e3dfa0a4d1481eeacc45b2e64674a15b1d466de9df7cb"
+    },
+    {
       "id": "independent-evaluator",
       "version": "v1",
       "sha256": "2bb05af6039fb875db83a86cf6ff67f5b7e056d9441f0d36c2878630103d59f3"
@@ -45,212 +50,56 @@
   ],
   "stages": [
     {
-      "stage": "business-analysis",
-      "prompt": "business-analysis",
+      "stage": "advisory-review",
+      "prompt": "advisory-review",
       "prompt_version": "v1",
-      "prompt_sha256": "92d30337411d6c00c027ec556b3dec38cf2ec7e0a545d94d68da31d939b87903",
-      "model": "gpt-6.3-astra",
-      "request_id": "req_844fe4f398d342cd851d60c239098805",
+      "prompt_sha256": "6e11eceb9ebe7da5421e3dfa0a4d1481eeacc45b2e64674a15b1d466de9df7cb",
+      "model": "gpt-6.2-sol",
+      "request_id": "req_98c693be380c470f8ff6306449457106",
       "request_ids": [
-        "chatcmpl-Ewaom4rikUnxs6pD6Z5SIPFEunrot",
-        "req_844fe4f398d342cd851d60c239098805"
+        "chatcmpl-EwbhR2Tx0jfI0e5pEADl3W1hV4If7",
+        "req_98c693be380c470f8ff6306449457106"
       ],
       "used": true,
       "attempts": 1,
       "unmetered_attempts": 0,
-      "input_tokens": 1246,
-      "cached_input_tokens": 1243,
-      "cache_write_tokens": 0,
-      "output_tokens": 498,
-      "reasoning_tokens": 0,
-      "reasoning_effort": "medium",
-      "long_context": false,
-      "rate_id": "gpt-6.3-astra",
-      "cost_usd": 0.0204,
-      "cost_status": "configured_rate",
-      "latency_ms": 10756
-    },
-    {
-      "stage": "opportunity-discovery",
-      "prompt": "opportunity-discovery",
-      "prompt_version": "v2",
-      "prompt_sha256": "129bcc65b79305cb1e9d4ffa26e29287809972f2e327972326dff49d7efb5e35",
-      "model": "gpt-6.3-astra",
-      "request_id": "req_e35d5c6c254f4f48ab065d819164e0dd",
-      "request_ids": [
-        "chatcmpl-EwaowarxVvtpL9YgImBQRZshrfjOr",
-        "req_e35d5c6c254f4f48ab065d819164e0dd"
-      ],
-      "used": true,
-      "attempts": 1,
-      "unmetered_attempts": 0,
-      "input_tokens": 1483,
-      "cached_input_tokens": 1480,
-      "cache_write_tokens": 0,
-      "output_tokens": 4763,
-      "reasoning_tokens": 0,
-      "reasoning_effort": "medium",
-      "long_context": false,
-      "rate_id": "gpt-6.3-astra",
-      "cost_usd": 0.1911,
-      "cost_status": "configured_rate",
-      "latency_ms": 60891
-    },
-    {
-      "stage": "research-synthesis",
-      "prompt": "research-synthesis",
-      "prompt_version": "v2",
-      "prompt_sha256": "bd267cc73325c367519c01e5aaba264dacaab5430e72358d94800a87ab408109",
-      "model": "gpt-6.3-astra",
-      "request_id": "req_4289bb6d6af94593846f966b60e06ea4",
-      "request_ids": [
-        "chatcmpl-EwatLgSJxJJxXU5fYA2DWFr4CN5WO",
-        "req_4289bb6d6af94593846f966b60e06ea4"
-      ],
-      "used": true,
-      "attempts": 1,
-      "unmetered_attempts": 0,
-      "input_tokens": 3932,
+      "input_tokens": 3767,
       "cached_input_tokens": 0,
-      "cache_write_tokens": 3929,
-      "output_tokens": 1065,
+      "cache_write_tokens": 3764,
+      "output_tokens": 752,
       "reasoning_tokens": 0,
       "reasoning_effort": "medium",
       "long_context": false,
-      "rate_id": "gpt-6.3-astra",
-      "cost_usd": 0.0819,
+      "rate_id": "gpt-6.2-sol",
+      "cost_usd": 0.0169,
       "cost_status": "configured_rate",
-      "latency_ms": 14627
-    },
-    {
-      "stage": "workflow-architecture",
-      "prompt": "workflow-architecture",
-      "prompt_version": "v2",
-      "prompt_sha256": "0e89b00ecfb1429f300c0942bc84b4ecb1c709c077bc996f9bd9c9ec6b859441",
-      "model": "gpt-6.3-astra",
-      "request_id": "req_543cad744a054a769db10c09615a20f5",
-      "request_ids": [
-        "chatcmpl-EwatZlyVmX91j7mOtgme5YScDNALf",
-        "req_543cad744a054a769db10c09615a20f5"
-      ],
-      "used": true,
-      "attempts": 1,
-      "unmetered_attempts": 0,
-      "input_tokens": 5710,
-      "cached_input_tokens": 0,
-      "cache_write_tokens": 5707,
-      "output_tokens": 3875,
-      "reasoning_tokens": 0,
-      "reasoning_effort": "medium",
-      "long_context": false,
-      "rate_id": "gpt-6.3-astra",
-      "cost_usd": 0.2121,
-      "cost_status": "configured_rate",
-      "latency_ms": 46471
-    },
-    {
-      "stage": "implementation-roadmap",
-      "prompt": "implementation-roadmap",
-      "prompt_version": "v2",
-      "prompt_sha256": "2dfad13d4ce031e07ccc5dc0c6ebe4415f3a11c50f26876c9b44fc29c6a940c5",
-      "model": "gpt-6.3-astra",
-      "request_id": "req_1aae3ec9e4754f3d84f474dc538c8148",
-      "request_ids": [
-        "chatcmpl-EwauKL5pBALZNtAOmCSfHwxudZlMy",
-        "req_1aae3ec9e4754f3d84f474dc538c8148"
-      ],
-      "used": true,
-      "attempts": 1,
-      "unmetered_attempts": 0,
-      "input_tokens": 5596,
-      "cached_input_tokens": 0,
-      "cache_write_tokens": 5593,
-      "output_tokens": 962,
-      "reasoning_tokens": 0,
-      "reasoning_effort": "medium",
-      "long_context": false,
-      "rate_id": "gpt-6.3-astra",
-      "cost_usd": 0.0944,
-      "cost_status": "configured_rate",
-      "latency_ms": 15234
-    },
-    {
-      "stage": "repair",
-      "prompt": "repair",
-      "prompt_version": "v1",
-      "prompt_sha256": "67fee144244eea33dbf4179285f2d6c9ddf499d382338a4ac123809421ac80b8",
-      "model": "gpt-6.3-astra",
-      "request_id": "req_82dc3d411bd34b21bc1195dde0653a02",
-      "request_ids": [
-        "chatcmpl-EwauZFjgRyUhRi8xpTGLq0rK45h5d",
-        "req_82dc3d411bd34b21bc1195dde0653a02"
-      ],
-      "used": true,
-      "attempts": 1,
-      "unmetered_attempts": 0,
-      "input_tokens": 5632,
-      "cached_input_tokens": 0,
-      "cache_write_tokens": 5629,
-      "output_tokens": 3342,
-      "reasoning_tokens": 0,
-      "reasoning_effort": "medium",
-      "long_context": false,
-      "rate_id": "gpt-6.3-astra",
-      "cost_usd": 0.19,
-      "cost_status": "configured_rate",
-      "latency_ms": 41484
-    },
-    {
-      "stage": "repair",
-      "prompt": "repair",
-      "prompt_version": "v1",
-      "prompt_sha256": "67fee144244eea33dbf4179285f2d6c9ddf499d382338a4ac123809421ac80b8",
-      "model": "gpt-6.3-astra",
-      "request_id": "req_401b1095d5fc4023aaa9c1fcbd2fb53e",
-      "request_ids": [
-        "chatcmpl-EwavEXieE63qaFCFpTZavT7GINSw2",
-        "req_401b1095d5fc4023aaa9c1fcbd2fb53e"
-      ],
-      "used": true,
-      "attempts": 1,
-      "unmetered_attempts": 0,
-      "input_tokens": 6240,
-      "cached_input_tokens": 0,
-      "cache_write_tokens": 6237,
-      "output_tokens": 2428,
-      "reasoning_tokens": 23,
-      "reasoning_effort": "medium",
-      "long_context": false,
-      "rate_id": "gpt-6.3-astra",
-      "cost_usd": 0.1595,
-      "cost_status": "configured_rate",
-      "latency_ms": 36388
+      "latency_ms": 10620
     },
     {
       "stage": "report-author",
       "prompt": "report-author",
       "prompt_version": "v2",
-      "prompt_sha256": "6087837b490963473a1fead70a18da5f8fc22b4755ac0139690dd436f425cca1",
+      "prompt_sha256": "8a20a3560aac41d3f91e4282ade676db53f690d80daa5d2a59a1331687ba0a06",
       "model": "gpt-6.3-astra",
-      "request_id": "req_930266f9027e46f3919b4f707cdf6bd9",
+      "request_id": "req_777a4b83588e47088020bf5fa2998279",
       "request_ids": [
-        "chatcmpl-EwavoBjwDRa5zoS2NAyhlnbDyNbre",
-        "req_930266f9027e46f3919b4f707cdf6bd9"
+        "chatcmpl-EwbhbmqlCy7l96tjBxwJdZcZPvrJC",
+        "req_777a4b83588e47088020bf5fa2998279"
       ],
       "used": true,
       "attempts": 1,
       "unmetered_attempts": 0,
-      "input_tokens": 7120,
+      "input_tokens": 7177,
       "cached_input_tokens": 0,
-      "cache_write_tokens": 7117,
-      "output_tokens": 2306,
+      "cache_write_tokens": 7174,
+      "output_tokens": 1617,
       "reasoning_tokens": 0,
       "reasoning_effort": "medium",
       "long_context": false,
       "rate_id": "gpt-6.3-astra",
-      "cost_usd": 0.1634,
+      "cost_usd": 0.1364,
       "cost_status": "configured_rate",
-      "latency_ms": 38553
+      "latency_ms": 30923
     },
     {
       "stage": "independent-evaluator",
@@ -258,62 +107,52 @@
       "prompt_version": "v1",
       "prompt_sha256": "2bb05af6039fb875db83a86cf6ff67f5b7e056d9441f0d36c2878630103d59f3",
       "model": "gpt-6.2-sol",
-      "request_id": "req_3a82322c9bce4091a6dfd1ed83b87202",
+      "request_id": "req_f437379ebe1d44a4aa98a98eef877d84",
       "request_ids": [
-        "chatcmpl-EwawRolziV5WVmCYbyyiKko6MtaaJ",
-        "req_3a82322c9bce4091a6dfd1ed83b87202"
+        "chatcmpl-Ewbi6dijN9J3L0r0IJ5Cw1wV9zhOQ",
+        "req_f437379ebe1d44a4aa98a98eef877d84"
       ],
       "used": true,
       "attempts": 1,
       "unmetered_attempts": 0,
-      "input_tokens": 10930,
+      "input_tokens": 9602,
       "cached_input_tokens": 0,
-      "cache_write_tokens": 10927,
-      "output_tokens": 1033,
-      "reasoning_tokens": 116,
+      "cache_write_tokens": 9599,
+      "output_tokens": 838,
+      "reasoning_tokens": 53,
       "reasoning_effort": "medium",
       "long_context": false,
       "rate_id": "gpt-6.2-sol",
-      "cost_usd": 0.0377,
+      "cost_usd": 0.0324,
       "cost_status": "configured_rate",
-      "latency_ms": 15494
+      "latency_ms": 12618
     }
   ],
-  "repairs": 2,
-  "dropped": [
-    "The QuickBooks Online supplier bill guide establishes manual bill entry, but does not establish automated extraction, draft creation or an approval-controlled capture workflow.",
-    "Serina's supplied excerpt does not demonstrate supplier bill extraction into QuickBooks Online with mandatory human posting approval.",
-    "MCP servers and integration platforms are not evidence of an end-to-end workflow. A custom integration is also difficult to justify given the firm's lack of technical resources and 30-day horizon.",
-    "AI Emaily's autonomous sending mode conflicts with the prohibition on automatic sending. Only a verified draft-only configuration should be considered.",
-    "Sequenzy's accounting email templates do not establish the requested draft-only workflow using bookkeeping data.",
-    "SmartVault's supplied material describes document collection and uploads but does not establish automatic filing by client and month. Its login page supplies no additional workflow evidence.",
-    "Ataski's monthly management reporting material does not establish a bookkeeping completeness checklist or missing-document detection.",
-    "No supplied product pricing establishes affordability within the stated budget."
-  ],
+  "repairs": 0,
+  "dropped": [],
   "tokens": {
-    "input": 47889,
-    "output": 20272,
-    "cached_input": 2723,
-    "cache_write": 45139,
-    "reasoning": 139
+    "input": 20546,
+    "output": 3207,
+    "cached_input": 0,
+    "cache_write": 20537,
+    "reasoning": 53
   },
-  "cost_usd": 1.1505,
+  "cost_usd": 0.1857,
   "cost_status": "configured_rate",
+  "prompt_drift": [],
+  "resumed": [
+    "business-analysis",
+    "opportunity-discovery",
+    "external-research",
+    "workflow-architecture",
+    "implementation-roadmap"
+  ],
   "research_actions": [
     {
       "action": "external_research",
       "ok": true,
-      "pages": 11,
-      "failures": {
-        "provider_unavailable": 60,
-        "retrieval_failed": 16,
-        "filtered_out": 3,
-        "pricing_absent": 10,
-        "pricing_inaccessible": 3,
-        "extraction_failed": 4,
-        "pricing_page_not_discovered": 3
-      },
-      "latency_ms": 211630,
+      "resumed": true,
+      "pages": 9,
       "billed": false
     }
   ],
@@ -322,20 +161,21 @@
     "ok": false,
     "failures": [
       "commercial is below 70 percent of 15",
+      "financial is below 70 percent of 15",
       "technology is below 70 percent of 10",
       "evidence is below 70 percent of 10",
       "presentation is below 70 percent of 5",
-      "total 69 is below 85"
+      "total 67 is below 85"
     ],
-    "total": 69,
+    "total": 67,
     "dimensions": {
-      "business": 13,
+      "business": 14,
       "commercial": 7,
-      "financial": 12,
-      "workflow": 14,
-      "technology": 5,
+      "financial": 10,
+      "workflow": 13,
+      "technology": 6,
       "roadmap": 8,
-      "evidence": 4,
+      "evidence": 3,
       "presentation": 2,
       "risk": 4
     },
@@ -346,38 +186,44 @@
   "prompt_accounting": [
     {
       "id": "business-analysis",
-      "executed": true,
+      "executed": false,
       "version": "v1",
-      "reason": "executed"
+      "reason": "not_called"
     },
     {
       "id": "research-synthesis",
-      "executed": true,
-      "version": "v2",
-      "reason": "executed"
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
     },
     {
       "id": "opportunity-discovery",
-      "executed": true,
-      "version": "v2",
-      "reason": "executed"
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
     },
     {
       "id": "workflow-architecture",
-      "executed": true,
-      "version": "v2",
-      "reason": "executed"
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
     },
     {
       "id": "implementation-roadmap",
-      "executed": true,
-      "version": "v2",
-      "reason": "executed"
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
     },
     {
       "id": "report-author",
       "executed": true,
       "version": "v2",
+      "reason": "executed"
+    },
+    {
+      "id": "advisory-review",
+      "executed": true,
+      "version": "v1",
       "reason": "executed"
     },
     {
@@ -388,10 +234,12 @@
     },
     {
       "id": "repair",
-      "executed": true,
+      "executed": false,
       "version": "v1",
-      "reason": "executed"
+      "reason": "not_needed"
     }
   ],
-  "outcome": "rejected"
+  "outcome": "rejected",
+  "latency_ms": 55266,
+  "resumed_from": "report-author"
 }

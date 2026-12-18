@@ -13,7 +13,7 @@ body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-heig
 h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
 h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
 h3 { break-after: avoid; }
-table, svg, pre, p { break-inside: avoid; max-width: 100%; }
+table, svg, pre { break-inside: avoid; max-width: 100%; }
 svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
 .edge-note { font-size: 10pt; margin: 2px 0; }
 table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }
@@ -75,15 +75,15 @@ th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top
 
 <h3>Draft supplier bills and let a person post them</h3>
 
-<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
 
 <h3>Draft client email and leave Send off</h3>
 
-<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
 
 <h3>File source documents by client and month</h3>
 
-<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
 
 <h2>Workflow</h2>
 
@@ -92,32 +92,17 @@ th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top
 <h3>supplier-bills</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="supplier-bills" viewBox="0 0 760 600"><defs><marker id="arrow-supplier-bills" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">received</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">read</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">yes</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">approved</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Harbor Ledger receives a supplier bill</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Read the supplier bill. Do not create a sales invoice.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Is this a supplier bill, a sales invoice, or a paid expense?</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">A person at Harbor Ledger approves before any write</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">The supplier bill is posted by a person</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">A paid expense is filed and not posted as a bill</text></svg><p class="edge-note">decision → exception: no</p>
 
 
-<p>trigger: Harbor Ledger receives a supplier bill</p>
-<p>action: Read the supplier bill. Do not create a sales invoice.</p>
-<p>decision: Is this a supplier bill, a sales invoice, or a paid expense?</p>
-<p>approval: A person at Harbor Ledger approves before any write</p>
-<p>outcome: The supplier bill is posted by a person</p>
-<p>exception: A paid expense is filed and not posted as a bill</p>
+<p>trigger: Harbor Ledger receives a supplier bill → action: Read the supplier bill. Do not create a sales invoice. → decision: Is this a supplier bill, a sales invoice, or a paid expense? → approval: A person at Harbor Ledger approves before any write → outcome: The supplier bill is posted by a person → exception: A paid expense is filed and not posted as a bill</p>
 
 <h3>client-email-draft</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="client-email-draft" viewBox="0 0 760 600"><defs><marker id="arrow-client-email-draft" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">received</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">read</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">yes</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">approved</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Harbor Ledger starts One bookkeeper retypes supplier bills and client receipts</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">into QuickBooks Online.</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">A person reads the client-email-draft record</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Does Harbor Ledger accept this client-email-draft item?</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">A person at Harbor Ledger approves before any write</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Harbor Ledger records the client-email-draft outcome</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Hold the client-email-draft item for a person at Harbor Ledger</text></svg><p class="edge-note">decision → exception: no</p>
 
 
-<p>trigger: Harbor Ledger starts One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.</p>
-<p>action: A person reads the client-email-draft record</p>
-<p>decision: Does Harbor Ledger accept this client-email-draft item?</p>
-<p>approval: A person at Harbor Ledger approves before any write</p>
-<p>outcome: Harbor Ledger records the client-email-draft outcome</p>
-<p>exception: Hold the client-email-draft item for a person at Harbor Ledger</p>
+<p>trigger: Harbor Ledger starts One bookkeeper retypes supplier bills and client receipts into QuickBooks Online. → action: A person reads the client-email-draft record → decision: Does Harbor Ledger accept this client-email-draft item? → approval: A person at Harbor Ledger approves before any write → outcome: Harbor Ledger records the client-email-draft outcome → exception: Hold the client-email-draft item for a person at Harbor Ledger</p>
 
 <h3>document-filing</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="document-filing" viewBox="0 0 760 600"><defs><marker id="arrow-document-filing" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">received</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">read</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">yes</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">approved</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Harbor Ledger starts One bookkeeper retypes supplier bills and client receipts</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">into QuickBooks Online.</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">A person reads the document-filing record</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Does Harbor Ledger accept this document-filing item?</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">A person at Harbor Ledger approves before any write</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Harbor Ledger records the document-filing outcome</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Hold the document-filing item for a person at Harbor Ledger</text></svg><p class="edge-note">decision → exception: no</p>
 
 
-<p>trigger: Harbor Ledger starts One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.</p>
-<p>action: A person reads the document-filing record</p>
-<p>decision: Does Harbor Ledger accept this document-filing item?</p>
-<p>approval: A person at Harbor Ledger approves before any write</p>
-<p>outcome: Harbor Ledger records the document-filing outcome</p>
-<p>exception: Hold the document-filing item for a person at Harbor Ledger</p>
+<p>trigger: Harbor Ledger starts One bookkeeper retypes supplier bills and client receipts into QuickBooks Online. → action: A person reads the document-filing record → decision: Does Harbor Ledger accept this document-filing item? → approval: A person at Harbor Ledger approves before any write → outcome: Harbor Ledger records the document-filing outcome → exception: Hold the document-filing item for a person at Harbor Ledger</p>
 
 <h2>Financial model</h2>
 
@@ -125,8 +110,8 @@ th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top
 
 <h3>Draft supplier bills and let a person post them</h3>
 
-<p>Gross monthly productivity value: $468. This is capacity, not cash.</p>
-<p>Monthly incremental software: unknown (unknown).</p>
+<p>Gross monthly productivity value: $468. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
 <p>One-time setup: unpublished.</p>
 <p>First-year investment: conditional until a published price is known.</p>
 <p>First-year modeled net productivity: conditional.</p>
@@ -136,14 +121,14 @@ th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top
 <p>Indicative payback: not calculated.</p>
 <p>If monthly software equals the stated budget of $200, first-year spend would be $2400. That is a planning assumption, not a vendor price.</p>
 <p>Weekly labor: $270.</p>
-<p>conservative: share 0.25, annual $3510</p>
-<p>base: share 0.4, annual $5616</p>
-<p>optimistic: share 0.55, annual $7722</p>
+<p>conservative: assumed share 0.25, annual capacity $3510, monthly $292.5. Not measured savings.</p>
+<p>base: assumed share 0.4, annual capacity $5616, monthly $468. Not measured savings.</p>
+<p>optimistic: assumed share 0.55, annual capacity $7722, monthly $643.5. Not measured savings.</p>
 
 <h3>Draft client email and leave Send off</h3>
 
-<p>Gross monthly productivity value: unknown. This is capacity, not cash.</p>
-<p>Monthly incremental software: unknown (unknown).</p>
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
 <p>One-time setup: unpublished.</p>
 <p>First-year investment: conditional until a published price is known.</p>
 <p>First-year modeled net productivity: conditional.</p>
@@ -154,8 +139,8 @@ th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top
 
 <h3>File source documents by client and month</h3>
 
-<p>Gross monthly productivity value: unknown. This is capacity, not cash.</p>
-<p>Monthly incremental software: unknown (unknown).</p>
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
 <p>One-time setup: unpublished.</p>
 <p>First-year investment: conditional until a published price is known.</p>
 <p>First-year modeled net productivity: conditional.</p>
@@ -209,11 +194,17 @@ th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top
 
 <h2>Technology</h2>
 
-<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
 
-<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
 
-<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<h2>Customer actions</h2>
+
+<p>supplier-bills: Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>client-email-draft: Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>document-filing: Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
 
 <h2>Sources</h2>
 

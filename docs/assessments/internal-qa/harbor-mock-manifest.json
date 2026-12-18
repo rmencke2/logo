@@ -33,6 +33,11 @@
       "sha256": "57b24e71f5fc0748c0a5ad10301fb07ec40591f21805d31c7a500228b71c8e9d"
     },
     {
+      "id": "advisory-review",
+      "version": "v1",
+      "sha256": "6e11eceb9ebe7da5421e3dfa0a4d1481eeacc45b2e64674a15b1d466de9df7cb"
+    },
+    {
       "id": "independent-evaluator",
       "version": "v1",
       "sha256": "2bb05af6039fb875db83a86cf6ff67f5b7e056d9441f0d36c2878630103d59f3"
@@ -67,7 +72,7 @@
       "rate_id": "override",
       "cost_usd": 0.0008,
       "cost_status": "configured_rate",
-      "latency_ms": 4
+      "latency_ms": 5
     },
     {
       "stage": "opportunity-discovery",
@@ -92,13 +97,13 @@
       "rate_id": "override",
       "cost_usd": 0.0008,
       "cost_status": "configured_rate",
-      "latency_ms": 2
+      "latency_ms": 3
     },
     {
       "stage": "research-synthesis",
       "prompt": "research-synthesis",
       "prompt_version": "v2",
-      "prompt_sha256": "bd267cc73325c367519c01e5aaba264dacaab5430e72358d94800a87ab408109",
+      "prompt_sha256": "4bd6e836007e092aa36f69df731256ddf10cb723b77da0ea2cc30260b0994e07",
       "model": "mock-model-v1",
       "request_id": "req-stage",
       "request_ids": [
@@ -118,6 +123,31 @@
       "cost_usd": 0.0008,
       "cost_status": "configured_rate",
       "latency_ms": 2
+    },
+    {
+      "stage": "advisory-review",
+      "prompt": "advisory-review",
+      "prompt_version": "v1",
+      "prompt_sha256": "6e11eceb9ebe7da5421e3dfa0a4d1481eeacc45b2e64674a15b1d466de9df7cb",
+      "model": "mock-model-v1",
+      "request_id": "req-stage",
+      "request_ids": [
+        "req-stage"
+      ],
+      "used": true,
+      "attempts": 1,
+      "unmetered_attempts": 0,
+      "input_tokens": 100,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 80,
+      "reasoning_tokens": 0,
+      "reasoning_effort": null,
+      "long_context": false,
+      "rate_id": "override",
+      "cost_usd": 0.0008,
+      "cost_status": "configured_rate",
+      "latency_ms": 4
     },
     {
       "stage": "workflow-architecture",
@@ -142,7 +172,7 @@
       "rate_id": "override",
       "cost_usd": 0.0008,
       "cost_status": "configured_rate",
-      "latency_ms": 4
+      "latency_ms": 2
     },
     {
       "stage": "implementation-roadmap",
@@ -167,7 +197,7 @@
       "rate_id": "override",
       "cost_usd": 0.0008,
       "cost_status": "configured_rate",
-      "latency_ms": 3
+      "latency_ms": 2
     },
     {
       "stage": "repair",
@@ -198,7 +228,7 @@
       "stage": "report-author",
       "prompt": "report-author",
       "prompt_version": "v2",
-      "prompt_sha256": "6087837b490963473a1fead70a18da5f8fc22b4755ac0139690dd436f425cca1",
+      "prompt_sha256": "8a20a3560aac41d3f91e4282ade676db53f690d80daa5d2a59a1331687ba0a06",
       "model": "mock-model-v1",
       "request_id": "req-stage",
       "request_ids": [
@@ -217,7 +247,7 @@
       "rate_id": "override",
       "cost_usd": 0.0008,
       "cost_status": "configured_rate",
-      "latency_ms": 1
+      "latency_ms": 2
     },
     {
       "stage": "independent-evaluator",
@@ -242,7 +272,7 @@
       "rate_id": "override",
       "cost_usd": 0.0008,
       "cost_status": "configured_rate",
-      "latency_ms": 3
+      "latency_ms": 1
     }
   ],
   "repairs": 1,
@@ -251,13 +281,13 @@
     "https://evil.example/price"
   ],
   "tokens": {
-    "input": 800,
-    "output": 640,
+    "input": 900,
+    "output": 720,
     "cached_input": 0,
     "cache_write": 0,
     "reasoning": 0
   },
-  "cost_usd": 0.0064,
+  "cost_usd": 0.0072,
   "cost_status": "configured_rate",
   "research_actions": [
     {
@@ -322,6 +352,12 @@
       "id": "report-author",
       "executed": true,
       "version": "v2",
+      "reason": "executed"
+    },
+    {
+      "id": "advisory-review",
+      "executed": true,
+      "version": "v1",
       "reason": "executed"
     },
     {
