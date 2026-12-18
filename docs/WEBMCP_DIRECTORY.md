@@ -179,6 +179,31 @@ The directory filter is `category=chatgpt-plugin-mcp-app`. Platform badges and U
 
 Daily job: `.github/workflows/monitor-openai-webmcp.yml`. It alerts when Web, iOS, or Android WebMCP support becomes Supported, when the spec or changelog WebMCP text changes, or when `https://developers.openai.com/plugins/build/extensions/webmcp` returns HTTP 200 (or llms.txt / the extensions index newly link that path). Optional webhook: `WEBMCP_MONITOR_WEBHOOK_URL` (Slack incoming webhooks get `{text}`).
 
+## 11. Trust & Quality score
+
+`services/webmcp/webmcpScorer.js` (`webmcp-trust-1`) scores a page snapshot without rewriting tool text and without rewriting `data/webmcp-sites.json`. Catalog load attaches `trust` to each slim site. A site page scores the full record again so tool findings stay with the schemas.
+
+`trust` has `overall_score` (0–100), `tier` (`trusted`, `good`, `needs-review`, `flagged`), `subscores` (`safety`, `spec_hygiene`, `origin_permissions`, `ui_parity`), `findings`, `scored_at`, and `scorer_version`. A subscore is `null` when that check had no evidence. Null subscores are left out of the total. The older readiness `score` / `grade` is unchanged.
+
+Checks:
+
+| Group | What it flags | Reference |
+|---|---|---|
+| Safety | Zero-width characters, bidi overrides, tag characters, non-printable controls, and obvious prompt-injection phrasing. Joiners U+200C and U+200D are warnings because they are also used in ordinary spelling. Characters inside a JSON Schema `pattern` are not treated as hidden prose. Other invisible characters are critical. Nothing is stripped. | WebMCP PR #376 |
+| Spec hygiene | Empty descriptions and soft/hard length limits (name 128, description 750, property description 500, property name 128 code points). JSON Schema type, property descriptions, and `required`. Same tool name in two frames. | WebMCP PR #386, webmcp-tools #732 |
+| Origin & permissions | Missing behavioral annotations, state-changing tools without `destructiveHint`, and a script origin that is not the page host. | WebMCP #44, #394 |
+| UI parity | Registered UI tools with no matching visible control, and `toolname` attributes with no registered tool. | Captured DOM only |
+
+Directory and tool search accept `min_trust`, `trust_tier`, and `sort=trust`.
+
+```bash
+node scripts/test-webmcp-trust-score.js
+node scripts/report-webmcp-trust.js
+node scripts/report-webmcp-trust.js --live
+```
+
+`--live` also crawls `https://econaturis.es/` and two Awesome WebMCP queue URLs. It does not publish them. Seeded catalog rows have no DOM snapshot, so their UI parity stays “Not observed”.
+
 APIs: `POST /api/webmcp/v1/scans`, `GET /api/webmcp/v1/scans/:id`  
 Store: SQLite `webmcp_scans` · SSRF https-only + private IP DNS block · Rate limit 30 scans/IP/hour (`WEBMCP_SCAN_RATE_LIMIT`)
 

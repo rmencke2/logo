@@ -316,3 +316,23 @@ tasks:
       Web, iOS, and Android not supported. The docs URL returned HTTP 404. llms.txt did not link it.
       Bits & Bolts was verified from source: 5 document.modelContext tools and 18 server.registerTool tools.
       GitHub code search was skipped because GITHUB_TOKEN was unset. A second import wrote nothing.
+
+  - id: WEBMCP-TRUST
+    title: Prototype a transparent WebMCP Trust and Quality score
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Scorer reads a page snapshot and returns overall_score, tier, four subscores, findings, scored_at, and scorer_version
+      - Invisible and bidi characters are critical findings and are not stripped
+      - Directory API and pages can filter by minimum score and tier
+      - Site cards show a badge and the site page shows the four subscores and findings
+      - Existing readiness score and catalog JSON stay in place
+    evidence:
+      - scripts/test-webmcp-trust-score.js
+      - scripts/report-webmcp-trust.js
+    blockers: []
+    notes: >
+      Independent review was not available in this run. Human review is requested before marking done.
+      Weights are prototype settings. Seeded rows leave UI parity and script origin unobserved.
+      U+200C and U+200D are warnings because they appear in ordinary Arabic and Indic spelling.
