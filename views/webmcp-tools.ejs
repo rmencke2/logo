@@ -63,6 +63,18 @@
             <option value="unknown" <%= filters.api_version === 'unknown' ? 'selected' : '' %>>Not detected yet</option>
           </select>
         </label>
+        <label>Minimum trust
+          <input type="number" name="min_trust" min="0" max="100" value="<%= filters.min_trust || '' %>" placeholder="0–100" />
+        </label>
+        <label>Trust tier
+          <select name="trust_tier">
+            <option value="">All</option>
+            <option value="trusted" <%= filters.trust_tier === 'trusted' ? 'selected' : '' %>>Trusted</option>
+            <option value="good" <%= filters.trust_tier === 'good' ? 'selected' : '' %>>Good</option>
+            <option value="needs-review" <%= filters.trust_tier === 'needs-review' ? 'selected' : '' %>>Needs Review</option>
+            <option value="flagged" <%= filters.trust_tier === 'flagged' ? 'selected' : '' %>>Flagged</option>
+          </select>
+        </label>
         <button class="webmcp-btn webmcp-btn--primary" type="submit">Search</button>
       </form>
       <p class="webmcp-note"><%= total.toLocaleString() %> tools</p>
@@ -73,6 +85,7 @@
             <h2 class="webmcp-card__name"><%= tool.name %></h2>
             <p class="webmcp-card__desc"><%= (tool.description || '').slice(0, 140) %><%= (tool.description || '').length > 140 ? '…' : '' %></p>
             <div class="webmcp-badges">
+              <% if (tool.trust) { %><span class="webmcp-badge webmcp-badge--trust-<%= tool.trust.tier %>"><%= tool.trust.tier_label %> <%= tool.trust.overall_score %></span><% } %>
               <span class="webmcp-badge"><%= tool.kind %></span>
               <span class="webmcp-badge"><%= tool.implementation_type %></span>
               <% if (tool.tool_surface === 'webmcp_ui_tools') { %><span class="webmcp-badge webmcp-badge--ui">UI WebMCP tool</span><% } %>

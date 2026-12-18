@@ -138,6 +138,9 @@ function normalizeTool(raw, host) {
     schema_hash: schemaHash(inputSchema),
     required: Array.isArray(inputSchema.required) ? inputSchema.required : [],
   };
+  if (raw && (Object.prototype.hasOwnProperty.call(raw, 'script_origin') || Object.prototype.hasOwnProperty.call(raw, 'scriptOrigin'))) {
+    tool.script_origin = raw.script_origin || raw.scriptOrigin || null;
+  }
   tool.stable_key = toolStableKey(tool);
   tool.host = host;
   return tool;
