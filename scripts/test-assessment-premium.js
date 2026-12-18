@@ -20,15 +20,15 @@ function graph(id, company, statement, branched) {
     { id: 'a', role: 'action', label: supplier ? 'Read the supplier bill. Do not create a sales invoice.' : `A person reads the ${id} record` },
     { id: 'd', role: 'decision', label: supplier ? 'Is this a supplier bill, a sales invoice, or a paid expense?' : `Does ${company} accept this ${id} item?` },
     { id: 'p', role: 'approval', label: `A person at ${company} approves before any write` },
-    { id: 'e', role: 'exception', label: supplier ? 'A paid expense is filed and not posted as a bill' : `Hold the ${id} item for a person at ${company}` },
     { id: 'o', role: 'outcome', label: supplier ? 'The supplier bill is posted by a person' : `${company} records the ${id} outcome` },
+    { id: 'e', role: 'exception', label: supplier ? 'A paid expense is filed and not posted as a bill' : `Hold the ${id} item for a person at ${company}` },
   ];
   const edges = [
     { from: 't', to: 'a', when: 'received' },
     { from: 'a', to: 'd', when: 'read' },
     { from: 'd', to: 'p', when: 'yes' },
   ];
-  if (branched) edges.push({ from: 'd', to: 'e', when: 'no' }, { from: 'e', to: 'o', when: 'held' });
+  if (branched) edges.push({ from: 'p', to: 'o', when: 'approved' }, { from: 'd', to: 'e', when: 'no' });
   return { id, nodes, edges };
 }
 

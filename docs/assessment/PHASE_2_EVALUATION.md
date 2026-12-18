@@ -6,7 +6,7 @@ Date: 18 Dec 2026 (Europe/Rome). Commit under test is the premium-pipeline branc
 
 `node scripts/test-assessment-premium.js` drove `runPremiumAssessment` through a local HTTP server that speaks the chat-completions shape. No external model was called. `live_validation` is false on every run. The server is a test double: it builds a valid graph from the profile in the request. It does not research the web and it does not judge the report.
 
-The same command rendered `docs/assessments/internal-qa/harbor-mock.pdf` with headless Chrome. The file is marked "Not a live model assessment." It is 6 pages. The supplier-bill diagram names the supplier bill, says not to create a sales invoice, and draws the reject path beside the approval step. Weekly labor `$270` is on the page, matching 1 × 6 × $45.
+The same command rendered `docs/assessments/internal-qa/harbor-mock.pdf` with headless Chrome. The file is marked "Not a live model assessment." It is 6 pages. The supplier-bill diagram names the supplier bill, says not to create a sales invoice, sends an approved bill to a person who posts it, and stops a paid expense in the exception queue. Weekly labor `$270` is on the page, matching 1 × 6 × $45.
 
 `node scripts/test-assessment-engine.js` passed for 30 profiles. `node scripts/verify-assessment-release.js` exited 1.
 
