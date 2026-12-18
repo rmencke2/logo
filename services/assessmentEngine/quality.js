@@ -119,6 +119,24 @@ function expectedWeekly(pool, report) {
   return Math.round(people * hours * rate * 100) / 100;
 }
 
+function checkRenderedParity(report, renderedText) {
+  const failures = [];
+  const norm = String(renderedText || '').replace(/\s+/g, ' ');
+  if (report?.company_name && !norm.includes(report.company_name)) {
+    failures.push({ code: 'pdf_missing_content', detail: 'company name is not in the rendered assessment' });
+  }
+  for (const item of report?.opportunities || []) {
+    if (item.title && !norm.includes(item.title)) {
+      failures.push({ code: 'pdf_missing_content', detail: item.title });
+    }
+  }
+  const graphText = JSON.stringify(report?.workflows || []);
+  if (GENERIC_WORKFLOW.test(norm) && !GENERIC_WORKFLOW.test(graphText)) {
+    failures.push({ code: 'rendered_generic_workflow', detail: 'The render contains a placeholder workflow that the structured report does not.' });
+  }
+  return { ok: failures.length === 0, failures };
+}
+
 function assertPublishable(report, extras) {
   const result = checkReport(report, extras);
   if (!result.acceptable) {
@@ -130,4 +148,4 @@ function assertPublishable(report, extras) {
   return result;
 }
 
-module.exports = { checkReport, assertPublishable, REQUIRED_HEADINGS };
+module.exports = { checkReport, checkRenderedParity, assertPublishable, REQUIRED_HEADINGS, GENERIC_WORKFLOW };

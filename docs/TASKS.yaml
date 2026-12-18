@@ -205,6 +205,21 @@ tasks:
       workflow detail. See docs/decisions/0010-reject-v2-assessment-draft.md.
       LIVE_BILLING stays off.
 
+  - id: ASSESS-HARNESS
+    title: Operational assessment quality harness
+    depends_on: [ASSESS-P0-BUILD]
+    owner: lead
+    status: review
+    acceptance:
+      - verify-assessment-harness.js rejects the V2 Harbor draft and passes the golden reference
+      - The same checker accepts a non-Harbor reference fixture
+      - A fresh pipeline run is evaluated and is not marked publishable when no model is called
+      - verify-assessment-release.js exits non-zero and lists the blockers
+      - General engineering verification still passes
+    notes: >
+      Demonstrated 18 Dec 2026. Release is blocked on a model provider, an
+      approved prompt version, and independent review. No Harbor PDF was written.
+
   - id: ASSESS-GOLDEN-HARBOR
     title: Publishable Harbor Ledger assessment
     depends_on: [ASSESS-P0-BUILD]

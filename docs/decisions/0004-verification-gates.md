@@ -31,6 +31,10 @@ Date: 16 Dec 2026 (Europe/Rome). Status: accepted.
 
 These are recorded gaps, not successful checks. A later change that claims lint or typecheck is clean has to run the real command.
 
+## Update, 18 Dec 2026 (Europe/Rome)
+
+`scripts/verify-native.sh` is the source of truth for the command list. It now includes the commercial checks and `node scripts/verify-assessment-harness.js`. The gaps in the table above are still gaps. Assessment release is a separate command and is specified in `docs/decisions/0011-assessment-harness.md`.
+
 ## Branch protection
 
 This agent cannot require the Verify workflow on `main`. The owner does that in GitHub. Catalog workflows still have permission to commit to the default branch; that is pre-existing and was not changed.
