@@ -26,6 +26,9 @@ function premiumDocument(report) {
 <style>
 @page { size: A4; margin: 16mm 14mm 18mm; }
 body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
+.brand { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.brand svg { width: 28px; height: 28px; }
+.brand span { color: #C65D3B; }
 h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
 h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
 h3 { break-after: avoid; }

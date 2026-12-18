@@ -33,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The premium pipeline can call an OpenAI-compatible model when a key and spend approval are both set. This environment has neither, so `node scripts/run-live-assessment.js` exits 2. The mock runs in `docs/assessment/PHASE_2_EVALUATION.md` are not a customer release. `node scripts/verify-assessment-release.js` still exits 1. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
+The first live Harbor Ledger assessment is recorded in `docs/assessment/PHASE_3B_LIVE_BASELINE.md`. GPT-6.3 Astra wrote it and GPT-6.2 Sol scored it 69/100. It is kept as rejected internal QA. Northline Goods and Fieldnote were not generated. The owner still needs to read the PDF. `node scripts/verify-assessment-release.js` still exits 1. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
