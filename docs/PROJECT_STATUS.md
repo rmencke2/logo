@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package.
+Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package and the ChatGPT plugin / MCP App category.
 
 ## Current milestone
 
@@ -33,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The owner reviews the generated V2 samples in `docs/assessments/v2/`. The engine in `services/assessmentEngine/` regenerated Harbor Ledger, Northline Goods, and Fieldnote from the original inputs. No model was called. Measured model cost is $0. The automated structural score is 70/100, under the 85 bar. The hand-written V1 memos remain the previous baseline at 79.3. The live assessment page, the 49900-cent default, and `LIVE_BILLING` are unchanged. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
+The owner reviews the generated V2 samples in `docs/assessments/v2/`. The engine in `services/assessmentEngine/` regenerated Harbor Ledger, Northline Goods, and Fieldnote from the original inputs. No model was called. Measured model cost is $0. The automated structural score is 70/100, under the 85 bar. The hand-written V1 memos remain the previous baseline at 79.3. The live assessment page, the 49900-cent default, and `LIVE_BILLING` are unchanged. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. `WEBMCP-GEN` and `WEBMCP-APPS` are in review. The directory category `chatgpt-plugin-mcp-app` lists ChatGPT plugins and MCP Apps. `npm run monitor-openai-webmcp` records OpenAI's WebMCP platform row. Human review is still required before those tasks are done. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

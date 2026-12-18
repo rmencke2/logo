@@ -60,6 +60,46 @@
       </form>
       <% } %>
 
+      <section class="webmcp-scan__hero" style="margin-top:2.5rem;">
+        <p class="dir-hero__eyebrow">ChatGPT Plugins & MCP Apps</p>
+        <h2>Submit a plugin or MCP App</h2>
+        <p class="webmcp-prose">
+          Send a ChatGPT plugin or MCP App that registers WebMCP tools with <code>document.modelContext</code> or <code>window.toolManager</code>.
+          Submissions stay unpublished until Influzer reviews them.
+        </p>
+      </section>
+      <form id="mcpAppForm" class="webmcp-scan__form" method="post" action="/api/webmcp/v1/mcp-apps">
+        <label>
+          Name
+          <input name="name" type="text" required maxlength="200" placeholder="Bits & Bolts" />
+        </label>
+        <label>
+          Source URL
+          <input name="source_url" type="url" required placeholder="https://github.com/org/plugin or a ChatGPT plugin URL" />
+        </label>
+        <label>
+          Listing type
+          <select name="entity_type">
+            <option value="chatgpt_plugin_webmcp" selected>ChatGPT plugin</option>
+            <option value="mcp_app_webmcp">MCP App</option>
+          </select>
+        </label>
+        <label>
+          SDK version
+          <input name="sdk_version" type="text" maxlength="80" placeholder="@openai/mcp-extensions@0.3.0" />
+        </label>
+        <label>
+          Notes
+          <textarea name="notes" maxlength="2000" rows="3" placeholder="Where the widget calls registerTool"></textarea>
+        </label>
+        <div class="webmcp-scan__hp" aria-hidden="true">
+          <label>Company website<input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <button class="webmcp-btn webmcp-btn--primary" type="submit">Submit for review</button>
+        <p class="webmcp-scan__error" id="mcpAppError" hidden></p>
+        <p class="webmcp-note" id="mcpAppNote" hidden></p>
+      </form>
+
       <section class="webmcp-scan__live" id="scanLive" hidden>
         <div class="webmcp-scan__live-top">
           <div>
@@ -108,6 +148,7 @@
     </script>
     <script nonce="<%= cspNonce %>" src="/js/site-auth.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/webmcp-scan.js?v=<%= assetVersion %>" defer></script>
+    <script nonce="<%= cspNonce %>" src="/js/webmcp-mcp-app-submit.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
   </body>
 </html>

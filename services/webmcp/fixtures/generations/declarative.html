@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Declarative form</title></head>
+  <body>
+    <form toolname="search_catalog" tooldescription="Search the catalog" toolautosubmit>
+      <label for="q">Query</label>
+      <input id="q" name="q" type="text" required toolparamdescription="Search keywords">
+      <select name="sort" toolparamdescription="Sort order">
+        <option value="relevance">Relevance</option>
+        <option value="newest">Newest</option>
+      </select>
+    </form>
+    <form action="/plain">
+      <input name="untagged" type="text">
+    </form>
+    <script>
+      document.documentElement.dataset.webmcpReady = '1';
+    </script>
+  </body>
+</html>
