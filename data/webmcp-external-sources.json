@@ -43,6 +43,26 @@
       "use_for": "Additional registry — /domain/{host-or-path} sitemap entries"
     },
     {
+      "id": "openai-mcp-extensions",
+      "name": "OpenAI MCP Extensions",
+      "usefulness": 5,
+      "machine_readable": "markdown",
+      "enabled": true,
+      "adapter": "monitorOnly",
+      "home_url": "https://github.com/openai/mcp-extensions",
+      "use_for": "ChatGPT plugin and MCP App WebMCP listings. Import with scripts/import-mcp-apps.js. The daily spec monitor is scripts/monitor-openai-webmcp.js. This adapter does not copy plugins into the website catalog."
+    },
+    {
+      "id": "awesome-webmcp",
+      "name": "Awesome WebMCP",
+      "usefulness": 5,
+      "machine_readable": "markdown",
+      "enabled": true,
+      "adapter": "awesomeWebmcp",
+      "markdown_url": "https://raw.githubusercontent.com/webmachinelearning/awesome-webmcp/main/README.md",
+      "use_for": "Canonical Website, Demo, and Tool list. Crawl enqueue is scripts/import-awesome-webmcp.js (source tag awesome-webmcp)."
+    },
+    {
       "id": "awesome-chromelabs",
       "name": "GoogleChromeLabs Awesome WebMCP",
       "usefulness": 4,
@@ -91,7 +111,8 @@
       "adapter": "githubCodeSearch",
       "queries": [
         "document.modelContext.registerTool",
-        "navigator.modelContext.registerTool"
+        "navigator.modelContext.registerTool",
+        "window.toolManager.registerTool"
       ],
       "use_for": "Discover sites before directories list them (requires GITHUB_TOKEN)"
     }

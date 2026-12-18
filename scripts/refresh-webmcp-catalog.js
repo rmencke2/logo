@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebMcpDiscoveryProvider } = require('../services/webmcp/discoveryProvider');
 const { normalizeSite, slugifyCategory } = require('../services/webmcp/normalize');
+const { preserveSiteDetection } = require('../services/webmcp/apiGenerations');
 
 const ROOT = path.join(__dirname, '..');
 const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
@@ -187,6 +188,7 @@ async function main() {
     if (prev.scorecard && !site.scorecard) site.scorecard = prev.scorecard;
     if (prev.score != null && site.score == null) site.score = prev.score;
     if (prev.grade && !site.grade) site.grade = prev.grade;
+    preserveSiteDetection(site, prev);
     if (prev.provenance?.source_name === 'influzer-scan' && site.provenance?.source_name === 'webmcp.com') {
       // Prefer Influzer scan provenance + verification when we have richer local evidence
       if ((prev.tool_count || 0) >= (site.tool_count || 0)) {

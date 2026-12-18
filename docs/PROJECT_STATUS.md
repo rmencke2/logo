@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package.
+Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package and the ChatGPT plugin / MCP App category.
 
 ## Current milestone
 
@@ -33,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The commercial-intelligence pass is in `docs/assessment/PHASE_3C_COMMERCIAL_INTELLIGENCE.md`. The corrected Harbor Ledger report scored 72/100 and stays rejected internal QA. The baseline was 69/100. Northline Goods and Fieldnote were not generated. The owner still needs to read the PDF. `node scripts/verify-assessment-release.js` still exits 1. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
+The commercial-intelligence pass is in `docs/assessment/PHASE_3C_COMMERCIAL_INTELLIGENCE.md`. The corrected Harbor Ledger report scored 72/100 and stays rejected internal QA. The baseline was 69/100, recorded in `docs/assessment/PHASE_3B_LIVE_BASELINE.md`. Northline Goods and Fieldnote were not generated. The owner still needs to read the PDF. `node scripts/verify-assessment-release.js` still exits 1. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. `WEBMCP-GEN` and `WEBMCP-APPS` are in review. The directory category `chatgpt-plugin-mcp-app` lists ChatGPT plugins and MCP Apps. `npm run monitor-openai-webmcp` records OpenAI's WebMCP platform row. Human review is still required before those tasks are done. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
