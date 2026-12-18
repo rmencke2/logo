@@ -144,6 +144,19 @@
           if (!items.includes('region_unknown')) return '';
           return 'The requested region is not stored for this listing, so the ranking score is unchanged.';
         }
+        function scorePointsLine(match) {
+          const parts = match && match.components;
+          if (!parts || typeof match.score !== 'number') return '';
+          const keys = ['relevance', 'fit', 'evidence', 'pricing', 'compatibility'];
+          let points = 0;
+          for (let i = 0; i < keys.length; i += 1) {
+            if (typeof parts[keys[i]] !== 'number') return '';
+            points += parts[keys[i]];
+          }
+          const shown = Math.round((points / 100) * 1000) / 1000;
+          if (shown !== match.score) return '';
+          return 'The ranking score ' + match.score + ' is ' + points + ' of 100 points.';
+        }
         function shownReasons(match, weights) {
           const items = match && Array.isArray(match.reasons) ? match.reasons : [];
           if (!relevanceScoreLine(match, weights)) return items;
@@ -300,6 +313,10 @@
                   <strong><%= match.provider_id %></strong>
                   <span> · <%= capabilityWords(match.capability_id) %></span>
                   <div class="assessment-meta">Ranking score <%= match.score %>. Price <%= priceWords(match.pricing_status) %>. Compatibility <%= compatWords(match.compatibility_status) %>.</div>
+                  <% const scoreLine = scorePointsLine(match); %>
+                  <% if (scoreLine) { %>
+                    <p class="assessment-meta"><%= scoreLine %></p>
+                  <% } %>
                   <% const parts = componentLines(match, report.weights); %>
                   <% if (parts.length) { %>
                     <ul class="assessment-components">

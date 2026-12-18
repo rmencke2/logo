@@ -32,7 +32,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-A requested region that a listing does not store says the ranking score is unchanged. A conflicting stored region stays off the list. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+Each match says its ranking score is the stored score parts out of 100. The sentence is omitted when those parts do not add up to the stored score. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

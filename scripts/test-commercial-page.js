@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const ejs = require('ejs');
 const fs = require('fs');
 const http = require('http');
 const os = require('os');
@@ -192,6 +193,7 @@ async function main() {
     assert.equal((created.body.match(/for this listing/g) || []).length, 0);
     assert.equal((created.body.match(/Price is unknown, so pricing scores 0 of 10\./g) || []).length, 3);
     assert.equal((created.body.match(/3 of 3 task terms matched catalog text, so relevance scores its full weight, 40 of 40\./g) || []).length, 3);
+    assert.equal((created.body.match(/The ranking score 0\.65 is 65 of 100 points\./g) || []).length, 3);
     assert.equal(created.body.includes('Price is unknown for this listing.'), false);
     assert.equal((created.body.match(/Compatibility is vendor-claimed, so it scores 4 of 10 instead of the full weight\./g) || []).length, 3);
     assert.equal(created.body.includes('Compatibility is vendor-claimed for this listing.'), false);
@@ -211,6 +213,7 @@ async function main() {
     assert.equal((partial.body.match(/Unmatched terms: acme, fixture\./g) || []).length, 3);
     assert.equal((partial.body.match(/Relevance 24 of 40/g) || []).length, 3);
     assert.equal((partial.body.match(/3 of 5 task terms matched catalog text, so relevance scores 24 of 40\./g) || []).length, 3);
+    assert.equal((partial.body.match(/The ranking score 0\.49 is 49 of 100 points\./g) || []).length, 3);
     assert.equal(partial.body.includes('>e<'), false);
     const regionPage = await follow(server, await request(server, {
       method: 'POST',
@@ -288,6 +291,7 @@ async function main() {
     assert.equal(empty.body.includes('Vendor-claimed compatibility is not a verified pass'), false);
     assert.equal(empty.body.includes('for this listing'), false);
     assert.equal(empty.body.includes('pricing scores'), false);
+    assert.equal(empty.body.includes('of 100 points'), false);
     assert.equal(empty.body.includes('task terms matched'), false);
     assert.equal(empty.body.includes('.example/docs'), false);
 
@@ -370,6 +374,7 @@ async function main() {
     assert.equal((fullPage.body.match(/for this listing/g) || []).length, 0);
     assert.equal((fullPage.body.match(/Price is unknown, so pricing scores 0 of 10\./g) || []).length, 5);
     assert.equal((fullPage.body.match(/3 of 3 task terms matched catalog text, so relevance scores its full weight, 40 of 40\./g) || []).length, 5);
+    assert.equal((fullPage.body.match(/The ranking score 0\.65 is 65 of 100 points\./g) || []).length, 5);
     assert.equal(fullPage.body.includes('Price is unknown for this listing.'), false);
     assert.equal((fullPage.body.match(/Compatibility is vendor-claimed, so it scores 4 of 10 instead of the full weight\./g) || []).length, 5);
     assert.equal(fullPage.body.includes('Compatibility is vendor-claimed for this listing.'), false);
@@ -526,6 +531,70 @@ async function main() {
     const storedSouth = await get(db, 'SELECT org_id FROM commercial_assessments WHERE id = ?', [Number(otherId[1])]);
     assert.equal(storedSouth.org_id, south);
     assert.notEqual(Number(chosenId[1]), Number(otherId[1]));
+
+    const pageLocals = {
+      title: 'Assessment',
+      cspNonce: '',
+      csrfToken: 'tok',
+      idempotencyKey: 'page-key-score',
+      sizes: [],
+      values: {},
+      errors: {},
+      pageError: '',
+      assessmentId: '1',
+      orgId: '1',
+      checkout: null,
+      versions: [],
+      shownVersion: '',
+      currentVersion: '',
+      saved: [],
+      orgs: [],
+    };
+    const matchedScore = await ejs.renderFile(path.join(__dirname, '../views/assessment.ejs'), {
+      ...pageLocals,
+      report: {
+        kind: 'preview',
+        summary: 'One match.',
+        weights: { relevance: 40, fit: 25, evidence: 15, pricing: 10, compatibility: 10 },
+        limitations: [],
+        assumptions: [],
+        recommendations: [{
+          provider_id: 'a',
+          capability_id: 'finance--list-invoices',
+          score: 0.65,
+          pricing_status: 'unknown',
+          compatibility_status: 'vendor_claimed',
+          components: { relevance: 40, fit: 13, evidence: 8, pricing: 0, compatibility: 4 },
+          matched_terms: [],
+          limitations: [],
+          evidence: [],
+        }],
+      },
+    });
+    assert.match(matchedScore, /The ranking score 0\.65 is 65 of 100 points\./);
+    const mismatchedScore = await ejs.renderFile(path.join(__dirname, '../views/assessment.ejs'), {
+      ...pageLocals,
+      report: {
+        kind: 'preview',
+        summary: 'One match.',
+        weights: { relevance: 40, fit: 25, evidence: 15, pricing: 10, compatibility: 10 },
+        limitations: [],
+        assumptions: [],
+        recommendations: [{
+          provider_id: 'a',
+          capability_id: 'finance--list-invoices',
+          score: 0.99,
+          pricing_status: 'unknown',
+          compatibility_status: 'vendor_claimed',
+          components: { relevance: 40, fit: 13, evidence: 8, pricing: 0, compatibility: 4 },
+          matched_terms: [],
+          limitations: [],
+          evidence: [],
+        }],
+      },
+    });
+    assert.match(mismatchedScore, /Ranking score 0\.99/);
+    assert.equal(mismatchedScore.includes('of 100 points'), false);
 
     await close(server);
     console.log('commercial page ok');
