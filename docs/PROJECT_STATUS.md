@@ -33,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The V2 generated assessments are rejected. `docs/assessment/ROOT_CAUSE.md` records why the Harbor draft is thinner than the V1 memo. `scripts/verify-assessment-quality.js` rejects that draft, and `scripts/run-assessment-v2-samples.js` will not write another one. A publishable Harbor candidate needs a configured model provider. None is available in this environment. Northline and Fieldnote stay stopped. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
+The V2 generated assessments are rejected. The Harbor golden pack is stored in `docs/assessment/golden/` as an evaluation reference, and `scripts/verify-golden-reference.sh` shows that its checker passes the golden PDF and fails the V2 PDF. The generator does not read that pack. A publishable Harbor candidate still needs a configured model provider. None is available in this environment. Northline and Fieldnote stay stopped. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

@@ -10,6 +10,10 @@ Date: 18 Dec 2026 (Europe/Rome). Status: accepted. Supersedes the claim in `0009
 - No model provider is configured in this environment. Secrets available to the agent are deploy credentials only. That blocks the candidate. It does not justify another placeholder.
 - Live billing stays off. Northline and Fieldnote wait on the owner's approval of a publishable Harbor report.
 
+## Update, 18 Dec 2026 (Europe/Rome)
+
+The golden pack arrived and is stored under `docs/assessment/golden/`. `verify_golden.py` passes that PDF and fails the V2 PDF. Application code does not import the pack. The missing model provider still blocks a generated Harbor candidate.
+
 ## Alternatives
 
 - Expand the taxonomy templates until the PDF looks long. Rejected. That is the failure this decision records.

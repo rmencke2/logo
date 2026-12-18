@@ -218,8 +218,10 @@ tasks:
       - Northline and Fieldnote stay unstarted until the owner approves Harbor
     blockers:
       - No model provider is configured. Available secrets are deploy credentials only.
-      - The golden zip, PDF, and JSON named in the sprint were not in the workspace.
-    notes: Quality gate is in CI. The candidate is not generated.
+    notes: >
+      The golden pack is vendored for evaluation only. The starter checker passes
+      it and fails the V2 PDF. The quality gate is in CI. The candidate is not
+      generated.
 
   - id: ASSESS-P1
     title: Free preview, premium report, sandbox $49 entitlement

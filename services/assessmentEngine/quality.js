@@ -46,6 +46,13 @@ function checkReport(report, extras = {}) {
     }
     const edges = graph.edges || [];
     if (edges.length < 3) failures.push({ code: 'invalid_workflow_connection', detail: `${graph.id || 'workflow'} has too few directed edges` });
+    for (const node of graph.nodes || []) {
+      if (node.role !== 'decision') continue;
+      const outgoing = edges.filter((edge) => edge.from === node.id);
+      if (outgoing.length < 2) {
+        failures.push({ code: 'invalid_workflow_connection', detail: `${graph.id || 'workflow'} decision ${node.id} has no reject path` });
+      }
+    }
   }
 
   const supplier = (report?.opportunities || []).find((item) => item.id === 'supplier-bills' || /supplier bill/i.test(item.title || ''));

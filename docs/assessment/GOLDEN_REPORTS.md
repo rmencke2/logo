@@ -1,19 +1,18 @@
 # Golden reports
 
-The sprint named these files as the Harbor Ledger reference:
+The Harbor Ledger golden pack is vendored, unchanged, in `docs/assessment/golden/`.
 
-- `Harbor-Ledger-Golden-Engineering-Pack.zip`
-- `Harbor-Ledger-Golden-Assessment.pdf`
-- `Harbor-Ledger-Golden-Content.json`
-- `START-HERE-Golden-Benchmark.md`
+- `Harbor-Ledger-Golden-Assessment.pdf` is a 14-page customer-experience reference, 3,604 words. It was written as a benchmark. It is not output from this application.
+- `Harbor-Ledger-Golden-Content.json` is the matching content fixture.
+- `START-HERE-Golden-Benchmark.md` is the handoff.
+- `verify_golden.py` is the starter checker. It looks for this reference's section titles, four dollar figures, and the invoice reject edge `f4` to `f7`.
 
-They were not in the workspace when this sprint started. They are not vendored here, and they must not be pasted into the generator.
+`scripts/verify-golden-reference.sh` runs that checker on the golden PDF and expects a pass, then runs it on `docs/assessments/v2/harbor-ledger.pdf` and expects a failure. The same script fails if application JavaScript imports the golden files.
 
-Until those files are added, the quality gate uses the sprint rules in `QUALITY_STANDARDS.md` and `WORKFLOW_STANDARDS.md`. A future change may point the verifier at the golden JSON as an additional semantic check. It must not require the candidate to repeat the golden wording.
+That phrase check is only for this reference pair. A report for another company must not be required to repeat Harbor's headings, the `$46` tier, or the golden sentences. The publishable-report gate remains `services/assessmentEngine/quality.js`.
 
-Rejected artifacts, kept so the gate has something to fail:
+The generator must not read this directory. A future Harbor candidate is produced from the original synthetic inputs, then compared with this PDF. It is not a copy of the PDF.
 
-- V1 memo: `docs/assessments/samples/01-harbor-ledger.md` (2,755 words, written by hand)
-- V2 pipeline output: `docs/assessments/v2/harbor-ledger.json`, `.html`, and `.pdf` (1,344 words, placeholder workflow)
+The separately supplied PDF has the same 14 pages and the same 3,604 words. Its file hash differs from the pack copy. The pack copy is the file the checker was written against, so that copy is the one stored here.
 
-Northline Goods and Fieldnote stay on hold until a publishable Harbor report is approved.
+Northline Goods and Fieldnote stay on hold until the owner approves a publishable Harbor candidate. No model provider is configured, so that candidate is not generated in this change.

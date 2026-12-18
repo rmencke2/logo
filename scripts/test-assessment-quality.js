@@ -82,6 +82,11 @@ function main() {
   const price = checkReport(invented);
   assert.ok(price.failures.some((item) => item.code === 'unsupported_price'));
 
+  const noReject = passingReport();
+  noReject.workflows[0].edges = noReject.workflows[0].edges.filter((edge) => edge.to !== 'n5');
+  const rejected = checkReport(noReject);
+  assert.ok(rejected.failures.some((item) => item.detail.includes('no reject path')));
+
   console.log('assessment-quality rules ok');
 }
 

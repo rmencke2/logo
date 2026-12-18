@@ -17,4 +17,8 @@ The gate fails a report that:
 
 Word count is recorded and is not the gate. A long generic report still fails. A short report that meets the checks can pass the deterministic gate and still fail the rubric in `EVALUATION_RUBRIC.md`.
 
+`scripts/verify-golden-reference.sh` is a separate check. It proves the vendored Harbor reference still passes its own starter checker and that the rejected V2 PDF still fails it. Those title and price checks are specific to that reference. They are not applied to other businesses.
+
+A decision node in a workflow graph needs two outgoing edges, so a reject or exception path exists. That rule comes from the golden supplier-bill graph, which sends a "no" from approval to a manual exception queue, and it applies to every priority workflow.
+
 Do not publish a report the gate rejects. Do not weaken the gate to accept the V2 Harbor file.

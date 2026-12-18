@@ -42,4 +42,4 @@ Date: 18 Dec 2026 (Europe/Rome). The V2 implementation is rejected. This file tr
 
 Output token limits did not truncate a model response. Research tools were not executed and then discarded. Schema validation did not delete sections. The sample is not a hand edit of model output. It is the deterministic pipeline, and the renderer shows that output.
 
-The golden pack named in the sprint (`Harbor-Ledger-Golden-Engineering-Pack.zip`, the golden PDF, and `Harbor-Ledger-Golden-Content.json`) was not in the workspace. The gate below uses the sprint's quality rules, not phrases copied from a missing file.
+The golden pack is now in `docs/assessment/golden/`. Its starter checker passes the 14-page reference and fails the V2 PDF at 457 words. The reference keeps six opportunities, labels four of them as hypotheses, compares native QuickBooks capture with AutoEntry and Dext before any custom agent, and draws a supplier-bill graph with an explicit reject path. The V2 PDF has none of that structure. The reference is an evaluation fixture. The generator does not read it.

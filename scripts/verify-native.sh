@@ -53,6 +53,7 @@ node scripts/test-assessment-engine.js
 echo "== assessment quality =="
 node scripts/test-assessment-quality.js
 node scripts/verify-assessment-quality.js
+bash scripts/verify-golden-reference.sh
 
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
