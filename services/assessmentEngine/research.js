@@ -1,6 +1,6 @@
 'use strict';
 
-const { claimsFor, isFresh, serverBySlug, searchDirectory } = require('./catalog');
+const { claimsFor, isFresh, serverBySlug, searchDirectory, businessCatalogEntry } = require('./catalog');
 
 const READ_TOOLS = new Set([
   'search', 'read_file', 'list_files', 'run_report', 'get_file_contents',
@@ -65,6 +65,7 @@ function vendorRecord(slug, profile) {
     claims,
     price: null,
     price_status: 'unknown',
+    business_catalog: businessCatalogEntry(slug),
     region,
     auth: verified?.auth || null,
     untrusted_text: server?.description || '',

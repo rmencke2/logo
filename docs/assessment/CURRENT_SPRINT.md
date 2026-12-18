@@ -25,6 +25,6 @@ bash scripts/verify-native.sh
 
 `verify-assessment-release.js` exited 1. Blockers: `model_evaluation_unconfigured`, `degraded_fallback`, `not_publishable`, `render_parity`, `prompt_unversioned`, `independent_review_missing`.
 
-## Phase 2
+## Phase 3
 
-The model pipeline is implemented and tested against a local mock. See `docs/assessment/PHASE_2_EVALUATION.md`. A live Harbor candidate is still not generated. The release command exits 1. Billing stays off.
+A live model key is not configured. `node scripts/run-live-assessment.js` exits 2 and does not call a model. See `docs/assessment/PHASE_3_LIVE_VALIDATION.md`. No live Harbor PDF was produced. Billing stays off.

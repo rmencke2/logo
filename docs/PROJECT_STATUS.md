@@ -33,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The premium pipeline can call an OpenAI-compatible model, record prompt versions, and draw a workflow from a graph. Live validation is blocked: no model key is configured. The mock runs in `docs/assessment/PHASE_2_EVALUATION.md` are not a customer release. `node scripts/verify-assessment-release.js` still exits 1. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
+The premium pipeline can call an OpenAI-compatible model when a key and spend approval are both set. This environment has neither, so `node scripts/run-live-assessment.js` exits 2. The mock runs in `docs/assessment/PHASE_2_EVALUATION.md` are not a customer release. `node scripts/verify-assessment-release.js` still exits 1. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

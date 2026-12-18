@@ -22,7 +22,7 @@ function buildReport(parts) {
     summary: null,
     methodology: {
       model_called: false,
-      catalog: 'Merged MCP directory, not the business Top 100 alone.',
+      catalog: 'Merged MCP directory. A matching Dec 2026 business Top 100 row is attached as provenance, not as a recommendation by itself.',
       prices_verified: 0,
       savings_are_guaranteed: false,
     },
