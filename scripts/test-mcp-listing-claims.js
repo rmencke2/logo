@@ -121,7 +121,7 @@ async function testCollectEvidence() {
   assert.strictEqual(evidence.emailDomain.pass, true);
   assert.strictEqual(evidence.ownersFile.pass, true);
   assert.strictEqual(evidence.siteFile.pass, true);
-  assert.strictEqual(evidence.githubFile.pass, true);
+  assert.strictEqual(evidence.githubFile.pass, true, JSON.stringify(evidence.githubFile));
   assert.strictEqual(evidence.anyPass, true);
 }
 

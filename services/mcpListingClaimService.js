@@ -226,11 +226,19 @@ function githubContentsUrl(repo) {
   return `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/contents/${CLAIM_FILE}`;
 }
 
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function fetchProofBody(url, opts = {}) {
   let safeHref = url;
   try {
     safeHref = (await assertSafePublicUrl(url, { allowHttp: false })).href;
   } catch (err) {
+    if (!opts._dnsRetry && /could not be resolved/i.test(err.message || '')) {
+      await wait(250);
+      return fetchProofBody(url, { ...opts, _dnsRetry: true });
+    }
     return { ok: false, url, error: err.message || 'URL is not allowed' };
   }
   const response = await fetchLimited(safeHref, {
