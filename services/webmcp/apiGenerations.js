@@ -269,6 +269,7 @@ function extractDeclarativeTools(doc) {
 
 function buildCaptureBootstrap() {
   const declarative = extractDeclarativeTools.toString();
+  const { scriptOriginFromStack } = require('./webmcpScorer');
   return [
     '(() => {',
     '  if (window.__INFLUZER_WEBMCP_SCAN__) return;',
@@ -286,6 +287,10 @@ function buildCaptureBootstrap() {
     '    extractDeclarative: extractDeclarativeTools,',
     '  };',
     '  window.__INFLUZER_WEBMCP_SCAN__ = state;',
+    '  const scriptOriginFromStack = ' + scriptOriginFromStack.toString() + ';',
+    '  function callerOrigin() {',
+    '    try { return scriptOriginFromStack(new Error().stack); } catch (err) { return null; }',
+    '  }',
     '  function frameUrl() {',
     '    try { return String(location.href || ""); } catch (err) { return ""; }',
     '  }',
@@ -330,6 +335,7 @@ function buildCaptureBootstrap() {
     '      surface: surface,',
     '      method: method,',
     '      frameUrl: frameUrl(),',
+    '      scriptOrigin: callerOrigin(),',
     '      hasExecute: typeof def.execute === "function",',
     '    });',
     '  }',
@@ -483,7 +489,7 @@ function normalizeCapturedTool(raw, fallbackSurface) {
       : null,
     null,
   );
-  return {
+  const tool = {
     name,
     description: String(raw.description || ''),
     inputSchema,
@@ -493,6 +499,10 @@ function normalizeCapturedTool(raw, fallbackSurface) {
     source_frame_url: raw.source_frame_url || raw.frameUrl || raw.frame_url || null,
     registration_method: raw.registration_method || raw.method || null,
   };
+  if (Object.prototype.hasOwnProperty.call(raw, 'script_origin') || Object.prototype.hasOwnProperty.call(raw, 'scriptOrigin')) {
+    tool.script_origin = raw.script_origin || raw.scriptOrigin || null;
+  }
+  return tool;
 }
 
 /**

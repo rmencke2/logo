@@ -39,9 +39,12 @@ function slimTool(tool) {
 }
 
 function slimSite(site) {
-  const tools = Array.isArray(site.tools) ? site.tools.map(slimTool) : [];
-  const slim = { ...site, tools };
-  return slim;
+  const { applyTrust } = require('./webmcpScorer');
+  applyTrust(site, { findingsLimit: 8, toolFindingsLimit: 4 });
+  const tools = Array.isArray(site.tools)
+    ? site.tools.map((tool) => ({ ...slimTool(tool), trust: tool.trust || null }))
+    : [];
+  return { ...site, tools, trust: site.trust || null };
 }
 
 function indexSitesBuffer(raw) {

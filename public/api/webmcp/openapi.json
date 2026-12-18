@@ -26,7 +26,9 @@
           { "name": "api_version", "in": "query", "description": "Filter by a detected WebMCP surface. Sites may list more than one in webmcp_api_versions.", "schema": { "type": "string", "enum": ["navigator.modelContext", "document.modelContext", "window.toolManager", "declarative-form", "unknown"] } },
           { "name": "platform", "in": "query", "description": "Host platform for ChatGPT plugin and MCP App listings.", "schema": { "type": "string", "enum": ["chatgpt-desktop", "chatgpt-web", "chatgpt-ios", "chatgpt-android", "in-app-browser"] } },
           { "name": "min_tools", "in": "query", "schema": { "type": "integer" } },
-          { "name": "sort", "in": "query", "schema": { "type": "string" } },
+          { "name": "min_trust", "in": "query", "description": "Minimum Trust & Quality overall_score from 0 to 100.", "schema": { "type": "integer", "minimum": 0, "maximum": 100 } },
+          { "name": "trust_tier", "in": "query", "schema": { "type": "string", "enum": ["trusted", "good", "needs-review", "flagged"] } },
+          { "name": "sort", "in": "query", "description": "relevance, trust, tools, newest, or recent.", "schema": { "type": "string" } },
           { "name": "page", "in": "query", "schema": { "type": "integer" } },
           { "name": "limit", "in": "query", "schema": { "type": "integer", "maximum": 100 } }
         ],
