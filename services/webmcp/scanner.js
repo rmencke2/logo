@@ -142,6 +142,16 @@ async function readFrameSnapshot(frame) {
       .map((a) => a.getAttribute('href'))
       .filter(Boolean)
       .slice(0, 40);
+    const interactive = Array.from(document.querySelectorAll('form, button, a[href], input, select, textarea, [role="button"], [toolname]'))
+      .slice(0, 120)
+      .map((el) => ({
+        tag: el.tagName ? el.tagName.toLowerCase() : '',
+        type: el.getAttribute('type') || '',
+        name: el.getAttribute('name') || el.getAttribute('aria-label') || '',
+        text: String(el.innerText || el.getAttribute('value') || '').trim().slice(0, 120),
+        toolname: el.getAttribute('toolname') || (el.closest && el.closest('form') && el.closest('form').getAttribute('toolname')) || '',
+        href: el.getAttribute('href') || '',
+      }));
     return {
       tools: scan.tools || [],
       calls: scan.calls || [],
@@ -155,6 +165,7 @@ async function readFrameSnapshot(frame) {
       description:
         document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
       anchors,
+      interactive,
     };
   });
 }
@@ -182,6 +193,7 @@ async function collectFromPage(page) {
     title: '',
     description: '',
     anchors: [],
+    interactive: [],
   };
   const detectedAt = new Date().toISOString();
   const parts = snapshots.map((snap) =>
@@ -197,6 +209,17 @@ async function collectFromPage(page) {
     bootError: main.bootError,
     bootInstalled: main.bootInstalled,
     frame_count: snapshots.length,
+    interactive: snapshots.flatMap((snap) => (snap.interactive || []).map((element) => ({
+      ...element,
+      frameUrl: snap.href || '',
+    }))).slice(0, 200),
+    frames: snapshots.map((snap) => ({
+      url: snap.href || '',
+      tool_names: []
+        .concat(snap.tools || [], snap.fromApi || [], snap.declarative || [])
+        .map((tool) => tool && tool.name)
+        .filter(Boolean),
+    })),
   };
 }
 
@@ -214,6 +237,7 @@ function toCatalogTool(tool, pagePath) {
     input_schema: tool.inputSchema || { type: 'object' },
     output_schema: tool.outputSchema || null,
     annotations: tool.annotations || null,
+    script_origin: tool.script_origin || null,
   };
 }
 
@@ -259,6 +283,8 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
   const toolsByKey = new Map();
   const pageDetections = [];
   const pages = [];
+  const interactive = [];
+  const frames = [];
   let crashes = 0;
   let browser;
 
@@ -361,6 +387,10 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
         }
 
         pageDetections.push(pageResult);
+        for (const element of pageResult.interactive || []) {
+          if (interactive.length < 200) interactive.push({ ...element, page_url: pagePath });
+        }
+        for (const frame of pageResult.frames || []) frames.push(frame);
         for (const tool of pageResult.tools || []) {
           const key = `${tool.name}::${tool.registration_surface || ''}`;
           if (!toolsByKey.has(key)) toolsByKey.set(key, toCatalogTool(tool, pagePath));
@@ -430,6 +460,15 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
       kind: normalizeKind(tool.kind),
     }));
 
+    const { scoreWebmcpSnapshot } = require('./webmcpScorer');
+    const trust = scoreWebmcpSnapshot({
+      host: safe.host,
+      pageUrl: safe.canonical,
+      tools,
+      interactive,
+      frames,
+    }).site;
+
     const description =
       pages.find((p) => p.ok && p.title)?.title ||
       `WebMCP tools discovered on ${safe.host}`;
@@ -450,6 +489,7 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
       registration_mode: detection.registration_mode,
       detection_method: detection.detection_method,
       detection_timestamp: detection.detection_timestamp,
+      trust,
       site_guess: {
         name: safe.host,
         description: String(description).slice(0, 400),
