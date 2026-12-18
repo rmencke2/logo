@@ -218,6 +218,12 @@ function matchesApiVersionFilter(site, apiVersion) {
   return versions.includes(want);
 }
 
+function normalizeTrustTier(value) {
+  const tier = String(value || '').trim();
+  if (tier === 'trusted') return 'strong';
+  return TIER_LABELS[tier] ? tier : '';
+}
+
 function filterSiteRecords(sites, query = {}) {
   const {
     q = '',
@@ -259,8 +265,8 @@ function filterSiteRecords(sites, query = {}) {
   if (minTrust != null && Number.isFinite(minTrust)) {
     list = list.filter((s) => (s.trust && s.trust.overall_score != null ? s.trust.overall_score : -1) >= minTrust);
   }
-  const tier = String(trust_tier || '').trim();
-  if (tier && TIER_LABELS[tier]) list = list.filter((s) => s.trust && s.trust.tier === tier);
+  const tier = normalizeTrustTier(trust_tier);
+  if (tier) list = list.filter((s) => s.trust && s.trust.tier === tier);
   if (kind) {
     list = list.filter((s) => (s.tools || []).some((t) => t.kind === kind));
   }
@@ -333,7 +339,7 @@ function filterToolRecords(sites, query = {}) {
   const category = query.category || '';
   const toolSurface = query.tool_surface || '';
   const minTrust = query.min_trust === '' || query.min_trust == null ? null : Number(query.min_trust);
-  const tier = String(query.trust_tier || '').trim();
+  const tier = normalizeTrustTier(query.trust_tier);
 
   const tools = [];
   for (const site of sites) {
@@ -348,7 +354,7 @@ function filterToolRecords(sites, query = {}) {
         const score = tool.trust && tool.trust.overall_score != null ? tool.trust.overall_score : -1;
         if (score < minTrust) continue;
       }
-      if (tier && TIER_LABELS[tier] && (!tool.trust || tool.trust.tier !== tier)) continue;
+      if (tier && (!tool.trust || tool.trust.tier !== tier)) continue;
       const row = {
         ...tool,
         host: site.host,

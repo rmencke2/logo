@@ -110,7 +110,7 @@
         <label>Trust tier
           <select name="trust_tier">
             <option value="">All</option>
-            <option value="trusted" <%= filters.trust_tier === 'trusted' ? 'selected' : '' %>>Trusted</option>
+            <option value="strong" <%= filters.trust_tier === 'strong' || filters.trust_tier === 'trusted' ? 'selected' : '' %>>Strong</option>
             <option value="good" <%= filters.trust_tier === 'good' ? 'selected' : '' %>>Good</option>
             <option value="needs-review" <%= filters.trust_tier === 'needs-review' ? 'selected' : '' %>>Needs Review</option>
             <option value="flagged" <%= filters.trust_tier === 'flagged' ? 'selected' : '' %>>Flagged</option>
@@ -128,7 +128,7 @@
         <button class="webmcp-btn webmcp-btn--primary" type="submit">Apply</button>
       </form>
 
-      <p class="webmcp-note"><%= total.toLocaleString() %> result<%= total === 1 ? '' : 's' %> · Trust &amp; Quality is a prototype score. Trusted means 90 or above with no warnings. A warning keeps a high number at Needs Review. UI parity stays “Not observed” until a page snapshot exists. Verification means Influzer observed tools — seed imports start as unverified.</p>
+      <p class="webmcp-note"><%= total.toLocaleString() %> result<%= total === 1 ? '' : 's' %> · Trust &amp; Quality follows the score. Strong is 90 or above with safety at 90 or above. Needs Review is 50–74, or safety below 80. Verification stays on the Verified badge. UI parity stays “Not observed” until a page snapshot exists.</p>
 
       <% if (!sites.length) { %>
         <div class="webmcp-empty">

@@ -69,7 +69,7 @@
         <label>Trust tier
           <select name="trust_tier">
             <option value="">All</option>
-            <option value="trusted" <%= filters.trust_tier === 'trusted' ? 'selected' : '' %>>Trusted</option>
+            <option value="strong" <%= filters.trust_tier === 'strong' || filters.trust_tier === 'trusted' ? 'selected' : '' %>>Strong</option>
             <option value="good" <%= filters.trust_tier === 'good' ? 'selected' : '' %>>Good</option>
             <option value="needs-review" <%= filters.trust_tier === 'needs-review' ? 'selected' : '' %>>Needs Review</option>
             <option value="flagged" <%= filters.trust_tier === 'flagged' ? 'selected' : '' %>>Flagged</option>
