@@ -60,7 +60,10 @@ function publicScanView(scan) {
             source_frame_url: t.source_frame_url || null,
             registration_surface: t.registration_surface || null,
             annotations: t.annotations || null,
+            script_origin: t.script_origin || null,
+            trust: t.trust || null,
           })),
+          trust: scan.result.trust || null,
           journeys: scan.result.journeys || [],
           pages: (scan.result.pages || []).map((p) => ({
             path: p.path,
