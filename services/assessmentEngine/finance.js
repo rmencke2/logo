@@ -76,19 +76,30 @@ function breakEvenMonthly(annualBenefit) {
   return money(annualBenefit / 12);
 }
 
-function commercialTerms({ annualCapacity, monthlySoftware, setupCost, priceStatus }) {
+function commercialTerms({ annualCapacity, monthlySoftware, setupCost, priceStatus, realizableCash = null }) {
+  const grossMonthly = breakEvenMonthly(annualCapacity);
   const softwareYear = monthlySoftware == null ? null : money(monthlySoftware * 12);
-  const firstYear = softwareYear == null ? null : money(softwareYear + (setupCost || 0));
+  const setupKnown = setupCost != null;
+  const firstYear = softwareYear == null ? null : money(softwareYear + (setupKnown ? setupCost : 0));
   const net = annualCapacity == null || firstYear == null ? null : money(annualCapacity - firstYear);
+  const firstYearBreakEven = !setupKnown || annualCapacity == null ? null : money((annualCapacity - setupCost) / 12);
   return {
+    gross_monthly_productivity_usd: grossMonthly,
     incremental_monthly_software_usd: monthlySoftware,
-    one_time_setup_usd: setupCost == null ? null : money(setupCost),
+    one_time_setup_usd: setupKnown ? money(setupCost) : null,
     first_year_investment_usd: firstYear,
     annual_capacity_usd: annualCapacity,
     conditional_net_capacity_usd: net,
-    break_even_monthly_software_usd: breakEvenMonthly(annualCapacity),
+    first_year_modeled_net_productivity_usd: net,
+    recurring_break_even_monthly_usd: grossMonthly,
+    first_year_break_even_monthly_usd: firstYearBreakEven,
+    break_even_monthly_software_usd: grossMonthly,
+    realizable_cash_savings_usd: realizableCash == null ? null : money(realizableCash),
     payback_months: paybackMonths({ annualBenefit: annualCapacity, monthlySoftware, setupCost }),
-    payback_note: setupCost == null && monthlySoftware != null ? 'Payback assumes no setup fee because none was published.' : null,
+    payback_note: !setupKnown && monthlySoftware != null ? 'Payback assumes no setup fee because none was published.' : null,
+    purchasing_threshold_note: setupKnown
+      ? 'First-year break-even monthly software is below gross monthly productivity once setup is included.'
+      : 'Recurring break-even equals gross monthly productivity. It is not the first-year purchasing limit once setup is known.',
     price_status: priceStatus || 'unknown',
     guaranteed_cash_savings: false,
   };

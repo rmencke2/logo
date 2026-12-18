@@ -56,6 +56,12 @@ node scripts/test-assessment-premium.js
 echo "== assessment commercial intelligence =="
 node scripts/test-assessment-commercial.js
 
+echo "== opportunity evaluation =="
+node scripts/test-opportunity-evaluation.js
+
+echo "== research diagnostics =="
+node scripts/test-research-diagnostics.js
+
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 

@@ -9,6 +9,12 @@ function wrapLabel(label, width, maxLines) {
   const lines = [];
   let current = '';
   for (const word of words) {
+    if (word.length > width) {
+      if (current) lines.push(current);
+      for (let index = 0; index < word.length; index += width) lines.push(word.slice(index, index + width));
+      current = '';
+      continue;
+    }
     const next = current ? `${current} ${word}` : word;
     if (next.length > width && current) {
       lines.push(current);
