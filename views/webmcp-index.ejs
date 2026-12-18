@@ -104,9 +104,22 @@
             <option value="in-app-browser" <%= filters.platform === 'in-app-browser' ? 'selected' : '' %>>In-app browser</option>
           </select>
         </label>
+        <label>Minimum trust
+          <input type="number" name="min_trust" min="0" max="100" value="<%= filters.min_trust || '' %>" placeholder="0–100" />
+        </label>
+        <label>Trust tier
+          <select name="trust_tier">
+            <option value="">All</option>
+            <option value="trusted" <%= filters.trust_tier === 'trusted' ? 'selected' : '' %>>Trusted</option>
+            <option value="good" <%= filters.trust_tier === 'good' ? 'selected' : '' %>>Good</option>
+            <option value="needs-review" <%= filters.trust_tier === 'needs-review' ? 'selected' : '' %>>Needs Review</option>
+            <option value="flagged" <%= filters.trust_tier === 'flagged' ? 'selected' : '' %>>Flagged</option>
+          </select>
+        </label>
         <label>Sort
           <select name="sort">
             <option value="relevance" <%= !filters.sort || filters.sort === 'relevance' ? 'selected' : '' %>>Relevance</option>
+            <option value="trust" <%= filters.sort === 'trust' ? 'selected' : '' %>>Trust score</option>
             <option value="tools" <%= filters.sort === 'tools' ? 'selected' : '' %>>Most tools</option>
             <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest</option>
             <option value="recent" <%= filters.sort === 'recent' ? 'selected' : '' %>>Recently seen</option>
@@ -115,7 +128,7 @@
         <button class="webmcp-btn webmcp-btn--primary" type="submit">Apply</button>
       </form>
 
-      <p class="webmcp-note"><%= total.toLocaleString() %> result<%= total === 1 ? '' : 's' %> · Verification means Influzer observed tools — seed imports start as unverified.</p>
+      <p class="webmcp-note"><%= total.toLocaleString() %> result<%= total === 1 ? '' : 's' %> · Trust &amp; Quality is a prototype score. Trusted means 90 or above with no warnings. A warning keeps a high number at Needs Review. UI parity stays “Not observed” until a page snapshot exists. Verification means Influzer observed tools — seed imports start as unverified.</p>
 
       <% if (!sites.length) { %>
         <div class="webmcp-empty">
