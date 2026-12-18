@@ -6,6 +6,7 @@ const {
   scoreWebmcpSnapshot,
   scriptOriginFromStack,
   deceptiveChars,
+  assignTier,
   SCORER_VERSION,
 } = require('../services/webmcp/webmcpScorer');
 const { filterSiteRecords, filterToolRecords } = require('../services/webmcpDirectoryService');
@@ -59,10 +60,11 @@ function testCleanToolRatesTrusted() {
   assert.strictEqual(scored.site.scorer_version, SCORER_VERSION);
   assert.strictEqual(scored.site.scored_at, NOW);
   assert.ok(scored.site.overall_score >= 90, `expected a high score, got ${scored.site.overall_score}`);
-  assert.strictEqual(scored.site.tier, 'trusted');
+  assert.strictEqual(scored.site.tier, 'strong');
+  assert.strictEqual(scored.site.tier_reason, null);
   assert.strictEqual(scored.site.subscores.safety, 100);
   assert.strictEqual(scored.site.subscores.ui_parity, 100);
-  assert.strictEqual(scored.tools[0].trust.tier_label, 'Trusted');
+  assert.strictEqual(scored.tools[0].trust.tier_label, 'Strong');
   assert.strictEqual(cleanTool().description, description);
 }
 
@@ -108,7 +110,7 @@ function testSchemaPatternMayNameHiddenCharacters() {
   });
   const scored = scoreWebmcpSnapshot(cleanSnapshot([tool]), { now: NOW });
   assert.ok(!codes(scored).has('DECEPTIVE_CHARACTER'));
-  assert.strictEqual(scored.site.tier, 'trusted');
+  assert.strictEqual(scored.site.tier, 'strong');
   assert.ok(tool.inputSchema.properties.q.pattern.includes('\u202a'));
 }
 
@@ -135,14 +137,15 @@ function testMissingAnnotationsOnStateChange() {
   const scored = scoreWebmcpSnapshot(snapshot, { now: NOW });
   assert.ok(codes(scored).has('DESTRUCTIVE_HINT_MISSING'));
   assert.ok(scored.site.findings.find((item) => item.code === 'DESTRUCTIVE_HINT_MISSING').spec_ref.includes('/issues/44'));
-  assert.notStrictEqual(scored.site.tier, 'trusted');
+  assert.notStrictEqual(scored.site.tier, 'flagged');
 }
 
 function testCrossOriginRegistration() {
   const tool = cleanTool({ script_origin: 'https://cdn.evil.test' });
   const scored = scoreWebmcpSnapshot(cleanSnapshot([tool]), { now: NOW });
   assert.ok(codes(scored).has('CROSS_ORIGIN_REGISTRATION'));
-  assert.strictEqual(scored.site.tier, 'flagged');
+  assert.notStrictEqual(scored.site.tier, 'flagged');
+  assert.ok(scored.site.subscores.safety >= 80);
   assert.ok(scored.site.subscores.origin_permissions <= 20);
   assert.ok(scored.site.findings.find((item) => item.code === 'CROSS_ORIGIN_REGISTRATION').spec_ref.includes('/issues/394'));
 }
@@ -185,7 +188,7 @@ function testLowParityAndStaleForm() {
   assert.ok(codes(scored).has('PHANTOM_TOOL'));
   assert.ok(codes(scored).has('STALE_DECLARATIVE_FORM'));
   assert.ok(scored.site.subscores.ui_parity < 50);
-  assert.strictEqual(scored.site.tier === 'trusted', false);
+  assert.notStrictEqual(scored.site.tier, 'strong');
 }
 
 function testCatalogRowDoesNotInventParity() {
@@ -211,16 +214,58 @@ function testPromptInjection() {
 }
 
 function testFilters() {
-  const high = { host: 'high.example', name: 'High', tool_count: 1, tools: [{ name: 'a', trust: { overall_score: 96, tier: 'trusted' } }], trust: { overall_score: 96, tier: 'trusted' } };
+  const high = { host: 'high.example', name: 'High', tool_count: 1, tools: [{ name: 'a', trust: { overall_score: 96, tier: 'strong' } }], trust: { overall_score: 96, tier: 'strong' } };
   const low = { host: 'low.example', name: 'Low', tool_count: 4, tools: [{ name: 'b', trust: { overall_score: 22, tier: 'flagged' } }], trust: { overall_score: 22, tier: 'flagged' } };
   const sites = [low, high];
-  const trusted = filterSiteRecords(sites, { trust_tier: 'trusted', sort: 'trust' });
-  assert.deepStrictEqual(trusted.map((site) => site.host), ['high.example']);
+  const strong = filterSiteRecords(sites, { trust_tier: 'strong', sort: 'trust' });
+  assert.deepStrictEqual(strong.map((site) => site.host), ['high.example']);
+  const legacy = filterSiteRecords(sites, { trust_tier: 'trusted' });
+  assert.deepStrictEqual(legacy.map((site) => site.host), ['high.example']);
   const min = filterSiteRecords(sites, { min_trust: '90' });
   assert.strictEqual(min.length, 1);
-  const tools = filterToolRecords(sites, { min_trust: '90', trust_tier: 'trusted' });
+  const tools = filterToolRecords(sites, { min_trust: '90', trust_tier: 'strong' });
   assert.strictEqual(tools.length, 1);
   assert.strictEqual(tools[0].name, 'a');
+}
+
+function testTierBands() {
+  const highUnverified = assignTier({
+    overall_score: 91,
+    safety: 100,
+    findings: [{ code: 'ANNOTATIONS_PARTIAL', severity: 'info', message: 'Origin hints are incomplete.' }],
+  });
+  assert.strictEqual(highUnverified.tier, 'strong');
+  assert.strictEqual(highUnverified.tier_label, 'Strong');
+  assert.strictEqual(highUnverified.tier_reason, null);
+
+  const capped = assignTier({
+    overall_score: 92,
+    safety: 100,
+    findings: [{ code: 'DECEPTIVE_CHARACTER', severity: 'critical', message: 'Bidirectional override.' }],
+  });
+  assert.strictEqual(capped.tier, 'flagged');
+  assert.ok(capped.tier_reason && capped.tier_reason.includes('critical safety'));
+
+  const good = assignTier({ overall_score: 80, safety: 100, findings: [] });
+  assert.strictEqual(good.tier, 'good');
+  assert.strictEqual(good.tier_reason, null);
+
+  const review = assignTier({ overall_score: 65, safety: 100, findings: [] });
+  assert.strictEqual(review.tier, 'needs-review');
+  assert.strictEqual(review.tier_reason, null);
+
+  const tool = cleanTool({ annotations: { readOnlyHint: true } });
+  delete tool.script_origin;
+  const scored = scoreWebmcpSnapshot({
+    host: 'example.com',
+    pageUrl: 'https://example.com/',
+    tools: [tool],
+  }, { now: NOW });
+  assert.strictEqual(scored.site.subscores.safety, 100);
+  assert.strictEqual(scored.site.subscores.origin_permissions, 76);
+  assert.ok(scored.site.overall_score >= 90);
+  assert.strictEqual(scored.site.tier, 'strong');
+  assert.strictEqual(scored.site.tier_reason, null);
 }
 
 function testScriptOriginParser() {
@@ -242,6 +287,7 @@ function main() {
   testCatalogRowDoesNotInventParity();
   testPromptInjection();
   testFilters();
+  testTierBands();
   testScriptOriginParser();
   console.log('webmcp trust score ok');
 }
