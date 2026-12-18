@@ -18,6 +18,7 @@ const { describeWebmcpCoverage } = require('./webmcp/coverage');
 const { loadSlimCatalog, readSiteRange } = require('./webmcp/catalogIndex');
 const { tryMarkdown } = require('./agentReadability');
 const { ensureMcpAppCategory } = require('./webmcp/mcpApps');
+const { applyTrust, TIER_LABELS } = require('./webmcp/webmcpScorer');
 const { acceptMcpAppSubmission } = require('./webmcp/mcpAppSubmissions');
 
 const ROOT = path.join(__dirname, '..');
@@ -90,6 +91,7 @@ function loadCatalog() {
   for (const listing of appsDoc.listings || []) {
     if (!listing || !listing.host || listing.published === false) continue;
     if (slim.byHost.has(listing.host)) continue;
+    applyTrust(listing, { findingsLimit: 8, toolFindingsLimit: 4 });
     slim.sites.push(listing);
     slim.byHost.set(listing.host, listing);
   }
@@ -172,6 +174,7 @@ function siteSummary(site) {
     server_tool_count: (site.tools || []).filter((tool) => tool.tool_surface === 'server_mcp_tools').length,
     score: site.score,
     grade: site.grade,
+    trust: site.trust || null,
     last_seen_at: site.last_seen_at,
     last_verified_at: site.last_verified_at,
     first_seen_at: site.first_seen_at,
@@ -227,6 +230,8 @@ function filterSiteRecords(sites, query = {}) {
     min_tools = '',
     api_version = '',
     platform = '',
+    min_trust = '',
+    trust_tier = '',
     sort = 'relevance',
   } = query;
 
@@ -250,6 +255,12 @@ function filterSiteRecords(sites, query = {}) {
   }
   if (status && status !== 'all') list = list.filter((s) => (s.availability_status || 'active') === status);
   if (minTools > 0) list = list.filter((s) => (s.tool_count || 0) >= minTools);
+  const minTrust = min_trust === '' || min_trust == null ? null : Number(min_trust);
+  if (minTrust != null && Number.isFinite(minTrust)) {
+    list = list.filter((s) => (s.trust && s.trust.overall_score != null ? s.trust.overall_score : -1) >= minTrust);
+  }
+  const tier = String(trust_tier || '').trim();
+  if (tier && TIER_LABELS[tier]) list = list.filter((s) => s.trust && s.trust.tier === tier);
   if (kind) {
     list = list.filter((s) => (s.tools || []).some((t) => t.kind === kind));
   }
@@ -258,6 +269,7 @@ function filterSiteRecords(sites, query = {}) {
   const sorter = {
     tools: (a, b) => b.tool_count - a.tool_count || a.host.localeCompare(b.host),
     score: (a, b) => (b.score || -1) - (a.score || -1) || b.tool_count - a.tool_count,
+    trust: (a, b) => ((b.trust && b.trust.overall_score) || -1) - ((a.trust && a.trust.overall_score) || -1) || a.host.localeCompare(b.host),
     recent: (a, b) => String(b.last_verified_at || b.last_seen_at || '').localeCompare(String(a.last_verified_at || a.last_seen_at || '')),
     newest: (a, b) => String(b.first_seen_at || '').localeCompare(String(a.first_seen_at || '')),
     relevance: (a, b) => {
@@ -302,9 +314,9 @@ function findSiteByHost(hostOrSlug) {
     return hit;
   }
   const range = catalog.rangeByHost.get(host);
-  if (!range) return catalog.byHost.get(host);
-  const full = readSiteRange(SITES_PATH, range);
-  rememberFullSite(host, full);
+  const full = range ? readSiteRange(SITES_PATH, range) : catalog.byHost.get(host);
+  applyTrust(full, { findingsLimit: 40, toolFindingsLimit: 12 });
+  if (range) rememberFullSite(host, full);
   return full;
 }
 
@@ -320,6 +332,8 @@ function filterToolRecords(sites, query = {}) {
   const siteHost = normalizeHost(query.site || query.host || '');
   const category = query.category || '';
   const toolSurface = query.tool_surface || '';
+  const minTrust = query.min_trust === '' || query.min_trust == null ? null : Number(query.min_trust);
+  const tier = String(query.trust_tier || '').trim();
 
   const tools = [];
   for (const site of sites) {
@@ -330,6 +344,11 @@ function filterToolRecords(sites, query = {}) {
       if (kind && tool.kind !== kind) continue;
       if (implementation && tool.implementation_type !== implementation) continue;
       if (toolSurface && tool.tool_surface !== toolSurface) continue;
+      if (minTrust != null && Number.isFinite(minTrust)) {
+        const score = tool.trust && tool.trust.overall_score != null ? tool.trust.overall_score : -1;
+        if (score < minTrust) continue;
+      }
+      if (tier && TIER_LABELS[tier] && (!tool.trust || tool.trust.tier !== tier)) continue;
       const row = {
         ...tool,
         host: site.host,
@@ -676,6 +695,8 @@ function registerWebmcpRoutes(app) {
         platform: req.query.platform || null,
         status: req.query.status || null,
         min_tools: req.query.min_tools || null,
+        min_trust: req.query.min_trust || null,
+        trust_tier: req.query.trust_tier || null,
         sort: req.query.sort || 'relevance',
       },
       sites: items.map(siteSummary),
