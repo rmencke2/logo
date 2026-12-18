@@ -1,1 +1,380 @@
-[]
+[
+  {
+    "id": "supplier-bills",
+    "nodes": [
+      {
+        "id": "collect",
+        "role": "trigger",
+        "label": "A supplier bill, sales invoice or receipt becomes available in Gmail or Google Drive."
+      },
+      {
+        "id": "classify",
+        "role": "decision",
+        "label": "Identify the document type and whether payment has already been made."
+      },
+      {
+        "id": "sales-invoice",
+        "role": "outcome",
+        "label": "Route the sales invoice to the accounts receivable process, not supplier bills."
+      },
+      {
+        "id": "paid-expense",
+        "role": "outcome",
+        "label": "Route the paid receipt to the expense review process, not outstanding supplier bills."
+      },
+      {
+        "id": "prepare",
+        "role": "action",
+        "label": "Prepare an unposted supplier bill draft with supplier, invoice number, dates, amounts and expense category."
+      },
+      {
+        "id": "validate",
+        "role": "decision",
+        "label": "Check the draft against the source document and existing QuickBooks Online records for discrepancies and duplicates."
+      },
+      {
+        "id": "approve",
+        "role": "decision",
+        "label": "The bookkeeper reviews the source and draft and explicitly approves or rejects ledger posting."
+      },
+      {
+        "id": "exceptions",
+        "role": "action",
+        "label": "The bookkeeper investigates missing information, duplicates, classification errors or rejected drafts without posting."
+      },
+      {
+        "id": "post",
+        "role": "action",
+        "label": "The bookkeeper manually enters or confirms the approved bill and posts it in QuickBooks Online."
+      },
+      {
+        "id": "posted",
+        "role": "outcome",
+        "label": "The approved supplier bill is recorded in QuickBooks Online with its source reference."
+      },
+      {
+        "id": "closed",
+        "role": "outcome",
+        "label": "The document is held or closed without ledger posting, with the reason recorded."
+      }
+    ],
+    "edges": [
+      {
+        "from": "collect",
+        "to": "classify",
+        "when": "Document received"
+      },
+      {
+        "from": "classify",
+        "to": "prepare",
+        "when": "Unpaid supplier bill"
+      },
+      {
+        "from": "classify",
+        "to": "sales-invoice",
+        "when": "Sales invoice issued to a customer"
+      },
+      {
+        "from": "classify",
+        "to": "paid-expense",
+        "when": "Receipt for an already paid expense"
+      },
+      {
+        "from": "classify",
+        "to": "exceptions",
+        "when": "reject"
+      },
+      {
+        "from": "prepare",
+        "to": "validate",
+        "when": "Draft prepared"
+      },
+      {
+        "from": "validate",
+        "to": "approve",
+        "when": "Checks pass"
+      },
+      {
+        "from": "validate",
+        "to": "exceptions",
+        "when": "reject"
+      },
+      {
+        "from": "approve",
+        "to": "post",
+        "when": "approve"
+      },
+      {
+        "from": "approve",
+        "to": "exceptions",
+        "when": "reject"
+      },
+      {
+        "from": "exceptions",
+        "to": "classify",
+        "when": "Corrected document or clarification available"
+      },
+      {
+        "from": "exceptions",
+        "to": "closed",
+        "when": "Duplicate, invalid or unresolved document"
+      },
+      {
+        "from": "post",
+        "to": "posted",
+        "when": "Manual posting confirmed"
+      }
+    ]
+  },
+  {
+    "id": "client-email-draft",
+    "nodes": [
+      {
+        "id": "collect",
+        "role": "trigger",
+        "label": "A staff member identifies a client status email to prepare using Gmail and QuickBooks Online."
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Prepare an unsent email draft using verified bookkeeping details and an approved template."
+      },
+      {
+        "id": "approve",
+        "role": "decision",
+        "label": "A staff member checks the recipient, figures, wording and confidentiality before approving or rejecting the draft."
+      },
+      {
+        "id": "revise",
+        "role": "action",
+        "label": "A staff member corrects the rejected draft or marks it for disposal."
+      },
+      {
+        "id": "approved-draft",
+        "role": "outcome",
+        "label": "The approved draft remains unsent in Gmail for a person to send manually."
+      },
+      {
+        "id": "discarded",
+        "role": "outcome",
+        "label": "The unsuitable draft is discarded without sending."
+      }
+    ],
+    "edges": [
+      {
+        "from": "collect",
+        "to": "draft",
+        "when": "Client and reporting period identified"
+      },
+      {
+        "from": "draft",
+        "to": "approve",
+        "when": "Unsent draft ready"
+      },
+      {
+        "from": "approve",
+        "to": "approved-draft",
+        "when": "approve"
+      },
+      {
+        "from": "approve",
+        "to": "revise",
+        "when": "reject"
+      },
+      {
+        "from": "revise",
+        "to": "approve",
+        "when": "Corrections completed"
+      },
+      {
+        "from": "revise",
+        "to": "discarded",
+        "when": "Email unnecessary or unsuitable"
+      }
+    ]
+  },
+  {
+    "id": "document-filing",
+    "nodes": [
+      {
+        "id": "collect",
+        "role": "trigger",
+        "label": "A source document becomes available in Gmail or Google Drive for filing."
+      },
+      {
+        "id": "identify",
+        "role": "decision",
+        "label": "Check the client, accounting month, document type and possible duplicates against Google Drive and relevant QuickBooks Online records."
+      },
+      {
+        "id": "prepare",
+        "role": "action",
+        "label": "Propose a consistent filename and client-month destination in Google Drive without moving the original."
+      },
+      {
+        "id": "approve",
+        "role": "decision",
+        "label": "A staff member reviews the proposed filename, destination and client access permissions."
+      },
+      {
+        "id": "exceptions",
+        "role": "action",
+        "label": "A staff member investigates uncertain ownership, dates, duplicates or rejected filing proposals."
+      },
+      {
+        "id": "file",
+        "role": "action",
+        "label": "A staff member files the approved document in Google Drive and verifies the source reference."
+      },
+      {
+        "id": "filed",
+        "role": "outcome",
+        "label": "The document is available in the approved client-month folder."
+      },
+      {
+        "id": "duplicate",
+        "role": "outcome",
+        "label": "An existing copy is confirmed and no additional copy is filed."
+      },
+      {
+        "id": "pending",
+        "role": "outcome",
+        "label": "The unresolved document remains in its original location pending clarification."
+      }
+    ],
+    "edges": [
+      {
+        "from": "collect",
+        "to": "identify",
+        "when": "Document available"
+      },
+      {
+        "from": "identify",
+        "to": "prepare",
+        "when": "Client and month confirmed with no duplicate"
+      },
+      {
+        "from": "identify",
+        "to": "duplicate",
+        "when": "Existing identical document confirmed"
+      },
+      {
+        "from": "identify",
+        "to": "exceptions",
+        "when": "reject"
+      },
+      {
+        "from": "prepare",
+        "to": "approve",
+        "when": "Filing proposal ready"
+      },
+      {
+        "from": "approve",
+        "to": "file",
+        "when": "approve"
+      },
+      {
+        "from": "approve",
+        "to": "exceptions",
+        "when": "reject"
+      },
+      {
+        "from": "exceptions",
+        "to": "identify",
+        "when": "Classification corrected or clarified"
+      },
+      {
+        "from": "exceptions",
+        "to": "duplicate",
+        "when": "Duplicate confirmed during investigation"
+      },
+      {
+        "from": "exceptions",
+        "to": "pending",
+        "when": "Clarification unavailable"
+      },
+      {
+        "from": "file",
+        "to": "filed",
+        "when": "Destination and access verified"
+      }
+    ]
+  },
+  {
+    "id": "proposed-prepare-a-monthly-bookkeeping-completeness-check",
+    "nodes": [
+      {
+        "id": "scope",
+        "role": "trigger",
+        "label": "The bookkeeper starts a monthly completeness review for a selected client and accounting period."
+      },
+      {
+        "id": "collect",
+        "role": "action",
+        "label": "Review the selected period's QuickBooks Online reports and available supporting documents in Google Drive."
+      },
+      {
+        "id": "prepare",
+        "role": "action",
+        "label": "Prepare a checklist of expected bookkeeping items, supporting evidence and any identified gaps."
+      },
+      {
+        "id": "approve",
+        "role": "decision",
+        "label": "The bookkeeper checks the evidence and approves or rejects the completeness assessment."
+      },
+      {
+        "id": "exceptions",
+        "role": "action",
+        "label": "The bookkeeper investigates discrepancies and records outstanding items without automatically changing the ledger."
+      },
+      {
+        "id": "complete",
+        "role": "outcome",
+        "label": "The reviewed checklist is marked complete and retained in Google Drive for monthly package preparation."
+      },
+      {
+        "id": "pending",
+        "role": "outcome",
+        "label": "The checklist remains pending with unresolved items and required follow-up recorded."
+      }
+    ],
+    "edges": [
+      {
+        "from": "scope",
+        "to": "collect",
+        "when": "Client and accounting period selected"
+      },
+      {
+        "from": "collect",
+        "to": "prepare",
+        "when": "Available reports and supporting documents reviewed"
+      },
+      {
+        "from": "prepare",
+        "to": "approve",
+        "when": "Checklist ready for human review"
+      },
+      {
+        "from": "approve",
+        "to": "complete",
+        "when": "approve"
+      },
+      {
+        "from": "approve",
+        "to": "exceptions",
+        "when": "reject"
+      },
+      {
+        "from": "exceptions",
+        "to": "prepare",
+        "when": "Evidence obtained or assessment corrected"
+      },
+      {
+        "from": "exceptions",
+        "to": "pending",
+        "when": "Outstanding items remain unresolved"
+      }
+    ]
+  }
+]

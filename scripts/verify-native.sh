@@ -62,6 +62,18 @@ node scripts/test-opportunity-evaluation.js
 echo "== research diagnostics =="
 node scripts/test-research-diagnostics.js
 
+echo "== workflow semantics =="
+node scripts/test-workflow-semantics.js
+
+echo "== recommendation consistency =="
+node scripts/test-recommendation-consistency.js
+
+echo "== pricing research =="
+node scripts/test-pricing-research.js
+
+echo "== assessment checkpoints =="
+node scripts/test-checkpoints.js
+
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 

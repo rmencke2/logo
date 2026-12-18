@@ -10,6 +10,27 @@ function usablePage(page) {
   return page && page.suitable_for_recommendation === true && page.evidence_status === 'fetched_page' && page.url;
 }
 
+function pricingPage(page) {
+  const url = String(page?.url || '');
+  const name = String(page?.name || '');
+  return /\/pricing(?:\/|$|\?)/i.test(url) || /^\s*pricing\b/i.test(name);
+}
+
+function roundupPage(page) {
+  return /\/(blog|resources|templates|magazine|articles)\//i.test(String(page?.url || ''));
+}
+
+function describesWorkflow(page, design) {
+  const text = `${page?.name || ''} ${page?.excerpt || ''}`.toLowerCase();
+  const title = `${design?.opportunity_id || ''} ${design?.paths?.map((item) => item.reason).join(' ') || ''}`.toLowerCase();
+  const needles = [];
+  if (/email|draft|gmail/.test(title)) needles.push(/draft|email|inbox|reply|template/);
+  if (/bill|receipt|invoice|supplier/.test(title)) needles.push(/bill|receipt|invoice|supplier|ledger/);
+  if (/file|document|drive/.test(title)) needles.push(/file|document|folder|drive/);
+  if (!needles.length) needles.push(/workflow|process|approve/);
+  return needles.some((pattern) => pattern.test(text));
+}
+
 function pageMatches(page, label) {
   const needle = String(label || '').toLowerCase().trim();
   if (needle.length < 3) return false;
@@ -18,7 +39,7 @@ function pageMatches(page, label) {
   try { host = new URL(page.url).hostname.toLowerCase(); } catch { host = ''; }
   const slug = needle.replace(/[^a-z0-9]+/g, '');
   const hostSlug = host.replace(/[^a-z0-9]+/g, '');
-  const tokens = needle.split(/[^a-z0-9]+/).filter((word) => word.length > 3 && word !== 'online');
+  const tokens = needle.split(/[^a-z0-9]+/).filter((word) => word.length >= 3 && word !== 'online');
   const tokenHit = tokens.length > 0 && tokens.every((token) => title.includes(token) || hostSlug.includes(token));
   return title.includes(needle) || tokenHit || (slug.length >= 4 && hostSlug.includes(slug));
 }
@@ -53,10 +74,11 @@ function sentenceFor(path, retain, product, evidencePage) {
 function reconcileRecommendation(design, proposal, evidence, retainNames) {
   const stackRetain = names(proposal?.retain).length ? names(proposal.retain) : names(retainNames);
   const pages = (evidence?.pages || []).filter(usablePage);
+  const capabilityPages = pages.filter((page) => !pricingPage(page) && !roundupPage(page) && describesWorkflow(page, design));
   const requested = names(proposal?.consider || proposal?.new_software);
   const matched = [];
   for (const label of requested) {
-    const page = pages.find((item) => pageMatches(item, label));
+    const page = capabilityPages.find((item) => pageMatches(item, label));
     if (page) matched.push({ name: label, url: page.url, published_price: page.published_price || null });
   }
   const requestedPath = PATHS.includes(proposal?.path) ? proposal.path : null;
@@ -89,8 +111,15 @@ function reconcileRecommendation(design, proposal, evidence, retainNames) {
     record.proposal_status = 'accepted';
     record.proposal_reason = 'The proposal keeps the current software.';
     record.confidence = 'agreed';
+  } else if (proposal && requested.some((label) => pages.some((page) => pricingPage(page) && pageMatches(page, label)))) {
+    record.unresolved.push('A pricing page names a product, but no capability page shows that it performs this workflow.');
   } else if (proposal) {
     record.unresolved.push('A named product was not supported by a fetched page, so the current-software path stands.');
+  }
+  if (!product && (record.path === 'specialized_app' || record.path === 'nocode')) {
+    record.path = 'configure_existing';
+    record.new_software = [];
+    record.unresolved.push('No capability page supports a new product, so the current-software path stands.');
   }
   if (!record.retain.length) record.unresolved.push('Name the software that stays in place.');
   const evidencePage = retainedPage(pages, record.retain);

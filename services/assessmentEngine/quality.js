@@ -1,6 +1,6 @@
 'use strict';
 
-const { workflowReachabilityFailures } = require('./schemas');
+const { semanticFailures } = require('./workflowSemantics');
 
 const REQUIRED_HEADINGS = [
   ['executive', /executive/i],
@@ -16,8 +16,6 @@ const REQUIRED_HEADINGS = [
 ];
 
 const GENERIC_WORKFLOW = /a person, existing system|person keeps the system|person keeps the existing system/i;
-
-const NODE_ROLES = ['trigger', 'action', 'decision', 'approval', 'exception', 'outcome'];
 
 function checkReport(report, extras = {}) {
   const failures = [];
@@ -42,21 +40,9 @@ function checkReport(report, extras = {}) {
     failures.push({ code: 'missing_workflow_graph', detail: 'No structured workflow graph is attached to the report.' });
   }
   for (const graph of graphs) {
-    const roles = new Set((graph.nodes || []).map((node) => node.role));
-    for (const role of NODE_ROLES) {
-      if (!roles.has(role)) failures.push({ code: 'incomplete_workflow', detail: `${graph.id || 'workflow'} is missing a ${role} node` });
-    }
-    const edges = graph.edges || [];
-    if (edges.length < 3) failures.push({ code: 'invalid_workflow_connection', detail: `${graph.id || 'workflow'} has too few directed edges` });
-    for (const node of graph.nodes || []) {
-      if (node.role !== 'decision') continue;
-      const outgoing = edges.filter((edge) => edge.from === node.id);
-      if (outgoing.length < 2) {
-        failures.push({ code: 'invalid_workflow_connection', detail: `${graph.id || 'workflow'} decision ${node.id} has no reject path` });
-      }
-    }
-    for (const detail of workflowReachabilityFailures(graph)) {
-      failures.push({ code: 'invalid_workflow_connection', detail });
+    for (const detail of semanticFailures(graph)) {
+      const code = /unreachable|dangling|reject path|exception path/.test(detail) ? 'invalid_workflow_connection' : 'incomplete_workflow';
+      failures.push({ code, detail });
     }
   }
 
