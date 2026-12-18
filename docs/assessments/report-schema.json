@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.influzer.ai/schemas/ai-business-assessment-1.json",
+  "title": "Influzer AI Business Assessment",
+  "description": "Structured free preview and premium report. Numeric money fields are code outputs. Prose may not introduce providers or prices that are absent from evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "generated_at", "profile_label", "input", "readiness", "opportunities", "stack", "comparisons", "investment", "value", "roadmap", "playbooks", "risks", "sources", "methodology"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "enum": ["free_preview", "premium", "sample"] },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "profile_label": {
+      "type": "string",
+      "description": "sample_synthetic when the business is not a customer. production when the input was submitted by a member."
+    },
+    "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+    "input": { "$ref": "#/$defs/input" },
+    "executive_summary": { "$ref": "#/$defs/summary" },
+    "readiness": { "$ref": "#/$defs/readiness" },
+    "opportunities": {
+      "type": "array",
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/opportunity" }
+    },
+    "stack": { "$ref": "#/$defs/stack" },
+    "comparisons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/comparison" }
+    },
+    "investment": { "$ref": "#/$defs/investment" },
+    "value": { "$ref": "#/$defs/value" },
+    "roadmap": { "$ref": "#/$defs/roadmap" },
+    "playbooks": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/playbook" }
+    },
+    "risks": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "methodology": { "$ref": "#/$defs/methodology" },
+    "premium_locked": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Section names withheld from a free preview. Empty on a premium report."
+    }
+  },
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["company_size_band", "objectives", "problems", "constraints"],
+      "properties": {
+        "industry": { "type": ["string", "null"] },
+        "company_size_band": { "enum": ["1-9", "10-49", "50-199", "200-500", "500+", null] },
+        "company_size_exact": { "type": ["integer", "null"], "minimum": 1 },
+        "region": { "type": ["string", "null"] },
+        "business_model": { "type": ["string", "null"] },
+        "products_or_services": { "type": ["string", "null"] },
+        "functions": { "type": "array", "items": { "type": "string" } },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "function", "catalog_slug"],
+            "properties": {
+              "name": { "type": "string" },
+              "function": { "type": "string" },
+              "catalog_slug": { "type": ["string", "null"] },
+              "custom": { "type": "boolean" }
+            }
+          }
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "priority"],
+            "properties": {
+              "id": { "type": "string" },
+              "priority": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string" },
+              "hours_per_week": { "type": ["number", "null"], "minimum": 0 },
+              "people": { "type": ["integer", "null"], "minimum": 0 },
+              "monthly_volume": { "type": ["number", "null"], "minimum": 0 },
+              "hourly_cost": { "type": ["number", "null"], "minimum": 0 },
+              "hourly_cost_currency": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "software_spend_monthly": { "type": ["number", "null"] },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "monthly_ai_budget": { "type": ["number", "null"] },
+            "technical_expertise": { "enum": ["non_technical", "configures_apps", "engineering_team", null] },
+            "engineering_capacity": { "enum": ["none", "limited", "available", null] },
+            "timeframe_days": { "type": ["integer", "null"] },
+            "data_residency": { "type": ["string", "null"] },
+            "security_requirements": { "type": "array", "items": { "type": "string" } },
+            "implementation_preference": { "enum": ["no_code", "low_code", "developer_led", null] }
+          }
+        },
+        "omitted": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Fields the customer did not answer. Generators must not fill these."
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["situation", "opportunities", "bottleneck", "approach", "next_actions"],
+      "properties": {
+        "situation": { "type": "string" },
+        "opportunities": { "type": "string" },
+        "bottleneck": { "type": "string" },
+        "approach": { "type": "string" },
+        "next_actions": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 5 }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimensions", "assessed_points", "assessed_max", "unassessed"],
+      "properties": {
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status", "reason"],
+            "properties": {
+              "id": {
+                "enum": [
+                  "process_maturity",
+                  "technology_integration",
+                  "data_availability",
+                  "employee_capability",
+                  "automation_maturity",
+                  "security_governance"
+                ]
+              },
+              "status": { "enum": ["unassessed", "scored"] },
+              "points": { "type": ["integer", "null"], "minimum": 0, "maximum": 3 },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "assessed_points": { "type": "integer", "minimum": 0 },
+        "assessed_max": { "type": "integer", "minimum": 0 },
+        "unassessed": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "opportunity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "problem", "current_workflow", "proposed_workflow", "benefit", "prerequisites", "effort", "dependencies", "technology", "risks", "why_this_customer", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "problem": { "type": "string" },
+        "current_workflow": { "type": "string" },
+        "proposed_workflow": { "type": "string" },
+        "benefit": { "type": "string" },
+        "prerequisites": { "type": "array", "items": { "type": "string" } },
+        "effort": { "type": "string" },
+        "dependencies": { "type": "array", "items": { "type": "string" } },
+        "technology": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slug", "role", "suitability"],
+            "properties": {
+              "slug": { "type": "string" },
+              "role": { "type": "string" },
+              "suitability": { "enum": ["retain", "trial", "conditional", "exclude", "not_confirmed"] }
+            }
+          }
+        },
+        "risks": { "type": "array", "items": { "type": "string" } },
+        "why_this_customer": { "type": "string" },
+        "status": { "enum": ["recommended", "conditional", "rejected"] }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retain", "use_better", "add", "do_not_add", "how_it_connects"],
+      "properties": {
+        "retain": { "type": "array", "items": { "type": "string" } },
+        "use_better": { "type": "array", "items": { "type": "string" } },
+        "add": { "type": "array", "items": { "type": "string" } },
+        "do_not_add": { "type": "array", "items": { "type": "string" } },
+        "agents": { "type": "array", "items": { "type": "string" } },
+        "how_it_connects": { "type": "string" }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "options", "recommendation"],
+      "properties": {
+        "decision": { "type": "string" },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "catalog_slug", "pricing", "fit"],
+            "properties": {
+              "name": { "type": "string" },
+              "catalog_slug": { "type": ["string", "null"] },
+              "pricing": { "type": "string" },
+              "compatibility": { "type": "string" },
+              "implementation": { "type": "string" },
+              "security": { "type": "string" },
+              "fit": { "type": "string" }
+            }
+          }
+        },
+        "recommendation": { "type": "string" }
+      }
+    },
+    "investment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "lines", "binding"],
+      "properties": {
+        "currency": { "type": "string" },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "label", "status"],
+            "properties": {
+              "kind": { "enum": ["software_monthly", "implementation_once", "usage", "internal_effort", "consultancy"] },
+              "label": { "type": "string" },
+              "status": { "enum": ["verified_published", "not_verified", "illustrative_assumption", "unassessed"] },
+              "amount": { "type": ["number", "null"] },
+              "scenario": { "enum": ["low", "base", "high", null] },
+              "assumption": { "type": "string" }
+            }
+          }
+        },
+        "binding": { "const": false }
+      }
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "scenarios", "formula", "guaranteed"],
+      "properties": {
+        "status": { "enum": ["estimated", "illustrative", "not_estimated"] },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "hours_per_week", "annual_labor_value"],
+            "properties": {
+              "name": { "enum": ["conservative", "base", "optimistic"] },
+              "share_of_stated_hours": { "type": ["number", "null"] },
+              "hours_per_week": { "type": "number" },
+              "weekly_labor_value": { "type": "number" },
+              "monthly_labor_value": { "type": "number" },
+              "annual_labor_value": { "type": "number" },
+              "payback_months": { "type": ["number", "null"] }
+            }
+          }
+        },
+        "formula": { "type": "string" },
+        "realizable_note": { "type": "string" },
+        "guaranteed": { "const": false }
+      }
+    },
+    "roadmap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days_30", "days_60", "days_90"],
+      "properties": {
+        "days_30": { "type": "array", "items": { "$ref": "#/$defs/milestone" } },
+        "days_60": { "type": "array", "items": { "$ref": "#/$defs/milestone" } },
+        "days_90": { "type": "array", "items": { "$ref": "#/$defs/milestone" } }
+      }
+    },
+    "milestone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task", "objective", "owner_role", "success"],
+      "properties": {
+        "task": { "type": "string" },
+        "objective": { "type": "string" },
+        "tool": { "type": ["string", "null"] },
+        "approach": { "type": "string" },
+        "effort": { "type": "string" },
+        "dependencies": { "type": "array", "items": { "type": "string" } },
+        "owner_role": { "type": "string" },
+        "success": { "type": "string" }
+      }
+    },
+    "playbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["opportunity_id", "objective", "tools", "data", "current_workflow", "proposed_workflow", "prerequisites", "steps", "integration_options", "example_prompt", "acceptance_tests", "security", "metrics"],
+      "properties": {
+        "opportunity_id": { "type": "string" },
+        "objective": { "type": "string" },
+        "tools": { "type": "array", "items": { "type": "string" } },
+        "data": { "type": "array", "items": { "type": "string" } },
+        "current_workflow": { "type": "string" },
+        "proposed_workflow": { "type": "string" },
+        "prerequisites": { "type": "array", "items": { "type": "string" } },
+        "steps": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "integration_options": { "type": "array", "items": { "type": "string" } },
+        "example_prompt": { "type": "string" },
+        "acceptance_tests": { "type": "array", "items": { "type": "string" } },
+        "security": { "type": "array", "items": { "type": "string" } },
+        "metrics": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "subject", "confidence", "observed_at"],
+      "properties": {
+        "url": { "type": "string" },
+        "subject": { "type": "string" },
+        "confidence": { "enum": ["verified_documentation", "vendor_reported", "independently_tested", "inferred", "unknown"] },
+        "observed_at": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "methodology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generator", "model_called", "limits"],
+      "properties": {
+        "generator": { "type": "string" },
+        "model_called": { "type": "boolean" },
+        "catalog": { "type": "string" },
+        "limits": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 17 Dec 2026 (Europe/Rome), after independent review of the assessment page.
+Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package.
 
 ## Current milestone
 
@@ -20,6 +20,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 - `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0006-scope-cut.md`
 - `docs/decisions/0007-commercial-slice-without-live-billing.md`
+- `docs/decisions/0008-ai-business-assessment.md` — $49 implementation-plan hypothesis. Samples are not a release.
 
 ## Risks and blockers
 
@@ -32,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-Each match says its ranking score is the stored score parts out of 100. The sentence is omitted when those parts do not add up to the stored score. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+The owner reviews the three synthetic premium samples and `docs/assessments/sample-evaluation.md`. Average rubric score is 75.3 of 100. The 85 release bar is not met. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
