@@ -15,6 +15,18 @@ const {
 } = require('../services/mcpListingClaimService');
 const fs = require('fs');
 const path = require('path');
+const dns = require('dns').promises;
+
+/** Claim proofs check public DNS before the injected fetch. Tests should not depend on it. */
+async function withPublicDns(fn) {
+  const real = dns.lookup;
+  dns.lookup = async () => [{ address: '8.8.8.8', family: 4 }];
+  try {
+    return await fn();
+  } finally {
+    dns.lookup = real;
+  }
+}
 
 function response(status, body) {
   return {
@@ -106,7 +118,7 @@ async function testCollectEvidence() {
     $schema: 'https://verifymcp.io/schemas/owners.json',
     owners: ['owner@example.com'],
   });
-  const evidence = await collectEvidence(
+  const evidence = await withPublicDns(() => collectEvidence(
     server,
     { email: 'owner@example.com', code },
     {
@@ -117,7 +129,7 @@ async function testCollectEvidence() {
         return response(404, '');
       },
     },
-  );
+  ));
   assert.strictEqual(evidence.emailDomain.pass, true);
   assert.strictEqual(evidence.ownersFile.pass, true);
   assert.strictEqual(evidence.siteFile.pass, true);
@@ -129,7 +141,7 @@ async function testOwnersOnlyPass() {
   const server = {
     mcp_endpoint: 'https://mcp.aiagentcycle.com/mcp',
   };
-  const evidence = await collectEvidence(
+  const evidence = await withPublicDns(() => collectEvidence(
     server,
     { email: 'aiagentcycle@gmail.com', code: 'deadbeef' },
     {
@@ -146,7 +158,7 @@ async function testOwnersOnlyPass() {
         return response(404, '');
       },
     },
-  );
+  ));
   assert.strictEqual(evidence.emailDomain.pass, false);
   assert.strictEqual(evidence.ownersFile.pass, true);
   assert.strictEqual(evidence.siteFile.pass, false);
