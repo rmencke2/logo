@@ -1,0 +1,1501 @@
+{
+  "schema_version": 2,
+  "kind": "sample",
+  "generated_by": "assessmentEngine",
+  "company_name": "Fieldnote",
+  "profile": {
+    "schema_version": 1,
+    "id": "fieldnote",
+    "synthetic": true,
+    "held_out": false,
+    "company_name": "Fieldnote",
+    "industry": "saas",
+    "business_model": "B2B software with support and a sales team.",
+    "people": 150,
+    "region": "US",
+    "residency_required": null,
+    "technical": "engineering",
+    "budget_monthly_usd": 2000,
+    "software_spend_monthly_usd": null,
+    "horizon_days": 90,
+    "engineering_rate_usd": null,
+    "engineering_setup_hours": null,
+    "stack": [
+      {
+        "name": "HubSpot",
+        "slug": "hubspot"
+      },
+      {
+        "name": "Stripe",
+        "slug": "stripe"
+      },
+      {
+        "name": "Slack",
+        "slug": "slack"
+      },
+      {
+        "name": "GitHub",
+        "slug": "github"
+      },
+      {
+        "name": "Intercom",
+        "slug": "intercom"
+      },
+      {
+        "name": "Notion",
+        "slug": "notion"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "support-drafts",
+        "function": "support",
+        "statement": "Six support people spend 5 hours a week each drafting replies.",
+        "people": 6,
+        "hours_per_week": 5,
+        "hours_are_total": false,
+        "hourly_rate_usd": 80,
+        "volume": "",
+        "human_gate": "person_sends",
+        "overlap_group": null
+      },
+      {
+        "id": "sales-notes",
+        "function": "sales",
+        "statement": "Eight account executives spend 3 hours a week each rewriting notes.",
+        "people": 8,
+        "hours_per_week": 3,
+        "hours_are_total": false,
+        "hourly_rate_usd": 90,
+        "volume": "",
+        "human_gate": "seller_saves",
+        "overlap_group": null
+      }
+    ],
+    "forbidden": [
+      "auto_refund",
+      "payment_data",
+      "auto_send"
+    ],
+    "goals": [
+      "Draft replies and notes without refunds or payment data in prompts"
+    ],
+    "customer_claims": [],
+    "facts": [
+      "150 people",
+      "saas",
+      "US",
+      "Six support people spend 5 hours a week each drafting replies.",
+      "Eight account executives spend 3 hours a week each rewriting notes."
+    ],
+    "assumptions": [
+      "Savings shares of 25, 40, and 55 percent are planning assumptions, not measurements."
+    ],
+    "gaps": [
+      "Current software spend was not stated."
+    ],
+    "questions": [
+      "What do you pay per month for the software named here?",
+      "What hourly rate and how many hours should be used for engineering setup? Both are required before a setup cost is calculated."
+    ]
+  },
+  "readiness": {
+    "dimensions": {
+      "business": 2,
+      "technology": 2,
+      "data": 1,
+      "employee": 2,
+      "resources": 2,
+      "security": 2
+    },
+    "assessed_sum": 11,
+    "assessed_max": 18,
+    "unassessed": [],
+    "confidence": "medium",
+    "blocker": "Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off.",
+    "overall_hides_blocker": false,
+    "rule": "Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total."
+  },
+  "opportunities": [
+    {
+      "id": "sales-notes",
+      "function": "sales",
+      "title": "Draft the CRM note and let the seller save it",
+      "kind": "confirmed",
+      "priority": 100,
+      "complexity": "medium",
+      "hypothesis": "Eight account executives spend 3 hours a week each rewriting notes.",
+      "proposed": "Prepare the note. The seller saves it. Do not add a second CRM.",
+      "benefits": "Less note time on the stated sales hours.",
+      "risks": [
+        "HubSpot writes exist even though the page says they wait for approval"
+      ],
+      "human_gate": "The seller saves the note.",
+      "systems": [
+        "hubspot"
+      ],
+      "alternatives": [
+        "salesforce",
+        "corpusiq"
+      ],
+      "search_terms": [
+        "hubspot"
+      ],
+      "stated": true,
+      "unanswered": []
+    },
+    {
+      "id": "support-drafts",
+      "function": "support",
+      "title": "Draft support replies from an allowlist",
+      "kind": "confirmed",
+      "priority": 100,
+      "complexity": "medium",
+      "hypothesis": "Six support people spend 5 hours a week each drafting replies.",
+      "proposed": "Search articles and pages, draft a reply, and let a person send it.",
+      "benefits": "Less drafting time on the stated support hours.",
+      "risks": [
+        "No send tool should be turned on",
+        "AU-hosted Intercom workspaces are not supported"
+      ],
+      "human_gate": "A person sends the reply.",
+      "systems": [
+        "intercom",
+        "notion",
+        "github"
+      ],
+      "alternatives": [
+        "freshdesk"
+      ],
+      "search_terms": [
+        "intercom"
+      ],
+      "stated": true,
+      "unanswered": []
+    },
+    {
+      "id": "billing-lookup",
+      "function": "finance",
+      "title": "Look up a plan without payment data in the prompt",
+      "kind": "discovered",
+      "priority": 40,
+      "complexity": "high",
+      "hypothesis": "Support or finance staff leave the helpdesk to check a subscription.",
+      "proposed": "Do not call Stripe tools until the response fields are confirmed. Create a refund stays off.",
+      "benefits": "A later lookup might save a tab switch. It is not the first build.",
+      "risks": [
+        "Create a refund is on the Stripe method list",
+        "Payment data must stay out of prompts"
+      ],
+      "human_gate": "A person issues any refund.",
+      "systems": [
+        "stripe"
+      ],
+      "alternatives": [
+        "corpusiq"
+      ],
+      "search_terms": [
+        "stripe"
+      ],
+      "stated": false,
+      "unanswered": [
+        "The customer did not describe this workflow."
+      ]
+    },
+    {
+      "id": "code-read",
+      "function": "engineering",
+      "title": "Read a repository file for a support draft",
+      "kind": "discovered",
+      "priority": 40,
+      "complexity": "medium",
+      "hypothesis": "Some answers depend on what the product actually does.",
+      "proposed": "Read a file or list issues. Do not open an issue or a pull request from support.",
+      "benefits": "The draft can cite the product instead of a guess.",
+      "risks": [
+        "The GitHub server is not read-only by default"
+      ],
+      "human_gate": "A person opens any issue.",
+      "systems": [
+        "github"
+      ],
+      "alternatives": [],
+      "search_terms": [
+        "github"
+      ],
+      "stated": false,
+      "unanswered": [
+        "The customer did not describe this workflow."
+      ]
+    },
+    {
+      "id": "knowledge-search",
+      "function": "knowledge",
+      "title": "Search the wiki the company already has",
+      "kind": "discovered",
+      "priority": 40,
+      "complexity": "low",
+      "hypothesis": "Answers already live in pages someone maintains.",
+      "proposed": "Search and read pages. Do not create pages from a support draft.",
+      "benefits": "The draft has a source the person can open.",
+      "risks": [
+        "create_page is a write"
+      ],
+      "human_gate": "A person publishes any new page.",
+      "systems": [
+        "notion"
+      ],
+      "alternatives": [],
+      "search_terms": [
+        "notion"
+      ],
+      "stated": false,
+      "unanswered": [
+        "The customer did not describe this workflow."
+      ]
+    }
+  ],
+  "priority_ids": [
+    "sales-notes",
+    "support-drafts",
+    "billing-lookup"
+  ],
+  "research": [
+    {
+      "opportunity_id": "sales-notes",
+      "vendors": [
+        {
+          "slug": "hubspot",
+          "name": "HubSpot",
+          "in_stack": true,
+          "docs_url": "https://developers.hubspot.com/mcp",
+          "tools": [
+            {
+              "name": "search_contacts",
+              "description": "Search CRM contacts"
+            },
+            {
+              "name": "create_deal",
+              "description": "Create a sales deal"
+            },
+            {
+              "name": "list_campaigns",
+              "description": "List marketing campaigns"
+            }
+          ],
+          "claims": [
+            {
+              "id": "hubspot-mcp",
+              "slug": "hubspot",
+              "state": "verified_documentation",
+              "url": "https://developers.hubspot.com/mcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "OAuth",
+                "Writes wait for approval and every change is logged",
+                "The page says the server has been in production for over a year"
+              ],
+              "does_not_support": [
+                "An Influzer execution test",
+                "The catalog sentence that some objects are read-only",
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "OAuth",
+              "limitations": [
+                "Production on the vendor page is not an Influzer test."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": "OAuth",
+          "untrusted_text": "Official HubSpot remote MCP for CRM contacts, deals, and campaigns over Streamable HTTP. OAuth. Not a SAFE badge.",
+          "limitations": [
+            "Production on the vendor page is not an Influzer test."
+          ]
+        },
+        {
+          "slug": "salesforce",
+          "name": "Salesforce",
+          "in_stack": false,
+          "docs_url": "https://developer.salesforce.com",
+          "tools": [
+            {
+              "name": "query_records",
+              "description": "Run SOQL queries"
+            },
+            {
+              "name": "create_record",
+              "description": "Create a CRM record"
+            },
+            {
+              "name": "update_record",
+              "description": "Update record fields"
+            }
+          ],
+          "claims": [
+            {
+              "id": "salesforce-blog",
+              "slug": "salesforce",
+              "state": "unknown",
+              "url": "https://www.salesforce.com/",
+              "retrieved_at": "2026-12-18",
+              "supports": [],
+              "does_not_support": [
+                "The fetch returned 403, so a GA claim stays catalog-only."
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Do not add Salesforce on this evidence."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Salesforce Platform MCP at https://api.salesforce.com/platform/mcp/v1/platform/sobject-all (also /v1/data360 and /v1/analytics/tableau-next). Sandbox twins inse",
+          "limitations": [
+            "Do not add Salesforce on this evidence."
+          ]
+        },
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "in_stack": false,
+          "docs_url": "https://docs.corpusiq.io/",
+          "tools": [
+            {
+              "name": "ask_corpusiq",
+              "description": "Ask a business question across every connected source and get an answer that cites the system and record behind each figure"
+            },
+            {
+              "name": "get_connector_status",
+              "description": "List which data sources an account has connected and whether each connection is healthy"
+            },
+            {
+              "name": "ga4_connector",
+              "description": "Query Google Analytics 4 metrics and dimensions with the same definitions the business already uses"
+            },
+            {
+              "name": "search_console_connector",
+              "description": "Read Search Console queries, impressions, clicks and positions for a site"
+            },
+            {
+              "name": "google_ads_connector",
+              "description": "Pull campaign spend, clicks and conversions from Google Ads"
+            },
+            {
+              "name": "stripe_connector",
+              "description": "Read charges, subscriptions and revenue from Stripe"
+            },
+            {
+              "name": "quickbooks_connector",
+              "description": "Read invoices, expenses and profit and loss from QuickBooks"
+            },
+            {
+              "name": "shopify_dashboard",
+              "description": "Read orders, products and revenue from Shopify"
+            },
+            {
+              "name": "mailchimp_connector",
+              "description": "Read list growth and campaign performance from Mailchimp"
+            }
+          ],
+          "claims": [
+            {
+              "id": "corpusiq-docs",
+              "slug": "corpusiq",
+              "state": "verified_documentation",
+              "url": "https://docs.corpusiq.io/",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Docs home loaded",
+                "Navigation includes Connect QuickBooks to ChatGPT, Connect Shopify to ChatGPT, Connect HubSpot to ChatGPT, and Connect Stripe to ChatGPT"
+              ],
+              "does_not_support": [
+                "A price",
+                "A write or read-only rule",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "CorpusIQ answers business questions from the systems a company already runs. It connects Google Analytics, Search Console, Google Ads, Stripe, QuickBooks, Shopi",
+          "limitations": [
+            "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+          ]
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "florian-weavely",
+          "name": "Weavely AI Forms & Surveys",
+          "state": "unknown",
+          "untrusted_text": "Weavely is an AI-native form builder. This MCP server exposes 13 tools that cover the entire form-building lifecycle: create forms, add and update 25+ element t",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "ai-wrenk-agentic-ops",
+          "name": "ai.wrenk/agentic-ops",
+          "state": "unknown",
+          "untrusted_text": "Wrenk — managed Salesforce, ServiceNow & HubSpot operations from your own AI.",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "hubspot",
+            "name": "search_contacts",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "hubspot",
+            "name": "create_deal",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "salesforce",
+            "name": "create_record",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "salesforce",
+            "name": "update_record",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "get_connector_status",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "ga4_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "search_console_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "google_ads_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "stripe_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "quickbooks_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "mailchimp_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": [
+          {
+            "slug": "hubspot",
+            "name": "list_campaigns",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "salesforce",
+            "name": "query_records",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "ask_corpusiq",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "shopify_dashboard",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          }
+        ]
+      },
+      "validation": [
+        "Open the pricing page for HubSpot, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Salesforce, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for CorpusIQ, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "support-drafts",
+      "vendors": [
+        {
+          "slug": "intercom",
+          "name": "Intercom",
+          "in_stack": true,
+          "docs_url": "https://developers.intercom.com/docs/guides/mcp",
+          "tools": [
+            {
+              "name": "list_conversations",
+              "description": "List Intercom conversations"
+            },
+            {
+              "name": "get_conversation",
+              "description": "Get a conversation thread"
+            },
+            {
+              "name": "search_contacts",
+              "description": "Search Intercom contacts"
+            },
+            {
+              "name": "add_note",
+              "description": "Add an internal note to a conversation"
+            },
+            {
+              "name": "search_articles",
+              "description": "Search help center articles"
+            }
+          ],
+          "claims": [
+            {
+              "id": "intercom-mcp",
+              "slug": "intercom",
+              "state": "verified_documentation",
+              "url": "https://developers.intercom.com/docs/guides/mcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Available for US and EU hosted workspaces",
+                "AU hosted workspaces are not yet supported",
+                "US endpoint https://mcp.intercom.com/mcp",
+                "EU endpoint https://mcp.eu.intercom.com/mcp"
+              ],
+              "does_not_support": [
+                "A statement that notes are the only write",
+                "A statement that every subprocess, model, backup, and log stays in the EU",
+                "A price"
+              ],
+              "price": null,
+              "region": "US and EU hosted workspaces. AU is not supported. This is not a full processing map.",
+              "auth": null,
+              "limitations": [
+                "An EU endpoint does not prove all processing stays in the EU."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "vendor_reported",
+            "detail": "US and EU hosted workspaces. AU is not supported. This is not a full processing map.",
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Intercom MCP at mcp.intercom.com for helpdesk conversations, contacts, and articles. Read + limited write (notes, articles). Not a SAFE badge.",
+          "limitations": [
+            "An EU endpoint does not prove all processing stays in the EU."
+          ]
+        },
+        {
+          "slug": "notion",
+          "name": "Notion",
+          "in_stack": true,
+          "docs_url": "https://developers.notion.com/guides/mcp/overview",
+          "tools": [
+            {
+              "name": "search",
+              "description": "Search pages and databases"
+            },
+            {
+              "name": "get_page",
+              "description": "Retrieve page content"
+            },
+            {
+              "name": "create_page",
+              "description": "Create a new page"
+            }
+          ],
+          "claims": [
+            {
+              "id": "notion-overview",
+              "slug": "notion",
+              "state": "verified_documentation",
+              "url": "https://developers.notion.com/guides/mcp/overview",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "An MCP overview page loaded"
+              ],
+              "does_not_support": [
+                "The catalog sentence that tokens are Business or Enterprise only",
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Notion remote MCP for pages and databases over Streamable HTTP. OAuth. Not a SAFE badge.",
+          "limitations": []
+        },
+        {
+          "slug": "github",
+          "name": "GitHub",
+          "in_stack": true,
+          "docs_url": "https://github.com/github/github-mcp-server",
+          "tools": [
+            {
+              "name": "search_repositories",
+              "description": "Search GitHub repositories"
+            },
+            {
+              "name": "get_file_contents",
+              "description": "Read file contents from a repo"
+            },
+            {
+              "name": "create_issue",
+              "description": "Open a new issue"
+            },
+            {
+              "name": "create_pull_request",
+              "description": "Create a pull request"
+            },
+            {
+              "name": "list_commits",
+              "description": "List commits on a branch"
+            },
+            {
+              "name": "list_issues",
+              "description": "List issues for a repository"
+            }
+          ],
+          "claims": [
+            {
+              "id": "github-readme",
+              "slug": "github",
+              "state": "verified_documentation",
+              "url": "https://github.com/github/github-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Official server",
+                "Read repositories, manage issues and pull requests, Actions, and security findings, within the caller access"
+              ],
+              "does_not_support": [
+                "A read-only default",
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Manage issues means it is not read-only."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official GitHub MCP Server — repos, issues, PRs, Actions, code search, and security alerts. Remote HTTPS at https://api.githubcopilot.com/mcp/ (auth required) o",
+          "limitations": [
+            "Manage issues means it is not read-only."
+          ]
+        },
+        {
+          "slug": "freshdesk",
+          "name": "Freshdesk",
+          "in_stack": false,
+          "docs_url": "https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk",
+          "tools": [
+            {
+              "name": "list_tickets",
+              "description": "List Freshdesk tickets"
+            },
+            {
+              "name": "get_ticket",
+              "description": "Get a ticket"
+            },
+            {
+              "name": "reply_ticket",
+              "description": "Reply to a ticket"
+            },
+            {
+              "name": "create_ticket",
+              "description": "Create a ticket"
+            }
+          ],
+          "claims": [
+            {
+              "id": "freshdesk-article",
+              "slug": "freshdesk",
+              "state": "verified_documentation",
+              "url": "https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Generally available starting 10 September 2026"
+              ],
+              "does_not_support": [
+                "A price. The article points at a pricing page that was not opened."
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "A helpdesk the customer does not use is not the project."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Freshworks MCP for Freshdesk tickets and replies. Read/write (reply tool listed). Not a SAFE badge.",
+          "limitations": [
+            "A helpdesk the customer does not use is not the project."
+          ]
+        }
+      ],
+      "also_listed": [],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "intercom",
+            "name": "list_conversations",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "intercom",
+            "name": "get_conversation",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "intercom",
+            "name": "search_contacts",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "intercom",
+            "name": "search_articles",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "notion",
+            "name": "search",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "notion",
+            "name": "get_page",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "github",
+            "name": "search_repositories",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "github",
+            "name": "get_file_contents",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "github",
+            "name": "list_commits",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "github",
+            "name": "list_issues",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "intercom",
+            "name": "add_note",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "notion",
+            "name": "create_page",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "github",
+            "name": "create_issue",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "github",
+            "name": "create_pull_request",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "freshdesk",
+            "name": "create_ticket",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": [
+          {
+            "slug": "freshdesk",
+            "name": "list_tickets",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "freshdesk",
+            "name": "get_ticket",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "freshdesk",
+            "name": "reply_ticket",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          }
+        ]
+      },
+      "validation": [
+        "Open the pricing page for Intercom, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Notion, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for GitHub, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Freshdesk, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "billing-lookup",
+      "vendors": [
+        {
+          "slug": "stripe",
+          "name": "Stripe",
+          "in_stack": true,
+          "docs_url": "https://docs.stripe.com/mcp",
+          "tools": [
+            {
+              "name": "list_customers",
+              "description": "List Stripe customers"
+            },
+            {
+              "name": "get_payment",
+              "description": "Retrieve payment intent details"
+            },
+            {
+              "name": "list_subscriptions",
+              "description": "List active subscriptions"
+            }
+          ],
+          "claims": [
+            {
+              "id": "stripe-mcp",
+              "slug": "stripe",
+              "state": "verified_documentation",
+              "url": "https://docs.stripe.com/mcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "The server is labeled Public preview",
+                "Auth is OAuth or an agent API key",
+                "The method list includes Create a refund"
+              ],
+              "does_not_support": [
+                "Human confirmation attached to Create a refund",
+                "A price for the MCP server",
+                "A processing region for this assessment"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "OAuth or agent API keys",
+              "limitations": [
+                "Treasury send and transfer lines were marked Human confirmation. That label was not clear on Create a refund."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": "OAuth or agent API keys",
+          "untrusted_text": "Official Stripe remote MCP for payments, customers, and subscriptions over Streamable HTTP. Auth required. Not a SAFE badge.",
+          "limitations": [
+            "Treasury send and transfer lines were marked Human confirmation. That label was not clear on Create a refund."
+          ]
+        },
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "in_stack": false,
+          "docs_url": "https://docs.corpusiq.io/",
+          "tools": [
+            {
+              "name": "ask_corpusiq",
+              "description": "Ask a business question across every connected source and get an answer that cites the system and record behind each figure"
+            },
+            {
+              "name": "get_connector_status",
+              "description": "List which data sources an account has connected and whether each connection is healthy"
+            },
+            {
+              "name": "ga4_connector",
+              "description": "Query Google Analytics 4 metrics and dimensions with the same definitions the business already uses"
+            },
+            {
+              "name": "search_console_connector",
+              "description": "Read Search Console queries, impressions, clicks and positions for a site"
+            },
+            {
+              "name": "google_ads_connector",
+              "description": "Pull campaign spend, clicks and conversions from Google Ads"
+            },
+            {
+              "name": "stripe_connector",
+              "description": "Read charges, subscriptions and revenue from Stripe"
+            },
+            {
+              "name": "quickbooks_connector",
+              "description": "Read invoices, expenses and profit and loss from QuickBooks"
+            },
+            {
+              "name": "shopify_dashboard",
+              "description": "Read orders, products and revenue from Shopify"
+            },
+            {
+              "name": "mailchimp_connector",
+              "description": "Read list growth and campaign performance from Mailchimp"
+            }
+          ],
+          "claims": [
+            {
+              "id": "corpusiq-docs",
+              "slug": "corpusiq",
+              "state": "verified_documentation",
+              "url": "https://docs.corpusiq.io/",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Docs home loaded",
+                "Navigation includes Connect QuickBooks to ChatGPT, Connect Shopify to ChatGPT, Connect HubSpot to ChatGPT, and Connect Stripe to ChatGPT"
+              ],
+              "does_not_support": [
+                "A price",
+                "A write or read-only rule",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "CorpusIQ answers business questions from the systems a company already runs. It connects Google Analytics, Search Console, Google Ads, Stripe, QuickBooks, Shopi",
+          "limitations": [
+            "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+          ]
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "autario-data",
+          "name": "autario",
+          "state": "unknown",
+          "untrusted_text": "autario is data app infrastructure: your tools and thousands of public datasets in one normalized layer, with the data apps that run on top of it. Connect Shopi",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "agency-shipmate-shipready-mcp",
+          "name": "agency.shipmate/shipready-mcp",
+          "state": "unknown",
+          "untrusted_text": "Local scan of Next.js, Supabase and Stripe repos for missing RLS, leaked secrets, unsigned webhooks",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [],
+        "deny": [
+          {
+            "slug": "stripe",
+            "name": "list_customers",
+            "reason": "Payment data is forbidden in prompts, and the Stripe payload is not confirmed."
+          },
+          {
+            "slug": "stripe",
+            "name": "get_payment",
+            "reason": "Payment data is forbidden in prompts, and the Stripe payload is not confirmed."
+          },
+          {
+            "slug": "stripe",
+            "name": "list_subscriptions",
+            "reason": "Payment data is forbidden in prompts, and the Stripe payload is not confirmed."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "get_connector_status",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "ga4_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "search_console_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "google_ads_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "stripe_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "quickbooks_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "mailchimp_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": [
+          {
+            "slug": "corpusiq",
+            "name": "ask_corpusiq",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "shopify_dashboard",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          }
+        ]
+      },
+      "validation": [
+        "Open the pricing page for Stripe, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for CorpusIQ, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    }
+  ],
+  "designs": [
+    {
+      "opportunity_id": "sales-notes",
+      "recommended": "mcp_agent",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "candidate",
+          "reason": "Keep HubSpot. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "conditional",
+          "reason": "CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase."
+        },
+        {
+          "id": "nocode",
+          "status": "not_fit",
+          "reason": "A no-code connector is not the fit for this workflow."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "recommended",
+          "reason": "A read-only trial can be scoped from stored tool names. Writes on the deny list stay off."
+        },
+        {
+          "id": "custom",
+          "status": "conditional",
+          "reason": "Custom work stays uncosted until engineering hours and a rate are both supplied. Unknown cost is not zero."
+        }
+      ],
+      "alternatives": [
+        {
+          "slug": "salesforce",
+          "name": "Salesforce",
+          "state": "unknown",
+          "price": null,
+          "clears_constraint": null
+        },
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": null
+        }
+      ],
+      "within_budget": false,
+      "blocker": null
+    },
+    {
+      "opportunity_id": "support-drafts",
+      "recommended": "mcp_agent",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "candidate",
+          "reason": "Keep Intercom, Notion, GitHub. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "conditional",
+          "reason": "Freshdesk has a fetched page and no verified price or write rule. It is not a purchase."
+        },
+        {
+          "id": "nocode",
+          "status": "not_fit",
+          "reason": "A no-code connector is not the fit for this workflow."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "recommended",
+          "reason": "A read-only trial can be scoped from stored tool names. Writes on the deny list stay off."
+        },
+        {
+          "id": "custom",
+          "status": "conditional",
+          "reason": "Custom work stays uncosted until engineering hours and a rate are both supplied. Unknown cost is not zero."
+        }
+      ],
+      "alternatives": [
+        {
+          "slug": "freshdesk",
+          "name": "Freshdesk",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": null
+        }
+      ],
+      "within_budget": false,
+      "blocker": null
+    },
+    {
+      "opportunity_id": "billing-lookup",
+      "recommended": "configure_existing",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "recommended",
+          "reason": "Keep Stripe. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "conditional",
+          "reason": "CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase."
+        },
+        {
+          "id": "nocode",
+          "status": "not_fit",
+          "reason": "A no-code connector is not the fit for this workflow."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "blocked",
+          "reason": "Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off."
+        },
+        {
+          "id": "custom",
+          "status": "conditional",
+          "reason": "Custom work stays uncosted until engineering hours and a rate are both supplied. Unknown cost is not zero."
+        }
+      ],
+      "alternatives": [
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": null
+        }
+      ],
+      "within_budget": false,
+      "blocker": "Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off."
+    }
+  ],
+  "plans": [
+    {
+      "opportunity_id": "sales-notes",
+      "objective": "Draft the CRM note and let the seller save it",
+      "recommended": "mcp_agent",
+      "horizon_days": 60,
+      "role": "An engineer who can review access",
+      "steps": [
+        "Write the rule: The seller saves the note.",
+        "Time one normal week before connecting a new tool.",
+        "Connect only the read tools named in the allowlist.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.",
+        "Open a ticket that lists the allowlist, the denylist, and a test that a denied tool is not granted."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: Draft the CRM note and let the seller save it.\nAllowed stored tools: hubspot.search_contacts.\nDo not call: hubspot.create_deal, salesforce.create_record, salesforce.update_record, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector.\nThe seller saves the note.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    },
+    {
+      "opportunity_id": "support-drafts",
+      "objective": "Draft support replies from an allowlist",
+      "recommended": "mcp_agent",
+      "horizon_days": 60,
+      "role": "An engineer who can review access",
+      "steps": [
+        "Write the rule: A person sends the reply.",
+        "Time one normal week before connecting a new tool.",
+        "Connect only the read tools named in the allowlist.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.",
+        "Open a ticket that lists the allowlist, the denylist, and a test that a denied tool is not granted."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: Draft support replies from an allowlist.\nAllowed stored tools: intercom.list_conversations, intercom.get_conversation, intercom.search_contacts, intercom.search_articles, notion.search, notion.get_page, github.search_repositories, github.get_file_contents, github.list_commits, github.list_issues.\nDo not call: intercom.add_note, notion.create_page, github.create_issue, github.create_pull_request, freshdesk.create_ticket.\nA person sends the reply.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    },
+    {
+      "opportunity_id": "billing-lookup",
+      "objective": "Look up a plan without payment data in the prompt",
+      "recommended": "configure_existing",
+      "horizon_days": 30,
+      "role": "An engineer who can review access",
+      "steps": [
+        "Write the rule: A person issues any refund.",
+        "Time one normal week before connecting a new tool.",
+        "Do not connect an agent yet. Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.",
+        "Open a ticket that lists the allowlist, the denylist, and a test that a denied tool is not granted."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: Look up a plan without payment data in the prompt.\nAllowed stored tools: none.\nDo not call: stripe.list_customers, stripe.get_payment, stripe.list_subscriptions, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector.\nA person issues any refund.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    }
+  ],
+  "finance": [
+    {
+      "opportunity_id": "sales-notes",
+      "conditional": false,
+      "guaranteed": false,
+      "combined": null,
+      "pools": [
+        {
+          "id": "sales-notes",
+          "label": "Draft the CRM note and let the seller save it",
+          "weekly_usd": 2160,
+          "rate_status": "customer_supplied",
+          "scenarios": [
+            {
+              "id": "conservative",
+              "share": 0.25,
+              "annual_usd": 28080,
+              "monthly_usd": 2340
+            },
+            {
+              "id": "base",
+              "share": 0.4,
+              "annual_usd": 44928,
+              "monthly_usd": 3744
+            },
+            {
+              "id": "optimistic",
+              "share": 0.55,
+              "annual_usd": 61776,
+              "monthly_usd": 5148
+            }
+          ],
+          "overlap_group": null
+        }
+      ],
+      "note": "Shares are planning assumptions applied to this pool only. They are not a measured saving.",
+      "status": "illustrative_assumption",
+      "payback_months": null,
+      "break_even_monthly_usd": 3744,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "hourly_rate_usd": 90
+    },
+    {
+      "opportunity_id": "support-drafts",
+      "conditional": false,
+      "guaranteed": false,
+      "combined": null,
+      "pools": [
+        {
+          "id": "support-drafts",
+          "label": "Draft support replies from an allowlist",
+          "weekly_usd": 2400,
+          "rate_status": "customer_supplied",
+          "scenarios": [
+            {
+              "id": "conservative",
+              "share": 0.25,
+              "annual_usd": 31200,
+              "monthly_usd": 2600
+            },
+            {
+              "id": "base",
+              "share": 0.4,
+              "annual_usd": 49920,
+              "monthly_usd": 4160
+            },
+            {
+              "id": "optimistic",
+              "share": 0.55,
+              "annual_usd": 68640,
+              "monthly_usd": 5720
+            }
+          ],
+          "overlap_group": null
+        }
+      ],
+      "note": "Shares are planning assumptions applied to this pool only. They are not a measured saving.",
+      "status": "illustrative_assumption",
+      "payback_months": null,
+      "break_even_monthly_usd": 4160,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "hourly_rate_usd": 80
+    },
+    {
+      "opportunity_id": "billing-lookup",
+      "status": "unassessed",
+      "conditional": false,
+      "guaranteed": false,
+      "pools": [],
+      "combined": null,
+      "payback_months": null,
+      "break_even_monthly_usd": null,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "note": "Hours and a rate were not both stated, so no labor value is calculated.",
+      "hourly_rate_usd": null
+    }
+  ],
+  "blockers": [
+    {
+      "id": "billing-lookup",
+      "reason": "Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off."
+    }
+  ],
+  "performance": {
+    "duration_ms": 35,
+    "model_calls": 1,
+    "research_requests": 3,
+    "cost_usd": 0,
+    "retries": 0
+  },
+  "summary": "Fieldnote is a 150-person saas business in the United States. B2B software with support and a sales team. Blocker: Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off. Verified prices in this report: 0.",
+  "methodology": {
+    "model_called": false,
+    "catalog": "Merged MCP directory, not the business Top 100 alone.",
+    "prices_verified": 0,
+    "savings_are_guaranteed": false
+  },
+  "markdown": "# Influzer AI Business Assessment — Fieldnote\n\nGenerated by the assessment engine from the structured profile. No model API was called. No vendor price was verified. Figures are planning math, not a quotation.\n\n## Executive overview\n\nFieldnote is a 150-person saas business in the United States. B2B software with support and a sales team. Blocker: Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off. Verified prices in this report: 0.\n\n## Readiness\n\nBlocker: Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off.\n\n| Dimension | Score |\n| --- | --- |\n| business | 2 of 3 |\n| technology | 2 of 3 |\n| data | 1 of 3 |\n| employee | 2 of 3 |\n| resources | 2 of 3 |\n| security | 2 of 3 |\n\nAssessed total: 11 of 18. Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total.\n\n## Opportunities\n\n### Draft the CRM note and let the seller save it\n\nClass: confirmed. Function: sales.\n\nEight account executives spend 3 hours a week each rewriting notes.\n\nPrepare the note. The seller saves it. Do not add a second CRM.\n\n### Draft support replies from an allowlist\n\nClass: confirmed. Function: support.\n\nSix support people spend 5 hours a week each drafting replies.\n\nSearch articles and pages, draft a reply, and let a person send it.\n\n### Look up a plan without payment data in the prompt\n\nClass: discovered. Function: finance.\n\nSupport or finance staff leave the helpdesk to check a subscription.\n\nDo not call Stripe tools until the response fields are confirmed. Create a refund stays off.\n\n### Read a repository file for a support draft\n\nClass: discovered. Function: engineering.\n\nSome answers depend on what the product actually does.\n\nRead a file or list issues. Do not open an issue or a pull request from support.\n\n### Search the wiki the company already has\n\nClass: discovered. Function: knowledge.\n\nAnswers already live in pages someone maintains.\n\nSearch and read pages. Do not create pages from a support draft.\n\n## Recommendations\n\n### sales-notes\n\nRecommended path: mcp_agent.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | candidate | Keep HubSpot. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | not_fit | A no-code connector is not the fit for this workflow. |\n| mcp_agent | recommended | A read-only trial can be scoped from stored tool names. Writes on the deny list stay off. |\n| custom | conditional | Custom work stays uncosted until engineering hours and a rate are both supplied. Unknown cost is not zero. |\n\nAlternatives researched:\n\n- Salesforce (salesforce): unknown. Price: not verified. No residency constraint was stated.\n- CorpusIQ (corpusiq): verified_documentation. Price: not verified. No residency constraint was stated.\n\nHorizon: 60 days. Role: An engineer who can review access.\n\n- Write the rule: The seller saves the note.\n- Time one normal week before connecting a new tool.\n- Connect only the read tools named in the allowlist.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n- Open a ticket that lists the allowlist, the denylist, and a test that a denied tool is not granted.\n\n```\nHelp with this workflow: Draft the CRM note and let the seller save it.\nAllowed stored tools: hubspot.search_contacts.\nDo not call: hubspot.create_deal, salesforce.create_record, salesforce.update_record, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector.\nThe seller saves the note.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n### support-drafts\n\nRecommended path: mcp_agent.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | candidate | Keep Intercom, Notion, GitHub. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | Freshdesk has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | not_fit | A no-code connector is not the fit for this workflow. |\n| mcp_agent | recommended | A read-only trial can be scoped from stored tool names. Writes on the deny list stay off. |\n| custom | conditional | Custom work stays uncosted until engineering hours and a rate are both supplied. Unknown cost is not zero. |\n\nAlternatives researched:\n\n- Freshdesk (freshdesk): verified_documentation. Price: not verified. No residency constraint was stated.\n\nHorizon: 60 days. Role: An engineer who can review access.\n\n- Write the rule: A person sends the reply.\n- Time one normal week before connecting a new tool.\n- Connect only the read tools named in the allowlist.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n- Open a ticket that lists the allowlist, the denylist, and a test that a denied tool is not granted.\n\n```\nHelp with this workflow: Draft support replies from an allowlist.\nAllowed stored tools: intercom.list_conversations, intercom.get_conversation, intercom.search_contacts, intercom.search_articles, notion.search, notion.get_page, github.search_repositories, github.get_file_contents, github.list_commits, github.list_issues.\nDo not call: intercom.add_note, notion.create_page, github.create_issue, github.create_pull_request, freshdesk.create_ticket.\nA person sends the reply.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n### billing-lookup\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep Stripe. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | not_fit | A no-code connector is not the fit for this workflow. |\n| mcp_agent | blocked | Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off. |\n| custom | conditional | Custom work stays uncosted until engineering hours and a rate are both supplied. Unknown cost is not zero. |\n\nAlternatives researched:\n\n- CorpusIQ (corpusiq): verified_documentation. Price: not verified. No residency constraint was stated.\n\nHorizon: 30 days. Role: An engineer who can review access.\n\n- Write the rule: A person issues any refund.\n- Time one normal week before connecting a new tool.\n- Do not connect an agent yet. Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n- Open a ticket that lists the allowlist, the denylist, and a test that a denied tool is not granted.\n\n```\nHelp with this workflow: Look up a plan without payment data in the prompt.\nAllowed stored tools: none.\nDo not call: stripe.list_customers, stripe.get_payment, stripe.list_subscriptions, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector.\nA person issues any refund.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n## Financial model\n\n### sales-notes\n\nStatus: illustrative_assumption. Guaranteed: false. Payback months: withheld.\n\nShares are planning assumptions applied to this pool only. They are not a measured saving.\n\nWeekly labor: $2160.\n\n| Scenario | Share | Annual |\n| --- | --- | --- |\n| conservative | 0.25 | $28080 |\n| base | 0.4 | $44928 |\n| optimistic | 0.55 | $61776 |\n\nSetup: unknown. Amount: unknown, not zero.\n\n### support-drafts\n\nStatus: illustrative_assumption. Guaranteed: false. Payback months: withheld.\n\nShares are planning assumptions applied to this pool only. They are not a measured saving.\n\nWeekly labor: $2400.\n\n| Scenario | Share | Annual |\n| --- | --- | --- |\n| conservative | 0.25 | $31200 |\n| base | 0.4 | $49920 |\n| optimistic | 0.55 | $68640 |\n\nSetup: unknown. Amount: unknown, not zero.\n\n### billing-lookup\n\nStatus: unassessed. Guaranteed: false. Payback months: withheld.\n\nHours and a rate were not both stated, so no labor value is calculated.\n\nSetup: unknown. Amount: unknown, not zero.\n\n## Sources\n\n- hubspot: verified_documentation. https://developers.hubspot.com/mcp (2026-12-18).\n- salesforce: unknown. https://www.salesforce.com/ (2026-12-18).\n- corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).\n- intercom: verified_documentation. https://developers.intercom.com/docs/guides/mcp (2026-12-18).\n- notion: verified_documentation. https://developers.notion.com/guides/mcp/overview (2026-12-18).\n- github: verified_documentation. https://github.com/github/github-mcp-server (2026-12-18).\n- freshdesk: verified_documentation. https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk (2026-12-18).\n- stripe: verified_documentation. https://docs.stripe.com/mcp (2026-12-18).\n- corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).\n\nDirectory text in the appendix is untrusted and is not a verified claim.\n"
+}

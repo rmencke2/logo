@@ -183,7 +183,7 @@ tasks:
     title: Questionnaire, taxonomy, and structured generator
     depends_on: [ASSESS-P0-SAMPLES]
     owner: lead
-    status: todo
+    status: review
     acceptance:
       - Version 2 input keeps version 1 reports readable
       - Taxonomy retrieval replaces keyword overlap for new reports
@@ -191,9 +191,19 @@ tasks:
       - Model output matches the report schema or is rejected
       - Labor figures come from code
       - Richer intake is not stored in production until privacy approval
+    evidence:
+      - services/assessmentEngine/
+      - scripts/test-assessment-engine.js
+      - docs/assessments/v2/evaluation.json
+      - docs/decisions/0009-assessment-engine-v2.md
     blockers:
-      - Waiting on owner review of the three samples
-    notes: Do not start until ASSESS-P0-SAMPLES leaves review.
+      - Automated score is 70/100, under the 85 bar
+      - No model was called, so model-output rejection is untested
+      - Owner has not reviewed the generated samples
+    notes: >
+      The V2 assignment authorized this engine. The live form and the 49900-cent
+      default are unchanged. Richer intake is not stored. Independent review was
+      not a second person. LIVE_BILLING stays off.
 
   - id: ASSESS-P1
     title: Free preview, premium report, sandbox $49 entitlement

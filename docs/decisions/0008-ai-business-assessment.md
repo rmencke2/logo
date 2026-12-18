@@ -1,6 +1,6 @@
 # 0008 — The paid assessment is an implementation plan, priced as a $49 hypothesis
 
-Date: 18 Dec 2026 (Europe/Rome). Status: accepted for design and sample reports. Implementation waits on the owner's review of the three samples. Live billing stays off.
+Date: 18 Dec 2026 (Europe/Rome). Status: accepted for design and sample reports. The 18 Dec V2 assignment authorizes the engine in `docs/decisions/0009-assessment-engine-v2.md`. Live billing stays off. The owner still reviews the generated samples before the product is called done.
 
 ## Context
 

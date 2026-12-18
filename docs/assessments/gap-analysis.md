@@ -1,6 +1,10 @@
 # Gap analysis — AI Business Assessment
 
-Date: 18 Dec 2026 (Europe/Rome). Baseline is `main` after the ranking milestone. This file records the audit. It does not change runtime behavior.
+Date: 18 Dec 2026 (Europe/Rome). Baseline is `main` after the ranking milestone. This file records the audit.
+
+## V2 engine
+
+`services/assessmentEngine/` runs profile, opportunity, research, architecture, finance, plan, and report stages. It reads the merged directory and the stored evidence claims. It does not replace the version 1 ranker or the live assessment page. Generated output is in `docs/assessments/v2/`. The automated score is 70/100. Prices, execution tests, and a model benchmark are still missing. A customer answer cannot verify a vendor. Overlapping labor pools fail the job instead of being added together.
 
 ## What is already true
 
