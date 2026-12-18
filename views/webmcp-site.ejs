@@ -75,7 +75,8 @@
                 </div>
               <% }) %>
             </div>
-            <p class="webmcp-note">Trusted means 90 or above with no warnings. A warning keeps a high number at Needs Review. Checks without a crawler snapshot stay “Not observed” and are left out of the total.</p>
+            <p class="webmcp-note">Strong is 90 or above with safety at 90 or above. Needs Review is 50–74, or safety below 80. A critical safety finding makes the badge Flagged. Verification is separate. Checks without a crawler snapshot stay “Not observed” and are left out of the total.</p>
+            <% if (site.trust.tier_reason) { %><p class="webmcp-trust__reason"><%= site.trust.tier_reason %></p><% } %>
             <% if (site.trust.findings && site.trust.findings.length) { %>
               <ul class="webmcp-trust__findings">
                 <% site.trust.findings.forEach(function(item) { %>
