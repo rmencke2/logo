@@ -35,6 +35,7 @@
             <span class="webmcp-badge webmcp-badge--<%= site.verification_status === 'verified' ? 'verified' : 'unverified' %>"><%= site.verification_status === 'verified' ? (site.detection_method === 'source-inspection' ? 'Verified from source' : 'Influzer verified') : (site.verification_status === 'announced' ? 'Announced' : 'Unverified (seed import)') %></span>
             <span class="webmcp-badge"><%= site.category %></span>
             <span class="webmcp-badge"><%= site.tool_count %> tools</span>
+            <% if (site.trust) { %><span class="webmcp-badge webmcp-badge--trust-<%= site.trust.tier %>"><%= site.trust.tier_label %> <%= site.trust.overall_score %></span><% } %>
             <span class="webmcp-badge"><%= site.implementation %> implementation</span>
             <% if (site.registration_mode) { %><span class="webmcp-badge"><%= site.registration_mode %> registration</span><% } %>
             <% (site.webmcp_api_versions || []).forEach(function(version) { %>
@@ -56,6 +57,40 @@
       </header>
 
       <% if (site.description) { %><p class="webmcp-prose"><%= site.description %></p><% } %>
+      <% if (site.trust) { %>
+        <section class="webmcp-trust" aria-label="Trust and quality score">
+          <details open>
+            <summary>
+              <span class="webmcp-badge webmcp-badge--trust-<%= site.trust.tier %>"><%= site.trust.tier_label %></span>
+              <strong><%= site.trust.overall_score %>/100</strong>
+              <span class="webmcp-note">Trust &amp; Quality · <%= site.trust.scorer_version %> · scored <%= String(site.trust.scored_at || '').slice(0, 10) || '—' %></span>
+            </summary>
+            <div class="webmcp-trust__scores">
+              <% [['safety', 'Safety'], ['spec_hygiene', 'Spec hygiene'], ['origin_permissions', 'Origin & permissions'], ['ui_parity', 'UI parity']].forEach(function(row) { %>
+                <% const value = site.trust.subscores ? site.trust.subscores[row[0]] : null; %>
+                <div>
+                  <div class="webmcp-note"><%= row[1] %></div>
+                  <strong><%= value == null ? 'Not observed' : value %></strong>
+                  <% if (value != null) { %><div class="webmcp-trust__meter" aria-hidden="true"><span style="width:<%= value %>%"></span></div><% } %>
+                </div>
+              <% }) %>
+            </div>
+            <p class="webmcp-note">Trusted means 90 or above with no warnings. A warning keeps a high number at Needs Review. Checks without a crawler snapshot stay “Not observed” and are left out of the total.</p>
+            <% if (site.trust.findings && site.trust.findings.length) { %>
+              <ul class="webmcp-trust__findings">
+                <% site.trust.findings.forEach(function(item) { %>
+                  <li data-severity="<%= item.severity %>">
+                    <span><%= item.severity %></span>
+                    <% if (item.tool_name) { %><code><%= item.tool_name %></code><% } %>
+                    <%= item.message %>
+                    <% if (item.spec_ref) { %> <a href="<%= item.spec_ref %>" rel="noopener noreferrer">source</a><% } %>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } %>
+          </details>
+        </section>
+      <% } %>
       <% const sc = typeof scorecard !== 'undefined' && scorecard ? scorecard : site.scorecard; %>
       <% if (sc && sc.grade) { %>
         <section class="webmcp-site-scorecard" aria-label="Influzer scorecard">
@@ -112,6 +147,16 @@
               <% if (selectedTool.kind === 'transact') { %><span class="webmcp-badge webmcp-badge--transact">May require confirmation</span><% } %>
             </div>
             <p><%= selectedTool.description || 'No description provided.' %></p>
+            <% if (selectedTool.trust) { %>
+              <p class="webmcp-note">Tool trust <%= selectedTool.trust.overall_score %>/100 · <%= selectedTool.trust.tier_label %></p>
+              <% if (selectedTool.trust.findings && selectedTool.trust.findings.length) { %>
+                <ul class="webmcp-trust__findings">
+                  <% selectedTool.trust.findings.forEach(function(item) { %>
+                    <li data-severity="<%= item.severity %>"><span><%= item.severity %></span> <%= item.message %></li>
+                  <% }) %>
+                </ul>
+              <% } %>
+            <% } %>
             <% if (selectedTool.page_url) { %><p class="webmcp-note">Page: <code><%= selectedTool.page_url %></code></p><% } %>
             <% if (selectedTool.source_frame_url) { %><p class="webmcp-note">Frame: <code><%= selectedTool.source_frame_url %></code></p><% } %>
             <% if (selectedTool.annotations) { %><p class="webmcp-note">Annotations: <code><%= JSON.stringify(selectedTool.annotations) %></code></p><% } %>

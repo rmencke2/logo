@@ -64,4 +64,7 @@ node scripts/test-webmcp-api-generations.js
 echo "== webmcp chatgpt plugin category =="
 node scripts/test-webmcp-mcp-apps.js
 
+echo "== webmcp trust score =="
+node scripts/test-webmcp-trust-score.js
+
 echo "verify-native ok"

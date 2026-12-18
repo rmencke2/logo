@@ -100,6 +100,7 @@ function publishScannedSite({ scanResult, scorecard, clearCache }) {
         annotations: t.annotations || null,
         registration_surface: t.registration_surface || null,
         source_frame_url: t.source_frame_url || null,
+        ...(t.script_origin ? { script_origin: t.script_origin } : {}),
       })),
     },
     {
