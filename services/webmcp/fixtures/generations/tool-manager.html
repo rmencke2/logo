@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+  <head><title>window.toolManager</title></head>
+  <body>
+    <script>
+      window.toolManager.waitForToolsUntil(Promise.resolve(true));
+      window.toolManager.registerTool({
+        name: 'next_tool',
+        execute: function () { return { content: [] }; },
+        naturalLanguageProperties: {
+          title: 'Next tool',
+          description: 'Registered on window.toolManager',
+          inputSchema: {
+            type: 'object',
+            properties: { limit: { type: 'integer' } },
+            required: ['limit']
+          },
+          outputSchema: { type: 'object' },
+          annotations: { readOnlyHint: true }
+        }
+      });
+      document.documentElement.dataset.webmcpReady = '1';
+    </script>
+  </body>
+</html>

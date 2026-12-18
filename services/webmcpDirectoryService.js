@@ -17,6 +17,8 @@ const { getPromoteOffer, presentSponsorRail } = require('./mcpPromoteService');
 const { describeWebmcpCoverage } = require('./webmcp/coverage');
 const { loadSlimCatalog, readSiteRange } = require('./webmcp/catalogIndex');
 const { tryMarkdown } = require('./agentReadability');
+const { ensureMcpAppCategory } = require('./webmcp/mcpApps');
+const { acceptMcpAppSubmission } = require('./webmcp/mcpAppSubmissions');
 
 const ROOT = path.join(__dirname, '..');
 const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
@@ -26,6 +28,7 @@ const ECOSYSTEM_PATH = path.join(ROOT, 'data', 'webmcp-ecosystem.json');
 const RESOURCES_PATH = path.join(ROOT, 'data', 'webmcp-resources.json');
 const MANUAL_PATH = path.join(ROOT, 'data', 'webmcp-manual.json');
 const SELF_TOOLS_PATH = path.join(ROOT, 'data', 'influzer-webmcp-tools.json');
+const MCP_APPS_PATH = path.join(ROOT, 'data', 'webmcp-mcp-apps.json');
 
 const SITE_BASE = 'https://www.influzer.ai';
 /**
@@ -83,12 +86,20 @@ function loadCatalog() {
     }
   }
 
+  const appsDoc = readJson(MCP_APPS_PATH, { listings: [] });
+  for (const listing of appsDoc.listings || []) {
+    if (!listing || !listing.host || listing.published === false) continue;
+    if (slim.byHost.has(listing.host)) continue;
+    slim.sites.push(listing);
+    slim.byHost.set(listing.host, listing);
+  }
+
   cache = {
     sites: slim.sites,
     byHost: slim.byHost,
     rangeByHost: slim.rangeByHost,
     meta,
-    categories: categoriesFile.categories || [],
+    categories: ensureMcpAppCategory(categoriesFile.categories || [], slim.sites),
     ecosystemEntries: (ecosystem.entries || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
     resources: (resources.resources || []).filter((r) => r.published !== false),
     manual,
@@ -110,15 +121,15 @@ function rememberFullSite(host, site) {
 function getWebmcpStats() {
   const { sites, meta, categories, generatedAt } = loadCatalog();
   const coverage = describeWebmcpCoverage({
-    siteCount: meta.site_count ?? sites.length,
+    siteCount: sites.length,
     upstreamTotal: meta.upstream_total,
   });
   return {
     site_count: coverage.site_count,
-    tool_count: meta.tool_count ?? sites.reduce((n, s) => n + (s.tool_count || 0), 0),
-    live_count: meta.live_count ?? sites.filter((s) => s.site_type === 'live').length,
-    demo_count: meta.demo_count ?? sites.filter((s) => s.site_type === 'demo').length,
-    category_count: meta.category_count ?? categories.length,
+    tool_count: sites.reduce((n, s) => n + (s.tool_count || 0), 0),
+    live_count: sites.filter((s) => s.site_type === 'live').length,
+    demo_count: sites.filter((s) => s.site_type === 'demo').length,
+    category_count: categories.length,
     verified_count: sites.filter((s) => s.verification_status === 'verified').length,
     upstream_total: coverage.upstream_total,
     catalog_truncated: coverage.catalog_truncated,
@@ -146,6 +157,19 @@ function siteSummary(site) {
     act_count: site.act_count,
     transact_count: site.transact_count,
     implementation: site.implementation,
+    webmcp_api_versions: Array.isArray(site.webmcp_api_versions) ? site.webmcp_api_versions : [],
+    primary_api_version: site.primary_api_version || null,
+    registration_mode: site.registration_mode || null,
+    detection_timestamp: site.detection_timestamp || null,
+    detection_method: site.detection_method || null,
+    entity_type: site.entity_type || 'webmcp_website',
+    host_platforms: Array.isArray(site.host_platforms) ? site.host_platforms : [],
+    platform_support: site.platform_support || null,
+    tool_surfaces: Array.isArray(site.tool_surfaces) ? site.tool_surfaces : [],
+    source_url: site.source_url || null,
+    sdk_version: site.sdk_version || null,
+    ui_tool_count: (site.tools || []).filter((tool) => tool.tool_surface === 'webmcp_ui_tools').length,
+    server_tool_count: (site.tools || []).filter((tool) => tool.tool_surface === 'server_mcp_tools').length,
     score: site.score,
     grade: site.grade,
     last_seen_at: site.last_seen_at,
@@ -183,7 +207,15 @@ function siteMatchesQuery(site, q) {
   return q.split(/\s+/).filter(Boolean).every((token) => hay.includes(token));
 }
 
-function filterSites(query = {}) {
+function matchesApiVersionFilter(site, apiVersion) {
+  const want = String(apiVersion || '').trim();
+  if (!want || want === 'all') return true;
+  const versions = Array.isArray(site?.webmcp_api_versions) ? site.webmcp_api_versions : [];
+  if (want === 'unknown') return versions.length === 0;
+  return versions.includes(want);
+}
+
+function filterSiteRecords(sites, query = {}) {
   const {
     q = '',
     category = '',
@@ -193,19 +225,28 @@ function filterSites(query = {}) {
     implementation = '',
     status = '',
     min_tools = '',
+    api_version = '',
+    platform = '',
     sort = 'relevance',
   } = query;
 
   const qNorm = String(q || '').trim().toLowerCase();
   const minTools = Number(min_tools) || 0;
-  let list = loadCatalog().sites.slice();
+  let list = sites.slice();
 
   if (category) list = list.filter((s) => s.category_slug === category || s.category === category);
+  if (platform) {
+    list = list.filter((s) => Array.isArray(s.host_platforms) && s.host_platforms.includes(platform));
+  }
   if (type && type !== 'all') list = list.filter((s) => s.site_type === type);
   if (verified === 'verified') list = list.filter((s) => s.verification_status === 'verified');
   if (verified === 'unverified') list = list.filter((s) => s.verification_status !== 'verified');
   if (implementation && implementation !== 'all') {
     list = list.filter((s) => s.implementation === implementation);
+  }
+  const apiVersion = api_version || query.webmcp_api_version || '';
+  if (apiVersion && apiVersion !== 'all') {
+    list = list.filter((s) => matchesApiVersionFilter(s, apiVersion));
   }
   if (status && status !== 'all') list = list.filter((s) => (s.availability_status || 'active') === status);
   if (minTools > 0) list = list.filter((s) => (s.tool_count || 0) >= minTools);
@@ -230,6 +271,10 @@ function filterSites(query = {}) {
 
   list.sort(sorter[sort] || sorter.relevance);
   return list;
+}
+
+function filterSites(query = {}) {
+  return filterSiteRecords(loadCatalog().sites, query);
 }
 
 function paginate(items, page = 1, limit = 24) {
@@ -267,25 +312,35 @@ function loadSelfToolsManifest() {
   return readJson(SELF_TOOLS_PATH, { version: 1, host: 'influzer.ai', tools: [] });
 }
 
-function listTools(query = {}) {
+function filterToolRecords(sites, query = {}) {
   const qNorm = String(query.q || '').trim().toLowerCase();
   const kind = query.kind || '';
   const implementation = query.implementation || '';
+  const apiVersion = query.api_version || query.webmcp_api_version || '';
   const siteHost = normalizeHost(query.site || query.host || '');
+  const category = query.category || '';
+  const toolSurface = query.tool_surface || '';
 
   const tools = [];
-  for (const site of loadCatalog().sites) {
+  for (const site of sites) {
     if (siteHost && site.host !== siteHost) continue;
+    if (category && site.category_slug !== category && site.category !== category) continue;
+    if (!matchesApiVersionFilter(site, apiVersion)) continue;
     for (const tool of site.tools || []) {
       if (kind && tool.kind !== kind) continue;
       if (implementation && tool.implementation_type !== implementation) continue;
+      if (toolSurface && tool.tool_surface !== toolSurface) continue;
       const row = {
         ...tool,
         host: site.host,
         site_name: site.name,
         site_type: site.site_type,
         category: site.category,
+        category_slug: site.category_slug,
         verification_status: site.verification_status,
+        tool_surface: tool.tool_surface || null,
+        webmcp_api_versions: Array.isArray(site.webmcp_api_versions) ? site.webmcp_api_versions : [],
+        primary_api_version: site.primary_api_version || null,
         last_seen_at: site.last_seen_at,
         score: site.score,
       };
@@ -294,6 +349,10 @@ function listTools(query = {}) {
     }
   }
   return tools;
+}
+
+function listTools(query = {}) {
+  return filterToolRecords(loadCatalog().sites, query);
 }
 
 function relatedSites(site, limit = 4) {
@@ -577,6 +636,19 @@ function registerWebmcpRoutes(app) {
   });
 
   // --- Public API ---
+  app.post('/api/webmcp/v1/mcp-apps', async (req, res) => {
+    try {
+      const result = await acceptMcpAppSubmission(req.body || {}, { ip: getClientIp(req) });
+      res.status(202).json(result.ignored ? { ok: true } : result);
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error: err.code || 'submission_failed',
+        message: err.message || 'Submission failed',
+      });
+    }
+  });
+
   app.get('/api/webmcp/v1/stats', (req, res) => {
     res.set('Cache-Control', 'public, max-age=60');
     res.json({ ok: true, ...getWebmcpStats() });
@@ -600,6 +672,8 @@ function registerWebmcpRoutes(app) {
         kind: req.query.kind || null,
         verified: req.query.verified || null,
         implementation: req.query.implementation || null,
+        api_version: req.query.api_version || req.query.webmcp_api_version || null,
+        platform: req.query.platform || null,
         status: req.query.status || null,
         min_tools: req.query.min_tools || null,
         sort: req.query.sort || 'relevance',
@@ -787,6 +861,8 @@ module.exports = {
   loadSelfToolsManifest,
   getWebmcpStats,
   filterSites,
+  filterSiteRecords,
+  filterToolRecords,
   findSiteByHost,
   listTools,
   registerWebmcpRoutes,
@@ -803,4 +879,5 @@ module.exports = {
   getWebmcpBrowsePaths,
   siteSummary,
   slugifyCategory,
+  matchesApiVersionFilter,
 };

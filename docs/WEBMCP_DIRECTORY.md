@@ -135,9 +135,49 @@ Catalog refresh always re-injects the Influzer showcase from `data/influzer-webm
 `/webmcp/submit` runs a live Chromium scan:
 
 1. Capture email (+ newsletter opt-in, default on) via `subscribeToNewsletter(..., 'webmcp-submit')`
-2. Headless Chrome (`puppeteer-core`) loads up to 6 pages (starting at the submitted path), installs an early `document`/`navigator.modelContext` polyfill, and captures `registerTool()` plus declarative `toolname` forms
+2. Headless Chrome (`puppeteer-core`) loads up to 6 pages (starting at the submitted path), installs an early preload shim (`evaluateOnNewDocument`, the puppeteer equivalent of `addInitScript`) for `navigator.modelContext`, `document.modelContext`, and `window.toolManager`, and reads declarative `toolname` forms after idle. Each site stores `webmcp_api_versions`, `primary_api_version`, `registration_mode`, `detection_timestamp`, and `detection_method`.
 3. Influzer scorecard + suggested journeys
 4. Auto-publish when ≥1 tool is found (`verification_status: verified`, provenance `influzer-scan`)
+
+### Awesome WebMCP crawl queue
+
+```bash
+# Fetch https://github.com/webmachinelearning/awesome-webmcp README,
+# skip hosts already in the domain index, enqueue the rest. Safe to re-run.
+npm run import-awesome-webmcp
+
+# Detect API versions on econaturis.es and a few queued sites. Does not publish.
+npm run crawl-webmcp-dry-run
+```
+
+Queue file: `data/webmcp-crawl-queue.json` (source tag `awesome-webmcp`). Re-runs keep `status` and `crawled_at`.
+
+## 10. ChatGPT Plugins & MCP Apps
+
+Category slug `chatgpt-plugin-mcp-app` (label **ChatGPT Plugins & MCP Apps**) lists ChatGPT plugins and MCP Apps separately from ordinary WebMCP websites. Each listing stores `entity_type` (`chatgpt_plugin_webmcp` or `mcp_app_webmcp`), `host_platforms`, `platform_support` (`desktop`, `web`, `ios`, `android`), `tool_surfaces` (`webmcp_ui_tools` vs `server_mcp_tools`), `source_url`, `sdk_version`, and `verification_status` (`verified`, `announced`, `unverified`).
+
+Platform support defaults to the OpenAI MCP Extensions v0.3.0 WebMCP row: Desktop supported, Web / iOS / Android not supported. The ingest overwrites that default with the parsed spec table.
+
+```bash
+# Read openai/mcp-extensions and print listings. Does not write.
+npm run import-mcp-apps
+
+# Write data/webmcp-mcp-apps.json. A second run with the same tools writes nothing.
+npm run import-mcp-apps -- --apply
+
+# Compare spec.md, CHANGELOG.md, and the OpenAI WebMCP docs URL.
+# The first --apply stores a baseline and does not alert.
+npm run monitor-openai-webmcp
+npm run monitor-openai-webmcp -- --apply
+```
+
+GitHub code search for `@openai/mcp-extensions` or `@modelcontextprotocol/ext-apps` plus `modelContext`, `toolManager`, or `registerTool` runs when `GITHUB_TOKEN` is set. Without a token the official repo seed still runs and the report says `github_code_search_requires_token`.
+
+Builders can submit an implementation at `/webmcp/submit` or `POST /api/webmcp/v1/mcp-apps`. Submissions append to `data/webmcp-submissions/mcp-apps.jsonl` and stay unpublished.
+
+The directory filter is `category=chatgpt-plugin-mcp-app`. Platform badges and UI-vs-server tool labels are on the category, site, and tool pages.
+
+Daily job: `.github/workflows/monitor-openai-webmcp.yml`. It alerts when Web, iOS, or Android WebMCP support becomes Supported, when the spec or changelog WebMCP text changes, or when `https://developers.openai.com/plugins/build/extensions/webmcp` returns HTTP 200 (or llms.txt / the extensions index newly link that path). Optional webhook: `WEBMCP_MONITOR_WEBHOOK_URL` (Slack incoming webhooks get `{text}`).
 
 APIs: `POST /api/webmcp/v1/scans`, `GET /api/webmcp/v1/scans/:id`  
 Store: SQLite `webmcp_scans` · SSRF https-only + private IP DNS block · Rate limit 30 scans/IP/hour (`WEBMCP_SCAN_RATE_LIMIT`)
