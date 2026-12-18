@@ -45,6 +45,7 @@
         </div>
         <div class="webmcp-cta-row">
           <a class="webmcp-btn webmcp-btn--primary" href="/webmcp/demo">Try Influzer’s WebMCP</a>
+          <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/categories/chatgpt-plugin-mcp-app">ChatGPT Plugins & MCP Apps</a>
           <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/submit">Scan & list your site</a>
           <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/tools">Browse tools</a>
           <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/browse">All sites</a>
@@ -91,6 +92,16 @@
             <option value="window.toolManager" <%= filters.api_version === 'window.toolManager' ? 'selected' : '' %>>window.toolManager</option>
             <option value="declarative-form" <%= filters.api_version === 'declarative-form' ? 'selected' : '' %>>declarative-form</option>
             <option value="unknown" <%= filters.api_version === 'unknown' ? 'selected' : '' %>>Not detected yet</option>
+          </select>
+        </label>
+        <label>Host platform
+          <select name="platform">
+            <option value="">All</option>
+            <option value="chatgpt-desktop" <%= filters.platform === 'chatgpt-desktop' ? 'selected' : '' %>>ChatGPT Desktop</option>
+            <option value="chatgpt-web" <%= filters.platform === 'chatgpt-web' ? 'selected' : '' %>>ChatGPT Web</option>
+            <option value="chatgpt-ios" <%= filters.platform === 'chatgpt-ios' ? 'selected' : '' %>>ChatGPT iOS</option>
+            <option value="chatgpt-android" <%= filters.platform === 'chatgpt-android' ? 'selected' : '' %>>ChatGPT Android</option>
+            <option value="in-app-browser" <%= filters.platform === 'in-app-browser' ? 'selected' : '' %>>In-app browser</option>
           </select>
         </label>
         <label>Sort

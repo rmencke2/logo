@@ -3,7 +3,7 @@
   "info": {
     "title": "Influzer WebMCP Directory API",
     "version": "1.0.0",
-    "description": "Read-only JSON API for the Influzer WebMCP Directory. Discover websites that expose WebMCP tools, inspect schemas, and look up hosts. Does not execute tools or trigger scans."
+    "description": "JSON API for the Influzer WebMCP Directory. Discover websites and ChatGPT plugin / MCP App listings, inspect schemas, and submit a plugin for review. Does not execute tools."
   },
   "servers": [{ "url": "https://www.influzer.ai" }],
   "paths": {
@@ -18,12 +18,13 @@
         "summary": "List published WebMCP websites",
         "parameters": [
           { "name": "q", "in": "query", "schema": { "type": "string" } },
-          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "category", "in": "query", "description": "Category slug. chatgpt-plugin-mcp-app is ChatGPT Plugins & MCP Apps.", "schema": { "type": "string" } },
           { "name": "type", "in": "query", "schema": { "type": "string", "enum": ["live", "demo"] } },
           { "name": "kind", "in": "query", "schema": { "type": "string", "enum": ["answer", "act", "transact"] } },
           { "name": "verified", "in": "query", "schema": { "type": "string", "enum": ["verified", "unverified"] } },
           { "name": "implementation", "in": "query", "schema": { "type": "string" } },
           { "name": "api_version", "in": "query", "description": "Filter by a detected WebMCP surface. Sites may list more than one in webmcp_api_versions.", "schema": { "type": "string", "enum": ["navigator.modelContext", "document.modelContext", "window.toolManager", "declarative-form", "unknown"] } },
+          { "name": "platform", "in": "query", "description": "Host platform for ChatGPT plugin and MCP App listings.", "schema": { "type": "string", "enum": ["chatgpt-desktop", "chatgpt-web", "chatgpt-ios", "chatgpt-android", "in-app-browser"] } },
           { "name": "min_tools", "in": "query", "schema": { "type": "integer" } },
           { "name": "sort", "in": "query", "schema": { "type": "string" } },
           { "name": "page", "in": "query", "schema": { "type": "integer" } },
@@ -56,6 +57,34 @@
       "get": {
         "summary": "Influzer.ai first-party WebMCP tool manifest (schemas for document.modelContext tools)",
         "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/webmcp/v1/mcp-apps": {
+      "post": {
+        "summary": "Submit a ChatGPT plugin or MCP App for review. Nothing is published automatically.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "source_url"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "source_url": { "type": "string", "format": "uri" },
+                  "entity_type": { "type": "string", "enum": ["chatgpt_plugin_webmcp", "mcp_app_webmcp"] },
+                  "sdk_version": { "type": "string" },
+                  "host_platforms": { "type": "array", "items": { "type": "string" } },
+                  "notes": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Stored for review" },
+          "400": { "description": "Invalid submission" }
+        }
       }
     },
     "/api/webmcp/v1/scans": {

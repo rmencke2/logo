@@ -37,7 +37,12 @@ const IMPERATIVE_SURFACES = new Set([
   SURFACES.TOOL_MANAGER,
 ]);
 
-const DETECTION_METHODS = new Set(['runtime-shim', 'dom-scan', 'runtime-shim+dom-scan']);
+const DETECTION_METHODS = new Set([
+  'runtime-shim',
+  'dom-scan',
+  'runtime-shim+dom-scan',
+  'source-inspection',
+]);
 const REGISTRATION_MODES = new Set(['imperative', 'declarative', 'both']);
 
 function isKnownSurface(value) {

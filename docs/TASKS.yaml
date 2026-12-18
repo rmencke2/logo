@@ -175,3 +175,27 @@ tasks:
       windowsforum.com returned HTTP 403 from a Cloudflare challenge, so no tools were recorded.
       The Awesome import parsed 109 Website/Demo/Tool URLs, skipped 49 already indexed hosts,
       and enqueued 14 new crawlable URLs. A second run enqueued 0.
+
+  - id: WEBMCP-APPS
+    title: Index ChatGPT plugins and MCP Apps and monitor OpenAI WebMCP support
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Category chatgpt-plugin-mcp-app is filterable in the directory API and UI
+      - Listings store host_platforms, platform_support, tool_surfaces, source_url, sdk_version, and verification_status
+      - Existing website rows stay valid when those fields are absent
+      - openai/mcp-extensions import is idempotent and separates UI WebMCP tools from server MCP tools
+      - Daily monitor diffs the WebMCP platform row, the WebMCP spec section, and the docs URL
+      - Submissions are stored and not auto-published
+    evidence:
+      - scripts/test-webmcp-mcp-apps.js
+      - data/webmcp-mcp-apps.json
+      - data/openai-webmcp-monitor.json
+    blockers: []
+    notes: >
+      Independent review was not available in this run. Human review is requested before marking done.
+      Dry-run on 18 Dec 2026 (Europe/Rome) read MCP Extensions 0.3.0 as Desktop supported and
+      Web, iOS, and Android not supported. The docs URL returned HTTP 404. llms.txt did not link it.
+      Bits & Bolts was verified from source: 5 document.modelContext tools and 18 server.registerTool tools.
+      GitHub code search was skipped because GITHUB_TOKEN was unset. A second import wrote nothing.

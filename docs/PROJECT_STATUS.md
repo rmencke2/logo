@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 18 Dec 2026 (Europe/Rome), after the WebMCP generation detector and Awesome WebMCP queue.
+Updated: 18 Dec 2026 (Europe/Rome), after the ChatGPT plugin / MCP App category and OpenAI WebMCP monitor.
 
 ## Current milestone
 
@@ -32,7 +32,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-`WEBMCP-GEN` is in review. The crawler records all four WebMCP surfaces, and `npm run import-awesome-webmcp` enqueues new Awesome WebMCP hosts without duplicating the domain index. Human review is still required before that task is done. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+`WEBMCP-GEN` and `WEBMCP-APPS` are in review. The directory category `chatgpt-plugin-mcp-app` lists ChatGPT plugins and MCP Apps. `npm run monitor-openai-webmcp` records OpenAI's WebMCP platform row. Human review is still required before those tasks are done. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

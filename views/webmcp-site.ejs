@@ -32,7 +32,7 @@
           <h1 style="margin:0.15rem 0;font-size:1.75rem;"><%= site.name %></h1>
           <div class="webmcp-badges" style="margin-top:0.5rem;">
             <span class="webmcp-badge webmcp-badge--<%= site.site_type === 'demo' ? 'demo' : 'live' %>"><%= site.site_type %></span>
-            <span class="webmcp-badge webmcp-badge--<%= site.verification_status === 'verified' ? 'verified' : 'unverified' %>"><%= site.verification_status === 'verified' ? 'Influzer verified' : 'Unverified (seed import)' %></span>
+            <span class="webmcp-badge webmcp-badge--<%= site.verification_status === 'verified' ? 'verified' : 'unverified' %>"><%= site.verification_status === 'verified' ? (site.detection_method === 'source-inspection' ? 'Verified from source' : 'Influzer verified') : (site.verification_status === 'announced' ? 'Announced' : 'Unverified (seed import)') %></span>
             <span class="webmcp-badge"><%= site.category %></span>
             <span class="webmcp-badge"><%= site.tool_count %> tools</span>
             <span class="webmcp-badge"><%= site.implementation %> implementation</span>
@@ -40,6 +40,13 @@
             <% (site.webmcp_api_versions || []).forEach(function(version) { %>
               <span class="webmcp-badge"><%= version %></span>
             <% }) %>
+            <% if (site.sdk_version) { %><span class="webmcp-badge"><%= site.sdk_version %></span><% } %>
+            <% if (site.platform_support) { %>
+              <% ['desktop', 'web', 'ios', 'android'].forEach(function(platform) { %>
+                <% const support = site.platform_support[platform]; %>
+                <span class="webmcp-badge webmcp-badge--<%= support === 'supported' ? 'supported' : (support === 'unknown' ? 'unknown' : 'unsupported') %>"><%= platform === 'ios' ? 'iOS' : platform.charAt(0).toUpperCase() + platform.slice(1) %>: <%= support === 'supported' ? 'Supported' : (support === 'unknown' ? 'Unknown' : 'Not supported') %></span>
+              <% }) %>
+            <% } %>
           </div>
           <div class="webmcp-cta-row">
             <a class="webmcp-btn webmcp-btn--primary" href="<%= site.canonical_url %>" rel="noopener noreferrer" target="_blank">Open website</a>
@@ -87,7 +94,7 @@
           <% (site.tools || []).forEach(function(tool) { %>
             <a class="<%= selectedTool && selectedTool.name === tool.name ? 'is-active' : '' %>" href="?tool=<%= encodeURIComponent(tool.name) %>">
               <strong><%= tool.name %></strong>
-              <div class="webmcp-note"><%= tool.kind %> · <%= tool.implementation_type %></div>
+              <div class="webmcp-note"><%= tool.kind %> · <%= tool.implementation_type %><% if (tool.tool_surface === 'webmcp_ui_tools') { %> · UI WebMCP tool<% } %><% if (tool.tool_surface === 'server_mcp_tools') { %> · Server MCP tool<% } %></div>
             </a>
           <% }) %>
         </nav>
@@ -100,6 +107,8 @@
               <span class="webmcp-badge"><%= selectedTool.kind %></span>
               <span class="webmcp-badge"><%= selectedTool.implementation_type %></span>
               <% if (selectedTool.registration_surface) { %><span class="webmcp-badge"><%= selectedTool.registration_surface %></span><% } %>
+              <% if (selectedTool.tool_surface === 'webmcp_ui_tools') { %><span class="webmcp-badge webmcp-badge--ui">UI WebMCP tool</span><% } %>
+              <% if (selectedTool.tool_surface === 'server_mcp_tools') { %><span class="webmcp-badge webmcp-badge--server">Server MCP tool</span><% } %>
               <% if (selectedTool.kind === 'transact') { %><span class="webmcp-badge webmcp-badge--transact">May require confirmation</span><% } %>
             </div>
             <p><%= selectedTool.description || 'No description provided.' %></p>
