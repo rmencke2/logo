@@ -123,6 +123,14 @@ Draft a short order-status reply from the order facts I paste. Do not invent tra
 11. Security: no store token in a prompt; no refund; no order edit; no new processor.
 12. Metrics: hours against 12; tickets where the reply contradicted Shopify; sheet rows that still had to exist.
 
+## Depth
+
+The business Top 100 is not the directory. The generated catalog has 15,412 servers. Shopify, as stored, has three tools: `list_products`, `get_order`, and `update_inventory`. The checklist uses `get_order`. `update_inventory` stays off. That is the depth that matters this month, and it is already on a tool they own.
+
+Klaviyo's stored tools are `list_profiles`, `get_campaign`, `list_flows`, and `query_metrics`. None of those is an order-status reply, so Klaviyo stays on marketing mail.
+
+CorpusIQ (`corpusiq`) is outside the Top 100. Its docs site loaded on 18 Dec 2026 and lists "Connect Shopify to ChatGPT." No price and no write rule were on that text, and it is not a substitute for the checklist. Aide's directory blurb says it can look up orders and answer customers. The MCP URL returned 405, so Aide is not recommended until a public page loads.
+
 ## J. Risks
 
 Order and mailbox data are personal data. An unverified residency claim would be a false assurance, so this report does not make one. A connector with write access can refund or edit if those tools are enabled. The fetched Shopify page does not list a refund tool, and it also does not promise that writes are absent. Klaviyo's private API key must not be placed in a support prompt. The catalog's private-key sentence was not the sentence on the fetched MCP page, so it is not treated as re-verified. The sheet can drift from Shopify and cause a wrong reply. No certification is claimed for Shopify, Klaviyo, or Gmail.

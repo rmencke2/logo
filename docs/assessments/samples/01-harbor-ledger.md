@@ -133,6 +133,16 @@ You prepare bill drafts for a bookkeeper. Use only the attachment and email I pa
 11. Security: client financial data stays in the firm's existing accounts; no credentials in the prompt; write access to QuickBooks stays off until the human post is proven.
 12. Metrics: hours per week against the baseline of 6; count of unapproved posts, target zero; drafts abandoned as wrong.
 
+## Depth
+
+The business Top 100 is the evidence-rich list. It is not the directory. The generated catalog has 15,412 servers. This report started from the 97 seeded business listings because that file carries the auth and readiness notes. The stored tool names are the next layer.
+
+QuickBooks, as stored, has four tools: `list_customers`, `list_invoices`, `create_invoice`, and `run_report`. A trial may call `list_invoices`. `create_invoice` stays off. The README fetched the same day claims 145 tools, including delete. Those extra tools are not in the directory record, so this recommendation does not offer them until the two sources agree.
+
+Gmail's stored tools are `search_messages`, `send_email`, and `read_thread`. `send_email` stays off. Google Drive's stored tools are `search`, `read_file`, and `list_files`. No upload tool is stored, so the filing idea cannot assume one.
+
+Outside that hundred, CorpusIQ (`corpusiq`) has a docs site that loaded on 18 Dec 2026 and lists "Connect QuickBooks to ChatGPT." The fetched text has no price and no write rule. It answers questions over QuickBooks. It does not post bills, and it is not the first week. Receiptor, DeepLedger for QuickBooks Online, and Datanem describe receipts or invoices in the directory. Their URLs returned 404 or 401, so they are not recommended until a public page loads.
+
 ## J. Risks
 
 Client ledgers are sensitive. A helpful wrong account code is still wrong if it is posted. Gmail write scope can send mail and is unnecessary here. The fetched QuickBooks README describes delete access on a local developer server. It does not describe a bookkeeper feature. Vendor dependency starts the moment the draft lives in a third-party workflow tool. No tool in this report is certified by Influzer. Compliance with any client engagement letter was not assessed.

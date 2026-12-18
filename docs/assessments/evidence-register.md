@@ -24,6 +24,11 @@ Fetched with a browser-like request. Pages were not executed in a browser, so a 
 | https://docs.slack.dev/ai/slack-mcp-server/ | 200 | An MCP overview. Admin scope approval can restrict tools. | A new scope for Fieldnote. The page was not used to expand Slack. |
 | https://developer.salesforce.com/blogs/2026/04/salesforce-hosted-mcp-servers-are-now-generally-available | 403 | Nothing from this fetch. | The catalog GA claim. It stays catalog-only. |
 | https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk | 200 | Generally available starting 10 Sep 2026. The article says pricing is on a separate pricing page. | A price. That page was not opened, so no number is recorded. |
+| https://docs.corpusiq.io/ | 200 | Docs home loaded. Navigation includes "Connect QuickBooks to ChatGPT", "Connect Shopify to ChatGPT", "Connect HubSpot to ChatGPT", and "Connect Stripe to ChatGPT." | A price. A write or read-only rule. |
+| https://smithery.ai/servers/receiptor-ai/receiptor-mcp | 404 | Nothing. | The directory blurb about receipts and invoices. |
+| https://mcp.deepledger.ai/quickbooks-online/mcp | 401 | Nothing. The URL is an MCP endpoint, not a docs page. | The directory blurb about QuickBooks Online. |
+| https://datanem.com/mcp | 401 | Nothing. | The directory blurb about invoices and receipts. |
+| https://app-api.aide.app/mcp | 405 | Nothing. The URL is an MCP endpoint. | The directory blurb about order lookup and customer answers. |
 
 ## What would raise evidence quality further
 

@@ -186,6 +186,16 @@ Add a Stripe read for subscription status using a restricted key from the enviro
 11. Security: restricted key, no payment data in prompts, human refunds unchanged.
 12. Metrics: lookup mismatches; refunds attributed to the helper, target zero.
 
+## Depth
+
+The business Top 100 is not the directory. The generated catalog has 15,412 servers. The stored tools on the systems Fieldnote already runs are the deeper layer.
+
+Intercom's stored tools are `list_conversations`, `get_conversation`, `search_contacts`, `add_note`, and `search_articles`. There is no send tool in that record. `search_articles` is the in-product source when the answer lives in an Intercom article. `add_note` is a write and stays off until a person is sending the reply. Notion's stored tools are `search`, `get_page`, and `create_page`. The draft may `search` and `get_page`. `create_page` stays off. GitHub's stored tools include `get_file_contents` and `list_issues`, and also `create_issue` and `create_pull_request`. The support draft may read a file. It may not open an issue or a pull request.
+
+Stripe's stored tools are `list_customers`, `get_payment`, and `list_subscriptions`. The Stripe docs fetched the same day list "Create a refund", which is not one of those three stored tools. A tool that appears only on the vendor page is not enabled until the directory record and the page agree.
+
+CorpusIQ (`corpusiq`) is outside the Top 100. Its docs site lists "Connect HubSpot to ChatGPT" and "Connect Stripe to ChatGPT." No price and no write rule were on the fetched text. Fieldnote already has engineers and the stored read tools above, so a second gateway is not the first build.
+
 ## J. Risks
 
 Wrong docs create wrong answers that a tired reviewer may send. Intercom, HubSpot, and Stripe can all write if the credential is wide. Stripe's MCP docs, fetched 18 Dec 2026, label the server Public preview and list "Create a refund" among supported methods. Treasury send and transfer tools on that page are marked Human confirmation. The refund line sits in a tool list, and this report does not claim the page attaches Human confirmation to the refund itself. Customer names in notes and tickets are personal data. US-only was stated; no finer residency rule was stated, so none was invented. Vendor SOC reports were not read. A questionnaire the company sends to vendors is not a certification of those vendors. Slack was retained and not given new scopes, so it is not a new risk in this plan.
