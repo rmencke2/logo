@@ -41,4 +41,12 @@ Gross monthly productivity for the Harbor base case remains $468. That figure is
 
 ## Harbor
 
-Not regenerated in this section. The live command runs only after the opportunity tests and the research benchmark above.
+One live run, commit `db964ae`, finished at 22:45 Europe/Rome. Same Harbor Ledger fixture. Models were still GPT-6.3 Astra for generation and the evaluator was not called. Cost $0.854. Latency 483 seconds. Astra again reported zero reasoning tokens at effort `medium`. Research fetches were unbilled and took 301 seconds.
+
+The proposal stage accepted three candidates and merged all three into taxonomy ids. None received a new `proposed-*` id, because the titles matched supplier bills, client email, and document filing. Supplier bills carried a `DERIVED_FACT` of $270 from 1 × 6 hours × $45. That amount was accepted as a calculation. No proposal was rejected. No fabricated loss was stored.
+
+External research kept 12 pages. Failure counts were separate: retrieval failed 13, filtered out 5, pricing absent 10, evidence absent 2, provider unavailable 4. No page published a unit price. The pages were not Dext or AutoEntry. The live questions were short workflow queries, and the hits were other products (including Odoo, Coupa, and Spark). The benchmark shows those specialist products are findable when the query names document capture. This run did not.
+
+Gross monthly productivity and the recurring break-even stay $468. First-year break-even is null because setup was not published. Realizable cash savings are null.
+
+The workflow gate then rejected the run: `client-email-draft is missing a decision node`. Repair ran twice and the author and the evaluator were not called. The saved PDF is the four-page deterministic fallback, not the 18-page premium narrative. `independent` is false. There is no new Sol score to put next to 69 and 72. The canonical record for client email names Spark from a fetched pricing page. The fallback cards still say no new system is required. That contradiction is the fallback path. It is not a scored narrative.

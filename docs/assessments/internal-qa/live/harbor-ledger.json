@@ -123,7 +123,10 @@
         "quickbooks"
       ],
       "stated": true,
-      "unanswered": []
+      "unanswered": [],
+      "problem": "This directly addresses the stated retyping workflow and business goal. The existing workload has a calculated weekly labor value of $270. That is the baseline labor cost, not a forecast of achievable savings.",
+      "proposal": "Pilot document extraction that prepares draft bill details for bookkeeper review. Capture supplier names, invoice numbers, dates, amounts and tax details where available. Present each draft alongside its source document, flag possible duplicates and require the bookkeeper to approve and post each transaction.",
+      "classification": "confirmed"
     },
     {
       "id": "client-email-draft",
@@ -151,7 +154,10 @@
       "stated": false,
       "unanswered": [
         "The customer did not describe this workflow."
-      ]
+      ],
+      "problem": "Monthly bookkeeping and tax-ready package preparation may generate recurring client communications. Gmail provides a potential place to introduce a draft-first process. The frequency and effort of such correspondence have not been established.",
+      "proposal": "Test reusable Gmail drafts for missing-document requests, monthly bookkeeping updates and tax-package readiness notifications. Generate drafts only from staff-approved information and leave every message unsent until a person reviews the recipient and content.",
+      "classification": "discovered"
     },
     {
       "id": "document-filing",
@@ -178,7 +184,10 @@
       "stated": false,
       "unanswered": [
         "The customer did not describe this workflow."
-      ]
+      ],
+      "problem": "The confirmed supplier-bill and receipt workflow involves source documents, and monthly bookkeeping creates a natural reporting-period structure. Google Drive and Gmail are potential document locations. Neither the current filing process nor any difficulty finding documents has been confirmed.",
+      "proposal": "Pilot a consistent Google Drive filing structure with client-specific folders, reporting periods and standardized filenames. Where authorized, test suggestions for document type, client and month, with ambiguous documents routed to a human review queue.",
+      "classification": "discovered"
     }
   ],
   "priority_ids": [
@@ -262,13 +271,7 @@
           "untrusted_text": "Official Intuit open-source MCP for QuickBooks Online (~145 tools across entities) with flags to disable write/update/delete. OAuth via Intuit Developer app; se",
           "limitations": [
             "The README describes delete. The directory record stores four tools and does not list delete."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         },
         {
           "slug": "gmail",
@@ -336,13 +339,7 @@
           "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
           "limitations": [
             "Directory tool names are a separate vendor-reported list."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         },
         {
           "slug": "google-drive",
@@ -409,13 +406,7 @@
           "untrusted_text": "Official Google Drive remote MCP at https://drivemcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
           "limitations": [
             "Directory tools are search, read_file, and list_files. No upload tool is stored."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         },
         {
           "slug": "corpusiq",
@@ -498,13 +489,7 @@
           "untrusted_text": "CorpusIQ answers business questions from the systems a company already runs. It connects Google Analytics, Search Console, Google Ads, Stripe, QuickBooks, Shopi",
           "limitations": [
             "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         },
         {
           "slug": "zapier",
@@ -566,13 +551,7 @@
           "untrusted_text": "5,000+ app integrations via Zapier actions.",
           "limitations": [
             "Send email is listed, so a connector trial has to keep Send off."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         },
         {
           "slug": "n8n",
@@ -636,13 +615,7 @@
           },
           "auth": null,
           "untrusted_text": "n8n MCP is per-instance: https://{instance}/mcp-server/http. Not a single public host. Self-host or your cloud workspace URL. Not a SAFE badge.",
-          "limitations": [],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          "limitations": []
         }
       ],
       "also_listed": [
@@ -867,13 +840,7 @@
           "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
           "limitations": [
             "Directory tool names are a separate vendor-reported list."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         },
         {
           "slug": "zapier",
@@ -935,13 +902,7 @@
           "untrusted_text": "5,000+ app integrations via Zapier actions.",
           "limitations": [
             "Send email is listed, so a connector trial has to keep Send off."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         }
       ],
       "also_listed": [
@@ -1065,13 +1026,7 @@
           "untrusted_text": "Official Google Drive remote MCP at https://drivemcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
           "limitations": [
             "Directory tools are search, read_file, and list_files. No upload tool is stored."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         },
         {
           "slug": "gmail",
@@ -1139,13 +1094,7 @@
           "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
           "limitations": [
             "Directory tool names are a separate vendor-reported list."
-          ],
-          "pricing_scenario": {
-            "status": "unknown",
-            "low_usd": null,
-            "high_usd": null,
-            "note": "No public price was verified in this run."
-          }
+          ]
         }
       ],
       "also_listed": [
@@ -1284,25 +1233,36 @@
         ],
         "verified_capabilities": [
           {
-            "name": "Upload your receipts to QuickBooks",
-            "url": "https://quickbooks.intuit.com/learn-support/en-uk/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_GB_en_GB"
+            "name": "Goods receipts and supplier bills — Purchasing — Docs",
+            "url": "https://mazoonerp.com/en/docs/purchasing/goods-receipts-and-supplier-bills"
+          },
+          {
+            "name": "How do teams reconcile purchase orders, receipts and supplier bills ...",
+            "url": "https://www.versaclouderp.com/blog/review-purchase-orders-receipts-supplier-bills/"
+          },
+          {
+            "name": "Vendor bills — Odoo 20.0 documentation",
+            "url": "https://www.odoo.com/documentation/20.0/applications/finance/accounting/vendor_bills.html"
+          },
+          {
+            "name": "Supplier Integration Resources | Coupa Documentation",
+            "url": "https://docs.coupa.com/en/supplier-documentation/coupa-for-suppliers/supplier-integration-resources"
           }
         ],
         "conditions": [],
         "reasons": [
-          "Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work.",
-          "A fetched page describes this workflow in QuickBooks Online."
+          "Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work."
         ],
-        "confidence": "fetched_page",
+        "confidence": "agreed",
         "unresolved": [],
         "proposal_status": "accepted",
         "proposal_reason": "The proposal keeps the current software.",
-        "next_action": "Keep QuickBooks Online, Gmail, Google Drive. Next action: use the capability described on the fetched page \"Upload your receipts to QuickBooks\". A person still approves the result. No separate product is selected. That page did not publish a price."
+        "next_action": "Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected."
       }
     },
     {
       "opportunity_id": "client-email-draft",
-      "recommended": "configure_existing",
+      "recommended": "specialized_app",
       "paths": [
         {
           "id": "configure_existing",
@@ -1348,25 +1308,47 @@
       "blocker": null,
       "canonical": {
         "opportunity_id": "client-email-draft",
-        "path": "configure_existing",
+        "path": "specialized_app",
         "retain": [
           "Gmail",
           "QuickBooks Online"
         ],
-        "new_software": [],
+        "new_software": [
+          {
+            "name": "Spark",
+            "url": "https://sparkmailapp.com/pricing",
+            "published_price": null
+          }
+        ],
         "alternatives": [
           "Zapier"
         ],
-        "verified_capabilities": [],
-        "conditions": [],
-        "reasons": [
-          "Keep Gmail. No new system is required for a person to keep doing the work."
+        "verified_capabilities": [
+          {
+            "name": "Spark Pricing",
+            "url": "https://sparkmailapp.com/pricing"
+          },
+          {
+            "name": "Mailbird Pricing and Plans — Choose the Best Email Client for Your ...",
+            "url": "https://www.getmailbird.com/pricing/?geo_override=US&utm_location=US"
+          },
+          {
+            "name": "How to Write an Integration Specification Document - Pandium",
+            "url": "https://www.pandium.com/blogs/what-to-include-in-an-integration-requirements-document-template-included"
+          }
         ],
-        "confidence": "agreed",
+        "conditions": [
+          "Confirm the current plan, the published price, and that a person still approves every result."
+        ],
+        "reasons": [
+          "Keep Gmail. No new system is required for a person to keep doing the work.",
+          "A fetched page names the product and describes the workflow."
+        ],
+        "confidence": "fetched_page",
         "unresolved": [],
         "proposal_status": "accepted",
-        "proposal_reason": "The proposal keeps the current software.",
-        "next_action": "Keep Gmail, QuickBooks Online. Next action: configure the current software. No new product is selected."
+        "proposal_reason": "A fetched page names the product and describes the workflow.",
+        "next_action": "Keep Gmail, QuickBooks Online. Next action: prepare drafts in Spark and keep a person on the approval step. A fetched page describes the product. Any amount below is a published page price, not a contract."
       }
     },
     {
@@ -1419,28 +1401,27 @@
         "alternatives": [],
         "verified_capabilities": [
           {
-            "name": "Attaching Documents to QuickBooks Online Transactions",
-            "url": "https://quickbooks.intuit.com/ca/resources/accounting/attaching-documents-to-quickbooks-online-transactions/"
+            "name": "Source Documents - Overview & Types of Accounting Documents",
+            "url": "https://corporatefinanceinstitute.com/resources/accounting/source-documents/"
           },
           {
-            "name": "The Unbreakable Chain - Accounting Source Files and QuickBooks Document ...",
-            "url": "https://www.smartvault.com/resources/the-unbreakable-chain-accounting-source-files-and-quickbooks-document-management/"
+            "name": "Source Documents | Receipts, Invoices & Proof - The Accounting Cycle",
+            "url": "https://theaccountingcycle.com/learn/source-documents"
           },
           {
-            "name": "QuickBooks Online | LedgerDocs Software for Accountants & Bookkeepers",
-            "url": "https://www.ledgerdocs.com/quickbooks-online/"
+            "name": "Receipt data extraction - Document Intelligence - Foundry Tools",
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/receipt?view=doc-intel-4.0.0"
           }
         ],
         "conditions": [],
         "reasons": [
-          "Keep Google Drive, Gmail. No new system is required for a person to keep doing the work.",
-          "A fetched page describes this workflow in QuickBooks Online."
+          "Keep Google Drive, Gmail. No new system is required for a person to keep doing the work."
         ],
-        "confidence": "fetched_page",
+        "confidence": "agreed",
         "unresolved": [],
         "proposal_status": "accepted",
         "proposal_reason": "The proposal keeps the current software.",
-        "next_action": "Keep Google Drive, Gmail, QuickBooks Online. Next action: use the capability described on the fetched page \"Attaching Documents to QuickBooks Online Transactions\". A person still approves the result. No separate product is selected. That page did not publish a price."
+        "next_action": "Keep Google Drive, Gmail, QuickBooks Online. Next action: configure the current software. No new product is selected."
       }
     }
   ],
@@ -1449,15 +1430,13 @@
       "opportunity_id": "supplier-bills",
       "objective": "Draft supplier bills and let a person post them",
       "recommended": "configure_existing",
-      "horizon_days": 30,
-      "role": "bookkeeper",
+      "horizon_days": 14,
+      "role": "The person who does this work today",
       "steps": [
-        "Days 1–3: Record current processing time, retyping effort and error rates using the existing baseline of six hours per week and approximately 80 supplier bills per month. Separate bill processing time from receipt handling.",
-        "Days 4–7: Check the current US QuickBooks Online subscription for document capture, unposted review and attachment capabilities. Confirm existing software costs and do not purchase additional software.",
-        "Days 8–10: Configure available document capture and review options, retaining Gmail and Google Drive for source documents. Establish separate handling rules for unpaid supplier bills, sales invoices, paid expenses and unclear documents.",
-        "Days 11–17: Pilot a small batch of supplier bills. Verify captured details against the originals, check for duplicates and require the bookkeeper to approve and manually post every bill.",
-        "Days 18–24: Test rejected bills, incorrect amounts, missing supplier details, duplicate documents and paid receipts. Keep unresolved items unposted and confirm corrected bills return for validation and approval.",
-        "Days 25–30: Compare measured processing time, retyping, corrections and posting accuracy with the baseline. Treat the 25%, 40% and 55% savings scenarios as planning assumptions, not guaranteed savings. Continue only if the process preserves human posting control and fits the $200 monthly budget."
+        "Write the rule: A person posts every ledger row.",
+        "Time one normal week before connecting a new tool.",
+        "Do not connect an agent yet. The fetched page describes a developer install, and this team has no engineer.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
       ],
       "acceptance": [
         "A person can finish one real item with the new step and undo it.",
@@ -1470,15 +1449,13 @@
       "opportunity_id": "client-email-draft",
       "objective": "Draft client email and leave Send off",
       "recommended": "configure_existing",
-      "horizon_days": 30,
-      "role": "bookkeeper",
+      "horizon_days": 14,
+      "role": "The person who does this work today",
       "steps": [
-        "Days 1–3: Confirm whether recurring client status emails are a meaningful workload and record current drafting time and message volume.",
-        "Days 4–7: Identify the QuickBooks Online information needed for each recurring message and define checks for client identity, recipient and reporting period.",
-        "Days 8–10: Prepare reusable Gmail templates where available, using placeholders for client-specific information and leaving automatic sending disabled.",
-        "Days 11–17: Prepare a small batch of unsent Gmail drafts from verified QuickBooks Online information and have the bookkeeper review each draft.",
-        "Days 18–24: Test incorrect recipients, missing information, inaccurate amounts and rejected wording. Confirm rejected drafts remain unsent and receive another human review after correction.",
-        "Days 25–30: Compare drafting time and correction rates with the baseline. Retain useful templates, document the approval checklist and keep sending as a separate manual action without adding software."
+        "Write the rule: A person sends every email.",
+        "Time one normal week before connecting a new tool.",
+        "Connect only the read tools named in the allowlist.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
       ],
       "acceptance": [
         "A person can finish one real item with the new step and undo it.",
@@ -1491,15 +1468,13 @@
       "opportunity_id": "document-filing",
       "objective": "File source documents by client and month",
       "recommended": "configure_existing",
-      "horizon_days": 30,
-      "role": "bookkeeper",
+      "horizon_days": 14,
+      "role": "The person who does this work today",
       "steps": [
-        "Days 1–3: Confirm where source documents are currently stored in Gmail and Google Drive. Record the time spent locating documents and establish the applicable hourly rate.",
-        "Days 4–7: Define a consistent Google Drive folder structure by client and accounting month, a filename convention and appropriate client access restrictions.",
-        "Days 8–10: Check document attachment availability in the current US QuickBooks Online account and establish rules for verifying existing transactions without creating or changing ledger entries.",
-        "Days 11–17: Pilot filing a small batch of Gmail and Google Drive documents. Require the bookkeeper to approve each client, month, filename and destination before filing.",
-        "Days 18–24: Test duplicate files, unclear client identities, incorrect dates and unmatched transactions. Preserve originals, resolve rejected filing proposals manually and attach only verified matches.",
-        "Days 25–30: Measure retrieval time, filing accuracy, duplicate rates and unmatched documents. Confirm access permissions and attachment accuracy, then retain the process only if it improves retrieval without additional software or unauthorized ledger changes."
+        "Write the rule: A person decides where a file belongs.",
+        "Time one normal week before connecting a new tool.",
+        "Connect only the read tools named in the allowlist.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
       ],
       "acceptance": [
         "A person can finish one real item with the new step and undo it.",
@@ -1555,27 +1530,39 @@
       },
       "hourly_rate_usd": 45,
       "commercial": {
+        "gross_monthly_productivity_usd": 468,
         "incremental_monthly_software_usd": null,
         "one_time_setup_usd": null,
         "first_year_investment_usd": null,
         "annual_capacity_usd": 5616,
         "conditional_net_capacity_usd": null,
+        "first_year_modeled_net_productivity_usd": null,
+        "recurring_break_even_monthly_usd": 468,
+        "first_year_break_even_monthly_usd": null,
         "break_even_monthly_software_usd": 468,
+        "realizable_cash_savings_usd": null,
         "payback_months": null,
         "payback_note": null,
+        "purchasing_threshold_note": "Recurring break-even equals gross monthly productivity. It is not the first-year purchasing limit once setup is known.",
         "price_status": "unknown",
         "guaranteed_cash_savings": false,
         "internal_effort": "not estimated"
       },
       "commercial_at_budget": {
+        "gross_monthly_productivity_usd": 468,
         "incremental_monthly_software_usd": 200,
         "one_time_setup_usd": 0,
         "first_year_investment_usd": 2400,
         "annual_capacity_usd": 5616,
         "conditional_net_capacity_usd": 3216,
+        "first_year_modeled_net_productivity_usd": 3216,
+        "recurring_break_even_monthly_usd": 468,
+        "first_year_break_even_monthly_usd": 468,
         "break_even_monthly_software_usd": 468,
+        "realizable_cash_savings_usd": null,
         "payback_months": 0,
         "payback_note": null,
+        "purchasing_threshold_note": "First-year break-even monthly software is below gross monthly productivity once setup is included.",
         "price_status": "budget_assumption_not_a_vendor_price",
         "guaranteed_cash_savings": false
       }
@@ -1597,14 +1584,20 @@
       "note": "Hours and a rate were not both stated, so no labor value is calculated.",
       "hourly_rate_usd": null,
       "commercial": {
+        "gross_monthly_productivity_usd": null,
         "incremental_monthly_software_usd": null,
         "one_time_setup_usd": null,
         "first_year_investment_usd": null,
         "annual_capacity_usd": null,
         "conditional_net_capacity_usd": null,
+        "first_year_modeled_net_productivity_usd": null,
+        "recurring_break_even_monthly_usd": null,
+        "first_year_break_even_monthly_usd": null,
         "break_even_monthly_software_usd": null,
+        "realizable_cash_savings_usd": null,
         "payback_months": null,
         "payback_note": null,
+        "purchasing_threshold_note": "Recurring break-even equals gross monthly productivity. It is not the first-year purchasing limit once setup is known.",
         "price_status": "unknown",
         "guaranteed_cash_savings": false,
         "internal_effort": "not estimated"
@@ -1627,14 +1620,20 @@
       "note": "Hours and a rate were not both stated, so no labor value is calculated.",
       "hourly_rate_usd": null,
       "commercial": {
+        "gross_monthly_productivity_usd": null,
         "incremental_monthly_software_usd": null,
         "one_time_setup_usd": null,
         "first_year_investment_usd": null,
         "annual_capacity_usd": null,
         "conditional_net_capacity_usd": null,
+        "first_year_modeled_net_productivity_usd": null,
+        "recurring_break_even_monthly_usd": null,
+        "first_year_break_even_monthly_usd": null,
         "break_even_monthly_software_usd": null,
+        "realizable_cash_savings_usd": null,
         "payback_months": null,
         "payback_note": null,
+        "purchasing_threshold_note": "Recurring break-even equals gross monthly productivity. It is not the first-year purchasing limit once setup is known.",
         "price_status": "unknown",
         "guaranteed_cash_savings": false,
         "internal_effort": "not estimated"
@@ -1648,63 +1647,21 @@
     }
   ],
   "performance": {
-    "duration_ms": 1112,
+    "duration_ms": 1053,
     "model_calls": 1,
     "research_requests": 3,
     "cost_usd": 0,
     "retries": 0
   },
-  "summary": "Harbor Ledger should prioritize reducing supplier-bill retyping over the next 30 days. One bookkeeper currently spends six hours per week on supplier bills and client receipts, representing $270 in weekly labor capacity. The base planning scenario would release 2.4 hours per week, equivalent to $468 in monthly capacity or $5,616 annually. Start by configuring the existing software and testing document capture with human review before every ledger posting. Client email drafts and consistent document filing are secondary opportunities that should be measured before assigning financial value. The monthly budget is $200, but incremental software costs and implementation effort remain unconfirmed.",
+  "summary": "Harbor Ledger is a 15-person accounting business in the United States. Monthly books and tax-ready packages for small shops. Blocker: The fetched page describes a developer install, and this team has no engineer. Verified prices in this report: 0.",
   "methodology": {
     "model_called": true,
     "catalog": "Merged MCP directory. A matching Dec 2026 business Top 100 row is attached as provenance, not as a recommendation by itself.",
     "prices_verified": 0,
     "savings_are_guaranteed": false,
-    "degraded_fallback": false,
-    "prompts": [
-      {
-        "id": "business-analysis",
-        "version": "v1",
-        "sha256": "92d30337411d6c00c027ec556b3dec38cf2ec7e0a545d94d68da31d939b87903"
-      },
-      {
-        "id": "research-synthesis",
-        "version": "v1",
-        "sha256": "5bc9edf88896bc43883d5d25b319c775e6641e531825771000c39b6a1088830f"
-      },
-      {
-        "id": "opportunity-discovery",
-        "version": "v1",
-        "sha256": "7d1763053bebd066c2778f0265ee2d07da149f0eddff4322591527b5bce6b732"
-      },
-      {
-        "id": "workflow-architecture",
-        "version": "v1",
-        "sha256": "02532a03b73fdc45044c26201ba213083a655d8a1b0cebecbb6b98a902d1e173"
-      },
-      {
-        "id": "implementation-roadmap",
-        "version": "v1",
-        "sha256": "9b46d2ef2d56dcbe235907459de4bb2d99bcab4aa389b688b16878493148054b"
-      },
-      {
-        "id": "report-author",
-        "version": "v1",
-        "sha256": "57b24e71f5fc0748c0a5ad10301fb07ec40591f21805d31c7a500228b71c8e9d"
-      },
-      {
-        "id": "independent-evaluator",
-        "version": "v1",
-        "sha256": "2bb05af6039fb875db83a86cf6ff67f5b7e056d9441f0d36c2878630103d59f3"
-      },
-      {
-        "id": "repair",
-        "version": "v1",
-        "sha256": "67fee144244eea33dbf4179285f2d6c9ddf499d382338a4ac123809421ac80b8"
-      }
-    ]
+    "degraded_fallback": true
   },
-  "markdown": "# Influzer AI Business Assessment — Harbor Ledger\n\n## Executive overview\n\nHarbor Ledger should prioritize reducing supplier-bill retyping over the next 30 days. One bookkeeper currently spends six hours per week on supplier bills and client receipts, representing $270 in weekly labor capacity. The base planning scenario would release 2.4 hours per week, equivalent to $468 in monthly capacity or $5,616 annually. Start by configuring the existing software and testing document capture with human review before every ledger posting. Client email drafts and consistent document filing are secondary opportunities that should be measured before assigning financial value. The monthly budget is $200, but incremental software costs and implementation effort remain unconfirmed.\n\n## Business context\n\n- Fact: Harbor Ledger is a US accounting business with 15 people.\n- Fact: The business provides monthly books and tax-ready packages for small shops.\n- Fact: The stated goal is to reduce retyping of supplier bills.\n- Fact: The monthly budget is $200.\n- Fact: The planning horizon is 30 days.\n- Fact: The business reports no technical capability.\n- Fact: The existing software stack includes QuickBooks Online, Gmail, and Google Drive.\n- Fact: One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.\n- Fact: The bookkeeper spends 6 hours per week on this workflow at an hourly rate of $45.\n- Fact: The workflow processes about 80 bills per month.\n- Fact: Ledger posting requires human approval.\n- Fact: Automatic ledger posting, automatic sending, and automatic refunds are prohibited.\n- Assumption: Savings of 25%, 40%, and 55% are planning scenarios, not measured outcomes.\n- Assumption: Drafting supplier bills for human review could reduce manual retyping while retaining human control over ledger posting.\n- Assumption: Staff write repetitive client status emails that could be drafted more efficiently. This workflow is unverified.\n- Assumption: Source documents are stored in Google Drive or email and take staff time to locate. This workflow is unverified.\n- Missing: Current monthly software spending is unknown.\n- Missing: Data residency requirements are unspecified.\n- Missing: Engineering hourly rates and setup hours are unspecified.\n- Missing: The division of the reported 6 weekly hours between supplier bills and client receipts is unknown.\n- Missing: Monthly client receipt volume is unknown.\n- Missing: Actual achievable time savings have not been measured.\n- Missing: The time required for human review and correction of drafted bills is unknown.\n- Missing: The client email drafting workflow has not been confirmed, and its staff count, volume, weekly hours, and hourly rates are unknown.\n- Missing: The document filing workflow has not been confirmed, and its staff count, document volume, weekly search time, and hourly rates are unknown.\n- Missing: Potential overlap between the proposed workflows is unknown.\n- Missing: Implementation and ongoing operating costs have not been established.\n\nHarbor Ledger is a 15-person US accounting firm providing monthly bookkeeping and tax-ready packages for small shops. Its current software is QuickBooks Online, Gmail and Google Drive. One bookkeeper handles approximately 80 supplier bills per month and spends six hours per week retyping supplier bills and client receipts at a labor rate of $45 per hour. The stated goal is to reduce supplier-bill retyping. The firm reports no technical expertise, making a configuration-first approach appropriate for its 30-day horizon. Repetitive client correspondence and time spent finding source documents are opportunities to validate rather than established sources of quantified capacity.\n\n## Readiness\n\nBlocker: The fetched page describes a developer install, and this team has no engineer.\n\n- business: 2 of 3\n- technology: 2 of 3\n- data: 1 of 3\n- employee: 1 of 3\n- resources: 2 of 3\n- security: 2 of 3\n\n## Opportunities\n\n### Draft supplier bills and let a person post them\n\nOne bookkeeper retypes supplier bills and client receipts into QuickBooks Online.\n\n### Draft client email and leave Send off\n\nStaff write similar status emails from the books.\n\n### File source documents by client and month\n\nSource files sit in Drive or email and take time to find.\n\n## Recommendations\n\n### Draft supplier bills and let a person post them\n\nKeep QuickBooks Online, Gmail, Google Drive. Next action: use the capability described on the fetched page \"Upload your receipts to QuickBooks\". A person still approves the result. No separate product is selected. That page did not publish a price.\n\n### Draft client email and leave Send off\n\nKeep Gmail, QuickBooks Online. Next action: configure the current software. No new product is selected.\n\n### File source documents by client and month\n\nKeep Google Drive, Gmail, QuickBooks Online. Next action: use the capability described on the fetched page \"Attaching Documents to QuickBooks Online Transactions\". A person still approves the result. No separate product is selected. That page did not publish a price.\n\n## Workflow\n\n1. Supplier bills: Collect documents from Gmail or Google Drive. Classify each as an unpaid supplier bill, sales invoice, paid expense receipt or unclear document. Prepare an unposted supplier bill using QuickBooks Online document capture where available, otherwise enter the details manually. Route sales invoices and paid receipts to their respective review processes. Hold unclear or potentially duplicate documents for investigation. Check the client, supplier, bill number, dates, amounts, account coding, payment status and duplicates against the source. The bookkeeper explicitly approves or rejects each bill, corrects rejected entries and manually posts approved bills. Retain the original in Google Drive and associate it with the posted bill where supported.\n\n2. Client email drafts: Review the relevant QuickBooks Online records and verify the client, recipient, reporting period and status. Prepare an unsent Gmail draft using a reusable template. The bookkeeper checks accuracy, confidentiality and wording, resolves any discrepancies and approves the draft. Sending remains a separate manual action.\n\n3. Document filing: Identify each document's client, accounting month and type, and check for duplicates. Propose a consistent filename and Google Drive destination. The bookkeeper verifies the destination and permissions before filing. Attach the document only to a uniquely verified existing QuickBooks Online transaction where supported. Keep unmatched documents in Google Drive for later review without creating or changing ledger entries.\n\n### supplier-bills\n\n\n- trigger: A supplier bill or client receipt becomes available in Gmail or Google Drive.\n- decision: Determine whether the document is an unpaid supplier bill, a sales invoice, a paid expense receipt or an unclear document.\n- action: Prepare an unposted supplier bill for review using QuickBooks Online document capture where available, otherwise enter the details manually.\n- outcome: Set aside the sales invoice for separate accounts receivable handling; do not create a supplier bill.\n- outcome: Route the paid expense receipt for separate expense or transaction matching review; do not create an unpaid supplier bill.\n- exception: Hold unclear, incomplete or potentially duplicate documents for manual investigation without posting.\n- decision: Check the client, supplier, bill number, dates, amounts, account coding, unpaid status and potential duplicates against the source and QuickBooks Online.\n- approval: The bookkeeper reviews the supplier bill against the original document and explicitly approves or rejects ledger posting.\n- exception: Keep the bill unposted while the bookkeeper corrects errors or resolves missing information.\n- action: The bookkeeper manually posts the approved supplier bill in QuickBooks Online.\n- outcome: Retain the original document in Google Drive and associate it with the posted supplier bill in QuickBooks Online where supported.\n\n### client-email-draft\n\n\n- trigger: A bookkeeper identifies a need for a client status email and reviews the relevant QuickBooks Online records.\n- decision: Determine whether the client identity, recipient, reporting period and status information are sufficiently verified.\n- action: Prepare an unsent Gmail draft using verified information from QuickBooks Online and a reusable email template.\n- approval: The bookkeeper checks the recipient, client-specific information, accuracy, confidentiality and wording before approving or rejecting the draft.\n- exception: Keep the email unsent while the bookkeeper resolves missing information or corrects the draft.\n- outcome: Retain the approved, unsent draft in Gmail. Sending remains a separate manual action.\n\n### document-filing\n\n\n- trigger: A source document becomes available in Gmail or Google Drive.\n- decision: Check whether the client, accounting month and document type are identifiable and whether the file is a duplicate.\n- action: Prepare a consistent filename and proposed Google Drive client and month folder without moving the original prematurely.\n- approval: The bookkeeper approves or rejects the proposed filename, client, month, destination and access permissions.\n- exception: Keep the original document in place while the bookkeeper resolves unclear ownership, dates, duplicates or incorrect filing details.\n- action: File the approved document in the appropriate Google Drive client and month folder.\n- decision: Determine whether the document has a unique, verified matching transaction in QuickBooks Online.\n- action: The bookkeeper attaches the approved document to the verified existing QuickBooks Online transaction where supported, without changing ledger entries.\n- outcome: Retain the filed document in Google Drive for later manual matching without creating or modifying a ledger transaction.\n- outcome: Confirm the document is retrievable from the correct Google Drive folder and attached to the verified QuickBooks Online transaction.\n\n## Financial model\n\nFigures below are computed by the deterministic finance module. They are capacity, not guaranteed cash savings.\n\n### Draft supplier bills and let a person post them\n\nMonthly software: unknown (unknown).\nFirst-year software investment: conditional until a published price is known.\nBreak-even monthly software spend: $468.\nIndicative payback: not calculated.\nIf monthly software equals the stated budget of $200, first-year spend would be $2400. That is a planning assumption, not a vendor price.\nWeekly labor: $270.\n- conservative: share 0.25, annual $3510\n- base: share 0.4, annual $5616\n- optimistic: share 0.55, annual $7722\n\n### Draft client email and leave Send off\n\nMonthly software: unknown (unknown).\nFirst-year software investment: conditional until a published price is known.\nBreak-even monthly software spend: unknown.\nIndicative payback: not calculated.\n\n### File source documents by client and month\n\nMonthly software: unknown (unknown).\nFirst-year software investment: conditional until a published price is known.\nBreak-even monthly software spend: unknown.\nIndicative payback: not calculated.\n\n## Roadmap\n\n### Draft supplier bills and let a person post them\n\nRole: bookkeeper. Horizon: 30 days.\n\n### Draft client email and leave Send off\n\nRole: bookkeeper. Horizon: 30 days.\n\n### File source documents by client and month\n\nRole: bookkeeper. Horizon: 30 days.\n\n## Implementation playbook\n\nDays 1–7 — Establish the baseline. Assign the bookkeeper as pilot owner. Record time spent collecting, classifying, entering, checking and correcting documents. Confirm which document-capture and attachment features are available in the current US QuickBooks Online account. Check existing subscription costs and any incremental charges before enabling changes.\n\nDays 8–14 — Configure and test supplier bills. Select a representative sample of unpaid bills, paid receipts, sales invoices and duplicates. Test document capture where available and compare proposed entries against originals. Establish a checklist for approval, correction and manual posting. Retain manual entry as the fallback.\n\nDays 15–21 — Expand the controlled pilot. Process incoming documents using the approved procedure. Record capture errors, review time, exceptions and duplicate detections. Introduce a reusable Gmail status-email template and a consistent Google Drive client/month folder structure. Keep email drafts unsent and require approval before filing.\n\nDays 22–30 — Review results. Compare actual processing time and accuracy with the baseline. Check that every ledger posting was manually approved, every email remained under human control and documents can be retrieved from the correct client folder. Confirm costs against the $200 monthly budget. Continue only the changes that demonstrate measurable capacity gains without weakening controls.\n\n- Days 1–3: Record current processing time, retyping effort and error rates using the existing baseline of six hours per week and approximately 80 supplier bills per month. Separate bill processing time from receipt handling.\n- Days 4–7: Check the current US QuickBooks Online subscription for document capture, unposted review and attachment capabilities. Confirm existing software costs and do not purchase additional software.\n- Days 8–10: Configure available document capture and review options, retaining Gmail and Google Drive for source documents. Establish separate handling rules for unpaid supplier bills, sales invoices, paid expenses and unclear documents.\n- Days 11–17: Pilot a small batch of supplier bills. Verify captured details against the originals, check for duplicates and require the bookkeeper to approve and manually post every bill.\n- Days 18–24: Test rejected bills, incorrect amounts, missing supplier details, duplicate documents and paid receipts. Keep unresolved items unposted and confirm corrected bills return for validation and approval.\n- Days 25–30: Compare measured processing time, retyping, corrections and posting accuracy with the baseline. Treat the 25%, 40% and 55% savings scenarios as planning assumptions, not guaranteed savings. Continue only if the process preserves human posting control and fits the $200 monthly budget.\n\n- Days 1–3: Confirm whether recurring client status emails are a meaningful workload and record current drafting time and message volume.\n- Days 4–7: Identify the QuickBooks Online information needed for each recurring message and define checks for client identity, recipient and reporting period.\n- Days 8–10: Prepare reusable Gmail templates where available, using placeholders for client-specific information and leaving automatic sending disabled.\n- Days 11–17: Prepare a small batch of unsent Gmail drafts from verified QuickBooks Online information and have the bookkeeper review each draft.\n- Days 18–24: Test incorrect recipients, missing information, inaccurate amounts and rejected wording. Confirm rejected drafts remain unsent and receive another human review after correction.\n- Days 25–30: Compare drafting time and correction rates with the baseline. Retain useful templates, document the approval checklist and keep sending as a separate manual action without adding software.\n\n- Days 1–3: Confirm where source documents are currently stored in Gmail and Google Drive. Record the time spent locating documents and establish the applicable hourly rate.\n- Days 4–7: Define a consistent Google Drive folder structure by client and accounting month, a filename convention and appropriate client access restrictions.\n- Days 8–10: Check document attachment availability in the current US QuickBooks Online account and establish rules for verifying existing transactions without creating or changing ledger entries.\n- Days 11–17: Pilot filing a small batch of Gmail and Google Drive documents. Require the bookkeeper to approve each client, month, filename and destination before filing.\n- Days 18–24: Test duplicate files, unclear client identities, incorrect dates and unmatched transactions. Preserve originals, resolve rejected filing proposals manually and attach only verified matches.\n- Days 25–30: Measure retrieval time, filing accuracy, duplicate rates and unmatched documents. Confirm access permissions and attachment accuracy, then retain the process only if it improves retrieval without additional software or unauthorized ledger changes.\n\n## Security and privacy\n\nKeep ledger posting, email sending and refunds under explicit human control. Do not enable automatic posting, automatic sending or automatic refunds. Restrict access to client financial records and folders to authorized staff, use individual accounts and enable multifactor authentication where available. Verify client identity before entering transactions, filing documents or preparing correspondence. Check for duplicate bills, incorrect payment status, mismatched amounts and inappropriate account coding. Preserve original source documents and retain a record of approvals and exceptions. Do not move uncertain files, attach documents to ambiguous transactions or disclose client information in an unverified email. Apply Harbor Ledger's existing retention and confidentiality requirements, and confirm any applicable data-residency obligations before changing document handling.\n\n## Technology\n\nSupplier bills: Keep QuickBooks Online, Gmail, Google Drive. Next action: use the capability described on the fetched page \"Upload your receipts to QuickBooks\". A person still approves the result. No separate product is selected. That page did not publish a price.\n\nClient email drafts: Keep Gmail, QuickBooks Online. Next action: configure the current software. No new product is selected.\n\nDocument filing: Keep Google Drive, Gmail, QuickBooks Online. Next action: use the capability described on the fetched page \"Attaching Documents to QuickBooks Online Transactions\". A person still approves the result. No separate product is selected. That page did not publish a price.\n\nImplementation qualification: The available receipt-upload documentation is UK-specific, and the transaction-attachment guidance is Canadian. Confirm feature availability and behavior in Harbor Ledger's US account before relying on either capability. The reviewed US documentation did not establish account-specific availability. Use manual preparation and review where a feature is unavailable.\n\n## Success metrics\n\nCurrent baseline: 6 hours per week at $45 per hour, representing $270 in weekly labor capacity, with approximately 80 supplier bills per month.\n\nConservative scenario (25%): 1.5 hours per week released; $67.50 weekly, $292.50 monthly and $3,510 annual capacity.\n\nBase scenario (40%): 2.4 hours per week released; $108 weekly, $468 monthly and $5,616 annual capacity.\n\nOptimistic scenario (55%): 3.3 hours per week released; $148.50 weekly, $643.50 monthly and $7,722 annual capacity.\n\nThe base scenario's software-only break-even threshold is $468 per month before setup and internal effort. This is a theoretical capacity threshold, not a spending recommendation. Harbor Ledger's stated monthly budget remains $200. Net capacity and payback cannot be calculated until costs are known.\n\nTrack weekly processing hours, average handling time by document type, the share of bills requiring correction, duplicate detections, unresolved exceptions and successful source-document retrieval. Require 100% human approval before ledger posting and zero automatic postings, sends or refunds. Measure email drafting and document retrieval time separately before estimating additional capacity.\n\n## Assumptions\n\nThe 25%, 40% and 55% capacity-release scenarios are planning assumptions, not measured outcomes or guaranteed cash savings. The six-hour baseline covers both supplier bills and client receipts; the approximately 80 monthly bills do not establish the total number of documents processed. The estimated capacity should not be attributed exclusively to supplier bills without measuring the workload split. Existing software spend, incremental subscription costs, one-time setup costs and internal implementation effort are unknown. No financial benefit is assigned to client email drafting or document filing because their workloads and labor rates have not been established. Feature availability in the current US account and data-residency requirements remain to be confirmed. Open questions: What does Harbor Ledger currently pay per month for the software named here? How many hours per week are spent finding source documents, and at what hourly rate? How much of the six-hour baseline is spent specifically on unpaid supplier bills?\n\n## Sources\n\n- quickbooks: verified_documentation. https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md (2026-12-18).\n- quickbooks business catalog: QuickBooks Online. Official OSS. Pilot. Auth: OAuth. https://github.com/intuit/quickbooks-online-mcp-server Source: top-100-mcp-servers report (business relevance).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).\n- google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).\n- google-drive business catalog: Google Drive, Docs, Sheets & Slides. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/mcp-server-tools Source: top-100-mcp-servers report (business relevance).\n- corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).\n- zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).\n- zapier business catalog: Zapier. Official. Ready*. Auth: OAuth / key. https://zapier.com/mcp Source: top-100-mcp-servers report (business relevance).\n- n8n: verified_documentation. https://docs.n8n.io (2026-12-18).\n- n8n business catalog: n8n. Official (GA). Ready*. Auth: OAuth / key. https://docs.n8n.io/connect/connect-to-n8n-mcp-server Source: top-100-mcp-servers report (business relevance).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).\n- zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).\n- zapier business catalog: Zapier. Official. Ready*. Auth: OAuth / key. https://zapier.com/mcp Source: top-100-mcp-servers report (business relevance).\n- google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).\n- google-drive business catalog: Google Drive, Docs, Sheets & Slides. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/mcp-server-tools Source: top-100-mcp-servers report (business relevance).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).\n- Fetched page for supplier-bills: Upload your receipts to QuickBooks. https://quickbooks.intuit.com/learn-support/en-uk/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_GB_en_GB (2026-12-18T20:53:19.917Z). fetched_page.\n- Fetched page for supplier-bills: Upload your receipts to QuickBooks. https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US (2026-12-18T20:53:20.345Z). login_wall.\n- Fetched page for supplier-bills: Email receipts and bills - QuickBooks. https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US (2026-12-18T20:53:22.015Z). login_wall.\n- Fetched page for supplier-bills: How to set up and use bill approval workflows in QuickBooks Online. https://quickbooks.intuit.com/learn-support/en-us/help-article/manage-workflows/set-use-bill-approval-workflows-quickbooks-online/L8klV540J_US_en_US (2026-12-18T20:53:23.989Z). login_wall.\n- Research not used: Search failed: Search returned 202 without result links\n- Research not used: Search failed: Search returned 202 without result links\n- Research not used: Search failed: Search returned 202 without result links\n- Fetched page for document-filing: Attaching Documents to QuickBooks Online Transactions. https://quickbooks.intuit.com/ca/resources/accounting/attaching-documents-to-quickbooks-online-transactions/ (2026-12-18T20:53:38.882Z). fetched_page.\n- Fetched page for document-filing: How to Attach Documents To Transactions: Bills & Expenses - QuickBooks. https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-transactions/attach-documents-transactions-bills-expenses/L3IUvlvBB_US_en_US (2026-12-18T20:53:39.144Z). login_wall.\n- Fetched page for document-filing: The Unbreakable Chain - Accounting Source Files and QuickBooks Document .... https://www.smartvault.com/resources/the-unbreakable-chain-accounting-source-files-and-quickbooks-document-management/ (2026-12-18T20:53:40.604Z). fetched_page.\n- Fetched page for document-filing: QuickBooks Online | LedgerDocs Software for Accountants & Bookkeepers. https://www.ledgerdocs.com/quickbooks-online/ (2026-12-18T20:53:40.885Z). fetched_page.\n",
+  "markdown": "# Influzer AI Business Assessment — Harbor Ledger\n\nGenerated by the assessment engine from the structured profile. No model API was called. No vendor price was verified. Figures are planning math, not a quotation.\n\n## Executive overview\n\nHarbor Ledger is a 15-person accounting business in the United States. Monthly books and tax-ready packages for small shops. Blocker: The fetched page describes a developer install, and this team has no engineer. Verified prices in this report: 0.\n\n## Readiness\n\nBlocker: The fetched page describes a developer install, and this team has no engineer.\n\n| Dimension | Score |\n| --- | --- |\n| business | 2 of 3 |\n| technology | 2 of 3 |\n| data | 1 of 3 |\n| employee | 1 of 3 |\n| resources | 2 of 3 |\n| security | 2 of 3 |\n\nAssessed total: 10 of 18. Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total.\n\n## Opportunities\n\n### Draft supplier bills and let a person post them\n\nClass: confirmed. Function: finance.\n\nOne bookkeeper retypes supplier bills and client receipts into QuickBooks Online.\n\nRead the bill, suggest vendor, date, amount, and account, then stop for a person to post.\n\n### Draft client email and leave Send off\n\nClass: discovered. Function: administration.\n\nStaff write similar status emails from the books.\n\nSearch and read mail, draft a reply, and do not send it.\n\n### File source documents by client and month\n\nClass: discovered. Function: knowledge.\n\nSource files sit in Drive or email and take time to find.\n\nSearch and read existing files. Do not assume an upload tool exists.\n\n## Recommendations\n\n### supplier-bills\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | conditional | Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified. |\n| mcp_agent | blocked | The fetched page describes a developer install, and this team has no engineer. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nAlternatives researched:\n\n- CorpusIQ (corpusiq): verified_documentation. Price: not verified. No residency constraint was stated.\n- Zapier (zapier): verified_documentation. Price: not verified. No residency constraint was stated.\n- n8n (n8n): verified_documentation. Price: not verified. No residency constraint was stated.\n\nHorizon: 14 days. Role: The person who does this work today.\n\n- Write the rule: A person posts every ledger row.\n- Time one normal week before connecting a new tool.\n- Do not connect an agent yet. The fetched page describes a developer install, and this team has no engineer.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: Draft supplier bills and let a person post them.\nAllowed stored tools: quickbooks.list_customers, quickbooks.list_invoices, quickbooks.run_report, gmail.search_messages, gmail.read_thread, google-drive.search, google-drive.read_file, google-drive.list_files, zapier.list_zaps, n8n.list_workflows, n8n.get_execution.\nDo not call: quickbooks.create_invoice, gmail.send_email, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector, zapier.run_action, n8n.execute_workflow.\nA person posts every ledger row.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n### client-email-draft\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep Gmail. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | Zapier has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | conditional | Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified. |\n| mcp_agent | conditional | An agent connection waits on an owner who can review scopes. It is not the first step. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nAlternatives researched:\n\n- Zapier (zapier): verified_documentation. Price: not verified. No residency constraint was stated.\n\nHorizon: 14 days. Role: The person who does this work today.\n\n- Write the rule: A person sends every email.\n- Time one normal week before connecting a new tool.\n- Connect only the read tools named in the allowlist.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: Draft client email and leave Send off.\nAllowed stored tools: gmail.search_messages, gmail.read_thread, zapier.list_zaps.\nDo not call: gmail.send_email, zapier.run_action.\nA person sends every email.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n### document-filing\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep Google Drive, Gmail. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | not_confirmed | No specialized product has a fetched page for this workflow. |\n| nocode | conditional | Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified. |\n| mcp_agent | conditional | An agent connection waits on an owner who can review scopes. It is not the first step. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nHorizon: 14 days. Role: The person who does this work today.\n\n- Write the rule: A person decides where a file belongs.\n- Time one normal week before connecting a new tool.\n- Connect only the read tools named in the allowlist.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: File source documents by client and month.\nAllowed stored tools: google-drive.search, google-drive.read_file, google-drive.list_files, gmail.search_messages, gmail.read_thread.\nDo not call: gmail.send_email.\nA person decides where a file belongs.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n## Financial model\n\n### supplier-bills\n\nStatus: conditional_opportunity. Guaranteed: false. Payback months: withheld.\n\nThe labor pool is a conditional opportunity because a mandatory constraint blocks the agent path. It is not a forecast.\n\nWeekly labor: $270.\n\n| Scenario | Share | Annual |\n| --- | --- | --- |\n| conservative | 0.25 | $3510 |\n| base | 0.4 | $5616 |\n| optimistic | 0.55 | $7722 |\n\nSetup: unknown. Amount: unknown, not zero.\n\n### client-email-draft\n\nStatus: unassessed. Guaranteed: false. Payback months: withheld.\n\nHours and a rate were not both stated, so no labor value is calculated.\n\nSetup: unknown. Amount: unknown, not zero.\n\n### document-filing\n\nStatus: unassessed. Guaranteed: false. Payback months: withheld.\n\nHours and a rate were not both stated, so no labor value is calculated.\n\nSetup: unknown. Amount: unknown, not zero.\n\n## Sources\n\n- quickbooks: verified_documentation. https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md (2026-12-18).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).\n- corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).\n- zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).\n- n8n: verified_documentation. https://docs.n8n.io (2026-12-18).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).\n- google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n\nDirectory text in the appendix is untrusted and is not a verified claim.\n",
   "analysis": {
     "facts": [
       "Harbor Ledger is a US accounting business with 15 people.",
@@ -1716,56 +1673,553 @@
       "The existing software stack includes QuickBooks Online, Gmail, and Google Drive.",
       "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
       "The bookkeeper spends 6 hours per week on this workflow at an hourly rate of $45.",
-      "The workflow processes about 80 bills per month.",
-      "Ledger posting requires human approval.",
+      "The reported volume is approximately 80 bills per month.",
+      "Ledger posting requires human intervention.",
       "Automatic ledger posting, automatic sending, and automatic refunds are prohibited."
     ],
     "assumptions": [
-      "Assumption: Savings of 25%, 40%, and 55% are planning scenarios, not measured outcomes.",
-      "Assumption: Drafting supplier bills for human review could reduce manual retyping while retaining human control over ledger posting.",
-      "Assumption: Staff write repetitive client status emails that could be drafted more efficiently. This workflow is unverified.",
-      "Assumption: Source documents are stored in Google Drive or email and take staff time to locate. This workflow is unverified."
+      "Assumption: A conservative savings scenario reduces manual workload by 25%; this is not a measured outcome.",
+      "Assumption: A base savings scenario reduces manual workload by 40%; this is not a measured outcome.",
+      "Assumption: An optimistic savings scenario reduces manual workload by 55%; this is not a measured outcome.",
+      "Assumption: Preparing supplier bill drafts for human review could reduce retyping without removing the required human posting step.",
+      "Assumption: Staff write repetitive client status emails based on accounting records; this workflow is not confirmed in the profile.",
+      "Assumption: Source documents are stored in Google Drive or Gmail and require time to locate; this workflow is not confirmed in the profile."
     ],
     "gaps": [
       "Current monthly software spending is unknown.",
       "Data residency requirements are unspecified.",
       "Engineering hourly rates and setup hours are unspecified.",
-      "The division of the reported 6 weekly hours between supplier bills and client receipts is unknown.",
+      "The division of the six weekly hours between supplier bills and client receipts is unknown.",
       "Monthly client receipt volume is unknown.",
       "Actual achievable time savings have not been measured.",
-      "The time required for human review and correction of drafted bills is unknown.",
-      "The client email drafting workflow has not been confirmed, and its staff count, volume, weekly hours, and hourly rates are unknown.",
-      "The document filing workflow has not been confirmed, and its staff count, document volume, weekly search time, and hourly rates are unknown.",
-      "Potential overlap between the proposed workflows is unknown.",
-      "Implementation and ongoing operating costs have not been established."
+      "The time required to review and correct drafted supplier bills is unknown.",
+      "The existence, frequency, staffing, time requirements, and hourly labor costs of repetitive client email drafting are unconfirmed.",
+      "The existence, frequency, staffing, time requirements, and hourly labor costs of document filing and retrieval are unconfirmed.",
+      "The current locations, formats, and organization of source documents are unconfirmed.",
+      "It is unclear whether the $200 monthly budget is additional to existing software spending."
     ],
     "confidence": "medium"
   },
   "proposals": {
-    "accepted": [],
-    "rejected": [
+    "accepted": [
       {
-        "title": "Draft supplier bills and receipts for bookkeeper approval",
-        "reasons": [
-          "A number in the proposal is not in the customer profile ($270)."
+        "id": "supplier-bills",
+        "title": "Draft supplier bills and let a person post them",
+        "objective": "Reduce manual retyping of supplier bills and client receipts while retaining human control over ledger posting.",
+        "proposal": "Pilot document extraction that prepares draft bill details for bookkeeper review. Capture supplier names, invoice numbers, dates, amounts and tax details where available. Present each draft alongside its source document, flag possible duplicates and require the bookkeeper to approve and post each transaction.",
+        "approach": "Prioritize this opportunity for the 30-day pilot. First, inspect existing QuickBooks Online capabilities and establish baseline processing times. Next, test extraction using a representative set of authorized documents in a non-posting review queue. Compare extracted fields against the originals and measure correction time. During the final pilot stage, allow the bookkeeper to manually post approv",
+        "relevance": {
+          "fields": [
+            "goals.0",
+            "workflows.supplier-bills.statement",
+            "workflows.supplier-bills.volume",
+            "workflows.supplier-bills.people",
+            "workflows.supplier-bills.hours_per_week",
+            "workflows.supplier-bills.hourly_rate_usd",
+            "workflows.supplier-bills.human_gate",
+            "stack.quickbooks.name",
+            "forbidden.0"
+          ],
+          "reason": "This directly addresses the stated retyping workflow and business goal. The existing workload has a calculated weekly labor value of $270. That is the baseline labor cost, not a forecast of achievable savings."
+        },
+        "context": [
+          "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+          "about 80 bills a month",
+          "Reduce retyping of supplier bills"
         ],
-        "problem": "One bookkeeper manually retypes supplier bills and client receipts into QuickBooks Online, spending six hours per week on the workflow."
+        "assumptions": [
+          "A meaningful share of incoming documents can be processed through document extraction.",
+          "A suitable draft-only or external staging workflow can be configured without automatically posting transactions.",
+          "Any reduction in processing time must be measured after accounting for review, corrections and exceptions.",
+          "Savings shares of 25, 40, and 55 percent are planning assumptions, not measurements."
+        ],
+        "confidence": "high",
+        "validation_questions": [
+          "How do supplier bills and client receipts arrive today?",
+          "Which QuickBooks Online subscription and document capture features are currently available?",
+          "How much of the six weekly hours is spent typing rather than reviewing, coding or resolving exceptions?",
+          "What percentage of documents are scans, photographs, PDFs or electronic invoices?"
+        ],
+        "constraints": [
+          "Never automatically post to the ledger.",
+          "Require a human decision before every ledger posting.",
+          "Do not enable automatic email sending or refunds.",
+          "Keep proposed recurring expenditure within the $200 monthly budget, subject to clarification of existing software costs.",
+          "Prefer configuration-based tools that do not require engineering resources.",
+          "Verify client-data permissions, retention practices and access controls before processing financial documents."
+        ],
+        "claims": [
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "goals.0",
+              "value": "Reduce retyping of supplier bills"
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "workflows.supplier-bills.statement",
+              "value": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "workflows.supplier-bills.volume",
+              "value": "about 80 bills a month"
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "workflows.supplier-bills.people",
+              "value": 1
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "workflows.supplier-bills.hours_per_week",
+              "value": 6
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "workflows.supplier-bills.hourly_rate_usd",
+              "value": 45
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "workflows.supplier-bills.human_gate",
+              "value": "ledger_post"
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "forbidden.0",
+              "value": "auto_post_ledger"
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "budget_monthly_usd",
+              "value": 200
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "horizon_days",
+              "value": 30
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "technical",
+              "value": "none"
+            }
+          },
+          {
+            "ok": true,
+            "category": "DERIVED_FACT",
+            "result": 270,
+            "provenance": {
+              "formula": "people * hours_per_week * hourly_rate_usd",
+              "inputs": {
+                "people": 1,
+                "hours_per_week": 6,
+                "hourly_rate_usd": 45
+              },
+              "workflow_id": "supplier-bills",
+              "result": 270
+            }
+          },
+          {
+            "ok": true,
+            "category": "DISCOVERED_HYPOTHESIS",
+            "provenance": {
+              "fields": [
+                "goals.0",
+                "workflows.supplier-bills.statement",
+                "workflows.supplier-bills.volume",
+                "workflows.supplier-bills.people",
+                "workflows.supplier-bills.hours_per_week",
+                "workflows.supplier-bills.hourly_rate_usd",
+                "workflows.supplier-bills.human_gate",
+                "stack.quickbooks.name",
+                "forbidden.0"
+              ],
+              "reason": "This directly addresses the stated retyping workflow and business goal. The existing workload has a calculated weekly labor value of $270. That is the baseline labor cost, not a forecast of achievable savings."
+            }
+          }
+        ],
+        "classification": "confirmed",
+        "implementation_status": "unresearched",
+        "implementation_block": null,
+        "vendor_required": false,
+        "duplicate_of": "supplier-bills",
+        "profile_facts": [
+          "Reduce retyping of supplier bills",
+          "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+          "about 80 bills a month",
+          "1",
+          "6",
+          "45",
+          "ledger_post",
+          "auto_post_ledger",
+          "200",
+          "30",
+          "none"
+        ],
+        "problem": "This directly addresses the stated retyping workflow and business goal. The existing workload has a calculated weekly labor value of $270. That is the baseline labor cost, not a forecast of achievable savings.",
+        "benefit": null,
+        "capabilities": [],
+        "status": "merged",
+        "quantified": true,
+        "finance_status": "calculated",
+        "derived_result": 270,
+        "fact_basis": "CUSTOMER_FACT"
       },
       {
-        "title": "Organize supplier bills and receipts by client and month",
-        "reasons": [
-          "A supporting fact is not present in the customer profile."
+        "id": "client-email-draft",
+        "title": "Draft client email and leave Send off",
+        "objective": "Reduce repetitive client correspondence while keeping staff responsible for accuracy, confidentiality and sending.",
+        "proposal": "Test reusable Gmail drafts for missing-document requests, monthly bookkeeping updates and tax-package readiness notifications. Generate drafts only from staff-approved information and leave every message unsent until a person reviews the recipient and content.",
+        "approach": "Review a small set of authorized, representative emails and identify repetitive message types. Start with manually selected templates and approved placeholders. If that proves useful, test assisted drafting using verified client-specific inputs. Measure preparation and review time against the current process before considering broader adoption.",
+        "relevance": {
+          "fields": [
+            "industry",
+            "business_model",
+            "stack.gmail.name",
+            "stack.quickbooks.name",
+            "forbidden.1",
+            "people"
+          ],
+          "reason": "Monthly bookkeeping and tax-ready package preparation may generate recurring client communications. Gmail provides a potential place to introduce a draft-first process. The frequency and effort of such correspondence have not been established."
+        },
+        "context": [
+          "Monthly books and tax-ready packages for small shops.",
+          "Gmail",
+          "QuickBooks Online"
         ],
-        "problem": "The confirmed bill and receipt entry workflow presents an opportunity to organize its source documents consistently. Whether document retrieval currently creates additional work is unconfirmed."
+        "assumptions": [
+          "Staff may write similar client messages during monthly bookkeeping cycles.",
+          "Some messages may be suitable for standardized templates.",
+          "Staff can identify approved information that may be included in a client draft.",
+          "The volume and time spent on correspondence remain unmeasured."
+        ],
+        "confidence": "medium",
+        "validation_questions": [
+          "Which client emails, if any, do staff repeatedly write each month?",
+          "How many people prepare these messages, and how many hours per week do they spend?",
+          "What hourly labor rate applies to this work?",
+          "Which messages require professional judgment rather than a reusable template?"
+        ],
+        "constraints": [
+          "Never send an email automatically.",
+          "Require a person to verify the recipient, attachments and message content.",
+          "Prevent information from one client appearing in another client's draft.",
+          "Do not infer financial status, tax conclusions or filing readiness from incomplete information.",
+          "Avoid additional subscriptions until repetitive communication volume and available budget are established.",
+          "Leave financial benefits unquantified until workflow hours and labor rates are supplied."
+        ],
+        "claims": [
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "industry",
+              "value": "accounting"
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "business_model",
+              "value": "Monthly books and tax-ready packages for small shops."
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "stack.gmail.name",
+              "value": "Gmail"
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "forbidden.1",
+              "value": "auto_send"
+            }
+          },
+          {
+            "ok": true,
+            "category": "DISCOVERED_HYPOTHESIS",
+            "provenance": {
+              "fields": [
+                "industry",
+                "business_model",
+                "stack.gmail.name",
+                "stack.quickbooks.name",
+                "forbidden.1",
+                "people"
+              ],
+              "reason": "Monthly bookkeeping and tax-ready package preparation may generate recurring client communications. Gmail provides a potential place to introduce a draft-first process. The frequency and effort of such correspondence have not been established."
+            }
+          }
+        ],
+        "classification": "discovered",
+        "implementation_status": "unresearched",
+        "implementation_block": null,
+        "vendor_required": false,
+        "duplicate_of": "client-email-draft",
+        "profile_facts": [
+          "accounting",
+          "Monthly books and tax-ready packages for small shops.",
+          "Gmail",
+          "auto_send"
+        ],
+        "problem": "Monthly bookkeeping and tax-ready package preparation may generate recurring client communications. Gmail provides a potential place to introduce a draft-first process. The frequency and effort of such correspondence have not been established.",
+        "benefit": null,
+        "capabilities": [],
+        "status": "merged",
+        "quantified": false,
+        "finance_status": "insufficient_inputs",
+        "derived_result": null,
+        "fact_basis": "CUSTOMER_FACT"
       },
       {
-        "title": "Draft client follow-ups for missing or unclear receipts",
-        "reasons": [
-          "A supporting fact is not present in the customer profile."
+        "id": "document-filing",
+        "title": "File source documents by client and month",
+        "objective": "Make accounting source documents easier to organize, retrieve and associate with the correct client and reporting period.",
+        "proposal": "Pilot a consistent Google Drive filing structure with client-specific folders, reporting periods and standardized filenames. Where authorized, test suggestions for document type, client and month, with ambiguous documents routed to a human review queue.",
+        "approach": "Map the existing document journey before changing any folders. Test a proposed naming convention and client-by-month structure on authorized copies for a small pilot group. Compare retrieval time and filing accuracy before and after the test. Introduce assisted classification only if the manual structure proves useful and client separation can be verified.",
+        "relevance": {
+          "fields": [
+            "business_model",
+            "stack.google-drive.name",
+            "stack.gmail.name",
+            "workflows.supplier-bills.statement",
+            "workflows.supplier-bills.volume",
+            "industry"
+          ],
+          "reason": "The confirmed supplier-bill and receipt workflow involves source documents, and monthly bookkeeping creates a natural reporting-period structure. Google Drive and Gmail are potential document locations. Neither the current filing process nor any difficulty finding documents has been confirmed."
+        },
+        "context": [
+          "Monthly books and tax-ready packages for small shops.",
+          "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+          "Google Drive",
+          "Gmail"
         ],
-        "problem": "The receipt entry workflow may require client follow-up when supporting documents are missing or unclear. The frequency and effort of these exceptions have not been confirmed."
+        "assumptions": [
+          "Some source documents may arrive through Gmail or be stored in Google Drive.",
+          "A consistent client and reporting-period structure may improve retrieval or preparation of tax-ready packages.",
+          "Existing folder conventions and permissions may need to be preserved.",
+          "Document retrieval time may overlap with the confirmed supplier-bill workflow."
+        ],
+        "confidence": "medium",
+        "validation_questions": [
+          "Where are supplier bills, receipts and other source documents received and stored today?",
+          "How many hours a week go to finding source documents, and at what rate?",
+          "How many staff members perform filing and retrieval?",
+          "Is document handling already included in the six weekly hours reported for supplier bills?"
+        ],
+        "constraints": [
+          "Preserve original documents and existing retention requirements.",
+          "Do not automatically delete, overwrite or relocate original files during the pilot.",
+          "Require human confirmation when the client, document type or reporting period is uncertain.",
+          "Preserve client-specific access boundaries.",
+          "Avoid double-counting time savings shared with supplier-bill processing.",
+          "Leave financial benefits unquantified until independent workload and rate inputs are available."
+        ],
+        "claims": [
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "business_model",
+              "value": "Monthly books and tax-ready packages for small shops."
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "stack.google-drive.name",
+              "value": "Google Drive"
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "stack.gmail.name",
+              "value": "Gmail"
+            }
+          },
+          {
+            "ok": true,
+            "category": "CUSTOMER_FACT",
+            "provenance": {
+              "field": "workflows.supplier-bills.statement",
+              "value": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+            }
+          },
+          {
+            "ok": true,
+            "category": "DISCOVERED_HYPOTHESIS",
+            "provenance": {
+              "fields": [
+                "business_model",
+                "stack.google-drive.name",
+                "stack.gmail.name",
+                "workflows.supplier-bills.statement",
+                "workflows.supplier-bills.volume",
+                "industry"
+              ],
+              "reason": "The confirmed supplier-bill and receipt workflow involves source documents, and monthly bookkeeping creates a natural reporting-period structure. Google Drive and Gmail are potential document locations. Neither the current filing process nor any difficulty finding documents has been confirmed."
+            }
+          }
+        ],
+        "classification": "discovered",
+        "implementation_status": "unresearched",
+        "implementation_block": null,
+        "vendor_required": false,
+        "duplicate_of": "document-filing",
+        "profile_facts": [
+          "Monthly books and tax-ready packages for small shops.",
+          "Google Drive",
+          "Gmail",
+          "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+        ],
+        "problem": "The confirmed supplier-bill and receipt workflow involves source documents, and monthly bookkeeping creates a natural reporting-period structure. Google Drive and Gmail are potential document locations. Neither the current filing process nor any difficulty finding documents has been confirmed.",
+        "benefit": null,
+        "capabilities": [],
+        "status": "merged",
+        "quantified": false,
+        "finance_status": "insufficient_inputs",
+        "derived_result": null,
+        "fact_basis": "CUSTOMER_FACT"
       }
-    ]
+    ],
+    "rejected": [],
+    "stages": {
+      "candidates": [
+        {
+          "title": "Draft supplier bills and let a person post them"
+        },
+        {
+          "title": "Draft client emails and leave Send off"
+        },
+        {
+          "title": "File source documents by client and month"
+        }
+      ],
+      "relevance": [
+        {
+          "title": "Draft supplier bills and let a person post them",
+          "accepted": true,
+          "reasons": []
+        },
+        {
+          "title": "Draft client emails and leave Send off",
+          "accepted": true,
+          "reasons": []
+        },
+        {
+          "title": "File source documents by client and month",
+          "accepted": true,
+          "reasons": []
+        }
+      ],
+      "duplicates": [
+        {
+          "title": "Draft supplier bills and let a person post them",
+          "duplicate_of": "supplier-bills"
+        },
+        {
+          "title": "Draft client emails and leave Send off",
+          "duplicate_of": "client-email-draft"
+        },
+        {
+          "title": "File source documents by client and month",
+          "duplicate_of": "document-filing"
+        }
+      ],
+      "feasibility": [
+        {
+          "title": "Draft supplier bills and let a person post them",
+          "implementation_status": "unresearched",
+          "vendor_required": false,
+          "reason": null
+        },
+        {
+          "title": "Draft client emails and leave Send off",
+          "implementation_status": "unresearched",
+          "vendor_required": false,
+          "reason": null
+        },
+        {
+          "title": "File source documents by client and month",
+          "implementation_status": "unresearched",
+          "vendor_required": false,
+          "reason": null
+        }
+      ],
+      "priority": [
+        {
+          "title": "Draft supplier bills and let a person post them",
+          "priority": "candidate"
+        },
+        {
+          "title": "Draft client emails and leave Send off",
+          "priority": "candidate"
+        },
+        {
+          "title": "File source documents by client and month",
+          "priority": "candidate"
+        }
+      ],
+      "classification": [
+        {
+          "title": "Draft supplier bills and let a person post them",
+          "classification": "confirmed",
+          "status": "merged"
+        },
+        {
+          "title": "Draft client emails and leave Send off",
+          "classification": "discovered",
+          "status": "merged"
+        },
+        {
+          "title": "File source documents by client and month",
+          "classification": "discovered",
+          "status": "merged"
+        }
+      ]
+    }
   },
   "external_research": [
     {
@@ -1773,219 +2227,869 @@
       "questions": [
         "QuickBooks Online supplier bills receipts",
         "supplier bills receipts software QuickBooks Online",
-        "QuickBooks Online supplier bills receipts approval"
+        "QuickBooks Online supplier bills receipts approval",
+        "supplier bills receipts pricing",
+        "supplier bills receipts integration documentation",
+        "supplier bills receipts subscription plans"
       ],
       "pages": [
         {
-          "question": "QuickBooks Online supplier bills receipts",
-          "name": "Upload your receipts to QuickBooks",
-          "url": "https://quickbooks.intuit.com/learn-support/en-uk/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_GB_en_GB",
-          "retrieved_at": "2026-12-18T20:53:19.917Z",
+          "question": "supplier bills receipts pricing",
+          "source_type": "pricing",
+          "name": "Goods receipts and supplier bills — Purchasing — Docs",
+          "url": "https://mazoonerp.com/en/docs/purchasing/goods-receipts-and-supplier-bills",
+          "host": "mazoonerp.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:40:11.877Z",
           "evidence_status": "fetched_page",
-          "excerpt": "Upload your receipts to QuickBooks <script defer=\"defer\" src=\"https://uxfabric.intuitcdn.net/web-app/sh-exp-sbg-app-experience/",
+          "excerpt": "Goods receipts and supplier bills — Purchasing — Docs 🎁 Pay yearly, get 2 months free a.classList.remove('is-loading')) }\" @open-sectors.window=\"menuOpen = true; $nextTick(() => setTimeout(() => $refs.mobileSectorsTop?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80))\" x-data=\"{ scrolled: false, menuOpen: false, sectorDrop: false, sectorSearch: '', sectorFamily: null, mobileSectorSearch: '', mobileFamily: null, // The family view is shorter than the cards: without keeping the height, // the panel shrinks away from the mouse, the menu closes and opens on the // cards again. The height is kept until the menu closes. openFamily(key) { const body = this.$refs.megaBody; if (body) { bo",
           "published_price": null,
           "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": [
+            {
+              "url": "https://api.whatsapp.com/send?phone=96897091987",
+              "title": "Sector not listed — message us and we will guide you"
+            }
+          ]
+        },
+        {
+          "question": "supplier bills receipts pricing",
+          "source_type": "pricing",
+          "name": "How do teams reconcile purchase orders, receipts and supplier bills ...",
+          "url": "https://www.versaclouderp.com/blog/review-purchase-orders-receipts-supplier-bills/",
+          "host": "versaclouderp.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:40:12.182Z",
+          "evidence_status": "fetched_page",
+          "excerpt": "var __defProp=Object.defineProperty;var __name=(target,value)=>__defProp(target,\"name\",{value,configurable:!0});var bvDefaultImageObserverOptions={rootMargin:\"200px 0px\",threshold:.01},bvDefaultImageLazyObserver=null,bvDefaultIframeLazyObserver=null,bvDefaultImageMutationObserver=null,bvDefaultImageStylesheetScanStarted=!1,bvDelayedPseudoElementStylesheetScanStarted=!1,bvDefaultImageLazyloadEvents=[\"mousemove\",\"click\",\"keydown\",\"wheel\",\"touchmove\",\"touchend\"],bvDefaultImageStyleProperties=[\"background-image\",\"background\",\"border-image-source\",\"border-image\",\"content\",\"cursor\",\"list-style-image\",\"list-style\",\"-webkit-mask-image\",\"mask-image\",\"-webkit-mask\",\"mask\",\"shape-outside\"],bvDefaultIma",
+          "published_price": null,
+          "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
           "links": []
         },
         {
-          "question": "QuickBooks Online supplier bills receipts",
-          "name": "Upload your receipts to QuickBooks",
-          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
-          "retrieved_at": "2026-12-18T20:53:20.345Z",
-          "evidence_status": "login_wall",
-          "excerpt": "Upload your receipts to QuickBooks Get 50% OFF QuickBooks for 3 months* Buy now Buy now Plans & Pricing How It Works Explore Products Support Select a Country Sales: 1.800.264.1981 Sign in Plans & Pricing How It Works Explore Products Sales: 1-877-866-5232 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign In Sign into QuickBooks Support QuickBooks Support Get Started Topics Account management Advanced accounting Banking Expenses and vendors Get started Invoices and payments QuickBooks Desktop to QuickBooks Online Resource Center Reports Sales and customers Taxes The Intuit Platform View all help Year End Resources Videos & Classes How to videos ",
+          "question": "supplier bills receipts integration documentation",
+          "source_type": "integration",
+          "name": "Vendor bills — Odoo 20.0 documentation",
+          "url": "https://www.odoo.com/documentation/20.0/applications/finance/accounting/vendor_bills.html",
+          "host": "odoo.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:40:14.884Z",
+          "evidence_status": "fetched_page",
+          "excerpt": "Vendor bills &#8212; Odoo 20.0 documentation User Docs Odoo essentials Stages Activities Reporting Search, filter, and group records Odoo rich-text editor Contacts Merge contacts Export and import data In-app purchases (IAP) Keyboard shortcuts Property fields Product catalog Finance Accounting and Invoicing Get started Accounting cheat sheet Chart of accounts Consolidation Journals Multi-currency system Average price on returned goods Tax units Inventory valuation Taxes Cash basis taxes Tax computation Withholding taxes VAT numbers verification (VIES) Fiscal positions (tax and account mapping) Avalara integration AvaTax use Avalara (Avatax) portal EU intra-community distance selling B2B (tax",
           "published_price": null,
-          "suitable_for_recommendation": false,
-          "links": [
-            {
-              "url": "https://accounts.intuit.com/app/sign-in?app_group=QBO&amp;asset_alias=Intuit.accounting.core.qbowebapp&amp;app_environment=prod&amp;iux_enable_qbo_consolidation=true",
-              "title": "Sign in"
-            },
-            {
-              "url": "https://accounts.intuit.com/app/sign-in?app_group=Help&amp;asset_alias=Intuit.help.selfhelp.shexpsbg&amp;redirect_uri=https%3A%2F%2Fquickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US&amp;locale=en-us&amp;country=US&amp;iux_legacy_redirect=true",
-              "title": "Sign into QuickBooks Support"
-            },
-            {
-              "url": "https://quickbookstraining.com/",
-              "title": "Training classes"
-            }
-          ]
+          "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": []
         },
         {
-          "question": "supplier bills receipts software QuickBooks Online",
-          "name": "Email receipts and bills - QuickBooks",
-          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
-          "retrieved_at": "2026-12-18T20:53:22.015Z",
-          "evidence_status": "login_wall",
-          "excerpt": "Email receipts and bills Get 50% OFF QuickBooks for 3 months* Buy now Buy now Plans & Pricing How It Works Explore Products Support Select a Country Sales: 1.800.264.1981 Sign in Plans & Pricing How It Works Explore Products Sales: 1-877-866-5232 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign In Sign into QuickBooks Support QuickBooks Support Get Started Topics Account management Advanced accounting Banking Expenses and vendors Get started Invoices and payments QuickBooks Desktop to QuickBooks Online Resource Center Reports Sales and customers Taxes The Intuit Platform View all help Year End Resources Videos & Classes How to videos Webinars T",
+          "question": "supplier bills receipts integration documentation",
+          "source_type": "integration",
+          "name": "Supplier Integration Resources | Coupa Documentation",
+          "url": "https://docs.coupa.com/en/supplier-documentation/coupa-for-suppliers/supplier-integration-resources",
+          "host": "docs.coupa.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:40:15.309Z",
+          "evidence_status": "fetched_page",
+          "excerpt": "Supplier Integration Resources | Coupa Documentation <script nonce=\"ODQ5MDAyNTctN2FjZC00MmI0LWJmMGEtNDNjNTgxMDhiM2Mx\" src=\"https://coupa.deploy.heretto.com/v4/deployments/0EN78t00p2WAa4YELVGV/object/7dda6a9a-c74d-4da6-a128-f86a52dfac6b?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwczovL2pvcnNlay5jb20vZXpkX29yZ2FuaXphdGlvbiI6ImNvdXBhIiwiaHR0cHM6Ly9qb3JzZWsuY29tL2V6ZF9maWxlc2V0IjoiMEVONzh0MDBwMldBYTRZRUxWR1YiLCJodHRwczovL2pvcnNlay5jb20vZXpkL29iamVjdF91dWlkIjoiN2RkYTZhOWEtYzc0ZC00ZGE2LWExMjgtZjg2YTUyZGZhYzZiIiwianRpIjoiNTY1MDY5YzdjYz",
           "published_price": null,
-          "suitable_for_recommendation": false,
-          "links": [
-            {
-              "url": "https://accounts.intuit.com/app/sign-in?app_group=QBO&amp;asset_alias=Intuit.accounting.core.qbowebapp&amp;app_environment=prod&amp;iux_enable_qbo_consolidation=true",
-              "title": "Sign in"
-            },
-            {
-              "url": "https://accounts.intuit.com/app/sign-in?app_group=Help&amp;asset_alias=Intuit.help.selfhelp.shexpsbg&amp;redirect_uri=https%3A%2F%2Fquickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US&amp;locale=en-us&amp;country=US&amp;iux_legacy_redirect=true",
-              "title": "Sign into QuickBooks Support"
-            },
-            {
-              "url": "https://quickbookstraining.com/",
-              "title": "Training classes"
-            }
-          ]
-        },
-        {
-          "question": "QuickBooks Online supplier bills receipts approval",
-          "name": "How to set up and use bill approval workflows in QuickBooks Online",
-          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/manage-workflows/set-use-bill-approval-workflows-quickbooks-online/L8klV540J_US_en_US",
-          "retrieved_at": "2026-12-18T20:53:23.989Z",
-          "evidence_status": "login_wall",
-          "excerpt": "How to set up and use bill approval workflows in QuickBooks Online Get 50% OFF QuickBooks for 3 months* Buy now Buy now Plans & Pricing How It Works Explore Products Support Select a Country Sales: 1.800.264.1981 Sign in Plans & Pricing How It Works Explore Products Sales: 1-877-866-5232 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign In Sign into QuickBooks Support QuickBooks Support Get Started Topics Account management Advanced accounting Banking Expenses and vendors Get started Invoices and payments QuickBooks Desktop to QuickBooks Online Resource Center Reports Sales and customers Taxes The Intuit Platform View all help Year End Resources",
-          "published_price": null,
-          "suitable_for_recommendation": false,
-          "links": [
-            {
-              "url": "https://accounts.intuit.com/app/sign-in?app_group=QBO&amp;asset_alias=Intuit.accounting.core.qbowebapp&amp;app_environment=prod&amp;iux_enable_qbo_consolidation=true",
-              "title": "Sign in"
-            },
-            {
-              "url": "https://accounts.intuit.com/app/sign-in?app_group=Help&amp;asset_alias=Intuit.help.selfhelp.shexpsbg&amp;redirect_uri=https%3A%2F%2Fquickbooks.intuit.com/learn-support/en-us/help-article/manage-workflows/set-use-bill-approval-workflows-quickbooks-online/L8klV540J_US_en_US&amp;locale=en-us&amp;country=US&amp;iux_legacy_redirect=true",
-              "title": "Sign into QuickBooks Support"
-            },
-            {
-              "url": "https://quickbookstraining.com/",
-              "title": "Training classes"
-            }
-          ]
+          "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": []
         }
       ],
-      "rejected": [],
-      "note": "A homepage or a directory row is not enough to call a product suitable."
+      "rejected": [
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-uk/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_GB_en_GB",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/community/manage-suppliers-and-expenses-134/upload-your-receipts-and-bills-to-quickbooks-online-284879",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/manage-workflows/set-use-bill-approval-workflows-quickbooks-online/L8klV540J_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        }
+      ],
+      "outcomes": [
+        {
+          "stage": "search",
+          "query": "QuickBooks Online supplier bills receipts",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online supplier bills receipts",
+          "url": "https://quickbooks.intuit.com/learn-support/en-uk/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_GB_en_GB",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online supplier bills receipts",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "search",
+          "query": "supplier bills receipts software QuickBooks Online",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "fetch",
+          "query": "supplier bills receipts software QuickBooks Online",
+          "url": "https://quickbooks.intuit.com/community/manage-suppliers-and-expenses-134/upload-your-receipts-and-bills-to-quickbooks-online-284879",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "filter",
+          "query": "supplier bills receipts software QuickBooks Online",
+          "url": "https://quickbooks.intuit.com/learn-support/en-uk/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_GB_en_GB",
+          "failure": "filtered_out",
+          "reason": "Duplicate or empty result."
+        },
+        {
+          "stage": "search",
+          "query": "QuickBooks Online supplier bills receipts approval",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online supplier bills receipts approval",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/manage-workflows/set-use-bill-approval-workflows-quickbooks-online/L8klV540J_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "filter",
+          "query": "QuickBooks Online supplier bills receipts approval",
+          "url": "https://quickbooks.intuit.com/community/manage-suppliers-and-expenses-134/upload-your-receipts-and-bills-to-quickbooks-online-284879",
+          "failure": "filtered_out",
+          "reason": "Duplicate or empty result."
+        },
+        {
+          "stage": "search",
+          "query": "supplier bills receipts pricing",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "extract",
+          "query": "supplier bills receipts pricing",
+          "url": "https://mazoonerp.com/en/docs/purchasing/goods-receipts-and-supplier-bills",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        },
+        {
+          "stage": "extract",
+          "query": "supplier bills receipts pricing",
+          "url": "https://www.versaclouderp.com/blog/review-purchase-orders-receipts-supplier-bills/",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        },
+        {
+          "stage": "search",
+          "query": "supplier bills receipts integration documentation",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "extract",
+          "query": "supplier bills receipts integration documentation",
+          "url": "https://www.odoo.com/documentation/20.0/applications/finance/accounting/vendor_bills.html",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        },
+        {
+          "stage": "extract",
+          "query": "supplier bills receipts integration documentation",
+          "url": "https://docs.coupa.com/en/supplier-documentation/coupa-for-suppliers/supplier-integration-resources",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        }
+      ],
+      "note": "A homepage or a directory row is not enough to call a product suitable. Compatibility on a page is not an execution test."
     },
     {
       "opportunity_id": "client-email-draft",
       "questions": [
-        "QuickBooks Online client email",
-        "client email software QuickBooks Online",
-        "QuickBooks Online client email approval"
+        "QuickBooks Online client email monthly",
+        "client email monthly software QuickBooks Online",
+        "QuickBooks Online client email monthly approval",
+        "client email monthly pricing",
+        "client email monthly integration documentation",
+        "client email monthly subscription plans"
       ],
-      "pages": [],
-      "rejected": [
+      "pages": [
         {
-          "question": "QuickBooks Online client email",
-          "reason": "Search failed: Search returned 202 without result links"
+          "question": "client email monthly pricing",
+          "source_type": "pricing",
+          "name": "Spark Pricing",
+          "url": "https://sparkmailapp.com/pricing",
+          "host": "sparkmailapp.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:42:03.083Z",
+          "evidence_status": "fetched_page",
+          "excerpt": "Spark Pricing necessary cookies\"> Product Key features Email Calendar & Meeting Notes Spark +AI Integrations Spark CLI Download Mac Windows iPhone iPad Android What's new Auto-Drafts: Your replies, already drafted. Teams Spark for Teams Platform overview Use cases Executives Sales Consulting Startups Case studies Pricing Resources Resources About Help Center Blog Email Templates Glossary Buy now Choose your plan Monthly Yearly SAVE 17% Plus For individuals and small teams who use email to get things done $10 / month per user $120 / year Get started Everything in Free and ... Advanced Email Productivity Spark +AI AI Assistant 40 AI Meeting Notes Essential Team Collaboration Custom Templates P",
+          "published_price": null,
+          "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": [
+            {
+              "url": "https://apps.apple.com/app/spark-mail-ai-email-inbox/id6445813049",
+              "title": "Mac"
+            },
+            {
+              "url": "https://apps.microsoft.com/detail/xpfcs9qjbkthvz",
+              "title": "Windows"
+            },
+            {
+              "url": "https://apps.apple.com/app/spark-mail-email-by-readdle/id997102246",
+              "title": "iPhone"
+            },
+            {
+              "url": "https://apps.apple.com/app/spark-mail-email-by-readdle/id997102246",
+              "title": "iPad"
+            }
+          ]
         },
         {
-          "question": "client email software QuickBooks Online",
-          "reason": "Search failed: Search returned 202 without result links"
+          "question": "client email monthly pricing",
+          "source_type": "pricing",
+          "name": "Mailbird Pricing and Plans — Choose the Best Email Client for Your ...",
+          "url": "https://www.getmailbird.com/pricing/?geo_override=US&utm_location=US",
+          "host": "getmailbird.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:42:03.709Z",
+          "evidence_status": "fetched_page",
+          "excerpt": "Mailbird Pricing and Plans — Choose the Best Email Client for Your Productivity | Mailbird Mailbird Next requires macOS Ventura or later. Update macOS Update Mailbird is now free Pricing Features For Business Resources MyMailbird Blog Support Testimonials About We're hiring! Why Mailbird? Community Early adopters Get Mailbird Next free English German Spanish French Italian Dutch Polish Portuguese Russian Chinese Best email client in 2026 Choose your plan. All customers get a 14-day money back guarantee Highest User Adoption 2025 Best Email Client 2024 High Performer 2023 Easiest Admin 2022 Best Email Client 2021 Most popular Mail alternative 2020 Free $0.00 Basic features for casual and occa",
+          "published_price": null,
+          "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": [
+            {
+              "url": "https://support.apple.com/en-za/108382",
+              "title": "Update macOS Update"
+            },
+            {
+              "url": "https://portal.getmailbird.com/",
+              "title": "MyMailbird"
+            },
+            {
+              "url": "https://help.getmailbird.com/",
+              "title": "Support"
+            },
+            {
+              "url": "https://careers.getmailbird.com/",
+              "title": "We're hiring!"
+            }
+          ]
         },
         {
-          "question": "QuickBooks Online client email approval",
-          "reason": "Search failed: Search returned 202 without result links"
+          "question": "client email monthly integration documentation",
+          "source_type": "integration",
+          "name": "Email Integration & Templates | ClientFlow Docs",
+          "url": "https://clientflow.center/docs/integrations/email-integration",
+          "host": "clientflow.center",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:42:05.916Z",
+          "evidence_status": "login_wall",
+          "excerpt": "Email Integration & Templates | ClientFlow Docs ClientFlow Solutions Features Resources Pricing FAQ en Search Sign in Start free Home / Documentation & Resources / Integrations / Email Integration & Templates Table of Contents Overview Email Configuration Connecting Your Email Sender Identity Message Templates Creating a Template Available Variables Template Best Practices Checking Delivery Handling Bounces Automatic Messages Where Automatic Messages Come From Troubleshooting Common Issues Email Deliverability Tips Email Integration & Templates Applies to: All plans · Last reviewed: October 2026 7 min read Print Download PDF Table of Contents ClientFlow can email your clients from your own m",
+          "published_price": null,
+          "suitable_for_recommendation": false,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": []
+        },
+        {
+          "question": "client email monthly integration documentation",
+          "source_type": "integration",
+          "name": "How to Write an Integration Specification Document - Pandium",
+          "url": "https://www.pandium.com/blogs/what-to-include-in-an-integration-requirements-document-template-included",
+          "host": "pandium.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:42:06.061Z",
+          "evidence_status": "fetched_page",
+          "excerpt": "How to Write an Integration Specification Document - 2026 Guide + Template + Claude Skill | Pandium Platform Products Integration Hub Create custom integrations quickly AI-Powered Integration Code Generator Generate integration code that works in minutes Integration Insights See the real impact of every integration Products Integration Development Kit Build, launch & promote integrations In-App Marketplace Let customers install & manage integrations Services Integration Development Services Partner with our expert engineers Use Cases Scale Integrations Run customer-facing integrations at scale Market Integrations Help users discover & install integrations Build integrations in code with AI R",
+          "published_price": null,
+          "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": [
+            {
+              "url": "https://docs.pandium.com/quick-start/readme",
+              "title": "Docs How to use Pandium"
+            },
+            {
+              "url": "https://docs.pandium.com/",
+              "title": "Docs"
+            },
+            {
+              "url": "https://admin.pandium.io/",
+              "title": "Log in"
+            },
+            {
+              "url": "https://admin.pandium.io/",
+              "title": "Log in"
+            }
+          ]
         }
       ],
-      "note": "A homepage or a directory row is not enough to call a product suitable."
+      "rejected": [
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/add-remove-payment-options/update-billing-subscription-firm-info-quickbooks/L3lDoYoCv_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/use-gmail-address-send-invoices/L7bMJtO01_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/accountants/pricing/",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/manage-bills/add-quickbooks-bill-pay-clients-quickbooks-online/L3KMQlwuT_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/set-invoice-approval-workflow/L8vF6RaoH_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        }
+      ],
+      "outcomes": [
+        {
+          "stage": "search",
+          "query": "QuickBooks Online client email monthly",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online client email monthly",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/add-remove-payment-options/update-billing-subscription-firm-info-quickbooks/L3lDoYoCv_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online client email monthly",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/use-gmail-address-send-invoices/L7bMJtO01_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "search",
+          "query": "client email monthly software QuickBooks Online",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "fetch",
+          "query": "client email monthly software QuickBooks Online",
+          "url": "https://quickbooks.intuit.com/accountants/pricing/",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "filter",
+          "query": "client email monthly software QuickBooks Online",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/use-gmail-address-send-invoices/L7bMJtO01_US_en_US",
+          "failure": "filtered_out",
+          "reason": "Duplicate or empty result."
+        },
+        {
+          "stage": "search",
+          "query": "QuickBooks Online client email monthly approval",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online client email monthly approval",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/manage-bills/add-quickbooks-bill-pay-clients-quickbooks-online/L3KMQlwuT_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online client email monthly approval",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/set-invoice-approval-workflow/L8vF6RaoH_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "search",
+          "query": "client email monthly pricing",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "extract",
+          "query": "client email monthly pricing",
+          "url": "https://sparkmailapp.com/pricing",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        },
+        {
+          "stage": "extract",
+          "query": "client email monthly pricing",
+          "url": "https://www.getmailbird.com/pricing/?geo_override=US&utm_location=US",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        },
+        {
+          "stage": "search",
+          "query": "client email monthly integration documentation",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "extract",
+          "query": "client email monthly integration documentation",
+          "url": "https://clientflow.center/docs/integrations/email-integration",
+          "fetch_status": "retrieved",
+          "evidence_status": "login_wall",
+          "failure": "evidence_absent",
+          "reason": "Retrieved page is login_wall."
+        },
+        {
+          "stage": "extract",
+          "query": "client email monthly integration documentation",
+          "url": "https://www.pandium.com/blogs/what-to-include-in-an-integration-requirements-document-template-included",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        }
+      ],
+      "note": "A homepage or a directory row is not enough to call a product suitable. Compatibility on a page is not an execution test."
     },
     {
       "opportunity_id": "document-filing",
       "questions": [
-        "QuickBooks Online source documents",
-        "source documents software QuickBooks Online",
-        "QuickBooks Online source documents approval"
+        "QuickBooks Online source documents receipt",
+        "source documents receipt software QuickBooks Online",
+        "QuickBooks Online source documents receipt approval",
+        "source documents receipt pricing",
+        "source documents receipt integration documentation",
+        "source documents receipt subscription plans"
       ],
       "pages": [
         {
-          "question": "QuickBooks Online source documents",
-          "name": "Attaching Documents to QuickBooks Online Transactions",
-          "url": "https://quickbooks.intuit.com/ca/resources/accounting/attaching-documents-to-quickbooks-online-transactions/",
-          "retrieved_at": "2026-12-18T20:53:38.882Z",
-          "evidence_status": "fetched_page",
-          "excerpt": "Attaching Documents to QuickBooks Online Transactions | QuickBooks Canada Blog 2016-12-28 00:00:00 2026-12-04 00:00:00 https://quickbooks.intuit.com/ca/resources/accounting/attaching-documents-to-quickbooks-online-transactions/ accounting english Review the basics steps for attaching a document to a QuickBooks transaction, and read about the benefits of this process and other document storage strategies. https://quickbooks.intuit.com/oidam/intuit/sbseg/en_ca/blog/images/Business-Owners-Can-Attach-Documents-To-QuickBooks-Online-Transactions.jpg https://https://quickbooks.intuit.com/ca/resources/accounting/attaching-documents-to-quickbooks-online-transactions/ Attaching Documents to QuickBooks",
-          "published_price": null,
-          "suitable_for_recommendation": true,
-          "links": [
-            {
-              "url": "https://www.smartvault.com/integrations/",
-              "title": "SmartVault"
-            }
-          ]
-        },
-        {
-          "question": "QuickBooks Online source documents",
-          "name": "How to Attach Documents To Transactions: Bills & Expenses - QuickBooks",
-          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/bank-transactions/attach-documents-transactions-bills-expenses/L3IUvlvBB_US_en_US",
-          "retrieved_at": "2026-12-18T20:53:39.144Z",
+          "question": "source documents receipt software QuickBooks Online",
+          "source_type": "functionality",
+          "name": "QuickBooks Receipt Capture: 10 Methods Compared (2026)",
+          "url": "https://www.expensent.com/guides/quickbooks-receipt-capture-methods",
+          "host": "expensent.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:42:49.984Z",
           "evidence_status": "login_wall",
-          "excerpt": "How to Attach Documents To Transactions: Bills & Expenses Get 50% OFF QuickBooks for 3 months* Buy now Buy now Plans & Pricing How It Works Explore Products Support Select a Country Sales: 1.800.264.1981 Sign in Plans & Pricing How It Works Explore Products Sales: 1-877-866-5232 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign In Sign into QuickBooks Support QuickBooks Support Get Started Topics Account management Advanced accounting Banking Expenses and vendors Get started Invoices and payments QuickBooks Desktop to QuickBooks Online Resource Center Reports Sales and customers Taxes The Intuit Platform View all help Year End Resources Videos &",
+          "excerpt": "QuickBooks Receipt Capture: 10 Methods Compared (2026) Expen sent Features Pricing Integrations Guides About Contact English Sign In Get Started Menu Features Pricing Integrations Guides About Contact Help Privacy Policy Terms of Service Theme Toggle theme English Sign In Get Started Home / Guides / QuickBooks Receipt Capture Methods QuickBooks Receipt Capture: 10 Methods Compared Ten common ways to get receipts into QuickBooks Online in 2026 — from the built-in mobile app and QuickBooks forwarding email to Hubdoc, Dext, AutoEntry, and inbox-first tools. What each costs, what it&#x27;s actually good at, and how to pick the right one for how your receipts arrive. By ilios Galil · Founder , Ex",
           "published_price": null,
           "suitable_for_recommendation": false,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
           "links": [
             {
-              "url": "https://accounts.intuit.com/app/sign-in?app_group=QBO&amp;asset_alias=Intuit.accounting.core.qbowebapp&amp;app_environment=prod&amp;iux_enable_qbo_consolidation=true",
-              "title": "Sign in"
+              "url": "https://quickbooks.intuit.com/learn-support/en-us/help-articles/email-your-receipts-to-quickbooks-online/00/243869",
+              "title": "current Intuit receipt-forwarding help"
             },
             {
-              "url": "https://accounts.intuit.com/app/sign-in?app_group=Help&amp;asset_alias=Intuit.help.selfhelp.shexpsbg&amp;redirect_uri=https%3A%2F%2Fquickbooks.intuit.com/learn-support/en-us/help-article/bank-transactions/attach-documents-transactions-bills-expenses/L3IUvlvBB_US_en_US&amp;locale=en-us&amp;country=US&amp;iux_legacy_redirect=true",
-              "title": "Sign into QuickBooks Support"
+              "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+              "title": "legacy @qbodocs.com guidance"
             },
             {
-              "url": "https://quickbookstraining.com/",
-              "title": "Training classes"
+              "url": "https://www.hubdoc.com/pricing",
+              "title": "Hubdoc pricing"
+            },
+            {
+              "url": "https://www.hubdoc.com/quickbooks",
+              "title": "Hubdoc&#x27;s QuickBooks page"
             }
           ]
         },
         {
-          "question": "source documents software QuickBooks Online",
-          "name": "The Unbreakable Chain - Accounting Source Files and QuickBooks Document ...",
-          "url": "https://www.smartvault.com/resources/the-unbreakable-chain-accounting-source-files-and-quickbooks-document-management/",
-          "retrieved_at": "2026-12-18T20:53:40.604Z",
+          "question": "source documents receipt pricing",
+          "source_type": "pricing",
+          "name": "Source Documents - Overview & Types of Accounting Documents",
+          "url": "https://corporatefinanceinstitute.com/resources/accounting/source-documents/",
+          "host": "corporatefinanceinstitute.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:43:38.305Z",
           "evidence_status": "fetched_page",
-          "excerpt": "The Unbreakable Chain – Accounting Source Files and QuickBooks Document Management | SmartVault Skip to content SmartRequestAI + ProConnect & Lacerte SmartRequestAI deepens its integration with ProConnect and Lacerte Read the News For customers Support Login (opens in a new tab) Product Product menu Solutions Solutions menu Pricing Services Services menu Resources Resources menu Login (opens in a new tab) Book a Demo Collect from clients Automate Client Intake New Personalized document request lists built from last year&#039;s return with SmartRequestAI Secure Client Portal A branded portal to upload, sign and share Mobile Uploads Clients snap and upload clean PDFs from any mobile device usi",
+          "excerpt": "Source Documents - Overview & Types of Accounting Documents .fa{display:inline-flex;fill:#333;transition:fill .3s ease,transform .3s ease;vertical-align:middle}.fa svg{height:16px;width:16px}.fa.small>svg{height:1rem;width:1rem}.fa.medium>svg{height:1.5rem;width:1.5rem}.fa.large>svg{height:2rem;width:2rem}.fa.fa-beat-fade>svg,.fa.fa-beat>svg,.fa.fa-bounce>svg,.fa.fa-fade>svg,.fa.fa-flip>svg,.fa.fa-shake>svg,.fa.fa-spin>svg{animation:var(--fa-animation)}.fa.fa-1x>svg{font-size:1em}.fa.fa-2x>svg{font-size:2em}.fa.fa-3x>svg{font-size:3em}.fa.fa-4x>svg{font-size:4em}.fa.fa-5x>svg{font-size:5em}.fa.fa-6x>svg{font-size:6em}.fa.fa-7x>svg{font-size:7em}.fa.fa-8x>svg{font-size:8em}.fa.fa-9x>svg{font-",
           "published_price": null,
           "suitable_for_recommendation": true,
-          "links": [
-            {
-              "url": "https://my.smartvault.com/secure/SignIn.aspx",
-              "title": "Login (opens in a new tab)"
-            },
-            {
-              "url": "https://my.smartvault.com/secure/SignIn.aspx",
-              "title": "Login (opens in a new tab)"
-            },
-            {
-              "url": "https://help.smartvault.com/hc/en-us",
-              "title": "Help Center (opens in a new tab)"
-            },
-            {
-              "url": "https://academy.smartvault.com/",
-              "title": "SmartVault Academy (opens in a new tab)"
-            }
-          ]
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": []
         },
         {
-          "question": "source documents software QuickBooks Online",
-          "name": "QuickBooks Online | LedgerDocs Software for Accountants & Bookkeepers",
-          "url": "https://www.ledgerdocs.com/quickbooks-online/",
-          "retrieved_at": "2026-12-18T20:53:40.885Z",
+          "question": "source documents receipt pricing",
+          "source_type": "pricing",
+          "name": "Source Documents | Receipts, Invoices & Proof - The Accounting Cycle",
+          "url": "https://theaccountingcycle.com/learn/source-documents",
+          "host": "theaccountingcycle.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:43:38.453Z",
           "evidence_status": "fetched_page",
-          "excerpt": "QuickBooks Online | LedgerDocs Software for Accountants & Bookkeepers Skip to content Book a Demo This December and Unlock 25% Off Any LedgerDocs Plan for 6 months! Bank Statement Fetching Automated Bank Statement Fetching Enriched Statements Bank Statement to CSV Converter Dropbox Integration Automatically Extract Transactions and Post into QuickBooks Online Automatic Bank Statement Fetching for Law Firms Receipt Management Features Document Management Automated Data Extraction and Entry Into QuickBooks Online Customer and Supplier Categorization Rules Into QuickBooks Online Expense Reports PDF Management Tools Split PDFs Scheduled Reminders & Document Requests Note Mentions & Notifications",
+          "excerpt": "Source Documents | Receipts, Invoices & Proof | The Accounting Cycle | The Accounting Cycle Skip to main content The Accounting Cycle Simulators Learn Pillars 📚 Fundamentals ⚖️ Assets & Liabilities 📊 Financial Analysis 🎯 Managerial Accounting 🧾 Tax 🤖 AI in Accounting 📗 Excel for Accountants Popular Topics Debits & Credits The Accounting Equation Financial Statements Excel for Accountants AI in Accounting View all topics → Formulas Glossary Play free Fundamentals Source Documents Receipts, invoices, and evidence — the proof that transactions actually happened. Why This Matters Every journal entry you write is backed by a question: \"Prove it. How do you know this transaction happened?\" S",
           "published_price": null,
           "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
+          "links": []
+        },
+        {
+          "question": "source documents receipt integration documentation",
+          "source_type": "integration",
+          "name": "Receipt data extraction - Document Intelligence - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/receipt?view=doc-intel-4.0.0",
+          "host": "learn.microsoft.com",
+          "outside_directory": true,
+          "retrieved_at": "2026-12-18T21:43:44.333Z",
+          "evidence_status": "fetched_page",
+          "excerpt": "Receipt data extraction - Document Intelligence - Foundry Tools | Microsoft Learn Skip to main content Skip to Ask Learn chat experience This browser is no longer supported. Upgrade to Microsoft Edge to take advantage of the latest features, security updates, and technical support. Download Microsoft Edge More info about Internet Explorer and Microsoft Edge Documentation index: https://learn.microsoft.com/llms.txt Table of contents Exit editor mode Ask Learn Ask Learn Reading mode Table of contents Read in English Add Add to Plans Edit Copy Markdown Print Note Access to this page requires authorization. You can try signing in or changing directories . Access to this page requires authorizati",
+          "published_price": null,
+          "suitable_for_recommendation": true,
+          "compatibility": "documented_on_page",
+          "execution_tested": false,
+          "cache_hit": false,
           "links": [
             {
-              "url": "https://app.ledgerdocs.com/",
-              "title": "Login"
+              "url": "https://go.microsoft.com/fwlink/p/?LinkID=2092881",
+              "title": "Download Microsoft Edge"
             },
             {
-              "url": "https://app.ledgerdocs.com/",
-              "title": "Login"
+              "url": "https://github.com/MicrosoftDocs/azure-ai-docs/blob/main/articles/ai-services/document-intelligence/prebuilt/receipt.md",
+              "title": "Edit"
+            },
+            {
+              "url": "https://formrecognizer.appliedai.azure.com/studio/prebuilt?formType=receipt",
+              "title": "Document Intelligence Studio"
+            },
+            {
+              "url": "https://fott-2-1.azurewebsites.net/connection",
+              "title": "Document Intelligence Sample Labeling tool"
             }
           ]
         }
       ],
-      "rejected": [],
-      "note": "A homepage or a directory row is not enough to call a product suitable."
+      "rejected": [
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/community/manage-suppliers-and-expenses-134/upload-your-receipts-and-bills-to-quickbooks-online-284879",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/expense-accounting/attach-receipts-using-mobile-phone/L8J8qHylM_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/set-invoice-approval-workflow/L8vF6RaoH_US_en_US",
+          "reason": "The operation was aborted due to timeout",
+          "failure": "retrieval_failed"
+        }
+      ],
+      "outcomes": [
+        {
+          "stage": "search",
+          "query": "QuickBooks Online source documents receipt",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online source documents receipt",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online source documents receipt",
+          "url": "https://quickbooks.intuit.com/community/manage-suppliers-and-expenses-134/upload-your-receipts-and-bills-to-quickbooks-online-284879",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "search",
+          "query": "source documents receipt software QuickBooks Online",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "extract",
+          "query": "source documents receipt software QuickBooks Online",
+          "url": "https://www.expensent.com/guides/quickbooks-receipt-capture-methods",
+          "fetch_status": "retrieved",
+          "evidence_status": "login_wall",
+          "failure": "evidence_absent",
+          "reason": "Retrieved page is login_wall."
+        },
+        {
+          "stage": "fetch",
+          "query": "source documents receipt software QuickBooks Online",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/expense-accounting/attach-receipts-using-mobile-phone/L8J8qHylM_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "search",
+          "query": "QuickBooks Online source documents receipt approval",
+          "provider": "duckduckgo_html",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "filter",
+          "query": "QuickBooks Online source documents receipt approval",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+          "failure": "filtered_out",
+          "reason": "Duplicate or empty result."
+        },
+        {
+          "stage": "fetch",
+          "query": "QuickBooks Online source documents receipt approval",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/set-invoice-approval-workflow/L8vF6RaoH_US_en_US",
+          "fetch_status": "failed",
+          "failure": "retrieval_failed",
+          "reason": "The operation was aborted due to timeout"
+        },
+        {
+          "stage": "search",
+          "query": "source documents receipt pricing",
+          "provider": "duckduckgo_html",
+          "request_status": 202,
+          "response_shape": "blocked_page",
+          "result_count": 0,
+          "failure": "provider_unavailable",
+          "attempt": 0,
+          "reason": "duckduckgo_html returned 202 with 0 parsed links (blocked_page)."
+        },
+        {
+          "stage": "search",
+          "query": "source documents receipt pricing",
+          "provider": "duckduckgo_html",
+          "request_status": 202,
+          "response_shape": "blocked_page",
+          "result_count": 0,
+          "failure": "provider_unavailable",
+          "attempt": 1,
+          "reason": "duckduckgo_html returned 202 with 0 parsed links (blocked_page)."
+        },
+        {
+          "stage": "search",
+          "query": "source documents receipt pricing",
+          "provider": "duckduckgo_lite",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "extract",
+          "query": "source documents receipt pricing",
+          "url": "https://corporatefinanceinstitute.com/resources/accounting/source-documents/",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        },
+        {
+          "stage": "extract",
+          "query": "source documents receipt pricing",
+          "url": "https://theaccountingcycle.com/learn/source-documents",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        },
+        {
+          "stage": "search",
+          "query": "source documents receipt integration documentation",
+          "provider": "duckduckgo_html",
+          "request_status": 202,
+          "response_shape": "blocked_page",
+          "result_count": 0,
+          "failure": "provider_unavailable",
+          "attempt": 0,
+          "reason": "duckduckgo_html returned 202 with 0 parsed links (blocked_page)."
+        },
+        {
+          "stage": "search",
+          "query": "source documents receipt integration documentation",
+          "provider": "duckduckgo_html",
+          "request_status": 202,
+          "response_shape": "blocked_page",
+          "result_count": 0,
+          "failure": "provider_unavailable",
+          "attempt": 1,
+          "reason": "duckduckgo_html returned 202 with 0 parsed links (blocked_page)."
+        },
+        {
+          "stage": "search",
+          "query": "source documents receipt integration documentation",
+          "provider": "duckduckgo_lite",
+          "request_status": 200,
+          "response_shape": "result_links",
+          "result_count": 5,
+          "failure": null,
+          "attempt": 0,
+          "reason": null
+        },
+        {
+          "stage": "filter",
+          "query": "source documents receipt integration documentation",
+          "url": "https://theaccountingcycle.com/learn/source-documents",
+          "failure": "filtered_out",
+          "reason": "Duplicate or empty result."
+        },
+        {
+          "stage": "extract",
+          "query": "source documents receipt integration documentation",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/receipt?view=doc-intel-4.0.0",
+          "fetch_status": "retrieved",
+          "evidence_status": "fetched_page",
+          "failure": "pricing_absent",
+          "reason": "The page did not publish a parseable price."
+        }
+      ],
+      "note": "A homepage or a directory row is not enough to call a product suitable. Compatibility on a page is not an execution test."
     }
   ],
   "recommendations": [
@@ -2005,42 +3109,75 @@
       ],
       "verified_capabilities": [
         {
-          "name": "Upload your receipts to QuickBooks",
-          "url": "https://quickbooks.intuit.com/learn-support/en-uk/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_GB_en_GB"
+          "name": "Goods receipts and supplier bills — Purchasing — Docs",
+          "url": "https://mazoonerp.com/en/docs/purchasing/goods-receipts-and-supplier-bills"
+        },
+        {
+          "name": "How do teams reconcile purchase orders, receipts and supplier bills ...",
+          "url": "https://www.versaclouderp.com/blog/review-purchase-orders-receipts-supplier-bills/"
+        },
+        {
+          "name": "Vendor bills — Odoo 20.0 documentation",
+          "url": "https://www.odoo.com/documentation/20.0/applications/finance/accounting/vendor_bills.html"
+        },
+        {
+          "name": "Supplier Integration Resources | Coupa Documentation",
+          "url": "https://docs.coupa.com/en/supplier-documentation/coupa-for-suppliers/supplier-integration-resources"
         }
       ],
       "conditions": [],
       "reasons": [
-        "Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work.",
-        "A fetched page describes this workflow in QuickBooks Online."
-      ],
-      "confidence": "fetched_page",
-      "unresolved": [],
-      "proposal_status": "accepted",
-      "proposal_reason": "The proposal keeps the current software.",
-      "next_action": "Keep QuickBooks Online, Gmail, Google Drive. Next action: use the capability described on the fetched page \"Upload your receipts to QuickBooks\". A person still approves the result. No separate product is selected. That page did not publish a price."
-    },
-    {
-      "opportunity_id": "client-email-draft",
-      "path": "configure_existing",
-      "retain": [
-        "Gmail",
-        "QuickBooks Online"
-      ],
-      "new_software": [],
-      "alternatives": [
-        "Zapier"
-      ],
-      "verified_capabilities": [],
-      "conditions": [],
-      "reasons": [
-        "Keep Gmail. No new system is required for a person to keep doing the work."
+        "Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work."
       ],
       "confidence": "agreed",
       "unresolved": [],
       "proposal_status": "accepted",
       "proposal_reason": "The proposal keeps the current software.",
-      "next_action": "Keep Gmail, QuickBooks Online. Next action: configure the current software. No new product is selected."
+      "next_action": "Keep QuickBooks Online, Gmail, Google Drive. Next action: configure the current software. No new product is selected."
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "path": "specialized_app",
+      "retain": [
+        "Gmail",
+        "QuickBooks Online"
+      ],
+      "new_software": [
+        {
+          "name": "Spark",
+          "url": "https://sparkmailapp.com/pricing",
+          "published_price": null
+        }
+      ],
+      "alternatives": [
+        "Zapier"
+      ],
+      "verified_capabilities": [
+        {
+          "name": "Spark Pricing",
+          "url": "https://sparkmailapp.com/pricing"
+        },
+        {
+          "name": "Mailbird Pricing and Plans — Choose the Best Email Client for Your ...",
+          "url": "https://www.getmailbird.com/pricing/?geo_override=US&utm_location=US"
+        },
+        {
+          "name": "How to Write an Integration Specification Document - Pandium",
+          "url": "https://www.pandium.com/blogs/what-to-include-in-an-integration-requirements-document-template-included"
+        }
+      ],
+      "conditions": [
+        "Confirm the current plan, the published price, and that a person still approves every result."
+      ],
+      "reasons": [
+        "Keep Gmail. No new system is required for a person to keep doing the work.",
+        "A fetched page names the product and describes the workflow."
+      ],
+      "confidence": "fetched_page",
+      "unresolved": [],
+      "proposal_status": "accepted",
+      "proposal_reason": "A fetched page names the product and describes the workflow.",
+      "next_action": "Keep Gmail, QuickBooks Online. Next action: prepare drafts in Spark and keep a person on the approval step. A fetched page describes the product. Any amount below is a published page price, not a contract."
     },
     {
       "opportunity_id": "document-filing",
@@ -2054,351 +3191,27 @@
       "alternatives": [],
       "verified_capabilities": [
         {
-          "name": "Attaching Documents to QuickBooks Online Transactions",
-          "url": "https://quickbooks.intuit.com/ca/resources/accounting/attaching-documents-to-quickbooks-online-transactions/"
+          "name": "Source Documents - Overview & Types of Accounting Documents",
+          "url": "https://corporatefinanceinstitute.com/resources/accounting/source-documents/"
         },
         {
-          "name": "The Unbreakable Chain - Accounting Source Files and QuickBooks Document ...",
-          "url": "https://www.smartvault.com/resources/the-unbreakable-chain-accounting-source-files-and-quickbooks-document-management/"
+          "name": "Source Documents | Receipts, Invoices & Proof - The Accounting Cycle",
+          "url": "https://theaccountingcycle.com/learn/source-documents"
         },
         {
-          "name": "QuickBooks Online | LedgerDocs Software for Accountants & Bookkeepers",
-          "url": "https://www.ledgerdocs.com/quickbooks-online/"
+          "name": "Receipt data extraction - Document Intelligence - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/receipt?view=doc-intel-4.0.0"
         }
       ],
       "conditions": [],
       "reasons": [
-        "Keep Google Drive, Gmail. No new system is required for a person to keep doing the work.",
-        "A fetched page describes this workflow in QuickBooks Online."
+        "Keep Google Drive, Gmail. No new system is required for a person to keep doing the work."
       ],
-      "confidence": "fetched_page",
+      "confidence": "agreed",
       "unresolved": [],
       "proposal_status": "accepted",
       "proposal_reason": "The proposal keeps the current software.",
-      "next_action": "Keep Google Drive, Gmail, QuickBooks Online. Next action: use the capability described on the fetched page \"Attaching Documents to QuickBooks Online Transactions\". A person still approves the result. No separate product is selected. That page did not publish a price."
-    }
-  ],
-  "workflows": [
-    {
-      "id": "supplier-bills",
-      "nodes": [
-        {
-          "id": "collect",
-          "role": "trigger",
-          "label": "A supplier bill or client receipt becomes available in Gmail or Google Drive."
-        },
-        {
-          "id": "classify",
-          "role": "decision",
-          "label": "Determine whether the document is an unpaid supplier bill, a sales invoice, a paid expense receipt or an unclear document."
-        },
-        {
-          "id": "bill-draft",
-          "role": "action",
-          "label": "Prepare an unposted supplier bill for review using QuickBooks Online document capture where available, otherwise enter the details manually."
-        },
-        {
-          "id": "sales-invoice",
-          "role": "outcome",
-          "label": "Set aside the sales invoice for separate accounts receivable handling; do not create a supplier bill."
-        },
-        {
-          "id": "paid-expense",
-          "role": "outcome",
-          "label": "Route the paid expense receipt for separate expense or transaction matching review; do not create an unpaid supplier bill."
-        },
-        {
-          "id": "exception",
-          "role": "exception",
-          "label": "Hold unclear, incomplete or potentially duplicate documents for manual investigation without posting."
-        },
-        {
-          "id": "validate-bill",
-          "role": "decision",
-          "label": "Check the client, supplier, bill number, dates, amounts, account coding, unpaid status and potential duplicates against the source and QuickBooks Online."
-        },
-        {
-          "id": "approve-bill",
-          "role": "approval",
-          "label": "The bookkeeper reviews the supplier bill against the original document and explicitly approves or rejects ledger posting."
-        },
-        {
-          "id": "correct-bill",
-          "role": "exception",
-          "label": "Keep the bill unposted while the bookkeeper corrects errors or resolves missing information."
-        },
-        {
-          "id": "post-bill",
-          "role": "action",
-          "label": "The bookkeeper manually posts the approved supplier bill in QuickBooks Online."
-        },
-        {
-          "id": "retain-source",
-          "role": "outcome",
-          "label": "Retain the original document in Google Drive and associate it with the posted supplier bill in QuickBooks Online where supported."
-        }
-      ],
-      "edges": [
-        {
-          "from": "collect",
-          "to": "classify",
-          "when": "Document available"
-        },
-        {
-          "from": "classify",
-          "to": "bill-draft",
-          "when": "Unpaid supplier bill"
-        },
-        {
-          "from": "classify",
-          "to": "sales-invoice",
-          "when": "Sales invoice"
-        },
-        {
-          "from": "classify",
-          "to": "paid-expense",
-          "when": "Paid expense receipt"
-        },
-        {
-          "from": "classify",
-          "to": "exception",
-          "when": "reject"
-        },
-        {
-          "from": "exception",
-          "to": "classify",
-          "when": "Bookkeeper resolves the document classification or duplicate concern"
-        },
-        {
-          "from": "bill-draft",
-          "to": "validate-bill",
-          "when": "Unposted bill details prepared"
-        },
-        {
-          "from": "validate-bill",
-          "to": "approve-bill",
-          "when": "All checks pass"
-        },
-        {
-          "from": "validate-bill",
-          "to": "correct-bill",
-          "when": "reject"
-        },
-        {
-          "from": "approve-bill",
-          "to": "post-bill",
-          "when": "approve"
-        },
-        {
-          "from": "approve-bill",
-          "to": "correct-bill",
-          "when": "reject"
-        },
-        {
-          "from": "correct-bill",
-          "to": "validate-bill",
-          "when": "Corrections complete and document remains an unpaid supplier bill"
-        },
-        {
-          "from": "correct-bill",
-          "to": "exception",
-          "when": "Document type, payment status or duplicate remains unresolved"
-        },
-        {
-          "from": "post-bill",
-          "to": "retain-source",
-          "when": "Bookkeeper confirms successful manual posting"
-        }
-      ]
-    },
-    {
-      "id": "client-email-draft",
-      "nodes": [
-        {
-          "id": "review-books",
-          "role": "trigger",
-          "label": "A bookkeeper identifies a need for a client status email and reviews the relevant QuickBooks Online records."
-        },
-        {
-          "id": "check-information",
-          "role": "decision",
-          "label": "Determine whether the client identity, recipient, reporting period and status information are sufficiently verified."
-        },
-        {
-          "id": "prepare-draft",
-          "role": "action",
-          "label": "Prepare an unsent Gmail draft using verified information from QuickBooks Online and a reusable email template."
-        },
-        {
-          "id": "review-draft",
-          "role": "approval",
-          "label": "The bookkeeper checks the recipient, client-specific information, accuracy, confidentiality and wording before approving or rejecting the draft."
-        },
-        {
-          "id": "revise-draft",
-          "role": "exception",
-          "label": "Keep the email unsent while the bookkeeper resolves missing information or corrects the draft."
-        },
-        {
-          "id": "approved-draft",
-          "role": "outcome",
-          "label": "Retain the approved, unsent draft in Gmail. Sending remains a separate manual action."
-        }
-      ],
-      "edges": [
-        {
-          "from": "review-books",
-          "to": "check-information",
-          "when": "Relevant records reviewed"
-        },
-        {
-          "from": "check-information",
-          "to": "prepare-draft",
-          "when": "Information verified"
-        },
-        {
-          "from": "check-information",
-          "to": "revise-draft",
-          "when": "reject"
-        },
-        {
-          "from": "prepare-draft",
-          "to": "review-draft",
-          "when": "Unsent draft ready for human review"
-        },
-        {
-          "from": "review-draft",
-          "to": "approved-draft",
-          "when": "approve"
-        },
-        {
-          "from": "review-draft",
-          "to": "revise-draft",
-          "when": "reject"
-        },
-        {
-          "from": "revise-draft",
-          "to": "check-information",
-          "when": "Corrections or missing information resolved"
-        }
-      ]
-    },
-    {
-      "id": "document-filing",
-      "nodes": [
-        {
-          "id": "gather-files",
-          "role": "trigger",
-          "label": "A source document becomes available in Gmail or Google Drive."
-        },
-        {
-          "id": "identify-file",
-          "role": "decision",
-          "label": "Check whether the client, accounting month and document type are identifiable and whether the file is a duplicate."
-        },
-        {
-          "id": "prepare-filing",
-          "role": "action",
-          "label": "Prepare a consistent filename and proposed Google Drive client and month folder without moving the original prematurely."
-        },
-        {
-          "id": "review-filing",
-          "role": "approval",
-          "label": "The bookkeeper approves or rejects the proposed filename, client, month, destination and access permissions."
-        },
-        {
-          "id": "filing-exception",
-          "role": "exception",
-          "label": "Keep the original document in place while the bookkeeper resolves unclear ownership, dates, duplicates or incorrect filing details."
-        },
-        {
-          "id": "file-document",
-          "role": "action",
-          "label": "File the approved document in the appropriate Google Drive client and month folder."
-        },
-        {
-          "id": "check-match",
-          "role": "decision",
-          "label": "Determine whether the document has a unique, verified matching transaction in QuickBooks Online."
-        },
-        {
-          "id": "attach-document",
-          "role": "action",
-          "label": "The bookkeeper attaches the approved document to the verified existing QuickBooks Online transaction where supported, without changing ledger entries."
-        },
-        {
-          "id": "retain-unmatched",
-          "role": "outcome",
-          "label": "Retain the filed document in Google Drive for later manual matching without creating or modifying a ledger transaction."
-        },
-        {
-          "id": "filing-complete",
-          "role": "outcome",
-          "label": "Confirm the document is retrievable from the correct Google Drive folder and attached to the verified QuickBooks Online transaction."
-        }
-      ],
-      "edges": [
-        {
-          "from": "gather-files",
-          "to": "identify-file",
-          "when": "Source document available"
-        },
-        {
-          "from": "identify-file",
-          "to": "prepare-filing",
-          "when": "Client, month and document type confirmed; no duplicate identified"
-        },
-        {
-          "from": "identify-file",
-          "to": "filing-exception",
-          "when": "reject"
-        },
-        {
-          "from": "prepare-filing",
-          "to": "review-filing",
-          "when": "Proposed filing details ready"
-        },
-        {
-          "from": "review-filing",
-          "to": "file-document",
-          "when": "approve"
-        },
-        {
-          "from": "review-filing",
-          "to": "filing-exception",
-          "when": "reject"
-        },
-        {
-          "from": "filing-exception",
-          "to": "identify-file",
-          "when": "Bookkeeper resolves the filing issue"
-        },
-        {
-          "from": "file-document",
-          "to": "check-match",
-          "when": "Approved file stored in Google Drive"
-        },
-        {
-          "from": "check-match",
-          "to": "attach-document",
-          "when": "Unique existing transaction verified and attachment supported"
-        },
-        {
-          "from": "check-match",
-          "to": "retain-unmatched",
-          "when": "reject"
-        },
-        {
-          "from": "attach-document",
-          "to": "filing-complete",
-          "when": "Bookkeeper confirms attachment and file accessibility"
-        },
-        {
-          "from": "attach-document",
-          "to": "retain-unmatched",
-          "when": "Attachment unavailable or unsuccessful"
-        }
-      ]
+      "next_action": "Keep Google Drive, Gmail, QuickBooks Online. Next action: configure the current software. No new product is selected."
     }
   ],
   "run": {
@@ -2453,51 +3266,51 @@
         "prompt_version": "v1",
         "prompt_sha256": "92d30337411d6c00c027ec556b3dec38cf2ec7e0a545d94d68da31d939b87903",
         "model": "gpt-6.3-astra",
-        "request_id": "req_d30d8e564e9447ab9b73d849222e7595",
+        "request_id": "req_5e8c0f34cc534aa1b5b569f3f48291e3",
         "request_ids": [
-          "chatcmpl-EwZEVtE5cu6AsdEVLtDYohSiYr4S6",
-          "req_d30d8e564e9447ab9b73d849222e7595"
+          "chatcmpl-EwZw3RhKlGsQufuWUTCfVw1d7VyUm",
+          "req_5e8c0f34cc534aa1b5b569f3f48291e3"
         ],
         "used": true,
         "attempts": 1,
         "unmetered_attempts": 0,
-        "input_tokens": 882,
+        "input_tokens": 1246,
         "cached_input_tokens": 0,
-        "cache_write_tokens": 0,
-        "output_tokens": 467,
+        "cache_write_tokens": 1243,
+        "output_tokens": 516,
         "reasoning_tokens": 0,
         "reasoning_effort": "medium",
         "long_context": false,
         "rate_id": "gpt-6.3-astra",
-        "cost_usd": 0.0257,
+        "cost_usd": 0.0331,
         "cost_status": "configured_rate",
-        "latency_ms": 7176
+        "latency_ms": 10325
       },
       {
         "stage": "opportunity-discovery",
         "prompt": "opportunity-discovery",
         "prompt_version": "v2",
-        "prompt_sha256": "5c3e9457d9c361f1175428134da42a3178ccdcabe028555bdb00c03500cece30",
+        "prompt_sha256": "129bcc65b79305cb1e9d4ffa26e29287809972f2e327972326dff49d7efb5e35",
         "model": "gpt-6.3-astra",
-        "request_id": "req_0a18b9267aff45298b1db12d80def67e",
+        "request_id": "req_7b0e82b0853946b19b26b8af303d69d3",
         "request_ids": [
-          "chatcmpl-EwZEcGJxzYJngUzvoN4HAxMReWbiL",
-          "req_0a18b9267aff45298b1db12d80def67e"
+          "chatcmpl-EwZwDUcXxdp8P35md5lnmQO999nCT",
+          "req_7b0e82b0853946b19b26b8af303d69d3"
         ],
         "used": true,
         "attempts": 1,
         "unmetered_attempts": 0,
-        "input_tokens": 1022,
+        "input_tokens": 1483,
         "cached_input_tokens": 0,
-        "cache_write_tokens": 0,
-        "output_tokens": 1479,
+        "cache_write_tokens": 1480,
+        "output_tokens": 3277,
         "reasoning_tokens": 0,
         "reasoning_effort": "medium",
         "long_context": false,
         "rate_id": "gpt-6.3-astra",
-        "cost_usd": 0.0673,
+        "cost_usd": 0.1459,
         "cost_status": "configured_rate",
-        "latency_ms": 24667
+        "latency_ms": 46246
       },
       {
         "stage": "research-synthesis",
@@ -2505,25 +3318,25 @@
         "prompt_version": "v2",
         "prompt_sha256": "bd267cc73325c367519c01e5aaba264dacaab5430e72358d94800a87ab408109",
         "model": "gpt-6.3-astra",
-        "request_id": "req_04ca30502f2a4de5811e42e669137895",
+        "request_id": "req_33523902ca13401483dd911dea66cb3c",
         "request_ids": [
-          "chatcmpl-EwZFNVN36rGLuzDjhOwVEPh7Hf5mO",
-          "req_04ca30502f2a4de5811e42e669137895"
+          "chatcmpl-Ewa1oPyRnFZcD2KoxJ6SCbrnJjCeF",
+          "req_33523902ca13401483dd911dea66cb3c"
         ],
         "used": true,
         "attempts": 1,
         "unmetered_attempts": 0,
-        "input_tokens": 2882,
+        "input_tokens": 4337,
         "cached_input_tokens": 0,
-        "cache_write_tokens": 2879,
-        "output_tokens": 833,
-        "reasoning_tokens": 12,
+        "cache_write_tokens": 4334,
+        "output_tokens": 934,
+        "reasoning_tokens": 0,
         "reasoning_effort": "medium",
         "long_context": false,
         "rate_id": "gpt-6.3-astra",
-        "cost_usd": 0.0621,
+        "cost_usd": 0.0807,
         "cost_status": "configured_rate",
-        "latency_ms": 16148
+        "latency_ms": 19198
       },
       {
         "stage": "workflow-architecture",
@@ -2531,25 +3344,25 @@
         "prompt_version": "v2",
         "prompt_sha256": "23b6b6e8301cf3734e2be4703a1b162476ca6c94bc6c1890c3bf34cf4b6e93c5",
         "model": "gpt-6.3-astra",
-        "request_id": "req_c480aa6f461343468625231c52acc14e",
+        "request_id": "req_47f2813efa07405c96593be823ad6ce3",
         "request_ids": [
-          "chatcmpl-EwZFdKbiTv6aVKF2eeYEmNKLHcXWE",
-          "req_c480aa6f461343468625231c52acc14e"
+          "chatcmpl-Ewa27KxNV1ssNV0TJ77PnnBtAAT3F",
+          "req_47f2813efa07405c96593be823ad6ce3"
         ],
         "used": true,
         "attempts": 1,
         "unmetered_attempts": 0,
-        "input_tokens": 3705,
+        "input_tokens": 5634,
         "cached_input_tokens": 0,
-        "cache_write_tokens": 3702,
-        "output_tokens": 2912,
+        "cache_write_tokens": 5631,
+        "output_tokens": 3278,
         "reasoning_tokens": 0,
         "reasoning_effort": "medium",
         "long_context": false,
         "rate_id": "gpt-6.3-astra",
-        "cost_usd": 0.1535,
+        "cost_usd": 0.1875,
         "cost_status": "configured_rate",
-        "latency_ms": 31655
+        "latency_ms": 38638
       },
       {
         "stage": "implementation-roadmap",
@@ -2557,25 +3370,25 @@
         "prompt_version": "v2",
         "prompt_sha256": "2dfad13d4ce031e07ccc5dc0c6ebe4415f3a11c50f26876c9b44fc29c6a940c5",
         "model": "gpt-6.3-astra",
-        "request_id": "req_4b642b50554049b984d56c5d0b1a271d",
+        "request_id": "req_88d187b016c74a5a95817170dc02716a",
         "request_ids": [
-          "chatcmpl-EwZG9H8ZstDPuWEGCpXuOxAxYPIwh",
-          "req_4b642b50554049b984d56c5d0b1a271d"
+          "chatcmpl-Ewa2kXStmIk4cnsvuyzdJH0BpFF3e",
+          "req_88d187b016c74a5a95817170dc02716a"
         ],
         "used": true,
         "attempts": 1,
         "unmetered_attempts": 0,
-        "input_tokens": 3661,
+        "input_tokens": 5590,
         "cached_input_tokens": 0,
-        "cache_write_tokens": 3658,
-        "output_tokens": 667,
+        "cache_write_tokens": 5587,
+        "output_tokens": 704,
         "reasoning_tokens": 0,
         "reasoning_effort": "medium",
         "long_context": false,
         "rate_id": "gpt-6.3-astra",
-        "cost_usd": 0.0633,
+        "cost_usd": 0.0841,
         "cost_status": "configured_rate",
-        "latency_ms": 13235
+        "latency_ms": 11872
       },
       {
         "stage": "repair",
@@ -2583,25 +3396,25 @@
         "prompt_version": "v1",
         "prompt_sha256": "67fee144244eea33dbf4179285f2d6c9ddf499d382338a4ac123809421ac80b8",
         "model": "gpt-6.3-astra",
-        "request_id": "req_d1bcf442b5994e74a77b1e4419e5da4d",
+        "request_id": "req_7ba03d796bd44a54a0ebcd6677ce72fe",
         "request_ids": [
-          "chatcmpl-EwZGMJ31hX0bF2ncXvLBq4JALVosM",
-          "req_d1bcf442b5994e74a77b1e4419e5da4d"
+          "chatcmpl-Ewa2wVv4a85OJOforToAtpcWFCmmR",
+          "req_7ba03d796bd44a54a0ebcd6677ce72fe"
         ],
         "used": true,
         "attempts": 1,
         "unmetered_attempts": 0,
-        "input_tokens": 3693,
+        "input_tokens": 5622,
         "cached_input_tokens": 0,
-        "cache_write_tokens": 3690,
-        "output_tokens": 2815,
+        "cache_write_tokens": 5619,
+        "output_tokens": 2853,
         "reasoning_tokens": 0,
         "reasoning_effort": "medium",
         "long_context": false,
         "rate_id": "gpt-6.3-astra",
-        "cost_usd": 0.1495,
+        "cost_usd": 0.1703,
         "cost_status": "configured_rate",
-        "latency_ms": 36052
+        "latency_ms": 30964
       },
       {
         "stage": "repair",
@@ -2609,133 +3422,67 @@
         "prompt_version": "v1",
         "prompt_sha256": "67fee144244eea33dbf4179285f2d6c9ddf499d382338a4ac123809421ac80b8",
         "model": "gpt-6.3-astra",
-        "request_id": "req_322c0d86f985446480c0f09213093331",
+        "request_id": "req_7b85ab414e8a4deaa48e0a340cf859f0",
         "request_ids": [
-          "chatcmpl-EwZGwtizGUHwgZviL9Z8fb6gkWgHi",
-          "req_322c0d86f985446480c0f09213093331"
+          "chatcmpl-Ewa3RMuZXCRplpzaeXordXKrIz0DH",
+          "req_7b85ab414e8a4deaa48e0a340cf859f0"
         ],
         "used": true,
         "attempts": 1,
         "unmetered_attempts": 0,
-        "input_tokens": 4454,
+        "input_tokens": 6333,
         "cached_input_tokens": 0,
-        "cache_write_tokens": 4451,
-        "output_tokens": 3116,
+        "cache_write_tokens": 6330,
+        "output_tokens": 2228,
         "reasoning_tokens": 0,
         "reasoning_effort": "medium",
         "long_context": false,
         "rate_id": "gpt-6.3-astra",
-        "cost_usd": 0.1692,
+        "cost_usd": 0.1524,
         "cost_status": "configured_rate",
-        "latency_ms": 36600
-      },
-      {
-        "stage": "report-author",
-        "prompt": "report-author",
-        "prompt_version": "v2",
-        "prompt_sha256": "6087837b490963473a1fead70a18da5f8fc22b4755ac0139690dd436f425cca1",
-        "model": "gpt-6.3-astra",
-        "request_id": "req_91f5f48d0f83402e94bbab94c6b89ad3",
-        "request_ids": [
-          "chatcmpl-EwZHXJSwbH7MG6WPqavcf1y89jpZY",
-          "req_91f5f48d0f83402e94bbab94c6b89ad3"
-        ],
-        "used": true,
-        "attempts": 1,
-        "unmetered_attempts": 0,
-        "input_tokens": 5194,
-        "cached_input_tokens": 0,
-        "cache_write_tokens": 5191,
-        "output_tokens": 1581,
-        "reasoning_tokens": 0,
-        "reasoning_effort": "medium",
-        "long_context": false,
-        "rate_id": "gpt-6.3-astra",
-        "cost_usd": 0.1152,
-        "cost_status": "configured_rate",
-        "latency_ms": 28055
-      },
-      {
-        "stage": "independent-evaluator",
-        "prompt": "independent-evaluator",
-        "prompt_version": "v1",
-        "prompt_sha256": "2bb05af6039fb875db83a86cf6ff67f5b7e056d9441f0d36c2878630103d59f3",
-        "model": "gpt-6.2-sol",
-        "request_id": "req_bf3b6a153a1c4c02ae9a8a1cca823e2b",
-        "request_ids": [
-          "chatcmpl-EwZHzCQpBWLv7QOuf66nGSnlB8ubD",
-          "req_bf3b6a153a1c4c02ae9a8a1cca823e2b"
-        ],
-        "used": true,
-        "attempts": 1,
-        "unmetered_attempts": 0,
-        "input_tokens": 7901,
-        "cached_input_tokens": 0,
-        "cache_write_tokens": 7898,
-        "output_tokens": 888,
-        "reasoning_tokens": 85,
-        "reasoning_effort": "medium",
-        "long_context": false,
-        "rate_id": "gpt-6.2-sol",
-        "cost_usd": 0.0286,
-        "cost_status": "configured_rate",
-        "latency_ms": 13466
+        "latency_ms": 24067
       }
     ],
     "repairs": 2,
     "dropped": [
-      "The supplied US QuickBooks support pages are login-walled and do not establish receipt extraction, bill drafting, or approval capabilities for the customer's subscription.",
-      "The fetched UK QuickBooks receipt-upload excerpt does not establish automated supplier-bill extraction or a human-controlled posting workflow for a US business.",
-      "LedgerDocs describes automated data extraction and entry into QuickBooks Online, but the supplied evidence does not establish a draft-only workflow with mandatory human approval before posting.",
-      "SmartVault describes client intake and document uploads, but the supplied excerpt does not establish automatic filing by client and month.",
-      "The QuickBooks Canada article supports transaction attachments but does not establish automated client-and-month document filing for the US account.",
-      "No supplied fetched page demonstrates an end-to-end client-email drafting workflow with manual sending.",
-      "MCP agents, no-code integrations, and custom development are not justified by the supplied workflow evidence, technical capacity, or implementation horizon."
+      "Supplier bill ERP alternatives: The fetched excerpts contain navigation, scripts or general documentation headings rather than sufficient evidence of supplier bill extraction, QuickBooks Online compatibility and human-controlled posting.",
+      "MCP-based automation: The supplied server and platform references do not establish that the required workflows can be performed safely. Server availability alone is insufficient evidence.",
+      "Mailbird: The fetched pricing excerpt does not establish the required email drafting workflow.",
+      "ClientFlow: The supplied page is classified as login_wall and is not suitable for a recommendation.",
+      "Pandium: The fetched excerpt concerns integration development rather than client status email drafting.",
+      "QuickBooks receipt capture comparison: The supplied page is classified as login_wall and cannot substantiate a product recommendation.",
+      "Microsoft Document Intelligence: The supplied excerpt indicates an authorization requirement and does not establish client-and-month document filing.",
+      "General accounting source-document articles: These explain the importance of supporting records but do not establish automated filing capabilities.",
+      "Custom development and no-code integrations: The supplied evidence does not establish a complete, affordable workflow that preserves the required human controls."
     ],
     "tokens": {
-      "input": 33394,
-      "output": 14758,
+      "input": 30245,
+      "output": 13790,
       "cached_input": 0,
-      "cache_write": 31469,
-      "reasoning": 97
+      "cache_write": 30224,
+      "reasoning": 0
     },
-    "cost_usd": 0.8344,
+    "cost_usd": 0.854,
     "cost_status": "configured_rate",
     "research_actions": [
       {
         "action": "external_research",
         "ok": true,
-        "pages": 8,
-        "latency_ms": 22479,
+        "pages": 12,
+        "failures": {
+          "retrieval_failed": 13,
+          "filtered_out": 5,
+          "pricing_absent": 10,
+          "evidence_absent": 2,
+          "provider_unavailable": 4
+        },
+        "latency_ms": 301112,
         "billed": false
       }
     ],
-    "recommendation_conflicts": [],
-    "evaluation": {
-      "ok": false,
-      "failures": [
-        "commercial is below 70 percent of 15",
-        "technology is below 70 percent of 10",
-        "evidence is below 70 percent of 10",
-        "presentation is below 70 percent of 5",
-        "total 72 is below 85"
-      ],
-      "total": 72,
-      "dimensions": {
-        "business": 13,
-        "commercial": 8,
-        "financial": 11,
-        "workflow": 14,
-        "technology": 6,
-        "roadmap": 8,
-        "evidence": 5,
-        "presentation": 3,
-        "risk": 4
-      },
-      "critical": [],
-      "independent": false
-    },
-    "quality_failures": [],
+    "blocked": [
+      "client-email-draft is missing a decision node"
+    ],
     "prompt_accounting": [
       {
         "id": "business-analysis",
@@ -2769,15 +3516,15 @@
       },
       {
         "id": "report-author",
-        "executed": true,
-        "version": "v2",
-        "reason": "executed"
+        "executed": false,
+        "version": "v1",
+        "reason": "not_called"
       },
       {
         "id": "independent-evaluator",
-        "executed": true,
+        "executed": false,
         "version": "v1",
-        "reason": "executed"
+        "reason": "not_called"
       },
       {
         "id": "repair",
@@ -2786,7 +3533,6 @@
         "reason": "executed"
       }
     ],
-    "outcome": "rejected",
-    "citation_correction": "Canonical next actions were recomputed from fetched pages after the author stage because a page title omitted the word Online."
+    "outcome": "rejected"
   }
 }
