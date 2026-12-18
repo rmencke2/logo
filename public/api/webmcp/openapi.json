@@ -27,7 +27,7 @@
           { "name": "platform", "in": "query", "description": "Host platform for ChatGPT plugin and MCP App listings.", "schema": { "type": "string", "enum": ["chatgpt-desktop", "chatgpt-web", "chatgpt-ios", "chatgpt-android", "in-app-browser"] } },
           { "name": "min_tools", "in": "query", "schema": { "type": "integer" } },
           { "name": "min_trust", "in": "query", "description": "Minimum Trust & Quality overall_score from 0 to 100.", "schema": { "type": "integer", "minimum": 0, "maximum": 100 } },
-          { "name": "trust_tier", "in": "query", "schema": { "type": "string", "enum": ["trusted", "good", "needs-review", "flagged"] } },
+          { "name": "trust_tier", "in": "query", "schema": { "type": "string", "enum": ["strong", "good", "needs-review", "flagged"] } },
           { "name": "sort", "in": "query", "description": "relevance, trust, tools, newest, or recent.", "schema": { "type": "string" } },
           { "name": "page", "in": "query", "schema": { "type": "integer" } },
           { "name": "limit", "in": "query", "schema": { "type": "integer", "maximum": 100 } }
