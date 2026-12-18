@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Current document.modelContext</title></head>
+  <body>
+    <script>
+      var native = {
+        registerTool: function (def) {
+          document.documentElement.dataset.pageReturn = def && def.name ? def.name : '';
+          return 'kept';
+        },
+        provideContext: function () { return 'ctx'; },
+        waitForToolsUntil: function (promise) { return promise; }
+      };
+      document.modelContext = native;
+      document.modelContext.provideContext({ title: 'page context', text: 'no tools in this payload' });
+      document.modelContext.waitForToolsUntil(Promise.resolve(true));
+      document.modelContext.registerTool({
+        name: 'current_tool',
+        description: 'Registered on document.modelContext',
+        inputSchema: {
+          type: 'object',
+          properties: { city: { type: 'string', description: 'City' } },
+          required: ['city']
+        },
+        annotations: { readOnlyHint: true },
+        execute: function () { return { ok: true }; }
+      });
+      document.documentElement.dataset.webmcpReady = '1';
+    </script>
+  </body>
+</html>

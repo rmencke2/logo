@@ -31,6 +31,8 @@ function slimTool(tool) {
     required: Array.isArray(tool.required) ? tool.required : [],
     host: tool.host,
     page_url: tool.page_url,
+    source_frame_url: tool.source_frame_url || null,
+    registration_surface: tool.registration_surface || null,
     stable_key: tool.stable_key,
     search: toolSearchText(tool),
   };

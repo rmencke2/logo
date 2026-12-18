@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Multi-surface polyfill</title></head>
+  <body>
+    <form toolname="poly_form" tooldescription="Declarative half of the polyfill" toolautosubmit>
+      <input name="topic" type="text" required toolparamdescription="Topic">
+    </form>
+    <script>
+      navigator.modelContext.registerTool({
+        name: 'poly_navigator',
+        description: 'Legacy surface',
+        inputSchema: { type: 'object' },
+        execute: function () { return {}; }
+      });
+      document.modelContext.registerTool({
+        name: 'poly_document',
+        description: 'Current surface',
+        inputSchema: { type: 'object' },
+        annotations: { readOnlyHint: true },
+        execute: function () { return {}; }
+      });
+      document.modelContext.waitForToolsUntil(Promise.resolve());
+      window.toolManager.registerTool({
+        name: 'poly_manager',
+        execute: function () { return {}; },
+        naturalLanguageProperties: {
+          description: 'Next surface',
+          inputSchema: { type: 'object', properties: {} },
+          annotations: { readOnlyHint: false }
+        }
+      });
+      document.documentElement.dataset.webmcpReady = '1';
+    </script>
+  </body>
+</html>
