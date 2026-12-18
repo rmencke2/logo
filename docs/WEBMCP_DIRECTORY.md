@@ -135,9 +135,22 @@ Catalog refresh always re-injects the Influzer showcase from `data/influzer-webm
 `/webmcp/submit` runs a live Chromium scan:
 
 1. Capture email (+ newsletter opt-in, default on) via `subscribeToNewsletter(..., 'webmcp-submit')`
-2. Headless Chrome (`puppeteer-core`) loads up to 6 pages (starting at the submitted path), installs an early `document`/`navigator.modelContext` polyfill, and captures `registerTool()` plus declarative `toolname` forms
+2. Headless Chrome (`puppeteer-core`) loads up to 6 pages (starting at the submitted path), installs an early preload shim (`evaluateOnNewDocument`, the puppeteer equivalent of `addInitScript`) for `navigator.modelContext`, `document.modelContext`, and `window.toolManager`, and reads declarative `toolname` forms after idle. Each site stores `webmcp_api_versions`, `primary_api_version`, `registration_mode`, `detection_timestamp`, and `detection_method`.
 3. Influzer scorecard + suggested journeys
 4. Auto-publish when ≥1 tool is found (`verification_status: verified`, provenance `influzer-scan`)
+
+### Awesome WebMCP crawl queue
+
+```bash
+# Fetch https://github.com/webmachinelearning/awesome-webmcp README,
+# skip hosts already in the domain index, enqueue the rest. Safe to re-run.
+npm run import-awesome-webmcp
+
+# Detect API versions on econaturis.es and a few queued sites. Does not publish.
+npm run crawl-webmcp-dry-run
+```
+
+Queue file: `data/webmcp-crawl-queue.json` (source tag `awesome-webmcp`). Re-runs keep `status` and `crawled_at`.
 
 APIs: `POST /api/webmcp/v1/scans`, `GET /api/webmcp/v1/scans/:id`  
 Store: SQLite `webmcp_scans` · SSRF https-only + private IP DNS block · Rate limit 30 scans/IP/hour (`WEBMCP_SCAN_RATE_LIMIT`)

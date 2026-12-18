@@ -50,4 +50,7 @@ node scripts/test-commercial-page.js
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 
+echo "== webmcp api generations =="
+node scripts/test-webmcp-api-generations.js
+
 echo "verify-native ok"

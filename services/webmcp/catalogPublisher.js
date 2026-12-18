@@ -84,6 +84,11 @@ function publishScannedSite({ scanResult, scorecard, clearCache }) {
       category,
       type: 'live',
       apiSurface: 'spec',
+      webmcp_api_versions: scanResult.webmcp_api_versions || [],
+      primary_api_version: scanResult.primary_api_version || null,
+      registration_mode: scanResult.registration_mode || null,
+      detection_timestamp: scanResult.detection_timestamp || null,
+      detection_method: scanResult.detection_method || null,
       tools: scanResult.tools.map((t) => ({
         name: t.name,
         description: t.description,
@@ -92,6 +97,9 @@ function publishScannedSite({ scanResult, scorecard, clearCache }) {
         page: t.page_url || '/',
         inputSchema: t.input_schema || { type: 'object' },
         outputSchema: t.output_schema || null,
+        annotations: t.annotations || null,
+        registration_surface: t.registration_surface || null,
+        source_frame_url: t.source_frame_url || null,
       })),
     },
     {

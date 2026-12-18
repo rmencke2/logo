@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 17 Dec 2026 (Europe/Rome), after independent review of the assessment page.
+Updated: 18 Dec 2026 (Europe/Rome), after the WebMCP generation detector and Awesome WebMCP queue.
 
 ## Current milestone
 
@@ -32,7 +32,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-Each match says its ranking score is the stored score parts out of 100. The sentence is omitted when those parts do not add up to the stored score. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+`WEBMCP-GEN` is in review. The crawler records all four WebMCP surfaces, and `npm run import-awesome-webmcp` enqueues new Awesome WebMCP hosts without duplicating the domain index. Human review is still required before that task is done. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

@@ -23,6 +23,7 @@
           { "name": "kind", "in": "query", "schema": { "type": "string", "enum": ["answer", "act", "transact"] } },
           { "name": "verified", "in": "query", "schema": { "type": "string", "enum": ["verified", "unverified"] } },
           { "name": "implementation", "in": "query", "schema": { "type": "string" } },
+          { "name": "api_version", "in": "query", "description": "Filter by a detected WebMCP surface. Sites may list more than one in webmcp_api_versions.", "schema": { "type": "string", "enum": ["navigator.modelContext", "document.modelContext", "window.toolManager", "declarative-form", "unknown"] } },
           { "name": "min_tools", "in": "query", "schema": { "type": "integer" } },
           { "name": "sort", "in": "query", "schema": { "type": "string" } },
           { "name": "page", "in": "query", "schema": { "type": "integer" } },

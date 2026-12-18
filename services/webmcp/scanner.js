@@ -2,15 +2,22 @@
 
 /**
  * Headless WebMCP scanner using system Chrome + puppeteer-core.
- * Captures document.modelContext.registerTool() calls via an early polyfill.
+ * evaluateOnNewDocument is puppeteer's addInitScript: the shim runs before
+ * page scripts and records navigator.modelContext, document.modelContext,
+ * and window.toolManager even when the browser has no native WebMCP.
+ * Declarative forms are read from the DOM after load and idle.
  */
 
-const path = require('path');
+const fs = require('fs');
 const puppeteer = require('puppeteer-core');
 const { assertSafePublicUrl, isSameOrigin, isUnsafeFetchTarget } = require('./ssrf');
 const { normalizeKind } = require('./normalize');
-
-const fs = require('fs');
+const {
+  SURFACES,
+  buildCaptureBootstrap,
+  summarizeDetection,
+  mergeDetections,
+} = require('./apiGenerations');
 
 const CANDIDATE_CHROMES = [
   process.env.WEBMCP_CHROME_PATH,
@@ -48,77 +55,7 @@ function inferKind(name, description) {
 }
 
 function captureBootstrap() {
-  // Returned string is injected via evaluateOnNewDocument(captureBootstrap()) —
-  // passing the function itself only returns the string in-page and installs nothing.
-  return `(() => {
-    if (window.__INFLUZER_WEBMCP_SCAN__) return;
-    window.__INFLUZER_WEBMCP_SCAN__ = { tools: [], native: false };
-    const store = window.__INFLUZER_WEBMCP_SCAN__.tools;
-    function remember(def) {
-      if (!def || !def.name) return;
-      store.push({
-        name: String(def.name),
-        description: String(def.description || ''),
-        inputSchema: def.inputSchema || { type: 'object' },
-        outputSchema: def.outputSchema || null,
-        hasExecute: typeof def.execute === 'function',
-      });
-    }
-    function install(target) {
-      if (!target || typeof target !== 'object') return target;
-      const original = target.registerTool ? target.registerTool.bind(target) : null;
-      target.registerTool = async function(def, options) {
-        remember(def);
-        if (original) return original(def, options);
-        return undefined;
-      };
-      if (!target.getTools) {
-        target.getTools = async function() {
-          return store.map((t) => ({
-            name: t.name,
-            description: t.description,
-            inputSchema: t.inputSchema,
-          }));
-        };
-      }
-      if (!target.executeTool) {
-        target.executeTool = async function() {
-          throw new Error('executeTool disabled during Influzer scan');
-        };
-      }
-      return target;
-    }
-    function ensurePolyfill(owner, prop) {
-      try {
-        const existing = owner[prop];
-        if (existing && typeof existing.registerTool === 'function') {
-          window.__INFLUZER_WEBMCP_SCAN__.native = true;
-          install(existing);
-          return;
-        }
-      } catch (_) { /* ignore */ }
-      const poly = install({});
-      try {
-        Object.defineProperty(owner, prop, {
-          configurable: true,
-          enumerable: true,
-          get() { return poly; },
-          set(v) {
-            if (v && typeof v === 'object') install(v);
-          },
-        });
-      } catch (_) {
-        try { owner[prop] = poly; } catch (__) { /* ignore */ }
-      }
-    }
-    try {
-      ensurePolyfill(document, 'modelContext');
-      // Legacy / compatibility entry point still used by some demos
-      ensurePolyfill(navigator, 'modelContext');
-    } catch (err) {
-      window.__INFLUZER_WEBMCP_SCAN__.bootError = String(err && err.message || err);
-    }
-  })();`;
+  return buildCaptureBootstrap();
 }
 
 async function launchBrowser(pin) {
@@ -148,7 +85,6 @@ function normalizePagePath(href, origin) {
     const u = new URL(href, origin);
     if (u.origin !== origin) return null;
     u.hash = '';
-    // Skip assets
     if (/\.(css|js|mjs|map|png|jpe?g|gif|svg|webp|ico|pdf|zip|woff2?)$/i.test(u.pathname)) {
       return null;
     }
@@ -159,97 +95,126 @@ function normalizePagePath(href, origin) {
   }
 }
 
-async function collectFromPage(page) {
-  return page.evaluate(async () => {
-    const scan = window.__INFLUZER_WEBMCP_SCAN__ || { tools: [], native: false };
-    let fromApi = [];
+async function readFrameSnapshot(frame) {
+  return frame.evaluate(async () => {
+    const scan = window.__INFLUZER_WEBMCP_SCAN__ || {
+      tools: [],
+      calls: [],
+      native: {},
+    };
+    let declarative = [];
     try {
-      if (document.modelContext && typeof document.modelContext.getTools === 'function') {
-        fromApi = await document.modelContext.getTools();
+      if (typeof scan.extractDeclarative === 'function') {
+        declarative = scan.extractDeclarative(document) || [];
       }
     } catch {
-      fromApi = [];
+      declarative = [];
     }
-    try {
-      if (
-        (!fromApi || !fromApi.length) &&
-        navigator.modelContext &&
-        typeof navigator.modelContext.getTools === 'function'
-      ) {
-        fromApi = await navigator.modelContext.getTools();
+    const fromApi = [];
+    async function pull(owner, prop, surface) {
+      try {
+        const ctx = owner && owner[prop];
+        if (ctx && typeof ctx.getTools === 'function') {
+          const list = await ctx.getTools();
+          if (Array.isArray(list)) {
+            for (const tool of list) {
+              fromApi.push({
+                name: tool && tool.name,
+                description: tool && tool.description,
+                inputSchema: tool && (tool.inputSchema || tool.input_schema),
+                outputSchema: tool && (tool.outputSchema || tool.output_schema),
+                annotations: tool && tool.annotations,
+                surface,
+                frameUrl: location.href,
+                method: 'getTools',
+              });
+            }
+          }
+        }
+      } catch {
+        /* surface missing or getTools threw */
       }
-    } catch {
-      /* ignore */
     }
-
-    // Declarative WebMCP: annotated forms
-    const declarative = [];
-    const nodes = document.querySelectorAll(
-      'form[toolname], form[toolName], form[tooldescription], form[toolDescription], [toolname], [toolName]',
-    );
-    for (const el of nodes) {
-      const name =
-        el.getAttribute('toolname') ||
-        el.getAttribute('toolName') ||
-        el.getAttribute('data-toolname');
-      if (!name) continue;
-      const description =
-        el.getAttribute('tooldescription') ||
-        el.getAttribute('toolDescription') ||
-        el.getAttribute('data-tooldescription') ||
-        '';
-      const properties = {};
-      const required = [];
-      for (const control of el.querySelectorAll('input[name], select[name], textarea[name]')) {
-        const key = control.getAttribute('name');
-        if (!key || properties[key]) continue;
-        const type =
-          control.tagName === 'SELECT'
-            ? 'string'
-            : control.getAttribute('type') === 'number'
-              ? 'number'
-              : control.getAttribute('type') === 'checkbox'
-                ? 'boolean'
-                : 'string';
-        properties[key] = {
-          type,
-          description: control.getAttribute('aria-label') || control.getAttribute('placeholder') || '',
-        };
-        if (control.required) required.push(key);
-      }
-      declarative.push({
-        name: String(name),
-        description: String(description),
-        inputSchema: { type: 'object', properties, required, additionalProperties: false },
-        outputSchema: null,
-      });
-    }
-
-    const merged = new Map();
-    for (const t of [...(scan.tools || []), ...(fromApi || []), ...declarative]) {
-      if (!t?.name) continue;
-      merged.set(t.name, {
-        name: t.name,
-        description: t.description || '',
-        inputSchema: t.inputSchema || t.input_schema || { type: 'object' },
-        outputSchema: t.outputSchema || t.output_schema || null,
-      });
-    }
+    await pull(document, 'modelContext', 'document.modelContext');
+    await pull(navigator, 'modelContext', 'navigator.modelContext');
+    await pull(window, 'toolManager', 'window.toolManager');
     const anchors = Array.from(document.querySelectorAll('a[href]'))
       .map((a) => a.getAttribute('href'))
       .filter(Boolean)
       .slice(0, 40);
     return {
-      tools: [...merged.values()],
+      tools: scan.tools || [],
+      calls: scan.calls || [],
+      fromApi,
+      declarative,
+      native: scan.native || {},
+      bootError: scan.bootError || null,
+      bootInstalled: Boolean(window.__INFLUZER_WEBMCP_SCAN__),
+      href: location.href,
       title: document.title || '',
       description:
         document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
       anchors,
-      native: Boolean(scan.native),
-      bootError: scan.bootError || null,
-      bootInstalled: Boolean(window.__INFLUZER_WEBMCP_SCAN__),
     };
   });
+}
+
+async function collectFromPage(page) {
+  const frames = page.frames();
+  const snapshots = [];
+  for (const frame of frames) {
+    try {
+      const snap = await readFrameSnapshot(frame);
+      if (snap) snapshots.push(snap);
+    } catch {
+      /* detached or inaccessible frame */
+    }
+  }
+  const main = snapshots[0] || {
+    tools: [],
+    calls: [],
+    fromApi: [],
+    declarative: [],
+    native: {},
+    bootError: null,
+    bootInstalled: false,
+    href: page.url(),
+    title: '',
+    description: '',
+    anchors: [],
+  };
+  const detectedAt = new Date().toISOString();
+  const parts = snapshots.map((snap) =>
+    summarizeDetection(snap, { detectedAt, frameUrl: snap.href || main.href }),
+  );
+  const merged = mergeDetections(parts, { detectedAt });
+  return {
+    ...merged,
+    title: main.title,
+    description: main.description,
+    anchors: main.anchors,
+    native: main.native,
+    bootError: main.bootError,
+    bootInstalled: main.bootInstalled,
+    frame_count: snapshots.length,
+  };
+}
+
+function toCatalogTool(tool, pagePath) {
+  const surface = tool.registration_surface;
+  return {
+    name: tool.name,
+    description: tool.description,
+    kind: inferKind(tool.name, tool.description),
+    implementation_type: surface === SURFACES.DECLARATIVE ? 'declarative' : 'imperative',
+    page_url: pagePath,
+    source_frame_url: tool.source_frame_url || null,
+    registration_surface: surface,
+    registration_method: tool.registration_method || null,
+    input_schema: tool.inputSchema || { type: 'object' },
+    output_schema: tool.outputSchema || null,
+    annotations: tool.annotations || null,
+  };
 }
 
 function prioritizePaths(paths) {
@@ -263,13 +228,11 @@ function prioritizePaths(paths) {
     '/docs',
     '/tools',
   ];
-  // Preserve caller order; only reorder paths already present.
   const set = new Set(paths.filter(Boolean));
   const ordered = [];
   for (const p of paths) {
     if (!p || !set.has(p)) continue;
     if (ordered.includes(p)) continue;
-    // Keep non-preferred (deep demo URLs) ahead of generic seeds.
     if (!preferred.includes(p)) {
       ordered.push(p);
       set.delete(p);
@@ -294,6 +257,7 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
   const started = Date.now();
   const safe = await assertSafePublicUrl(url);
   const toolsByKey = new Map();
+  const pageDetections = [];
   const pages = [];
   let crashes = 0;
   let browser;
@@ -329,15 +293,12 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
         }
       }
     });
-    // Use a normal Chrome UA — some sites gate scripts on bot-looking agents.
     await page.setUserAgent(
-      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 InfluzerWebMcpScanner/1.1 (+https://www.influzer.ai/webmcp/about)',
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 InfluzerWebMcpScanner/1.2 (+https://www.influzer.ai/webmcp/about)',
     );
     await page.setViewport({ width: 1280, height: 800 });
-    // IMPORTANT: pass the script string, not the factory function.
     await page.evaluateOnNewDocument(captureBootstrap());
 
-    // Start at the submitted path (demo hubs are often deep), then crawl.
     const startPath =
       normalizePagePath(safe.href, safe.origin) ||
       (() => {
@@ -370,16 +331,15 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
         crashes,
       });
 
-      let pageResult = null;
       try {
         const response = await page.goto(target, {
           waitUntil: 'domcontentloaded',
           timeout: PAGE_TIMEOUT_MS,
         });
+        await page.waitForNetworkIdle({ idleTime: 500, timeout: 4000 }).catch(() => {});
         await new Promise((r) => setTimeout(r, SETTLE_MS));
 
-        // Poll briefly — SPAs often register tools after hydration.
-        pageResult = await collectFromPage(page);
+        let pageResult = await collectFromPage(page);
         if (!(pageResult.tools || []).length) {
           for (let i = 0; i < 3 && !(pageResult.tools || []).length; i += 1) {
             await new Promise((r) => setTimeout(r, 700));
@@ -389,7 +349,6 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
 
         const finalUrl = page.url();
         if (!isSameOrigin(finalUrl, safe.origin)) {
-          // Cross-origin redirect — skip tool merge from this page
           pages.push({
             path: pagePath,
             url: target,
@@ -401,37 +360,20 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
           continue;
         }
 
-        for (const t of pageResult.tools || []) {
-          const key = `${t.name}::${pagePath}`;
-          if (!toolsByKey.has(t.name)) {
-            toolsByKey.set(t.name, {
-              name: t.name,
-              description: t.description,
-              kind: inferKind(t.name, t.description),
-              implementation_type: 'imperative',
-              page_url: pagePath,
-              input_schema: t.inputSchema || { type: 'object' },
-              output_schema: t.outputSchema || null,
-            });
-          } else {
-            // Prefer first page; note multi-page presence in scorecard via pages
-            const existing = toolsByKey.get(t.name);
-            if (existing.page_url === '/' && pagePath !== '/') {
-              // keep root registration as canonical page_url
-            }
-          }
+        pageDetections.push(pageResult);
+        for (const tool of pageResult.tools || []) {
+          const key = `${tool.name}::${tool.registration_surface || ''}`;
+          if (!toolsByKey.has(key)) toolsByKey.set(key, toCatalogTool(tool, pagePath));
         }
 
         for (const href of pageResult.anchors || []) {
           const p = normalizePagePath(href, safe.origin);
           if (p && !seen.has(p) && queue.length + seen.size < MAX_PAGES * 3) {
-            // Prefer paths that look like WebMCP demos / tool hosts
             if (/webmcp|theme|demo|tool|agent|mcp/i.test(p)) queue.unshift(p);
             else queue.push(p);
           }
         }
 
-        // Seed useful first-party paths even if not linked (after discovered links)
         if (pages.length === 0) {
           for (const extra of ['/webmcp', '/webmcp/demo', '/mcp', '/insights', '/about']) {
             if (!seen.has(extra) && !queue.includes(extra)) queue.push(extra);
@@ -445,7 +387,16 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
           status: response?.status() || null,
           title: pageResult.title,
           tool_count: (pageResult.tools || []).length,
-          native_webmcp: pageResult.native,
+          native_webmcp: Boolean(
+            pageResult.native &&
+              (pageResult.native[SURFACES.DOCUMENT] ||
+                pageResult.native[SURFACES.NAVIGATOR] ||
+                pageResult.native[SURFACES.TOOL_MANAGER]),
+          ),
+          webmcp_api_versions: pageResult.webmcp_api_versions || [],
+          primary_api_version: pageResult.primary_api_version || null,
+          registration_mode: pageResult.registration_mode || null,
+          detection_method: pageResult.detection_method || null,
         });
       } catch (err) {
         crashes += 1;
@@ -472,9 +423,11 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
       });
     }
 
-    const tools = [...toolsByKey.values()].map((t) => ({
-      ...t,
-      kind: normalizeKind(t.kind),
+    const detectedAt = new Date().toISOString();
+    const detection = mergeDetections(pageDetections, { detectedAt });
+    const tools = [...toolsByKey.values()].map((tool) => ({
+      ...tool,
+      kind: normalizeKind(tool.kind),
     }));
 
     const description =
@@ -486,12 +439,17 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
       host: safe.host,
       canonical_url: safe.canonical,
       started_at: new Date(started).toISOString(),
-      finished_at: new Date().toISOString(),
+      finished_at: detectedAt,
       elapsed_ms: Date.now() - started,
       pages_scanned: pages.length,
       crashes,
       tools,
       pages,
+      webmcp_api_versions: detection.webmcp_api_versions,
+      primary_api_version: detection.primary_api_version,
+      registration_mode: detection.registration_mode,
+      detection_method: detection.detection_method,
+      detection_timestamp: detection.detection_timestamp,
       site_guess: {
         name: safe.host,
         description: String(description).slice(0, 400),
@@ -507,6 +465,10 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
 
 module.exports = {
   scanWebsite,
+  captureBootstrap,
+  collectFromPage,
+  launchBrowser,
+  resolveChromePath,
   CHROME_PATH,
   MAX_PAGES,
 };

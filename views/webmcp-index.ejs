@@ -83,6 +83,16 @@
             <option value="transact" <%= filters.kind === 'transact' ? 'selected' : '' %>>Transact</option>
           </select>
         </label>
+        <label>API version
+          <select name="api_version">
+            <option value="">All</option>
+            <option value="navigator.modelContext" <%= filters.api_version === 'navigator.modelContext' ? 'selected' : '' %>>navigator.modelContext</option>
+            <option value="document.modelContext" <%= filters.api_version === 'document.modelContext' ? 'selected' : '' %>>document.modelContext</option>
+            <option value="window.toolManager" <%= filters.api_version === 'window.toolManager' ? 'selected' : '' %>>window.toolManager</option>
+            <option value="declarative-form" <%= filters.api_version === 'declarative-form' ? 'selected' : '' %>>declarative-form</option>
+            <option value="unknown" <%= filters.api_version === 'unknown' ? 'selected' : '' %>>Not detected yet</option>
+          </select>
+        </label>
         <label>Sort
           <select name="sort">
             <option value="relevance" <%= !filters.sort || filters.sort === 'relevance' ? 'selected' : '' %>>Relevance</option>

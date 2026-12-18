@@ -4,6 +4,14 @@
  * WebMCP catalog normalization helpers.
  */
 
+const {
+  normalizeApiVersionList,
+  primaryApiVersion,
+  normalizeRegistrationMode,
+  normalizeDetectionMethod,
+  isKnownSurface,
+} = require('./apiGenerations');
+
 function stripHtml(input) {
   return String(input || '')
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
@@ -96,20 +104,37 @@ function normalizeImpl(impl) {
   return 'unknown';
 }
 
+function normalizeSourceFrameUrl(value) {
+  const raw = String(value || '').trim();
+  if (!raw || raw.length > 2000) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 function normalizeTool(raw, host) {
   const name = String(raw?.name || '').trim();
   if (!name) return null;
   const inputSchema = raw?.inputSchema && typeof raw.inputSchema === 'object' ? raw.inputSchema : { type: 'object' };
   const page = raw?.page || raw?.page_url || null;
+  const surface = raw?.registration_surface || raw?.surface || null;
   const tool = {
     name,
     description: sanitizeText(raw?.description || '', 2000),
     kind: normalizeKind(raw?.kind),
     implementation_type: normalizeImpl(raw?.impl || raw?.implementation_type),
     page_url: page ? String(page) : null,
+    source_frame_url: normalizeSourceFrameUrl(raw?.source_frame_url || raw?.sourceFrameUrl || raw?.frameUrl),
+    registration_surface: isKnownSurface(surface) ? surface : null,
     input_schema: inputSchema,
     output_schema: raw?.outputSchema || raw?.output_schema || null,
-    annotations: raw?.annotations && typeof raw.annotations === 'object' ? raw.annotations : null,
+    annotations: raw?.annotations && typeof raw.annotations === 'object' && !Array.isArray(raw.annotations)
+      ? raw.annotations
+      : null,
     schema_hash: schemaHash(inputSchema),
     required: Array.isArray(inputSchema.required) ? inputSchema.required : [],
   };
@@ -155,6 +180,7 @@ function normalizeSite(raw, options = {}) {
   const kindCounts = countKinds(tools);
   const siteType = String(raw?.type || raw?.site_type || 'unknown').toLowerCase();
   const category = sanitizeText(raw?.category || 'Uncategorized', 120) || 'Uncategorized';
+  const webmcpApiVersions = normalizeApiVersionList(raw?.webmcp_api_versions || raw?.webmcpApiVersions);
 
   return {
     host,
@@ -174,6 +200,11 @@ function normalizeSite(raw, options = {}) {
     transact_count: kindCounts.transact,
     implementation: inferImplementation(tools),
     api_surface: raw?.apiSurface || raw?.api_surface || null,
+    webmcp_api_versions: webmcpApiVersions,
+    primary_api_version: primaryApiVersion(webmcpApiVersions),
+    registration_mode: normalizeRegistrationMode(raw?.registration_mode || raw?.registrationMode),
+    detection_timestamp: raw?.detection_timestamp || raw?.detectionTimestamp || null,
+    detection_method: normalizeDetectionMethod(raw?.detection_method || raw?.detectionMethod),
     score: null,
     grade: null,
     provenance: options.provenance || {
