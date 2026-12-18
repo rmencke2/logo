@@ -212,6 +212,18 @@ async function main() {
     assert.equal((partial.body.match(/Relevance 24 of 40/g) || []).length, 3);
     assert.equal((partial.body.match(/3 of 5 task terms matched catalog text, so relevance scores 24 of 40\./g) || []).length, 3);
     assert.equal(partial.body.includes('>e<'), false);
+    const regionPage = await follow(server, await request(server, {
+      method: 'POST',
+      urlPath: '/assessments',
+      headers: { 'x-user': '11' },
+      body: '_csrf=tok&idempotency_key=page-key-region&goal=reconcile+inbound+invoices&region=US',
+    }), { 'x-user': '11' });
+    assert.equal(regionPage.status, 200);
+    assert.match(regionPage.body, /Region constraint US excludes only providers with a conflicting stored region\./);
+    assert.equal((regionPage.body.match(/The requested region is not stored for this listing, so the ranking score is unchanged\./g) || []).length, 3);
+    assert.equal(regionPage.body.includes('Region is not stored for this listing.'), false);
+    assert.equal((regionPage.body.match(/Ranking score 0\.65/g) || []).length, 3);
+    assert.equal(created.body.includes('requested region is not stored'), false);
     assert.match(created.body, /browser print command/);
     const printCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'assessment.css'), 'utf8');
     assert.match(printCss, /@media print/);

@@ -38,8 +38,11 @@ function main() {
 
   assert.equal(scoreMatch(row({ region: 'US' }), tokens, { region: 'EU' }).reason, 'region_mismatch');
   const unknownRegion = scoreMatch(row({ region: null }), tokens, { region: 'EU' });
+  const noRegion = scoreMatch(row({ region: null }), tokens, {});
   assert.equal(unknownRegion.excluded, false);
   assert.ok(unknownRegion.limitations.includes('region_unknown'));
+  assert.equal(unknownRegion.points, noRegion.points);
+  assert.equal(unknownRegion.score, noRegion.score);
 
   assert.equal(scoreMatch(row(), tokens, { protocols: ['websocket'] }).reason, 'protocol_mismatch');
   assert.equal(scoreMatch(row({ commercial_status: 'draft' }), tokens, { commercial_only: true }).reason, 'not_commercial');

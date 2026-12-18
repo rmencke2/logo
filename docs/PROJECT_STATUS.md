@@ -32,7 +32,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-Each shown catalog match links the evidence URL stored on that match. The free preview links evidence for its three matches. The combined source list stays on the full report. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+A requested region that a listing does not store says the ranking score is unchanged. A conflicting stored region stays off the list. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

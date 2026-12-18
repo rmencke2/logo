@@ -139,6 +139,11 @@
           }
           return included + ', so fit scores half its weight, rounded to ' + points + ' of ' + max + '.';
         }
+        function regionScoreLine(match) {
+          const items = match && Array.isArray(match.limitations) ? match.limitations : [];
+          if (!items.includes('region_unknown')) return '';
+          return 'The requested region is not stored for this listing, so the ranking score is unchanged.';
+        }
         function shownReasons(match, weights) {
           const items = match && Array.isArray(match.reasons) ? match.reasons : [];
           if (!relevanceScoreLine(match, weights)) return items;
@@ -151,6 +156,7 @@
           return items.filter(function (item) {
             if (item === 'compatibility_unverified' && match.compatibility_status === 'vendor_claimed') return false;
             if (item === 'pricing_unknown' && match.pricing_status === 'unknown') return false;
+            if (item === 'region_unknown') return false;
             return true;
           });
         }
@@ -327,6 +333,10 @@
                   <% const fitLine = fitScoreLine(match, report.weights); %>
                   <% if (fitLine) { %>
                     <p class="assessment-meta"><%= fitLine %></p>
+                  <% } %>
+                  <% const regionLine = regionScoreLine(match); %>
+                  <% if (regionLine) { %>
+                    <p class="assessment-meta"><%= regionLine %></p>
                   <% } %>
                   <% const reasons = shownReasons(match, report.weights); %>
                   <% if (reasons.length) { %>
