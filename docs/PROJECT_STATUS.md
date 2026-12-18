@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package.
+Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package and the ChatGPT plugin / MCP App category.
 
 ## Current milestone
 
@@ -33,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-The owner reviews the three synthetic premium samples and `docs/assessments/sample-evaluation.md`. After a fetch of the cited pages on 18 Dec 2026, the author-scored average is 79.3 of 100. The 85 release bar is not met. The samples now name stored tools, not only product names, and the retrieval boundary is the 15,412-server directory. The business Top 100 remains the evidence-rich tier. A server outside that tier is named only when a public page loads. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `LIVE_BILLING` stays off. The checkout default remains 49900 cents.
+The owner reviews the three synthetic premium samples and `docs/assessments/sample-evaluation.md`. After a fetch of the cited pages on 18 Dec 2026, the author-scored average is 79.3 of 100. The 85 release bar is not met. The samples now name stored tools, not only product names, and the retrieval boundary is the 15,412-server directory. The business Top 100 remains the evidence-rich tier. A server outside that tier is named only when a public page loads. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `WEBMCP-GEN` and `WEBMCP-APPS` are in review. The directory category `chatgpt-plugin-mcp-app` lists ChatGPT plugins and MCP Apps. `npm run monitor-openai-webmcp` records OpenAI's WebMCP platform row. Human review is still required before those tasks are done. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 
