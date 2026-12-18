@@ -1,286 +1,322 @@
 [
   {
     "id": "supplier-bills",
-    "current_process": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
-    "bottleneck": "Manual entry takes six hours per week across supplier bills and client receipts. The bookkeeper must distinguish unpaid supplier bills from paid expenses before posting.",
-    "metrics": {
-      "people": 1,
-      "hours_per_week": 6,
-      "hourly_rate_usd": 45,
-      "weekly_labor_cost_usd": 270,
-      "approximate_bills_per_month": 80,
-      "savings_scenarios": [
-        {
-          "id": "conservative",
-          "share": 0.25,
-          "monthly_usd": 292.5,
-          "annual_usd": 3510
-        },
-        {
-          "id": "base",
-          "share": 0.4,
-          "monthly_usd": 468,
-          "annual_usd": 5616
-        },
-        {
-          "id": "optimistic",
-          "share": 0.55,
-          "monthly_usd": 643.5,
-          "annual_usd": 7722
-        }
-      ],
-      "savings_basis": "Planning assumptions, not measured savings. The baseline includes both supplier bills and client receipts.",
-      "success_measures": [
-        "Weekly retyping hours",
-        "Supplier bills prepared for review",
-        "Drafts requiring correction",
-        "Duplicate bills prevented",
-        "Ledger entries posted without human approval"
-      ]
-    },
     "nodes": [
       {
-        "id": "bill-received",
+        "id": "collect",
         "role": "trigger",
-        "label": "Bookkeeper receives a supplier bill or client receipt in Gmail or Google Drive."
+        "label": "A supplier bill or client receipt becomes available in Gmail or Google Drive."
       },
       {
-        "id": "extract-details",
+        "id": "classify",
+        "role": "decision",
+        "label": "Determine whether the document is an unpaid supplier bill, a sales invoice, a paid expense receipt or an unclear document."
+      },
+      {
+        "id": "bill-draft",
         "role": "action",
-        "label": "Bookkeeper uses the source document in Gmail or Google Drive to prepare an unposted review draft with supplier, date, reference, amount and payment status."
+        "label": "Prepare an unposted supplier bill for review using QuickBooks Online document capture where available, otherwise enter the details manually."
+      },
+      {
+        "id": "sales-invoice",
+        "role": "outcome",
+        "label": "Set aside the sales invoice for separate accounts receivable handling; do not create a supplier bill."
+      },
+      {
+        "id": "paid-expense",
+        "role": "outcome",
+        "label": "Route the paid expense receipt for separate expense or transaction matching review; do not create an unpaid supplier bill."
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Hold unclear, incomplete or potentially duplicate documents for manual investigation without posting."
       },
       {
         "id": "validate-bill",
         "role": "decision",
-        "label": "Bookkeeper checks QuickBooks Online for duplicates and confirms the document is a complete, unpaid supplier bill rather than a paid expense or sales invoice."
-      },
-      {
-        "id": "hold-document",
-        "role": "exception",
-        "label": "Bookkeeper holds unclear, duplicate or rejected documents in Google Drive for review. Paid expenses are not posted as new bills, and no sales invoice is created in QuickBooks Online."
+        "label": "Check the client, supplier, bill number, dates, amounts, account coding, unpaid status and potential duplicates against the source and QuickBooks Online."
       },
       {
         "id": "approve-bill",
         "role": "approval",
-        "label": "Bookkeeper compares the supplier bill draft with the Google Drive or Gmail source and explicitly approves or rejects ledger posting in QuickBooks Online."
+        "label": "The bookkeeper reviews the supplier bill against the original document and explicitly approves or rejects ledger posting."
+      },
+      {
+        "id": "correct-bill",
+        "role": "exception",
+        "label": "Keep the bill unposted while the bookkeeper corrects errors or resolves missing information."
       },
       {
         "id": "post-bill",
         "role": "action",
-        "label": "Bookkeeper manually posts the approved supplier bill in QuickBooks Online."
+        "label": "The bookkeeper manually posts the approved supplier bill in QuickBooks Online."
       },
       {
-        "id": "bill-recorded",
+        "id": "retain-source",
         "role": "outcome",
-        "label": "Bookkeeper confirms the approved supplier bill is recorded in QuickBooks Online with the correct supplier and amount."
+        "label": "Retain the original document in Google Drive and associate it with the posted supplier bill in QuickBooks Online where supported."
       }
     ],
     "edges": [
       {
-        "from": "bill-received",
-        "to": "extract-details",
-        "when": "A source document is available."
+        "from": "collect",
+        "to": "classify",
+        "when": "Document available"
       },
       {
-        "from": "extract-details",
+        "from": "classify",
+        "to": "bill-draft",
+        "when": "Unpaid supplier bill"
+      },
+      {
+        "from": "classify",
+        "to": "sales-invoice",
+        "when": "Sales invoice"
+      },
+      {
+        "from": "classify",
+        "to": "paid-expense",
+        "when": "Paid expense receipt"
+      },
+      {
+        "from": "classify",
+        "to": "exception",
+        "when": "reject"
+      },
+      {
+        "from": "exception",
+        "to": "classify",
+        "when": "Bookkeeper resolves the document classification or duplicate concern"
+      },
+      {
+        "from": "bill-draft",
         "to": "validate-bill",
-        "when": "The unposted review draft is ready."
+        "when": "Unposted bill details prepared"
       },
       {
         "from": "validate-bill",
         "to": "approve-bill",
-        "when": "The document is a complete, unpaid, nonduplicate supplier bill."
+        "when": "All checks pass"
       },
       {
         "from": "validate-bill",
-        "to": "hold-document",
-        "when": "The document is incomplete, ambiguous, duplicated, already paid or not a supplier bill."
+        "to": "correct-bill",
+        "when": "reject"
       },
       {
         "from": "approve-bill",
         "to": "post-bill",
-        "when": "The bookkeeper explicitly approves the supplier bill."
+        "when": "approve"
       },
       {
         "from": "approve-bill",
-        "to": "hold-document",
-        "when": "The bookkeeper rejects the draft or requests clarification."
+        "to": "correct-bill",
+        "when": "reject"
+      },
+      {
+        "from": "correct-bill",
+        "to": "validate-bill",
+        "when": "Corrections complete and document remains an unpaid supplier bill"
+      },
+      {
+        "from": "correct-bill",
+        "to": "exception",
+        "when": "Document type, payment status or duplicate remains unresolved"
       },
       {
         "from": "post-bill",
-        "to": "bill-recorded",
-        "when": "The bookkeeper completes and verifies manual posting."
+        "to": "retain-source",
+        "when": "Bookkeeper confirms successful manual posting"
       }
     ]
   },
   {
     "id": "client-email-draft",
-    "current_process": "Hypothesis to validate: staff write similar client status emails using information from the books.",
-    "bottleneck": "Potential repetitive drafting and checking of accounting updates against client records; time spent has not been measured.",
-    "metrics": {
-      "weekly_labor_cost_usd": null,
-      "savings_scenarios": [],
-      "success_measures": [
-        "Minutes spent preparing each client email",
-        "Drafts approved without substantive changes",
-        "Drafts requiring factual corrections",
-        "Emails sent automatically"
-      ]
-    },
     "nodes": [
       {
-        "id": "update-needed",
+        "id": "review-books",
         "role": "trigger",
-        "label": "Harbor Ledger staff identify a client status update needed from the books in QuickBooks Online."
+        "label": "A bookkeeper identifies a need for a client status email and reviews the relevant QuickBooks Online records."
       },
       {
-        "id": "prepare-email",
-        "role": "action",
-        "label": "Harbor Ledger staff prepare an unsent Gmail draft using the relevant client accounting information from QuickBooks Online."
-      },
-      {
-        "id": "validate-email",
+        "id": "check-information",
         "role": "decision",
-        "label": "Harbor Ledger staff check the Gmail draft against QuickBooks Online for the correct client, recipient and accounting facts."
+        "label": "Determine whether the client identity, recipient, reporting period and status information are sufficiently verified."
       },
       {
-        "id": "hold-email",
-        "role": "exception",
-        "label": "Harbor Ledger staff retain an inaccurate, incomplete or rejected client email as an unsent Gmail draft for correction."
+        "id": "prepare-draft",
+        "role": "action",
+        "label": "Prepare an unsent Gmail draft using verified information from QuickBooks Online and a reusable email template."
       },
       {
-        "id": "approve-email",
+        "id": "review-draft",
         "role": "approval",
-        "label": "Harbor Ledger staff review the client status email in Gmail and approve or reject the wording and recipient."
+        "label": "The bookkeeper checks the recipient, client-specific information, accuracy, confidentiality and wording before approving or rejecting the draft."
       },
       {
-        "id": "email-ready",
+        "id": "revise-draft",
+        "role": "exception",
+        "label": "Keep the email unsent while the bookkeeper resolves missing information or corrects the draft."
+      },
+      {
+        "id": "approved-draft",
         "role": "outcome",
-        "label": "Harbor Ledger staff retain the approved client email in Gmail as an unsent draft, ready for a separate manual Send action."
+        "label": "Retain the approved, unsent draft in Gmail. Sending remains a separate manual action."
       }
     ],
     "edges": [
       {
-        "from": "update-needed",
-        "to": "prepare-email",
-        "when": "Staff identify the client and purpose of the update."
+        "from": "review-books",
+        "to": "check-information",
+        "when": "Relevant records reviewed"
       },
       {
-        "from": "prepare-email",
-        "to": "validate-email",
-        "when": "The Gmail draft is available for review."
+        "from": "check-information",
+        "to": "prepare-draft",
+        "when": "Information verified"
       },
       {
-        "from": "validate-email",
-        "to": "approve-email",
-        "when": "The recipient and accounting facts are verified."
+        "from": "check-information",
+        "to": "revise-draft",
+        "when": "reject"
       },
       {
-        "from": "validate-email",
-        "to": "hold-email",
-        "when": "The recipient, client identity or accounting information is uncertain or incorrect."
+        "from": "prepare-draft",
+        "to": "review-draft",
+        "when": "Unsent draft ready for human review"
       },
       {
-        "from": "approve-email",
-        "to": "email-ready",
-        "when": "Staff approve the draft without sending it."
+        "from": "review-draft",
+        "to": "approved-draft",
+        "when": "approve"
       },
       {
-        "from": "approve-email",
-        "to": "hold-email",
-        "when": "Staff reject the draft or require revisions."
+        "from": "review-draft",
+        "to": "revise-draft",
+        "when": "reject"
+      },
+      {
+        "from": "revise-draft",
+        "to": "check-information",
+        "when": "Corrections or missing information resolved"
       }
     ]
   },
   {
     "id": "document-filing",
-    "current_process": "Hypothesis to validate: client source documents are stored in Google Drive or Gmail and take time to find.",
-    "bottleneck": "Potential time lost locating source documents and identifying the correct client and accounting month. Search time and labor cost are unknown.",
-    "metrics": {
-      "hours_per_week": null,
-      "hourly_rate_usd": null,
-      "weekly_labor_cost_usd": null,
-      "savings_scenarios": [],
-      "success_measures": [
-        "Weekly hours spent finding source documents",
-        "Average time to retrieve a client document",
-        "Documents filed under the correct client and month",
-        "Documents held for ambiguous classification",
-        "Duplicate files identified"
-      ]
-    },
     "nodes": [
       {
-        "id": "document-available",
+        "id": "gather-files",
         "role": "trigger",
-        "label": "Harbor Ledger staff receive a client source document in Gmail or identify an unfiled document in Google Drive."
+        "label": "A source document becomes available in Gmail or Google Drive."
       },
       {
-        "id": "propose-filing",
-        "role": "action",
-        "label": "Harbor Ledger staff identify the client, accounting month and document type and prepare a proposed Google Drive filename and folder."
-      },
-      {
-        "id": "validate-filing",
+        "id": "identify-file",
         "role": "decision",
-        "label": "Harbor Ledger staff check Google Drive for an existing copy and verify the proposed client folder and accounting month."
+        "label": "Check whether the client, accounting month and document type are identifiable and whether the file is a duplicate."
       },
       {
-        "id": "hold-filing",
-        "role": "exception",
-        "label": "Harbor Ledger staff leave ambiguous, duplicate or rejected source documents in their original Gmail or Google Drive location pending review."
+        "id": "prepare-filing",
+        "role": "action",
+        "label": "Prepare a consistent filename and proposed Google Drive client and month folder without moving the original prematurely."
       },
       {
-        "id": "approve-filing",
+        "id": "review-filing",
         "role": "approval",
-        "label": "Harbor Ledger staff approve or reject the proposed Google Drive destination and filename for the client source document."
+        "label": "The bookkeeper approves or rejects the proposed filename, client, month, destination and access permissions."
+      },
+      {
+        "id": "filing-exception",
+        "role": "exception",
+        "label": "Keep the original document in place while the bookkeeper resolves unclear ownership, dates, duplicates or incorrect filing details."
       },
       {
         "id": "file-document",
         "role": "action",
-        "label": "Harbor Ledger staff save the approved Gmail attachment or organize the existing Google Drive source document in the approved client and month folder."
+        "label": "File the approved document in the appropriate Google Drive client and month folder."
       },
       {
-        "id": "document-filed",
+        "id": "check-match",
+        "role": "decision",
+        "label": "Determine whether the document has a unique, verified matching transaction in QuickBooks Online."
+      },
+      {
+        "id": "attach-document",
+        "role": "action",
+        "label": "The bookkeeper attaches the approved document to the verified existing QuickBooks Online transaction where supported, without changing ledger entries."
+      },
+      {
+        "id": "retain-unmatched",
         "role": "outcome",
-        "label": "Harbor Ledger staff confirm the source document is retrievable from the correct client and month folder in Google Drive."
+        "label": "Retain the filed document in Google Drive for later manual matching without creating or modifying a ledger transaction."
+      },
+      {
+        "id": "filing-complete",
+        "role": "outcome",
+        "label": "Confirm the document is retrievable from the correct Google Drive folder and attached to the verified QuickBooks Online transaction."
       }
     ],
     "edges": [
       {
-        "from": "document-available",
-        "to": "propose-filing",
-        "when": "A client source document is available for classification."
+        "from": "gather-files",
+        "to": "identify-file",
+        "when": "Source document available"
       },
       {
-        "from": "propose-filing",
-        "to": "validate-filing",
-        "when": "A filename and destination have been proposed."
+        "from": "identify-file",
+        "to": "prepare-filing",
+        "when": "Client, month and document type confirmed; no duplicate identified"
       },
       {
-        "from": "validate-filing",
-        "to": "approve-filing",
-        "when": "The client and accounting month are verified and no duplicate is found."
+        "from": "identify-file",
+        "to": "filing-exception",
+        "when": "reject"
       },
       {
-        "from": "validate-filing",
-        "to": "hold-filing",
-        "when": "The client or month is uncertain, the destination is incorrect or a potential duplicate exists."
+        "from": "prepare-filing",
+        "to": "review-filing",
+        "when": "Proposed filing details ready"
       },
       {
-        "from": "approve-filing",
+        "from": "review-filing",
         "to": "file-document",
-        "when": "Staff explicitly approve the filing destination and filename."
+        "when": "approve"
       },
       {
-        "from": "approve-filing",
-        "to": "hold-filing",
-        "when": "Staff reject the proposed classification or destination."
+        "from": "review-filing",
+        "to": "filing-exception",
+        "when": "reject"
+      },
+      {
+        "from": "filing-exception",
+        "to": "identify-file",
+        "when": "Bookkeeper resolves the filing issue"
       },
       {
         "from": "file-document",
-        "to": "document-filed",
-        "when": "Staff verify the filed document is accessible in the approved Google Drive folder."
+        "to": "check-match",
+        "when": "Approved file stored in Google Drive"
+      },
+      {
+        "from": "check-match",
+        "to": "attach-document",
+        "when": "Unique existing transaction verified and attachment supported"
+      },
+      {
+        "from": "check-match",
+        "to": "retain-unmatched",
+        "when": "reject"
+      },
+      {
+        "from": "attach-document",
+        "to": "filing-complete",
+        "when": "Bookkeeper confirms attachment and file accessibility"
+      },
+      {
+        "from": "attach-document",
+        "to": "retain-unmatched",
+        "when": "Attachment unavailable or unsuccessful"
       }
     ]
   }
