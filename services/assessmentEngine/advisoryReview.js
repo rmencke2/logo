@@ -14,11 +14,13 @@ function reviewRecommendations(report) {
       action: 'none',
       url: null,
     });
-    if (technical === 'none' && record.path === 'mcp_agent') {
+    if (record.path === 'mcp_agent') {
       findings.push({
         opportunity_id: record.opportunity_id,
         question: 'Can this team operate an agent connection?',
-        conclusion: 'No engineer is on the profile, so an agent connection is not the starting point.',
+        conclusion: technical === 'none'
+          ? 'No engineer is on the profile, so an agent connection is not the starting point.'
+          : 'An agent connection stays unselected until scopes are documented and an owner can review them.',
         stage: 'solution-selection',
         action: 'withdraw_product',
         url: null,
@@ -72,7 +74,7 @@ function applyAdvisory(records, findings) {
     if ((findings || []).some((item) => item.opportunity_id === record.opportunity_id && item.action === 'withdraw_product' && item.url == null && record.path === 'mcp_agent')) {
       record.path = 'configure_existing';
       record.advisory_changed = true;
-      record.unresolved = [...(record.unresolved || []), 'An agent connection was withdrawn because the team has no engineer.'];
+      record.unresolved = [...(record.unresolved || []), 'An agent connection was withdrawn until scopes are documented and an owner can review them.'];
     }
   }
   return records;

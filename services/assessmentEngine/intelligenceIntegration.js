@@ -179,6 +179,18 @@ function relevantToCapabilities(hit, capabilities, searchTerms) {
   return terms.some((term) => blob.includes(term));
 }
 
+function storedAvailability(slug, records) {
+  const record = (records || []).find((item) => (item.listing_slug || item.subject_id) === slug);
+  const blob = JSON.stringify({
+    unknowns: record?.unknowns || [],
+    claims: (record?.claims || []).map((claim) => `${claim.text} ${claim.excerpt} ${claim.limitations || ''}`),
+  }).toLowerCase();
+  if (/not available for public use|not publicly available|do not use it or send it any data|work in progress/.test(blob)) {
+    return 'not_public';
+  }
+  return 'unknown';
+}
+
 function discoverCandidates(profile, opportunity, options = {}) {
   const required = requiredCapabilities(opportunity);
   const stack = (profile.stack || []).map((item) => item.slug).filter(Boolean);
@@ -198,7 +210,11 @@ function discoverCandidates(profile, opportunity, options = {}) {
     if (!slug || stack.includes(slug) || seen.has(canonicalSlug(slug))) continue;
     const claims = record.claims || [];
     const specialist = required.mandatory.filter((cap) => cap !== 'human_approval');
-    const supportsSpecialist = specialist.some((cap) => claims.some((claim) => (claim.capability_ids || []).includes(cap) && verifiedLike(claim.verification_status)));
+    const supportsSpecialist = specialist.some((cap) => claims.some((claim) => (
+      (claim.capability_ids || []).includes(cap)
+      && verifiedLike(claim.verification_status)
+      && !/^(Documentation mentions |Documentation describes )/i.test(claim.text || '')
+    )));
     if (!supportsSpecialist) continue;
     add({
       slug,
@@ -208,6 +224,7 @@ function discoverCandidates(profile, opportunity, options = {}) {
       listing_status: 'stored',
       sponsored: false,
       depth_level: inferDepth(record),
+      availability: storedAvailability(slug, records),
     });
   }
 
@@ -223,6 +240,7 @@ function discoverCandidates(profile, opportunity, options = {}) {
         listing_status: 'listed',
         sponsored: false,
         description: hit.description,
+        availability: storedAvailability(hit.slug, records),
       });
       if (found.length >= 6) break;
     }
@@ -435,10 +453,15 @@ function candidateSlugsFromPacket(packet) {
   ]).filter((slug) => slug && slug !== 'manual-process'))];
 }
 
-function applyMatchConstraints(record, packetRow) {
-  if (!record || !packetRow) return record;
+function applyMatchConstraints(record, packetRow, profile) {
+  if (!record) return record;
+  if (!packetRow) {
+    const gaps = (record.mandatory_capabilities || []).filter((gap) => gap && gap !== 'human_approval');
+    if (!gaps.length) return record;
+    packetRow = { match: { mandatory_gaps: gaps, candidates: [] }, required_capabilities: record.mandatory_capabilities, customer_facts: [] };
+  }
   const named = (record.new_software || [])[0];
-  const gaps = packetRow.match?.mandatory_gaps || [];
+  const gaps = (packetRow.match?.mandatory_gaps || []).filter((gap) => gap && gap !== 'human_approval');
   record.intelligence_trace = {
     customer_facts: packetRow.customer_facts,
     required_capabilities: packetRow.required_capabilities,
@@ -451,18 +474,45 @@ function applyMatchConstraints(record, packetRow) {
       evidence: item.evidence,
     })),
   };
+  record.conditions = record.conditions || [];
+  record.unresolved = record.unresolved || [];
+  if (record.path === 'mcp_agent') {
+    record.path = 'configure_existing';
+    record.unresolved.push('An agent connection stays unselected until scopes are documented and an owner can review them.');
+  }
   if (named) {
     const candidate = (packetRow.match?.candidates || []).find((item) => item.name === named.name || item.slug === named.slug);
     const unknown = candidate?.mandatory_unknown || packetRow.required_capabilities || [];
     if (!candidate || unknown.length) {
-      record.conditions = record.conditions || [];
-      record.unresolved = record.unresolved || [];
       record.conditions.push('A named product stays conditional until documentation supports every mandatory capability.');
       record.unresolved.push(`Mandatory capabilities still unverified: ${(unknown.length ? unknown : gaps).join(', ') || 'unknown'}.`);
     }
   } else if (gaps.length) {
-    record.unresolved = record.unresolved || [];
     record.unresolved.push(`No stored candidate has documentation support for: ${gaps.join(', ')}.`);
+  }
+  if (gaps.length) {
+    record.conditional = true;
+    record.mandatory_gaps = gaps;
+    record.confidence = 'unverified_mandatory';
+    let specialist = (record.new_software || []).length && (record.path === 'specialized_app' || record.path === 'nocode');
+    if (!specialist && (record.specialist_candidates || []).length && profile?.budget_monthly_usd !== 0) {
+      const candidate = record.specialist_candidates[0];
+      record.path = 'specialized_app';
+      record.new_software = [{
+        name: candidate.name,
+        url: candidate.url,
+        published_price: candidate.published_price || null,
+      }];
+      specialist = true;
+      record.unresolved.push('A specialist page describes part of this workflow. The pilot stays conditional until every mandatory capability is verified.');
+    }
+    if (!specialist) {
+      record.path = 'conditional_verify';
+      record.new_software = [];
+    }
+    record.conditions.push('Verify each unresolved mandatory capability on an official page before any software change.');
+    const { explainRecommendation } = require('./recommendation');
+    explainRecommendation(record, profile);
   }
   return record;
 }

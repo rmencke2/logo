@@ -33,7 +33,9 @@ function discoverOpportunities(profile) {
       kind,
       priority,
       complexity: item.complexity,
-      hypothesis: kind === 'confirmed' && workflow?.statement ? workflow.statement : item.hypothesis,
+      hypothesis: kind === 'confirmed' && workflow?.statement
+        ? workflow.statement
+        : (kind === 'confirmed' ? item.hypothesis : `Hypothesis, not a confirmed customer fact: ${item.hypothesis}`),
       proposed: item.proposed,
       benefits: item.benefits,
       risks: item.risks,

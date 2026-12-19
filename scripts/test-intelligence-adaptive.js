@@ -77,7 +77,7 @@ async function main() {
     assert.equal(depth.verified_claim_count, 0);
     assert.equal(inferDepth({ identity: { listing_slug: 'x' } }), 1);
 
-    const pages = [page('QuickBooks Online can create a new bill. Pricing starts at $30 per month on the Simple Start plan.')];
+    const pages = [page('QuickBooks Online can create a new bill. The `create_bill` operation is documented. Pricing starts at $30 per month on the Simple Start plan.')];
     const index = buildIndex(pagesToDocuments(pages, 'quickbooks'));
     const found = searchIndex(index, 'create a new bill');
     assert.ok(found.results.length >= 1);

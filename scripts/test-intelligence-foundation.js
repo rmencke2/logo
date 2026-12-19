@@ -70,7 +70,7 @@ async function main() {
     persist: true,
     fetchPage: async (url) => ({
       url,
-      text: 'QuickBooks Online can list invoices. Create invoices from the sales form. Pricing starts at $30 per month. A person should review bills before publish.',
+      text: 'QuickBooks Online can list invoices. The `list_invoices` operation is documented. Create invoices from the sales form. Pricing starts at $30 per month. A person should review bills before publish.',
       links: [],
       bytes: 120,
       retrieved_at: '2026-12-19T09:00:00.000Z',
@@ -81,6 +81,7 @@ async function main() {
   assert.ok(record.claims.some((claim) => claim.verification_status === 'vendor_declared'));
   assert.ok(record.claims.some((claim) => claim.verification_status === 'documentation_supported' && claim.source_url && claim.retrieved_at && claim.excerpt));
   assert.ok(record.claims.filter((claim) => claim.verification_status === 'documentation_supported').every((claim) => claim.source_url && claim.excerpt));
+  assert.ok(record.claims.filter((claim) => /^Documentation mentions /.test(claim.text || '')).every((claim) => claim.verification_status !== 'documentation_supported'));
   assert.ok(!record.claims.some((claim) => (claim.capability_ids || []).includes('create_unpaid_supplier_bill') && claim.verification_status === 'documentation_supported' && /sales form/.test(claim.excerpt)));
 
   const stored = readStore({ dir });
@@ -121,6 +122,7 @@ async function main() {
   const qbo = match.candidates.find((item) => item.slug === 'quickbooks');
   assert.ok(qbo);
   assert.notEqual(qbo.recommendation, 'supported');
+  assert.ok(record.claims.filter((claim) => /^Documentation mentions /.test(claim.text || '')).every((claim) => claim.verification_status === 'unverified'));
   assert.ok(qbo.mandatory_unknown.includes('create_unpaid_supplier_bill') || qbo.mandatory_conditional.includes('create_unpaid_supplier_bill'));
   assert.ok(match.candidates.some((item) => item.slug === 'manual-process'));
 

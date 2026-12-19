@@ -4,6 +4,7 @@ const { runAssessment } = require('./pipeline');
 const { loadRegistry, loadPrompt } = require('./promptRegistry');
 const { validateWorkflows, validatePlans, interpretEvaluation } = require('./schemas');
 const { checkReport } = require('./quality');
+const { renderHtml } = require('./html');
 const { completionCeilingUsd, roundUsd } = require('./pricing');
 const { commercialTerms } = require('./finance');
 const { researchOpportunity } = require('./research');
@@ -51,7 +52,10 @@ function labeled(prefix, value) {
 }
 
 function titleFor(report, id) {
-  return report.opportunities.find((item) => item.id === id)?.title || id;
+  const item = (report.opportunities || []).find((entry) => entry.id === id);
+  if (!item) return id;
+  if (item.kind && item.kind !== 'confirmed') return `Hypothesis, not a confirmed customer fact: ${item.title}`;
+  return item.title;
 }
 
 function labelUnknownPrices(report, dropped) {
@@ -104,10 +108,11 @@ function composeMarkdown(report, prose) {
   lines.push('## Opportunities');
   lines.push('');
   for (const item of report.opportunities) {
-    lines.push(`### ${item.title}`);
+    lines.push(`### ${item.kind && item.kind !== 'confirmed' ? `Hypothesis, not a confirmed customer fact: ${item.title}` : item.title}`);
     lines.push('');
     const hypothesis = item.hypothesis || '';
-    lines.push(item.kind && item.kind !== 'confirmed' ? `Hypothesis, not a confirmed customer fact: ${hypothesis}` : hypothesis);
+    const labeled = /hypothesis, not a confirmed customer fact|did not confirm/i.test(hypothesis);
+    lines.push(item.kind && item.kind !== 'confirmed' && !labeled ? `Hypothesis, not a confirmed customer fact: ${hypothesis}` : hypothesis);
     if (item.problem) lines.push(item.problem);
     if (item.proposal) lines.push(item.proposal);
     if (item.oversight) lines.push(item.oversight);
@@ -258,10 +263,12 @@ function appendOpportunityBriefs(lines, report) {
     const finance = (report.finance || []).find((item) => item.opportunity_id === id);
     const graph = (report.workflows || []).find((item) => item.id === id);
     if (!opportunity || !row) continue;
-    lines.push(`### ${opportunity.title}`);
+    lines.push(`### ${opportunity.kind && opportunity.kind !== 'confirmed' ? `Hypothesis, not a confirmed customer fact: ${opportunity.title}` : opportunity.title}`);
     lines.push('');
+    const hypothesis = opportunity.hypothesis || opportunity.title;
+    const labeled = /hypothesis, not a confirmed customer fact|did not confirm/i.test(hypothesis || '');
     const problem = opportunity.kind && opportunity.kind !== 'confirmed'
-      ? `Hypothesis, not a confirmed customer fact: ${opportunity.hypothesis || opportunity.title}`
+      ? (labeled ? hypothesis : `Hypothesis, not a confirmed customer fact: ${hypothesis}`)
       : (opportunity.problem || opportunity.hypothesis || 'The customer described this workflow.');
     lines.push(`Customer problem: ${problem}`);
     lines.push(`Recommended path: ${design?.canonical?.next_action || design?.recommended || 'No canonical recommendation yet.'}`);
@@ -284,6 +291,9 @@ function appendOpportunityBriefs(lines, report) {
     const discovered = row.discovery?.discovered || [];
     if (discovered.length) {
       lines.push(`Candidates researched beyond the current stack: ${discovered.map((item) => item.name).join(', ')}. None is selected by listing status or enrichment depth.`);
+      for (const item of discovered.filter((entry) => entry.availability === 'not_public')) {
+        lines.push(`${item.name}: Not available for public use; do not send it customer data.`);
+      }
     }
     if (graph?.current_process) lines.push(`Current process: ${graph.current_process}`);
     if (row.implementation_pattern) {
@@ -722,7 +732,12 @@ async function runPremiumAssessment(input, options = {}) {
         });
         continue;
       }
-      if (item.problem) target.problem = String(item.problem);
+      if (item.problem) {
+        const problem = String(item.problem);
+        target.problem = target.kind && target.kind !== 'confirmed' && !/hypothesis|not a confirmed|did not confirm/i.test(problem)
+          ? `Hypothesis, not a confirmed customer fact: ${problem}`
+          : problem;
+      }
       if (item.proposal) target.proposal = String(item.proposal);
       if (item.oversight) target.oversight = String(item.oversight);
     }
@@ -818,8 +833,15 @@ async function runPremiumAssessment(input, options = {}) {
     const records = report.designs.map((item) => {
       const proposal = (research?.recommendations || []).find((entry) => entry.opportunity_id === item.opportunity_id);
       const evidence = (report.external_research || []).find((entry) => entry.opportunity_id === item.opportunity_id);
+      const opportunity = (report.opportunities || []).find((entry) => entry.id === item.opportunity_id);
+      const packetRow = (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id);
+      item.mandatory_capabilities = opportunity?.mandatory_capabilities || item.mandatory_capabilities || [];
+      item.candidate_names = [
+        ...(packetRow?.discovery?.discovered || []).map((entry) => entry.name || entry.slug),
+        ...(item.alternatives || []).map((entry) => entry.name || entry),
+      ].filter(Boolean);
       const record = reconcileRecommendation(item, proposal, evidence, retain, report.profile);
-      applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id));
+      applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id), report.profile);
       item.canonical = record;
       item.recommended = record.path;
       return record;
@@ -852,6 +874,7 @@ async function runPremiumAssessment(input, options = {}) {
     applyAdvisory(records, report.advisory_review);
     for (const record of records) {
       if (record.advisory_changed) explainRecommendation(record, report.profile);
+      applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === record.opportunity_id), report.profile);
     }
     for (const design of report.designs) {
       const record = records.find((item) => item.opportunity_id === design.opportunity_id);
@@ -932,7 +955,7 @@ async function runPremiumAssessment(input, options = {}) {
     report.methodology.prompts = manifest.prompts;
     const conflicts = narrativeConflicts(report.markdown, report.recommendations || []);
     manifest.recommendation_conflicts = conflicts;
-    const quality = checkReport(report);
+    const quality = checkReport(report, { renderedText: renderHtml(report) });
     if (conflicts.length) {
       quality.acceptable = false;
       quality.failures.push(...conflicts);

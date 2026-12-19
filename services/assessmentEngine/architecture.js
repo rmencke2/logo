@@ -80,8 +80,9 @@ function design(profile, opportunity, research) {
 
   let recommended = 'configure_existing';
   if (opportunity.id !== 'billing-lookup' && byId.mcp_agent.status === 'conditional' && profile.technical === 'engineering' && !regionBlocked && !auBlocked) {
-    recommended = 'mcp_agent';
-    byId.mcp_agent.status = 'recommended';
+    recommended = 'configure_existing';
+    byId.mcp_agent.status = 'conditional';
+    byId.configure_existing.status = 'recommended';
   } else if (byId.configure_existing.status === 'candidate') {
     byId.configure_existing.status = 'recommended';
   } else {

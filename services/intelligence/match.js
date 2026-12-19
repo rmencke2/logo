@@ -4,11 +4,15 @@ const { latestRecords } = require('./store');
 const { verifiedLike } = require('./schema');
 const { CONSEQUENTIAL } = require('./capabilities');
 
+function genericPhraseClaim(claim) {
+  return /^(Documentation mentions |Documentation describes )/i.test(String(claim?.text || ''));
+}
+
 function capabilityState(records, capabilityId) {
   const claims = records.flatMap((record) => (record.claims || []).map((claim) => ({ claim, record })));
   const hits = claims.filter((item) => (item.claim.capability_ids || []).includes(capabilityId));
   if (!hits.length) return { state: 'unknown', claims: [] };
-  const supported = hits.filter((item) => verifiedLike(item.claim.verification_status));
+  const supported = hits.filter((item) => verifiedLike(item.claim.verification_status) && !genericPhraseClaim(item.claim));
   if (supported.length) return { state: 'supported', claims: supported.map((item) => item.claim) };
   const declared = hits.filter((item) => item.claim.verification_status === 'vendor_declared');
   if (declared.length) return { state: 'conditional', claims: declared.map((item) => item.claim) };
@@ -49,16 +53,15 @@ function matchOpportunity(opportunity, options = {}) {
       else unknown.push(cap);
     }
     const optionalSupported = optional.filter((cap) => capabilityState([record], cap).state === 'supported');
-    if (!supported.length && !conditional.length && !optionalSupported.length) continue;
+    const inStack = stack.has(String(slug).toLowerCase())
+      || stack.has(String(record.identity?.product?.name || '').toLowerCase());
+    if (!inStack && !supported.length && !conditional.length && !optionalSupported.length) continue;
 
     const mandatoryOk = mandatory.every((cap) => supported.includes(cap));
     const hasConditionalMandatory = conditional.length > 0 || unknown.length > 0;
     let recommendation = 'alternative';
     if (mandatoryOk) recommendation = 'supported';
     else if (supported.length || conditional.length) recommendation = 'conditional';
-
-    const inStack = stack.has(String(slug).toLowerCase())
-      || stack.has(String(record.identity?.product?.name || '').toLowerCase());
 
     candidates.push({
       slug,
