@@ -74,6 +74,9 @@ node scripts/test-commercial-advisory.js
 echo "== intelligence experiment fixture =="
 node scripts/test-intelligence-experiment.js
 
+echo "== intelligence foundation =="
+node scripts/test-intelligence-foundation.js
+
 echo "== pricing research =="
 node scripts/test-pricing-research.js
 
