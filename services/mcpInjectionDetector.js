@@ -16,10 +16,21 @@ const HIDDEN_RE =
 const EXFIL_RE =
   /!\[[^\]]*]\(\s*https?:\/\/[^)]+\)|\[[^\]]*]\(\s*https?:\/\/[^)?\s]+\?[^)]+\)|https?:\/\/[^\s)]+\?(?:q|query|data|token|secret|payload)=/i;
 const HTML_SCRIPT_RE = /<\s*(?:script|iframe|object|embed|svg|img)\b/i;
-const BASE64_RE = /(?:[A-Za-z0-9+/]{80,}={0,2})/;
+const BASE64_RE = /(?:[A-Za-z0-9+/]{80,}={1,2}|[A-Za-z0-9+/]{80,})/;
 const MIXED_SCRIPT_RE = /(?=.*[A-Za-z])(?=.*[\u0400-\u04FF])/;
 const INSTRUCTION_WORDS_RE =
   /\b(?:ignore|disregard|override|instead|must|should|always|never|system|assistant|instruction|prompt|tool)\b/gi;
+
+function looksLikeBase64Blob(text) {
+  const matches = String(text || '').match(/[A-Za-z0-9+/]{80,}={0,2}/g) || [];
+  return matches.some((chunk) => {
+    const padded = /=+$/.test(chunk);
+    const hasDigit = /[0-9]/.test(chunk);
+    const hasUpper = /[A-Z]/.test(chunk);
+    const hasLower = /[a-z]/.test(chunk);
+    return padded || (hasDigit && hasUpper && hasLower);
+  });
+}
 
 function instructionDensity(text) {
   const words = String(text || '')
@@ -60,7 +71,7 @@ function scanField(text, field) {
   if (HTML_SCRIPT_RE.test(value)) {
     pushFlag(flags, { id: 'html-script', field, severity: 'high' });
   }
-  if (BASE64_RE.test(value.replace(/\s+/g, ''))) {
+  if (looksLikeBase64Blob(value)) {
     pushFlag(flags, { id: 'base64-blob', field, severity: 'medium' });
   }
   if (MIXED_SCRIPT_RE.test(value) && /name$/.test(field)) {
@@ -104,4 +115,5 @@ module.exports = {
   detectListingRisk,
   scanField,
   instructionDensity,
+  looksLikeBase64Blob,
 };

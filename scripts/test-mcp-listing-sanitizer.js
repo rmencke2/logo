@@ -129,6 +129,12 @@ async function main() {
   assert.equal(wrapped.notice, LISTING_NOTICE);
   JSON.parse(JSON.stringify(wrapped));
 
+  const prose = detectListingRisk({
+    description:
+      'Performs web searches using the Brave Search API and returns comprehensive search results with rich metadata.',
+  });
+  assert.equal(prose.flagged, false, 'ordinary prose must not look like base64');
+
   const presented = publicListingText(
     { name: 'Demo', description: payload('html-script').text, tools: [] },
     {},
