@@ -16,13 +16,13 @@ function capabilityState(records, capabilityId) {
 }
 
 function priceFor(record) {
-  const prices = (record.claims || []).filter((claim) => claim.kind === 'pricing' && claim.amount != null);
+  const prices = (record.claims || []).filter((claim) => claim.kind === 'pricing' && claim.amount != null && claim.verification_status !== 'unverified');
   if (!prices.length) return { status: 'unknown', amount: null, currency: null };
   const first = prices[0];
   return {
-    status: first.geography === 'unspecified' || first.plan === 'unknown' ? 'published_applicability_unknown' : 'published_on_page',
+    status: first.geography === 'unspecified' || !first.plan || first.plan === 'unknown' ? 'published_applicability_unknown' : 'published_on_page',
     amount: first.amount,
-    currency: first.currency,
+    currency: first.currency === '$' ? 'USD' : first.currency,
     unit: first.unit,
     source_url: first.source_url,
     contractual: false,

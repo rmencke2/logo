@@ -1,0 +1,762 @@
+{
+  "generated_at": "2026-12-19T09:54:54.315Z",
+  "live_reports": false,
+  "phase_5a_records": 25,
+  "phase_5b_records": 25,
+  "changes": [
+    {
+      "business": "harbor-ledger",
+      "process": "Supplier bill capture and posting",
+      "slug": "google-drive",
+      "before": "absent",
+      "after": "conditional",
+      "newly_supported": [
+        "human_approval"
+      ],
+      "commercial_before": null,
+      "commercial_after": {
+        "status": "unknown",
+        "amount": null,
+        "currency": null
+      }
+    },
+    {
+      "business": "harbor-ledger",
+      "process": "Supplier bill capture and posting",
+      "slug": "klaviyo",
+      "before": "absent",
+      "after": "conditional",
+      "newly_supported": [
+        "human_approval"
+      ],
+      "commercial_before": null,
+      "commercial_after": {
+        "status": "published_on_page",
+        "amount": 0,
+        "currency": "USD",
+        "unit": "plan",
+        "source_url": "https://www.klaviyo.com/pricing",
+        "contractual": false
+      }
+    },
+    {
+      "business": "harbor-ledger",
+      "process": "Client document filing",
+      "slug": "google-drive",
+      "before": "conditional",
+      "after": "conditional",
+      "newly_supported": [
+        "read_files"
+      ],
+      "commercial_before": {
+        "status": "unknown",
+        "amount": null,
+        "currency": null
+      },
+      "commercial_after": {
+        "status": "unknown",
+        "amount": null,
+        "currency": null
+      }
+    },
+    {
+      "business": "northline-goods",
+      "process": "Order-status customer support",
+      "slug": "klaviyo",
+      "before": "absent",
+      "after": "conditional",
+      "newly_supported": [
+        "human_approval"
+      ],
+      "commercial_before": null,
+      "commercial_after": {
+        "status": "published_on_page",
+        "amount": 0,
+        "currency": "USD",
+        "unit": "plan",
+        "source_url": "https://www.klaviyo.com/pricing",
+        "contractual": false
+      }
+    },
+    {
+      "business": "northline-goods",
+      "process": "Order-status customer support",
+      "slug": "google-drive",
+      "before": "absent",
+      "after": "conditional",
+      "newly_supported": [
+        "human_approval"
+      ],
+      "commercial_before": null,
+      "commercial_after": {
+        "status": "unknown",
+        "amount": null,
+        "currency": null
+      }
+    },
+    {
+      "business": "fieldnote",
+      "process": "Support reply drafting",
+      "slug": "google-drive",
+      "before": "absent",
+      "after": "conditional",
+      "newly_supported": [
+        "human_approval"
+      ],
+      "commercial_before": null,
+      "commercial_after": {
+        "status": "unknown",
+        "amount": null,
+        "currency": null
+      }
+    },
+    {
+      "business": "fieldnote",
+      "process": "Support reply drafting",
+      "slug": "klaviyo",
+      "before": "absent",
+      "after": "conditional",
+      "newly_supported": [
+        "human_approval"
+      ],
+      "commercial_before": null,
+      "commercial_after": {
+        "status": "published_on_page",
+        "amount": 0,
+        "currency": "USD",
+        "unit": "plan",
+        "source_url": "https://www.klaviyo.com/pricing",
+        "contractual": false
+      }
+    },
+    {
+      "business": "fieldnote",
+      "process": "Sales note capture",
+      "slug": "intercom",
+      "before": "conditional",
+      "after": "conditional",
+      "newly_supported": [
+        "search_contacts"
+      ],
+      "commercial_before": {
+        "status": "published_applicability_unknown",
+        "amount": 19,
+        "currency": "USD",
+        "unit": "Seat",
+        "source_url": "https://www.intercom.com/",
+        "contractual": false
+      },
+      "commercial_after": {
+        "status": "published_on_page",
+        "amount": 19,
+        "currency": "USD",
+        "unit": "seat/month",
+        "source_url": "https://www.intercom.com/pricing",
+        "contractual": false
+      }
+    },
+    {
+      "business": "fieldnote",
+      "process": "Sales note capture",
+      "slug": "google-drive",
+      "before": "absent",
+      "after": "conditional",
+      "newly_supported": [
+        "human_approval"
+      ],
+      "commercial_before": null,
+      "commercial_after": {
+        "status": "unknown",
+        "amount": null,
+        "currency": null
+      }
+    },
+    {
+      "business": "fieldnote",
+      "process": "Sales note capture",
+      "slug": "klaviyo",
+      "before": "absent",
+      "after": "conditional",
+      "newly_supported": [
+        "human_approval"
+      ],
+      "commercial_before": null,
+      "commercial_after": {
+        "status": "published_on_page",
+        "amount": 0,
+        "currency": "USD",
+        "unit": "plan",
+        "source_url": "https://www.klaviyo.com/pricing",
+        "contractual": false
+      }
+    }
+  ],
+  "unsupported_positive_mandatory_matches": [],
+  "before": [
+    {
+      "business_id": "harbor-ledger",
+      "rows": [
+        {
+          "process": "Supplier bill capture and posting",
+          "candidates": [
+            {
+              "slug": "gmail",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "extract_document_data",
+                "create_unpaid_supplier_bill"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "quickbooks",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "create_unpaid_supplier_bill"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "extract_document_data",
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            }
+          ]
+        },
+        {
+          "process": "Client document filing",
+          "candidates": [
+            {
+              "slug": "google-drive",
+              "recommendation": "conditional",
+              "mandatory_supported": [],
+              "mandatory_conditional": [
+                "read_files",
+                "list_files"
+              ],
+              "mandatory_unknown": [],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "business_id": "northline-goods",
+      "rows": [
+        {
+          "process": "Order-status customer support",
+          "candidates": [
+            {
+              "slug": "gmail",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "retrieve_orders"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "shopify",
+              "recommendation": "conditional",
+              "mandatory_supported": [],
+              "mandatory_conditional": [
+                "retrieve_orders"
+              ],
+              "mandatory_unknown": [
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "business_id": "fieldnote",
+      "rows": [
+        {
+          "process": "Support reply drafting",
+          "candidates": [
+            {
+              "slug": "intercom",
+              "recommendation": "conditional",
+              "mandatory_supported": [],
+              "mandatory_conditional": [
+                "list_support_conversations"
+              ],
+              "mandatory_unknown": [
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "published_applicability_unknown",
+                "amount": 19,
+                "currency": "USD",
+                "unit": "Seat",
+                "source_url": "https://www.intercom.com/",
+                "contractual": false
+              }
+            },
+            {
+              "slug": "gmail",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "list_support_conversations"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            }
+          ]
+        },
+        {
+          "process": "Sales note capture",
+          "candidates": [
+            {
+              "slug": "hubspot",
+              "recommendation": "conditional",
+              "mandatory_supported": [],
+              "mandatory_conditional": [
+                "search_contacts"
+              ],
+              "mandatory_unknown": [
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "intercom",
+              "recommendation": "conditional",
+              "mandatory_supported": [],
+              "mandatory_conditional": [
+                "search_contacts"
+              ],
+              "mandatory_unknown": [
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "published_applicability_unknown",
+                "amount": 19,
+                "currency": "USD",
+                "unit": "Seat",
+                "source_url": "https://www.intercom.com/",
+                "contractual": false
+              }
+            },
+            {
+              "slug": "gmail",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "search_contacts"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "business_id": "harbor-ledger",
+      "rows": [
+        {
+          "process": "Supplier bill capture and posting",
+          "candidates": [
+            {
+              "slug": "gmail",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "extract_document_data",
+                "create_unpaid_supplier_bill"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "google-drive",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "extract_document_data",
+                "create_unpaid_supplier_bill"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "quickbooks",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "create_unpaid_supplier_bill"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "extract_document_data",
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "published_on_page",
+                "amount": 0,
+                "currency": "USD",
+                "unit": "subscription",
+                "source_url": "https://quickbooks.intuit.com/pricing/",
+                "contractual": false
+              }
+            },
+            {
+              "slug": "klaviyo",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "extract_document_data",
+                "create_unpaid_supplier_bill"
+              ],
+              "commercial": {
+                "status": "published_on_page",
+                "amount": 0,
+                "currency": "USD",
+                "unit": "plan",
+                "source_url": "https://www.klaviyo.com/pricing",
+                "contractual": false
+              }
+            }
+          ]
+        },
+        {
+          "process": "Client document filing",
+          "candidates": [
+            {
+              "slug": "google-drive",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "read_files"
+              ],
+              "mandatory_conditional": [
+                "list_files"
+              ],
+              "mandatory_unknown": [],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "business_id": "northline-goods",
+      "rows": [
+        {
+          "process": "Order-status customer support",
+          "candidates": [
+            {
+              "slug": "gmail",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "retrieve_orders"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "klaviyo",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "retrieve_orders"
+              ],
+              "commercial": {
+                "status": "published_on_page",
+                "amount": 0,
+                "currency": "USD",
+                "unit": "plan",
+                "source_url": "https://www.klaviyo.com/pricing",
+                "contractual": false
+              }
+            },
+            {
+              "slug": "shopify",
+              "recommendation": "conditional",
+              "mandatory_supported": [],
+              "mandatory_conditional": [
+                "retrieve_orders"
+              ],
+              "mandatory_unknown": [
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "published_on_page",
+                "amount": 0,
+                "currency": "USD",
+                "unit": "month",
+                "source_url": "https://www.shopify.com/pricing",
+                "contractual": false
+              }
+            },
+            {
+              "slug": "google-drive",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "retrieve_orders"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "business_id": "fieldnote",
+      "rows": [
+        {
+          "process": "Support reply drafting",
+          "candidates": [
+            {
+              "slug": "intercom",
+              "recommendation": "conditional",
+              "mandatory_supported": [],
+              "mandatory_conditional": [
+                "list_support_conversations"
+              ],
+              "mandatory_unknown": [
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "published_on_page",
+                "amount": 19,
+                "currency": "USD",
+                "unit": "seat/month",
+                "source_url": "https://www.intercom.com/pricing",
+                "contractual": false
+              }
+            },
+            {
+              "slug": "gmail",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "list_support_conversations"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "google-drive",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "list_support_conversations"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "klaviyo",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "list_support_conversations"
+              ],
+              "commercial": {
+                "status": "published_on_page",
+                "amount": 0,
+                "currency": "USD",
+                "unit": "plan",
+                "source_url": "https://www.klaviyo.com/pricing",
+                "contractual": false
+              }
+            }
+          ]
+        },
+        {
+          "process": "Sales note capture",
+          "candidates": [
+            {
+              "slug": "hubspot",
+              "recommendation": "conditional",
+              "mandatory_supported": [],
+              "mandatory_conditional": [
+                "search_contacts"
+              ],
+              "mandatory_unknown": [
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "intercom",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "search_contacts"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "human_approval"
+              ],
+              "commercial": {
+                "status": "published_on_page",
+                "amount": 19,
+                "currency": "USD",
+                "unit": "seat/month",
+                "source_url": "https://www.intercom.com/pricing",
+                "contractual": false
+              }
+            },
+            {
+              "slug": "gmail",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "search_contacts"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "google-drive",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "search_contacts"
+              ],
+              "commercial": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              }
+            },
+            {
+              "slug": "klaviyo",
+              "recommendation": "conditional",
+              "mandatory_supported": [
+                "human_approval"
+              ],
+              "mandatory_conditional": [],
+              "mandatory_unknown": [
+                "search_contacts"
+              ],
+              "commercial": {
+                "status": "published_on_page",
+                "amount": 0,
+                "currency": "USD",
+                "unit": "plan",
+                "source_url": "https://www.klaviyo.com/pricing",
+                "contractual": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

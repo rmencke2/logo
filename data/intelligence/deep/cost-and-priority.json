@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-12-19T10:55:00+01:00",
+  "model": "gpt-6.2-sol",
+  "budget_ceiling_usd": 5,
+  "measured_runs": [
+    { "run": "first_pilot", "model_cost_usd": 0.5297, "note": "Three products failed persistence on missing currency." },
+    { "run": "second_pilot", "model_cost_usd": 0.6159 },
+    { "run": "shopify_reruns", "model_cost_usd": 0.1234 },
+    { "run": "final_pilot", "model_cost_usd": 0.7545, "latency_ms": 620702 }
+  ],
+  "total_model_cost_usd": 2.0235,
+  "final_pilot_average_usd_per_product": 0.0755,
+  "catalog_estimates_from_final_average": [
+    { "products": 100, "estimated_model_usd": 7.55 },
+    { "products": 1000, "estimated_model_usd": 75.5 },
+    { "products": 10000, "estimated_model_usd": 755 }
+  ],
+  "estimate_note": "These estimates use the final 10-product average list-price cost. They are not a catalog run and they exclude retrieval time.",
+  "prioritization": {
+    "factors": [
+      "assessment_relevance",
+      "customer_demand",
+      "catalog_popularity_when_measured",
+      "documentation_completeness",
+      "missing_capability_importance",
+      "verification_status",
+      "freshness"
+    ],
+    "next_candidates_not_enriched": [
+      "salesforce",
+      "netsuite",
+      "slack",
+      "n8n"
+    ],
+    "no_full_catalog_run": true
+  }
+}

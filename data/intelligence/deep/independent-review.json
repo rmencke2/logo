@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-19T10:55:00+01:00",
+  "independent": true,
+  "reviewer_role": "independent_agent_not_extractor_author",
+  "owner_review_required": true,
+  "rounds": [
+    {
+      "round": 1,
+      "subject": "first validated deep pilot before page-storage and excerpt repairs",
+      "claims_checked": 187,
+      "accurate": 124,
+      "inaccurate": 63,
+      "accuracy": 0.663,
+      "verdict": "reject",
+      "note": "Systematic failures: truncated stored pages, excerpts missing from stored text, amount-only prices promoted to named plans."
+    },
+    {
+      "round": 2,
+      "subject": "rerun with fuller stored pages and excerpt validation",
+      "claims_checked": 199,
+      "accurate": 183,
+      "inaccurate": 16,
+      "accuracy": 0.92,
+      "verdict": "reject",
+      "note": "All 199 excerpts were present in stored pages. Sixteen documentation-supported claims still used excerpts that did not support the specific claim. False unknowns and omitted documented prices remained."
+    }
+  ],
+  "after_review_repair": {
+    "independent": false,
+    "note": "The extractor author downgraded the 16 flagged claims and added official Gmail and Drive approval excerpts. That repair was not independently re-reviewed. Human owner review is still required. Independent acceptance is not claimed."
+  }
+}

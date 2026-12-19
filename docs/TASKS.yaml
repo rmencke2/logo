@@ -254,6 +254,30 @@ tasks:
       it and fails the V2 PDF. Live Harbor reports have been generated and rejected.
       See docs/assessment/PHASE_5A_HANDOFF.md. Northline and Fieldnote stay unstarted.
 
+  - id: ASSESS-P5B
+    title: Deep vendor and capability intelligence
+    depends_on: [ASSESS-P5A]
+    owner: lead
+    status: review
+    acceptance:
+      - Ten real catalog products deeply enriched
+      - Claims keep source URL, excerpt, retrieval time, and verification status
+      - Independent or owner-reviewed accuracy results recorded
+      - Capability matching compared with Phase 5A without regenerating assessments
+      - bash scripts/verify-native.sh passes
+      - No deploy, no live billing, and no unrestricted catalog backfill
+    evidence:
+      - docs/assessment/PHASE_5B_RESULTS.md
+      - data/intelligence/deep/profiles/
+      - data/intelligence/deep/independent-review.json
+      - data/intelligence/matching-5b/
+    blockers:
+      - Human review is required before done
+    notes: >
+      Implemented on cursor/phase-5b-deep-intelligence-34b4 from the Phase 5A branch.
+      Independent review scored 183/199 on the validated run and still rejected remaining
+      unsupported claims. Author repair followed. Independent acceptance is not claimed.
+
   - id: ASSESS-P5A
     title: Influzer Intelligence Foundation
     depends_on: []

@@ -1,0 +1,1269 @@
+{
+  "listing_slug": "intercom",
+  "product": {
+    "id": "intercom",
+    "name": "Intercom",
+    "protocol": "mcp"
+  },
+  "vendor": {
+    "id": "intercom",
+    "name": "Intercom",
+    "host": "developers.intercom.com"
+  },
+  "protocol": "mcp",
+  "tier": 2,
+  "generated_at": "2026-12-19T09:51:55.240Z",
+  "commercial_overview": {
+    "pricing_status": "published_applicability_unknown",
+    "plans": [
+      {
+        "text": "Essential advertises a new-customer rate of $19 per seat per month when paid annually, with $29 shown alongside it.",
+        "plan": "Essential",
+        "amount": 19,
+        "currency": "$",
+        "unit": "seat/month",
+        "billing_period": "annual",
+        "geography": null,
+        "limitations": "New-customer offer; its duration and renewal price are not stated.",
+        "source_url": "https://www.intercom.com/pricing",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Advanced lists $85 per seat per month when paid annually.",
+        "plan": "Advanced",
+        "amount": 85,
+        "currency": "$",
+        "unit": "seat/month",
+        "billing_period": "annual",
+        "geography": null,
+        "limitations": "Seat price excludes separate usage charges.",
+        "source_url": "https://www.intercom.com/pricing",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Expert lists $132 per seat per month when paid annually.",
+        "plan": "Expert",
+        "amount": 132,
+        "currency": "$",
+        "unit": "seat/month",
+        "billing_period": "annual",
+        "geography": null,
+        "limitations": "Seat price excludes separate usage charges.",
+        "source_url": "https://www.intercom.com/pricing",
+        "verification_status": "documentation_supported"
+      }
+    ]
+  },
+  "business_capability_matrix": [
+    {
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "text": "Documentation mentions search contacts.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "excerpt": "ith its ticket details: state, type, title and other ticket attributes. The ticket number shown in the Inbox (such as `#123`) is not an id and doesn't find the ticket --- #### **search_contacts** Search contacts by IDs, name, email, phone, custom attributes, or email domain with flexible matching options. **Pagination Support:** - Results are paginated with up to 150",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "text": "Documentation mentions search help articles.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "excerpt": "e`: Page number to retrieve (default 1) - `per_page`: Articles per page (1-150, default 25) Uses page-based pagination. Response includes `pages` with `total_pages`. --- #### **search_articles** Search for articles in the Intercom Help Center. At least one search parameter must be provided. **Key Parameters:** - `phrase`: Free-text search across article title and bod",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "The Intercom helpdesk provides an omnichannel inbox, AI-powered ticketing, and Copilot for support teams.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://www.intercom.com/",
+      "excerpt": "With an omnichannel inbox, AI-powered ticketing, and Copilot working alongside your human team",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Intercom hosts an authenticated remote MCP server.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "excerpt": "Intercom hosts a remote MCP server that follows the authenticated remote MCP specification",
+      "scope": "product"
+    }
+  ],
+  "technical_capability_matrix": [
+    {
+      "text": "list_conversations: List Intercom conversations",
+      "capability_ids": [
+        "list_support_conversations"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "get_conversation: Get a conversation thread",
+      "capability_ids": [
+        "read_support_conversation"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "search_contacts: Search Intercom contacts",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "add_note: Add an internal note to a conversation",
+      "capability_ids": [
+        "add_internal_note"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "search_articles: Search help center articles",
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions search contacts.",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions search help articles.",
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation names the operation get_conversation.",
+      "capability_ids": [
+        "read_support_conversation"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation names the operation search_contacts.",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation names the operation search_articles.",
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes search contacts.",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes search help articles.",
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool search_conversations searches conversations with filters for source, author, state, assignment, and timing.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool get_conversation retrieves a single conversation by ID, including all conversation parts and metadata.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool search_contacts searches by IDs, name, email, phone, custom attributes, or email domain.",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool search_articles searches Intercom Help Center articles.",
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    }
+  ],
+  "supported_integrations": [
+    {
+      "text": "Fin can be used with an existing helpdesk such as Salesforce, Hubspot, or Freshdesk.",
+      "source_url": "https://www.intercom.com/pricing",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "mcp_and_webmcp_operations": [
+    {
+      "text": "list_conversations: List Intercom conversations",
+      "capability_ids": [
+        "list_support_conversations"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "mcp"
+    },
+    {
+      "text": "get_conversation: Get a conversation thread",
+      "capability_ids": [
+        "read_support_conversation"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "mcp"
+    },
+    {
+      "text": "search_contacts: Search Intercom contacts",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "mcp"
+    },
+    {
+      "text": "add_note: Add an internal note to a conversation",
+      "capability_ids": [
+        "add_internal_note"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "mcp"
+    },
+    {
+      "text": "search_articles: Search help center articles",
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "mcp"
+    },
+    {
+      "text": "Documentation names the operation get_conversation.",
+      "capability_ids": [
+        "read_support_conversation"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "mcp"
+    },
+    {
+      "text": "Documentation names the operation search_contacts.",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "mcp"
+    },
+    {
+      "text": "Documentation names the operation search_articles.",
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "mcp"
+    },
+    {
+      "text": "The MCP tool search_conversations searches conversations with filters for source, author, state, assignment, and timing.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool get_conversation retrieves a single conversation by ID, including all conversation parts and metadata.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool search_contacts searches by IDs, name, email, phone, custom attributes, or email domain.",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool search_articles searches Intercom Help Center articles.",
+      "capability_ids": [
+        "search_help_articles"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "scope": "product"
+    }
+  ],
+  "pricing_and_licensing": [
+    {
+      "id": "17b6fa8c1f94ddb0",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $19 Per Seat. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/",
+      "excerpt": "$19 Per Seat",
+      "excerpt_hash": "5dc17768ab05ca0ac5fa8aa2eb254685634ec67e71f9c343cdec1b7b1bd5dac1",
+      "retrieved_at": "2026-12-19T09:50:45.652Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "unspecified",
+      "currency": "USD",
+      "amount": 19,
+      "unit": "Seat",
+      "usage_limit": null,
+      "commitment": "unknown",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "9a28c563e8601825",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $19per seat. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$19per seat",
+      "excerpt_hash": "ae952a0c6bdf9016f5c7bdae8bda9dd3e8d76b05357272c657a6a75ccf8ed766",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 19,
+      "unit": "seat",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "680b651ae9ede8ab",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price $85per seat for plan growing. This is not a customer contract.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$85per seat",
+      "excerpt_hash": "8fd28995bdc8d5734a60a49bff95b214484a84d7f24ebda6a945a38d1b866334",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "growing",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 85,
+      "unit": "seat",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "7920124fd184cf2c",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $132per seat. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$132per seat",
+      "excerpt_hash": "3d41214c87e3e9fc18fbebf1b8a37ea5da4c97ce171d979dca3e4a6eb0a3ce4c",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 132,
+      "unit": "seat",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "8fdbcba0a45c4a0e",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $90.09/mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$90.09/mo",
+      "excerpt_hash": "01ff14aa58cf97a2ccf3564e1cfdb46a80816445e0f10b45d5bf2386552c29cb",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 90.09,
+      "unit": "month",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "38cc4bb58d4a5915",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $19.00/mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$19.00/mo",
+      "excerpt_hash": "44665f3fcefeedb32e3aa727f2e53d2c536302ba69d08fe31e6aa6b62a44eca1",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 19,
+      "unit": "month",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "cdc5fa35de11973e",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $109.09/mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$109.09/mo",
+      "excerpt_hash": "279bc791d88be32645005865e5b6be1df1d24517fbe2c02e0f456a314fd19cec",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 109.09,
+      "unit": "month",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "b51add1deea7e772",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $65/mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$65/mo",
+      "excerpt_hash": "f2d5f3166baa40973e3fbce5105ec203fbd51e3c243e6f1bd100b84d92d85c81",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 65,
+      "unit": "month",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "90081e0590d2f9e0",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $99/month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$99/month",
+      "excerpt_hash": "3d2d14759e40176c69b2777b90f0b8e8029a38f606a7612d22a9618059404ded",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 99,
+      "unit": "month",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "c631e7cc53ac96e4",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $100/month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$100/month",
+      "excerpt_hash": "61e813c0fcede6e1fe91e38a6ed1f9da3c0054e82f109c34cddcc5b4f0c43782",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Intercom",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 100,
+      "unit": "month",
+      "usage_limit": "6,000 credits",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "04c72baa9ed20da7",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Essential advertises a new-customer rate of $19 per seat per month when paid annually, with $29 shown alongside it.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "## Essential Pay annually Customer support for individuals, startups, and small businesses. Intercom helpdesk $29$19per seat/mo New customers save 35%",
+      "excerpt_hash": "5ec479e7084439ff7f0a34f7d7cc4bba801a22a6a294083f6fb98e5dce10b052",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "Essential",
+      "version": null,
+      "geography": null,
+      "limitations": "New-customer offer; its duration and renewal price are not stated.",
+      "billing_period": "annual",
+      "currency": "$",
+      "amount": 19,
+      "unit": "seat/month",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "ce662db864ed1ae2",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Advanced lists $85 per seat per month when paid annually.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "## Advanced Pay annually Powerful automation and assignment tools for growing support teams. Intercom helpdesk $85per seat/mo",
+      "excerpt_hash": "3d1bbc4d6dca5bfb5f843b307b16cfc894a35aac2ffd8f61a03f72ff8a99e105",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "Advanced",
+      "version": null,
+      "geography": null,
+      "limitations": "Seat price excludes separate usage charges.",
+      "billing_period": "annual",
+      "currency": "$",
+      "amount": 85,
+      "unit": "seat/month",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "79f853c8faf63d30",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Expert lists $132 per seat per month when paid annually.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "## Expert Pay annually Collaboration and security features for large support teams. Intercom helpdesk $132per seat/mo",
+      "excerpt_hash": "812e0e807c5e3f89dc5cc36af6711bc5892f9231e367e9f7363c61dc7a6780e6",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "Expert",
+      "version": null,
+      "geography": null,
+      "limitations": "Seat price excludes separate usage charges.",
+      "billing_period": "annual",
+      "currency": "$",
+      "amount": 132,
+      "unit": "seat/month",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "8ba4cf35083fa7e8",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Fin AI Agent lists $0.99 per outcome on all Intercom helpdesk plans.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "## Fin AI Agent on all plans for$0.99 per outcome",
+      "excerpt_hash": "11ccb259a057dbd4e0e616664fe9430ba98a48e33cae08b3c708fea5f593d6a0",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "Essential, Advanced, Expert",
+      "version": null,
+      "geography": null,
+      "limitations": "At most one outcome is charged per conversation, and the outcome is refunded if the conversation is reopened. Downgraded after evidence validation: plan_not_in_excerpt",
+      "billing_period": null,
+      "currency": "$",
+      "amount": 0.99,
+      "unit": "outcome",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product",
+      "validation_failures": [
+        "plan_not_in_excerpt"
+      ]
+    },
+    {
+      "id": "8ecabf5d2ad7e7a8",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Fin for an existing helpdesk lists $0.99 per outcome with no seat charges or setup, integration, or platform fees.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "- $0.99 per outcome - Minimum monthly commitment applies (e.g. 50 outcomes) - No seat costs - No setup, integration, or platform fees",
+      "excerpt_hash": "9d49821aecba85e336a0ee0073d75c8cdbbfbe8aee20209509e15836d364a6f8",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "Fin AI Agent",
+      "version": null,
+      "geography": null,
+      "limitations": "A minimum monthly commitment applies; 50 outcomes is an example, not a universal minimum. Downgraded after evidence validation: plan_not_in_excerpt",
+      "billing_period": null,
+      "currency": "$",
+      "amount": 0.99,
+      "unit": "outcome",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product",
+      "validation_failures": [
+        "plan_not_in_excerpt"
+      ]
+    },
+    {
+      "id": "81e9db9384ceaa5a",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Fin Voice lists $1.99 per voice outcome.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "Fin Voice is available at $1.99 per voice outcome.",
+      "excerpt_hash": "f77a511083176410edc158e9c78335ea77dd08e234eb5fbd99ec162785738c3e",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": "Plan applicability is unknown, so this is not a verified commercial plan.",
+      "billing_period": null,
+      "currency": "$",
+      "amount": 1.99,
+      "unit": "voice outcome",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "83ef428a857aa227",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "The Pro add-on starts at $100 per workspace per month and includes analysis of 500 conversations.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "From$100per workspace/mo Includes analysis of 500 conversations.",
+      "excerpt_hash": "309cc78f580fa3b0b3f280703cb821ef1d279ae057d88d2f0797d654f560005b",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "Pro",
+      "version": null,
+      "geography": null,
+      "limitations": "Starting price; charges above the included volume are not stated. Downgraded after evidence validation: plan_not_in_excerpt",
+      "billing_period": null,
+      "currency": "$",
+      "amount": 100,
+      "unit": "workspace/month",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product",
+      "validation_failures": [
+        "plan_not_in_excerpt"
+      ]
+    },
+    {
+      "id": "182d80bb5e8afaad",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "The Copilot add-on lists unlimited usage at $29 per teammate per month.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "$29per teammate/mo Unlimited usage",
+      "excerpt_hash": "a18271680a2c7a3c1196ce5f8c7ace562095545876e5c4f3dec7df1161b87516",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "Copilot",
+      "version": null,
+      "geography": null,
+      "limitations": "Downgraded after evidence validation: plan_not_in_excerpt",
+      "billing_period": null,
+      "currency": "$",
+      "amount": 29,
+      "unit": "teammate/month",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product",
+      "validation_failures": [
+        "plan_not_in_excerpt"
+      ]
+    },
+    {
+      "id": "af0ad508d45f820f",
+      "subject_type": "mcp_server",
+      "subject_id": "intercom",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Proactive Support Plus starts at $99 per workspace per month and includes 500 messages sent per month.",
+      "source_url": "https://www.intercom.com/pricing",
+      "excerpt": "From$99per workspace/mo Includes 500 messages sent/mo",
+      "excerpt_hash": "50c77a8921e20c587dd021fab3eedc05910f3496636fe52f31bab0c0ae895c0b",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Intercom",
+      "plan": "Proactive Support Plus",
+      "version": null,
+      "geography": null,
+      "limitations": "Starting price; charges above the included volume are not stated. Downgraded after evidence validation: plan_not_in_excerpt",
+      "billing_period": null,
+      "currency": "$",
+      "amount": 99,
+      "unit": "workspace/month",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product",
+      "validation_failures": [
+        "plan_not_in_excerpt"
+      ]
+    }
+  ],
+  "implementation_requirements": [
+    {
+      "text": "Intercom hosts an authenticated remote MCP server.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "excerpt": "Intercom hosts a remote MCP server that follows the authenticated remote MCP specification",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "Intercom MCP authenticates and authorizes all data access.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "excerpt": "**Secure Access**: All data access is authenticated and authorized",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "security_and_limitations": [
+    {
+      "text": "Intercom MCP supports US- and EU-hosted workspaces, but not AU-hosted workspaces.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "excerpt": "The Intercom MCP server is available for US and EU hosted workspaces. AU hosted workspaces are not yet supported.",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "claim_id": "5938d565fcaf5516",
+      "kind": "capability",
+      "text": "Documentation mentions search contacts.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:45.581Z",
+      "excerpt": "ith its ticket details: state, type, title and other ticket attributes. The ticket number shown in the Inbox (such as `#123`) is not an id and doesn't find the ticket --- #### **search_contacts** Search contacts by IDs, name, email, phone, custom attributes, or email domain with flexible matching options. **Pagination Support:** - Results are paginated with up to 150",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "aa140c8a65701015",
+      "kind": "capability",
+      "text": "Documentation mentions search help articles.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:45.581Z",
+      "excerpt": "e`: Page number to retrieve (default 1) - `per_page`: Articles per page (1-150, default 25) Uses page-based pagination. Response includes `pages` with `total_pages`. --- #### **search_articles** Search for articles in the Intercom Help Center. At least one search parameter must be provided. **Key Parameters:** - `phrase`: Free-text search across article title and bod",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "e50ac66120ab0782",
+      "kind": "operation",
+      "text": "Documentation names the operation get_conversation.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:45.581Z",
+      "excerpt": "results in current page - `conversations`: Array of conversation objects - `pages`: Pagination metadata (when available) - `_note`: Helpful hint when more pages exist --- #### **get_conversation** Retrieve a single conversation by ID with complete details including all conversation parts and metadata. **Required Parameters:** - `id`: A raw numeric ID (e.g., `12345`), t",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "25e5201d2e08b95f",
+      "kind": "operation",
+      "text": "Documentation names the operation search_contacts.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:45.581Z",
+      "excerpt": "ith its ticket details: state, type, title and other ticket attributes. The ticket number shown in the Inbox (such as `#123`) is not an id and doesn't find the ticket --- #### **search_contacts** Search contacts by IDs, name, email, phone, custom attributes, or email domain with flexible matching options. **Pagination Support:** - Results are paginated with up to 150",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "ebe495fda4fba7e7",
+      "kind": "operation",
+      "text": "Documentation names the operation search_articles.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:45.581Z",
+      "excerpt": "e`: Page number to retrieve (default 1) - `per_page`: Articles per page (1-150, default 25) Uses page-based pagination. Response includes `pages` with `total_pages`. --- #### **search_articles** Search for articles in the Intercom Help Center. At least one search parameter must be provided. **Key Parameters:** - `phrase`: Free-text search across article title and bod",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "236096570ff67b29",
+      "kind": "identity",
+      "text": "Intercom is a customer-service helpdesk with a natively integrated AI agent, Fin.",
+      "source_url": "https://www.intercom.com/",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "Intercom is the only helpdesk with a natively integrated AI Agent, [Fin](https://fin.ai).",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "28b3f25b598faeb6",
+      "kind": "capability",
+      "text": "The Intercom helpdesk provides an omnichannel inbox, AI-powered ticketing, and Copilot for support teams.",
+      "source_url": "https://www.intercom.com/",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "With an omnichannel inbox, AI-powered ticketing, and Copilot working alongside your human team",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "These are helpdesk capabilities, not MCP operations."
+    },
+    {
+      "claim_id": "d09becdee08c7647",
+      "kind": "integration",
+      "text": "Fin can be used with an existing helpdesk such as Salesforce, Hubspot, or Freshdesk.",
+      "source_url": "https://www.intercom.com/pricing",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "Use Fin with an existing helpdesk such as Salesforce, Hubspot, or Freshdesk.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Fin AI Agent",
+      "limitations": "This offering does not include the Intercom helpdesk."
+    },
+    {
+      "claim_id": "26baeb1b68086ade",
+      "kind": "implementation",
+      "text": "Intercom hosts an authenticated remote MCP server.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "Intercom hosts a remote MCP server that follows the authenticated remote MCP specification",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "4cae5cbea087eff0",
+      "kind": "limitation",
+      "text": "Intercom MCP supports US- and EU-hosted workspaces, but not AU-hosted workspaces.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "The Intercom MCP server is available for US and EU hosted workspaces. AU hosted workspaces are not yet supported.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Use the endpoint that matches the workspace hosting region."
+    },
+    {
+      "claim_id": "62e0f5a34a8a0afc",
+      "kind": "permission",
+      "text": "Intercom MCP authenticates and authorizes all data access.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "**Secure Access**: All data access is authenticated and authorized",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "a2761e8e1651f240",
+      "kind": "operation",
+      "text": "The MCP tool search_conversations searches conversations with filters for source, author, state, assignment, and timing.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "#### **search_conversations** Search conversations by specific IDs with advanced filtering options including source type, author details, state, assignment fields (team_assignee_id, admin_assignee_id), and timing statistics.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This documents search_conversations, not a tool named list_conversations."
+    },
+    {
+      "claim_id": "75ad2e5e2670efe3",
+      "kind": "operation",
+      "text": "The MCP tool get_conversation retrieves a single conversation by ID, including all conversation parts and metadata.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "#### **get_conversation** Retrieve a single conversation by ID with complete details including all conversation parts and metadata.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "The identifier must resolve to a numeric conversation ID. A ticket's displayed Inbox number is not its ID."
+    },
+    {
+      "claim_id": "89510b729f43c599",
+      "kind": "operation",
+      "text": "The MCP tool search_contacts searches by IDs, name, email, phone, custom attributes, or email domain.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "#### **search_contacts** Search contacts by IDs, name, email, phone, custom attributes, or email domain with flexible matching options.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Paginated results default to 5 items per page and allow up to 150."
+    },
+    {
+      "claim_id": "b6d3bf0b219fc3e9",
+      "kind": "operation",
+      "text": "The MCP tool search_articles searches Intercom Help Center articles.",
+      "source_url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "#### **search_articles** Search for articles in the Intercom Help Center. At least one search parameter must be provided.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "At least one search parameter is required."
+    },
+    {
+      "claim_id": "04c72baa9ed20da7",
+      "kind": "pricing",
+      "text": "Essential advertises a new-customer rate of $19 per seat per month when paid annually, with $29 shown alongside it.",
+      "source_url": "https://www.intercom.com/pricing",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "## Essential Pay annually Customer support for individuals, startups, and small businesses. Intercom helpdesk $29$19per seat/mo New customers save 35%",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Essential",
+      "limitations": "New-customer offer; its duration and renewal price are not stated."
+    },
+    {
+      "claim_id": "ce662db864ed1ae2",
+      "kind": "pricing",
+      "text": "Advanced lists $85 per seat per month when paid annually.",
+      "source_url": "https://www.intercom.com/pricing",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "## Advanced Pay annually Powerful automation and assignment tools for growing support teams. Intercom helpdesk $85per seat/mo",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Advanced",
+      "limitations": "Seat price excludes separate usage charges."
+    },
+    {
+      "claim_id": "79f853c8faf63d30",
+      "kind": "pricing",
+      "text": "Expert lists $132 per seat per month when paid annually.",
+      "source_url": "https://www.intercom.com/pricing",
+      "retrieved_at": "2026-12-19T09:50:46.614Z",
+      "excerpt": "## Expert Pay annually Collaboration and security features for large support teams. Intercom helpdesk $132per seat/mo",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Expert",
+      "limitations": "Seat price excludes separate usage charges."
+    }
+  ],
+  "unknown_or_unresolved": [
+    "The supplied MCP documentation excerpt does not verify tools named list_conversations or add_note.",
+    "MCP plan eligibility, separate MCP charges, and exact per-tool permission scopes are not established.",
+    "The pricing excerpt shows a dollar sign but does not identify an ISO currency code or the geography to which the prices apply.",
+    "Monthly-payment seat rates, Essential promotion duration and renewal terms, and customer-specific contract pricing are not established.",
+    "The calculator amounts are scenario estimates, not independently applicable plan rates.",
+    "pricing_status:Published annual-payment seat rates, usage rates, and add-on prices are available; MCP-specific pricing is not disclosed in the supplied excerpts.",
+    "A published price was found without a confirmed plan, geography, or customer type.",
+    "A published price lacks confirmed plan, geography, or customer-type applicability."
+  ],
+  "sources": [
+    {
+      "url": "https://developers.intercom.com/docs/guides/mcp",
+      "retrieved_at": "2026-12-19T09:50:45.581Z",
+      "bytes": 33930,
+      "role": "documentation",
+      "excerpt": "# Model Context Protocol (MCP)\n\nLearn how to use the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction) to enable AI agents to securely access and interact with your Intercom data whenever helpful.\n\n**Region availability**\n\nThe Intercom MCP server is available for US and EU hosted workspaces. AU hosted workspaces are not yet supported. Connect using the endpoint that matches your workspace's hosted region — see the connection URLs below.\n\n## What is Model Context Protoc"
+    },
+    {
+      "url": "https://www.intercom.com/",
+      "retrieved_at": "2026-12-19T09:50:45.652Z",
+      "bytes": 21347,
+      "role": "documentation",
+      "excerpt": "---\nurl: https://www.intercom.com\ntitle: \"Intercom | A complete system for human and AI customer service\"\ndescription: \"Intercom is the only helpdesk with a natively integrated AI Agent, Fin, meaning every customer conversation improves the next one, enabling perfect experiences that were never possible before.\"\n---\n\nOver 2,000 five-star reviews on\n\n# A complete system for  \nAI and human  \ncustomer service\n\nIntercom is the only helpdesk with a natively integrated AI Agent, [Fin](https://fin.ai)."
+    },
+    {
+      "url": "https://www.intercom.com/pricing",
+      "retrieved_at": "2026-12-19T09:50:45.746Z",
+      "bytes": 16062,
+      "role": "pricing",
+      "excerpt": "---\nurl: https://www.intercom.com/pricing\ntitle: \"Intercom Pricing | Plans for every team size\"\ndescription: \"Explore Intercom pricing plans. AI-first customer service platform with Essential, Advanced, and Expert plans. Fin AI Agent included. Start your free trial.\"\n---\n\n# Intercom helpdesk plans with Fin AI Agent built in\n\nA complete human and AI support system with simple, transparent pricing.\n\n[14-day cardless free trial](https://www.intercom.com/signup?solution_id=29)\n\nIntercom helpdesk+Fin"
+    },
+    {
+      "url": "https://developers.intercom.com/docs",
+      "retrieved_at": "2026-12-19T09:50:45.983Z",
+      "bytes": 6624,
+      "role": "documentation",
+      "excerpt": "# Overview\n\nThe Intercom Developer Platform is a suite of [SDKs](/docs/build-an-integration/learn-more/rest-apis/sdks-plugins) and [APIs](/docs/references/2.11/introduction) for building apps that connect with Intercom. You can use these apps to extend the functionality of Intercom or to integrate Intercom with other services.\n\n**New to Intercom?**\n\nFor more information about Intercom products, [visit our main website](https://www.intercom.com/) or read [our user documentation](https://www.inter"
+    },
+    {
+      "url": "https://developers.intercom.com/",
+      "retrieved_at": "2026-12-19T09:50:46.139Z",
+      "bytes": 3608,
+      "role": "documentation",
+      "excerpt": "# Intercom for Developers\n\n## Integrate with Intercom by building apps on the complete [AI customer service platform](https://www.intercom.com). Create seamless customized experiences in the Intercom Help Desk and Messenger using our APIs and SDKS.\n\n[Start building](/docs) [See App Store](https://www.intercom.com/app-store)\n\n## Install Intercom\n\nOn Web, iOS, Android, and more\n\nMake sure the Messenger is available everywhere your customers are. Customize the UI, configure user interactions, or se"
+    },
+    {
+      "url": "https://developers.intercom.com/docs/build-an-integration/counts/admin-conversations.md",
+      "retrieved_at": "2026-12-19T09:50:46.421Z",
+      "bytes": 2252,
+      "role": "documentation",
+      "excerpt": "# Admin Conversations Count Model\n\n### Admin Conversation Count Object\n\nThe admin conversation count supplies per Admin counts\n\n| Attribute | Type | Description |\n| --- | --- | --- |\n| type | string | _value is 'count'_ |\n| conversation | object | Contains counts related to admins |\n| conversation.admin | array | Contains and array of objects detailing each Admin |\n| conversation.admin.open | number | Contains the number of open conversations for the Admin |\n| conversation.admin.closed | number "
+    },
+    {
+      "url": "https://developers.intercom.com/docs/build-an-integration/counts/company-tag-counts.md",
+      "retrieved_at": "2026-12-19T09:50:46.508Z",
+      "bytes": 4274,
+      "role": "documentation",
+      "excerpt": "# Company User/Segment/Tag Count Model\n\n### Company User/Segment/Tag Count Object\n\n| Attribute | Type | Description |\n| --- | --- | --- |\n| type | string | _value is 'count'_ |\n| company | object | Contains a field called segment containing segment counts |\n| company.segment | array | Contains a list of segment objects their name and their number of companies tagged |\n| company.tag | array | Contains a list of tag objects with their name and their number of companies tagged |\n| company.user | ar"
+    },
+    {
+      "url": "https://developers.intercom.com/docs/build-an-integration/counts/company-user-counts.md",
+      "retrieved_at": "2026-12-19T09:50:46.609Z",
+      "bytes": 2116,
+      "role": "documentation",
+      "excerpt": "# App Total Count Model\n\nYou can use the API to get counts of users and companies filtered by certain criteria.\n\nCounts are a legacy way to periodically obtain data for the purposes of tracking rates of change in contact and company data.\n\n### Workspace Total Count Object\n\nThe total count object contains the summary of the following fields in a workspace, -\n\n| Attribute | Type | Description |\n| --- | --- | --- |\n| type | string | _value is 'count.hash'_ |\n| company | object | Contains the number"
+    }
+  ],
+  "fetch_failures": [
+    {
+      "url": "https://developers.intercom.com/pricing",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://developers.intercom.com/index.html.md",
+      "reason": "duplicate_content",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "duplicate_content"
+      }
+    },
+    {
+      "url": "https://developers.intercom.com/docs.md",
+      "reason": "duplicate_content",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "duplicate_content"
+      }
+    }
+  ],
+  "model_cost_usd": 0.0731
+}
