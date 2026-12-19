@@ -247,11 +247,30 @@ tasks:
       - An independent reviewer scores it with reasons
       - Northline and Fieldnote stay unstarted until the owner approves Harbor
     blockers:
-      - No model provider is configured. Available secrets are deploy credentials only.
+      - No generated Harbor report has reached 85/100. The best rejected fixture score is 77.
+      - Independent review is missing. Human review is required.
     notes: >
       The golden pack is vendored for evaluation only. The starter checker passes
-      it and fails the V2 PDF. The quality gate is in CI. The candidate is not
-      generated.
+      it and fails the V2 PDF. Live Harbor reports have been generated and rejected.
+      See docs/assessment/PHASE_5A_HANDOFF.md. Northline and Fieldnote stay unstarted.
+
+  - id: ASSESS-P5A
+    title: Influzer Intelligence Foundation
+    depends_on: []
+    owner: lead
+    status: todo
+    acceptance:
+      - Read docs/assessment/PHASE_5A_HANDOFF.md before editing
+      - Existing URLs, MCP contracts, finance, rubric weights, and the 85 gate stay unchanged
+      - A verified claim stores source URL, retrieval time, and verification status
+      - Submission enrichment does not block an otherwise valid submission
+      - Unsafe URLs are rejected before fetch
+      - bash scripts/verify-native.sh passes
+      - No deploy, no live billing, and no unrestricted catalog backfill
+    blockers: []
+    notes: >
+      Not started. Do not begin with a database rewrite. The proposed schema is in
+      docs/assessment/VENDOR_INTELLIGENCE_REVIEW.md. Human review is required before done.
 
   - id: ASSESS-P1
     title: Free preview, premium report, sandbox $49 entitlement

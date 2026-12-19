@@ -71,6 +71,9 @@ node scripts/test-recommendation-consistency.js
 echo "== commercial advisory =="
 node scripts/test-commercial-advisory.js
 
+echo "== intelligence experiment fixture =="
+node scripts/test-intelligence-experiment.js
+
 echo "== pricing research =="
 node scripts/test-pricing-research.js
 

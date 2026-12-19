@@ -36,6 +36,42 @@ assert.equal(pricingRecord.new_software.length, 0);
 assert.ok(/pricing page/.test(pricingRecord.unresolved.join(' ')));
 assert.equal(/Spark/.test(pricingRecord.next_action), false);
 
+const helpArticle = {
+  name: 'Upload invoices to AutoEntry',
+  url: 'https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry',
+  evidence_status: 'fetched_page',
+  suitable_for_recommendation: true,
+  excerpt: 'Forward the invoice or receipt as an attachment. Review the bill before publishing.',
+};
+const helpRecord = reconcileRecommendation({
+  opportunity_id: 'supplier-bills',
+  recommended: 'specialized_app',
+  paths: [],
+  alternatives: [],
+}, {
+  path: 'specialized_app',
+  consider: ['AutoEntry'],
+  retain: ['QuickBooks Online'],
+}, { pages: [helpArticle] }, ['QuickBooks Online']);
+assert.equal(helpRecord.new_software.some((item) => item.name === 'AutoEntry'), true);
+
+const blogArticle = {
+  ...helpArticle,
+  name: 'AutoEntry bill roundup',
+  url: 'https://example.com/articles/autoentry-bills',
+};
+const blogRecord = reconcileRecommendation({
+  opportunity_id: 'supplier-bills',
+  recommended: 'specialized_app',
+  paths: [],
+  alternatives: [],
+}, {
+  path: 'specialized_app',
+  consider: ['AutoEntry'],
+  retain: ['QuickBooks Online'],
+}, { pages: [blogArticle] }, ['QuickBooks Online']);
+assert.equal(blogRecord.new_software.length, 0);
+
 const capability = {
   name: 'Spark email drafts',
   url: 'https://sparkmailapp.com/help/drafts',
