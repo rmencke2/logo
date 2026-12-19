@@ -36,8 +36,12 @@ function isPrivateIp(ip) {
   const raw = String(ip || '').trim().toLowerCase();
   if (!raw) return true;
   if (raw === '::1' || raw === '::' || raw === '0.0.0.0') return true;
-  if (raw.startsWith('fc') || raw.startsWith('fd') || raw.startsWith('fe80') || raw.startsWith('64:ff9b:')) {
+  if (raw.startsWith('fc') || raw.startsWith('fd') || raw.startsWith('64:ff9b:')) {
     return true;
+  }
+  if (net.isIPv6(raw)) {
+    const first = parseInt(raw.split(':')[0] || '0', 16);
+    if (first >= 0xfe80 && first <= 0xfebf) return true;
   }
 
   const mapped = mappedIpv4(raw);
