@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 18 Dec 2026 (Europe/Rome), after the WebMCP Trust & Quality tiers were retuned to webmcp-trust-2.
+Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package, the ChatGPT plugin / MCP App category, and the WebMCP Trust & Quality tiers retuned to webmcp-trust-2.
 
 ## Current milestone
 
@@ -20,6 +20,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 - `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0006-scope-cut.md`
 - `docs/decisions/0007-commercial-slice-without-live-billing.md`
+- `docs/decisions/0008-ai-business-assessment.md` — $49 implementation-plan hypothesis. Samples are not a release.
 
 ## Risks and blockers
 
@@ -32,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-`WEBMCP-GEN`, `WEBMCP-APPS`, and `WEBMCP-TRUST` are in review. The directory category `chatgpt-plugin-mcp-app` lists ChatGPT plugins and MCP Apps. `npm run monitor-openai-webmcp` records OpenAI's WebMCP platform row. `services/webmcp/webmcpScorer.js` (`webmcp-trust-2`) attaches a Trust & Quality score at catalog load. Strong is the high badge. Needs Review is not used for a high score with ordinary origin warnings. Human review is still required before those tasks are done. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+The owner reviews the three synthetic premium samples and `docs/assessments/sample-evaluation.md`. After a fetch of the cited pages on 18 Dec 2026, the author-scored average is 79.3 of 100. The 85 release bar is not met. The samples now name stored tools, not only product names, and the retrieval boundary is the 15,412-server directory. The business Top 100 remains the evidence-rich tier. A server outside that tier is named only when a public page loads. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. Product code for the new questionnaire and generator stays unstarted until that review. `WEBMCP-GEN`, `WEBMCP-APPS`, and `WEBMCP-TRUST` are in review. The directory category `chatgpt-plugin-mcp-app` lists ChatGPT plugins and MCP Apps. `npm run monitor-openai-webmcp` records OpenAI's WebMCP platform row. `services/webmcp/webmcpScorer.js` (`webmcp-trust-2`) attaches a Trust & Quality score at catalog load. Strong is the high badge. Needs Review is not used for a high score with ordinary origin warnings. Human review is still required before those tasks are done. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

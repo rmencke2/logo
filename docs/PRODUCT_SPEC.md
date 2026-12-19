@@ -152,3 +152,11 @@ Implementation follows existing conventions; reviewed migration if applicable; u
 ## 9. Required lead-agent handoff output
 
 After audit, return: (1) current architecture and what can be reused; (2) proposed changes with alternatives and rationale; (3) ticket backlog with dependencies, owner, effort estimate and acceptance tests; (4) migration and release strategy; (5) security/privacy risks and mitigations; (6) MVP scope cuts; (7) first PR plan. Then implement Wave 0 and the first independently testable vertical slice in staging. Update progress in repository docs and mark blocked work explicitly. Each agent must read the master spec and shared contracts before coding. Do not run overlapping migrations or edit shared contracts without lead coordination.
+
+## 10. AI Business Assessment revision (18 Dec 2026)
+
+The owner replaced the one-time assessment hypothesis of $499 with a $49 Influzer AI Business Assessment. Decision `docs/decisions/0008-ai-business-assessment.md` records that change. Sections 5.D, 5.F, and 7 stay the historical plan. Where they conflict with this section on the one-time report, this section wins. Subscription prices in those sections are unchanged and are out of scope.
+
+The paid report is a personalized implementation plan: summary, readiness rubric, opportunities, stack, comparisons, investment, deterministic labor value, a 30/60/90 roadmap, playbooks, risks, and sources. The free preview is a real summary of the same inputs, not a truncated vendor list. The current ranker remains the shipped baseline and is not the paid product.
+
+Schema: `docs/assessments/report-schema.json`. Pipeline: `docs/assessments/evidence-pipeline.md`. Gap: `docs/assessments/gap-analysis.md`. Sample reports and the score against the 85/100 bar: `docs/assessments/sample-evaluation.md`. Product code waits on the owner's review of those samples. `LIVE_BILLING` stays off.

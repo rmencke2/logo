@@ -6,12 +6,17 @@ Source of truth for status: [TASKS.yaml](./TASKS.yaml). This file is the map. Do
 
 Independent review approved the local commercial slice, the assessment pages, and the version history now on main. Nothing calls Stripe. `GATE-01` remains the stop for a live charge.
 
+The next product is the AI Business Assessment in `docs/decisions/0008-ai-business-assessment.md`. Sample reports are in review. They do not clear the 85/100 bar. Implementation tasks below stay todo.
+
 ## Graph
 
 ```
 GATE-01 owner inputs (blocked for live billing and production)
 BOOT-01, BOOT-02, CAT-01, DISC-01, ADV-01, PAY-01, ADV-02 -- done for the local path
 REL-01 -- blocked until owner sign-off
+ASSESS-P0 samples -- in review, average 75.3/100
+ASSESS-P0 build and ASSESS-P1 -- todo, after the owner accepts a sample direction
+ASSESS-P2 -- todo, after a paid path exists
 ```
 
 `PAY-01` verifies signed webhooks locally. It does not call Stripe, and a deploy must not turn on `LIVE_BILLING`.

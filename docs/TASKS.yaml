@@ -151,6 +151,80 @@ tasks:
       - Owner signoff recorded
       - No production deploy until that signoff
 
+  - id: ASSESS-P0-SAMPLES
+    title: Sample AI Business Assessments for owner review
+    depends_on: [ADV-02]
+    owner: lead
+    status: review
+    acceptance:
+      - Gap analysis, report schema, and evidence pipeline exist
+      - Three synthetic profiles produce different recommendations
+      - No invented provider, price, or verified compatibility claim
+      - Labor math is deterministic and payback is withheld when price is unknown
+      - Rubric scores are recorded, including a miss of the 85 bar
+      - Owner reviews the samples before product code starts
+    evidence:
+      - docs/assessments/gap-analysis.md
+      - docs/assessments/report-schema.json
+      - docs/assessments/evidence-pipeline.md
+      - docs/assessments/samples/01-harbor-ledger.md
+      - docs/assessments/samples/02-northline-goods.md
+      - docs/assessments/samples/03-fieldnote.md
+      - docs/assessments/sample-evaluation.md
+      - docs/decisions/0008-ai-business-assessment.md
+    blockers:
+      - Owner has not accepted or rejected the sample reports
+    notes: >
+      Written 18 Dec 2026 from the business catalog seed. No model API call.
+      Average score 75.3/100. Not a release. LIVE_BILLING unchanged.
+      Checkout code default remains 49900 cents.
+
+  - id: ASSESS-P0-BUILD
+    title: Questionnaire, taxonomy, and structured generator
+    depends_on: [ASSESS-P0-SAMPLES]
+    owner: lead
+    status: todo
+    acceptance:
+      - Version 2 input keeps version 1 reports readable
+      - Taxonomy retrieval replaces keyword overlap for new reports
+      - Unverified hard constraints stay not-confirmed
+      - Model output matches the report schema or is rejected
+      - Labor figures come from code
+      - Richer intake is not stored in production until privacy approval
+    blockers:
+      - Waiting on owner review of the three samples
+    notes: Do not start until ASSESS-P0-SAMPLES leaves review.
+
+  - id: ASSESS-P1
+    title: Free preview, premium report, sandbox $49 entitlement
+    depends_on: [ASSESS-P0-BUILD]
+    owner: lead
+    status: todo
+    acceptance:
+      - Free preview is useful without the playbooks
+      - Premium sections require assessment_report
+      - Sandbox checkout uses a configurable 4900-cent hypothesis
+      - Failed generation does not create a second charge
+      - PDF download and copyable prompts work
+      - Analytics events for the funnel are allowlisted
+      - Thirty evaluation cases record actual scores
+    blockers:
+      - Depends on the build task and on GATE-01 for any hosted charge
+    notes: Default amount stays 49900 until this task is approved. No live billing.
+
+  - id: ASSESS-P2
+    title: Cost, coverage, and conversion improvements
+    depends_on: [ASSESS-P1]
+    owner: lead
+    status: todo
+    acceptance:
+      - Paid generation stays under the $3 direct-cost target where measured
+      - Pricing coverage grows only from sourced snapshots
+      - Questionnaire changes are tied to completion measurements
+    blockers:
+      - No paid path exists yet
+    notes: Vendor dashboards and marketplace settlement stay out of this sequence.
+
   - id: WEBMCP-GEN
     title: Detect all WebMCP API generations and seed Awesome WebMCP
     depends_on: []
