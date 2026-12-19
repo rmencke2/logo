@@ -952,8 +952,6 @@ function toolResult(data, isError = false) {
 
 async function handleToolCall(name, args, ctx = {}) {
   await ensureListingSafetyReady();
-  handleToolCall.currentIp = ctx.ip || (ctx.req ? getSubmitClientIp(ctx.req) : handleToolCall.currentIp);
-  handleToolCall.probe = ctx.probe;
   switch (name) {
     case 'search_mcp_servers':
       return toolResult(searchMcpServers(args || {}));
@@ -974,10 +972,10 @@ async function handleToolCall(name, args, ctx = {}) {
     case 'generate_mcp_stack_export':
       return toolResult(generateMcpStackExport(args || {}));
     case 'submit_mcp_server': {
-      const ip = handleToolCall.currentIp || 'unknown';
+      const ip = ctx.ip || (ctx.req ? getSubmitClientIp(ctx.req) : 'unknown');
       const result = await submitMcpServer(args || {}, {
         ip,
-        probe: handleToolCall.probe,
+        probe: ctx.probe,
       });
       return toolResult(result, Boolean(result.error));
     }

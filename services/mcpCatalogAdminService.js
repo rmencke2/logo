@@ -461,8 +461,8 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
   });
   await upsertSafety(server.slug, {
     risk_flags: risk.risk_flags,
-    risk_cleared: !risk.flagged,
-    held_for_review: risk.flagged,
+    risk_cleared: true,
+    held_for_review: false,
     claimed_by: null,
   });
 

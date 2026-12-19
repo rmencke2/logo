@@ -52,6 +52,11 @@ async function main() {
       resolvePinnedAddress('cgnat.example', async () => [{ address: '100.64.1.2', family: 4 }]),
     /private/,
   );
+  await assert.rejects(
+    () =>
+      resolvePinnedAddress('linklocal.example', async () => [{ address: 'fe90::1', family: 6 }]),
+    /private/,
+  );
   const pinned = await resolvePinnedAddress('ok.example', async () => [
     { address: '93.184.216.34', family: 4 },
   ]);
