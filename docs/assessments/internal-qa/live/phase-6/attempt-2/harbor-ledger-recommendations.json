@@ -1,0 +1,475 @@
+[
+  {
+    "opportunity_id": "supplier-bills",
+    "path": "configure_existing",
+    "retain": [
+      "QuickBooks Online",
+      "Manual ledger posting by the bookkeeper"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "CorpusIQ",
+      "Zapier",
+      "n8n"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "Supplier Invoice Template | PDF, Word, Excel",
+        "url": "https://invoize.app/invoice-templates/supplier-invoice-template/"
+      },
+      {
+        "name": "How do teams reconcile purchase orders, receipts and supplier bills ...",
+        "url": "https://www.versaclouderp.com/blog/review-purchase-orders-receipts-supplier-bills/"
+      },
+      {
+        "name": "Accounting and Invoicing — Odoo 19.0 documentation",
+        "url": "https://www.odoo.com/documentation/19.0/applications/finance/accounting.html"
+      },
+      {
+        "name": "Customer invoices — Odoo 19.0 documentation",
+        "url": "https://www.odoo.com/documentation/19.0/applications/finance/accounting/customer_invoices.html"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work."
+    ],
+    "confidence": "agreed",
+    "unresolved": [
+      "No stored candidate has documentation support for: extract_document_data, create_unpaid_supplier_bill."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep QuickBooks Online, Manual ledger posting by the bookkeeper. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Confirmed workflow: One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "Stated volume: about 80 bills a month",
+        "Stated hours per week: 6",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "extract_document_data",
+        "create_unpaid_supplier_bill",
+        "human_approval"
+      ],
+      "implementation_pattern": "document-extraction-approval",
+      "mandatory_gaps": [
+        "extract_document_data",
+        "create_unpaid_supplier_bill"
+      ],
+      "candidates": [
+        {
+          "slug": "com-acjlabs-receipt-extraction",
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "extract_document_data"
+          ],
+          "evidence": [
+            {
+              "capability_id": "extract_document_data",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/acjlabs/receipt-extraction",
+              "retrieved_at": "2026-12-19T11:25:23.320Z",
+              "excerpt": "eipt & invoice extraction — applies documented AU entertainment/ITC tax-code rules per line item, returning a tax_code , a confidence , and a one-line rationale for each, not just OCR text. You supply the document; get structured JSON: vendor, line items, tax, totals — with Australian GST and ABN checksum validation built in from day one. One API call, no hand-"
+            },
+            {
+              "capability_id": "extract_document_data",
+              "verification_status": "documentation_supported",
+              "source_url": "https://raw.githubusercontent.com/acjlabs/receipt-extraction/main/README.md",
+              "retrieved_at": "2026-12-19T11:25:23.426Z",
+              "excerpt": "invoice extraction** — applies documented AU entertainment/ITC tax-code rules per line item, returning a `tax_code`, a `confidence`, and a one-line `rationale` for each, not just OCR text. You supply the document; get structured JSON: vendor, line items, tax, totals — with Australian GST and ABN checksum validation built in from day one. One API call, no hand-"
+            }
+          ]
+        },
+        {
+          "slug": "quickbooks",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "client-email-draft",
+    "path": "configure_existing",
+    "retain": [
+      "Gmail",
+      "Manual review and Send"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "Zapier"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "Pricing | The best email client for Windows and Mac | eM Client",
+        "url": "https://www.emclient.com/pricing"
+      },
+      {
+        "name": "Zoho Mail Pricing | Compare Editions",
+        "url": "https://www.zoho.com/mail/zohomail-pricing.html"
+      },
+      {
+        "name": "https://www.cnn.com › politics",
+        "url": "https://www.cnn.com/"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "Keep Gmail. No new system is required for a person to keep doing the work."
+    ],
+    "confidence": "agreed",
+    "unresolved": [
+      "No stored candidate has documentation support for: search_email."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Gmail, Manual review and Send. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Discovered hypothesis: Staff write similar status emails from the books.",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "search_email",
+        "read_email",
+        "draft_email",
+        "human_approval"
+      ],
+      "implementation_pattern": "email-classify-draft",
+      "mandatory_gaps": [
+        "search_email"
+      ],
+      "candidates": [
+        {
+          "slug": "gmail",
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "read_email",
+            "draft_email"
+          ],
+          "evidence": [
+            {
+              "capability_id": "read_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:45:16.031Z",
+              "excerpt": "local filesystem Support for HTML emails and multipart messages with both HTML and plain text versions Full support for international characters in subject lines and email content Read email messages by ID with advanced MIME structure handling Enhanced attachment display showing filenames, types, sizes, and download IDs Search emails with various criteria (subject, se"
+            },
+            {
+              "capability_id": "read_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:45:16.031Z",
+              "excerpt": "ges with both HTML and plain text versions Full support for international characters in subject lines and email content Read email messages by ID with advanced MIME structure handling Enhanced attachment display showing filenames, types, sizes, and d"
+            },
+            {
+              "capability_id": "draft_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:45:16.031Z",
+              "excerpt": "&lt;/h1&gt;&lt;p&gt;Just a reminder about our &lt;b&gt;meeting tomorrow&lt;/b&gt; at 10 AM.&lt;/p&gt;&lt;p&gt;Best regards&lt;/p&gt;&lt;/body&gt;&lt;/html&gt; \" } 2. Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments . { \"to\" : [ \" recipient@example.com \" ], \"subject\" : \" Draft Report \" , \"body\" : \" Here's the draft report f"
+            },
+            {
+              "capability_id": "draft_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:45:16.031Z",
+              "excerpt": "&lt;b&gt;meeting tomorrow&lt;/b&gt; at 10 AM.&lt;/p&gt;&lt;p&gt;Best regards&lt;/p&gt;&lt;/body&gt;&lt;/html&gt; \" } 2. Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments . { \"to\" : [ \" recipient@example.co"
+            },
+            {
+              "capability_id": "search_email",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:45:12.397Z",
+              "excerpt": "Search inbox messages"
+            }
+          ]
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "document-filing",
+    "path": "configure_existing",
+    "retain": [
+      "Google Drive",
+      "Gmail",
+      "Staff approval of the destination folder"
+    ],
+    "new_software": [],
+    "alternatives": [],
+    "verified_capabilities": [
+      {
+        "name": "QuickBooks Receipt Capture: 10 Methods Compared (2026)",
+        "url": "https://www.expensent.com/guides/quickbooks-receipt-capture-methods"
+      },
+      {
+        "name": "Source Documents | Receipts, Invoices & Proof - The Accounting Cycle",
+        "url": "https://theaccountingcycle.com/learn/source-documents"
+      },
+      {
+        "name": "Source Documents - Overview & Types of Accounting Documents",
+        "url": "https://corporatefinanceinstitute.com/resources/accounting/source-documents/"
+      },
+      {
+        "name": "https://word.cloud.microsoft",
+        "url": "https://word.cloud.microsoft/af-za/"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "Keep Google Drive, Gmail. No new system is required for a person to keep doing the work."
+    ],
+    "confidence": "agreed",
+    "unresolved": [
+      "No stored candidate has documentation support for: list_files."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Google Drive, Gmail, Staff approval of the destination folder. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Discovered hypothesis: Source files sit in Drive or email and take time to find.",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "read_files",
+        "list_files",
+        "human_approval"
+      ],
+      "implementation_pattern": "client-document-collection",
+      "mandatory_gaps": [
+        "list_files"
+      ],
+      "candidates": [
+        {
+          "slug": "google-drive",
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "read_files"
+          ],
+          "evidence": [
+            {
+              "capability_id": "read_files",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:47:26.914Z",
+              "excerpt": ". The Drive MCP server provides a standardized way for AI agents to: - **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content. - **Take action**: Create, copy, update, share, and trash files, download content, upload file revisions, reply to or resolve comment threads, and request file access. -"
+            },
+            {
+              "capability_id": "read_files",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:49:05.002Z",
+              "excerpt": "Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content."
+            },
+            {
+              "capability_id": "list_files",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:47:23.494Z",
+              "excerpt": "List files in a folder"
+            }
+          ]
+        },
+        {
+          "slug": "gmail",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "proposed-prepare-supplier-bill-details-for-human-review",
+    "path": "configure_existing",
+    "retain": [
+      "Google Drive",
+      "QuickBooks Online",
+      "Manual ledger posting by the bookkeeper"
+    ],
+    "new_software": [],
+    "alternatives": [],
+    "verified_capabilities": [],
+    "conditions": [],
+    "reasons": [],
+    "confidence": "agreed",
+    "unresolved": [],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Google Drive, QuickBooks Online, Manual ledger posting by the bookkeeper. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Discovered hypothesis: The stated workflow already involves manual retyping into QuickBooks Online. Preparing bill details for review directly addresses that work while preserving the ledger-posting gate.",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "human_approval"
+      ],
+      "implementation_pattern": null,
+      "mandatory_gaps": [],
+      "candidates": [
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  }
+]

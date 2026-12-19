@@ -1,0 +1,377 @@
+[
+  {
+    "id": "order-status",
+    "current_process": "Four support staff spend 12 hours per week in total handling about 400 order-status tickets per month. Keep Shopify for staff lookups and Gmail for replies.",
+    "bottleneck": "Staff repeatedly look up orders and compose status replies. Automated order retrieval is not verified, so the lookup stays with staff.",
+    "metrics": "Baseline: 12 team hours per week and about 400 tickets per month. Track handling time per ticket, first-response time, and escalation accuracy.",
+    "nodes": [
+      {
+        "id": "start",
+        "role": "trigger",
+        "label": "A customer order-status question arrives in Gmail"
+      },
+      {
+        "id": "lookup",
+        "role": "action",
+        "label": "Staff triage the request and manually check Shopify for status on routine inquiries"
+      },
+      {
+        "id": "route",
+        "role": "decision",
+        "label": "Is this a routine status inquiry for a verified order?"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Draft a Gmail reply using only verified order details"
+      },
+      {
+        "id": "approval",
+        "role": "approval",
+        "label": "A support agent verifies the recipient and status and approves or withholds the reply"
+      },
+      {
+        "id": "send",
+        "role": "action",
+        "label": "The agent manually sends the approved reply in Gmail"
+      },
+      {
+        "id": "sent",
+        "role": "outcome",
+        "label": "Customer receives a verified status reply"
+      },
+      {
+        "id": "escalate",
+        "role": "exception",
+        "label": "Route unmatched orders, failed lookups, refund requests, and order changes to authorized staff; make no edits or refunds in this workflow"
+      },
+      {
+        "id": "held",
+        "role": "exception",
+        "label": "Hold the rejected or unapproved reply for staff follow-up"
+      },
+      {
+        "id": "failed",
+        "role": "exception",
+        "label": "Agent checks delivery status and handles the send failure manually"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "Routine reply not sent; staff retain ownership"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "lookup",
+        "when": "Ticket received"
+      },
+      {
+        "from": "lookup",
+        "to": "route",
+        "when": "Request triaged"
+      },
+      {
+        "from": "route",
+        "to": "draft",
+        "when": "Yes"
+      },
+      {
+        "from": "route",
+        "to": "escalate",
+        "when": "No"
+      },
+      {
+        "from": "draft",
+        "to": "approval",
+        "when": "Draft ready"
+      },
+      {
+        "from": "approval",
+        "to": "send",
+        "when": "Agent approves"
+      },
+      {
+        "from": "approval",
+        "to": "held",
+        "when": "Approval withheld"
+      },
+      {
+        "from": "send",
+        "to": "sent",
+        "when": "Send succeeds"
+      },
+      {
+        "from": "send",
+        "to": "failed",
+        "when": "Send fails"
+      },
+      {
+        "from": "failed",
+        "to": "stop",
+        "when": "Failure handed off for follow-up"
+      },
+      {
+        "from": "held",
+        "to": "stop",
+        "when": "Draft remains unsent"
+      },
+      {
+        "from": "escalate",
+        "to": "stop",
+        "when": "Handed off without a routine reply"
+      }
+    ]
+  },
+  {
+    "id": "client-email-draft",
+    "current_process": "Staff may be writing similar client status emails. Confirm that pattern before piloting draft-only work in Gmail.",
+    "bottleneck": "Finding context and rewriting similar replies may take time; automated email search is not verified.",
+    "metrics": "No baseline supplied. Track time to first draft, share of drafts accepted by staff, and material correction rate.",
+    "nodes": [
+      {
+        "id": "start",
+        "role": "trigger",
+        "label": "A client message is selected for the Gmail draft pilot"
+      },
+      {
+        "id": "context",
+        "role": "action",
+        "label": "Staff read the Gmail thread and gather verified context manually"
+      },
+      {
+        "id": "route",
+        "role": "decision",
+        "label": "Is there enough verified context for a routine status draft?"
+      },
+      {
+        "id": "draft",
+        "role": "exception",
+        "label": "Prepare a Gmail draft without sending it"
+      },
+      {
+        "id": "review",
+        "role": "action",
+        "label": "Staff review the recipient, facts, and wording"
+      },
+      {
+        "id": "ready",
+        "role": "outcome",
+        "label": "Reviewed draft remains unsent; any later send is a separate manual action"
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Hand missing context and legal or payment requests to staff without drafting a routine reply"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "No routine draft or message sent"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "context",
+        "when": "Message selected"
+      },
+      {
+        "from": "context",
+        "to": "route",
+        "when": "Context reviewed"
+      },
+      {
+        "from": "route",
+        "to": "draft",
+        "when": "Yes"
+      },
+      {
+        "from": "route",
+        "to": "exception",
+        "when": "No"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft ready"
+      },
+      {
+        "from": "review",
+        "to": "ready",
+        "when": "Review complete"
+      },
+      {
+        "from": "exception",
+        "to": "stop",
+        "when": "Handed off"
+      }
+    ]
+  },
+  {
+    "id": "marketing-mail",
+    "current_process": "Klaviyo is in the existing stack. Keep marketing mail there; current campaign volume and approval practices were not supplied.",
+    "bottleneck": "No bottleneck is established. Retain the current tool and keep each campaign send under human control.",
+    "metrics": "No baseline supplied. Track campaign review time, manual sends, and sends without approval, with a target of zero unapproved sends.",
+    "nodes": [
+      {
+        "id": "start",
+        "role": "trigger",
+        "label": "Staff prepare a marketing campaign"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Prepare the campaign and intended audience in Klaviyo without enabling automatic send"
+      },
+      {
+        "id": "approval",
+        "role": "approval",
+        "label": "A person reviews the final content, links, and eligible audience and approves or withholds the send"
+      },
+      {
+        "id": "send",
+        "role": "action",
+        "label": "An authorized person manually sends the approved campaign in Klaviyo"
+      },
+      {
+        "id": "sent",
+        "role": "outcome",
+        "label": "Approved campaign sent"
+      },
+      {
+        "id": "held",
+        "role": "exception",
+        "label": "Hold the unapproved campaign for revision or cancellation"
+      },
+      {
+        "id": "failed",
+        "role": "exception",
+        "label": "Staff check delivery status and investigate the send failure before any retry"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "Campaign stopped without sending"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "draft",
+        "when": "Campaign work begins"
+      },
+      {
+        "from": "draft",
+        "to": "approval",
+        "when": "Campaign ready for review"
+      },
+      {
+        "from": "approval",
+        "to": "send",
+        "when": "Approved"
+      },
+      {
+        "from": "approval",
+        "to": "held",
+        "when": "Not approved"
+      },
+      {
+        "from": "held",
+        "to": "stop",
+        "when": "Campaign remains unsent"
+      },
+      {
+        "from": "send",
+        "to": "sent",
+        "when": "Send succeeds"
+      },
+      {
+        "from": "send",
+        "to": "failed",
+        "when": "Send fails"
+      }
+    ]
+  },
+  {
+    "id": "proposed-give-support-staff-read-only-order-status-in-sho",
+    "current_process": "Support staff regularly handle order-status questions. Their current Shopify permissions and the availability of suitable view-only access have not been confirmed.",
+    "bottleneck": "Staff need direct access to order status without gaining permissions to edit orders or issue refunds.",
+    "metrics": "Track time per lookup, lookup success rate, and escalations for access. Require zero order-edit or refund permissions on pilot accounts.",
+    "nodes": [
+      {
+        "id": "start",
+        "role": "trigger",
+        "label": "Support lead requests a Shopify read-only pilot"
+      },
+      {
+        "id": "test",
+        "role": "action",
+        "label": "An administrator tests with non-customer data that staff can view order status but cannot edit orders or issue refunds, and verifies EU residency before live use"
+      },
+      {
+        "id": "route",
+        "role": "decision",
+        "label": "Are view-only permissions and EU residency verified?"
+      },
+      {
+        "id": "enable",
+        "role": "action",
+        "label": "An administrator assigns only the verified view permissions to pilot staff"
+      },
+      {
+        "id": "ready",
+        "role": "outcome",
+        "label": "Pilot staff can look up status in Shopify without editing orders, issuing refunds, or sending messages from this workflow"
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Withhold pilot access and refer the unverified requirement or provisioning failure to the administrator"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "No new access granted; existing authorized staff continue handling lookups"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "test",
+        "when": "Pilot requested"
+      },
+      {
+        "from": "test",
+        "to": "route",
+        "when": "Verification reviewed"
+      },
+      {
+        "from": "route",
+        "to": "enable",
+        "when": "Yes"
+      },
+      {
+        "from": "route",
+        "to": "exception",
+        "when": "No"
+      },
+      {
+        "from": "enable",
+        "to": "ready",
+        "when": "View-only access provisioned successfully"
+      },
+      {
+        "from": "enable",
+        "to": "exception",
+        "when": "Provisioning fails"
+      },
+      {
+        "from": "exception",
+        "to": "stop",
+        "when": "Pilot access withheld"
+      }
+    ]
+  }
+]

@@ -1,15 +1,16 @@
 # Project status
 
-Updated: 19 Dec 2026 (Europe/Rome). Phase 5C results: `docs/assessment/PHASE_5C_RESULTS.md`.
+Updated: 19 Dec 2026 (Europe/Rome). Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`.
 
 ## Current milestone
 
-Phase 5C added local-first, demand-driven enrichment, depth levels, budgets, and a bounded adaptive benchmark. Phase 5B remains the deep-intelligence pilot. No generated Harbor report has passed the 85/100 gate. The best rejected score remains 77/100. Phase 5A, Phase 5B, and Phase 5C are in review, not done.
+Phase 6 wired stored intelligence into assessment generation and measured Harbor Ledger, Northline Goods, and Fieldnote. No generated report passed the 85/100 gate. The latest scores are 66, 65, and 68. The best rejected Harbor score remains 77/100. Phase 5A, Phase 5B, Phase 5C, and Phase 6 are in review, not done.
 
 Catalog seed, deterministic assessment, and test-mode entitlement remain behind `COMMERCIAL_ASSESSMENTS`, default off. `LIVE_BILLING` is off. Nothing in this status authorizes a deploy.
 
 ## Current branch
 
+- Phase 6 branch: `cursor/phase-6-assessment-intelligence-34b4`
 - Phase 5C branch: `cursor/phase-5c-adaptive-intelligence-34b4`
 - Phase 5B branch: `cursor/phase-5b-deep-intelligence-34b4`
 - Phase 5A branch: `cursor/phase-5a-intelligence-34b4`
@@ -37,6 +38,9 @@ Local Linux, Node v22.24.0, 19 Dec 2026.
 | 4A | 67 | `docs/assessment/PHASE_4A_COMMERCIAL_ADVISORY.md` |
 | 4B fixture run B | 77 | `docs/assessment/PHASE_4B_INTELLIGENCE_EXPERIMENT.md` |
 | 4B fixture run C | 73 | same record |
+| 6 Harbor Ledger | 66 | `docs/assessment/PHASE_6_RESULTS.md` |
+| 6 Northline Goods | 65 | same record |
+| 6 Fieldnote | 68 | same record |
 
 All of these reports are rejected internal QA. `independent` is false.
 
@@ -68,11 +72,17 @@ All of these reports are rejected internal QA. `independent` is false.
 - Feature-flagged sponsored enrichment design with live billing still off.
 - Bounded 10-product benchmark of deep, deterministic, and local-first strategies.
 
+## Implemented in Phase 6
+
+- Assessment generation reads stored intelligence, matches required capabilities, discovers products beyond the deep cohort, and reuses fresh stack records.
+- Harbor Ledger, Northline Goods, and Fieldnote were generated without profile edits and rejected below 85/100.
+- Independent commercial review judged none of the three reports worth $49.
+
 ## Still not done
 
 - Independent human review of the remaining deep claims.
 - Unrestricted catalog backfill.
-- A publishable Harbor report, and later Northline Goods and Fieldnote assessments.
+- A publishable Harbor, Northline Goods, or Fieldnote assessment.
 
 ## Decisions
 
@@ -90,7 +100,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of `docs/assessment/PHASE_5C_RESULTS.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not regenerate full assessments until the deep profiles are reviewed.
+Owner review of `docs/assessment/PHASE_6_RESULTS.md`, `docs/assessment/PHASE_6_COMMERCIAL_REVIEW.md`, and `docs/assessment/PHASE_6_INDEPENDENT_CODE_REVIEW.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected Phase 6 assessments.
 
 ## Checks
 

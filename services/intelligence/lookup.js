@@ -20,7 +20,8 @@ function pagesFromRecord(record) {
 function lookupStoredIntelligence(profile, opportunities, options = {}) {
   const records = latestRecords(options);
   const stack = new Set((profile.stack || []).map((item) => item.slug).filter(Boolean));
-  const relevant = records.filter((record) => stack.has(record.listing_slug) || stack.has(record.subject_id));
+  const extra = new Set((options.candidateSlugs || []).filter(Boolean));
+  const relevant = records.filter((record) => stack.has(record.listing_slug) || stack.has(record.subject_id) || extra.has(record.listing_slug) || extra.has(record.subject_id));
   return (opportunities || []).map((opportunity) => {
     const pages = relevant.flatMap(pagesFromRecord);
     const claims = relevant.flatMap((record) => (record.claims || []).filter((claim) => verifiedLike(claim.verification_status)));
@@ -35,7 +36,7 @@ function lookupStoredIntelligence(profile, opportunities, options = {}) {
     const gaps = claims.length ? [] : ['No verified stored intelligence for the current stack.'];
     if (options.adaptiveGaps) {
       if (missing.length) gaps.push(`Missing documentation-supported capabilities: ${missing.join(', ')}`);
-      if (stale.length) gaps.push('Stored intelligence is stale for at least one stack product.');
+      if (stale.length) gaps.push('Stored intelligence is stale for at least one researched product.');
     }
     return {
       opportunity_id: opportunity.id,

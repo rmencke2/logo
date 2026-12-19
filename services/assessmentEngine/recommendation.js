@@ -24,7 +24,8 @@ function helpHost(page) {
 
 function roundupPage(page) {
   const url = String(page?.url || '');
-  if (/\/(blog|templates|magazine)\//i.test(url)) return true;
+  if (/\/(blog|templates|magazine|legal)\//i.test(url)) return true;
+  if (/report-an-issue|\/apps\.shopify\.com\//i.test(url)) return true;
   if (/\/resources\//i.test(url) && !helpHost(page)) return true;
   // Vendor help centers often publish capability articles under /articles/.
   if (/\/articles\//i.test(url) && !helpHost(page)) return true;
@@ -43,6 +44,7 @@ function describesWorkflow(page, design) {
   if (/email|draft|gmail/.test(title)) needles.push(/draft|email|inbox|reply|template/);
   if (/bill|receipt|invoice|supplier/.test(title)) needles.push(/bill|receipt|invoice|supplier|ledger/);
   if (/file|document|drive/.test(title)) needles.push(/file|document|folder|drive/);
+  if (/order|status|shopify|ticket/.test(title)) needles.push(/order status|fulfill|fulfil|track(?:ing)? (?:an )?order|look up (?:an )?order/);
   if (!needles.length) needles.push(/workflow|process|approve/);
   return needles.some((pattern) => pattern.test(text));
 }
@@ -80,7 +82,7 @@ function retainedPage(pages, retain, design) {
   return official.find((page) => describesWorkflow(page, design)) || null;
 }
 
-function sentenceFor(path, retain, product, evidencePage) {
+function sentenceFor(path, retain, product, evidencePage, profile) {
   const kept = retain.length ? `Keep ${retain.join(', ')}.` : 'Keep the current system of record.';
   if ((path === 'configure_existing' || path === 'native_ai') && evidencePage && !product) {
     return `${kept} Next action: use the capability described on the fetched page "${evidencePage.name}". A person still approves the result. No separate product is selected. That page did not publish a price.`;
@@ -95,7 +97,10 @@ function sentenceFor(path, retain, product, evidencePage) {
     return `${kept} Next action: try ${product.name} only for the draft step, and only if a published price fits the stated budget. Sending and posting stay manual.`;
   }
   if (path === 'mcp_agent') {
-    return `${kept} Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer.`;
+    const staffing = profile?.technical === 'none'
+      ? 'this team has no engineer'
+      : 'An owner still has to review scopes and confirm who can operate the connection';
+    return `${kept} Next action: do not start with an agent connection. ${staffing}.`;
   }
   if (path === 'custom') {
     return `${kept} Next action: do not commission custom software for this workflow.`;
@@ -202,7 +207,7 @@ function explainRecommendation(record, profile, evidencePage) {
   record.comparison = comparisonFor(record, profile);
   const page = evidencePage || (record.evidence || []).find((item) => item.url && !/\/(blog|resources|templates|magazine|articles|pricing)\//i.test(item.url)) || null;
   const rejected = record.comparison.filter((item) => item.stance === 'not_selected').map((item) => item.reason);
-  record.next_action = `${sentenceFor(record.path, record.retain, record.new_software[0], page)} Why not the other paths: ${rejected.join(' ')}`;
+  record.next_action = `${sentenceFor(record.path, record.retain, record.new_software[0], page, profile)} Why not the other paths: ${rejected.join(' ')}`;
   return record;
 }
 

@@ -1,0 +1,337 @@
+[
+  {
+    "id": "order-status",
+    "current_process": "Four support staff handle order-status tickets in the current support inbox. Keep Shopify for staff lookups and keep review and sending manual.",
+    "bottleneck": "The team spends 12 hours a week on these tickets. The record does not verify automated order retrieval or show how much time lookup, drafting, and review each take.",
+    "metrics": "Baseline: about 400 tickets per month and 12 staff hours per week across four staff. Track handling time, first response time, and escalation rate.",
+    "nodes": [
+      {
+        "id": "ticket",
+        "role": "trigger",
+        "label": "An order-status ticket arrives in the current support inbox"
+      },
+      {
+        "id": "lookup",
+        "role": "action",
+        "label": "A support agent checks the request, verifies the requester, and checks the order in Shopify without changing it"
+      },
+      {
+        "id": "routine",
+        "role": "decision",
+        "label": "Can the agent verify the order and answer without a refund or order edit?"
+      },
+      {
+        "id": "escalate",
+        "role": "exception",
+        "label": "Route failed lookups, unverifiable orders, refund requests, and order edit requests to a person for separate handling"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Prepare a reply using verified order information only"
+      },
+      {
+        "id": "approve",
+        "role": "approval",
+        "label": "A support agent checks the recipient and order details and approves the reply before sending"
+      },
+      {
+        "id": "reject",
+        "role": "exception",
+        "label": "Hold the unapproved reply for correction"
+      },
+      {
+        "id": "send",
+        "role": "action",
+        "label": "The support agent manually sends the approved reply in the current support inbox"
+      },
+      {
+        "id": "send_failed",
+        "role": "exception",
+        "label": "Leave the ticket open for a support agent to resolve the send failure"
+      },
+      {
+        "id": "sent",
+        "role": "outcome",
+        "label": "Verified order-status reply sent"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "No reply sent on this path; the ticket stays with support"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ticket",
+        "to": "lookup",
+        "when": "Ticket received"
+      },
+      {
+        "from": "lookup",
+        "to": "routine",
+        "when": "Request and lookup checked"
+      },
+      {
+        "from": "routine",
+        "to": "draft",
+        "when": "Yes"
+      },
+      {
+        "from": "routine",
+        "to": "escalate",
+        "when": "No"
+      },
+      {
+        "from": "escalate",
+        "to": "stop",
+        "when": "Handed off"
+      },
+      {
+        "from": "draft",
+        "to": "approve",
+        "when": "Draft ready"
+      },
+      {
+        "from": "approve",
+        "to": "send",
+        "when": "Approved"
+      },
+      {
+        "from": "approve",
+        "to": "reject",
+        "when": "Not approved"
+      },
+      {
+        "from": "reject",
+        "to": "stop",
+        "when": "Reply held"
+      },
+      {
+        "from": "send",
+        "to": "sent",
+        "when": "Send succeeds"
+      },
+      {
+        "from": "send",
+        "to": "send_failed",
+        "when": "Send fails"
+      },
+      {
+        "from": "send_failed",
+        "to": "stop",
+        "when": "Ticket left open"
+      }
+    ]
+  },
+  {
+    "id": "client-email-draft",
+    "current_process": "Gmail is in use, but the recurring client-status email workflow and its source records are not confirmed. Keep this test draft-only; any actual send remains a separate manual step.",
+    "bottleneck": "Confirm a repeatable email category and a reliable source of status facts first. Staff supply the relevant context because automated email search is not verified.",
+    "metrics": "No baseline supplied. Measure eligible email volume, time to first draft, reviewer acceptance, and edits needed. Verify that the workflow sends zero messages.",
+    "nodes": [
+      {
+        "id": "sample",
+        "role": "trigger",
+        "label": "A staff member selects an example from a confirmed client-status email category"
+      },
+      {
+        "id": "context",
+        "role": "action",
+        "label": "Staff open the relevant Gmail thread and gather verified status facts"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Prepare an unsent Gmail draft using the supplied context"
+      },
+      {
+        "id": "review",
+        "role": "action",
+        "label": "Staff review the draft for accuracy and keep Send off"
+      },
+      {
+        "id": "ready",
+        "role": "outcome",
+        "label": "Reviewed draft remains unsent"
+      }
+    ],
+    "edges": [
+      {
+        "from": "sample",
+        "to": "context",
+        "when": "Example selected"
+      },
+      {
+        "from": "context",
+        "to": "draft",
+        "when": "Verified context supplied"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft ready"
+      },
+      {
+        "from": "review",
+        "to": "ready",
+        "when": "Review complete"
+      }
+    ]
+  },
+  {
+    "id": "marketing-mail",
+    "current_process": "Klaviyo is in the stack, but active marketing sends are not confirmed. Keep Klaviyo and make no tooling or automation changes.",
+    "bottleneck": "No marketing workload or bottleneck has been established.",
+    "metrics": "No baseline or savings estimate. If campaigns are active, establish send volume and staff time per campaign before considering changes.",
+    "nodes": [
+      {
+        "id": "campaign",
+        "role": "trigger",
+        "label": "If marketing mail is active, an existing Klaviyo campaign is ready for review"
+      },
+      {
+        "id": "approve",
+        "role": "approval",
+        "label": "A person reviews the campaign content and audience and approves any send"
+      },
+      {
+        "id": "hold",
+        "role": "exception",
+        "label": "Hold the campaign if approval is withheld or the send fails"
+      },
+      {
+        "id": "send",
+        "role": "action",
+        "label": "A person manually sends the approved campaign in Klaviyo"
+      },
+      {
+        "id": "sent",
+        "role": "outcome",
+        "label": "Campaign sent manually using the existing tool"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "Campaign not sent; no automation enabled"
+      }
+    ],
+    "edges": [
+      {
+        "from": "campaign",
+        "to": "approve",
+        "when": "Campaign ready"
+      },
+      {
+        "from": "approve",
+        "to": "send",
+        "when": "Approved"
+      },
+      {
+        "from": "approve",
+        "to": "hold",
+        "when": "Not approved"
+      },
+      {
+        "from": "send",
+        "to": "sent",
+        "when": "Send succeeds"
+      },
+      {
+        "from": "send",
+        "to": "hold",
+        "when": "Send fails"
+      },
+      {
+        "from": "hold",
+        "to": "stop",
+        "when": "Campaign held"
+      }
+    ]
+  },
+  {
+    "id": "proposed-look-up-shopify-order-status-and-draft-a-reply-f",
+    "current_process": "Pilot a read-only Shopify lookup and an unsent reply draft on the existing order-status queue. Use staff lookups until read-only integration access and EU data residency are verified. Sending, refunds, and order edits stay with people outside the pilot.",
+    "bottleneck": "Test whether lookup and drafting reduce handling time after human review. The pilot covers the same workload as order-status, not a separate source of savings.",
+    "metrics": "Compare time to reviewed draft, status accuracy, reviewer edits, and escalation accuracy against manual handling. Verify zero automated sends, refunds, and order edits.",
+    "nodes": [
+      {
+        "id": "ticket",
+        "role": "trigger",
+        "label": "A support agent selects an order-status ticket from the current support inbox for the pilot"
+      },
+      {
+        "id": "lookup",
+        "role": "action",
+        "label": "Verify the requester and read the matching order status in Shopify without changing the order"
+      },
+      {
+        "id": "eligible",
+        "role": "decision",
+        "label": "Is there a verified match for a status-only reply?"
+      },
+      {
+        "id": "escalate",
+        "role": "exception",
+        "label": "Hand failed lookups, missing or ambiguous matches, and refund or edit requests back to support"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Draft an unsent reply from the verified Shopify status"
+      },
+      {
+        "id": "review",
+        "role": "action",
+        "label": "A support agent checks the draft against the order and corrects any inaccuracies"
+      },
+      {
+        "id": "ready",
+        "role": "outcome",
+        "label": "Reviewed draft available for separate manual handling; nothing sent"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "Pilot stops without a draft, send, refund, or order edit"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ticket",
+        "to": "lookup",
+        "when": "Ticket selected"
+      },
+      {
+        "from": "lookup",
+        "to": "eligible",
+        "when": "Request and lookup checked"
+      },
+      {
+        "from": "eligible",
+        "to": "draft",
+        "when": "Yes"
+      },
+      {
+        "from": "eligible",
+        "to": "escalate",
+        "when": "No"
+      },
+      {
+        "from": "escalate",
+        "to": "stop",
+        "when": "Handed off"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft ready"
+      },
+      {
+        "from": "review",
+        "to": "ready",
+        "when": "Review complete"
+      }
+    ]
+  }
+]

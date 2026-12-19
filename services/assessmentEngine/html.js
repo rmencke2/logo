@@ -20,10 +20,10 @@ function premiumDocument(report) {
     }
     if (line.startsWith('## ')) return `<h2>${escapeHtml(line.slice(3))}</h2>`;
     if (line.startsWith('# ')) return '';
-    if (line.startsWith('- ')) return `<p>${escapeHtml(line.slice(2))}</p>`;
+    if (line.startsWith('- ')) return `<li>${escapeHtml(line.slice(2))}</li>`;
     if (!line.trim()) return '';
     return `<p>${escapeHtml(line)}</p>`;
-  }).join('\n');
+  }).join('\n').replace(/(?:<li>[\s\S]*?<\/li>\n?)+/g, (block) => `<ul>${block}</ul>`);
   const banner = liveBanner(report);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(report.company_name)} — Influzer</title>
@@ -43,6 +43,8 @@ h3 { break-after: avoid; }
 table, svg, pre { break-inside: avoid; max-width: 100%; }
 svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
 .edge-note { font-size: 10pt; margin: 2px 0; }
+ul { margin: 6px 0 12px 18px; padding: 0; }
+li { margin: 0 0 4px; }
 table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }
 th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
 .banner { background: #fff4ef; border: 1px solid #C65D3B; padding: 8px 10px; }

@@ -1,0 +1,302 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi",
+      "title": "Prepare supplier-bill drafts for bookkeeper review",
+      "objective": "Reduce manual retyping without changing who posts to the ledger.",
+      "proposal": "Pilot a review queue outside QuickBooks Online that extracts vendor, invoice number, date, and amount from supplier bills. Show the source document alongside the draft so the bookkeeper can correct it before manually entering or importing and posting the approved bill.",
+      "approach": "Within the 30-day pilot, test a representative batch in a no-code review queue. Compare manual entry time with total assisted time, including corrections and posting. Adopt only if the measured workflow is faster and keeps the bookkeeper in control.",
+      "relevance": {
+        "fields": [
+          "goals.0",
+          "workflows.supplier-bills.statement",
+          "workflows.supplier-bills.volume",
+          "workflows.supplier-bills.human_gate",
+          "stack.0.name"
+        ],
+        "reason": "The stated retyping workflow and goal make supplier bills the clearest starting point. A separate review queue preserves the existing ledger-posting gate."
+      },
+      "context": [
+        "The stated labor inputs cover supplier bills and client receipts together. The calculated $270 per week is the baseline labor cost of that combined workflow, not a supplier-bill-only estimate or projected savings."
+      ],
+      "assumptions": [
+        "Confirm the available manual entry or approved import path in QuickBooks Online before choosing a tool."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "How much of the six hours per week is spent on supplier bills rather than client receipts?",
+        "Which fields and exception checks must the bookkeeper complete before posting?",
+        "Is an approved import path available, and what is the current recurring software spend?"
+      ],
+      "constraints": [
+        "Do not grant the pilot ledger write access or enable automatic posting, sending, or refunds.",
+        "Confirm pilot tool costs fit the $200 monthly budget before any purchase."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.statement",
+            "value": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "goals.0",
+            "value": "Reduce retyping of supplier bills"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 270,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 1,
+              "hours_per_week": 6,
+              "hourly_rate_usd": 45
+            },
+            "workflow_id": "supplier-bills",
+            "result": 270
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "Reduce retyping of supplier bills"
+      ],
+      "problem": "The stated retyping workflow and goal make supplier bills the clearest starting point. A separate review queue preserves the existing ledger-posting gate.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 270,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "document-filing",
+      "title": "File source documents by client and month",
+      "objective": "Make supporting documents easier to retrieve during monthly close if retrieval friction is confirmed.",
+      "proposal": "Test a standard Drive folder and filename convention for one client and one month. Have staff confirm the client and accounting period before filing, and leave ambiguous documents in a review queue.",
+      "approach": "Observe a retrieval sample using the current process first. If it reveals friction, test the naming and folder convention on new documents before considering a broader rollout.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.1.name",
+          "stack.2.name",
+          "workflows.supplier-bills.statement"
+        ],
+        "reason": "Monthly bookkeeping and tax-ready packages create a recurring reason to retrieve bills and receipts. Gmail and Drive are available places to check for document handoffs, but the profile does not establish where documents arrive or whether retrieval is difficult."
+      },
+      "context": [
+        "Start with existing tools and validate the need before adding automation."
+      ],
+      "assumptions": [
+        "The firm can choose a pilot client whose existing access and retention rules allow a filing test."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "Where do supporting documents arrive, and how are they filed today?",
+        "Can another bookkeeper reliably find a sample of prior-month documents without asking the original filer?"
+      ],
+      "constraints": [
+        "Preserve client-specific access permissions and existing retention rules.",
+        "Do not move or delete originals during the pilot."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.1.name",
+              "stack.2.name",
+              "workflows.supplier-bills.statement"
+            ],
+            "reason": "Monthly bookkeeping and tax-ready packages create a recurring reason to retrieve bills and receipts. Gmail and Drive are available places to check for document handoffs, but the profile does not establish where documents arrive or whether retrieval is difficult."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": "document-filing",
+      "profile_facts": [],
+      "problem": "Monthly bookkeeping and tax-ready packages create a recurring reason to retrieve bills and receipts. Gmail and Drive are available places to check for document handoffs, but the profile does not establish where documents arrive or whether retrieval is difficult.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "merged",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS"
+    },
+    {
+      "id": "proposed-draft-recurring-client-emails-for-staff-review",
+      "title": "Draft recurring client emails for staff review",
+      "objective": "Reduce repetitive composition if the firm regularly sends similar client updates or document requests.",
+      "proposal": "Ask staff to identify one recurring message type. If it exists, test a reusable Gmail template with placeholders that staff fill from verified information before reviewing and sending it themselves.",
+      "approach": "Review a small set of redacted examples with staff. Create one template only if the examples show a consistent pattern, then check whether it reduces composition time without adding review effort.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.1.name",
+          "forbidden.1"
+        ],
+        "reason": "Monthly service delivery makes recurring updates or document requests plausible. Gmail provides a place to test staff-controlled drafts, while the explicit no-auto-send rule rules out unattended delivery."
+      },
+      "context": [
+        "Test after the supplier-bill pilot is underway, and only if staff can identify a genuinely repetitive message."
+      ],
+      "assumptions": [
+        "At least one message type repeats often enough for a template to be useful; this has not been established."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "Which client messages repeat across a monthly cycle, if any?",
+        "Which details should staff verify before sending, and which should never appear in a template?"
+      ],
+      "constraints": [
+        "Do not enable automatic sending.",
+        "Staff must verify the recipient, client details, and any attachments before sending."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.1.name",
+              "forbidden.1"
+            ],
+            "reason": "Monthly service delivery makes recurring updates or document requests plausible. Gmail provides a place to test staff-controlled drafts, while the explicit no-auto-send rule rules out unattended delivery."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "Monthly service delivery makes recurring updates or document requests plausible. Gmail provides a place to test staff-controlled drafts, while the explicit no-auto-send rule rules out unattended delivery.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    }
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Prepare supplier-bill drafts for bookkeeper review"
+      },
+      {
+        "title": "Test a client-and-month filing standard"
+      },
+      {
+        "title": "Draft recurring client emails for staff review"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Prepare supplier-bill drafts for bookkeeper review",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Test a client-and-month filing standard",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Draft recurring client emails for staff review",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Prepare supplier-bill drafts for bookkeeper review",
+        "duplicate_of": null
+      },
+      {
+        "title": "Test a client-and-month filing standard",
+        "duplicate_of": "document-filing"
+      },
+      {
+        "title": "Draft recurring client emails for staff review",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Prepare supplier-bill drafts for bookkeeper review",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Test a client-and-month filing standard",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Draft recurring client emails for staff review",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Prepare supplier-bill drafts for bookkeeper review",
+        "priority": "candidate"
+      },
+      {
+        "title": "Test a client-and-month filing standard",
+        "priority": "candidate"
+      },
+      {
+        "title": "Draft recurring client emails for staff review",
+        "priority": "candidate"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Prepare supplier-bill drafts for bookkeeper review",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Test a client-and-month filing standard",
+        "classification": "discovered",
+        "status": "merged"
+      },
+      {
+        "title": "Draft recurring client emails for staff review",
+        "classification": "discovered",
+        "status": "accepted"
+      }
+    ]
+  }
+}

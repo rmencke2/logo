@@ -131,4 +131,32 @@ const selectedHtml = renderHtml(cardReport(selected));
 assert.ok(selectedHtml.includes(selected.next_action));
 assert.equal(selectedHtml.includes('No new system is required'), false);
 
+const orderDesign = {
+  opportunity_id: 'order-status',
+  recommended: 'configure_existing',
+  paths: [{ id: 'configure_existing', reason: 'No new system is required.' }],
+  alternatives: [],
+};
+const legalPage = {
+  name: 'Issue with an order - Shopify',
+  url: 'https://www.shopify.com/legal/tools/report-an-issue/order-issue',
+  evidence_status: 'fetched_page',
+  suitable_for_recommendation: true,
+  excerpt: 'Report an issue with an order. This page is a legal reporting form.',
+};
+const legalRecord = reconcileRecommendation(orderDesign, {
+  path: 'configure_existing',
+  retain: ['Shopify'],
+}, { pages: [legalPage] }, ['Shopify'], { technical: 'ops' });
+assert.equal(/Issue with an order/.test(legalRecord.next_action), false);
+
+const agentRecord = reconcileRecommendation({
+  opportunity_id: 'sales-notes',
+  recommended: 'mcp_agent',
+  paths: [],
+  alternatives: [],
+}, { path: 'mcp_agent', retain: ['HubSpot'] }, { pages: [] }, ['HubSpot'], { technical: 'engineering' });
+assert.equal(/no engineer/.test(agentRecord.next_action), false);
+assert.match(agentRecord.next_action, /review scopes/);
+
 console.log('recommendation consistency ok');

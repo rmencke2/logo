@@ -254,6 +254,36 @@ tasks:
       it and fails the V2 PDF. Live Harbor reports have been generated and rejected.
       See docs/assessment/PHASE_5A_HANDOFF.md. Northline and Fieldnote stay unstarted.
 
+  - id: ASSESS-P6
+    title: Assessment intelligence integration and commercial validation
+    depends_on: [ASSESS-P5C]
+    owner: lead
+    status: review
+    acceptance:
+      - Phase 5 readiness, CI, and claim-set review are recorded
+      - Assessment generation uses capability matching, patterns, discovery, and reuse
+      - Harbor, Northline, and Fieldnote are generated without profile edits
+      - Each report is scored against the unchanged 85/100 gate
+      - Rejected reports stay unreleased
+      - bash scripts/verify-native.sh passes
+      - No deploy, no live billing, and no unrestricted catalog backfill
+    evidence:
+      - docs/assessment/PHASE_6_RESULTS.md
+      - docs/assessment/PHASE_6_BUDGET.md
+      - docs/assessment/PHASE_6_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6_INDEPENDENT_CODE_REVIEW.md
+      - docs/assessment/PHASE_5B_STABLE_INDEPENDENT_REREVIEW.md
+      - docs/assessments/internal-qa/live/phase-6/
+    blockers:
+      - No generated report reached 85/100
+      - Human review is required
+    notes: >
+      Latest scores: Harbor 66, Northline 65 with a critical finding, Fieldnote 68.
+      Intelligence reuse was demonstrated. The reports are not commercially releasable.
+      Independent commercial review judged none of the three reports worth $49.
+      Independent code review rejected the Phase 6 change. Required fixes remain.
+      Independent claim-set approval is not owner acceptance.
+
   - id: ASSESS-P5C
     title: Adaptive intelligence and enrichment economics
     depends_on: [ASSESS-P5B]

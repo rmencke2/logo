@@ -1,0 +1,415 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-draft-hubspot-notes-for-sellers-to-review-and-sa",
+      "title": "Draft HubSpot notes for sellers to review and save",
+      "objective": "Reduce time spent rewriting sales notes while keeping sellers responsible for the final CRM entry.",
+      "proposal": "Turn seller-selected notes into an editable draft with a summary, commitments, and next steps. Leave missing details blank rather than inferring them.",
+      "approach": "Pilot a single note template with a small seller cohort. Measure time through final save, factual corrections, and omissions before expanding.",
+      "relevance": {
+        "fields": [
+          "workflows.sales-notes.statement",
+          "workflows.sales-notes.human_gate",
+          "stack.hubspot.name",
+          "goals.0"
+        ],
+        "reason": "The profile identifies note rewriting as an existing sales task, names HubSpot in the stack, and specifies that the seller saves the note."
+      },
+      "context": [
+        "The weekly labor baseline values current rewriting time; it is not a savings forecast."
+      ],
+      "assumptions": [
+        "Sellers can select source material that is approved for processing."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "Where do sellers write their initial notes, and which HubSpot fields should the draft cover?",
+        "How much time does a reviewed draft save compared with the current workflow?"
+      ],
+      "constraints": [
+        "The seller reviews and saves the note; the assistant does not write to HubSpot.",
+        "Exclude payment data before any model call and do not send outbound messages.",
+        "Confirm software spend and engineering effort before committing to rollout."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.sales-notes.statement",
+            "value": "Eight account executives spend 3 hours a week each rewriting notes."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.sales-notes.human_gate",
+            "value": "seller_saves"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 2160,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 8,
+              "hours_per_week": 3,
+              "hourly_rate_usd": 90
+            },
+            "workflow_id": "sales-notes",
+            "result": 2160
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Eight account executives spend 3 hours a week each rewriting notes.",
+        "seller_saves"
+      ],
+      "problem": "The profile identifies note rewriting as an existing sales task, names HubSpot in the stack, and specifies that the seller saves the note.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 2160,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "proposed-draft-intercom-replies-from-approved-sources",
+      "title": "Draft Intercom replies from approved sources",
+      "objective": "Reduce reply drafting time without delegating send or refund decisions.",
+      "proposal": "For a narrow set of non-billing ticket types, generate an editable reply using approved guidance and show the agent which sources support the draft.",
+      "approach": "Start with sanitized historical tickets, then run an agent-reviewed pilot. Compare time to a send-ready reply, accuracy, and the frequency of manual fallback.",
+      "relevance": {
+        "fields": [
+          "workflows.support-drafts.statement",
+          "workflows.support-drafts.human_gate",
+          "stack.intercom.name",
+          "goals.0",
+          "forbidden.0",
+          "forbidden.1",
+          "forbidden.2"
+        ],
+        "reason": "The profile gives an existing support drafting workload, lists Intercom, and requires a person to send the reply while excluding refunds and payment data from the drafting workflow."
+      },
+      "context": [
+        "The weekly labor baseline values current drafting time; actual savings depend on review and edit time."
+      ],
+      "assumptions": [
+        "At least one ticket category can be handled with approved sources and without payment data."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "Which ticket categories should be in the pilot, and who approves their source material?",
+        "Can the pilot reliably exclude payment data from both ticket context and retrieved material before a model call?"
+      ],
+      "constraints": [
+        "Only a person sends replies.",
+        "Do not expose refund actions to the assistant.",
+        "Use only approved context and skip drafting when payment data cannot be reliably excluded."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.support-drafts.statement",
+            "value": "Six support people spend 5 hours a week each drafting replies."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.support-drafts.human_gate",
+            "value": "person_sends"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 2400,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 6,
+              "hours_per_week": 5,
+              "hourly_rate_usd": 80
+            },
+            "workflow_id": "support-drafts",
+            "result": 2400
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Six support people spend 5 hours a week each drafting replies.",
+        "person_sends"
+      ],
+      "problem": "The profile gives an existing support drafting workload, lists Intercom, and requires a person to send the reply while excluding refunds and payment data from the drafting workflow.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 2400,
+      "fact_basis": "CUSTOMER_FACT",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-check-product-entitlements-without-exposing-paym",
+      "title": "Check product entitlements without exposing payment data",
+      "objective": "Test whether agents need a faster way to verify access to a product feature.",
+      "proposal": "If agents regularly need an entitlement check, show a read-only answer from an approved source in a staff-only panel outside the drafting assistant.",
+      "approach": "Review a sample of access-related tickets and map the existing lookup. Prototype only if demand and a safe read-only source are confirmed.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.intercom.name",
+          "stack.stripe.name",
+          "forbidden.1"
+        ],
+        "reason": "In a B2B SaaS business, support questions can depend on feature access. Intercom and Stripe are listed, but the profile does not establish that agents switch tools, that Stripe is the entitlement source, or that a lookup is needed."
+      },
+      "context": [],
+      "assumptions": [
+        "An authoritative entitlement source may provide a yes-or-no answer without retrieving payment fields."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "How often do agents need to verify feature access, and how do they do it today?",
+        "Which system is authoritative, and can staff perform the check without retrieving payment data?"
+      ],
+      "constraints": [
+        "Keep lookup data out of model prompts.",
+        "Expose no refund or write actions.",
+        "Do not proceed if the check requires payment data."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.intercom.name",
+              "stack.stripe.name",
+              "forbidden.1"
+            ],
+            "reason": "In a B2B SaaS business, support questions can depend on feature access. Intercom and Stripe are listed, but the profile does not establish that agents switch tools, that Stripe is the entitlement source, or that a lookup is needed."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "In a B2B SaaS business, support questions can depend on feature access. Intercom and Stripe are listed, but the profile does not establish that agents switch tools, that Stripe is the entitlement source, or that a lookup is needed.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-surface-approved-notion-guidance-alongside-suppo",
+      "title": "Surface approved Notion guidance alongside support drafts",
+      "objective": "Help agents verify drafts without expanding access to the entire workspace.",
+      "proposal": "Test whether a small set of owner-approved Notion pages can provide useful source links for common non-billing replies.",
+      "approach": "Have a support lead nominate a small collection. Test it against representative tickets and check whether the retrieved passages actually support the proposed answers.",
+      "relevance": {
+        "fields": [
+          "stack.notion.name",
+          "workflows.support-drafts.statement",
+          "forbidden.1"
+        ],
+        "reason": "Notion is in the stack and support drafting is a stated workflow, so Notion is a candidate source. The profile does not establish that it contains current support guidance."
+      },
+      "context": [
+        "Treat this as a source-quality test within the support pilot, not as a separate savings estimate."
+      ],
+      "assumptions": [
+        "Some pages may have clear owners, current guidance, and content approved for use in drafts."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "Which Notion pages, if any, are authoritative for common support questions?",
+        "Who can approve pages for retrieval and remove outdated content?"
+      ],
+      "constraints": [
+        "Respect existing access permissions and retrieve only reviewed pages.",
+        "Exclude payment data before model calls.",
+        "If no approved source supports an answer, flag it for manual drafting."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "stack.notion.name",
+              "workflows.support-drafts.statement",
+              "forbidden.1"
+            ],
+            "reason": "Notion is in the stack and support drafting is a stated workflow, so Notion is a candidate source. The profile does not establish that it contains current support guidance."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "Notion is in the stack and support drafting is a stated workflow, so Notion is a candidate source. The profile does not establish that it contains current support guidance.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    }
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save"
+      },
+      {
+        "title": "Draft Intercom replies from approved sources"
+      },
+      {
+        "title": "Check product entitlements without exposing payment data"
+      },
+      {
+        "title": "Surface approved Notion guidance alongside support drafts"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Check product entitlements without exposing payment data",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Surface approved Notion guidance alongside support drafts",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "duplicate_of": null
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "duplicate_of": null
+      },
+      {
+        "title": "Check product entitlements without exposing payment data",
+        "duplicate_of": null
+      },
+      {
+        "title": "Surface approved Notion guidance alongside support drafts",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Check product entitlements without exposing payment data",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Surface approved Notion guidance alongside support drafts",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "priority": "candidate"
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "priority": "candidate"
+      },
+      {
+        "title": "Check product entitlements without exposing payment data",
+        "priority": "candidate"
+      },
+      {
+        "title": "Surface approved Notion guidance alongside support drafts",
+        "priority": "candidate"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Check product entitlements without exposing payment data",
+        "classification": "discovered",
+        "status": "accepted"
+      },
+      {
+        "title": "Surface approved Notion guidance alongside support drafts",
+        "classification": "discovered",
+        "status": "accepted"
+      }
+    ]
+  }
+}

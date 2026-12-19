@@ -9,7 +9,7 @@ const { runPremiumAssessment } = require('../services/assessmentEngine/premium')
 const { renderHtml } = require('../services/assessmentEngine/html');
 const { harbor, northline, fieldnote } = require('../services/assessmentEngine/fixtures');
 
-const OUT = path.join(__dirname, '..', 'docs', 'assessments', 'internal-qa', 'live');
+const OUT = path.join(__dirname, '..', 'docs', 'assessments', 'internal-qa', 'live', process.env.ASSESSMENT_OUTPUT_DIR || '');
 
 function missingConfiguration(env) {
   const missing = [];
@@ -54,16 +54,15 @@ function words(markdown) {
 function writePdf(htmlPath, pdfPath) {
   const chrome = spawnSync('google-chrome', ['--version']);
   if (chrome.error) return { written: false, reason: 'google-chrome is not installed' };
+  const profileDir = fs.mkdtempSync(path.join('/tmp', 'influzer-live-pdf-'));
   const printed = spawnSync('google-chrome', [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--no-first-run',
-    '--user-data-dir=/tmp/influzer-live-pdf', '--no-pdf-header-footer', '--timeout=60000',
+    `--user-data-dir=${profileDir}`, '--no-pdf-header-footer', '--timeout=60000',
     `--print-to-pdf=${pdfPath}`,
     `file://${htmlPath}`,
-  ], { timeout: 70000 });
-  if (!fs.existsSync(pdfPath) || fs.statSync(pdfPath).size < 10000) {
-    return { written: false, reason: printed.error ? printed.error.message : `chrome status ${printed.status}` };
-  }
-  return { written: true };
+  ], { timeout: 45000 });
+  if (fs.existsSync(pdfPath) && fs.statSync(pdfPath).size >= 10000) return { written: true };
+  return { written: false, reason: printed.error ? printed.error.message : `chrome status ${printed.status}` };
 }
 
 function writeArtifacts(input, result) {
@@ -115,6 +114,9 @@ async function main() {
     console.error('Single blended rate variables are ignored. Astra and Sol use their own list prices.');
   }
   const { config, ceiling } = qualityConfig(process.env);
+  const perAssessment = process.env.ASSESSMENT_PER_ASSESSMENT_USD == null || process.env.ASSESSMENT_PER_ASSESSMENT_USD === ''
+    ? ceiling
+    : Number(process.env.ASSESSMENT_PER_ASSESSMENT_USD);
   const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
   let spent = 0;
   const profiles = [harbor, northline, fieldnote];
@@ -124,7 +126,15 @@ async function main() {
       break;
     }
     const started = Date.now();
-    const result = await runPremiumAssessment(input, { provider, config, live: true, maxRepairs: 2, maxCostUsd: ceiling });
+    const result = await runPremiumAssessment(input, {
+      provider,
+      config,
+      live: true,
+      maxRepairs: 2,
+      maxCostUsd: perAssessment,
+      assessmentId: input.id,
+      allow_hosted: process.env.ASSESSMENT_ALLOW_MODEL_SPEND === '1',
+    });
     const elapsed = Date.now() - started;
     const files = result.report ? writeArtifacts(input, result) : null;
     const summary = {
@@ -147,7 +157,7 @@ async function main() {
     console.log(JSON.stringify(summary));
     if (typeof result.manifest?.cost_usd === 'number') spent += result.manifest.cost_usd;
     const harborReady = input.id === 'harbor-ledger' && result.publishable === true && summary.words >= 3000 && result.manifest?.evaluation?.ok === true;
-    if (input.id === 'harbor-ledger' && process.env.ASSESSMENT_CONTINUE !== '1') {
+    if (input.id === 'harbor-ledger' && process.env.ASSESSMENT_GENERATE_ALL !== '1' && process.env.ASSESSMENT_CONTINUE !== '1') {
       if (!harborReady) {
         console.error('Harbor did not reach the continuation bar. Northline and Fieldnote were not generated.');
         process.exit(result.live_validation ? 1 : 2);
@@ -155,9 +165,12 @@ async function main() {
       console.error('Harbor passed the continuation bar. Northline and Fieldnote stay ungenerated until the owner asks.');
       process.exit(0);
     }
-    if (input.id === 'harbor-ledger' && !harborReady) {
+    if (input.id === 'harbor-ledger' && process.env.ASSESSMENT_GENERATE_ALL !== '1' && !harborReady) {
       console.error('Harbor did not reach the continuation bar. Northline and Fieldnote were not generated.');
       process.exit(result.live_validation ? 1 : 2);
+    }
+    if (!harborReady && input.id === 'harbor-ledger' && process.env.ASSESSMENT_GENERATE_ALL === '1') {
+      console.error('Harbor did not qualify for release. Continuing sequential generation for measurement. Rejected reports stay unreleased.');
     }
   }
 }

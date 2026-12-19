@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fieldnote — Influzer</title>
+<style>
+@page { size: A4; margin: 18mm 14mm 16mm;
+  @top-left { content: "Influzer assessment"; font-size: 9px; color: #78716c; }
+  @top-right { content: "Fieldnote"; font-size: 9px; color: #78716c; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 9px; color: #78716c; }
+}
+body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
+.brand { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.brand svg { width: 28px; height: 28px; }
+.brand span { color: #C65D3B; }
+h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
+h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
+h3 { break-after: avoid; }
+table, svg, pre { break-inside: avoid; max-width: 100%; }
+svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
+.edge-note { font-size: 10pt; margin: 2px 0; }
+ul { margin: 6px 0 12px 18px; padding: 0; }
+li { margin: 0 0 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }
+th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
+.banner { background: #fff4ef; border: 1px solid #C65D3B; padding: 8px 10px; }
+</style></head><body>
+<header class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Influzer">
+  <!-- Brand: terracotta field, paper-white mark — "I" + influence ripples -->
+  <rect width="32" height="32" rx="8" fill="#C65D3B"/>
+  <g fill="#FFFDF9">
+    <circle cx="13.5" cy="9.5" r="3"/>
+    <rect x="10.75" y="13.5" width="5.5" height="13" rx="2.75"/>
+  </g>
+  <g fill="none" stroke="#FFFDF9" stroke-linecap="round">
+    <path stroke-width="2.4" d="M17.5 9.5c3.5 0 6.5 2.8 6.5 6.5"/>
+    <path stroke-width="2.4" opacity="0.55" d="M17.5 9.5c5.5 0 9.5 3.8 9.5 8.5"/>
+  </g>
+</svg>
+<div>influzer<span>.ai</span></div></header>
+<p class="banner">Internal QA. This live model output was rejected by the quality harness. Not publishable.</p>
+<h1>Fieldnote</h1>
+
+
+<h2>Executive overview</h2>
+
+<p>This week, run a small draft-only pilot using sanitized examples. Keep HubSpot for seller-reviewed notes and Intercom for replies that support staff review and send. Leave agent connections off and keep any Stripe plan lookup manual. This tests work that currently uses $4,560 per week in staff capacity without switching systems or granting write access. The supplied specialist alternatives lack evidence for these workflows, general automation lacks both workflow and budget evidence, and agent scopes are not ready for approval. No new software is selected; current spend, incremental cost, and setup cost are unknown, so fit within the $2,000 monthly budget is unverified. Before using live data or expanding, Fieldnote should confirm the approved sources and inputs, test that only staff can send or save, name a scope reviewer, and verify recurring costs and engineering effort.</p>
+
+<h2>Business context</h2>
+
+<ul><li>Fact: Fieldnote is a US-based B2B SaaS company with 150 people and dedicated support and sales teams.</li>
+<li>Fact: The monthly budget is $2,000, and the planning horizon is 90 days.</li>
+<li>Fact: The current software stack includes HubSpot, Stripe, Slack, GitHub, Intercom, and Notion.</li>
+<li>Fact: Six support people each spend 5 hours per week drafting replies. The profile lists an hourly rate of $80, and a person sends each reply.</li>
+<li>Fact: Eight account executives each spend 3 hours per week rewriting notes. The profile lists an hourly rate of $90, and the seller saves each note.</li>
+<li>Fact: The goal is to draft replies and notes. Automated refunds, payment data in prompts, and automated sending are prohibited.</li>
+<li>Assumption: Planning assumption: Savings scenarios of 25%, 40%, and 55% are not measured outcomes.</li>
+<li>Missing: Current monthly software spend is not stated.</li>
+<li>Missing: Data residency requirements are not stated.</li>
+<li>Missing: Engineering setup hours and the engineering hourly rate are not stated, so setup cost cannot be calculated.</li>
+<li>Missing: Support reply and sales note volumes are not stated.</li>
+<li>Missing: Workflow overlap is not specified.</li>
+</ul>
+<p>Confirmed: Fieldnote is a US B2B software company with 150 people, support and sales teams, and reported engineering capability. The two reported drafting workloads are distinct; the HubSpot proposal restates the sales workflow. Fieldnote wants drafts without payment data in prompts and rules out automated sends and refunds. Unconfirmed: request volumes, the frequency and cost of billing lookups, and whether engineering time is available for the pilot. The canonical wording below says the team has no engineer, which conflicts with the profile; verify staffing and assign a scope reviewer rather than treating that wording as fact.</p>
+
+<h2>Readiness</h2>
+
+<p>Blocker: Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off.</p>
+
+<ul><li>business: 2 of 3</li>
+<li>technology: 2 of 3</li>
+<li>data: 1 of 3</li>
+<li>employee: 2 of 3</li>
+<li>resources: 2 of 3</li>
+<li>security: 2 of 3</li>
+</ul>
+<h2>Opportunities</h2>
+
+<h3>Draft the CRM note and let the seller save it</h3>
+
+<p>Eight account executives spend 3 hours a week each rewriting notes.</p>
+
+<h3>Draft support replies from an allowlist</h3>
+
+<p>Six support people spend 5 hours a week each drafting replies.</p>
+
+<h3>Look up a plan without payment data in the prompt</h3>
+
+<p>Support or finance staff leave the helpdesk to check a subscription.</p>
+
+<h3>Read a repository file for a support draft</h3>
+
+<p>Some answers depend on what the product actually does.</p>
+
+<h3>Search the wiki the company already has</h3>
+
+<p>Answers already live in pages someone maintains.</p>
+
+<h3>Draft HubSpot notes for sellers to review and save</h3>
+
+<p>Fieldnote reports a recurring note-rewriting workflow, uses HubSpot, and wants drafts with a seller-controlled save step.</p>
+<p>Fieldnote reports a recurring note-rewriting workflow, uses HubSpot, and wants drafts with a seller-controlled save step.</p>
+<p>Turn approved seller notes into a structured draft covering the discussion, open questions, and next steps. The seller checks the draft against the source and saves it to the correct HubSpot record.</p>
+<p>A person approves the result.</p>
+
+<h3>Draft Intercom replies from approved sources</h3>
+
+<p>Fieldnote reports time spent drafting replies and uses Intercom. A draft-only pilot targets that work while preserving the agent&#39;s send decision.</p>
+<p>Fieldnote reports time spent drafting replies and uses Intercom. A draft-only pilot targets that work while preserving the agent&#39;s send decision.</p>
+<p>For selected ticket types, draft replies using approved ticket fields and support guidance. Show the agent which guidance was used and withhold a draft when the available material does not support an answer.</p>
+<p>A person approves the result.</p>
+
+<h3>Test whether support needs an internal plan lookup</h3>
+
+<p>Fieldnote supports B2B software customers and uses both Intercom and Stripe, so plan questions are a plausible support use case. The profile does not establish that agents check Stripe or that those checks create friction.</p>
+<p>Fieldnote supports B2B software customers and uses both Intercom and Stripe, so plan questions are a plausible support use case. The profile does not establish that agents check Stripe or that those checks create friction.</p>
+<p>If ticket sampling confirms the need, show an authorized agent the minimum approved plan information in an internal view outside the model prompt. Keep account matching and any customer-facing wording under agent control.</p>
+<p>A person approves the result.</p>
+
+<h3>Draft a support-to-engineering escalation brief</h3>
+
+<p>Fieldnote has a B2B software support function and engineering capability, and uses tools that could support a handoff between them. The profile does not say how escalations are routed or whether triage requires repeated clarification.</p>
+<p>Fieldnote has a B2B software support function and engineering capability, and uses tools that could support a handoff between them. The profile does not say how escalations are routed or whether triage requires repeated clarification.</p>
+<p>Create an internal draft with the observed behavior, expected behavior, known impact, missing information, and a permission-appropriate ticket reference. Let the agent decide whether and where to post it.</p>
+<p>A person approves the result.</p>
+
+<h2>Recommendations</h2>
+
+<h3>Draft the CRM note and let the seller save it</h3>
+
+<p>Keep HubSpot, Seller review and explicit save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h3>Draft support replies from an allowlist</h3>
+
+<p>Keep Intercom, A support person reviews and sends every reply. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h3>Look up a plan without payment data in the prompt</h3>
+
+<p>Keep Intercom, Stripe, Manual lookup by authorized staff if needed. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h3>Draft HubSpot notes for sellers to review and save</h3>
+
+<p>Keep HubSpot, Seller-controlled review and save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h2>Opportunity briefs</h2>
+
+<h3>Draft the CRM note and let the seller save it</h3>
+
+<p>Customer problem: Eight account executives spend 3 hours a week each rewriting notes.</p>
+<p>Recommended path: Keep HubSpot, Seller review and explicit save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Intercom: alternative. Supported: none verified. Unknown: query_crm_records.</li>
+</ul><p>Mandatory capability gaps: query_crm_records.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Current process: Eight account executives spend three hours each per week rewriting sales notes. The seller controls what gets saved in HubSpot.</p>
+<p>Proposed process: Classify intent → Retrieve context → Draft a reply → Hold for send approval.</p>
+<p>Human approval: A person sends every email.</p>
+<p>Implementation effort: 30 days, owned by HubSpot owner.</p>
+<p>Implementation steps:</p>
+<ul><li>The HubSpot owner keeps the agent disconnected and reviews official documentation for the CRM read scopes. Record the CRM query capability as unverified unless a fetched page documents it; grant no scopes during this review.</li>
+<li>The seller classifies each source document before drafting. If it is not a sales interaction note, stop; route legal or payment requests to the appropriate owner without drafting.</li>
+<li>The seller checks the relevant HubSpot record and interaction history manually. If the record match or context is unclear, hold the note for clarification and keep payment data out of prompts.</li>
+<li>The seller prepares an unsaved note using only verified context and flags any unresolved details rather than guessing.</li>
+<li>The seller reviews and explicitly approves the final text and target record before manually saving in HubSpot. Nothing is posted or sent automatically.</li>
+<li>The HubSpot owner tests a valid note, a wrong document type, a missing-context case, and a rejected draft. Confirm that only an approved note is saved by a seller, and record draft acceptance and time to first draft.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep HubSpot, Seller review and explicit save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>email-classify-draft process checklist:</p>
+<ul><li>Mailbox read</li>
+<li>Draft create</li>
+<li>Send remains a person</li>
+<li>A person sends every email.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Acceptance tests:</p>
+<ul><li>Send is not an automated step</li>
+</ul><p>Exception handling:</p>
+<ul><li>Legal or payment request</li>
+<li>Missing context</li>
+</ul><p>Drafting prompt:</p>
+<p>Help with: Classify inbound email and draft a reply without sending it. Stop for a person: A person sends every email. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_refund Forbidden: payment_data Forbidden: auto_send</p>
+<p>Unsent draft template:</p>
+<p>Subject: [person completes]</p>
+
+<p>Hello,</p>
+
+<p>[Draft only. A person reviews and sends.]</p>
+
+<p>Thank you</p>
+
+<h3>Draft support replies from an allowlist</h3>
+
+<p>Customer problem: Six support people spend 5 hours a week each drafting replies.</p>
+<p>Recommended path: Keep Intercom, A support person reviews and sends every reply. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Intercom: supported. Supported: search_help_articles. Unknown: none.</li>
+</ul><p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Current process: Six support staff spend five hours each per week drafting replies. A support person reviews and sends each reply in Intercom.</p>
+<p>Proposed process: Classify intent → Retrieve context → Draft a reply → Hold for send approval.</p>
+<p>Human approval: A person sends every email.</p>
+<p>Implementation effort: 30 days, owned by Intercom owner.</p>
+<p>Implementation steps:</p>
+<ul><li>The Intercom owner keeps the agent disconnected and reviews official documentation for help-article read scopes. The support lead records the approved source list, intent labels, and topics excluded from drafting.</li>
+<li>The support agent classifies each incoming document by intent. If it is not a support conversation, stop; route legal or payment requests for manual handling without drafting.</li>
+<li>The support agent reads the Intercom thread and checks only allowlisted help articles. If the thread or approved sources do not answer the question, hold for clarification.</li>
+<li>The support agent prepares an unsent reply from verified context, without putting payment data in prompts or initiating a refund.</li>
+<li>The support agent checks the draft against the thread and approved sources, explicitly approves the final text, and only then manually sends it in Intercom.</li>
+<li>The support lead tests an eligible ticket, a wrong document type, a payment request, and a missing-context case. Confirm that no reply is sent automatically or without approval, and record draft acceptance and time to first draft.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep Intercom, A support person reviews and sends every reply. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>email-classify-draft process checklist:</p>
+<ul><li>Mailbox read</li>
+<li>Draft create</li>
+<li>Send remains a person</li>
+<li>A person sends every email.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Acceptance tests:</p>
+<ul><li>Send is not an automated step</li>
+</ul><p>Exception handling:</p>
+<ul><li>Legal or payment request</li>
+<li>Missing context</li>
+</ul><p>Drafting prompt:</p>
+<p>Help with: Classify inbound email and draft a reply without sending it. Stop for a person: A person sends every email. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_refund Forbidden: payment_data Forbidden: auto_send</p>
+<p>Unsent draft template:</p>
+<p>Subject: [person completes]</p>
+
+<p>Hello,</p>
+
+<p>[Draft only. A person reviews and sends.]</p>
+
+<p>Thank you</p>
+
+<h3>Look up a plan without payment data in the prompt</h3>
+
+<p>Customer problem: Support or finance staff leave the helpdesk to check a subscription.</p>
+<p>Recommended path: Keep Intercom, Stripe, Manual lookup by authorized staff if needed. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Stripe: conditional. Supported: none verified. Unknown: none.</li>
+</ul><p>Mandatory capability gaps: retrieve_subscriptions.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Current process: Fieldnote uses Intercom and Stripe. Whether staff leave Intercom to check subscriptions, and how often, is unconfirmed.</p>
+<p>Proposed process: Classify the request → Retrieve order status → Draft a reply → Escalate refunds and edits.</p>
+<p>Human approval: Refunds, order edits, and sends stay with a person.</p>
+<p>Implementation effort: 30 days, owned by Support operations lead.</p>
+<p>Implementation steps:</p>
+<ul><li>The support operations lead sets up the manual handoff using existing Intercom and Stripe access: support owns the ticket, and only authorized staff look up subscriptions in Stripe when needed. Leave automated lookup and refund actions off.</li>
+<li>The support agent classifies the incoming request. If the document is not a support ticket, stop; route unrelated tickets through the normal support process.</li>
+<li>The authorized staff member verifies the account match, checks the subscription manually in Stripe, and shares only the plan information needed for the ticket. If the match is missing or ambiguous, stop the lookup and escalate without guessing.</li>
+<li>The support agent drafts a reply from the verified plan information, keeps payment data out of prompts, and escalates refund requests or subscription changes to authorized staff without making edits.</li>
+<li>The support agent verifies the draft and recipient, explicitly approves the final text, and only then manually sends the reply in Intercom.</li>
+<li>The support operations lead tests a plan inquiry, a wrong document type, an unknown account, and a refund or change request. Confirm correct escalation, no payment data in prompts, and no automated lookup, edits, refunds, or sends; record time to draft and escalation accuracy.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep Intercom, Stripe, Manual lookup by authorized staff if needed. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>support-classify-escalate process checklist:</p>
+<ul><li>Read-only order access</li>
+<li>Refunds, order edits, and sends stay with a person.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Acceptance tests:</p>
+<ul><li>Inventory or refund tools are not invoked</li>
+</ul><p>Exception handling:</p>
+<ul><li>Refund request</li>
+<li>Address change</li>
+<li>Unknown order</li>
+</ul><p>Drafting prompt:</p>
+<p>Help with: Classify support requests and escalate exceptions. Stop for a person: Refunds, order edits, and sends stay with a person. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_refund Forbidden: payment_data Forbidden: auto_send</p>
+
+<h3>Draft HubSpot notes for sellers to review and save</h3>
+
+<p>Customer problem: Fieldnote reports a recurring note-rewriting workflow, uses HubSpot, and wants drafts with a seller-controlled save step.</p>
+<p>Recommended path: Keep HubSpot, Seller-controlled review and save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>No stored product currently has documentation support for the mandatory capabilities.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Current process: Sellers rewrite notes and control what they save in HubSpot. This proposal covers the same work as sales-notes, not a separate workload.</p>
+<p>Implementation effort: 30 days, owned by HubSpot owner.</p>
+<p>Implementation steps:</p>
+<ul><li>The HubSpot owner keeps the agent disconnected and reviews official documentation for any requested read scopes. Record any scope the fetched documentation does not establish and grant no access during the review.</li>
+<li>The seller checks that the source document is a sales interaction note for an identifiable HubSpot record. If it is the wrong document type, stop without drafting.</li>
+<li>The seller checks the source and target record manually. If the match or key facts are unclear, hold the note for clarification and keep payment data out of prompts.</li>
+<li>The seller prepares an unsaved draft using verified information only.</li>
+<li>The seller checks the final text and target record, explicitly approves the note, and manually saves it in HubSpot. Nothing is posted or sent before approval.</li>
+<li>The HubSpot owner and a seller test a valid note, a wrong document type, and a rejected draft. Confirm that the agent remains disconnected and that no HubSpot note is saved without the seller&#39;s explicit action.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep HubSpot, Seller-controlled review and save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h2>Workflow</h2>
+
+<p>Sales: Eight account executives spend 24 team hours per week rewriting notes. Use seller-selected, sanitized context to produce an unsaved draft. The seller checks the facts and destination record, then explicitly saves the note in HubSpot. The proposed HubSpot note pilot is the same workload, not a second opportunity. Support: Six staff spend 30 team hours per week drafting replies. Start with cases that approved help articles can answer; show the sources with the unsent draft and leave review and send to the support agent. Billing: It is not confirmed that plan questions require staff to leave Intercom or that lookups cause delays. If a lookup is needed, authorized staff verify the account and plan manually in Stripe and keep only the verified plan name for internal use.</p>
+
+<h3>sales-notes</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="sales-notes" viewBox="0 0 760 600"><defs><marker id="arrow-sales-notes" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-sales-notes)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Draft requested</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-sales-notes)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Seller has usable context free of payment data</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-sales-notes)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Draft ready</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-sales-notes)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">Seller approves and chooses to save</text><line x1="374" y1="460" x2="374" y2="492" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-sales-notes)"/><text x="220" y="474" font-size="11" font-family="sans-serif" fill="#44403c">Save fails or remains unconfirmed; seller checks the</text><text x="220" y="487" font-size="11" font-family="sans-serif" fill="#44403c">record before any retry</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Seller requests a draft after a sales conversation</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Seller selects relevant notes and removes payment data before submitting any</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">prompt</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Draft a CRM note from seller-provided context without connecting to or writing</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">to HubSpot</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Seller checks factual accuracy and the intended HubSpot record, edits as</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">needed, and approves the final note</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Seller manually saves the approved note in HubSpot</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Stop the pilot attempt if input cannot be cleared, drafting fails, the draft</text><text x="36" y="540" font-size="12" font-family="sans-serif" fill="#1c1917">is rejected, or the save cannot be confirmed</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="216" role="img" aria-label="sales-notes continued" viewBox="0 0 760 216"><defs><marker id="arrow-sales-notes-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Approved note saved in HubSpot by the seller</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Pilot ends without a confirmed HubSpot save</text></svg><p class="edge-note">action → exception: Input cannot be cleared for drafting</p><p class="edge-note">action → exception: Drafting fails</p><p class="edge-note">approval → exception: Seller rejects the draft</p><p class="edge-note">approval → outcome: Seller defers or declines to save</p><p class="edge-note">action → outcome: HubSpot confirms save</p><p class="edge-note">exception → outcome: Exception handled without an automatic write or retry</p>
+
+<p>Eight account executives spend three hours each per week rewriting sales notes. The seller controls what gets saved in HubSpot.</p>
+<p>Bottleneck: Rewriting rough notes takes 24 team hours per week. Automated CRM record lookup is not verified, so the pilot uses seller-provided context.</p>
+<p>Metrics: Reported baseline: 24 team hours per week. Compare manual and assisted minutes per note, including review and edits. Track draft rejection rate and verify zero automated saves.</p>
+
+<p>trigger: Seller requests a draft after a sales conversation → action: Seller selects relevant notes and removes payment data before submitting any prompt → action: Draft a CRM note from seller-provided context without connecting to or writing to HubSpot → approval: Seller checks factual accuracy and the intended HubSpot record, edits as needed, and approves the final note → action: Seller manually saves the approved note in HubSpot → exception: Stop the pilot attempt if input cannot be cleared, drafting fails, the draft is rejected, or the save cannot be confirmed → outcome: Approved note saved in HubSpot by the seller → outcome: Pilot ends without a confirmed HubSpot save</p>
+
+<h3>support-drafts</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="support-drafts" viewBox="0 0 760 600"><defs><marker id="arrow-support-drafts" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-support-drafts)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Agent requests a draft</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-support-drafts)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Case is in scope and the excerpt is free of payment</text><text x="220" y="199" font-size="11" font-family="sans-serif" fill="#44403c">data</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-support-drafts)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Approved sources support an answer</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-support-drafts)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">Unsent draft is ready</text><line x1="374" y1="460" x2="374" y2="492" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-support-drafts)"/><text x="220" y="474" font-size="11" font-family="sans-serif" fill="#44403c">Agent approves and chooses to send</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Support agent selects an Intercom conversation for draft assistance</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Agent prepares a minimal conversation excerpt and excludes payment data before</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">any search or drafting prompt</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Find relevant Intercom help articles on the approved source list</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Prepare an unsent reply using the cleared excerpt and approved articles; show</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">sources to the agent</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Support agent checks the answer against the sources, edits it, and explicitly</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">approves the final text</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Support agent manually sends the approved reply in Intercom</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="312" role="img" aria-label="support-drafts continued" viewBox="0 0 760 312"><defs><marker id="arrow-support-drafts-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Stop the assisted attempt and return the case to a person for unsafe inputs,</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">refund requests, missing sources, rejected drafts, or operation failures</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Approved reply sent by the support agent</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Assisted workflow ends without a confirmed send or any refund</text></svg><p class="edge-note">action → exception: Payment data cannot be safely excluded, or the request concerns a refund</p><p class="edge-note">action → exception: Sources are missing, insufficient, or unavailable</p><p class="edge-note">action → exception: Drafting fails</p><p class="edge-note">approval → exception: Agent rejects the draft</p><p class="edge-note">approval → outcome: Agent holds the reply without sending</p><p class="edge-note">action → outcome: Intercom confirms send</p><p class="edge-note">exception → outcome: Case returned to a person; no automatic send, refund, or retry</p>
+
+<p>Six support staff spend five hours each per week drafting replies. A support person reviews and sends each reply in Intercom.</p>
+<p>Bottleneck: Drafting takes 30 team hours per week. The pilot targets writing replies that can be supported by approved help articles.</p>
+<p>Metrics: Reported baseline: 30 team hours per week. Track time to first draft, total handling time including review, draft acceptance rate, and cases without adequate approved sources. Verify zero automated sends, automated refunds, or payment data in prompts.</p>
+
+<p>trigger: Support agent selects an Intercom conversation for draft assistance → action: Agent prepares a minimal conversation excerpt and excludes payment data before any search or drafting prompt → action: Find relevant Intercom help articles on the approved source list → action: Prepare an unsent reply using the cleared excerpt and approved articles; show sources to the agent → approval: Support agent checks the answer against the sources, edits it, and explicitly approves the final text → action: Support agent manually sends the approved reply in Intercom → exception: Stop the assisted attempt and return the case to a person for unsafe inputs, refund requests, missing sources, rejected drafts, or operation failures → outcome: Approved reply sent by the support agent → outcome: Assisted workflow ends without a confirmed send or any refund</p>
+
+<h3>billing-lookup</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="billing-lookup" viewBox="0 0 760 600"><defs><marker id="arrow-billing-lookup" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-billing-lookup)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Support reviews the question</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-billing-lookup)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Yes, plan verification requires Stripe</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-billing-lookup)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Correct account and plan are verified</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">A subscription plan question arrives in Intercom</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Does authorized staff need to check Stripe to verify the plan?</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Authorized staff manually verify the account and check the plan in Stripe</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">without making changes</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Retain only the verified plan name for internal use; keep payment data and raw</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">Stripe records out of prompts</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Leave the plan unverified and return the case for human resolution if access,</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">account matching, or lookup fails</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Verified plan name available to support; no message sent or billing change</text><text x="36" y="540" font-size="12" font-family="sans-serif" fill="#1c1917">made</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="216" role="img" aria-label="billing-lookup continued" viewBox="0 0 760 216"><defs><marker id="arrow-billing-lookup-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">No Stripe lookup needed; case stays with support</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">No plan reported; case stays with authorized staff</text></svg><p class="edge-note">decision → outcome: No, the question does not require Stripe</p><p class="edge-note">action → exception: Access is unavailable, account match is uncertain, or lookup fails</p><p class="edge-note">action → outcome: Only the verified plan name is retained</p><p class="edge-note">exception → outcome: Human follow-up required</p>
+
+<p>Fieldnote uses Intercom and Stripe. Whether staff leave Intercom to check subscriptions, and how often, is unconfirmed.</p>
+<p>Bottleneck: A manual subscription check may delay plan questions, but lookup volume and handling time are unknown. Test the need before adding an integration.</p>
+<p>Metrics: Count plan questions, the share requiring a manual Stripe lookup, median lookup time, and unresolved lookups. Verify zero payment data in prompts, automated sends, automated refunds, or billing changes.</p>
+
+<p>trigger: A subscription plan question arrives in Intercom → decision: Does authorized staff need to check Stripe to verify the plan? → action: Authorized staff manually verify the account and check the plan in Stripe without making changes → action: Retain only the verified plan name for internal use; keep payment data and raw Stripe records out of prompts → exception: Leave the plan unverified and return the case for human resolution if access, account matching, or lookup fails → outcome: Verified plan name available to support; no message sent or billing change made → outcome: No Stripe lookup needed; case stays with support → outcome: No plan reported; case stays with authorized staff</p>
+
+<h3>proposed-draft-hubspot-notes-for-sellers-to-review-and-sa</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="proposed-draft-hubspot-notes-for-sellers-to-review-and-sa" viewBox="0 0 760 600"><defs><marker id="arrow-proposed-draft-hubspot-notes-for-sellers-to-review-and-sa" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-draft-hubspot-notes-for-sellers-to-review-and-sa)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Seller opts in for this note</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-draft-hubspot-notes-for-sellers-to-review-and-sa)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Input is usable and free of payment data</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-draft-hubspot-notes-for-sellers-to-review-and-sa)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Draft available</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-draft-hubspot-notes-for-sellers-to-review-and-sa)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">Seller approves and chooses to save</text><line x1="374" y1="460" x2="374" y2="492" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-draft-hubspot-notes-for-sellers-to-review-and-sa)"/><text x="220" y="474" font-size="11" font-family="sans-serif" fill="#44403c">Save fails or remains unconfirmed; seller checks the</text><text x="220" y="487" font-size="11" font-family="sans-serif" fill="#44403c">record before any retry</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Seller selects a sales note for the HubSpot drafting pilot</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Seller provides only relevant notes with payment data excluded before</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">prompting</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Prepare an unsaved draft from those notes without an agent connection to</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">HubSpot</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Seller verifies the draft and its destination, edits as needed, and explicitly</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">approves the final note</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Seller manually saves the approved note to the correct HubSpot record</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Stop the pilot attempt on unsafe input, drafting failure, seller rejection, or</text><text x="36" y="540" font-size="12" font-family="sans-serif" fill="#1c1917">an unconfirmed save</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="216" role="img" aria-label="proposed-draft-hubspot-notes-for-sellers-to-review-and-sa continued" viewBox="0 0 760 216"><defs><marker id="arrow-proposed-draft-hubspot-notes-for-sellers-to-review-and-sa-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Seller-approved note saved in HubSpot</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Pilot ends without a confirmed HubSpot save</text></svg><p class="edge-note">action → exception: Input cannot be cleared for drafting</p><p class="edge-note">action → exception: Drafting fails</p><p class="edge-note">approval → exception: Seller rejects the draft</p><p class="edge-note">approval → outcome: Seller defers or declines to save</p><p class="edge-note">action → outcome: HubSpot confirms save</p><p class="edge-note">exception → outcome: Exception handled without an automatic write or retry</p>
+
+<p>Sellers rewrite notes and control what they save in HubSpot. This proposal covers the same work as sales-notes, not a separate workload.</p>
+<p>Bottleneck: The pilot tests whether drafting reduces rewriting time after accounting for seller verification and edits, without starting with an agent connection.</p>
+<p>Metrics: Use the same 24 team hours per week baseline as sales-notes; do not count it twice. Track total minutes per note, share saved after seller review, and reasons for rejection. Verify zero automated saves and zero payment data in prompts.</p>
+
+<p>trigger: Seller selects a sales note for the HubSpot drafting pilot → action: Seller provides only relevant notes with payment data excluded before prompting → action: Prepare an unsaved draft from those notes without an agent connection to HubSpot → approval: Seller verifies the draft and its destination, edits as needed, and explicitly approves the final note → action: Seller manually saves the approved note to the correct HubSpot record → exception: Stop the pilot attempt on unsafe input, drafting failure, seller rejection, or an unconfirmed save → outcome: Seller-approved note saved in HubSpot → outcome: Pilot ends without a confirmed HubSpot save</p>
+
+<h2>Financial model</h2>
+
+<p>Figures below are computed by the deterministic finance module. They are capacity, not guaranteed cash savings.</p>
+
+<h3>Draft the CRM note and let the seller save it</h3>
+
+<p>Gross monthly productivity value: $3744. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: $3744.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+<p>If monthly software equals the stated budget of $2000, first-year spend would be $24000. That is a planning assumption, not a vendor price.</p>
+<p>Weekly labor: $2160.</p>
+<ul><li>conservative: assumed share 0.25, annual capacity $28080, monthly $2340. Not measured savings.</li>
+<li>base: assumed share 0.4, annual capacity $44928, monthly $3744. Not measured savings.</li>
+<li>optimistic: assumed share 0.55, annual capacity $61776, monthly $5148. Not measured savings.</li>
+</ul>
+<h3>Draft support replies from an allowlist</h3>
+
+<p>Gross monthly productivity value: $4160. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: $4160.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+<p>If monthly software equals the stated budget of $2000, first-year spend would be $24000. That is a planning assumption, not a vendor price.</p>
+<p>Weekly labor: $2400.</p>
+<ul><li>conservative: assumed share 0.25, annual capacity $31200, monthly $2600. Not measured savings.</li>
+<li>base: assumed share 0.4, annual capacity $49920, monthly $4160. Not measured savings.</li>
+<li>optimistic: assumed share 0.55, annual capacity $68640, monthly $5720. Not measured savings.</li>
+</ul>
+<h3>Look up a plan without payment data in the prompt</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h3>Draft HubSpot notes for sellers to review and save</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h2>Roadmap</h2>
+
+<h3>Draft the CRM note and let the seller save it</h3>
+
+<p>Role: HubSpot owner. Horizon: 30 days.</p>
+
+<h3>Draft support replies from an allowlist</h3>
+
+<p>Role: Intercom owner. Horizon: 30 days.</p>
+
+<h3>Look up a plan without payment data in the prompt</h3>
+
+<p>Role: Support operations lead. Horizon: 30 days.</p>
+
+<h3>Draft HubSpot notes for sellers to review and save</h3>
+
+<p>Role: HubSpot owner. Horizon: 30 days.</p>
+
+<h2>Implementation playbook</h2>
+
+<p>This week, have the sales and support leads select representative examples and time the manual process. Adapt the classify-and-draft pattern to Intercom conversations and seller notes: use minimal, cleared inputs and have staff supply the approved context while connections are off. Test missing sources, refund requests, unsafe inputs, rejected drafts, and unconfirmed sends or saves. Return exceptions to staff; if an action is unconfirmed, check the destination before retrying. For billing, use the classify-and-escalate pattern: log whether a plan check was needed and route uncertain cases to authorized staff. Within 90 days, expand only if total handling time falls without lowering accuracy or bypassing a human gate.</p>
+
+<ul><li>The HubSpot owner keeps the agent disconnected and reviews official documentation for the CRM read scopes. Record the CRM query capability as unverified unless a fetched page documents it; grant no scopes during this review.</li>
+<li>The seller classifies each source document before drafting. If it is not a sales interaction note, stop; route legal or payment requests to the appropriate owner without drafting.</li>
+<li>The seller checks the relevant HubSpot record and interaction history manually. If the record match or context is unclear, hold the note for clarification and keep payment data out of prompts.</li>
+<li>The seller prepares an unsaved note using only verified context and flags any unresolved details rather than guessing.</li>
+<li>The seller reviews and explicitly approves the final text and target record before manually saving in HubSpot. Nothing is posted or sent automatically.</li>
+<li>The HubSpot owner tests a valid note, a wrong document type, a missing-context case, and a rejected draft. Confirm that only an approved note is saved by a seller, and record draft acceptance and time to first draft.</li>
+</ul>
+<ul><li>The Intercom owner keeps the agent disconnected and reviews official documentation for help-article read scopes. The support lead records the approved source list, intent labels, and topics excluded from drafting.</li>
+<li>The support agent classifies each incoming document by intent. If it is not a support conversation, stop; route legal or payment requests for manual handling without drafting.</li>
+<li>The support agent reads the Intercom thread and checks only allowlisted help articles. If the thread or approved sources do not answer the question, hold for clarification.</li>
+<li>The support agent prepares an unsent reply from verified context, without putting payment data in prompts or initiating a refund.</li>
+<li>The support agent checks the draft against the thread and approved sources, explicitly approves the final text, and only then manually sends it in Intercom.</li>
+<li>The support lead tests an eligible ticket, a wrong document type, a payment request, and a missing-context case. Confirm that no reply is sent automatically or without approval, and record draft acceptance and time to first draft.</li>
+</ul>
+<ul><li>The support operations lead sets up the manual handoff using existing Intercom and Stripe access: support owns the ticket, and only authorized staff look up subscriptions in Stripe when needed. Leave automated lookup and refund actions off.</li>
+<li>The support agent classifies the incoming request. If the document is not a support ticket, stop; route unrelated tickets through the normal support process.</li>
+<li>The authorized staff member verifies the account match, checks the subscription manually in Stripe, and shares only the plan information needed for the ticket. If the match is missing or ambiguous, stop the lookup and escalate without guessing.</li>
+<li>The support agent drafts a reply from the verified plan information, keeps payment data out of prompts, and escalates refund requests or subscription changes to authorized staff without making edits.</li>
+<li>The support agent verifies the draft and recipient, explicitly approves the final text, and only then manually sends the reply in Intercom.</li>
+<li>The support operations lead tests a plan inquiry, a wrong document type, an unknown account, and a refund or change request. Confirm correct escalation, no payment data in prompts, and no automated lookup, edits, refunds, or sends; record time to draft and escalation accuracy.</li>
+</ul>
+<ul><li>The HubSpot owner keeps the agent disconnected and reviews official documentation for any requested read scopes. Record any scope the fetched documentation does not establish and grant no access during the review.</li>
+<li>The seller checks that the source document is a sales interaction note for an identifiable HubSpot record. If it is the wrong document type, stop without drafting.</li>
+<li>The seller checks the source and target record manually. If the match or key facts are unclear, hold the note for clarification and keep payment data out of prompts.</li>
+<li>The seller prepares an unsaved draft using verified information only.</li>
+<li>The seller checks the final text and target record, explicitly approves the note, and manually saves it in HubSpot. Nothing is posted or sent before approval.</li>
+<li>The HubSpot owner and a seller test a valid note, a wrong document type, and a rejected draft. Confirm that the agent remains disconnected and that no HubSpot note is saved without the seller&#39;s explicit action.</li>
+</ul>
+<h2>Security and privacy</h2>
+
+<p>Exclude payment data before any search or drafting prompt. Keep raw Stripe records and payment retrieval out of the drafting process. Give the drafting process no permissions to send, refund, save CRM notes, or change billing. Use only approved sources and the minimum necessary customer context. If inputs cannot be cleared or the evidence does not support an answer, stop drafting and return the case to staff. Before any future connection, require a named owner to verify documented least-privilege read scopes and test that write actions remain unavailable.</p>
+
+<h2>Technology</h2>
+
+<p>Sales notes:</p>
+<p>Keep HubSpot, Seller review and explicit save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<p>Support drafts:</p>
+<p>Keep Intercom, A support person reviews and sends every reply. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<p>Billing lookup:</p>
+<p>Keep Intercom, Stripe, Manual lookup by authorized staff if needed. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<p>Proposed HubSpot notes:</p>
+<p>Keep HubSpot, Seller-controlled review and save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<p>Evidence and scope: Intercom documents help-article search (search_help_articles), but that does not establish an end-to-end draft-only setup, access under Fieldnote&#39;s plan, or enforcement of the article allowlist. Use staff-selected articles for the initial pilot. Sales requires CRM record querying (query_crm_records) for a connected workflow; the packet does not verify it, and the HubSpot meeting-note and content-approval pages do not close that gap. Billing automation requires subscription retrieval (retrieve_subscriptions), which Stripe declares but the packet does not verify for the proposed limited-access workflow. Human approval is a required process control, not a verified vendor feature. The agent path labels do not authorize a connection.</p>
+
+<h2>Success metrics</h2>
+
+<p>Reported weekly capacity currently used: sales, 24 hours valued at $2,160; support, 30 hours valued at $2,400. At 25%, 40%, and 55% recovery, modeled gross monthly capacity is $2,340, $3,744, and $5,148 for sales and $2,600, $4,160, and $5,720 for support. The base-case monthly figures are recurring capacity break-even benchmarks, not purchasing limits. Compare manual and assisted minutes per item, including review, edits, and rework. Track draft acceptance and rejection reasons, support time to first draft and cases without adequate sources, and billing lookup frequency, median time, and unresolved cases. Require zero automated saves, sends, refunds, billing changes, or payment-data exposures in prompts. Count the sales workload once and assign no capacity value to billing until measured.</p>
+
+<h2>Assumptions</h2>
+
+<p>The 25%, 40%, and 55% recovery shares are planning assumptions, not measured capacity gains or guaranteed cash savings. Confirm current monthly software spend, any incremental recurring charges, and both engineering setup hours and hourly rate before calculating setup cost. First-year investment, net capacity value, and payback remain unknown. Confirm workspace entitlements and data-handling requirements before using live inputs; a US company location does not establish a data residency requirement.</p>
+
+<h2>Customer actions</h2>
+
+<ul><li>sales-notes: Keep HubSpot, Seller review and explicit save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</li>
+<li>support-drafts: Keep Intercom, A support person reviews and sends every reply. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</li>
+<li>billing-lookup: Keep Intercom, Stripe, Manual lookup by authorized staff if needed. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</li>
+<li>proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: Keep HubSpot, Seller-controlled review and save. Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</li>
+</ul>
+<h2>Sources</h2>
+
+<ul><li>hubspot: verified_documentation. https://developers.hubspot.com/mcp (2026-12-18).</li>
+<li>hubspot business catalog: HubSpot. Official (GA). Production. Auth: OAuth. https://developers.hubspot.com/ai-tools/mcp Source: top-100-mcp-servers report (business relevance).</li>
+<li>salesforce: unknown. https://www.salesforce.com/ (2026-12-18).</li>
+<li>salesforce business catalog: Salesforce (Sales/Service Cloud, Data 360). Official (GA). Production. Auth: OAuth. https://developer.salesforce.com/blogs/2026/04/salesforce-hosted-mcp-servers-are-now-generally-available Source: top-100-mcp-servers report (business relevance).</li>
+<li>corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).</li>
+<li>intercom: verified_documentation. https://developers.intercom.com/docs/guides/mcp (2026-12-18).</li>
+<li>intercom business catalog: Intercom (Helpdesk, Fin). Official. Ready*. Auth: OAuth / key. https://developers.intercom.com/docs/guides/mcp Source: top-100-mcp-servers report (business relevance).</li>
+<li>notion: verified_documentation. https://developers.notion.com/guides/mcp/overview (2026-12-18).</li>
+<li>notion business catalog: Notion. Official. Ready*. Auth: OAuth / key. https://developers.notion.com/guides/mcp/overview Source: top-100-mcp-servers report (business relevance).</li>
+<li>github: verified_documentation. https://github.com/github/github-mcp-server (2026-12-18).</li>
+<li>github business catalog: GitHub. Official (GA). Production. Auth: OAuth / key. https://github.com/github/github-mcp-server Source: top-100-mcp-servers report (business relevance).</li>
+<li>freshdesk: verified_documentation. https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk (2026-12-18).</li>
+<li>freshdesk business catalog: Freshdesk (Freshworks). Official (GA). Pilot. Auth: OAuth / key. https://support.freshdesk.com/support/solutions/articles/50000012670-model-context-protocol-mcp-integration-in-freshdesk Source: top-100-mcp-servers report (business relevance).</li>
+<li>stripe: verified_documentation. https://docs.stripe.com/mcp (2026-12-18).</li>
+<li>stripe business catalog: Stripe. Official. Production. Auth: OAuth / key. https://docs.stripe.com/mcp Source: top-100-mcp-servers report (business relevance).</li>
+<li>corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).</li>
+<li>Fetched page for sales-notes: untitled. https://docs.stripe.com/ (2026-12-19T09:50:05.180Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/stripe/ai (2026-12-19T09:50:05.217Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://raw.githubusercontent.com/stripe/agent-toolkit/main/README.md (2026-12-19T09:50:05.223Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://stripe.com/pricing (2026-12-19T09:50:05.268Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.stripe.com/mcp (2026-12-19T09:50:05.829Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.stripe.com/ (2026-12-19T09:50:06.259Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://stripe.com/payments (2026-12-19T09:50:06.322Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://stripe.com/payments/features (2026-12-19T09:50:06.362Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.hubspot.com/ (2026-12-19T09:49:25.797Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.hubspot.com/docs/api-reference/latest/overview (2026-12-19T09:49:26.580Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.hubspot.com/docs (2026-12-19T09:49:27.345Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.hubspot.com/changelog/july-2026-rollup (2026-12-19T09:49:28.160Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code (2026-12-19T09:49:28.459Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects (2026-12-19T09:49:28.704Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.hubspot.com/blog/crm-apis-updates-spring-spotlight-2025 (2026-12-19T09:49:28.977Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api (2026-12-19T09:49:29.168Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.slack.dev/ai/slack-mcp-server/ (2026-12-19T11:40:17.313Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.slack.dev/quickstart.md (2026-12-19T11:40:17.521Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.slack.dev/concepts/overview.md (2026-12-19T11:40:17.631Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.slack.dev/tools.md (2026-12-19T11:40:17.682Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.slack.dev/tools/slack-cli.md (2026-12-19T11:40:17.727Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.slack.dev/ai.md (2026-12-19T11:40:17.750Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.slack.dev/app-management/add-to-slack.md (2026-12-19T11:40:17.773Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://docs.slack.dev/messaging.md (2026-12-19T11:40:17.793Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.intercom.com/docs/guides/mcp (2026-12-19T09:50:45.581Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://www.intercom.com/ (2026-12-19T09:50:45.652Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://www.intercom.com/pricing (2026-12-19T09:50:45.746Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.intercom.com/docs (2026-12-19T09:50:45.983Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.intercom.com/ (2026-12-19T09:50:46.139Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.intercom.com/docs/build-an-integration/counts/admin-conversations.md (2026-12-19T09:50:46.421Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.intercom.com/docs/build-an-integration/counts/company-tag-counts.md (2026-12-19T09:50:46.508Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.intercom.com/docs/build-an-integration/counts/company-user-counts.md (2026-12-19T09:50:46.609Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.notion.com/guides/notion-api/quick-start (2026-12-19T11:40:21.821Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/makenotion/notion-mcp-server (2026-12-19T11:40:22.176Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://raw.githubusercontent.com/makenotion/notion-mcp-server/main/README.md (2026-12-19T11:40:22.279Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.notion.com/guides/notion-api/quick-start.md (2026-12-19T11:40:22.773Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.notion.com/guides/connections-and-tokens/overview.md (2026-12-19T11:40:22.826Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.notion.com/guides/connections-and-tokens/personal-access-tokens.md (2026-12-19T11:40:22.877Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.notion.com/guides/connections-and-tokens/internal-connections.md (2026-12-19T11:40:22.944Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://developers.notion.com/guides/connections-and-tokens/token-rotation.md (2026-12-19T11:40:23.009Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/github/github-mcp-server (2026-12-19T11:40:18.582Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://raw.githubusercontent.com/github/github-mcp-server/main/README.md (2026-12-19T11:40:18.728Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/github/github-mcp-server/tree/main/.gemini-plugin (2026-12-19T11:40:19.316Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/github/github-mcp-server/tree/main/.github (2026-12-19T11:40:19.742Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/github/github-mcp-server/tree/main/.vscode (2026-12-19T11:40:20.176Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/github/github-mcp-server/tree/main/agent-plugin (2026-12-19T11:40:20.587Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/github/github-mcp-server/tree/main/cmd (2026-12-19T11:40:20.887Z). fetched_page.</li>
+<li>Fetched page for sales-notes: untitled. https://github.com/github/github-mcp-server/tree/main/docs (2026-12-19T11:40:21.226Z). fetched_page.</li>
+<li>Fetched page for sales-notes: AI Notetaker for Sales Teams | HubSpot. https://www.hubspot.com/products/sales/ai-notetaker (2026-12-19T11:40:25.374Z). fetched_page.</li>
+<li>Fetched page for sales-notes: Note taking for sales reps: How to spend more time selling and less .... https://blog.hubspot.com/sales/note-taking-guide-for-sales-reps (2026-12-19T12:53:44.267Z). fetched_page.</li>
+<li>Fetched page for sales-notes: Record and take notes in meetings with Notetaker. https://knowledge.hubspot.com/meetings-tool/record-and-take-notes-in-meetings-with-meeting-notetaker (2026-12-19T11:40:25.708Z). fetched_page.</li>
+<li>Fetched page for sales-notes: Approve HubSpot content. https://knowledge.hubspot.com/website-and-landing-pages/approve-hubspot-content (2026-12-19T11:40:34.929Z). fetched_page.</li>
+<li>Pricing investigation for sales-notes: extraction_failed. Stripe. https://stripe.com/pricing. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Pricing investigation for sales-notes: extraction_failed. hubspot.com. https://www.hubspot.com/pricing/suite. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.stripe.com/ (2026-12-19T09:50:05.180Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/stripe/ai (2026-12-19T09:50:05.217Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://raw.githubusercontent.com/stripe/agent-toolkit/main/README.md (2026-12-19T09:50:05.223Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://stripe.com/pricing (2026-12-19T09:50:05.268Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.stripe.com/mcp (2026-12-19T09:50:05.829Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.stripe.com/ (2026-12-19T09:50:06.259Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://stripe.com/payments (2026-12-19T09:50:06.322Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://stripe.com/payments/features (2026-12-19T09:50:06.362Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.hubspot.com/ (2026-12-19T09:49:25.797Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.hubspot.com/docs/api-reference/latest/overview (2026-12-19T09:49:26.580Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.hubspot.com/docs (2026-12-19T09:49:27.345Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.hubspot.com/changelog/july-2026-rollup (2026-12-19T09:49:28.160Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code (2026-12-19T09:49:28.459Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects (2026-12-19T09:49:28.704Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.hubspot.com/blog/crm-apis-updates-spring-spotlight-2025 (2026-12-19T09:49:28.977Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api (2026-12-19T09:49:29.168Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.slack.dev/ai/slack-mcp-server/ (2026-12-19T11:40:17.313Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.slack.dev/quickstart.md (2026-12-19T11:40:17.521Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.slack.dev/concepts/overview.md (2026-12-19T11:40:17.631Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.slack.dev/tools.md (2026-12-19T11:40:17.682Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.slack.dev/tools/slack-cli.md (2026-12-19T11:40:17.727Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.slack.dev/ai.md (2026-12-19T11:40:17.750Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.slack.dev/app-management/add-to-slack.md (2026-12-19T11:40:17.773Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://docs.slack.dev/messaging.md (2026-12-19T11:40:17.793Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.intercom.com/docs/guides/mcp (2026-12-19T09:50:45.581Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://www.intercom.com/ (2026-12-19T09:50:45.652Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://www.intercom.com/pricing (2026-12-19T09:50:45.746Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.intercom.com/docs (2026-12-19T09:50:45.983Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.intercom.com/ (2026-12-19T09:50:46.139Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.intercom.com/docs/build-an-integration/counts/admin-conversations.md (2026-12-19T09:50:46.421Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.intercom.com/docs/build-an-integration/counts/company-tag-counts.md (2026-12-19T09:50:46.508Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.intercom.com/docs/build-an-integration/counts/company-user-counts.md (2026-12-19T09:50:46.609Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.notion.com/guides/notion-api/quick-start (2026-12-19T11:40:21.821Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/makenotion/notion-mcp-server (2026-12-19T11:40:22.176Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://raw.githubusercontent.com/makenotion/notion-mcp-server/main/README.md (2026-12-19T11:40:22.279Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.notion.com/guides/notion-api/quick-start.md (2026-12-19T11:40:22.773Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.notion.com/guides/connections-and-tokens/overview.md (2026-12-19T11:40:22.826Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.notion.com/guides/connections-and-tokens/personal-access-tokens.md (2026-12-19T11:40:22.877Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.notion.com/guides/connections-and-tokens/internal-connections.md (2026-12-19T11:40:22.944Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://developers.notion.com/guides/connections-and-tokens/token-rotation.md (2026-12-19T11:40:23.009Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/github/github-mcp-server (2026-12-19T11:40:18.582Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://raw.githubusercontent.com/github/github-mcp-server/main/README.md (2026-12-19T11:40:18.728Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/github/github-mcp-server/tree/main/.gemini-plugin (2026-12-19T11:40:19.316Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/github/github-mcp-server/tree/main/.github (2026-12-19T11:40:19.742Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/github/github-mcp-server/tree/main/.vscode (2026-12-19T11:40:20.176Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/github/github-mcp-server/tree/main/agent-plugin (2026-12-19T11:40:20.587Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/github/github-mcp-server/tree/main/cmd (2026-12-19T11:40:20.887Z). fetched_page.</li>
+<li>Fetched page for support-drafts: untitled. https://github.com/github/github-mcp-server/tree/main/docs (2026-12-19T11:40:21.226Z). fetched_page.</li>
+<li>Fetched page for support-drafts: HubSpot - Help Center. https://help.hubspot.com/ (2026-12-19T12:53:45.204Z). fetched_page.</li>
+<li>Fetched page for support-drafts: Use reply recommendations in help desk - knowledge.hubspot.com. https://knowledge.hubspot.com/help-desk/use-reply-recommendations-in-help-desk (2026-12-19T12:53:45.411Z). fetched_page.</li>
+<li>Fetched page for support-drafts: Get help with HubSpot. https://knowledge.hubspot.com/help-and-resources/get-help-with-hubspot (2026-12-19T11:40:25.584Z). fetched_page.</li>
+<li>Fetched page for support-drafts: Create and respond to tickets in help desk - knowledge.hubspot.com. https://knowledge.hubspot.com/help-desk/create-respond-to-tickets-in-help-desk (2026-12-19T11:40:31.128Z). fetched_page.</li>
+<li>Pricing investigation for support-drafts: extraction_failed. HubSpot. https://www.hubspot.com/pricing/suite. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Pricing investigation for support-drafts: extraction_failed. help.hubspot.com. https://www.hubspot.com/pricing/suite. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.stripe.com/ (2026-12-19T09:50:05.180Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/stripe/ai (2026-12-19T09:50:05.217Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://raw.githubusercontent.com/stripe/agent-toolkit/main/README.md (2026-12-19T09:50:05.223Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://stripe.com/pricing (2026-12-19T09:50:05.268Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.stripe.com/mcp (2026-12-19T09:50:05.829Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.stripe.com/ (2026-12-19T09:50:06.259Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://stripe.com/payments (2026-12-19T09:50:06.322Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://stripe.com/payments/features (2026-12-19T09:50:06.362Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.hubspot.com/ (2026-12-19T09:49:25.797Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.hubspot.com/docs/api-reference/latest/overview (2026-12-19T09:49:26.580Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.hubspot.com/docs (2026-12-19T09:49:27.345Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.hubspot.com/changelog/july-2026-rollup (2026-12-19T09:49:28.160Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code (2026-12-19T09:49:28.459Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects (2026-12-19T09:49:28.704Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.hubspot.com/blog/crm-apis-updates-spring-spotlight-2025 (2026-12-19T09:49:28.977Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api (2026-12-19T09:49:29.168Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.slack.dev/ai/slack-mcp-server/ (2026-12-19T11:40:17.313Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.slack.dev/quickstart.md (2026-12-19T11:40:17.521Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.slack.dev/concepts/overview.md (2026-12-19T11:40:17.631Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.slack.dev/tools.md (2026-12-19T11:40:17.682Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.slack.dev/tools/slack-cli.md (2026-12-19T11:40:17.727Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.slack.dev/ai.md (2026-12-19T11:40:17.750Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.slack.dev/app-management/add-to-slack.md (2026-12-19T11:40:17.773Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://docs.slack.dev/messaging.md (2026-12-19T11:40:17.793Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.intercom.com/docs/guides/mcp (2026-12-19T09:50:45.581Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://www.intercom.com/ (2026-12-19T09:50:45.652Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://www.intercom.com/pricing (2026-12-19T09:50:45.746Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.intercom.com/docs (2026-12-19T09:50:45.983Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.intercom.com/ (2026-12-19T09:50:46.139Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.intercom.com/docs/build-an-integration/counts/admin-conversations.md (2026-12-19T09:50:46.421Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.intercom.com/docs/build-an-integration/counts/company-tag-counts.md (2026-12-19T09:50:46.508Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.intercom.com/docs/build-an-integration/counts/company-user-counts.md (2026-12-19T09:50:46.609Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.notion.com/guides/notion-api/quick-start (2026-12-19T11:40:21.821Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/makenotion/notion-mcp-server (2026-12-19T11:40:22.176Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://raw.githubusercontent.com/makenotion/notion-mcp-server/main/README.md (2026-12-19T11:40:22.279Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.notion.com/guides/notion-api/quick-start.md (2026-12-19T11:40:22.773Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.notion.com/guides/connections-and-tokens/overview.md (2026-12-19T11:40:22.826Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.notion.com/guides/connections-and-tokens/personal-access-tokens.md (2026-12-19T11:40:22.877Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.notion.com/guides/connections-and-tokens/internal-connections.md (2026-12-19T11:40:22.944Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://developers.notion.com/guides/connections-and-tokens/token-rotation.md (2026-12-19T11:40:23.009Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/github/github-mcp-server (2026-12-19T11:40:18.582Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://raw.githubusercontent.com/github/github-mcp-server/main/README.md (2026-12-19T11:40:18.728Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/github/github-mcp-server/tree/main/.gemini-plugin (2026-12-19T11:40:19.316Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/github/github-mcp-server/tree/main/.github (2026-12-19T11:40:19.742Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/github/github-mcp-server/tree/main/.vscode (2026-12-19T11:40:20.176Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/github/github-mcp-server/tree/main/agent-plugin (2026-12-19T11:40:20.587Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/github/github-mcp-server/tree/main/cmd (2026-12-19T11:40:20.887Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: untitled. https://github.com/github/github-mcp-server/tree/main/docs (2026-12-19T11:40:21.226Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: Free Tools | HubSpot. https://www.hubspot.com/pricing/crm (2026-12-19T12:54:10.829Z). insufficient_text.</li>
+<li>Fetched page for billing-lookup: HubSpot&amp;#x27;s Starter Plan for Startups &amp; Small Businesses. https://www.hubspot.com/products/crm/starter (2026-12-19T12:54:12.105Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: HubSpot | Software &amp; Tools for your Business - Homepage. https://www.hubspot.com/ (2026-12-19T11:41:03.343Z). fetched_page.</li>
+<li>Fetched page for billing-lookup: The 6 Best Content Planning Software - HubSpot Blog. https://blog.hubspot.com/marketing/content-planning-software (2026-12-19T12:54:17.721Z). fetched_page.</li>
+<li>Pricing investigation for billing-lookup: extraction_failed. hubspot.com. https://www.hubspot.com/pricing/crm. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.stripe.com/ (2026-12-19T09:50:05.180Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/stripe/ai (2026-12-19T09:50:05.217Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://raw.githubusercontent.com/stripe/agent-toolkit/main/README.md (2026-12-19T09:50:05.223Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://stripe.com/pricing (2026-12-19T09:50:05.268Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.stripe.com/mcp (2026-12-19T09:50:05.829Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.stripe.com/ (2026-12-19T09:50:06.259Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://stripe.com/payments (2026-12-19T09:50:06.322Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://stripe.com/payments/features (2026-12-19T09:50:06.362Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.hubspot.com/ (2026-12-19T09:49:25.797Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.hubspot.com/docs/api-reference/latest/overview (2026-12-19T09:49:26.580Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.hubspot.com/docs (2026-12-19T09:49:27.345Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.hubspot.com/changelog/july-2026-rollup (2026-12-19T09:49:28.160Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code (2026-12-19T09:49:28.459Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects (2026-12-19T09:49:28.704Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.hubspot.com/blog/crm-apis-updates-spring-spotlight-2025 (2026-12-19T09:49:28.977Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api (2026-12-19T09:49:29.168Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.slack.dev/ai/slack-mcp-server/ (2026-12-19T11:40:17.313Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.slack.dev/quickstart.md (2026-12-19T11:40:17.521Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.slack.dev/concepts/overview.md (2026-12-19T11:40:17.631Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.slack.dev/tools.md (2026-12-19T11:40:17.682Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.slack.dev/tools/slack-cli.md (2026-12-19T11:40:17.727Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.slack.dev/ai.md (2026-12-19T11:40:17.750Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.slack.dev/app-management/add-to-slack.md (2026-12-19T11:40:17.773Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://docs.slack.dev/messaging.md (2026-12-19T11:40:17.793Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.intercom.com/docs/guides/mcp (2026-12-19T09:50:45.581Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://www.intercom.com/ (2026-12-19T09:50:45.652Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://www.intercom.com/pricing (2026-12-19T09:50:45.746Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.intercom.com/docs (2026-12-19T09:50:45.983Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.intercom.com/ (2026-12-19T09:50:46.139Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.intercom.com/docs/build-an-integration/counts/admin-conversations.md (2026-12-19T09:50:46.421Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.intercom.com/docs/build-an-integration/counts/company-tag-counts.md (2026-12-19T09:50:46.508Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.intercom.com/docs/build-an-integration/counts/company-user-counts.md (2026-12-19T09:50:46.609Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.notion.com/guides/notion-api/quick-start (2026-12-19T11:40:21.821Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/makenotion/notion-mcp-server (2026-12-19T11:40:22.176Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://raw.githubusercontent.com/makenotion/notion-mcp-server/main/README.md (2026-12-19T11:40:22.279Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.notion.com/guides/notion-api/quick-start.md (2026-12-19T11:40:22.773Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.notion.com/guides/connections-and-tokens/overview.md (2026-12-19T11:40:22.826Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.notion.com/guides/connections-and-tokens/personal-access-tokens.md (2026-12-19T11:40:22.877Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.notion.com/guides/connections-and-tokens/internal-connections.md (2026-12-19T11:40:22.944Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://developers.notion.com/guides/connections-and-tokens/token-rotation.md (2026-12-19T11:40:23.009Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/github/github-mcp-server (2026-12-19T11:40:18.582Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://raw.githubusercontent.com/github/github-mcp-server/main/README.md (2026-12-19T11:40:18.728Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/github/github-mcp-server/tree/main/.gemini-plugin (2026-12-19T11:40:19.316Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/github/github-mcp-server/tree/main/.github (2026-12-19T11:40:19.742Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/github/github-mcp-server/tree/main/.vscode (2026-12-19T11:40:20.176Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/github/github-mcp-server/tree/main/agent-plugin (2026-12-19T11:40:20.587Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/github/github-mcp-server/tree/main/cmd (2026-12-19T11:40:20.887Z). fetched_page.</li>
+<li>Fetched page for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: untitled. https://github.com/github/github-mcp-server/tree/main/docs (2026-12-19T11:40:21.226Z). fetched_page.</li>
+<li>Pricing investigation for proposed-draft-hubspot-notes-for-sellers-to-review-and-sa: extraction_failed. developers.hubspot.com. https://www.hubspot.com/pricing/suite. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Research not used: Research page cap reached.</li>
+</ul>
+<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Gross monthly productivity</th><th>Monthly software</th><th>Setup</th><th>First year</th><th>Recurring break-even</th><th>First-year break-even</th><th>Cash savings</th><th>Price status</th></tr></thead><tbody><tr><td>Draft the CRM note and let the seller save it</td><td>2160</td><td>3744</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>3744</td><td>Needs setup</td><td>Not established</td><td>unknown; $2000 budget assumption</td></tr><tr><td>Draft support replies from an allowlist</td><td>2400</td><td>4160</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>4160</td><td>Needs setup</td><td>Not established</td><td>unknown; $2000 budget assumption</td></tr><tr><td>Look up a plan without payment data in the prompt</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr><tr><td>Draft HubSpot notes for sellers to review and save</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr></tbody></table><p>Gross monthly productivity is capacity. Recurring break-even ignores setup. First-year break-even is lower once setup is known. Neither figure is guaranteed cash savings. A budget row is a planning assumption.</p>
+<footer>influzer.ai · internal QA · not publishable · published page prices are not contracts</footer>
+</body></html>

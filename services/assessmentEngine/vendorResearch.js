@@ -363,7 +363,10 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
   const search = deps.search || searchPublicWeb;
   const fetchPage = deps.fetchPage || fetchPublicPage;
   const useCache = !deps.fetchPage && deps.cache !== false;
-  const questions = deps.questions || questionsFor(opportunity, profile);
+  const questions = deps.questions || [
+    ...questionsFor(opportunity, profile).slice(0, 4),
+    ...(opportunity.capability_questions || []),
+  ].slice(0, 6);
   const pages = [];
   const rejected = [];
   const outcomes = [];

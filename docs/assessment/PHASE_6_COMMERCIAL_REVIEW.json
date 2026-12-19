@@ -1,0 +1,299 @@
+{
+  "review_type": "independent_commercial_review",
+  "reviewer_role": "independent commercial reviewer; did not generate these assessments",
+  "reviewed_at": "2026-12-19",
+  "timezone_note": "Review date is calendar date in Europe/Rome.",
+  "repository": "/agent/repos/logo",
+  "scope": {
+    "reports": [
+      "docs/assessments/internal-qa/live/phase-6/harbor-ledger.html",
+      "docs/assessments/internal-qa/live/phase-6/northline-goods.html",
+      "docs/assessments/internal-qa/live/phase-6/fieldnote.html"
+    ],
+    "also_read": [
+      "matching *-evaluation.json, *-summary.json, and *-recommendations.json"
+    ],
+    "profiles_treated_as_synthetic_and_not_rewritten": {
+      "harbor-ledger": "accounting; QuickBooks/Gmail/Drive; supplier bills",
+      "northline-goods": "ecommerce; Shopify/Klaviyo/Gmail; order-status tickets",
+      "fieldnote": "B2B software with engineering capability; HubSpot/Intercom/Stripe"
+    }
+  },
+  "constraints_honored": {
+    "product_files_modified": false,
+    "committed": false,
+    "pushed": false,
+    "assessments_regenerated": false,
+    "deployed": false,
+    "billing_enabled": false,
+    "owner_acceptance_claimed": false,
+    "model_score_treated_as_willingness_to_pay": false
+  },
+  "willingness_to_pay_rule": "A model evaluation score is not proof of willingness to pay. The $49 judgment is an independent commercial judgment of the customer-facing report.",
+  "overall": {
+    "any_report_worth_49": false,
+    "reports_worth_49": [],
+    "reports_not_worth_49": ["harbor-ledger", "northline-goods", "fieldnote"],
+    "summary": "None of the three Phase 6 customer-facing reports is worth $49. Each names a plausible first workflow and keeps forbidden actions with a person, but none selects a suitable product, prices a real option, or gives a buyer an implementation path beyond a manual process they already run. Model scores of 66, 65, and 68 are quality-harness results, not willingness to pay."
+  },
+  "model_evaluation_not_willingness_to_pay": {
+    "harbor-ledger": {
+      "evaluation_ok": false,
+      "evaluation_total": 66,
+      "publishable": false,
+      "independent_flag_in_evaluation": false,
+      "treated_as_willingness_to_pay": false
+    },
+    "northline-goods": {
+      "evaluation_ok": false,
+      "evaluation_total": 65,
+      "publishable": false,
+      "independent_flag_in_evaluation": false,
+      "treated_as_willingness_to_pay": false
+    },
+    "fieldnote": {
+      "evaluation_ok": false,
+      "evaluation_total": 68,
+      "publishable": false,
+      "independent_flag_in_evaluation": false,
+      "treated_as_willingness_to_pay": false
+    }
+  },
+  "reports": {
+    "harbor-ledger": {
+      "company": "Harbor Ledger",
+      "report": "docs/assessments/internal-qa/live/phase-6/harbor-ledger.html",
+      "pdf_pages_inspected": 34,
+      "worth_49": false,
+      "worth_49_reason": "A 15-person accounting firm would not pay $49 for a report that tells the bookkeeper to keep retyping bills into a Drive queue, selects no product, leaves software cost unknown, and spends most of its length on duplicate workflows and unrelated source dumps.",
+      "owner_questions": {
+        "identifies_relevant_opportunities": {
+          "answer": "partial",
+          "detail": "Supplier-bill retyping is the confirmed problem and is correctly named first. Client-email drafting and document filing are plausible adjacent ideas, but the opportunity list presents them as if they were established work. A second supplier-bill draft-queue opportunity repeats the first."
+        },
+        "explains_what_to_do_first": {
+          "answer": "partial",
+          "detail": "The executive overview says start a 30-day supplier-bill pilot, keep drafts outside the ledger, post only approved bills, and buy nothing this week. Later sections then give equal 30-day recommendations to email drafting, filing, and a duplicate bill-review queue."
+        },
+        "recommends_suitable_products": {
+          "answer": "no",
+          "detail": "No new product is selected. The report says to configure QuickBooks Online, Gmail, and Google Drive even though extraction and unpaid-bill creation are unverified. Receipt Extraction is noted as not public and Australian-tax oriented. Alternatives CorpusIQ, Zapier, and n8n appear in recommendations JSON, not as a usable comparison in the report body."
+        },
+        "explains_likely_costs_and_benefits": {
+          "answer": "partial",
+          "detail": "Weekly labor $270 and base monthly capacity $468 match 1 × 6 × $45 and a 40% planning share. Cash savings are correctly marked not established. Incremental software, setup, current spend, and bill-only hours remain unknown. Recurring break-even of $468 sits above the $200 monthly budget."
+        },
+        "enables_implementation": {
+          "answer": "partial",
+          "detail": "There is a manual Drive review queue, exception cases, and a day-30 keep-or-stop test. There is no verified extraction setting, no QuickBooks click-path, and the checklist itself says it is not vendor click-path instructions."
+        },
+        "reduces_need_for_additional_consulting": {
+          "answer": "no",
+          "detail": "A buyer still has to decide whether any tool can extract US supplier bills, what the current QuickBooks plan costs, and how to configure it. The report does not close those questions."
+        },
+        "insights_beyond_generic_ai_conversation": {
+          "answer": "partial",
+          "detail": "Keeping unpaid bills distinct from sales invoices and paid receipts, holding posting with a person, and labeling capacity separately from cash are useful. The rest is a generic keep-current-tools recommendation plus a long source dump."
+        }
+      },
+      "fabricated_customer_facts_or_product_claims": [
+        "Opportunity heading and brief state 'Staff write similar status emails from the books' even though the profile does not establish that workflow. Business context later calls it unconfirmed.",
+        "Opportunity heading states 'Source files sit in Drive or email and take time to find' even though retrieval time is not in the profile.",
+        "Recommendations JSON lists verified_capabilities for supplier bills as invoice-generator.com, invoicehome.com, win-rar.com, and invoice-generator.com/history. Those pages are not supplier-bill products.",
+        "Recommendations JSON lists CNN Politics and Yahoo Search as verified_capabilities for client-email drafting.",
+        "HTML sources include those unrelated pages and a pricing investigation of cnn.com."
+      ],
+      "unsupported_mandatory_capability_recommendations": [
+        "Supplier-bill path is configure_existing while mandatory gaps remain extract_document_data and create_unpaid_supplier_bill.",
+        "Client-email path is configure_existing while search_email remains a mandatory gap.",
+        "Document-filing path is configure_existing while list_files remains a mandatory gap.",
+        "The customer-facing next action is 'configure the current software' without a verified setting that performs the workflow."
+      ],
+      "contradictory_financial_or_implementation_guidance": [
+        "Executive overview says buy nothing and that extraction is unverified; recommendations still say configure the current software.",
+        "Opportunity brief says pilot a queue that extracts vendor, invoice number, date, and amount; later steps say the bookkeeper reads each bill and records fields because automated extraction is unverified.",
+        "Workflow section says the separate draft-review proposal is the same pilot, yet it is recommended, financed, and roadmapped as a fourth opportunity.",
+        "Financial model prints recurring break-even software cost $468 while the stated budget is $200 and success metrics later say $468 is not a purchasing limit.",
+        "Recommendations JSON confidence is 'agreed' while unresolved mandatory gaps remain."
+      ],
+      "critical_findings": [
+        "The report recommends configuring current software for supplier bills while the mandatory capabilities extract_document_data and create_unpaid_supplier_bill are unverified, so the buyer is not given a supported way to reduce retyping.",
+        "Unrelated pages, including win-rar.com, invoice-generator.com, CNN, and Yahoo, are stored as verified capabilities and printed in the customer-facing sources.",
+        "Unconfirmed email and filing work is presented as an opportunity problem statement, then given a full recommendation and playbook."
+      ],
+      "presentation": {
+        "executive_summary": "Readable and correctly focused on supplier bills, buy-nothing, and unknown cost. It is a dense paragraph with no decision box or ranked next actions.",
+        "prioritization": "Supplier bills are first, then three other 30-day items dilute the first action. Duplicate bill-review work is not collapsed in the recommendation list.",
+        "workflow_diagrams": "SVG diagrams exist but paginate poorly: outcome boxes appear without connecting arrows, and the same flow is repeated as a linear sentence.",
+        "comparisons": "No side-by-side product comparison. Path rejection reasons are repeated boilerplate.",
+        "financial_tables": "A commercial-figures table exists. Headers wrap, currency symbols are missing, and most rows are Unknown. Narrative finance repeats the same unknown lines for each opportunity.",
+        "checklists": "Process checklists exist and correctly say they are not click-path instructions. They do not tell the bookkeeper which product setting to use.",
+        "pagination": "34-page PDF. Last page is nearly blank except the footer. Sources occupy many pages. Internal QA / not publishable banner is on page 1.",
+        "evidence_traceability": "Sources list many fetched URLs, including unrelated hosts. Most fetched pages are titled untitled. Recommendation claims are not tied to a specific official workflow page."
+      },
+      "model_score_treated_as_willingness_to_pay": false
+    },
+    "northline-goods": {
+      "company": "Northline Goods",
+      "report": "docs/assessments/internal-qa/live/phase-6/northline-goods.html",
+      "pdf_pages_inspected": 30,
+      "worth_49": false,
+      "worth_49_reason": "An ecommerce owner would not pay $49 for a report that invents accounting-style client emails and active marketing sends, then recommends configuring software it has not verified for order lookup, with EU residency still open.",
+      "owner_questions": {
+        "identifies_relevant_opportunities": {
+          "answer": "partial",
+          "detail": "Order-status tickets are the confirmed workload and are named first. The report then adds client-status emails 'from the books' and marketing mail as if they were established, which this ecommerce profile does not support. A second order-status lookup pilot repeats the first opportunity."
+        },
+        "explains_what_to_do_first": {
+          "answer": "partial",
+          "detail": "The executive overview says standardize order-status replies this week, keep sending manual, buy nothing, and verify EU residency before connecting live data. The roadmap then assigns 30 days to four items, including the unconfirmed email and marketing work."
+        },
+        "recommends_suitable_products": {
+          "answer": "no",
+          "detail": "No new product is selected. Shopify order retrieval is only vendor-declared. Ticketify and Ticketline appear in sources, including a $4.99 Ticketline page price, but they are not compared as support-desk options. Gmail is not confirmed as the support inbox."
+        },
+        "explains_likely_costs_and_benefits": {
+          "answer": "partial",
+          "detail": "Weekly labor $336 and base monthly capacity $582.40 match 12 × $28 with hours treated as a team total, then a 40% share. Cash savings are not established. Current spend, incremental software, and setup stay unknown. Recurring break-even $582.40 is inside the $800 budget, but that figure is capacity, not a purchase case."
+        },
+        "enables_implementation": {
+          "answer": "partial",
+          "detail": "The order-status playbook is usable as a manual SOP: verify requester, look up Shopify, draft, review, send, escalate refunds and address changes. It does not enable a software implementation. retrieve_orders remains unverified."
+        },
+        "reduces_need_for_additional_consulting": {
+          "answer": "no",
+          "detail": "The owner still needs help confirming the support inbox, verifying EU residency for the actual plan, and deciding whether any tool can retrieve orders read-only."
+        },
+        "insights_beyond_generic_ai_conversation": {
+          "answer": "partial",
+          "detail": "Requester verification, EU residency as a blocker, and keeping refunds and order edits with people are relevant. Invented 'from the books' email work and a Klaviyo campaign workflow are generic template carry-over."
+        }
+      },
+      "fabricated_customer_facts_or_product_claims": [
+        "Opportunity list and brief state 'Staff write similar status emails from the books.' The profile is an ecommerce store and does not mention books or that email workflow.",
+        "Opportunity list and brief state 'The company already sends marketing mail.' The profile lists Klaviyo but does not establish active sending or a marketing workload.",
+        "These two statements are later contradicted by caveats that the workflows are unconfirmed, matching the model evaluation critical finding. Independent reading of the HTML confirms the same defect.",
+        "Customer-problem lines in the opportunity briefs repeat the fabricated statements as 'Customer problem'."
+      ],
+      "unsupported_mandatory_capability_recommendations": [
+        "Order-status path is configure_existing while retrieve_orders is a mandatory gap and Shopify support is unverified.",
+        "Client-email path is configure_existing while search_email is a mandatory gap, on a workflow the profile does not establish.",
+        "Marketing-mail recommendation says configure Klaviyo even though the technology section says retaining Klaviyo does not require a configuration change now."
+      ],
+      "contradictory_financial_or_implementation_guidance": [
+        "Business context says the planning horizon is 60 days; every roadmap row says Horizon: 30 days. The playbook later uses a 60-day review.",
+        "Opportunity heading says the company already sends marketing mail; later copy says active sending is not established and Klaviyo should be left unchanged.",
+        "Recommendations say configure the current software for order status; evidence limits say use staff lookups until read-only retrieval is verified.",
+        "Proposed lookup-and-draft opportunity is described as the same queue, then financed and roadmapped as a separate 30-day item.",
+        "Order-status brief safeguard text says a person approves every post, send, refund, or ledger write, which is accounting language on an ecommerce support workflow."
+      ],
+      "critical_findings": [
+        "The report presents recurring client-status emails from accounting records and active marketing sends as established customer facts, then gives each a configuration recommendation. The supplied profile establishes neither workflow, and later caveats contradict those recommendations.",
+        "Order-status automation is recommended as configure-current-software while retrieve_orders remains unverified and EU residency is still a blocker.",
+        "Roadmap horizon of 30 days contradicts the profile and playbook horizon of 60 days."
+      ],
+      "presentation": {
+        "executive_summary": "Clear first action on order-status tickets, with residency and inbox caveats. Still a single dense paragraph.",
+        "prioritization": "Order status is first, but fabricated email and marketing items receive equal recommendation weight.",
+        "workflow_diagrams": "Order-status diagram is readable on the first page of the flow, then splits so later steps lose connecting context. Decision 'No' is drawn as a straight-line label rather than a branch.",
+        "comparisons": "No usable comparison of Shopify apps, helpdesk tools, or Klaviyo. Repeated boilerplate rejects specialist, automation, and agent paths.",
+        "financial_tables": "Commercial-figures table is present and wraps heavily. Duplicate lookup pilot has no labor figure, which is correct, but the table still looks like four equal opportunities.",
+        "checklists": "Support checklist exists. Marketing and email checklists implement unconfirmed workflows.",
+        "pagination": "30-page PDF. Sources dominate the back half. Opportunity paragraphs are duplicated on the page.",
+        "evidence_traceability": "Sources include Shopify support-ticket blogs, Ticketify, Ticketline, Shopify contact pages, and x.com. Those pages do not trace to a verified retrieve_orders recommendation."
+      },
+      "model_score_treated_as_willingness_to_pay": false,
+      "evaluation_critical_independently_confirmed": true
+    },
+    "fieldnote": {
+      "company": "Fieldnote",
+      "report": "docs/assessments/internal-qa/live/phase-6/fieldnote.html",
+      "pdf_pages_inspected": 35,
+      "worth_49": false,
+      "worth_49_reason": "A 150-person software company with engineers would not pay $49 for a report that names the right sales and support work, then refuses a product choice, contradicts its own agent path, and leaves HubSpot, Intercom, and Stripe prices unknown.",
+      "owner_questions": {
+        "identifies_relevant_opportunities": {
+          "answer": "partial",
+          "detail": "Sales-note rewriting and support-reply drafting match the profile and are the right first opportunities. Billing lookup, GitHub reads, Notion search, entitlements, and sales-to-support handoff are plausible hypotheses. Several of those hypotheses never become recommendations. A second HubSpot-note pilot repeats sales notes."
+        },
+        "explains_what_to_do_first": {
+          "answer": "partial",
+          "detail": "The executive overview says start an agent-free drafting pilot this week for notes and support replies, keep Stripe lookups with authorized staff, and confirm destination, allowlist, reviewers, and cost. The roadmap then gives every item 30 days against a 90-day profile horizon, and GitHub/Notion ideas disappear after the opportunity list."
+        },
+        "recommends_suitable_products": {
+          "answer": "no",
+          "detail": "No new product is selected. HubSpot Notetaker pages are cited for sales notes, but the technology section says they do not verify CRM query or the note-review workflow. Support-draft evidence in recommendations JSON cites HubSpot help-desk pages rather than Intercom. Salesforce and Freshdesk appear only as catalog leftovers. Intercom article search is the one documented capability, and even that is not turned into a scoped connection plan."
+        },
+        "explains_likely_costs_and_benefits": {
+          "answer": "partial",
+          "detail": "Sales weekly labor $2,160 and support weekly labor $2,400 match 8 × 3 × $90 and 6 × 5 × $80. Base monthly capacity $3,744 and $4,160 are labeled as capacity, not cash. Software, setup, and current spend remain unknown, so fit to the $2,000 budget is unverified. Recurring break-even figures of $3,744 and $4,160 exceed the monthly budget."
+        },
+        "enables_implementation": {
+          "answer": "partial",
+          "detail": "Manual pilots are described: seller-provided note context, Intercom allowlist, Stripe lookup outside prompts, payment data kept out. Engineering capacity is acknowledged only as a later connection review. There is no HubSpot, Intercom, or Stripe configuration path."
+        },
+        "reduces_need_for_additional_consulting": {
+          "answer": "no",
+          "detail": "An engineering team still needs scope review, destination confirmation, article allowlisting, and a real vendor comparison. The report stops at keep doing the work by hand."
+        },
+        "insights_beyond_generic_ai_conversation": {
+          "answer": "partial",
+          "detail": "Keeping payment data out of prompts, leaving Stripe lookups with authorized staff, and treating HubSpot as a candidate destination rather than a confirmed one are useful. Sales-note implementation still uses an email-classify-draft pattern, including 'A person sends every email.'"
+        }
+      },
+      "fabricated_customer_facts_or_product_claims": [
+        "Opportunity heading states 'Support or finance staff leave the helpdesk to check a subscription.' The profile does not establish that lookup workload; later text correctly calls it a hypothesis.",
+        "Opportunity headings state that some answers depend on what the product actually does and that answers already live in maintained pages. Those GitHub and Notion claims are not profile facts.",
+        "Support-draft verified_capabilities in recommendations JSON are HubSpot Help Center and HubSpot ticket pages, which do not document Intercom support drafting.",
+        "Billing-lookup verified_capabilities are HubSpot homepage, products, and deal-approval pages, which do not document Stripe subscription lookup.",
+        "Sales-notes verified_capabilities are HubSpot Notetaker and deal-approval pages; the report later says those pages do not verify the note workflow."
+      ],
+      "unsupported_mandatory_capability_recommendations": [
+        "Sales-notes recommendations JSON path is mcp_agent while query_crm_records remains a mandatory gap and the HTML next action says do not start with an agent connection.",
+        "Support-drafts recommendations JSON path is mcp_agent while the HTML says leave the agent disconnected. Intercom search_help_articles is documented, but connection scopes are not.",
+        "Billing lookup remains configure_existing while retrieve_subscriptions is unverified."
+      ],
+      "contradictory_financial_or_implementation_guidance": [
+        "Recommendations JSON path is mcp_agent for sales notes, support drafts, and the HubSpot destination pilot, while comparison stance for mcp_agent is not_selected and the customer-facing next action is do not start with an agent connection.",
+        "Sales-notes brief uses proposed process 'Classify intent → Retrieve context → Draft a reply → Hold for send approval' and human approval 'A person sends every email,' which is the email pattern, not seller-saved CRM notes.",
+        "Billing-lookup brief uses ecommerce support language: retrieve order status, address change, unknown order, and inventory or refund tools.",
+        "Profile horizon is 90 days; every roadmap row is 30 days. Playbook later uses the 90-day window.",
+        "Support opportunity copy says have the agent edit and send; later steps correctly keep send with a person.",
+        "Executive overview starts both sales and support pilots this week; sales-note destination is still unconfirmed."
+      ],
+      "critical_findings": [
+        "Customer-facing guidance says do not start with an agent connection, while recommendations JSON records path mcp_agent for the two confirmed workflows. A buyer cannot tell which path was selected.",
+        "Sales-note and billing implementation briefs reuse the wrong workflow pattern, including send-email and order-status language, so the playbook is not specific to Fieldnote's gates.",
+        "No suitable product is recommended despite engineering capacity, a $2,000 budget, and documented Intercom article search."
+      ],
+      "presentation": {
+        "executive_summary": "Best of the three: names both confirmed workflows, payment-data constraint, capacity figures, and unknown cost. Still one dense paragraph, and it starts a HubSpot pilot before destination is confirmed.",
+        "prioritization": "Sales and support are first. Extra hypotheses inflate the opportunity list, then drop out of recommendations. Duplicate HubSpot-note pilot remains.",
+        "workflow_diagrams": "Diagrams exist and name actors and systems. They split across pages, exception branches are weakly shown, and a linear sentence repeats the graph.",
+        "comparisons": "Salesforce, Freshdesk, and CorpusIQ are named in JSON alternatives or sources, not compared in the report body. HubSpot Notetaker is cited without a keep-versus-buy comparison.",
+        "financial_tables": "Table includes both confirmed labor pools. Headers wrap. Duplicate HubSpot test has unknown labor, which is correct. Recurring break-even is shown without a budget comparison in the table.",
+        "checklists": "Sales-notes checklist is an email checklist: Mailbox read, Draft create, Send remains a person. Billing checklist is an order-status checklist.",
+        "pagination": "35-page PDF. Sources dominate. Opportunity paragraphs are duplicated. Last page holds the finance table after a long dump.",
+        "evidence_traceability": "Support and billing recommendations are traced to HubSpot pages. Many fetched pages are untitled. Intercom MCP documentation is listed, but the support recommendation packet cites HubSpot help-desk pages."
+      },
+      "model_score_treated_as_willingness_to_pay": false
+    }
+  },
+  "cross_report_findings": {
+    "fabricated_or_overstated_facts": [
+      "Harbor and Northline both surface the template line 'Staff write similar status emails from the books.' On Northline that line is an ecommerce-profile fabrication.",
+      "Northline states active marketing sends that the profile does not establish."
+    ],
+    "unsupported_configure_existing": "All three reports default to keep or configure current software after failing to verify mandatory capabilities.",
+    "no_product_comparison": "None of the reports gives a buyer a priced, evidenced choice among current tools, a specialist, and a general automation product.",
+    "repeated_boilerplate": "Recommendations, technology, and customer-action sections repeat the same path-rejection paragraph.",
+    "source_dumps": "Customer-facing sources include timeouts, 403s, untitled pages, and unrelated hosts.",
+    "model_scores": {
+      "harbor-ledger": 66,
+      "northline-goods": 65,
+      "fieldnote": 68,
+      "release_gate": 85,
+      "used_as_willingness_to_pay": false
+    }
+  }
+}
