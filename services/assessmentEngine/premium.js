@@ -4,6 +4,7 @@ const { runAssessment } = require('./pipeline');
 const { loadRegistry, loadPrompt } = require('./promptRegistry');
 const { validateWorkflows, validatePlans, interpretEvaluation } = require('./schemas');
 const { checkReport } = require('./quality');
+const { renderHtml } = require('./html');
 const { completionCeilingUsd, roundUsd } = require('./pricing');
 const { commercialTerms } = require('./finance');
 const { researchOpportunity } = require('./research');
@@ -954,7 +955,7 @@ async function runPremiumAssessment(input, options = {}) {
     report.methodology.prompts = manifest.prompts;
     const conflicts = narrativeConflicts(report.markdown, report.recommendations || []);
     manifest.recommendation_conflicts = conflicts;
-    const quality = checkReport(report);
+    const quality = checkReport(report, { renderedText: renderHtml(report) });
     if (conflicts.length) {
       quality.acceptable = false;
       quality.failures.push(...conflicts);

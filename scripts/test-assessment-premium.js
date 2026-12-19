@@ -293,6 +293,18 @@ async function main() {
     assert.equal(html.includes('<script>alert'), false);
     const parity = checkRenderedParity(result.report, html);
     assert.equal(parity.ok, true, JSON.stringify(parity.failures));
+    for (const item of result.report.opportunities || []) {
+      if (item.kind !== 'discovered' && item.kind !== 'strategic') continue;
+      const rendered = html.replace(/<[^>]+>/g, ' ');
+      let from = 0;
+      while (from < rendered.length) {
+        const index = rendered.indexOf(item.title, from);
+        if (index === -1) break;
+        const window = rendered.slice(Math.max(0, index - 280), index + item.title.length + 280);
+        assert.match(window, /hypothesis, not a confirmed customer fact|did not confirm/i);
+        from = index + item.title.length;
+      }
+    }
     const weekly = result.report.finance.find((item) => item.pools[0]?.weekly_usd != null);
     if (input.id === 'harbor-ledger') {
       assert.equal(weekly.pools[0].weekly_usd, 270);

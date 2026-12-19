@@ -453,6 +453,48 @@ async function main() {
   }, ['QuickBooks Online'], harbor);
   assert.equal(tipsHost.verified_capabilities.length, 0);
 
+  const receiptTips = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+    candidate_names: ['Receipt Extraction'],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'Receipt Extraction tips',
+      url: 'https://receipt-tips.example/extract',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'Receipt Extraction tips for extracting supplier bills and uploading invoices.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(receiptTips, row, harbor);
+  assert.equal(receiptTips.verified_capabilities.length, 0);
+  assert.equal((receiptTips.specialist_candidates || []).length, 0);
+  assert.equal(receiptTips.path, 'conditional_verify');
+
+  const zapierTips = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+    candidate_names: ['zapier'],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'Zapier extract tips',
+      url: 'https://zapier-tips.example/extract',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'Zapier tips for extracting supplier bills and uploading invoices.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(zapierTips, row, harbor);
+  assert.equal(zapierTips.verified_capabilities.length, 0);
+  assert.equal((zapierTips.specialist_candidates || []).length, 0);
+  assert.equal(zapierTips.path, 'conditional_verify');
+
   const mentioned = reconcileRecommendation({
     opportunity_id: 'supplier-bills',
     recommended: 'configure_existing',

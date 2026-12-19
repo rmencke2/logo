@@ -62,7 +62,10 @@ function financeTable(report) {
   const rows = (report.finance || []).map((item) => {
     const pool = item.pools?.[0];
     const terms = item.commercial || {};
-    const title = (report.opportunities || []).find((entry) => entry.id === item.opportunity_id)?.title || item.opportunity_id;
+    const opportunity = (report.opportunities || []).find((entry) => entry.id === item.opportunity_id);
+    const title = opportunity?.kind && opportunity.kind !== 'confirmed'
+      ? `Hypothesis, not a confirmed customer fact: ${opportunity.title}`
+      : (opportunity?.title || item.opportunity_id);
     const weekly = pool?.weekly_usd == null ? 'Not stated' : String(pool.weekly_usd);
     const gross = terms.gross_monthly_productivity_usd == null ? 'Unknown' : String(terms.gross_monthly_productivity_usd);
     const monthly = terms.incremental_monthly_software_usd == null ? 'Unknown' : String(terms.incremental_monthly_software_usd);

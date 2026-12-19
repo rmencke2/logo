@@ -106,6 +106,9 @@ function checkReport(report, extras = {}) {
     if (item.title && titleAppearsUnlabeled(markdown, item.title)) {
       failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} is not labeled as a hypothesis in the report` });
     }
+    if (item.title && extras.renderedText && titleAppearsUnlabeled(String(extras.renderedText).replace(/<[^>]+>/g, ' '), item.title)) {
+      failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} is not labeled as a hypothesis in the rendered assessment` });
+    }
     if (/the company already sends marketing mail|staff write similar status emails from the books/i.test(blob)
       && !/hypothesis|did not confirm/i.test(blob)) {
       failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} states an unconfirmed workflow as fact` });
@@ -184,6 +187,9 @@ function checkRenderedParity(report, renderedText) {
   for (const item of report?.opportunities || []) {
     if (item.title && !norm.includes(item.title)) {
       failures.push({ code: 'pdf_missing_content', detail: item.title });
+    }
+    if (item.title && (item.kind === 'discovered' || item.kind === 'strategic') && titleAppearsUnlabeled(norm, item.title)) {
+      failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} is not labeled as a hypothesis in the rendered assessment` });
     }
   }
   const graphText = JSON.stringify(report?.workflows || []);

@@ -82,14 +82,19 @@ function officialRetainHost(page, label) {
   return Boolean(registrable) && (registrable === slug || tokens.includes(registrable));
 }
 
+const PRODUCT_HOSTS = {
+  spark: ['sparkmailapp.com'],
+};
+
 function officialProductHost(page, label) {
   if (officialRetainHost(page, label)) return true;
-  const registrable = registrableLabel(page);
-  if (!registrable || registrable.length < 4) return false;
-  const slug = String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
   const tokens = String(label || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 4 && word !== 'online');
-  if (slug.length >= 4 && (registrable === slug || registrable.includes(slug) || slug.includes(registrable))) return true;
-  return tokens.some((token) => registrable === token || registrable.includes(token) || token.includes(registrable));
+  if (tokens.some((token) => (PRODUCT_HOSTS[token] || []).some((domain) => host === domain || host.endsWith(`.${domain}`)))) return true;
+  const registrable = registrableLabel(page);
+  const slug = String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return Boolean(registrable) && (registrable === slug || tokens.includes(registrable));
 }
 
 function officialForLabel(page, label) {
