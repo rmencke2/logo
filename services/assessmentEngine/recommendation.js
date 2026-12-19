@@ -16,8 +16,19 @@ function pricingPage(page) {
   return /\/pricing(?:\/|$|\?)/i.test(url) || /^\s*pricing\b/i.test(name);
 }
 
+function helpHost(page) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase(); } catch { return false; }
+  return host.startsWith('help.') || host.startsWith('support.') || host.includes('.help.');
+}
+
 function roundupPage(page) {
-  return /\/(blog|resources|templates|magazine|articles)\//i.test(String(page?.url || ''));
+  const url = String(page?.url || '');
+  if (/\/(blog|templates|magazine)\//i.test(url)) return true;
+  if (/\/resources\//i.test(url) && !helpHost(page)) return true;
+  // Vendor help centers often publish capability articles under /articles/.
+  if (/\/articles\//i.test(url) && !helpHost(page)) return true;
+  return false;
 }
 
 function accountGate(page) {

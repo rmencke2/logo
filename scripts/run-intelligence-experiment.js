@@ -35,8 +35,8 @@ function qualityConfig(stronger) {
 
 async function main() {
   const arm = arg('--arm');
-  if (arm !== 'b' && arm !== 'c') {
-    console.error('Use --arm b or --arm c');
+  if (arm !== 'b' && arm !== 'c' && arm !== 'd') {
+    console.error('Use --arm b, --arm c, or --arm d');
     process.exit(2);
   }
   if (process.env.ASSESSMENT_ALLOW_MODEL_SPEND !== '1' || process.env.ASSESSMENT_MODEL_PROVIDER !== 'openai') {

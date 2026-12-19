@@ -364,7 +364,7 @@ async function runPremiumAssessment(input, options = {}) {
       cache_write_tokens: result.cache_write_tokens || 0,
       output_tokens: result.output_tokens || 0,
       reasoning_tokens: result.reasoning_tokens || 0,
-      reasoning_effort: options.config?.models?.[profileNameFor(stage)]?.reasoning_effort || null,
+      reasoning_effort: options.config?.stage_effort?.[stage] || options.config?.models?.[profileNameFor(stage)]?.reasoning_effort || null,
       long_context: result.long_context === true,
       rate_id: result.rate_id || null,
       cost_usd: result.cost_usd,

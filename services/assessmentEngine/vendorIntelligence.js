@@ -8,8 +8,8 @@ function sourceClass(page) {
   const url = String(page?.url || '');
   return {
     pricing: /\/pricing(?:\/|$|\?)/i.test(url),
-    roundup: /\/(blog|resources|templates|magazine|articles)\//i.test(url),
-    official: page?.evidence_status === 'fetched_page' && !/\/(blog|resources|templates|magazine|articles)\//i.test(url),
+    roundup: /\/(blog|templates|magazine)\//i.test(url) || (/\/(resources|articles)\//i.test(url) && !/^https:\/\/(help|support)\./i.test(url)),
+    official: page?.evidence_status === 'fetched_page' && !(/\/(blog|templates|magazine)\//i.test(url) || (/\/(resources|articles)\//i.test(url) && !/^https:\/\/(help|support)\./i.test(url))),
   };
 }
 
