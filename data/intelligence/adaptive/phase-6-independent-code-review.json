@@ -1,0 +1,114 @@
+{
+  "independent": true,
+  "reviewer_authored_phase_6": false,
+  "verdict": "reject",
+  "independent_acceptance_claimed": false,
+  "owner_acceptance_claimed": false,
+  "gate_85_unchanged": true,
+  "generated_report_reached_85": false,
+  "repository": "/agent/repos/logo",
+  "branch": "cursor/phase-6-assessment-intelligence-34b4",
+  "base": "cursor/phase-5c-adaptive-intelligence-34b4",
+  "base_commit": "8d1479d9fad67fe6a772148be7f581c5c9001849",
+  "reviewed_commit": "523b4da734b8c876a0a5d493d0d48a410db4415b",
+  "reviewed_uncommitted_at_start": true,
+  "product_files_modified_by_reviewer": false,
+  "scores": {
+    "harbor_ledger": 66,
+    "northline_goods": 65,
+    "fieldnote": 68
+  },
+  "required_changes": [
+    "Make applyMatchConstraints() change the canonical path and customer next_action when mandatory capability gaps remain. Measured Harbor and Northline reports still say configure the current software while extract_document_data, create_unpaid_supplier_bill, or retrieve_orders are unverified.",
+    "Do not store path mcp_agent when comparison marks mcp_agent not_selected and the customer next_action says not to start with an agent connection. Fieldnote sales-notes, support-drafts, and the HubSpot-note pilot still store mcp_agent.",
+    "Reject unrelated fetched pages as verified capability evidence. Harbor recommendations still list invoice-generator.com, win-rar.com, cnn.com, and search.yahoo.com because pageStatus() treats a non-thin page as fetched_page and reconcileRecommendation() copies those pages into verified_capabilities.",
+    "Keep discovered workflows labeled as hypotheses in scored customer reports. Current composeMarkdown() and taxonomy text do this, but the measured Northline HTML still prints the books-email and marketing-mail lines as opportunity copy.",
+    "Replace tautological checks in scripts/test-assessment-intelligence.js and add tests for payment-independent matching, depth-3 reuse versus re-extraction, applyMatchConstraints() path enforcement, and mcp_agent path consistency.",
+    "Do not persist generic on-demand claims such as \"Documentation mentions extract document data.\" as documentation_supported. Receipt Extraction v1 added 12 such claims after the 166-claim review; latest documentation-supported count is now 204."
+  ],
+  "nits": [
+    "STACK_ALIASES maps googledrive to google-drive in discovery, but assessment enrichment still stored mcp_server:googledrive:v1 beside google-drive:v10.",
+    "validateWorkflows() rewrites process/step/task to action and stop-like action labels to exception, then persists the rewritten graph. Semantic approval and exception checks still run.",
+    "html.js now wraps consecutive markdown bullets in ul/li. Report text is still passed through escapeHtml().",
+    "scripts/run-live-assessment.js can continue Northline and Fieldnote after a rejected Harbor when ASSESSMENT_GENERATE_ALL=1. Default continuation still stops unless Harbor is ready.",
+    "Phase 6 results record that every measured report missed the three-minute latency target."
+  ],
+  "focus": {
+    "uses_stored_intelligence": true,
+    "uses_capability_matching": true,
+    "discovers_beyond_deep_cohort": true,
+    "reuses_fresh_stack_records": true,
+    "finance_deterministic": true,
+    "match_constraints_change_canonical_path": false,
+    "tenant_isolation_preserved": true,
+    "entitlements_preserved": true,
+    "public_url_and_mcp_contracts_preserved": true,
+    "payment_based_ranking_introduced": false,
+    "live_billing_introduced": false,
+    "fabricated_or_unconfirmed_facts_in_measured_reports": true,
+    "tests_cover_intelligence_integration": "partial",
+    "tests_cover_workflow_roles": true,
+    "tests_cover_recommendation_filters": "partial",
+    "rejected_assessments_unreleased": true,
+    "ssrf_fetch_checks_hold": true,
+    "store_write_claim_checks_hold": true,
+    "report_html_escaped": true
+  },
+  "security": [
+    "assertSafePublicUrl('https://127.0.0.1/docs') still throws Private IP addresses are not allowed.",
+    "vendorResearch.fetchPublicPage() still calls assertSafePublicUrl() before retrieval and follows at most two redirects.",
+    "On-demand discovery still uses assertEnrichmentUrl() and fetchDocumentation().",
+    "persistRecord() still rejects a verified-like claim without source_url, retrieved_at, and excerpt.",
+    "premiumDocument() still escapeHtml()s markdown lines. No unescaped report HTML injection was found.",
+    "No secret values were found in data/assessment-research-cache.json.",
+    "LIVE_BILLING, COMMERCIAL_ASSESSMENTS, SPONSORED_ENRICHMENT, INTELLIGENCE_ON_DEMAND, and ASSESSMENT_ALLOW_MODEL_SPEND were unset in this environment.",
+    "Integrity issues remain: unrelated hosts can be stored as verified capabilities, and generic on-demand claims can be stored as documentation_supported."
+  ],
+  "commands": [
+    {
+      "command": "node scripts/test-assessment-intelligence.js",
+      "result": "assessment intelligence ok"
+    },
+    {
+      "command": "node scripts/test-workflow-semantics.js",
+      "result": "workflow semantics ok"
+    },
+    {
+      "command": "node scripts/test-recommendation-consistency.js",
+      "result": "recommendation consistency ok"
+    },
+    {
+      "command": "node scripts/test-intelligence-adaptive.js",
+      "result": "intelligence adaptive ok"
+    },
+    {
+      "command": "node scripts/test-commercial-assessment.js",
+      "result": "commercial assessment ok"
+    },
+    {
+      "command": "node scripts/test-mcp-tool-contract.js",
+      "result": "mcp tool contract ok"
+    },
+    {
+      "command": "bash scripts/verify-native.sh",
+      "result": "exit 0; verify-native ok"
+    },
+    {
+      "command": "node scripts/verify-assessment-harness.js",
+      "result": "exit 0; assessment-harness ok (11 checks)"
+    },
+    {
+      "command": "node scripts/verify-assessment-release.js",
+      "result": "exit 1; not_publishable and independent_review_missing"
+    }
+  ],
+  "notes": [
+    "Reviewed the Phase 6 tree against 8d1479d. The work was uncommitted at review start and was committed as 523b4da during the review. node_modules was ignored.",
+    "This reviewer did not author the Phase 6 changes and did not modify product files, commit, push, regenerate assessments, deploy, or enable billing.",
+    "bash scripts/verify-native.sh and node scripts/verify-assessment-harness.js rewrote docs/assessments/internal-qa/harbor-mock.pdf, harbor-mock.html, and harbor-mock-manifest.json. Those files were restored. data/intelligence/store.json SHA-256 remained 7ab0af8e4f5bdf40a62318fcbb49a5e52bc7ea6fdb9e1e5f0a2ec4e626ae988c.",
+    "Latest measured reports are rejected internal QA under docs/assessments/internal-qa/live/phase-6/. HTML banners say the live model output was rejected and is not publishable.",
+    "Harbor finance still records weekly labor 270 and base annual capacity 5616. Cash savings remain unset. finance.js is unchanged versus 8d1479d.",
+    "The 166-claim documentation-supported review is not independent acceptance of Phase 6. The live store now has 204 latest documentation-supported claims.",
+    "Independent acceptance is not claimed. Owner acceptance is not claimed. Human review is required. The 85/100 gate is unchanged, and no generated report reached it."
+  ]
+}

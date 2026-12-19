@@ -81,6 +81,10 @@ An independent reviewer, who did not generate the reports, judged each deliverab
 
 Each report names a plausible first workflow and keeps posting, sending, refunds, or payment data with a person. None selects a suitable product, prices a real option, or gives an implementation path beyond work the team already does by hand. Full record: `docs/assessment/PHASE_6_COMMERCIAL_REVIEW.md`.
 
+## Independent code review
+
+An independent reviewer checked commit `523b4da` against Phase 5C and rejected the change. Independent acceptance is not claimed. The pipeline wiring, reuse, discovery, deterministic finance, tenant checks, and unreleased rejected reports held. The required fixes match the measured report defects: recommendation paths still ignore open mandatory gaps, unrelated pages are stored as verified capabilities, the scored Northline report still states unconfirmed workflows as facts, the new intelligence tests are too weak, and on-demand extraction stored generic `documentation_supported` claims after the 166-claim review. Full record: `docs/assessment/PHASE_6_INDEPENDENT_CODE_REVIEW.md`.
+
 ## Decision
 
 The intelligence architecture is now inside the assessment path, and reuse across the three profiles is demonstrated. It does not yet deliver sufficient commercial value for release. Scores are below 85, presentation is weak, several mandatory capabilities remain unverified, and Northline still has a critical fact/hypothesis failure in the measured report. A model score is not evidence that a buyer would pay $49.

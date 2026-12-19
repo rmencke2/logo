@@ -100,7 +100,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of `docs/assessment/PHASE_6_RESULTS.md` and `docs/assessment/PHASE_6_COMMERCIAL_REVIEW.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected Phase 6 assessments.
+Owner review of `docs/assessment/PHASE_6_RESULTS.md`, `docs/assessment/PHASE_6_COMMERCIAL_REVIEW.md`, and `docs/assessment/PHASE_6_INDEPENDENT_CODE_REVIEW.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected Phase 6 assessments.
 
 ## Checks
 
