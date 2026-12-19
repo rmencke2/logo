@@ -14,6 +14,7 @@ const { investigatePriority } = require('./vendorResearch');
 const { reconcileRecommendation, alignNarrative, narrativeConflicts, explainRecommendation } = require('./recommendation');
 const { reviewRecommendations, applyAdvisory } = require('./advisoryReview');
 const { writeCheckpoint, readCheckpoint, reusable, hash } = require('./checkpoints');
+const { loadResearchFixture } = require('./researchFixture');
 
 const INPUT_ALLOWANCE_USD = 0.25;
 
@@ -304,6 +305,17 @@ async function runPremiumAssessment(input, options = {}) {
     cost_usd: null,
     cost_status: 'unknown',
   };
+  if (options.researchFixture) {
+    try {
+      loadResearchFixture(options.researchFixture);
+    } catch (error) {
+      report.generation_state = 'degraded';
+      report.methodology.degraded_fallback = true;
+      report.methodology.customer_deliverable = false;
+      manifest.blocked = error.code || 'invalid_fixture';
+      return { status: 'failed', publishable: false, live_validation: false, report, manifest, error: { code: error.code || 'invalid_fixture', message: error.message } };
+    }
+  }
   if (!provider || provider.name === 'deterministic') {
     report.generation_state = 'degraded';
     report.methodology.degraded_fallback = true;
@@ -630,7 +642,22 @@ async function runPremiumAssessment(input, options = {}) {
     remember('opportunity-discovery', report.proposals, 'passed');
     manifest.research_actions = [];
     report.generation_state = 'awaiting_research';
-    if (options.live === true || options.vendorSearch || options.vendorFetch) {
+    if (options.researchFixture) {
+      const startedResearch = Date.now();
+      report.external_research = loadResearchFixture(options.researchFixture);
+      manifest.research_actions.push({
+        action: 'external_research',
+        ok: true,
+        fixture: true,
+        pages: report.external_research.reduce((sum, bundle) => sum + (bundle.pages || []).length, 0),
+        latency_ms: Date.now() - startedResearch,
+        billed: false,
+      });
+      remember('external-research', report.external_research, 'passed', {
+        evidence_version: hash((report.external_research || []).map((bundle) => (bundle.pages || []).map((page) => page.url))),
+        latency_ms: manifest.research_actions.at(-1)?.latency_ms || null,
+      });
+    } else if (options.live === true || options.vendorSearch || options.vendorFetch) {
       const targets = report.priority_ids
         .map((id) => report.opportunities.find((item) => item.id === id))
         .filter(Boolean);
