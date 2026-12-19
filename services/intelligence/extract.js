@@ -11,8 +11,19 @@ function excerptHash(excerpt) {
   return crypto.createHash('sha256').update(String(excerpt || '')).digest('hex');
 }
 
-function publishedPrices(text) {
+function nearbyPlan(text, quote) {
+  const source = String(text || '');
+  const index = source.toLowerCase().indexOf(String(quote || '').toLowerCase());
+  const window = source.slice(Math.max(0, index - 50), Math.max(0, index) + String(quote || '').length + 50);
+  const match = window.match(/\b(simple start|starter suite|essentials|professional|enterprise|growing|established|basic|grow)\b/i)
+    || window.match(/\b((?:simple start|plus|advanced|starter|standard|free|growth|premium|basic|early stage|essential|grow)\s+plan)\b/i);
+  if (!match) return 'unknown';
+  return match[1].replace(/\s+plan$/i, '');
+}
+
+function publishedPrices(text, pageUrl = '') {
   const found = [];
+  const pricingPage = /pricing|plans/i.test(pageUrl);
   const patterns = [
     { currency: 'USD', regex: /\$\s*(\d{1,5}(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:\/\s*|per\s+)(month|mo|user|seat|year|client)\b/gi },
     { currency: 'EUR', regex: /€\s*(\d{1,5}(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:\/\s*|per\s+)(month|mo|user|seat|year|client)\b/gi },
@@ -30,10 +41,12 @@ function publishedPrices(text) {
           unit,
           currency: item.currency,
           quote,
+          plan: nearbyPlan(text, quote),
           geography: /united states|\bus\b|usa/i.test(text) ? 'US' : 'unspecified',
           commitment: /annual|annually|year/i.test(text) ? 'annual_mentioned' : 'unknown',
           usage_limit: (text.match(/(\d[\d,]*)\s+(credits?|documents?|invoices?)/i) || [])[0] || null,
           contractual: false,
+          pricing_page: pricingPage,
         });
       }
     }
@@ -81,7 +94,8 @@ function documentationClaims(listing, page) {
   const retrievedAt = page.retrieved_at;
   for (const capability of capabilitiesInText(page.text)) {
     const spec = TEXT_CAPABILITIES.find((item) => item.id === capability);
-    const excerpt = excerptAround(page.text, spec.patterns[0]);
+    const matched = spec.patterns.find((pattern) => pattern.test(page.text)) || spec.patterns[0];
+    const excerpt = excerptAround(page.text, matched);
     claims.push({
       id: claimId(['doc', listing.slug, capability, page.url]),
       subject_type: listing.subject_type,
@@ -140,24 +154,29 @@ function documentationClaims(listing, page) {
       independent_verification: false,
     });
   }
-  for (const price of publishedPrices(page.text)) {
+  for (const price of publishedPrices(page.text, page.url)) {
+    const fragment = !price.plan || price.plan === 'unknown';
     claims.push({
       id: claimId(['price', listing.slug, page.url, price.quote]),
       subject_type: listing.subject_type,
       subject_id: listing.slug,
       kind: 'pricing',
       capability_ids: [],
-      text: `Published price ${price.quote}. This is not a customer contract.`,
+      text: fragment
+        ? `Published price fragment ${price.quote}. Plan applicability is unknown, so this is not a verified commercial plan.`
+        : `Published price ${price.quote} for plan ${price.plan}. This is not a customer contract.`,
       source_url: page.url,
       excerpt: price.quote,
       excerpt_hash: excerptHash(price.quote),
       retrieved_at: retrievedAt,
       extraction_method: 'deterministic_price',
       verification_method: 'documentation_fetch',
-      verification_status: 'documentation_supported',
-      confidence: 'medium',
+      verification_status: fragment || !String(price.quote).toLowerCase().includes(String(price.plan || '').toLowerCase())
+        ? 'unverified'
+        : 'documentation_supported',
+      confidence: fragment ? 'low' : 'medium',
       product: listing.name,
-      plan: 'unknown',
+      plan: price.plan || 'unknown',
       version: listing.version || null,
       geography: price.geography,
       currency: price.currency,

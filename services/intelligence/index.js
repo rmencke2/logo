@@ -8,4 +8,10 @@ module.exports = {
   ...require('./lookup'),
   ...require('./queue'),
   ...require('./catalog'),
+  ...require('./discover'),
+  ...require('./evidence'),
+  ...require('./deepExtract'),
+  ...require('./tiered'),
+  ...require('./profile'),
+  ...require('./prioritize'),
 };

@@ -59,7 +59,7 @@ const TEXT_CAPABILITIES = Object.freeze([
   { id: 'create_sales_invoice', patterns: [/\bcreate invoices?\b/i] },
   { id: 'retrieve_supplier_bills', patterns: [/\b(get_bill|search_bills|list bills)\b/i, /\b(outstanding|vendor|supplier) bills?\b/i] },
   { id: 'create_unpaid_supplier_bill', patterns: [/\bcreate_bill\b(?!_)/i, /\bcreate a new bill\b/i] },
-  { id: 'extract_document_data', patterns: [/\bextract(s|ion)? (invoice|receipt|document)/i, /\bocr\b/i, /\bcapture receipts?\b/i] },
+  { id: 'extract_document_data', patterns: [/\bextract(s|ion)? (invoice|receipt|document)/i, /\bocr\b/i] },
   { id: 'read_attachments', patterns: [/\b(get_attachable|search_attachables|read attachments?)\b/i] },
   { id: 'human_approval', patterns: [/\b(human approval|before publish|person (must|should) (review|approve)|draft email without sending)\b/i] },
   { id: 'initiate_payment', patterns: [/\bcreate_bill_payment\b/i, /\b(initiate|make) payments?\b/i] },
@@ -70,6 +70,14 @@ const TEXT_CAPABILITIES = Object.freeze([
   { id: 'search_email', patterns: [/\bsearch_email\b/i] },
   { id: 'search_messages', patterns: [/\bsearch_messages\b/i] },
   { id: 'search_files', patterns: [/\b(search files|search_files)\b/i] },
+  { id: 'retrieve_orders', patterns: [/\bget_order\b/i, /\bretrieve orders?\b/i, /\bget orders?\b/i] },
+  { id: 'list_products', patterns: [/\blist_products\b/i, /\blist products\b/i] },
+  { id: 'read_files', patterns: [/\bread_file\b/i, /\bread files?\b/i, /\bget file contents\b/i] },
+  { id: 'list_files', patterns: [/\blist_files\b/i, /\blist files\b/i] },
+  { id: 'list_support_conversations', patterns: [/\blist_conversations\b/i, /\blist conversations\b/i] },
+  { id: 'search_contacts', patterns: [/\bsearch_contacts\b/i, /\bsearch contacts\b/i] },
+  { id: 'search_help_articles', patterns: [/\bsearch_articles\b/i, /\bsearch (help )?articles\b/i] },
+  { id: 'read_email', patterns: [/\bread_thread\b/i, /\bread emails?\b/i] },
 ]);
 
 const CONSEQUENTIAL = Object.freeze(new Set([

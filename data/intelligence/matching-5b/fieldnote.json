@@ -1,0 +1,440 @@
+{
+  "business_id": "fieldnote",
+  "company_name": "Fieldnote",
+  "industry": "saas",
+  "synthetic_profile": true,
+  "generated_at": "2026-12-19T09:54:54.314Z",
+  "live_report": false,
+  "rows": [
+    {
+      "business_process": "Support reply drafting",
+      "proposed_opportunity": "Draft support replies and leave sending to a person",
+      "required_capabilities": [
+        "list_support_conversations",
+        "human_approval"
+      ],
+      "candidates": [
+        {
+          "slug": "intercom",
+          "name": "Intercom",
+          "protocol": "mcp",
+          "in_existing_stack": true,
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "mandatory_conditional": [
+            "list_support_conversations"
+          ],
+          "mandatory_unknown": [
+            "human_approval"
+          ],
+          "optional_supported": [
+            "search_help_articles"
+          ],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "list_support_conversations",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.intercom.com/docs/guides/mcp",
+              "retrieved_at": "2026-12-19T09:50:44.180Z",
+              "excerpt": "List Intercom conversations"
+            }
+          ],
+          "commercial": {
+            "status": "published_on_page",
+            "amount": 19,
+            "currency": "USD",
+            "unit": "seat/month",
+            "source_url": "https://www.intercom.com/pricing",
+            "contractual": false
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "protocol": "mcp",
+          "in_existing_stack": false,
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "human_approval"
+          ],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "list_support_conversations"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:45:15.982Z",
+              "excerpt": "Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation"
+            }
+          ],
+          "commercial": {
+            "status": "unknown",
+            "amount": null,
+            "currency": null
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "google-drive",
+          "name": "Google Drive",
+          "protocol": "mcp",
+          "in_existing_stack": false,
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "human_approval"
+          ],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "list_support_conversations"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:47:26.914Z",
+              "excerpt": "Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation"
+            }
+          ],
+          "commercial": {
+            "status": "unknown",
+            "amount": null,
+            "currency": null
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "klaviyo",
+          "name": "Klaviyo",
+          "protocol": "mcp",
+          "in_existing_stack": false,
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "human_approval"
+          ],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "list_support_conversations"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://www.klaviyo.com/pricing",
+              "retrieved_at": "2026-12-19T09:44:38.095Z",
+              "excerpt": "paigns with your brand's context, and keeps the work moving with recommendations you can act on. You set the goals and review the work. Built-in control: nothing goes live without human approval. Every plan includes a monthly Composer allowance: $10 of usage on the free and Email plans. A quick question uses less of it than building and checking a full campaign. Your allo"
+            },
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://www.klaviyo.com/pricing",
+              "retrieved_at": "2026-12-19T09:44:38.095Z",
+              "excerpt": "with recommendations you can act on. You set the goals and review the work. Built-in control: nothing goes live without human approval. Every plan includes a monthly Composer allowance: $10 of usage on the free and Email plans. A quick question uses less"
+            }
+          ],
+          "commercial": {
+            "status": "published_on_page",
+            "amount": 0,
+            "currency": "USD",
+            "unit": "plan",
+            "source_url": "https://www.klaviyo.com/pricing",
+            "contractual": false
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "manual-process",
+          "name": "Keep the current manual process",
+          "protocol": "manual",
+          "in_existing_stack": true,
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "list_support_conversations",
+            "human_approval"
+          ],
+          "optional_supported": [],
+          "evidence": [],
+          "commercial": {
+            "status": "no_new_software_price",
+            "amount": 0,
+            "currency": "USD",
+            "contractual": false
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "Manual work remains available when software capability is unknown."
+          }
+        }
+      ],
+      "outstanding_questions": [
+        "No candidate has documentation-supported evidence for every mandatory capability.",
+        "Applicable commercial cost is unknown or not confirmed for this customer type and region."
+      ]
+    },
+    {
+      "business_process": "Sales note capture",
+      "proposed_opportunity": "Draft CRM notes without sending mail or touching payment data",
+      "required_capabilities": [
+        "search_contacts",
+        "human_approval"
+      ],
+      "candidates": [
+        {
+          "slug": "hubspot",
+          "name": "HubSpot",
+          "protocol": "mcp",
+          "in_existing_stack": true,
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "mandatory_conditional": [
+            "search_contacts"
+          ],
+          "mandatory_unknown": [
+            "human_approval"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "search_contacts",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.hubspot.com",
+              "retrieved_at": "2026-12-19T09:49:23.647Z",
+              "excerpt": "Search CRM contacts"
+            }
+          ],
+          "commercial": {
+            "status": "unknown",
+            "amount": null,
+            "currency": null
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "intercom",
+          "name": "Intercom",
+          "protocol": "mcp",
+          "in_existing_stack": true,
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "search_contacts"
+          ],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "human_approval"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "search_contacts",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.intercom.com/docs/guides/mcp",
+              "retrieved_at": "2026-12-19T09:50:45.581Z",
+              "excerpt": "ith its ticket details: state, type, title and other ticket attributes. The ticket number shown in the Inbox (such as `#123`) is not an id and doesn't find the ticket --- #### **search_contacts** Search contacts by IDs, name, email, phone, custom attributes, or email domain with flexible matching options. **Pagination Support:** - Results are paginated with up to 150"
+            },
+            {
+              "capability_id": "search_contacts",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.intercom.com/docs/guides/mcp",
+              "retrieved_at": "2026-12-19T09:50:45.581Z",
+              "excerpt": "ith its ticket details: state, type, title and other ticket attributes. The ticket number shown in the Inbox (such as `#123`) is not an id and doesn't find the ticket --- #### **search_contacts** Search contacts by IDs, name, email, phone, custom attributes, or email domain with flexible matching options. **Pagination Support:** - Results are paginated with up to 150"
+            }
+          ],
+          "commercial": {
+            "status": "published_on_page",
+            "amount": 19,
+            "currency": "USD",
+            "unit": "seat/month",
+            "source_url": "https://www.intercom.com/pricing",
+            "contractual": false
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "protocol": "mcp",
+          "in_existing_stack": false,
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "human_approval"
+          ],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "search_contacts"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:45:15.982Z",
+              "excerpt": "Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation"
+            }
+          ],
+          "commercial": {
+            "status": "unknown",
+            "amount": null,
+            "currency": null
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "google-drive",
+          "name": "Google Drive",
+          "protocol": "mcp",
+          "in_existing_stack": false,
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "human_approval"
+          ],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "search_contacts"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:47:26.914Z",
+              "excerpt": "Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation"
+            }
+          ],
+          "commercial": {
+            "status": "unknown",
+            "amount": null,
+            "currency": null
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "klaviyo",
+          "name": "Klaviyo",
+          "protocol": "mcp",
+          "in_existing_stack": false,
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "human_approval"
+          ],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "search_contacts"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://www.klaviyo.com/pricing",
+              "retrieved_at": "2026-12-19T09:44:38.095Z",
+              "excerpt": "paigns with your brand's context, and keeps the work moving with recommendations you can act on. You set the goals and review the work. Built-in control: nothing goes live without human approval. Every plan includes a monthly Composer allowance: $10 of usage on the free and Email plans. A quick question uses less of it than building and checking a full campaign. Your allo"
+            },
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://www.klaviyo.com/pricing",
+              "retrieved_at": "2026-12-19T09:44:38.095Z",
+              "excerpt": "with recommendations you can act on. You set the goals and review the work. Built-in control: nothing goes live without human approval. Every plan includes a monthly Composer allowance: $10 of usage on the free and Email plans. A quick question uses less"
+            }
+          ],
+          "commercial": {
+            "status": "published_on_page",
+            "amount": 0,
+            "currency": "USD",
+            "unit": "plan",
+            "source_url": "https://www.klaviyo.com/pricing",
+            "contractual": false
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "manual-process",
+          "name": "Keep the current manual process",
+          "protocol": "manual",
+          "in_existing_stack": true,
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "search_contacts",
+            "human_approval"
+          ],
+          "optional_supported": [],
+          "evidence": [],
+          "commercial": {
+            "status": "no_new_software_price",
+            "amount": 0,
+            "currency": "USD",
+            "contractual": false
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "Manual work remains available when software capability is unknown."
+          }
+        }
+      ],
+      "outstanding_questions": [
+        "No candidate has documentation-supported evidence for every mandatory capability.",
+        "Applicable commercial cost is unknown or not confirmed for this customer type and region."
+      ]
+    }
+  ]
+}

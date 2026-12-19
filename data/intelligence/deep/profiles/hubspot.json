@@ -1,0 +1,513 @@
+{
+  "listing_slug": "hubspot",
+  "product": {
+    "id": "hubspot",
+    "name": "HubSpot",
+    "protocol": "mcp"
+  },
+  "vendor": {
+    "id": "hubspot",
+    "name": "HubSpot",
+    "host": "developers.hubspot.com"
+  },
+  "protocol": "mcp",
+  "tier": 2,
+  "generated_at": "2026-12-19T09:50:01.883Z",
+  "commercial_overview": {
+    "pricing_status": "unknown",
+    "plans": []
+  },
+  "business_capability_matrix": [
+    {
+      "capability_ids": [],
+      "text": "HubSpot supports dashboards, app cards, and custom interfaces through APIs and UI extensions.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/",
+      "excerpt": "Add dashboards, app cards, and custom interfaces to your solutions with HubSpot’s APIs and UI extensions—giving users clear, actionable views.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "HubSpot supports reacting to data updates through workflows, webhooks, and custom actions.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/",
+      "excerpt": "Use workflows, webhooks, and custom actions to execute the next step the moment data updates—keeping users in flow and out of tool-hopping.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Contacts, companies, deals, and tickets are standard HubSpot CRM objects.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects",
+      "excerpt": "standard objects within the HubSpot CRM (Contacts, Companies, Deals, and Tickets)",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "HubSpot APIs support updating contact information and creating deals.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects",
+      "excerpt": "These APIs can be used to automate processes that typically require manual input, such as updating contact information or creating deals.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "HubSpot's 2026-09 REST APIs use date-based versioning, following 2026-03.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/docs/api-reference/latest/overview",
+      "excerpt": "The 2026-09 APIs use a date-based versioning scheme (e.g., /crm/2026-09/ ) that follows the previous 2026-03 API version .",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Connected apps shows historical API usage across apps and connectors.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "excerpt": "Historical API Usage is now available in Connected apps, giving customers a clearer view of where their API calls are coming from across apps and connectors.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "HubSpot's Contract Imports public beta lets customers import active contracts from external systems.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "excerpt": "Contract Imports is now in public beta, allowing customers to bring active contracts from external systems into HubSpot using the import tool.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "The Payment Links API supports programmatic creation, retrieval, and management of payment links, including dynamic multi-item carts and custom configurations.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "excerpt": "You can now programmatically create, retrieve, and manage HubSpot Payment Links via the API, including support for dynamic multi-item carts and custom configurations.",
+      "scope": "product"
+    }
+  ],
+  "technical_capability_matrix": [
+    {
+      "text": "search_contacts: Search CRM contacts",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.hubspot.com",
+      "scope": "product"
+    },
+    {
+      "text": "create_deal: Create a sales deal",
+      "capability_ids": [
+        "create_crm_deal"
+      ],
+      "consequential": true,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.hubspot.com",
+      "scope": "product"
+    },
+    {
+      "text": "list_campaigns: List marketing campaigns",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.hubspot.com",
+      "scope": "product"
+    },
+    {
+      "text": "The HubSpot REST API documents a GET endpoint for retrieving contacts.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/docs/api-reference/latest/overview",
+      "scope": "product"
+    },
+    {
+      "text": "HubSpot Dev MCP exposes tools for documentation search and retrieval, account and app introspection, project scaffolding and deployment, and CMS development.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code",
+      "scope": "product"
+    }
+  ],
+  "supported_integrations": [
+    {
+      "text": "HubSpot documents using Dev MCP with Claude Code to generate a Notion database of exposed tools.",
+      "source_url": "https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "mcp_and_webmcp_operations": [
+    {
+      "text": "search_contacts: Search CRM contacts",
+      "capability_ids": [
+        "search_contacts"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.hubspot.com",
+      "scope": "mcp"
+    },
+    {
+      "text": "create_deal: Create a sales deal",
+      "capability_ids": [
+        "create_crm_deal"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.hubspot.com",
+      "scope": "mcp"
+    },
+    {
+      "text": "list_campaigns: List marketing campaigns",
+      "capability_ids": [],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.hubspot.com",
+      "scope": "mcp"
+    },
+    {
+      "text": "The HubSpot REST API documents a GET endpoint for retrieving contacts.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/docs/api-reference/latest/overview",
+      "scope": "product"
+    },
+    {
+      "text": "HubSpot Dev MCP exposes tools for documentation search and retrieval, account and app introspection, project scaffolding and deployment, and CMS development.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code",
+      "scope": "product"
+    }
+  ],
+  "pricing_and_licensing": [],
+  "implementation_requirements": [
+    {
+      "text": "HubSpot's 2026-09 REST APIs use date-based versioning, following 2026-03.",
+      "source_url": "https://developers.hubspot.com/docs/api-reference/latest/overview",
+      "excerpt": "The 2026-09 APIs use a date-based versioning scheme (e.g., /crm/2026-09/ ) that follows the previous 2026-03 API version .",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "HubSpot CRM API properties can control whether records are shared with specific users and teams.",
+      "source_url": "https://developers.hubspot.com/blog/crm-apis-updates-spring-spotlight-2025",
+      "excerpt": "Set properties to allow or disallow CRM records to be shared with specific users and teams.",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "security_and_limitations": [
+    {
+      "text": "HubSpot raised the owner-property limit from 50 to 250 per object type.",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "excerpt": "HubSpot now supports up to 250 owner properties per object type, up from the previous limit of 50.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "Webhooks Journal S3 files can contain up to 10,000 records or 5 MB, whichever comes first.",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "excerpt": "HubSpot is increasing the Webhooks Journal batch size from batches of 100 records per S3 file to up to 10,000 or 5MB (whichever comes first).",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "HubSpot announced the deletion of 44 CRM object properties; after deletion they no longer appear in API responses and requests referencing them may fail.",
+      "source_url": "https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api",
+      "excerpt": "After deletion, they no longer appear in API responses, and requests that reference them may return errors. If your integrations don't reference any of the properties listed in this post, you don't need to do anything. What's changing? HubSpot is deleting 44 properties across several CRM object types.",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "claim_id": "6760d8af74aed7d2",
+      "kind": "identity",
+      "text": "HubSpot offers a developer platform covering APIs, apps, developer tooling, and CMS.",
+      "source_url": "https://developers.hubspot.com/",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "Explore our docs to learn more about our APIs, Apps, Developer Tooling, and CMS See what's new with the HubSpot Developer Platform",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "79b0ed45edf01ddb",
+      "kind": "capability",
+      "text": "HubSpot supports dashboards, app cards, and custom interfaces through APIs and UI extensions.",
+      "source_url": "https://developers.hubspot.com/",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "Add dashboards, app cards, and custom interfaces to your solutions with HubSpot’s APIs and UI extensions—giving users clear, actionable views.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "0cd08938986901ea",
+      "kind": "capability",
+      "text": "HubSpot supports reacting to data updates through workflows, webhooks, and custom actions.",
+      "source_url": "https://developers.hubspot.com/",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "Use workflows, webhooks, and custom actions to execute the next step the moment data updates—keeping users in flow and out of tool-hopping.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "2c033a9ffcde16e7",
+      "kind": "capability",
+      "text": "Contacts, companies, deals, and tickets are standard HubSpot CRM objects.",
+      "source_url": "https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "standard objects within the HubSpot CRM (Contacts, Companies, Deals, and Tickets)",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "063050ab3743afc2",
+      "kind": "capability",
+      "text": "HubSpot APIs support updating contact information and creating deals.",
+      "source_url": "https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "These APIs can be used to automate processes that typically require manual input, such as updating contact information or creating deals.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "API-level evidence; does not verify the create_deal MCP operation."
+    },
+    {
+      "claim_id": "5c8a438650c17270",
+      "kind": "operation",
+      "text": "The HubSpot REST API documents a GET endpoint for retrieving contacts.",
+      "source_url": "https://developers.hubspot.com/docs/api-reference/latest/overview",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "For example, to retrieve all contacts: GET /crm/objects/2026-09/contacts",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Contact retrieval is not evidence of the search_contacts MCP operation."
+    },
+    {
+      "claim_id": "6dd3177f33cf9f7a",
+      "kind": "implementation",
+      "text": "HubSpot's 2026-09 REST APIs use date-based versioning, following 2026-03.",
+      "source_url": "https://developers.hubspot.com/docs/api-reference/latest/overview",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "The 2026-09 APIs use a date-based versioning scheme (e.g., /crm/2026-09/ ) that follows the previous 2026-03 API version .",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "REST API versioning, not MCP versioning."
+    },
+    {
+      "claim_id": "8dd1d01ab63cfc6f",
+      "kind": "permission",
+      "text": "HubSpot CRM API properties can control whether records are shared with specific users and teams.",
+      "source_url": "https://developers.hubspot.com/blog/crm-apis-updates-spring-spotlight-2025",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "Set properties to allow or disallow CRM records to be shared with specific users and teams.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Describes CRM record sharing, not MCP authorization scopes."
+    },
+    {
+      "claim_id": "52421ed03515f412",
+      "kind": "limitation",
+      "text": "HubSpot raised the owner-property limit from 50 to 250 per object type.",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "HubSpot now supports up to 250 owner properties per object type, up from the previous limit of 50.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "250 owner properties per object type."
+    },
+    {
+      "claim_id": "13c0be55de781278",
+      "kind": "limitation",
+      "text": "Webhooks Journal S3 files can contain up to 10,000 records or 5 MB, whichever comes first.",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "HubSpot is increasing the Webhooks Journal batch size from batches of 100 records per S3 file to up to 10,000 or 5MB (whichever comes first).",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Applies to journal events in the returned S3 file, not to Webhooks Journal API limits."
+    },
+    {
+      "claim_id": "d5dc806ab0e085cf",
+      "kind": "capability",
+      "text": "Connected apps shows historical API usage across apps and connectors.",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "Historical API Usage is now available in Connected apps, giving customers a clearer view of where their API calls are coming from across apps and connectors.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "0e48c5474bb0ade8",
+      "kind": "capability",
+      "text": "HubSpot's Contract Imports public beta lets customers import active contracts from external systems.",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "Contract Imports is now in public beta, allowing customers to bring active contracts from external systems into HubSpot using the import tool.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Reported as a public beta in the July 2026 rollup."
+    },
+    {
+      "claim_id": "a0b574e9eecc8cfe",
+      "kind": "capability",
+      "text": "The Payment Links API supports programmatic creation, retrieval, and management of payment links, including dynamic multi-item carts and custom configurations.",
+      "source_url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "You can now programmatically create, retrieve, and manage HubSpot Payment Links via the API, including support for dynamic multi-item carts and custom configurations.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Reported as a public beta; not an MCP operation."
+    },
+    {
+      "claim_id": "aa2d433dae1570e2",
+      "kind": "limitation",
+      "text": "HubSpot announced the deletion of 44 CRM object properties; after deletion they no longer appear in API responses and requests referencing them may fail.",
+      "source_url": "https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "After deletion, they no longer appear in API responses, and requests that reference them may return errors. If your integrations don't reference any of the properties listed in this post, you don't need to do anything. What's changing? HubSpot is deleting 44 properties across several CRM object types.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Rollout begins March 30, 2027; applies to the listed properties."
+    },
+    {
+      "claim_id": "7e27d3b388e62f18",
+      "kind": "operation",
+      "text": "HubSpot Dev MCP exposes tools for documentation search and retrieval, account and app introspection, project scaffolding and deployment, and CMS development.",
+      "source_url": "https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "Category Tools Documentation search-docs , fetch-doc Account & Apps get-applications-info , get-api-usage-patterns-by-app-id , create-test-account Projects & Deployment create-project , add-feature-to-project , deploy-project , upload-project , validate-project , get-build-status , get-build-logs , get-feature-config-schema , guided-walkthrough-cli CMS create-cms-function , create-cms-module , create-cms-template , list-cms-remote-contents , list-cms-serverless-functions , get-cms-serverless-fun",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Dev MCP inventory reported in May 2026; not evidence of the supplied CRM MCP tool inventory or of documentation-site WebMCP operations."
+    },
+    {
+      "claim_id": "edb8c6a5b01001ef",
+      "kind": "integration",
+      "text": "HubSpot documents using Dev MCP with Claude Code to generate a Notion database of exposed tools.",
+      "source_url": "https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code",
+      "retrieved_at": "2026-12-19T09:49:29.172Z",
+      "excerpt": "In this post, I'll show you how to use HubSpot's Dev MCP with Claude Code to auto-generate a live Notion database of every tool the MCP exposes.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Tutorial workflow using a custom script and a Notion integration token; not evidence of a native HubSpot–Notion integration."
+    }
+  ],
+  "unknown_or_unresolved": [
+    "The supplied pages do not verify search_contacts, create_deal, or list_campaigns as MCP operations or document their schemas, authorization scopes, or plan requirements.",
+    "The API overview lists Marketing Campaigns as a reference topic but does not document a campaign-listing operation in the supplied text.",
+    "Documentation-site WebMCP configuration does not establish which tools it exposes or whether it can access HubSpot customer data.",
+    "HubSpot subscription and MCP pricing, billing periods, currencies, geographic terms, and any sales-quote requirements are not established by the supplied pages. The tutorial's free developer-account signup does not establish subscription or MCP pricing.",
+    "pricing_status:not_found",
+    "No applicable commercial plan was verified from retrieved pages.",
+    "No published commercial plan was verified from retrieved pages."
+  ],
+  "sources": [
+    {
+      "url": "https://developers.hubspot.com/",
+      "retrieved_at": "2026-12-19T09:49:25.797Z",
+      "bytes": 292860,
+      "role": "documentation",
+      "excerpt": "HubSpot Developers | Create tomorrow's solutions today on HubSpot's Developer Platform. Skip to main content Skip to footer Changelog Blog Docs Status Get Started Apps CMS Tooling Marketplace Create developer account with a HubSpot Developer account Create tomorrow's solutions today on HubSpot's Developer Platform . Terminal | HubSpot Developers $ last login: Sat Dec 19 2026 00:00:27 on 127.0.0.1 $ hs | Explore our docs to learn more about our APIs, Apps, Developer Tooling, and CMS See what's ne"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/api-reference/latest/overview",
+      "retrieved_at": "2026-12-19T09:49:26.580Z",
+      "bytes": 490503,
+      "role": "api",
+      "excerpt": "2026-09 API reference - HubSpot docs Documentation Index Fetch the complete documentation index at: /docs/llms.txt Use this file to discover all available pages before exploring further. Skip to main content Assistant Responses are generated using AI and may contain mistakes. HubSpot docs home page 2026-09 Search... ⌘ K Ask Assistant ⌘ I Changelog Log In Sign up Sign up Search... Navigation 2026-09 API reference Home Get Started Apps CMS APIs Developer Tooling Build with AI Overview Sunsetted an"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs",
+      "retrieved_at": "2026-12-19T09:49:27.345Z",
+      "bytes": 450451,
+      "role": "documentation",
+      "excerpt": "HubSpot Developer Documentation - HubSpot docs Documentation Index Fetch the complete documentation index at: /docs/llms.txt Use this file to discover all available pages before exploring further. Skip to main content Assistant Responses are generated using AI and may contain mistakes. English close HubSpot docs home page Search... ⌘ K Ask Assistant ⌘ I Changelog Log In Sign up Sign up Search... Navigation HubSpot Developer Documentation Home Get Started Apps CMS APIs Developer Tooling Build wit"
+    },
+    {
+      "url": "https://developers.hubspot.com/changelog/july-2026-rollup",
+      "retrieved_at": "2026-12-19T09:49:28.160Z",
+      "bytes": 221894,
+      "role": "documentation",
+      "excerpt": "July 2026 Rollup Skip to main content Skip to footer Changelog Blog Docs Status Get Started Apps CMS Tooling Marketplace Create developer account with a HubSpot Developer account HubSpot Developer Changelog Home › HubSpot Developer Changelog › July 2026 Rollup July 2026 Rollup Announced: Jul 31, 2026 Live: Jul 31, 2026 This month's updates include a raised owner property limit, larger Webhooks Journal batch sizes, and a new historical API usage chart — plus public betas for Contract Imports and "
+    },
+    {
+      "url": "https://developers.hubspot.com/blog/how-to-build-a-notion-database-with-hubspots-dev-mcp-and-claude-code",
+      "retrieved_at": "2026-12-19T09:49:28.459Z",
+      "bytes": 247253,
+      "role": "documentation",
+      "excerpt": "How to build a Notion database with the HubSpot Dev MCP and Claude Code Skip to main content Skip to footer Changelog Blog Docs Status Get Started Apps CMS Tooling Marketplace Create developer account with a HubSpot Developer account HubSpot Developer Blog Home › Developer Blog › How to build a Notion database with the HubSpot Dev MCP and Claude Code How to build a Notion database with the HubSpot Dev MCP and Claude Code May 1, 2026 | Nikita Jotwani Consider what goes into building with a new MC"
+    },
+    {
+      "url": "https://developers.hubspot.com/blog/a-developers-guide-to-hubspot-crm-objects-standard-objects",
+      "retrieved_at": "2026-12-19T09:49:28.704Z",
+      "bytes": 229992,
+      "role": "documentation",
+      "excerpt": "A Developer's Guide to HubSpot CRM Objects: Standard Objects Skip to main content Skip to footer Changelog Blog Docs Status Get Started Apps CMS Tooling Marketplace Create developer account with a HubSpot Developer account HubSpot Developer Blog Home › Developer Blog › A Developer's Guide to HubSpot CRM Objects: Standard Objects A Developer's Guide to HubSpot CRM Objects: Standard Objects February 22, 2024 | Hannah Seligson Welcome to the first entry in a new blog series designed to support deve"
+    },
+    {
+      "url": "https://developers.hubspot.com/blog/crm-apis-updates-spring-spotlight-2025",
+      "retrieved_at": "2026-12-19T09:49:28.977Z",
+      "bytes": 228229,
+      "role": "api",
+      "excerpt": "Spring Spotlight 2025: Improvements to HubSpot's CRM API Skip to main content Skip to footer Changelog Blog Docs Status Get Started Apps CMS Tooling Marketplace Create developer account with a HubSpot Developer account HubSpot Developer Blog Home › Developer Blog › Spring Spotlight 2025: Improvements to HubSpot's CRM API Spring Spotlight 2025: Improvements to HubSpot's CRM API April 7, 2025 | Brooke Bond With HubSpot’s public CRM APIs, you can seamlessly integrate HubSpot’s Smart CRM data into a"
+    },
+    {
+      "url": "https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api",
+      "retrieved_at": "2026-12-19T09:49:29.168Z",
+      "bytes": 225289,
+      "role": "api",
+      "excerpt": "Deleting sunset CRM object properties from the API Skip to main content Skip to footer Changelog Blog Docs Status Get Started Apps CMS Tooling Marketplace Create developer account with a HubSpot Developer account HubSpot Developer Changelog Home › HubSpot Developer Changelog › Deleting sunset CRM object properties from the API Deleting sunset CRM object properties from the API Announced: Dec 3, 2026 HubSpot is deleting CRM object properties that were previously sunset, deprecated, or never launc"
+    }
+  ],
+  "fetch_failures": [
+    {
+      "url": "https://developers.hubspot.com/llms.txt",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://www.hubspot.com/pricing",
+      "reason": "empty_page",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "empty_page"
+      }
+    },
+    {
+      "url": "https://developers.hubspot.com/pricing/marketing",
+      "reason": "empty_page",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "empty_page"
+      }
+    },
+    {
+      "url": "https://www.hubspot.com/docs",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    }
+  ],
+  "model_cost_usd": 0.0651
+}

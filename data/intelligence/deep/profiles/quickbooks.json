@@ -1,0 +1,1814 @@
+{
+  "listing_slug": "quickbooks",
+  "product": {
+    "id": "quickbooks",
+    "name": "QuickBooks Online",
+    "protocol": "mcp"
+  },
+  "vendor": {
+    "id": "quickbooks",
+    "name": "QuickBooks Online",
+    "host": null
+  },
+  "protocol": "mcp",
+  "tier": 2,
+  "generated_at": "2026-12-19T09:54:40.393Z",
+  "commercial_overview": {
+    "pricing_status": "published_applicability_unknown",
+    "plans": [
+      {
+        "text": "QuickBooks Online Free is advertised at $0 per month.",
+        "plan": "Free",
+        "amount": 0,
+        "currency": "USD",
+        "unit": "subscription",
+        "billing_period": "month",
+        "geography": "US",
+        "limitations": [],
+        "source_url": "https://quickbooks.intuit.com/pricing/",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Simple Start is advertised at $19 per month for three months, against a displayed reference price of $38.",
+        "plan": "Simple Start",
+        "amount": 19,
+        "currency": "USD",
+        "unit": "subscription",
+        "billing_period": "month",
+        "geography": "US",
+        "limitations": [
+          "Introductory offer; subsequent billing is at the then-current price."
+        ],
+        "source_url": "https://quickbooks.intuit.com/pricing/",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Essentials is advertised at $42.50 per month for three months, against a displayed reference price of $85.",
+        "plan": "Essentials",
+        "amount": 42.5,
+        "currency": "USD",
+        "unit": "subscription",
+        "billing_period": "month",
+        "geography": "US",
+        "limitations": [
+          "Introductory offer; not a customer contract."
+        ],
+        "source_url": "https://quickbooks.intuit.com/pricing/",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Plus is advertised at $70 per month for three months, against a displayed reference price of $140.",
+        "plan": "Plus",
+        "amount": 70,
+        "currency": "USD",
+        "unit": "subscription",
+        "billing_period": "month",
+        "geography": "US",
+        "limitations": [
+          "Introductory offer; not a customer contract."
+        ],
+        "source_url": "https://quickbooks.intuit.com/pricing/",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Advanced is advertised at $170 per month for three months, against a displayed reference price of $340.",
+        "plan": "Advanced",
+        "amount": 170,
+        "currency": "USD",
+        "unit": "subscription",
+        "billing_period": "month",
+        "geography": "US",
+        "limitations": [
+          "Introductory offer; not a customer contract."
+        ],
+        "source_url": "https://quickbooks.intuit.com/pricing/",
+        "verification_status": "documentation_supported"
+      }
+    ]
+  },
+  "business_capability_matrix": [
+    {
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "text": "Documentation mentions retrieve supplier bills.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "details delete_payment Void a payment (requires confirmation code) search_payments Search payments with filters Bill & Vendor Tools Tool Description create_bill Create a new bill get_bill Get bill by ID update_bill Update bill details delete_bill Permanently delete a bill (requires confirmation code) search_bills Search bills with filters create_vendor Create a new",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "create_unpaid_supplier_bill"
+      ],
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "update_payment Update payment details delete_payment Void a payment (requires confirmation code) search_payments Search payments with filters Bill & Vendor Tools Tool Description create_bill Create a new bill get_bill Get bill by ID update_bill Update bill details delete_bill Permanently delete a bill (requires confirmation code) search_bills Search bills with filters",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "read_attachments"
+      ],
+      "text": "Documentation mentions read attachments.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "Search tax agencies Company & Attachments Tool Description get_company_info Get company information update_company_info Update company info create_attachable Create an attachment get_attachable Get attachment by ID update_attachable Update attachment delete_attachable Permanently delete an attachment (requires confirmation code) search_attachables Search attachments Auth",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "initiate_payment"
+      ],
+      "text": "Documentation mentions initiate payment.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "Get vendor by ID update_vendor Update vendor fields (sparse; omitted fields are kept) delete_vendor Mark a vendor inactive (reversible) search_vendors Search vendors with filters create_bill_payment Create a bill payment get_bill_payment Get bill payment by ID update_bill_payment Update bill payment fields (sparse; omitted fields are kept) delete_bill_payment Void a bill paym",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "update_record"
+      ],
+      "text": "Documentation mentions update record.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "rk a customer inactive (reversible) search_customers Search customers with filters Invoice Tools Tool Description create_invoice Create a new invoice get_invoice Get invoice by ID update_invoice Update invoice fields (sparse; omitted fields are kept) delete_invoice Void an invoice (requires confirmation code) search_invoices Search invoices with filters get_invoice_pdf Do",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "text": "Documentation mentions retrieve supplier bills.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "th filters | </details> <details> <summary><strong>Bill & Vendor Tools</strong></summary> | Tool | Description | |------|-------------| | `create_bill` | Create a new bill | | `get_bill` | Get bill by ID | | `update_bill` | Update bill details | | `delete_bill` | Permanently delete a bill (requires confirmation code) | | `search_bills` | Search bills with filters",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "create_unpaid_supplier_bill"
+      ],
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "`search_payments` | Search payments with filters | </details> <details> <summary><strong>Bill & Vendor Tools</strong></summary> | Tool | Description | |------|-------------| | `create_bill` | Create a new bill | | `get_bill` | Get bill by ID | | `update_bill` | Update bill details | | `delete_bill` | Permanently delete a bill (requires confirmation code) | | `search",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "read_attachments"
+      ],
+      "text": "Documentation mentions read attachments.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "ription | |------|-------------| | `get_company_info` | Get company information | | `update_company_info` | Update company info | | `create_attachable` | Create an attachment | | `get_attachable` | Get attachment by ID | | `update_attachable` | Update attachment | | `delete_attachable` | Permanently delete an attachment (requires confirmation code) | | `search_attachables",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "initiate_payment"
+      ],
+      "text": "Documentation mentions initiate payment.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "_vendor` | Update vendor fields (sparse; omitted fields are kept) | | `delete_vendor` | Mark a vendor inactive (reversible) | | `search_vendors` | Search vendors with filters | | `create_bill_payment` | Create a bill payment | | `get_bill_payment` | Get bill payment by ID | | `update_bill_payment` | Update bill payment fields (sparse; omitted fields are kept) | | `delete_bill_",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "update_record"
+      ],
+      "text": "Documentation mentions update record.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "ummary><strong>Invoice Tools</strong></summary> | Tool | Description | |------|-------------| | `create_invoice` | Create a new invoice | | `get_invoice` | Get invoice by ID | | `update_invoice` | Update invoice fields (sparse; omitted fields are kept) | | `delete_invoice` | Void an invoice (requires confirmation code) | | `search_invoices` | Search invoices with filters",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "text": "Documentation mentions create sales invoice.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "th Excel Seamlessly send data back and forth between QuickBooks Online Advanced and Excel for more accurate business data and custom insights. See more Batch invoices and expenses Create invoices, enter, edit, and send multiple invoices faster.** See more Get priority support and training QuickBooks Priority Circle support and access to special training resources. See more",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "text": "Documentation mentions create sales invoice.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://quickbooks.intuit.com/solopreneur/",
+      "excerpt": "g your regular workflow. Over time, it automatically matches and records transactions in line with those patterns, helping keep your business and personal finances separate. Can I create invoices and estimates and let customers pay online, and how quickly can I access my money? You can create and send professional invoices that give your customers flexible online payment o",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "The QuickBooks Online MCP server runs locally as a stdio subprocess and authenticates to a QuickBooks Online company.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "Note: this is a local MCP server. It runs as a stdio subprocess on the developer's or partner's machine and authenticates to a QuickBooks Online company.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "QuickBooks Online Simple Start supports customer invoicing and basic financial reporting in the product.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://quickbooks.intuit.com/online/simple-start/",
+      "excerpt": "With QuickBooks Simple Start, you can invoice customers, connect bank and credit card accounts, track sales tax, and run basic financial statements.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "QuickBooks Online Essentials supports tracking bills, creating recurring payments, and paying multiple vendors in the product.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://quickbooks.intuit.com/online/essentials/",
+      "excerpt": "Manage bills Go beyond bill pay and track bill status, create recurring payments, and pay multiple vendors at once.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "QuickBooks Online Plus adds inventory tracking, purchase orders, and project profitability tracking with job costing.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://quickbooks.intuit.com/online/plus/",
+      "excerpt": "With QuickBooks Online Plus, you get everything available in Simple Start and Essentials, but you also have the ability to track inventory costs and quantities, create purchase orders, and track project profitability, including labor costs, payroll, and expenses with job costing.",
+      "scope": "product"
+    }
+  ],
+  "technical_capability_matrix": [
+    {
+      "text": "list_customers: List QuickBooks Online customers",
+      "capability_ids": [
+        "retrieve_customers"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "list_invoices: List invoices and AR balances",
+      "capability_ids": [
+        "retrieve_sales_invoices"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "create_invoice: Create an invoice (disable writes until reviewed)",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "consequential": true,
+      "verification_status": "vendor_declared",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "run_report: Run a financial report (P&L, balance sheet, etc.)",
+      "capability_ids": [
+        "run_accounting_report"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions retrieve supplier bills.",
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "capability_ids": [
+        "create_unpaid_supplier_bill"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions read attachments.",
+      "capability_ids": [
+        "read_attachments"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions initiate payment.",
+      "capability_ids": [
+        "initiate_payment"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions update record.",
+      "capability_ids": [
+        "update_record"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation names the operation create_invoice.",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions retrieve supplier bills.",
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "capability_ids": [
+        "create_unpaid_supplier_bill"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions read attachments.",
+      "capability_ids": [
+        "read_attachments"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions initiate payment.",
+      "capability_ids": [
+        "initiate_payment"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions update record.",
+      "capability_ids": [
+        "update_record"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation names the operation create_invoice.",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions create sales invoice.",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions create sales invoice.",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://quickbooks.intuit.com/solopreneur/",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes retrieve supplier bills.",
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes read attachments.",
+      "capability_ids": [
+        "read_attachments"
+      ],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes initiate payment.",
+      "capability_ids": [
+        "initiate_payment"
+      ],
+      "consequential": true,
+      "verification_status": "unverified",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes retrieve supplier bills.",
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes read attachments.",
+      "capability_ids": [
+        "read_attachments"
+      ],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes initiate payment.",
+      "capability_ids": [
+        "initiate_payment"
+      ],
+      "consequential": true,
+      "verification_status": "unverified",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool search_customers searches customers with filters.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool search_invoices searches invoices with filters.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool create_invoice creates a new invoice.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP server exposes separate tools for balance sheet, profit and loss, and cash flow reports.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool get_aged_receivables reports outstanding customer invoices.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP server documents get_bill for retrieval by ID and search_bills for filtered searches.",
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool create_bill creates a bill.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP entity matrix lists Get and Search support for Attachable records.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "MCP update tools apply sparse patches to records.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool create_payment records a customer payment; create_bill_payment creates a bill payment record.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    }
+  ],
+  "supported_integrations": [
+    {
+      "text": "The local MCP server integrates with Claude Code and other MCP-compatible clients.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "QuickBooks Online Advanced advertises two-way data sync with Excel.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "mcp_and_webmcp_operations": [
+    {
+      "text": "list_customers: List QuickBooks Online customers",
+      "capability_ids": [
+        "retrieve_customers"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "mcp"
+    },
+    {
+      "text": "list_invoices: List invoices and AR balances",
+      "capability_ids": [
+        "retrieve_sales_invoices"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "mcp"
+    },
+    {
+      "text": "create_invoice: Create an invoice (disable writes until reviewed)",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "mcp"
+    },
+    {
+      "text": "run_report: Run a financial report (P&L, balance sheet, etc.)",
+      "capability_ids": [
+        "run_accounting_report"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "mcp"
+    },
+    {
+      "text": "Documentation names the operation create_invoice.",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "scope": "mcp"
+    },
+    {
+      "text": "Documentation names the operation create_invoice.",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "mcp"
+    },
+    {
+      "text": "The MCP tool search_customers searches customers with filters.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool search_invoices searches invoices with filters.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool create_invoice creates a new invoice.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP server exposes separate tools for balance sheet, profit and loss, and cash flow reports.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool get_aged_receivables reports outstanding customer invoices.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP server documents get_bill for retrieval by ID and search_bills for filtered searches.",
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool create_bill creates a bill.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP entity matrix lists Get and Search support for Attachable records.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "MCP update tools apply sparse patches to records.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    },
+    {
+      "text": "The MCP tool create_payment records a customer payment; create_bill_payment creates a bill payment record.",
+      "capability_ids": [],
+      "verification_status": "unverified",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "scope": "product"
+    }
+  ],
+  "pricing_and_licensing": [
+    {
+      "id": "cd640baeaa6ea0b0",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $1/mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "$1/mo",
+      "excerpt_hash": "316fadd134971fb13139be6b85c5c1a712f7c6e2ae81cdf62a3ee2a512d372d8",
+      "retrieved_at": "2026-12-19T09:41:33.895Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 1,
+      "unit": "month",
+      "usage_limit": "2 invoices",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "2f1a5e5aa2030bbc",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price $19 /mo for plan Simple Start. This is not a customer contract.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "$19 /mo",
+      "excerpt_hash": "e47739b4e6252269ed31c57247a52e8d60c7c9f5b3b4343b4db7c6297636282c",
+      "retrieved_at": "2026-12-19T09:41:33.895Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": "Simple Start",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 19,
+      "unit": "month",
+      "usage_limit": "2 invoices",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "2e1181127ba63d75",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price $42.50 /mo for plan Essentials. This is not a customer contract.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "$42.50 /mo",
+      "excerpt_hash": "f7c56f89ac1f6a125e33c9ce22c3b430d5ff8f5606dc72d715bd9b3c131d5069",
+      "retrieved_at": "2026-12-19T09:41:33.895Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": "Essentials",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 42.5,
+      "unit": "month",
+      "usage_limit": "2 invoices",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "254c5170220667dd",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $70 /mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "$70 /mo",
+      "excerpt_hash": "a7da8125e6e9c4ec42929902ac26e850c74312b401456b6229d9e27106af14a6",
+      "retrieved_at": "2026-12-19T09:41:33.895Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 70,
+      "unit": "month",
+      "usage_limit": "2 invoices",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "c5e7c85b320b0d4d",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $170 /mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "$170 /mo",
+      "excerpt_hash": "4bba865a3f041585981009207b5da7eba402b150e02347cc0ce67050d3b53790",
+      "retrieved_at": "2026-12-19T09:41:33.895Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 170,
+      "unit": "month",
+      "usage_limit": "2 invoices",
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "f3106a102fef19ef",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $1/mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/solopreneur/",
+      "excerpt": "$1/mo",
+      "excerpt_hash": "316fadd134971fb13139be6b85c5c1a712f7c6e2ae81cdf62a3ee2a512d372d8",
+      "retrieved_at": "2026-12-19T09:41:34.586Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 1,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "02bc05073571cc12",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $10 /mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/solopreneur/",
+      "excerpt": "$10 /mo",
+      "excerpt_hash": "391a728b4c75f90792e67f8473969534131970e1efeb36467830d68b3357575e",
+      "retrieved_at": "2026-12-19T09:41:34.586Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 10,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "1274aa1204b17998",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $19 /mo. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/solopreneur/",
+      "excerpt": "$19 /mo",
+      "excerpt_hash": "e47739b4e6252269ed31c57247a52e8d60c7c9f5b3b4343b4db7c6297636282c",
+      "retrieved_at": "2026-12-19T09:41:34.586Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 19,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "3ca7bbffd4abb172",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $19/month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/online/simple-start/",
+      "excerpt": "$19/month",
+      "excerpt_hash": "4d851e89104faf52e1751f3b7ab63905d2fda414ed8c9aae2485373d0e0374df",
+      "retrieved_at": "2026-12-19T09:41:34.670Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 19,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "unknown",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "49ec25943f8f60a9",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $42.50/month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/online/essentials/",
+      "excerpt": "$42.50/month",
+      "excerpt_hash": "9fbdfabe240c96266059742fcae89fa516f7d93920c1889c9619e9a136d7e52a",
+      "retrieved_at": "2026-12-19T09:41:34.822Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 42.5,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "unknown",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "abc65e2127e2d8ec",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $70/month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://quickbooks.intuit.com/online/plus/",
+      "excerpt": "$70/month",
+      "excerpt_hash": "70b656d61e640baad3d122e55a692b0ecf6d0af5144d3dd33813576c1cbefc98",
+      "retrieved_at": "2026-12-19T09:41:34.895Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 70,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "unknown",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "a655c5655ab1584b",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "QuickBooks Online Free is advertised at $0 per month.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "Free Organize your finances for free $0 /mo No credit card required",
+      "excerpt_hash": "6de27aefc7314c14353a9470f39bb57adbae5313adba076eb350da73924b1b9c",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": "Free",
+      "version": null,
+      "geography": "US",
+      "limitations": [],
+      "billing_period": "month",
+      "currency": "USD",
+      "amount": 0,
+      "unit": "subscription",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "95c601cda9e702ba",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Simple Start is advertised at $19 per month for three months, against a displayed reference price of $38.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "Simple Start See profit & loss in real time $38 $19 /mo 50% off for 3 months*",
+      "excerpt_hash": "b14d78afea9c369afac0b7a1a4be0b4343ee45694517ed63c3283e288ad61b78",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": "Simple Start",
+      "version": null,
+      "geography": "US",
+      "limitations": [
+        "Introductory offer; subsequent billing is at the then-current price."
+      ],
+      "billing_period": "month",
+      "currency": "USD",
+      "amount": 19,
+      "unit": "subscription",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "aea3838bf6ae4530",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Essentials is advertised at $42.50 per month for three months, against a displayed reference price of $85.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "Essentials Track custom performance metrics $85 $42.50 /mo 50% off for 3 months*",
+      "excerpt_hash": "e34c93a27cd7035848132e823a06c1bd75834e55e66181d3b63fb761389a0443",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": "Essentials",
+      "version": null,
+      "geography": "US",
+      "limitations": [
+        "Introductory offer; not a customer contract."
+      ],
+      "billing_period": "month",
+      "currency": "USD",
+      "amount": 42.5,
+      "unit": "subscription",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "3763c03d1b538d30",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Plus is advertised at $70 per month for three months, against a displayed reference price of $140.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "Plus CUSTOMER FAVORITE Scale with personalized insights $140 $70 /mo 50% off for 3 months*",
+      "excerpt_hash": "afc4cd84ba10677a275a97b6b897cdfc36c1c28b1eba213913123c9d67133b01",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": "Plus",
+      "version": null,
+      "geography": "US",
+      "limitations": [
+        "Introductory offer; not a customer contract."
+      ],
+      "billing_period": "month",
+      "currency": "USD",
+      "amount": 70,
+      "unit": "subscription",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "b273ab316fced689",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Advanced is advertised at $170 per month for three months, against a displayed reference price of $340.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "Advanced All-in-one financial solution $340 $170 /mo 50% off for 3 months*",
+      "excerpt_hash": "29d6e569d9325c7a4e2a92fe8e6f9430b4115d3fed03d248e9ef87b0bed035d1",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": "Advanced",
+      "version": null,
+      "geography": "US",
+      "limitations": [
+        "Introductory offer; not a customer contract."
+      ],
+      "billing_period": "month",
+      "currency": "USD",
+      "amount": 170,
+      "unit": "subscription",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    }
+  ],
+  "implementation_requirements": [
+    {
+      "text": "The QuickBooks Online MCP server runs locally as a stdio subprocess and authenticates to a QuickBooks Online company.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "Note: this is a local MCP server. It runs as a stdio subprocess on the developer's or partner's machine and authenticates to a QuickBooks Online company.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "The MCP server can suppress registration of create/send, update, and delete tools independently. The categories are enabled by default.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "# Optional: restrict which tool categories are registered (default: all enabled) # QUICKBOOKS_DISABLE_WRITE=true # suppress create_* and send_* tools # QUICKBOOKS_DISABLE_UPDATE=true # suppress update_* tools # QUICKBOOKS_DISABLE_DELETE=true # suppress delete_* tools",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "security_and_limitations": [
+    {
+      "text": "MCP setup requires Intuit app registration and browser-based OAuth authorization.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "You must register an app on the Intuit Developer Portal and complete a one-time, browser-based OAuth handshake. Sandbox supports http://localhost redirect URIs; production requires a public HTTPS callback for the initial authorization.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "QuickBooks Free limits invoice sending to two per month unless the customer qualifies for and enables QuickBooks Payments.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "excerpt": "Customize and send up to two invoices a month—or unlimited invoices if you qualify for and enable QuickBooks Payments.",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "claim_id": "c85d470e5db5d0e5",
+      "kind": "capability",
+      "text": "Documentation mentions retrieve supplier bills.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:33.720Z",
+      "excerpt": "details delete_payment Void a payment (requires confirmation code) search_payments Search payments with filters Bill & Vendor Tools Tool Description create_bill Create a new bill get_bill Get bill by ID update_bill Update bill details delete_bill Permanently delete a bill (requires confirmation code) search_bills Search bills with filters create_vendor Create a new",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "9a55e776654d7e67",
+      "kind": "capability",
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:33.720Z",
+      "excerpt": "update_payment Update payment details delete_payment Void a payment (requires confirmation code) search_payments Search payments with filters Bill & Vendor Tools Tool Description create_bill Create a new bill get_bill Get bill by ID update_bill Update bill details delete_bill Permanently delete a bill (requires confirmation code) search_bills Search bills with filters",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "62971ca5de4b258b",
+      "kind": "capability",
+      "text": "Documentation mentions read attachments.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:33.720Z",
+      "excerpt": "Search tax agencies Company & Attachments Tool Description get_company_info Get company information update_company_info Update company info create_attachable Create an attachment get_attachable Get attachment by ID update_attachable Update attachment delete_attachable Permanently delete an attachment (requires confirmation code) search_attachables Search attachments Auth",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "29a3deccbd78f616",
+      "kind": "capability",
+      "text": "Documentation mentions initiate payment.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:33.720Z",
+      "excerpt": "Get vendor by ID update_vendor Update vendor fields (sparse; omitted fields are kept) delete_vendor Mark a vendor inactive (reversible) search_vendors Search vendors with filters create_bill_payment Create a bill payment get_bill_payment Get bill payment by ID update_bill_payment Update bill payment fields (sparse; omitted fields are kept) delete_bill_payment Void a bill paym",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "e1bd00a31568d95b",
+      "kind": "capability",
+      "text": "Documentation mentions update record.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:33.720Z",
+      "excerpt": "rk a customer inactive (reversible) search_customers Search customers with filters Invoice Tools Tool Description create_invoice Create a new invoice get_invoice Get invoice by ID update_invoice Update invoice fields (sparse; omitted fields are kept) delete_invoice Void an invoice (requires confirmation code) search_invoices Search invoices with filters get_invoice_pdf Do",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "6b26fe5509fe5570",
+      "kind": "operation",
+      "text": "Documentation names the operation create_invoice.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:33.720Z",
+      "excerpt": "stomer fields (sparse; omitted fields are kept) delete_customer Mark a customer inactive (reversible) search_customers Search customers with filters Invoice Tools Tool Description create_invoice Create a new invoice get_invoice Get invoice by ID update_invoice Update invoice fields (sparse; omitted fields are kept) delete_invoice Void an invoice (requires confirmation cod",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "3415f76a22826844",
+      "kind": "capability",
+      "text": "Documentation mentions retrieve supplier bills.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:33.727Z",
+      "excerpt": "th filters | </details> <details> <summary><strong>Bill & Vendor Tools</strong></summary> | Tool | Description | |------|-------------| | `create_bill` | Create a new bill | | `get_bill` | Get bill by ID | | `update_bill` | Update bill details | | `delete_bill` | Permanently delete a bill (requires confirmation code) | | `search_bills` | Search bills with filters",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "3981e41e99a10fcd",
+      "kind": "capability",
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:33.727Z",
+      "excerpt": "`search_payments` | Search payments with filters | </details> <details> <summary><strong>Bill & Vendor Tools</strong></summary> | Tool | Description | |------|-------------| | `create_bill` | Create a new bill | | `get_bill` | Get bill by ID | | `update_bill` | Update bill details | | `delete_bill` | Permanently delete a bill (requires confirmation code) | | `search",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "c477ea96635c5357",
+      "kind": "capability",
+      "text": "Documentation mentions read attachments.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:33.727Z",
+      "excerpt": "ription | |------|-------------| | `get_company_info` | Get company information | | `update_company_info` | Update company info | | `create_attachable` | Create an attachment | | `get_attachable` | Get attachment by ID | | `update_attachable` | Update attachment | | `delete_attachable` | Permanently delete an attachment (requires confirmation code) | | `search_attachables",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "c7f0c73b01271072",
+      "kind": "capability",
+      "text": "Documentation mentions initiate payment.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:33.727Z",
+      "excerpt": "_vendor` | Update vendor fields (sparse; omitted fields are kept) | | `delete_vendor` | Mark a vendor inactive (reversible) | | `search_vendors` | Search vendors with filters | | `create_bill_payment` | Create a bill payment | | `get_bill_payment` | Get bill payment by ID | | `update_bill_payment` | Update bill payment fields (sparse; omitted fields are kept) | | `delete_bill_",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "35854192b889f798",
+      "kind": "capability",
+      "text": "Documentation mentions update record.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:33.727Z",
+      "excerpt": "ummary><strong>Invoice Tools</strong></summary> | Tool | Description | |------|-------------| | `create_invoice` | Create a new invoice | | `get_invoice` | Get invoice by ID | | `update_invoice` | Update invoice fields (sparse; omitted fields are kept) | | `delete_invoice` | Void an invoice (requires confirmation code) | | `search_invoices` | Search invoices with filters",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "33470029666ed3ac",
+      "kind": "operation",
+      "text": "Documentation names the operation create_invoice.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:33.727Z",
+      "excerpt": "| | `search_customers` | Search customers with filters | </details> <details> <summary><strong>Invoice Tools</strong></summary> | Tool | Description | |------|-------------| | `create_invoice` | Create a new invoice | | `get_invoice` | Get invoice by ID | | `update_invoice` | Update invoice fields (sparse; omitted fields are kept) | | `delete_invoice` | Void an invoice",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "21ab4866e146ef69",
+      "kind": "capability",
+      "text": "Documentation mentions create sales invoice.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:33.895Z",
+      "excerpt": "th Excel Seamlessly send data back and forth between QuickBooks Online Advanced and Excel for more accurate business data and custom insights. See more Batch invoices and expenses Create invoices, enter, edit, and send multiple invoices faster.** See more Get priority support and training QuickBooks Priority Circle support and access to special training resources. See more",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "e288b4c31c50d96e",
+      "kind": "capability",
+      "text": "Documentation mentions create sales invoice.",
+      "source_url": "https://quickbooks.intuit.com/solopreneur/",
+      "retrieved_at": "2026-12-19T09:41:34.586Z",
+      "excerpt": "g your regular workflow. Over time, it automatically matches and records transactions in line with those patterns, helping keep your business and personal finances separate. Can I create invoices and estimates and let customers pay online, and how quickly can I access my money? You can create and send professional invoices that give your customers flexible online payment o",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "5c43a5a082217177",
+      "kind": "identity",
+      "text": "QuickBooks Online is cloud-based accounting software.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "There is no need to download QuickBooks Online because it is connected to the cloud, which means you can access online accounting from any device with an internet connection.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": []
+    },
+    {
+      "claim_id": "269a360a0dc587a6",
+      "kind": "implementation",
+      "text": "The QuickBooks Online MCP server runs locally as a stdio subprocess and authenticates to a QuickBooks Online company.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Note: this is a local MCP server. It runs as a stdio subprocess on the developer's or partner's machine and authenticates to a QuickBooks Online company.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": []
+    },
+    {
+      "claim_id": "a59364ef3ba4c763",
+      "kind": "security",
+      "text": "MCP setup requires Intuit app registration and browser-based OAuth authorization.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "You must register an app on the Intuit Developer Portal and complete a one-time, browser-based OAuth handshake. Sandbox supports http://localhost redirect URIs; production requires a public HTTPS callback for the initial authorization.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": [
+        "Production requires a public HTTPS callback for initial authorization; sandbox supports localhost redirects."
+      ]
+    },
+    {
+      "claim_id": "bafe7aee0acaead9",
+      "kind": "integration",
+      "text": "The local MCP server integrates with Claude Code and other MCP-compatible clients.",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "This MCP server provides complete QuickBooks Online API integration for Claude Code and other MCP-compatible clients.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": []
+    },
+    {
+      "claim_id": "c8c0cdfa187767e1",
+      "kind": "permission",
+      "text": "The MCP server can suppress registration of create/send, update, and delete tools independently. The categories are enabled by default.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "# Optional: restrict which tool categories are registered (default: all enabled) # QUICKBOOKS_DISABLE_WRITE=true # suppress create_* and send_* tools # QUICKBOOKS_DISABLE_UPDATE=true # suppress update_* tools # QUICKBOOKS_DISABLE_DELETE=true # suppress delete_* tools",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": [
+        "Disabling the write category alone does not disable update or delete tools."
+      ]
+    },
+    {
+      "claim_id": "d117956a35134d24",
+      "kind": "operation",
+      "text": "The MCP tool search_customers searches customers with filters.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "| `search_customers` | Search customers with filters |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": []
+    },
+    {
+      "claim_id": "997ae0e82b0a6e69",
+      "kind": "operation",
+      "text": "The MCP tool search_invoices searches invoices with filters.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "| `search_invoices` | Search invoices with filters |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": [
+        "The excerpt does not establish that this tool returns accounts receivable balances."
+      ]
+    },
+    {
+      "claim_id": "8b3b058a19326a54",
+      "kind": "operation",
+      "text": "The MCP tool create_invoice creates a new invoice.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "| `create_invoice` | Create a new invoice |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": [
+        "Create tools can be disabled through server configuration; no review requirement is documented."
+      ]
+    },
+    {
+      "claim_id": "b82cbbb78ef9a830",
+      "kind": "operation",
+      "text": "The MCP server exposes separate tools for balance sheet, profit and loss, and cash flow reports.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "| **Balance Sheet** | `get_balance_sheet` | Assets, liabilities, and equity snapshot | | **Profit & Loss** | `get_profit_and_loss` | Income and expenses over a period | | **Cash Flow** | `get_cash_flow` | Cash inflows and outflows |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": []
+    },
+    {
+      "claim_id": "fb447b1fde89ef6c",
+      "kind": "operation",
+      "text": "The MCP tool get_aged_receivables reports outstanding customer invoices.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "| **Aged Receivables** | `get_aged_receivables` | Outstanding customer invoices |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": []
+    },
+    {
+      "claim_id": "961bfff4c5222612",
+      "kind": "operation",
+      "text": "The MCP server documents get_bill for retrieval by ID and search_bills for filtered searches.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "| `get_bill` | Get bill by ID | | `update_bill` | Update bill details | | `delete_bill` | Permanently delete a bill (requires confirmation code) | | `search_bills` | Search bills with filters |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": []
+    },
+    {
+      "claim_id": "b7eb24425a42c35a",
+      "kind": "operation",
+      "text": "The MCP tool create_bill creates a bill.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "| `create_bill` | Create a new bill |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": [
+        "The excerpt does not establish the bill's initial payment status."
+      ]
+    },
+    {
+      "claim_id": "77fbe90a5a681f95",
+      "kind": "operation",
+      "text": "The MCP entity matrix lists Get and Search support for Attachable records.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "| **Attachable** | ✅ | ✅ | ✅ | ✅ | ✅ |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": [
+        "This does not establish attachment file-content download or a specific tool name."
+      ]
+    },
+    {
+      "claim_id": "891e9e88b12008cf",
+      "kind": "operation",
+      "text": "MCP update tools apply sparse patches to records.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "**Updates are sparse.** Every `update_*` tool takes the record's id and a `patch` of the fields to change. The server fetches the record for its `SyncToken`, then sends only the patch with `sparse: true`, so fields you leave out are kept. Two things still replace wholesale: a `Line` array replaces all lines, and a nested object such as `BillAddr` or `PrimaryEmailAddr` replaces the whole object.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": [
+        "Line arrays and nested objects are replaced in full."
+      ]
+    },
+    {
+      "claim_id": "7da45197260a0900",
+      "kind": "capability",
+      "text": "QuickBooks Online Simple Start supports customer invoicing and basic financial reporting in the product.",
+      "source_url": "https://quickbooks.intuit.com/online/simple-start/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "With QuickBooks Simple Start, you can invoice customers, connect bank and credit card accounts, track sales tax, and run basic financial statements.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Simple Start",
+      "limitations": []
+    },
+    {
+      "claim_id": "b948ae8319ac8bef",
+      "kind": "capability",
+      "text": "QuickBooks Online Essentials supports tracking bills, creating recurring payments, and paying multiple vendors in the product.",
+      "source_url": "https://quickbooks.intuit.com/online/essentials/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Manage bills Go beyond bill pay and track bill status, create recurring payments, and pay multiple vendors at once.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Essentials",
+      "limitations": [
+        "This is a product capability, not evidence that an MCP tool moves funds."
+      ]
+    },
+    {
+      "claim_id": "5c8ab929b1f7d4f7",
+      "kind": "capability",
+      "text": "QuickBooks Online Plus adds inventory tracking, purchase orders, and project profitability tracking with job costing.",
+      "source_url": "https://quickbooks.intuit.com/online/plus/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "With QuickBooks Online Plus, you get everything available in Simple Start and Essentials, but you also have the ability to track inventory costs and quantities, create purchase orders, and track project profitability, including labor costs, payroll, and expenses with job costing.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Plus",
+      "limitations": []
+    },
+    {
+      "claim_id": "2d1ad0ef9a933089",
+      "kind": "integration",
+      "text": "QuickBooks Online Advanced advertises two-way data sync with Excel.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Sync data with Excel Seamlessly send data back and forth between QuickBooks Online Advanced and Excel for more accurate business data and custom insights.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Advanced",
+      "limitations": [
+        "Product integration; not an MCP operation."
+      ]
+    },
+    {
+      "claim_id": "4c159d6525ff5aa5",
+      "kind": "limitation",
+      "text": "QuickBooks Free limits invoice sending to two per month unless the customer qualifies for and enables QuickBooks Payments.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Customize and send up to two invoices a month—or unlimited invoices if you qualify for and enable QuickBooks Payments.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Free",
+      "limitations": [
+        "The limit concerns sending invoices, not the MCP create_invoice operation."
+      ]
+    },
+    {
+      "claim_id": "a655c5655ab1584b",
+      "kind": "pricing",
+      "text": "QuickBooks Online Free is advertised at $0 per month.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Free Organize your finances for free $0 /mo No credit card required",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Free",
+      "limitations": []
+    },
+    {
+      "claim_id": "95c601cda9e702ba",
+      "kind": "pricing",
+      "text": "Simple Start is advertised at $19 per month for three months, against a displayed reference price of $38.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Simple Start See profit & loss in real time $38 $19 /mo 50% off for 3 months*",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Simple Start",
+      "limitations": [
+        "Introductory offer; subsequent billing is at the then-current price."
+      ]
+    },
+    {
+      "claim_id": "aea3838bf6ae4530",
+      "kind": "pricing",
+      "text": "Essentials is advertised at $42.50 per month for three months, against a displayed reference price of $85.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Essentials Track custom performance metrics $85 $42.50 /mo 50% off for 3 months*",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Essentials",
+      "limitations": [
+        "Introductory offer; not a customer contract."
+      ]
+    },
+    {
+      "claim_id": "3763c03d1b538d30",
+      "kind": "pricing",
+      "text": "Plus is advertised at $70 per month for three months, against a displayed reference price of $140.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Plus CUSTOMER FAVORITE Scale with personalized insights $140 $70 /mo 50% off for 3 months*",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Plus",
+      "limitations": [
+        "Introductory offer; not a customer contract."
+      ]
+    },
+    {
+      "claim_id": "b273ab316fced689",
+      "kind": "pricing",
+      "text": "Advanced is advertised at $170 per month for three months, against a displayed reference price of $340.",
+      "source_url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:34.904Z",
+      "excerpt": "Advanced All-in-one financial solution $340 $170 /mo 50% off for 3 months*",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Advanced",
+      "limitations": [
+        "Introductory offer; not a customer contract."
+      ]
+    }
+  ],
+  "unknown_or_unresolved": [
+    "The supplied pages do not verify the exact MCP tool names list_customers, list_invoices, or run_report. They document search tools and report-specific tools instead.",
+    "No mandatory review gate or requirement to disable create_invoice until review is documented.",
+    "The initial payment status of bills created by create_bill and whether MCP attachment reads include file contents are not established.",
+    "The MCP payment tools do not establish actual funds movement.",
+    "No separate MCP pricing, subscription-tier entitlement matrix, pinned server version, or WebMCP operations are established.",
+    "The $1 per month banner applies to payroll, HR, and time, not a named QuickBooks Online base plan. The $10 per month Lite offer appears on the Solopreneur page; its applicability to the QuickBooks Online pricing lineup is not established by the supplied excerpts.",
+    "pricing_status:Public US QuickBooks Online base-plan pricing is documented for Free and four paid plans. The paid prices extracted are introductory monthly offers, not contractual rates. Separate MCP pricing is not documented.",
+    "6 extracted claims failed evidence validation.",
+    "A published price was found without a confirmed plan, geography, or customer type.",
+    "A published price lacks confirmed plan, geography, or customer-type applicability."
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:41:33.720Z",
+      "bytes": 418462,
+      "role": "documentation",
+      "excerpt": "GitHub - intuit/quickbooks-online-mcp-server: The QuickBooks MCP Server lets AI assistants access QuickBooks data via a standard interface. It uses the Model Context Protocol to expose QBO features as callable tools, enabling developers to build AI apps that fetch real-time QBO data through MCP. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship A"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:41:33.727Z",
+      "bytes": 22441,
+      "role": "documentation",
+      "excerpt": "# QuickBooks Online MCP Server\n\n<div align=\"center\">\n\n**A comprehensive Model Context Protocol (MCP) server for QuickBooks Online**\n\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)\n[![Tools](https://img.shields.io/badge/Tools-145-green.svg)](#available-tools)\n[![Entities](https://img.shields.io/badge/Entities-29-orange.svg)](#entities)\n[![Reports](https://img.shields.io/badge/Reports-11-purple.svg)](#reports)\n[![Coverage](https://img.shields.io/badge/Coverage-100%25"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/pricing/",
+      "retrieved_at": "2026-12-19T09:41:33.895Z",
+      "bytes": 800000,
+      "role": "pricing",
+      "excerpt": "QuickBooks® Online Pricing & Free Trial | Official Site Get QuickBooks for 50% OFF + payroll, HR, and time for $1/mo for 3 months* Products & Services Plans & Pricing Top features Business types Resources Talk to Sales: 1-844-344-3068 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign in Cleaner books from day one Small business Mid-size business 1 Select plan 2 Add payroll (optional) 3 Checkout Buy now and save Buy now and save Free trial for 30 day"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/get-started",
+      "retrieved_at": "2026-12-19T09:41:34.168Z",
+      "bytes": 800000,
+      "role": "documentation",
+      "excerpt": "Intuit Developer {\"clusterId\":\"1\",\"intuitTid\":\"1-6b26514d-2e85a4a43e3148896e1074dd\",\"companyL10nAttribs\":{\"region\":\"US\",\"isMulticurrencyAvailable\":false,\"locale\":\"en-us\",\"isMulticurrencyEnabled\":false,\"printFormDateFormat\":\"MM/dd/yyyy\",\"decimalSeparator\":\".\",\"regionDefaultCurrencyIsoCode\":\"USD\",\"mediumTimeFormat\":\"HH:mm:ss\",\"digitGroupSize\":[3],\"shortTimeFormat\":\"hh:mm a\",\"defaultDateTimeFormat\":\"MM/dd/yyyy hh:mm:ss a\",\"regionDefaultCurrencySymbol\":\"$\",\"dateFormatMonthIndex\":0,\"currencyDisplayNa"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/solopreneur/",
+      "retrieved_at": "2026-12-19T09:41:34.586Z",
+      "bytes": 792167,
+      "role": "documentation",
+      "excerpt": "Self-Employed Accounting Software for Solopreneurs | QuickBooks Get QuickBooks for 50% OFF + payroll, HR, and time for $1/mo for 3 months* Buy now Buy now Products & Services Plans & Pricing Top features Business types Resources Talk to Sales: 888-857-3710 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign in Accounting software for self-employed business Automate how you track your self-employed income and expenses. Save time, maximize your deductio"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/online/simple-start/",
+      "retrieved_at": "2026-12-19T09:41:34.670Z",
+      "bytes": 473673,
+      "role": "documentation",
+      "excerpt": "QuickBooks Online Simple Start - 50% Off for Three Months Products & Services Plans & Pricing Top features Business types Resources Talk to Sales: 1-800-285-4854 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign in QuickBooks Online Simple Start Essentials Plus Advanced See all plans QuickBooks Online Simple Start Ideal for small businesses with a single user. Buy now and get 50% off for 3 months: $38 $19/month.* Buy now Try it free How to create an"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/online/essentials/",
+      "retrieved_at": "2026-12-19T09:41:34.822Z",
+      "bytes": 471422,
+      "role": "documentation",
+      "excerpt": "QuickBooks Online Essentials - Pricing & Features Products & Services Plans & Pricing Top features Business types Resources Talk to Sales: 877-866-5232 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign in QuickBooks Online Simple Start Essentials Plus Advanced See all plans QuickBooks Online Essentials Designed for service-based businesses who invoice for their time. Buy now and get 50% off for 3 months: $85 $42.50/month.* Buy now Try it free Create"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/online/plus/",
+      "retrieved_at": "2026-12-19T09:41:34.895Z",
+      "bytes": 503362,
+      "role": "documentation",
+      "excerpt": "QuickBooks Online Plus - 50% Off for Three Months Products & Services Plans & Pricing Top features Business types Resources Talk to Sales: 1-877-866-5232 SALES HOURS Monday - Friday, 5 AM to 6 PM PT SUPPORT Visit support page Get help signing in Sign in Find a plan that fits you Answer a few questions about what's important to your business and we'll recommend the right fit. Help me choose a plan QuickBooks Online Simple Start Essentials Plus Advanced See all plans Discover QuickBooks Online Plu"
+    }
+  ],
+  "fetch_failures": [
+    {
+      "url": "https://developer.intuit.com/sitemap.xml",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/master/README.md",
+      "reason": "duplicate_content",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "duplicate_content"
+      }
+    },
+    {
+      "url": "https://quickbooks.intuit.com/pricing/",
+      "reason": "duplicate_content",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "duplicate_content"
+      }
+    },
+    {
+      "url": "https://quickbooks.intuit.com/docs",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://developer.intuit.com/pricing",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://developer.intuit.com/docs",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    }
+  ],
+  "model_cost_usd": 0.0863
+}

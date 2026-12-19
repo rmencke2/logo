@@ -1,15 +1,16 @@
 # Project status
 
-Updated: 19 Dec 2026 (Europe/Rome). Phase 5A results: `docs/assessment/PHASE_5A_RESULTS.md`.
+Updated: 19 Dec 2026 (Europe/Rome). Phase 5B results: `docs/assessment/PHASE_5B_RESULTS.md`.
 
 ## Current milestone
 
-Phase 5A built a bounded intelligence foundation: a versioned claim store, a deterministic enrichment pipeline, a 25-listing catalog pilot, and capability matching for Harbor Ledger, Northline Goods, and Fieldnote. No generated Harbor report has passed the 85/100 gate. The best rejected score remains 77/100. Phase 5A is in review, not done.
+Phase 5B added two-tier deep enrichment and inspectable profiles for ten catalog products. Phase 5A remains the deterministic foundation. No generated Harbor report has passed the 85/100 gate. The best rejected score remains 77/100. Phase 5A and Phase 5B are in review, not done.
 
 Catalog seed, deterministic assessment, and test-mode entitlement remain behind `COMMERCIAL_ASSESSMENTS`, default off. `LIVE_BILLING` is off. Nothing in this status authorizes a deploy.
 
 ## Current branch
 
+- Phase 5B branch: `cursor/phase-5b-deep-intelligence-34b4`
 - Phase 5A branch: `cursor/phase-5a-intelligence-34b4`
 - Base: `origin/main` at `3e389a6`, which already contains the merged assessment stack
 - The 19 Dec handoff still named `cursor/intelligence-experiment-aee2`. That branch was later merged to `main`.
@@ -53,6 +54,12 @@ All of these reports are rejected internal QA. `independent` is false.
 - Business library, implementation patterns, and cross-business matching matrices.
 - Live assessment research can read stored intelligence before external search.
 
+## Implemented in Phase 5B
+
+- Hardened JSON intelligence store with lock, atomic write, backup recovery, and idempotent persist.
+- Tier 1 deterministic enrichment and Tier 2 model-assisted extraction with excerpt validation.
+- Ten inspectable deep profiles, independent review records, and a Phase 5A versus 5B matching comparison.
+
 ## Still not done
 
 - Independent human review of the pilot claims.
@@ -75,7 +82,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of `docs/assessment/PHASE_5A_RESULTS.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill.
+Owner review of `docs/assessment/PHASE_5B_RESULTS.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not regenerate full assessments until the deep profiles are reviewed.
 
 ## Checks
 

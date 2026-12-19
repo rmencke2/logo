@@ -1,0 +1,1324 @@
+{
+  "subject_type": "mcp_server",
+  "subject_id": "google-drive",
+  "listing_slug": "google-drive",
+  "protocol": "mcp",
+  "identity": {
+    "vendor": {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "host": "developers.google.com"
+    },
+    "product": {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "protocol": "mcp"
+    },
+    "listing_slug": "google-drive",
+    "official": true
+  },
+  "urls": [
+    {
+      "field": "docs_url",
+      "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "ok": true
+    },
+    {
+      "field": "github_url",
+      "url": "https://github.com/modelcontextprotocol/servers/tree/main/src/gdrive",
+      "ok": true
+    },
+    {
+      "field": "canonical_url",
+      "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:47:26.914Z",
+      "bytes": 32482,
+      "role": "api",
+      "excerpt": "> Documentation index: https://developers.google.com/workspace/drive/llms.txt\n\nDrive offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Drive\ndata. By configuring the Drive MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nDrive.\n\nThe Drive MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search files, list shared drives and file"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md",
+      "retrieved_at": "2026-12-19T09:47:26.947Z",
+      "bytes": 10820,
+      "role": "documentation",
+      "excerpt": "# Model Context Protocol servers\n\nThis repository is a collection of *reference implementations* for the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), as well as references to community-built servers and additional resources.\n\n> [!IMPORTANT]\n> If you are looking for a list of MCP servers, you can browse published servers on [the MCP Registry](https://registry.modelcontextprotocol.io/). The repository served by this README is dedicated to housing just the small number of refer"
+    },
+    {
+      "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+      "retrieved_at": "2026-12-19T09:47:27.795Z",
+      "bytes": 4730,
+      "role": "api",
+      "excerpt": "# Google Drive API overview\n\nThe Google Drive API lets you create apps that use Google Drive cloud storage.\nYou can develop applications that integrate with Drive, and\ncreate robust functionality in your application using the Drive API.\n\nThis diagram shows the flow between your Drive-integrated app,\nthe Drive API, and Drive:\n![](https://developers.google.com/static/workspace/drive/images/localized/drive-intro/en.svg) **Figure 1.** A Drive-integrated app uses the Drive API and OAuth 2.0 to intera"
+    },
+    {
+      "url": "https://developers.google.com/workspace/docs",
+      "retrieved_at": "2026-12-19T09:47:28.984Z",
+      "bytes": 2209,
+      "role": "documentation",
+      "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog"
+    }
+  ],
+  "claims": [
+    {
+      "id": "21072a066af7d6b9",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "operation",
+      "capability_ids": [
+        "search_files"
+      ],
+      "text": "search: Search files in Drive",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "Search files in Drive",
+      "excerpt_hash": "b06a842ef2df17d4a7a382d9a84f05d53f78f7c3f727a543b9c7faf14d9266c5",
+      "retrieved_at": "2026-12-19T09:47:23.494Z",
+      "extraction_method": "catalog_tool_list",
+      "verification_method": "vendor_or_directory_declaration",
+      "verification_status": "vendor_declared",
+      "confidence": "low",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 90,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "a9c86aed79a98e7b",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "operation",
+      "capability_ids": [
+        "read_files"
+      ],
+      "text": "read_file: Read file contents",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "Read file contents",
+      "excerpt_hash": "4b24d940f5836c690daf7c56f5735e35962fdf3de849ad858b3fad72e5468a8b",
+      "retrieved_at": "2026-12-19T09:47:23.494Z",
+      "extraction_method": "catalog_tool_list",
+      "verification_method": "vendor_or_directory_declaration",
+      "verification_status": "vendor_declared",
+      "confidence": "low",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 90,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "15e6485aae1c9a57",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "operation",
+      "capability_ids": [
+        "list_files"
+      ],
+      "text": "list_files: List files in a folder",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "List files in a folder",
+      "excerpt_hash": "d7913b3a40ab14c9d4e8bc95974a67e16b956abd53e9399e90c9f9151b29a386",
+      "retrieved_at": "2026-12-19T09:47:23.494Z",
+      "extraction_method": "catalog_tool_list",
+      "verification_method": "vendor_or_directory_declaration",
+      "verification_status": "vendor_declared",
+      "confidence": "low",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 90,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "0e3fb8d1b91ee6c8",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "capability",
+      "capability_ids": [
+        "search_files"
+      ],
+      "text": "Documentation mentions search files.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "r, you enable AI applications like Google Antigravity and Claude to perform actions in Drive. The Drive MCP server provides a standardized way for AI agents to: - **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content. - **Take action**: Create, copy, update, share, and trash files, download content",
+      "excerpt_hash": "ad4c7e7506d7b42d53aa2f5d6c20edf947a92df4e5e348ca211b8a6a48ad7a1a",
+      "retrieved_at": "2026-12-19T09:47:26.914Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "983bf3991097bc45",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "capability",
+      "capability_ids": [
+        "read_files"
+      ],
+      "text": "Documentation mentions read files.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": ". The Drive MCP server provides a standardized way for AI agents to: - **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content. - **Take action**: Create, copy, update, share, and trash files, download content, upload file revisions, reply to or resolve comment threads, and request file access. -",
+      "excerpt_hash": "58c7ec298ada3d8013c0ce7c067d9b8e728856b79067e4953609c5ea5b8f3cdb",
+      "retrieved_at": "2026-12-19T09:47:26.914Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "3e3739f6fff23840",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "capability",
+      "capability_ids": [
+        "search_files"
+      ],
+      "text": "Documentation describes search files.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "- **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content.",
+      "excerpt_hash": "d6a554e90787abc8dad7fd0ef8a9e0ce224c69a1dd0f84ee143835d10a366d76",
+      "retrieved_at": "2026-12-19T09:47:26.914Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "aec8f282c8268788",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "capability",
+      "capability_ids": [
+        "read_files"
+      ],
+      "text": "Documentation describes read files.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "> Documentation index: https://developers.google.com/workspace/drive/llms.txt Drive offers a remote [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction) server that allows AI agents to securely interact with Drive d",
+      "excerpt_hash": "45d692ae3fbc5ad21c3cf7146da96cf46473fa89fce99ea8836dabce041ebe5f",
+      "retrieved_at": "2026-12-19T09:47:26.914Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product",
+      "validation_failures": [
+        "capability_not_in_excerpt:read_files"
+      ],
+      "limitations": "Downgraded after evidence validation: capability_not_in_excerpt:read_files"
+    },
+    {
+      "id": "992f9b7dbbca3947",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "identity",
+      "capability_ids": [],
+      "text": "Google Drive is Google's cloud file storage service, with personal storage in My Drive and collaborative storage in shared drives.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+      "excerpt": "Google's cloud file storage service provides users with a personal storage space, called *My Drive* , and the option to access collaborative shared folders, called *shared drives*.",
+      "excerpt_hash": "46ba1df39162ec3e6fcd8d63dd9406c5b27009fc877b341b140fdbae56731c14",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": null,
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "bdc3a97a499f42d5",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "capability",
+      "capability_ids": [],
+      "text": "The Google Drive REST API supports searching files and folders and returning file metadata fields in search results.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+      "excerpt": "[Search for files and folders](https://developers.google.com/workspace/drive/api/guides/search-files.md.txt) stored in Drive. Create complex search queries that return any of the file metadata fields in the [`files`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files.md.txt) resource.",
+      "excerpt_hash": "29f44f06a884cce6e2161309e2ac4206bb05f66c562158e1def5744bc2194f1d",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": "v3",
+      "geography": null,
+      "limitations": "REST API capability; this does not establish the MCP search parameters.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "10e548da25b81a3e",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "operation",
+      "capability_ids": [
+        "search_files",
+        "read_files"
+      ],
+      "text": "The Drive MCP server supports file search, reading file content, listing shared drives and file revisions, and retrieving metadata and permissions.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content.",
+      "excerpt_hash": "cf7de65cb63c22d5c7abebdb6c267843537433c891748f4c52a9c3bdafd8d772",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": "The excerpt describes behavior without identifying tool names or confirming folder-scoped file listing.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "8c01e1c0bfbce222",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "operation",
+      "capability_ids": [],
+      "text": "The Drive MCP server can create, copy, update, share, and trash files; download content; upload file revisions; reply to or resolve comment threads; and request file access.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "Create, copy, update, share, and trash files, download content, upload file revisions, reply to or resolve comment threads, and request file access.",
+      "excerpt_hash": "2e16c4472775277b4c6b13867f6215872cf868de95ffbd676390ec40dfdfee97",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": "The excerpt does not identify individual tool names or schemas.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "a9fa36732d567e20",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "permission",
+      "capability_ids": [],
+      "text": "The Drive MCP server inherits the user's permissions and data governance controls.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "Inherit the same permissions and data governance controls as the user.",
+      "excerpt_hash": "4c5066786808916ee0ba3773b48222e561fb4abf636685b4bfc2c0345f252b9d",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": null,
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "efba21b507bac94d",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "security",
+      "capability_ids": [],
+      "text": "The Drive MCP server uses OAuth 2.0 for authentication and authorization.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "The Drive MCP server uses OAuth 2.0 for authentication and authorization.",
+      "excerpt_hash": "3da06dec21f37b9ac2774dd604195e9d07a612d066b4ce7c1c7b70b19544f005",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": null,
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "9a5852dc865851f4",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "implementation",
+      "capability_ids": [],
+      "text": "Connecting to the remote Drive MCP server requires a Google Cloud project with an AI-agent OAuth 2.0 client and configuration in the AI application.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "To use the Drive MCP server, set up a Google Cloud project with an AI-agent OAuth 2.0 client and configure your AI application to connect to it:",
+      "excerpt_hash": "4e21d8d107e5735b5e37d778f8248bc83e600e7d0f8cef0c0a5c47c2a77b318d",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": null,
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "2666a2a49c14066c",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "integration",
+      "capability_ids": [],
+      "text": "Google Antigravity and Claude can connect to the Drive MCP server to perform actions in Drive.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "By configuring the Drive MCP server, you enable AI applications like Google Antigravity and Claude to perform actions in Drive.",
+      "excerpt_hash": "6e0872e9adbdf1f2ddd4b2144f5aabb7f55f4cc03a7a849615ed3e925ffa1e68",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": "Requires configuration of the Drive MCP server and the AI application.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "25a2f27050404f4b",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "limitation",
+      "capability_ids": [],
+      "text": "Personal mode onboarding creates an OAuth client limited to the configuring user's Google Account; it does not require app verification or separate consent-screen setup.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "Use **Personal mode onboarding** in the Google Cloud console to create an OAuth 2.0 client that works only for your Google Account and doesn't require app verification or separate OAuth consent screen setup:",
+      "excerpt_hash": "2b7eef23bed463efa40bf261b99b8f61ca28bcae0810090efb74c86f33e8fd30",
+      "retrieved_at": "2026-12-19T09:49:05.002Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": "Applies only to personal mode onboarding.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "973b1ce759f1b7da",
+      "subject_type": "mcp_server",
+      "subject_id": "google-drive",
+      "kind": "capability",
+      "capability_ids": [
+        "human_approval"
+      ],
+      "text": "Official MCP documentation describes server-driven human-in-the-loop approvals through form elicitation.",
+      "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "excerpt": "Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation",
+      "excerpt_hash": "6ba764d6a7b2cb7ec10f26e278409be6fba90272f81b9ab6d3d60d9e7ceaa4c9",
+      "retrieved_at": "2026-12-19T09:47:26.914Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Google Drive",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "mcp"
+    }
+  ],
+  "conflicts": [
+    {
+      "capability_id": "list_files",
+      "reason": "The listing declares this operation, and fetched documentation did not repeat it.",
+      "status": "unverified"
+    }
+  ],
+  "reviews": [
+    {
+      "subject_id": "google-drive",
+      "reason": "pricing_unverified",
+      "detail": "No applicable commercial plan was verified from retrieved pages."
+    }
+  ],
+  "unknowns": [
+    "The supplied pages do not verify that the official remote Drive MCP server exposes tools named search, read_file, or list_files, or document their schemas.",
+    "The supplied pages do not establish a folder-scoped file-listing MCP operation. Listing shared drives and file revisions is not equivalent.",
+    "The supplied pages do not establish WebMCP support.",
+    "The supplied pages do not document pricing, billing terms, eligible plans, or geographic availability.",
+    "pricing_status:unknown"
+  ],
+  "rejected_claims": [],
+  "pricing_status": "unknown",
+  "fetch_failures": [
+    {
+      "url": "https://developers.google.com/llms.txt",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/servers/tree/main/src/gdrive",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/master/README.md",
+      "reason": "duplicate_content",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "duplicate_content"
+      }
+    },
+    {
+      "url": "https://developers.google.com/pricing",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_14_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_20_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_29_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_4_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_1_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_31_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_28_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_36_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    }
+  ],
+  "discovered": [
+    {
+      "url": "https://developers.google.com/sitemap.xml",
+      "role": "index",
+      "retrieved_at": "2026-12-19T09:47:26.584Z"
+    },
+    {
+      "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "role": "api",
+      "retrieved_at": "2026-12-19T09:47:26.914Z"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md",
+      "role": "documentation",
+      "retrieved_at": "2026-12-19T09:47:26.947Z"
+    },
+    {
+      "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+      "role": "api",
+      "retrieved_at": "2026-12-19T09:47:27.795Z"
+    },
+    {
+      "url": "https://developers.google.com/workspace/docs",
+      "role": "documentation",
+      "retrieved_at": "2026-12-19T09:47:28.984Z"
+    }
+  ],
+  "extraction_method": "tier2_model",
+  "model_cost_usd": 0.0359,
+  "model": {
+    "used": true,
+    "cost_usd": 0.0359,
+    "input_tokens": 8140,
+    "output_tokens": 1553,
+    "model": "gpt-6.2-sol",
+    "cost_status": "configured_rate",
+    "reason": null
+  },
+  "latency_ms": 119045,
+  "retrieval_latency_ms": 100576,
+  "freshness_days": 30,
+  "tier": 2,
+  "reused_tier1": true,
+  "version": 9,
+  "supersedes": "mcp_server:google-drive:v8",
+  "stored_at": "2026-12-19T09:54:24.170Z",
+  "content_hash": "00880799697dd4b81fc0ed00e9d2929f3d71c481bf7082017a10bf8e56c57c73",
+  "id": "mcp_server:google-drive:v9",
+  "validated_at": "2026-12-19T09:54:24.154Z",
+  "pages": [
+    {
+      "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+      "role": "api",
+      "retrieved_at": "2026-12-19T09:47:26.914Z",
+      "text": "> Documentation index: https://developers.google.com/workspace/drive/llms.txt\n\nDrive offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Drive\ndata. By configuring the Drive MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nDrive.\n\nThe Drive MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content.\n- **Take action**: Create, copy, update, share, and trash files, download content, upload file revisions, reply to or resolve comment threads, and request file access.\n- **Respect security**: Inherit the same permissions and data governance controls as the user.\n\n> [!NOTE]\n> **Note:** You can also connect AI agents and interactive terminals to Drive with the [Google Workspace command-line interface (CLI)](https://developers.google.com/workspace/guides/workspace-cli.md.txt), `gwscli`.\n\n[Video](https://www.youtube.com/watch?v=DO77XGujw_A)\n\n## Prerequisites\n\n- A Google Cloud project. You can create or select a project during\n  [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup), or see\n  [Create a project](https://developers.google.com/workspace/guides/create-project.md.txt).\n\n- An MCP host, which is an AI application like\n  [Google Antigravity](https://antigravity.google/) or Claude. The AI\n  application creates an MCP client connection for each MCP server.\n\n- To run the `gcloud` commands for manual setup on this page, set up the\n  gcloud CLI in a local development environment by following these steps:\n\n  1. [Install the Google Cloud CLI](https://cloud.google.com/sdk/docs/install). If you installed the gcloud CLI previously, make sure you have the latest version by running `gcloud components update`.\n  2. If you're using an external identity provider (IdP), sign in to the gcloud CLI with your federated identity. For more information, see [Sign in to the gcloud CLI with your federated identity](https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud).\n  3. [Initialize the gcloud CLI](https://docs.cloud.google.com/sdk/docs/initializing).\n\n## Configure the Drive MCP server\n\nTo use the Drive MCP server, set up a Google Cloud project\nwith an AI-agent OAuth 2.0 client and configure your AI application to connect\nto it:\n\n- **Personal use** : If you're connecting an AI application for your own Google Account, use [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup) to configure a project, enable the APIs and MCP services, and create an OAuth client on a single page.\n- **Multi-user or custom setup** : If multiple users will sign in with your OAuth client, or if you want to enable only specific APIs, MCP services, and OAuth scopes, start at [Enable the APIs](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#enable-apis).\n\n### Quick setup for personal use\n\nUse **Personal mode onboarding** in the Google Cloud console to create\nan OAuth 2.0 client that works only for your Google Account and doesn't require\napp verification or separate OAuth consent screen setup:\n\n1. Open **Personal mode onboarding** in the Google Cloud console. The\n   button pre-selects a **Web application** client, which Google Antigravity\n   and Claude require:\n\n   [Set up personal mode](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true)\n\n   If your MCP client uses a desktop or mobile OAuth flow instead of a web\n   redirect URI, open personal mode setup for a [Desktop app](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true),\n   [Android](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=android&isAgent=true), or [iOS](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=ios&isAgent=true) client, or change **Application\n   type** on the page.\n2. In **Select Project** , select an existing personal-mode project or click\n   **Create a new project**. If prompted, complete the project creation form.\n\n   If your organization administrator doesn't allow users to create new\n   projects, you might encounter the error `You do not have the required\n   \"resourcemanager.projects.create\" permission to create projects in this\n   location.` Select an existing Google Cloud project, or ask your\n   administrator to allow project creation or grant you the Project Creator\n   role, `roles/resourcemanager.projectCreator`. For details, see\n   [Create a project](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#creating_a_project) and\n   [Permission error messages](https://docs.cloud.google.com/iam/docs/permission-error-messages) in the Google Cloud\n   documentation.\n3. Configure your OAuth client details:\n\n   - Enter a **Name** for the client.\n   - If **Application type** is **Web application** , in **Authorized\n     redirect URIs** , click **+ Add URI** and add your MCP client's callback URI:\n     - For Antigravity: `https://antigravity.google/oauth-callback`\n     - For Claude: `https://claude.ai/api/mcp/auth_callback`\n   - Verify that **Use this client for an AI-powered agent** is selected.\n4. Review the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy.md.txt),\n   select **I agree to the Google API Services: User Data Policy.** , and click\n   **Continue**.\n\n   The console enables core Google Workspace APIs and MCP services in\n   your project and creates your OAuth client.\n5. Copy your **Client ID** and **Client Secret** , and then [connect your client\n   to the MCP server](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server#configure-mcp-client), skipping step 1 since you already\n   have your OAuth client ID and secret.\n\n### Enable the APIs\n\nSkip this step if you used [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup).\n\nTo use the Drive MCP server, enable the following API in your\nGoogle Cloud project:\n\n- Google Drive API\n\n### CLI\n\n```bash\ngcloud services enable drive.googleapis.com --project=PROJECT_ID\n```\n\nReplace `PROJECT_ID`\nwith your Google Cloud project ID.\n\n### Console\n\nEnable the APIs in the Google Cloud console:\n\n[Enable the APIs](https://console.cloud.google.com/flows/enableapi?apiid=drive.googleapis.com)\n\n### Enable the MCP services\n\nSkip this step if you used [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup).\n\nTo enable the MCP components for Drive, enable the following\nservice in your Google Cloud project:\n\n- Drive MCP API\n\n### CLI\n\n```bash\ngcloud services enable drivemcp.googleapis.com --project=PROJECT_ID\n```\n\nReplace `PROJECT_ID`\nwith your Google Cloud project ID.\n\n### Console\n\nEnable the MCP services in the Google Cloud console:\n\n[Enable the MCP services](https://console.cloud.google.com/flows/enableapi?apiid=drivemcp.googleapis.com)\n\n### Set up the OAuth consent screen\n\nSkip this step if you used [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup).\n\nThe Drive MCP server uses OAuth 2.0 for authentication and\nauthorization. You must configure the OAuth consent screen before you can\ncreate an OAuth client ID.\n\n1. In the Google Cloud console, go to **Google Auth Platform**\n   \\> **Branding**.\n\n   [Go to Branding](https://console.cloud.google.com/auth/branding)\n2. If you have already configured the **Google Auth Platform** , you can\n   configure the following OAuth Consent Screen settings in\n   [Branding](https://console.cloud.google.com/auth/branding),\n   [Audience](https://console.cloud.google.com/auth/audience),\n   and [Data Access](https://console.cloud.google.com/auth/scopes).\n   If you see a message that says **Google Auth Platform not configured\n   yet** , click **Get Started**:\n\n   1. Under **App Information** , in **App name** , type `Drive MCP Server`.\n   2. In **User support email**, select your email address or an appropriate Google group.\n   3. Click **Next**.\n   4. Under **Audience** , select **Internal** . If you can't select **Internal** , select **External**.\n   5. Click **Next**.\n   6. Under **Contact Information** , enter an **Email address** where you can be notified about any changes to your project.\n   7. Click **Next**.\n   8. Under **Finish** , review the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy.md.txt) and if you agree, select **I agree to the Google API Services: User Data Policy**.\n   9. Click **Continue**.\n   10. Click **Create**.\n   11. If you selected **External** for user type, add test users:\n       1. Click **Audience**.\n       2. Under **Test users** , click **Add users**.\n       3. Enter your email address and any other authorized test users, then click **Save**.\n3. Click **Data Access** \\>\n   **Add or Remove Scopes**. A panel appears with a list of scopes for each\n   API that you've enabled in your Google Cloud project.\n\n   1. Under **Manually add scopes**, paste the scopes for the Drive\n      MCP server:\n\n      - `https://www.googleapis.com/auth/drive.readonly`\n      - `https://www.googleapis.com/auth/drive.file`\n   2. Click **Add to Table**.\n\n   3. Click **Update**.\n\n   4. After selecting the scopes required by your app, on the **Data Access**\n      page, click **Save**.\n\n### Configure your AI application\n\nTo add the Drive remote MCP server to your AI application, follow\nthe instructions for your application.\n\nUser-delegated OAuth 2.0 client IDs that call the Drive MCP\nserver must have **Use this client for an AI-powered agent** selected in\n**Google Auth Platform** \\> **Clients** . To\nupdate an existing OAuth 2.0 client ID, select this setting in\n**Google Auth Platform** \\> **Clients** , as\ndescribed in\n[Manage OAuth Clients](https://support.google.com/cloud/answer/15549257).\nIf you can't change this setting on an existing client, or if the client also\nsupports non-agent features, create a new OAuth 2.0 client ID for your AI\nagent. For `invalid token` errors, rejected requests, service accounts with\ndomain-wide delegation, or Google Apps Script, see\n[Troubleshooting](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#troubleshooting).\n\n### Antigravity\n\nTo add the Drive remote MCP server to Antigravity,\nadd the server configuration to your `mcp_config.json` file. These\ninstructions support the Antigravity app, Antigravity IDE, and Antigravity\nCLI.\n\n1. Create an OAuth 2.0 client ID and secret, or skip to the next step\n   if you already created one in\n   [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup):\n\n   1. In the Google Cloud console, go to **Google Auth Platform**\n      \\> **Clients**\n      \\> **Create Client**.\n\n      [Go to Create Client](https://console.cloud.google.com/auth/clients/create)\n   2. Select **Web application** as the application type.\n\n   3. Enter a **Name**.\n\n   4. In the **Authorized redirect URIs** section, click **+ Add URI** ,\n      and then add `https://antigravity.google/oauth-callback` in the\n      **URIs** field.\n\n   5. Select **Use this client for an AI-powered agent**.\n\n   6. Click **Create** and copy your **Client ID** and **Client Secret**.\n\n2. Open or create the configuration file `~/.gemini/config/mcp_config.json`.\n\n3. Add the `mcpServers` configuration to `mcp_config.json`:\n\n   ```json\n   {\n     \"mcpServers\": {\n       \"drive\": {\n         \"serverUrl\": \"https://drivemcp.googleapis.com/mcp/v1\",\n         \"oauth\": {\n           \"clientId\": \"OAUTH_CLIENT_ID\",\n           \"clientSecret\": \"OAUTH_CLIENT_SECRET\"\n         }\n       }\n     }\n   }\n   ```\n\n   Replace the following:\n   - `OAUTH_CLIENT_ID`: The client ID you created.\n   - `OAUTH_CLIENT_SECRET`: The client secret you created.\n4. Save `mcp_config.json`.\n\n5. Authenticate the MCP server using the Antigravity app, Antigravity\n   IDE, or Antigravity CLI:\n\n   - **For the Antigravity app:**\n\n     1. In the left sidebar, click **Customizations** , and then click **Installed**.\n     2. Expand **MCP Servers**.\n     3. Find `drive` in the list and click **Authenticate** . Sign in to your Google Account, copy the authorization code, paste it into the **Enter authorization code** field, and click **Submit**.\n   - **For Antigravity IDE:**\n\n     1. Open **Antigravity User Settings**.\n     2. Navigate to **Customizations**.\n     3. Under **Installed MCP Servers** , click **Refresh**.\n     4. Find `drive` in the list and click **Authenticate** . Sign in to your Google Account, copy the authorization code, paste it into the input dialog, and click **Submit**.\n   - **For Antigravity CLI:**\n\n     1. Start Antigravity CLI:\n\n        ```bash\n        agy\n        ```\n     2. Open the interactive MCP management panel by running:\n\n        ```bash\n        /mcp\n        ```\n     3. Use the arrow keys to select `drive`, move to the\n        **Authenticate** action, and press **Enter** . Complete the\n        sign-in flow in your browser, copy the authorization code, paste\n        it into the terminal prompt, and press **Enter**.\n\n6. Verify that the server is correctly configured and running:\n\n   - **For the Antigravity app:** A **Sign out** button appears next to the server under **Customizations** \\> **Installed** \\> **MCP Servers**.\n   - **For Antigravity IDE:** A **Sign out** button appears next to the server under **Customizations** \\> **Installed MCP Servers**.\n   - **For Antigravity CLI:** Open the `/mcp` panel to view your configured MCP servers. Verified and authenticated servers display **Authed** next to their names inside the interactive TUI panel. You can select any server under the dashboard view to inspect its status and list all of its available tools.\n\nThe remote MCP server is ready to use in Antigravity.\n\n### Claude\n\nTo use the Drive remote MCP server with Claude.ai or Claude\nDesktop, you must have the Claude Enterprise, Pro, Max, or Team plan.\n\nTo add the Drive remote MCP server to Claude, configure a\ncustom connector with an OAuth client ID and secret.\n\n1. Create an OAuth 2.0 client ID and secret, or skip to the next step\n   if you already created one in\n   [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup):\n\n   1. In the Google Cloud console, go to **Google Auth Platform**\n      \\> **Clients**\n      \\> **Create Client**.\n\n      [Go to Create Client](https://console.cloud.google.com/auth/clients/create)\n   2. Select **Web application** as the application type.\n\n   3. Enter a **Name**.\n\n   4. In the **Authorized redirect URIs** section, click **+ Add URI** ,\n      and then add `https://claude.ai/api/mcp/auth_callback` in the\n      **URIs** field.\n\n   5. Select **Use this client for an AI-powered agent**.\n\n   6. Click **Create** and copy your **Client ID** and **Client Secret**.\n\n2. Configure the MCP server in Claude:\n\n   1. In Claude.ai or Claude Desktop, go to **Settings** \\> **Connectors** or **Admin settings** \\> **Connectors**.\n   2. Click **Add custom connector**.\n   3. Enter the connection details for the Drive product:\n      - **Server name** : `Drive`.\n      - **Remote MCP server URL** : `https://drivemcp.googleapis.com/mcp/v1`\n   4. In **Advanced settings** , enter your **OAuth client ID** and **OAuth client secret**.\n   5. Click **Add**.\n\n### Others\n\nMany AI applications have ways to connect to a remote MCP server. You\ntypically need to enter details about the server, like its name, endpoints,\ntransport protocol, and authentication method. For the Drive\nremote MCP server, enter the following:\n\n- **Server name** : `drive`\n\n- **Server URL** : `https://drivemcp.googleapis.com/mcp/v1`\n\n- **Transport** : [Streamable HTTP](https://modelcontextprotocol.io/specification/latest/basic/transports/streamable-http)\n\n- **Authentication** : The Drive remote MCP server uses\n  OAuth 2.0. When creating your OAuth 2.0 client, select\n  **Use this client for an AI-powered agent** . For single-user personal\n  setups, you can create a web, desktop, Android, or iOS client using\n  [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup). For details, see\n  [Learn about authentication and authorization](https://developers.google.com/workspace/guides/auth-overview.md.txt).\n\n  To avoid hourly sign-in prompts with a **Web application** OAuth client,\n  configure your MCP client to request offline access using\n  `access_type=offline` or the `offline_access` scope. For details, see\n  [Repeated hourly sign-in prompts](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#hourly-sign-in).\n\nFor more details on connecting different types of AI applications, see\n[Configure MCP in an AI application](https://docs.cloud.google.com/mcp/configure-mcp-ai-application).\n\n## Test the Drive MCP server\n\nAfter you configure your AI application, you can verify the connection by\nrunning some test prompts.\n\nTry asking your AI application the following questions:\n\n- **\"Summarize the file Marketing Plan.\"**\n\n  The client calls `drive.search_files` to locate \"Marketing Plan\", then uses\n  `drive.read_file_content` to retrieve and summarize its content.\n\nIf the tools execute successfully and you receive relevant responses, your\nDrive MCP server is correctly configured.\n\n## Troubleshooting\n\nUse the following sections to resolve common authentication and connection\nissues with the Drive MCP server.\n\nFor HTTP `401` or `403` errors on `tools/call` after `tools/list` succeeds, or\nfor Dynamic Client Registration errors, see\n[Tool calls fail with 401 or 403 errors](https://developers.google.com/workspace/guides/configure-mcp-servers.md.txt#tool-call-errors) and\n[Sign-in stalls without Dynamic Client Registration](https://developers.google.com/workspace/guides/configure-mcp-servers.md.txt#no-dcr).\n\n### Check OAuth log events\n\nIf you encounter issues connecting to the MCP server, check for errors in the\nOAuth logs. Ask your Google Workspace administrator to review the\n**OAuth log events** in the [security investigation\ntool](https://knowledge.workspace.google.com/admin/security/about-the-security-investigation-tool).\n\n### Rejected requests from user-delegated OAuth clients\n\nIf your requests to the MCP server fail with an `invalid token` error or are\notherwise rejected, verify that the user-delegated OAuth 2.0 client ID for your\n3-legged OAuth flow has **Use this client for an AI-powered agent** selected in\n**Google Auth Platform** \\> **Clients**:\n\n- **Existing client supports the setting** : Select **Use this client for an\n  AI-powered agent** on your existing OAuth client.\n- **Existing client can't be updated** : Create a new OAuth client with **Use\n  this client for an AI-powered agent** selected and update your app to use it.\n- **Existing client also supports non-agent features**: Create a separate OAuth client for the AI agent and keep the existing client for your non-agent features.\n\nFor instructions, see\n[Configure your AI application](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#configure-mcp-client) and\n[Manage OAuth Clients](https://support.google.com/cloud/answer/15549257).\n\n### Service accounts with domain-wide delegation\n\nIf your app uses a service account with domain-wide delegation for 2-legged\nOAuth, you can't select **Use this client for an AI-powered agent** because\nservice accounts aren't managed in **Google Auth Platform**\n\\> **Clients**:\n\n- **Access control** : Requests to the MCP server from these service accounts aren't rejected for missing the agent setting. Instead, access is governed by the domain-wide delegation settings that your Google Workspace administrator manages. For details on administrator settings, see [Control\n  API access with domain-wide\n  delegation](https://knowledge.workspace.google.com/admin/apps/control-api-access-with-domain-wide-delegation).\n- **Sensitive actions**: Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation on sensitive tool calls made through domain-wide delegation user impersonation.\n\n### Authentication methods and tool access\n\nAll supported authentication methods expose the same toolset on each server's\nsupported endpoints, including `/mcp/v1` and `/mcp/v1self` where available.\nIndividual tool calls depend on the OAuth 2.0 scopes granted to the token and\non user or administrator approval policies.\n\n| Authentication method | AI-powered agent setting | Available MCP tools | User approval prompts |\n|---|---|---|---|\n| **User-delegated OAuth 2.0 client** 3-legged OAuth in **Google Auth Platform** | Required. Select **Use this client for an AI-powered agent** when creating the client. | Full toolset on the server's supported endpoints, limited by granted OAuth scopes. | Enforced through [MCP form elicitation](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt) where supported, based on user and administrator policies. |\n| **Personal mode OAuth 2.0 client** Single-user 3-legged OAuth using [Quick setup for personal use](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server.md.txt#quick-setup) | Required and pre-selected during Personal mode onboarding. | Full toolset on the server's supported endpoints, limited by granted OAuth scopes. | Enforced through [MCP form elicitation](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt) where supported, based on user and administrator policies. |\n| **Service account with domain-wide delegation** 2-legged OAuth with user impersonation | Not applicable. Service accounts aren't managed in **Google Auth Platform** \\> **Clients** and aren't rejected for missing this setting. Access is governed by administrator domain-wide delegation settings. | Full toolset on the server's supported endpoints, limited by delegated OAuth scopes. | Enforced through [MCP form elicitation](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt) on sensitive tool calls where supported. Unattended integrations can run only actions that don't require interactive approval. |\n\n### Requests from Apps Script\n\nIf you call the MCP server from Apps Script, you can't select\n**Use this client for an AI-powered agent** on the default OAuth client that\nApps Script creates and manages for your script. This applies\neven if your script uses a [standard Google Cloud\nproject](https://developers.google.com/apps-script/guides/cloud-platform-projects#standard_cloud_platform_projects).\n\nTo call the MCP server from Apps Script, do the following:\n\n1. In the Google Cloud console, go to **Google Auth Platform** \\> **Clients** , create an OAuth client, and select **Use this client for an AI-powered agent**.\n2. In your script, use the [OAuth2 for Apps Script\n   library](https://github.com/googleworkspace/apps-script-oauth2) to authorize users with that OAuth client.\n3. When you call the MCP server, send the access token that the library returns instead of the token from `ScriptApp.getOAuthToken`.\n\nApps Script projects that don't call Google Workspace\nMCP servers aren't affected.\n\n### Repeated hourly sign-in prompts\n\nIf you're prompted to sign in again about every hour, your MCP client isn't\nreceiving or using a refresh token. This typically happens in the following\nsituations:\n\n- **Missing offline access on a Web application OAuth client** : Unlike **Desktop app** OAuth clients, **Web application** OAuth clients default to online access. To request a refresh token, include `access_type=offline` or include the OpenID Connect (OIDC) `offline_access` scope alongside at least one API scope, and don't set `access_type=online`.\n- **Re-authorizing an already-consented app** : Google's OAuth 2.0 server issues a refresh token the first time a user grants offline access. If a user already authorized your OAuth client without offline access, or if your MCP client lost its stored refresh token, subsequent sign-ins might not return a new refresh token. Include `prompt=consent` in the authorization request, or remove the app's access in [Google Account connections](https://myaccount.google.com/connections) and sign in again.\n- **Static bearer token** : If you pass a raw access token in an `Authorization` header, such as output from `gcloud auth print-access-token`, the token expires after one hour unless your client refreshes it.\n\nFor details, see [Refresh an access token](https://developers.google.com/identity/protocols/oauth2/web-server.md.txt#offline).\n\n## Tool reference\n\nThe following tools are available for the Drive MCP server. For\ninput and output schemas, see the\n[Drive MCP reference](https://developers.google.com/workspace/drive/api/reference/mcp.md.txt):\n\n- [`add_comment_reply`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/add_comment_reply.md.txt)\n- [`copy_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/copy_file.md.txt)\n- [`create_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/create_file.md.txt)\n- [`download_file_content`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/download_file_content.md.txt)\n- [`get_file_metadata`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata.md.txt)\n- [`get_file_permissions`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_permissions.md.txt)\n- [`get_shared_drive_metadata`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_shared_drive_metadata.md.txt)\n- [`list_file_revisions`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_file_revisions.md.txt)\n- [`list_recent_files`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_recent_files.md.txt)\n- [`list_shared_drives`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_shared_drives.md.txt)\n- [`read_file_content`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/read_file_content.md.txt)\n- [`request_access`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/request_access.md.txt)\n- [`resolve_comment_thread`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/resolve_comment_thread.md.txt)\n- [`search_files`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/search_files.md.txt)\n- [`share_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/share_file.md.txt)\n- [`trash_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/trash_file.md.txt)\n- [`update_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/update_file.md.txt)\n- [`upload_file_revision`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/upload_file_revision.md.txt)\n\n## Important security consideration: Indirect prompt injection\n\nWhen you expose a language model to untrusted data, there is a risk of an\nindirect prompt injection attack. Because AI applications like Google\nAntigravity have access to powerful tools and APIs through the\nDrive MCP server, they can read, modify, and delete data in your\nGoogle Account.\n\nTo mitigate these risks, you must screen prompts and responses for malicious\ncontent or prompt injection attacks. You can use the Google-provided\nModel Armor, or you can use your own solution if you document it so\nusers can accept that risk. For instructions, see\n[Configure security for Google Workspace MCP servers](https://developers.google.com/workspace/guides/configure-mcp-security.md.txt).\n\nFollow these best practices:\n\n- **Only use trusted tools.** Never connect the Drive MCP server to untrusted or unverified applications.\n- **Be cautious with untrusted inputs.** Avoid asking your AI application to process documents or other resources from unverified sources. These inputs might contain hidden instructions that can hijack your session and let an attacker modify, steal, or delete your data.\n- **Review all actions.** Always carefully review the actions taken by your AI application on your behalf to make sure they are accurate and match your intentions.\n\n## Handle user approvals with form elicitation\n\nGoogle Workspace MCP servers use server-driven human-in-the-loop\napprovals through [MCP form elicitation](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt) to protect user\ndata before an AI agent performs sensitive actions, such as sending emails,\nmodifying shared calendar events, updating or trashing files, or accessing\nshared data.\n\nChoose the endpoint that matches your MCP host's capabilities:\n\n- **`/mcp/v1`** : Recommended primary endpoint for MCP hosts and clients that support form elicitation. Exposes all tools and full result sets for each server. Keep your MCP host's own permission rules and governance policies active. To reduce duplicate prompts, you can optionally adjust your host's generic local confirmation prompts for `/mcp/v1` servers. For details, see [Coordinate local prompts on `/mcp/v1`](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt#avoid-duplicate-prompts).\n- **`/mcp/v1self`** : Fallback endpoint for MCP hosts that don't support form elicitation, such as `https://gmailmcp.googleapis.com/mcp/v1self`. Exposes only tools and results that work without form elicitation under default policy, although specific calls might still require approval depending on policy and target resources. The People API and Google Classroom MCP servers don't use form elicitation or provide `/mcp/v1self`.\n\nFor endpoint details, approval UI recommendations, and client implementation\nsteps, see [Handle user approvals with form elicitation](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt).\nUsers can view approval history in Google Workspace Studio approvals\nand remove saved permissions in Workspace Studio settings. For\nsteps, see\n[How users manage and revoke saved permissions](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt#manage-saved-approvals).\n\n## Administrator controls and governance\n\nGoogle Workspace administrators can apply controls and governance to AI\nagents that connect to Google Workspace MCP servers or the\n[Google Workspace command-line interface](https://developers.google.com/workspace/guides/workspace-cli.md.txt), including\nOAuth app access settings, user review policies for external agents, agent\nattribution, data loss prevention, and audit logging. Server-side user approvals\nwork alongside Google Workspace administrator policies and your agent\nplatform's own permissions and restrictions. A user approval never overrides an\nadministrator or platform policy block. For details, see\n[Manage AI agent access \\& user review](https://knowledge.workspace.google.com/admin/apps/control-which-apps-access-google-workspace-data#ai-agents) in\nGoogle Workspace Admin Help,\n[Administrator user review policies](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt#admin-policies), and\n[How policies and user approvals work together](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt#layered-governance).\n\n## Related topics\n\n- [Use the Google Workspace command-line interface\n  (CLI)](https://developers.google.com/workspace/guides/workspace-cli)\n- [Handle user approvals with form elicitation](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt)\n- [Configure security for Google Workspace MCP servers](https://developers.google.com/workspace/guides/configure-mcp-security.md.txt)\n- [Google Workspace MCP servers in Antigravity\n  codelab](https://codelabs.developers.google.com/google-workspace-mcp-antigravity#0)\n- [List of Google Workspace MCP servers](https://developers.google.com/workspace/guides/configure-mcp-servers.md.txt#support-products)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md",
+      "role": "documentation",
+      "retrieved_at": "2026-12-19T09:47:26.947Z",
+      "text": "# Model Context Protocol servers\n\nThis repository is a collection of *reference implementations* for the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), as well as references to community-built servers and additional resources.\n\n> [!IMPORTANT]\n> If you are looking for a list of MCP servers, you can browse published servers on [the MCP Registry](https://registry.modelcontextprotocol.io/). The repository served by this README is dedicated to housing just the small number of reference servers maintained by the MCP steering group.\n\n> [!WARNING]\n> The servers in this repository are intended as **reference implementations** to demonstrate MCP features and SDK usage. They are meant to serve as educational examples for developers building their own MCP servers, not as production-ready solutions. Developers should evaluate their own security requirements and implement appropriate safeguards based on their specific threat model and use case.\n\nThe servers in this repository showcase the versatility and extensibility of MCP, demonstrating how it can be used to give Large Language Models (LLMs) secure, controlled access to tools and data sources.\nTypically, each MCP server is implemented with an MCP SDK:\n\n- [C# MCP SDK](https://github.com/modelcontextprotocol/csharp-sdk)\n- [Go MCP SDK](https://github.com/modelcontextprotocol/go-sdk)\n- [Java MCP SDK](https://github.com/modelcontextprotocol/java-sdk)\n- [Kotlin MCP SDK](https://github.com/modelcontextprotocol/kotlin-sdk)\n- [PHP MCP SDK](https://github.com/modelcontextprotocol/php-sdk)\n- [Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk)\n- [Ruby MCP SDK](https://github.com/modelcontextprotocol/ruby-sdk)\n- [Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk)\n- [Swift MCP SDK](https://github.com/modelcontextprotocol/swift-sdk)\n- [TypeScript MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk)\n\n## 🌟 Reference Servers\n\nThese servers aim to demonstrate MCP features and the official SDKs.\n\n- **[Everything](src/everything)** - Reference / test server with prompts, resources, and tools.\n- **[Fetch](src/fetch)** - Web content fetching and conversion for efficient LLM usage.\n- **[Filesystem](src/filesystem)** - Secure file operations with configurable access controls.\n- **[Git](src/git)** - Tools to read, search, and manipulate Git repositories.\n- **[Memory](src/memory)** - Knowledge graph-based persistent memory system.\n- **[Sequential Thinking](src/sequentialthinking)** - Dynamic and reflective problem-solving through thought sequences.\n- **[Time](src/time)** - Time and timezone conversion capabilities.\n\n### Archived\n\nThe following reference servers are now archived and can be found at [servers-archived](https://github.com/modelcontextprotocol/servers-archived).\n\n- **[AWS KB Retrieval](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/aws-kb-retrieval-server)** - Retrieval from AWS Knowledge Base using Bedrock Agent Runtime.\n- **[Brave Search](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/brave-search)** - Web and local search using Brave's Search API. Has been replaced by the [official server](https://github.com/brave/brave-search-mcp-server) ([`@brave/brave-search-mcp-server`](https://www.npmjs.com/package/@brave/brave-search-mcp-server)).\n- **[EverArt](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/everart)** - AI image generation using various models.\n- **[GitHub](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/github)** - Repository management, file operations, and GitHub API integration.\n- **[GitLab](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/gitlab)** - GitLab API, enabling project management.\n- **[Google Drive](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/gdrive)** - File access and search capabilities for Google Drive.\n- **[Google Maps](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/google-maps)** - Location services, directions, and place details.\n- **[PostgreSQL](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/postgres)** - Read-only database access with schema inspection.\n- **[Puppeteer](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/puppeteer)** - Browser automation and web scraping.\n- **[Redis](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/redis)** - Interact with Redis key-value stores.\n- **[Sentry](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/sentry)** - Retrieving and analyzing issues from Sentry.io.\n- **[Slack](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/slack)** - Channel management and messaging capabilities. Now maintained by [Zencoder](https://github.com/zencoderai/slack-mcp-server)\n- **[SQLite](https://github.com/modelcontextprotocol/servers-archived/tree/main/src/sqlite)** - Database interaction and business intelligence capabilities.\n\n## 🚀 Getting Started\n\n### Using MCP Servers in this Repository\nTypeScript-based servers in this repository can be started with `npx`.\n\nFor example, this will start the [Memory](src/memory) server:\n```sh\nnpx -y @modelcontextprotocol/server-memory\n```\n\nPython-based servers in this repository can be started with [`uvx`](https://docs.astral.sh/uv/concepts/tools/) or [`pip`](https://pypi.org/project/pip/). `uvx` is recommended for ease of use and setup.\n\nFor example, this will start the [Git](src/git) server:\n```sh\n# With uvx\nuvx mcp-server-git\n\n# With pip\npip install mcp-server-git\npython -m mcp_server_git\n```\n\nFollow [these](https://docs.astral.sh/uv/getting-started/installation/) instructions to install `uv` / `uvx` and [these](https://pip.pypa.io/en/stable/installation/) to install `pip`.\n\n### Using an MCP Client\nHowever, running a server on its own isn't very useful, and should instead be configured into an MCP client. For example, here's the Claude Desktop configuration to use the above server:\n\n```json\n{\n  \"mcpServers\": {\n    \"memory\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-memory\"]\n    }\n  }\n}\n```\n\nOn Windows, wrap `npx` with `cmd /c`:\n\n```json\n{\n  \"mcpServers\": {\n    \"memory\": {\n      \"command\": \"cmd\",\n      \"args\": [\"/c\", \"npx\", \"-y\", \"@modelcontextprotocol/server-memory\"]\n    }\n  }\n}\n```\n\nAdditional examples of using the Claude Desktop as an MCP client might look like:\n\n```json\n{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\", \"/path/to/allowed/files\"]\n    },\n    \"git\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-git\", \"--repository\", \"path/to/git/repo\"]\n    },\n    \"fetch\": {\n      \"command\": \"uvx\",\n      \"args\": [\"mcp-server-fetch\"]\n    }\n  }\n}\n```\n\nOn Windows, apply the same wrapper to the `npx`-based `filesystem` entry above by changing its `\"command\"` to `\"cmd\"` and prepending `\"/c\", \"npx\"` to its existing `args`. Leave the `uvx` entries unchanged.\n\n### Transports: stdio and Streamable HTTP\n\nAn MCP server talks to its client over a **transport**. The protocol defines two standard ones, and they run very differently:\n\n| Transport | How the server runs | How a client reaches it |\n|---|---|---|\n| **stdio** | The client launches the server as a subprocess and talks to it over the process's stdin and stdout. The server opens no port. | A `command` and `args` in the client's configuration, as in the examples above |\n| **Streamable HTTP** | The server runs on its own as an HTTP service, and can serve many clients | A URL, such as `http://localhost:3001/mcp` |\n\n**Every server in this repository serves stdio by default, and every one can also serve Streamable HTTP** on `http://127.0.0.1:3001/mcp` (set `PORT` and `HOST` to move it): [Everything](src/everything) with its `streamableHttp` argument (its README also covers its deprecated HTTP+SSE transport), and the others with `--transport streamable-http`, as each server's README shows. Started without one, a server uses stdio, so when you run `uvx mcp-server-git` or `npx -y @modelcontextprotocol/server-memory` in a terminal, it opens no port, prints at most a one-line startup notice, and then appears to hang. That is expected: it is waiting for a client to send it messages on stdin. You do not normally start a stdio server yourself; your MCP client starts it from its configuration and stops it when it is done.\n\nTo try a server without setting up a client, use the [MCP Inspector](https://github.com/modelcontextprotocol/inspector). Given a stdio server's command, it launches the server for you and lets you browse and call its tools; given a URL, it connects to a running Streamable HTTP server:\n\n```sh\n# A stdio server: the Inspector launches it\nnpx @modelcontextprotocol/inspector uvx mcp-server-git\n\n# A Streamable HTTP server: start it first, then connect to its URL\nnpx @modelcontextprotocol/server-everything streamableHttp   # or: uvx mcp-server-time --transport streamable-http\nnpx @modelcontextprotocol/inspector --transport http --server-url http://localhost:3001/mcp\n```\n\nFor more, see the [transport layer](https://modelcontextprotocol.io/docs/learn/architecture#transport-layer) in the MCP architecture overview, and [Transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports) in the specification.\n\n## 🛠️ Creating Your Own Server\n\nInterested in creating your own MCP server? Visit the official documentation at [modelcontextprotocol.io](https://modelcontextprotocol.io/introduction) for comprehensive guides, best practices, and technical details on implementing MCP servers.\n\n## 📚 Learn More\n\nSee [ADDITIONAL.md](ADDITIONAL.md) for a curated list of frameworks and resources that simplify building MCP servers and clients.\n\n## 🤝 Contributing\n\nSee [CONTRIBUTING.md](CONTRIBUTING.md) for information about contributing to this repository.\n\n## 📦 Releasing\n\nSee [RELEASING.md](RELEASING.md) for how packages are published (OIDC trusted publishing from CI — no registry tokens) and how to retry a failed publish.\n\n## 🔒 Security\n\nSee [SECURITY.md](SECURITY.md) for reporting security vulnerabilities.\n\n## 📜 License\n\nThis project is licensed under the Apache License, Version 2.0 for new contributions, with existing code under MIT - see the [LICENSE](LICENSE) file for details.\n\n## 💬 Community\n\n- [GitHub Discussions](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions)\n\n## ⭐ Support\n\nIf you find MCP servers useful, please consider starring the repository and contributing new servers or improvements!\n\n---\n\nManaged by Anthropic, but built together with the community. The Model Context Protocol is open source and we encourage everyone to contribute their own servers and improvements!\n"
+    },
+    {
+      "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+      "role": "api",
+      "retrieved_at": "2026-12-19T09:47:27.795Z",
+      "text": "# Google Drive API overview\n\nThe Google Drive API lets you create apps that use Google Drive cloud storage.\nYou can develop applications that integrate with Drive, and\ncreate robust functionality in your application using the Drive API.\n\nThis diagram shows the flow between your Drive-integrated app,\nthe Drive API, and Drive:\n![](https://developers.google.com/static/workspace/drive/images/localized/drive-intro/en.svg) **Figure 1.** A Drive-integrated app uses the Drive API and OAuth 2.0 to interact with files in My Drive and shared drives.\n\nThese terms define the key components shown in Figure 1:\n\n*Google Drive*\n:   Google's cloud file storage service provides users with a\n    personal storage space, called *My Drive* , and the option to\n    access collaborative shared folders, called *shared drives*.\n\n*Google Drive API*\n:   The REST API that lets you use Drive storage\n    from within your app.\n\n*Drive-integrated app*\n:   An app that uses Drive as its storage solution.\n\n*Google Drive UI*\n:   Google's user interface that manages files stored on\n    Drive. If your app is an editor-type app, such as a\n    spreadsheet or word processor, you can integrate with the\n    Drive UI to create and open files within your app.\n\n*My Drive*\n:   A Drive storage location that a\n    specific user owns. Files stored on My Drive can be shared\n    with other users, but ownership of the content remains specific to an\n    individual user.\n\n*OAuth 2.0*\n:   The authorization protocol that the Drive API requires to\n    authenticate your app users. If your application uses [Sign In With\n    Google](https://developers.google.com/identity/gsi/web/guides/overview), it handles the OAuth 2.0 flow\n    and application access tokens.\n\n*Shared drive*\n:   A Drive storage location that owns files that multiple users\n    collaborate on. Any user with access to a shared drive has access to all\n    files it contains. Users can also be granted access to individual\n    files inside the shared drive.\n\n## What can you do with the Drive API?\n\nYou can use the Drive API to:\n\n- [Download files](https://developers.google.com/workspace/drive/api/guides/manage-downloads.md.txt) from Drive and [upload files](https://developers.google.com/workspace/drive/api/guides/manage-uploads.md.txt) to Drive.\n- [Search for files and folders](https://developers.google.com/workspace/drive/api/guides/search-files.md.txt) stored in Drive. Create complex search queries that return any of the file metadata fields in the [`files`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files.md.txt) resource.\n- Let users [share files, folders, and drives](https://developers.google.com/workspace/drive/api/guides/manage-sharing.md.txt) to collaborate on content.\n- Combine with the [Google Picker API](https://developers.google.com/workspace/drive/picker/guides/overview.md.txt) to search all files in Drive, then return the filename, URL, last modified date, and user.\n- [Create third-party shortcuts](https://developers.google.com/workspace/drive/api/guides/third-party-shortcuts.md.txt) that are external links to data stored outside of Drive, in a different datastore or cloud storage system.\n- Create a dedicated Drive folder to [store\n  application-specific data](https://developers.google.com/workspace/drive/api/guides/appdata) so the app cannot access all the user's content stored in Drive.\n- Monitor or respond to file activity using [Google Drive\n  events](https://developers.google.com/workspace/events/guides/events-drive).\n- Integrate your Drive-integrated app with the [Drive UI](https://developers.google.com/workspace/drive/api/guides/about-apps.md.txt) using the Google Drive UI. It's Google's standard web UI that you can use to create, organize, discover, and share Drive files.\n- Apply [labels](https://developers.google.com/workspace/drive/api/guides/about-labels.md.txt) to Drive files, set label field values, read label field values on files, and search for files using label metadata terms defined by the custom label taxonomy.\n\n|---|---|\n| ![](https://fonts.gstatic.com/s/i/productlogos/youtube/v9/192px.svg) | Want to see the Google Drive API in action? The Google Workspace Developers channel offers videos about tips, tricks, and the latest features. [Subscribe now](https://www.youtube.com/channel/UCUcg6az6etU_gRtZVAhBXaw) |\n\n## Related topics\n\n- To learn about developing with Google Workspace APIs, including handling\n  authentication and authorization, see [Develop on\n  Google Workspace](https://developers.google.com/workspace/guides/getstarted-overview).\n\n- To learn how to configure and run a Drive API app, read the\n  [Quickstarts](https://developers.google.com/workspace/drive/api/quickstart/js.md.txt)."
+    },
+    {
+      "url": "https://developers.google.com/workspace/docs",
+      "role": "documentation",
+      "retrieved_at": "2026-12-19T09:47:28.984Z",
+      "text": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.google.com/workspace/add-ons/editors/gsao) [Learn about add-ons](http://developers.google.com/workspace/add-ons)\n\n### Automate Google Docs with simple code\n\nAnyone can use **Apps Script** to automate and enhance Google Docs in a web-based, low-code environment.\n\n- Create customized Docs based on Google Form submissions.\n- Add custom menus, dialog boxes, and sidebars.\n- Connect Docs to other Google Workspace apps or third-party services.\n[View documentation](http://developers.google.com/apps-script/guides/docs) [Learn about Apps Script](http://developers.google.com/apps-script) ![](http://developers.google.com/static/workspace/add-ons/samples/images/travel-concierge-test1-3.png)\n\n### Build AI-powered Google Docs solutions\n\nDiscover and try Google Docs samples that help you get started with building AI features using AI models, agents, platforms, and more.\n\n### Travel Concierge agent\n\nBuild an AI agent add-on that integrates with ADK and Vertex AI Agent Engine. [Open tutorial](http://developers.google.com/workspace/add-ons/samples/travel-concierge)\n\n### All samples\n\nExplore add-on samples by featured Google products, language, sample type, and type. [Explore catalog](http://developers.google.com/workspace/add-ons/samples?product=googledocs)\n\n### Connect your service to Google Docs\n\nUse the REST APIs below to interact programmatically with Google Docs.\n\n### [Docs API](http://developers.google.com/workspace/docs/api/how-tos/overview)\n\n**Access and update Google Docs programmatically**, just like any other user. [View documentation](http://developers.google.com/workspace/docs/api/how-tos/overview) [Try it out](http://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get)"
+    }
+  ],
+  "repaired_at": "2026-12-19T09:54:54.136Z",
+  "profile": {
+    "listing_slug": "google-drive",
+    "product": {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "protocol": "mcp"
+    },
+    "vendor": {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "host": "developers.google.com"
+    },
+    "protocol": "mcp",
+    "tier": 2,
+    "generated_at": "2026-12-19T09:54:24.170Z",
+    "commercial_overview": {
+      "pricing_status": "unknown",
+      "plans": []
+    },
+    "business_capability_matrix": [
+      {
+        "capability_ids": [
+          "search_files"
+        ],
+        "text": "Documentation mentions search files.",
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "excerpt": "r, you enable AI applications like Google Antigravity and Claude to perform actions in Drive. The Drive MCP server provides a standardized way for AI agents to: - **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content. - **Take action**: Create, copy, update, share, and trash files, download content",
+        "scope": "product"
+      },
+      {
+        "capability_ids": [
+          "read_files"
+        ],
+        "text": "Documentation mentions read files.",
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "excerpt": ". The Drive MCP server provides a standardized way for AI agents to: - **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content. - **Take action**: Create, copy, update, share, and trash files, download content, upload file revisions, reply to or resolve comment threads, and request file access. -",
+        "scope": "product"
+      },
+      {
+        "capability_ids": [
+          "search_files"
+        ],
+        "text": "Documentation describes search files.",
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "excerpt": "- **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content.",
+        "scope": "product"
+      },
+      {
+        "capability_ids": [],
+        "text": "The Google Drive REST API supports searching files and folders and returning file metadata fields in search results.",
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+        "excerpt": "[Search for files and folders](https://developers.google.com/workspace/drive/api/guides/search-files.md.txt) stored in Drive. Create complex search queries that return any of the file metadata fields in the [`files`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files.md.txt) resource.",
+        "scope": "product"
+      },
+      {
+        "capability_ids": [],
+        "text": "Connecting to the remote Drive MCP server requires a Google Cloud project with an AI-agent OAuth 2.0 client and configuration in the AI application.",
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "excerpt": "To use the Drive MCP server, set up a Google Cloud project with an AI-agent OAuth 2.0 client and configure your AI application to connect to it:",
+        "scope": "product"
+      }
+    ],
+    "technical_capability_matrix": [
+      {
+        "text": "search: Search files in Drive",
+        "capability_ids": [
+          "search_files"
+        ],
+        "consequential": false,
+        "verification_status": "vendor_declared",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "read_file: Read file contents",
+        "capability_ids": [
+          "read_files"
+        ],
+        "consequential": false,
+        "verification_status": "vendor_declared",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "list_files: List files in a folder",
+        "capability_ids": [
+          "list_files"
+        ],
+        "consequential": false,
+        "verification_status": "vendor_declared",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "Documentation mentions search files.",
+        "capability_ids": [
+          "search_files"
+        ],
+        "consequential": false,
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "Documentation mentions read files.",
+        "capability_ids": [
+          "read_files"
+        ],
+        "consequential": false,
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "Documentation describes search files.",
+        "capability_ids": [
+          "search_files"
+        ],
+        "consequential": false,
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "Documentation describes read files.",
+        "capability_ids": [
+          "read_files"
+        ],
+        "consequential": false,
+        "verification_status": "unverified",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "The Drive MCP server supports file search, reading file content, listing shared drives and file revisions, and retrieving metadata and permissions.",
+        "capability_ids": [
+          "search_files",
+          "read_files"
+        ],
+        "consequential": false,
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "The Drive MCP server can create, copy, update, share, and trash files; download content; upload file revisions; reply to or resolve comment threads; and request file access.",
+        "capability_ids": [],
+        "consequential": false,
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "Official MCP documentation describes server-driven human-in-the-loop approvals through form elicitation.",
+        "capability_ids": [
+          "human_approval"
+        ],
+        "consequential": false,
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "mcp"
+      }
+    ],
+    "supported_integrations": [
+      {
+        "text": "Google Antigravity and Claude can connect to the Drive MCP server to perform actions in Drive.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "verification_status": "documentation_supported"
+      }
+    ],
+    "mcp_and_webmcp_operations": [
+      {
+        "text": "search: Search files in Drive",
+        "capability_ids": [
+          "search_files"
+        ],
+        "verification_status": "vendor_declared",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "mcp"
+      },
+      {
+        "text": "read_file: Read file contents",
+        "capability_ids": [
+          "read_files"
+        ],
+        "verification_status": "vendor_declared",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "mcp"
+      },
+      {
+        "text": "list_files: List files in a folder",
+        "capability_ids": [
+          "list_files"
+        ],
+        "verification_status": "vendor_declared",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "mcp"
+      },
+      {
+        "text": "The Drive MCP server supports file search, reading file content, listing shared drives and file revisions, and retrieving metadata and permissions.",
+        "capability_ids": [
+          "search_files",
+          "read_files"
+        ],
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "The Drive MCP server can create, copy, update, share, and trash files; download content; upload file revisions; reply to or resolve comment threads; and request file access.",
+        "capability_ids": [],
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "product"
+      },
+      {
+        "text": "Official MCP documentation describes server-driven human-in-the-loop approvals through form elicitation.",
+        "capability_ids": [
+          "human_approval"
+        ],
+        "verification_status": "documentation_supported",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "scope": "mcp"
+      }
+    ],
+    "pricing_and_licensing": [],
+    "implementation_requirements": [
+      {
+        "text": "The Drive MCP server inherits the user's permissions and data governance controls.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "excerpt": "Inherit the same permissions and data governance controls as the user.",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Connecting to the remote Drive MCP server requires a Google Cloud project with an AI-agent OAuth 2.0 client and configuration in the AI application.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "excerpt": "To use the Drive MCP server, set up a Google Cloud project with an AI-agent OAuth 2.0 client and configure your AI application to connect to it:",
+        "verification_status": "documentation_supported"
+      }
+    ],
+    "security_and_limitations": [
+      {
+        "text": "The Drive MCP server uses OAuth 2.0 for authentication and authorization.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "excerpt": "The Drive MCP server uses OAuth 2.0 for authentication and authorization.",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Personal mode onboarding creates an OAuth client limited to the configuring user's Google Account; it does not require app verification or separate consent-screen setup.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "excerpt": "Use **Personal mode onboarding** in the Google Cloud console to create an OAuth 2.0 client that works only for your Google Account and doesn't require app verification or separate OAuth consent screen setup:",
+        "verification_status": "documentation_supported"
+      }
+    ],
+    "evidence_ledger": [
+      {
+        "claim_id": "0e3fb8d1b91ee6c8",
+        "kind": "capability",
+        "text": "Documentation mentions search files.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:47:26.914Z",
+        "excerpt": "r, you enable AI applications like Google Antigravity and Claude to perform actions in Drive. The Drive MCP server provides a standardized way for AI agents to: - **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content. - **Take action**: Create, copy, update, share, and trash files, download content",
+        "verification_status": "documentation_supported",
+        "verification_method": "documentation_fetch",
+        "plan": null,
+        "limitations": null
+      },
+      {
+        "claim_id": "983bf3991097bc45",
+        "kind": "capability",
+        "text": "Documentation mentions read files.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:47:26.914Z",
+        "excerpt": ". The Drive MCP server provides a standardized way for AI agents to: - **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content. - **Take action**: Create, copy, update, share, and trash files, download content, upload file revisions, reply to or resolve comment threads, and request file access. -",
+        "verification_status": "documentation_supported",
+        "verification_method": "documentation_fetch",
+        "plan": null,
+        "limitations": null
+      },
+      {
+        "claim_id": "3e3739f6fff23840",
+        "kind": "capability",
+        "text": "Documentation describes search files.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:47:26.914Z",
+        "excerpt": "- **Read data**: Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content.",
+        "verification_status": "documentation_supported",
+        "verification_method": "documentation_fetch",
+        "plan": null,
+        "limitations": null
+      },
+      {
+        "claim_id": "992f9b7dbbca3947",
+        "kind": "identity",
+        "text": "Google Drive is Google's cloud file storage service, with personal storage in My Drive and collaborative storage in shared drives.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "Google's cloud file storage service provides users with a personal storage space, called *My Drive* , and the option to access collaborative shared folders, called *shared drives*.",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": null
+      },
+      {
+        "claim_id": "bdc3a97a499f42d5",
+        "kind": "capability",
+        "text": "The Google Drive REST API supports searching files and folders and returning file metadata fields in search results.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "[Search for files and folders](https://developers.google.com/workspace/drive/api/guides/search-files.md.txt) stored in Drive. Create complex search queries that return any of the file metadata fields in the [`files`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files.md.txt) resource.",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": "REST API capability; this does not establish the MCP search parameters."
+      },
+      {
+        "claim_id": "10e548da25b81a3e",
+        "kind": "operation",
+        "text": "The Drive MCP server supports file search, reading file content, listing shared drives and file revisions, and retrieving metadata and permissions.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content.",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": "The excerpt describes behavior without identifying tool names or confirming folder-scoped file listing."
+      },
+      {
+        "claim_id": "8c01e1c0bfbce222",
+        "kind": "operation",
+        "text": "The Drive MCP server can create, copy, update, share, and trash files; download content; upload file revisions; reply to or resolve comment threads; and request file access.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "Create, copy, update, share, and trash files, download content, upload file revisions, reply to or resolve comment threads, and request file access.",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": "The excerpt does not identify individual tool names or schemas."
+      },
+      {
+        "claim_id": "a9fa36732d567e20",
+        "kind": "permission",
+        "text": "The Drive MCP server inherits the user's permissions and data governance controls.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "Inherit the same permissions and data governance controls as the user.",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": null
+      },
+      {
+        "claim_id": "efba21b507bac94d",
+        "kind": "security",
+        "text": "The Drive MCP server uses OAuth 2.0 for authentication and authorization.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "The Drive MCP server uses OAuth 2.0 for authentication and authorization.",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": null
+      },
+      {
+        "claim_id": "9a5852dc865851f4",
+        "kind": "implementation",
+        "text": "Connecting to the remote Drive MCP server requires a Google Cloud project with an AI-agent OAuth 2.0 client and configuration in the AI application.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "To use the Drive MCP server, set up a Google Cloud project with an AI-agent OAuth 2.0 client and configure your AI application to connect to it:",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": null
+      },
+      {
+        "claim_id": "2666a2a49c14066c",
+        "kind": "integration",
+        "text": "Google Antigravity and Claude can connect to the Drive MCP server to perform actions in Drive.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "By configuring the Drive MCP server, you enable AI applications like Google Antigravity and Claude to perform actions in Drive.",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": "Requires configuration of the Drive MCP server and the AI application."
+      },
+      {
+        "claim_id": "25a2f27050404f4b",
+        "kind": "limitation",
+        "text": "Personal mode onboarding creates an OAuth client limited to the configuring user's Google Account; it does not require app verification or separate consent-screen setup.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:49:05.002Z",
+        "excerpt": "Use **Personal mode onboarding** in the Google Cloud console to create an OAuth 2.0 client that works only for your Google Account and doesn't require app verification or separate OAuth consent screen setup:",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": "Applies only to personal mode onboarding."
+      },
+      {
+        "claim_id": "973b1ce759f1b7da",
+        "kind": "capability",
+        "text": "Official MCP documentation describes server-driven human-in-the-loop approvals through form elicitation.",
+        "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:47:26.914Z",
+        "excerpt": "Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation",
+        "verification_status": "documentation_supported",
+        "verification_method": "excerpt_in_retrieved_source",
+        "plan": null,
+        "limitations": null
+      }
+    ],
+    "unknown_or_unresolved": [
+      "The supplied pages do not verify that the official remote Drive MCP server exposes tools named search, read_file, or list_files, or document their schemas.",
+      "The supplied pages do not establish a folder-scoped file-listing MCP operation. Listing shared drives and file revisions is not equivalent.",
+      "The supplied pages do not establish WebMCP support.",
+      "The supplied pages do not document pricing, billing terms, eligible plans, or geographic availability.",
+      "pricing_status:unknown",
+      "No applicable commercial plan was verified from retrieved pages.",
+      "No published commercial plan was verified from retrieved pages."
+    ],
+    "sources": [
+      {
+        "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+        "retrieved_at": "2026-12-19T09:47:26.914Z",
+        "bytes": 32482,
+        "role": "api",
+        "excerpt": "> Documentation index: https://developers.google.com/workspace/drive/llms.txt\n\nDrive offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Drive\ndata. By configuring the Drive MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nDrive.\n\nThe Drive MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search files, list shared drives and file"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md",
+        "retrieved_at": "2026-12-19T09:47:26.947Z",
+        "bytes": 10820,
+        "role": "documentation",
+        "excerpt": "# Model Context Protocol servers\n\nThis repository is a collection of *reference implementations* for the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), as well as references to community-built servers and additional resources.\n\n> [!IMPORTANT]\n> If you are looking for a list of MCP servers, you can browse published servers on [the MCP Registry](https://registry.modelcontextprotocol.io/). The repository served by this README is dedicated to housing just the small number of refer"
+      },
+      {
+        "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+        "retrieved_at": "2026-12-19T09:47:27.795Z",
+        "bytes": 4730,
+        "role": "api",
+        "excerpt": "# Google Drive API overview\n\nThe Google Drive API lets you create apps that use Google Drive cloud storage.\nYou can develop applications that integrate with Drive, and\ncreate robust functionality in your application using the Drive API.\n\nThis diagram shows the flow between your Drive-integrated app,\nthe Drive API, and Drive:\n![](https://developers.google.com/static/workspace/drive/images/localized/drive-intro/en.svg) **Figure 1.** A Drive-integrated app uses the Drive API and OAuth 2.0 to intera"
+      },
+      {
+        "url": "https://developers.google.com/workspace/docs",
+        "retrieved_at": "2026-12-19T09:47:28.984Z",
+        "bytes": 2209,
+        "role": "documentation",
+        "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog"
+      }
+    ],
+    "fetch_failures": [
+      {
+        "url": "https://developers.google.com/llms.txt",
+        "reason": "http_404",
+        "detail": "Page returned 404",
+        "classification": {
+          "status": "unavailable",
+          "reason": "http_404"
+        }
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/servers/tree/main/src/gdrive",
+        "reason": "http_404",
+        "detail": "Page returned 404",
+        "classification": {
+          "status": "unavailable",
+          "reason": "http_404"
+        }
+      },
+      {
+        "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/master/README.md",
+        "reason": "duplicate_content",
+        "classification": {
+          "status": "irrelevant",
+          "reason": "duplicate_content"
+        }
+      },
+      {
+        "url": "https://developers.google.com/pricing",
+        "reason": "http_404",
+        "detail": "Page returned 404",
+        "classification": {
+          "status": "unavailable",
+          "reason": "http_404"
+        }
+      },
+      {
+        "url": "https://developers.google.com/sitemap_14_of_40.xml",
+        "reason": 23,
+        "detail": "The operation was aborted due to timeout",
+        "classification": {
+          "status": "extraction_failure",
+          "reason": 23
+        }
+      },
+      {
+        "url": "https://developers.google.com/sitemap_20_of_40.xml",
+        "reason": 23,
+        "detail": "The operation was aborted due to timeout",
+        "classification": {
+          "status": "extraction_failure",
+          "reason": 23
+        }
+      },
+      {
+        "url": "https://developers.google.com/sitemap_29_of_40.xml",
+        "reason": 23,
+        "detail": "The operation was aborted due to timeout",
+        "classification": {
+          "status": "extraction_failure",
+          "reason": 23
+        }
+      },
+      {
+        "url": "https://developers.google.com/sitemap_4_of_40.xml",
+        "reason": 23,
+        "detail": "The operation was aborted due to timeout",
+        "classification": {
+          "status": "extraction_failure",
+          "reason": 23
+        }
+      },
+      {
+        "url": "https://developers.google.com/sitemap_1_of_40.xml",
+        "reason": 23,
+        "detail": "The operation was aborted due to timeout",
+        "classification": {
+          "status": "extraction_failure",
+          "reason": 23
+        }
+      },
+      {
+        "url": "https://developers.google.com/sitemap_31_of_40.xml",
+        "reason": 23,
+        "detail": "The operation was aborted due to timeout",
+        "classification": {
+          "status": "extraction_failure",
+          "reason": 23
+        }
+      },
+      {
+        "url": "https://developers.google.com/sitemap_28_of_40.xml",
+        "reason": 23,
+        "detail": "The operation was aborted due to timeout",
+        "classification": {
+          "status": "extraction_failure",
+          "reason": 23
+        }
+      },
+      {
+        "url": "https://developers.google.com/sitemap_36_of_40.xml",
+        "reason": 23,
+        "detail": "The operation was aborted due to timeout",
+        "classification": {
+          "status": "extraction_failure",
+          "reason": 23
+        }
+      }
+    ],
+    "model_cost_usd": 0.0359
+  }
+}

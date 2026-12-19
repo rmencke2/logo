@@ -24,6 +24,8 @@ Implemented assessment evidence today is per report: fetched page URL, excerpt, 
 
 Phase 5A stores versioned intelligence in `data/intelligence/store.json`. Each claim keeps source URL, excerpt, retrieval time, extraction method, verification method, verification status, product, plan, version, geography, and refresh days. A verified claim cannot be stored without source, time, and evidence. Listings stay in the existing JSON catalogs and are linked by slug. See `docs/decisions/0013-intelligence-json-store.md`. Do not add a graph database.
 
+Phase 5B keeps that JSON store and adds lock, atomic replace, backup recovery, and content-hash idempotency. Deep profiles live under `data/intelligence/deep/profiles/`. See `docs/decisions/0014-keep-json-intelligence-store.md`.
+
 ## Commercial slice tables
 
 `scripts/migrations/001_commercial_slice.sql` and `scripts/migrations/002_assessment_versions.sql` define commercial providers, capabilities, evidence, pricing snapshots, organizations, assessments, reports, entitlements, and payment events. They are applied in tests or when `COMMERCIAL_ASSESSMENTS` is on. They are not the public JSON directory. Phase 5A did not migrate those tables. Intelligence versions live in the JSON store.

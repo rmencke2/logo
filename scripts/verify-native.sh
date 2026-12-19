@@ -77,6 +77,12 @@ node scripts/test-intelligence-experiment.js
 echo "== intelligence foundation =="
 node scripts/test-intelligence-foundation.js
 
+echo "== intelligence store =="
+node scripts/test-intelligence-store.js
+
+echo "== intelligence deep extraction =="
+node scripts/test-intelligence-deep.js
+
 echo "== pricing research =="
 node scripts/test-pricing-research.js
 
