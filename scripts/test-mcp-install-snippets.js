@@ -51,8 +51,8 @@ function main() {
   assert.ok(remote.badge_markdown.includes('MCP handshake'));
 
   const local = buildInstallSnippets({
-    slug: 'github',
-    name: 'GitHub',
+    slug: 'github-stdio',
+    name: 'GitHub stdio',
     transport: 'stdio',
     install_command: 'claude mcp add github -- npx -y @modelcontextprotocol/server-github',
   });
@@ -67,6 +67,48 @@ function main() {
   assert.ok(local.clients.acp.code.includes('"type": "stdio"'));
   assert.equal(local.badge_url, null);
   assert.equal(local.badge_markdown, null);
+  assert.equal(local.readonly, null);
+
+  const {
+    githubReadonlyRemoteUrl,
+    classifyWriteTools,
+  } = require('../services/mcpInstallSnippets');
+  assert.equal(
+    githubReadonlyRemoteUrl('https://api.githubcopilot.com/mcp/'),
+    'https://api.githubcopilot.com/mcp/readonly',
+  );
+  assert.equal(
+    githubReadonlyRemoteUrl('https://api.githubcopilot.com/mcp/x/issues'),
+    'https://api.githubcopilot.com/mcp/x/issues/readonly',
+  );
+  assert.equal(githubReadonlyRemoteUrl('https://www.influzer.ai/mcp/discovery'), null);
+
+  const writes = classifyWriteTools([
+    { name: 'get_file_contents' },
+    { name: 'create_issue' },
+    { name: 'create_pull_request' },
+    { name: 'list_issues' },
+  ]);
+  assert.equal(writes.has_write_tools, true);
+  assert.equal(writes.write_tool_count, 2);
+  assert.ok(writes.write_tools.includes('create_issue'));
+
+  const githubRemote = buildInstallSnippets({
+    slug: 'github',
+    name: 'GitHub',
+    mcp_endpoint: 'https://api.githubcopilot.com/mcp/',
+    tools: [
+      { name: 'get_file_contents' },
+      { name: 'create_issue' },
+      { name: 'create_pull_request' },
+    ],
+  });
+  assert.ok(githubRemote.readonly);
+  assert.equal(githubRemote.readonly.remote_url, 'https://api.githubcopilot.com/mcp/readonly');
+  assert.ok(githubRemote.readonly.clients.cursor.code.includes('/mcp/readonly'));
+  assert.ok(githubRemote.readonly.clients['cursor-headers'].code.includes('X-MCP-Readonly'));
+  assert.ok(githubRemote.markdown.includes('Team / shared config (read-only)'));
+  assert.equal(githubRemote.write_surface.has_write_tools, true);
 
   const { snippetsForSlug } = require('../services/mcpInstallService');
   const live = snippetsForSlug('influzer-mcp-discovery');
