@@ -26,6 +26,8 @@ Phase 5A stores versioned intelligence in `data/intelligence/store.json`. Each c
 
 Phase 5B keeps that JSON store and adds lock, atomic replace, backup recovery, and content-hash idempotency. Deep profiles live under `data/intelligence/deep/profiles/`. See `docs/decisions/0014-keep-json-intelligence-store.md`.
 
+Phase 5C keeps the JSON store and adds adaptive job, budget, fingerprint, and benchmark files under `data/intelligence/adaptive/`. Intelligence depth is stored separately from claim verification status. See `docs/decisions/0015-adaptive-intelligence-local-first.md`.
+
 ## Commercial slice tables
 
 `scripts/migrations/001_commercial_slice.sql` and `scripts/migrations/002_assessment_versions.sql` define commercial providers, capabilities, evidence, pricing snapshots, organizations, assessments, reports, entitlements, and payment events. They are applied in tests or when `COMMERCIAL_ASSESSMENTS` is on. They are not the public JSON directory. Phase 5A did not migrate those tables. Intelligence versions live in the JSON store.

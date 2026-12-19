@@ -1,15 +1,16 @@
 # Project status
 
-Updated: 19 Dec 2026 (Europe/Rome). Phase 5B results: `docs/assessment/PHASE_5B_RESULTS.md`.
+Updated: 19 Dec 2026 (Europe/Rome). Phase 5C results: `docs/assessment/PHASE_5C_RESULTS.md`.
 
 ## Current milestone
 
-Phase 5B added two-tier deep enrichment and inspectable profiles for ten catalog products. Phase 5A remains the deterministic foundation. No generated Harbor report has passed the 85/100 gate. The best rejected score remains 77/100. Phase 5A and Phase 5B are in review, not done.
+Phase 5C added local-first, demand-driven enrichment, depth levels, budgets, and a bounded adaptive benchmark. Phase 5B remains the deep-intelligence pilot. No generated Harbor report has passed the 85/100 gate. The best rejected score remains 77/100. Phase 5A, Phase 5B, and Phase 5C are in review, not done.
 
 Catalog seed, deterministic assessment, and test-mode entitlement remain behind `COMMERCIAL_ASSESSMENTS`, default off. `LIVE_BILLING` is off. Nothing in this status authorizes a deploy.
 
 ## Current branch
 
+- Phase 5C branch: `cursor/phase-5c-adaptive-intelligence-34b4`
 - Phase 5B branch: `cursor/phase-5b-deep-intelligence-34b4`
 - Phase 5A branch: `cursor/phase-5a-intelligence-34b4`
 - Base: `origin/main` at `3e389a6`, which already contains the merged assessment stack
@@ -60,9 +61,16 @@ All of these reports are rejected internal QA. `independent` is false.
 - Tier 1 deterministic enrichment and Tier 2 model-assisted extraction with excerpt validation.
 - Ten inspectable deep profiles, independent review records, and a Phase 5A versus 5B matching comparison.
 
+## Implemented in Phase 5C
+
+- Independent re-review of the repaired Phase 5B claims, followed by an author downgrade of remaining unsupported claims.
+- Local-first processing, intelligence depth levels, on-demand jobs, demand ranking, incremental refresh, and budget ceilings.
+- Feature-flagged sponsored enrichment design with live billing still off.
+- Bounded 10-product benchmark of deep, deterministic, and local-first strategies.
+
 ## Still not done
 
-- Independent human review of the pilot claims.
+- Independent human review of the remaining deep claims.
 - Unrestricted catalog backfill.
 - A publishable Harbor report, and later Northline Goods and Fieldnote assessments.
 
@@ -78,11 +86,11 @@ All of these reports are rejected internal QA. `independent` is false.
 - QuickBooks Online documentation retrieval is intermittent. Native capability and price stay unknown until an official page is retrieved.
 - `npm run lint:js` is broken and is not a gate.
 - Branch protection on `main` is an owner setting.
-- Human review is required. Independent review was unavailable.
+- Human review is required. Independent Phase 5C reviews rejected remaining timeout and budget gaps; later fixes are not independently accepted.
 
 ## Next task
 
-Owner review of `docs/assessment/PHASE_5B_RESULTS.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not regenerate full assessments until the deep profiles are reviewed.
+Owner review of `docs/assessment/PHASE_5C_RESULTS.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not regenerate full assessments until the deep profiles are reviewed.
 
 ## Checks
 

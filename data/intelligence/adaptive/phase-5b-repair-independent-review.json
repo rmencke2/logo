@@ -1,0 +1,136 @@
+{
+  "generated_at": "2026-12-19T11:30:17+01:00",
+  "independent": true,
+  "reviewer_role": "independent_agent_not_extractor_author",
+  "subject": "repaired Phase 5B deep intelligence dataset",
+  "claims_checked": 186,
+  "accurate": 176,
+  "inaccurate": 10,
+  "accuracy": 0.946,
+  "excerpt_present": 186,
+  "excerpt_supports_claim": 176,
+  "pricing_checked": 31,
+  "pricing_applicable": 28,
+  "downgrades_confirmed": 15,
+  "downgrades_incorrect": 0,
+  "verdict": "reject",
+  "owner_review_required": true,
+  "independent_acceptance_claimed": false,
+  "failures": [
+    {
+      "slug": "quickbooks",
+      "id": "77fbe90a5a681f95",
+      "kind": "operation",
+      "text": "The MCP entity matrix lists Get and Search support for Attachable records.",
+      "excerpt": "| **Attachable** | ✅ | ✅ | ✅ | ✅ | ✅ |",
+      "reason": "The cited excerpt is a checkmark row without column headers. It does not state Get or Search support. The stored README matrix header exists on the page, but that header is not in the cited excerpt."
+    },
+    {
+      "slug": "quickbooks",
+      "id": "4c159d6525ff5aa5",
+      "kind": "limitation",
+      "text": "QuickBooks Free limits invoice sending to two per month unless the customer qualifies for and enables QuickBooks Payments.",
+      "excerpt": "Customize and send up to two invoices a month—or unlimited invoices if you qualify for and enable QuickBooks Payments.",
+      "reason": "The excerpt states the two-invoice limit, but it does not name the Free plan. The claim text and plan field both assert Free."
+    },
+    {
+      "slug": "xero",
+      "id": "9821683b53030ead",
+      "kind": "integration",
+      "text": "The Xero MCP server documents Claude Desktop integration using a Custom Connection.",
+      "excerpt": "It is also the recommended approach if you are integrating this into 3rd party MCP clients such as Claude Desktop.",
+      "reason": "The excerpt mentions Claude Desktop, but it does not mention Custom Connections. The antecedent 'recommended approach' sits outside the cited excerpt."
+    },
+    {
+      "slug": "xero",
+      "id": "9ae6862bae092870",
+      "kind": "limitation",
+      "text": "The US Early plan lists sending quotes and 20 invoices, and includes 5 bills.",
+      "excerpt": "Included Send quotes and 20 invoices† Included Accept online invoice payments^ Included 5 bills",
+      "reason": "The excerpt lists the invoice and bill limits, but it does not name the Early plan. The claim text and plan field both assert Early."
+    },
+    {
+      "slug": "xero",
+      "id": "a7d6df4bfbe99189",
+      "kind": "capability",
+      "text": "The US Established plan includes multicurrency, project time and cost tracking, and employee expense and mileage claims.",
+      "excerpt": "Included Use multiple currencies Included Track time and costs for projects Included Employee expense and mileage claims",
+      "reason": "The excerpt lists the features, but it does not name the Established plan. The claim text and plan field both assert Established."
+    },
+    {
+      "slug": "xero",
+      "id": "1ff61572ca9ffedc",
+      "kind": "integration",
+      "text": "Xero Payroll, powered by Gusto, is listed as an optional add-on on the US Established and Growing plan cards.",
+      "excerpt": "Optional add-ons Inventory Plus (optional) Xero Payroll, powered by Gusto",
+      "reason": "The excerpt shows the payroll add-on, but it does not name Established or Growing. The same add-on line also appears on more than one stored plan card, so the excerpt alone does not attach those two plans."
+    },
+    {
+      "slug": "xero",
+      "id": "2fd7bf9bbaf4f36b",
+      "kind": "limitation",
+      "text": "Single-organisation Free has Remote MCP access for the demo company only; Maker and Builder include Remote MCP access.",
+      "excerpt": "Remote MCP Access Demo company only Included Included",
+      "reason": "The excerpt is a table row without the Free, Maker, and Builder column headers. It does not attach those plan names to the access values."
+    },
+    {
+      "slug": "klaviyo",
+      "id": "6657e5ab2b401b40",
+      "kind": "pricing",
+      "text": "The Marketing plan card displays $25 alongside its $1 first-month promotional price.",
+      "excerpt": "Marketing Scale across channels. Turn traffic into repeat customers. $25 $1 /month",
+      "reason": "The excerpt shows Marketing, $25, and $1 /month, but it does not say that $1 is a first-month promotional price. That first-month detail is part of the specific claim text."
+    },
+    {
+      "slug": "stripe",
+      "id": "0930d4f3f6914728",
+      "kind": "pricing",
+      "text": "Radar pay-monthly pricing starts at $10.00 per month.",
+      "excerpt": "Pay as you go Starting at $0.05 per screened transaction Pay monthly Starting at $10.00 per month",
+      "reason": "The excerpt has the $10 pay-monthly amount, but it does not name Radar. The claim text asserts Radar pricing. 'Pay monthly' is a billing option, not the named product."
+    },
+    {
+      "slug": "stripe",
+      "id": "9ba35b501b3eb9f4",
+      "kind": "pricing",
+      "text": "Stripe Subscriptions pay-monthly pricing starts at $620.00 per month with a one-year contract.",
+      "excerpt": "Pay as you go 0.7% of subscription volume Pay monthly Starting at $620.00 per month, 1-year contract",
+      "reason": "The excerpt has the $620 pay-monthly amount and a one-year contract, but it does not name Stripe Subscriptions. The claim text asserts Subscriptions pricing."
+    }
+  ],
+  "downgrade_notes": [
+    "The five repair-script IDs are unverified and are not documentation_supported: quickbooks 9b2556bb991afe01, gmail cddb36d090356eb5, stripe 88e8b0420c66d035, stripe feb02534d22fc60a, stripe 31fa12a9ce5bee08.",
+    "validation-summary.json records 10 validator downgrades from the 199-claim round-2 set: QuickBooks 6, Gmail 1, Google Drive 1, Intercom 2. Those 10 claims are currently unverified.",
+    "Round 2 checked 199 documentation-supported claims. Current documentation-supported count is 186, which matches 199 minus 15 downgrades plus 2 added Gmail/Drive approval claims.",
+    "The stored round-2 record does not list the 16 flagged claim IDs. This review can confirm 15 downgrades by current status. It cannot match a 16th ID from the stored review file.",
+    "No inspected downgraded claim was left documentation_supported. Amount-only Shopify, Intercom, Stripe, and Klaviyo price fragments remain unverified. Shopify $1/month promo claims remain unverified.",
+    "Gmail 22035b468d191125 and the earlier Gmail human-approval excerpt cddb36d090356eb5 remain unverified. The third-party draft_email text is not treated as official human-approval evidence."
+  ],
+  "pricing_notes": [
+    "Checked all 31 documentation-supported pricing claims. 28 have the named plan and amount, or quote/custom language, in the cited excerpt or in immediately attached plan context in that same excerpt.",
+    "Not fully applicable: stripe 0930d4f3f6914728 Radar $10, because Radar is absent from the excerpt; stripe 9ba35b501b3eb9f4 Subscriptions $620, because Subscriptions is absent from the excerpt; klaviyo 240c5d5c285f16d9, because a $1 first-month promo is not a fully verified commercial plan price.",
+    "klaviyo 6657e5ab2b401b40 has Marketing and $25 in the excerpt, so plan and amount are present, but the claim text adds an unsupported first-month reading of the adjacent $1.",
+    "QuickBooks Simple Start, Essentials, Plus, and Advanced documentation-supported prices are three-month 50% promotional prices. The claim texts state that promotional period. They are advertised plan prices, not ongoing list prices.",
+    "Xero US Early and Growing claims store the listed usual prices, which appear in the excerpts with the plan names. Established stores the post-introductory $97 price, which appears with the plan name.",
+    "Xero developer tables include plan names and amounts in the same excerpt. Mapping is positional across Starter/Core/Plus/Advanced/Enterprise and Free/Maker/Builder.",
+    "Xero multi-organisation Enterprise claim 18300d023506ac2f has currency USD while the same excerpt prices the other tiers in AUD. The claim text is quote-based and does not assert USD. Geography remains null.",
+    "QuickBooks documentation-supported prices store geography US. The cited excerpts do not state US, and the stored pricing page is truncated at 40,000 characters. Customer type remains null.",
+    "Klaviyo documentation-supported prices store geography 'United States pricing display'. The cited excerpts do not themselves state that geography. Customer type remains null.",
+    "Stripe, Intercom, Shopify Agentic, and Zapier documentation-supported prices keep geography null. Customer type is null on the checked pricing claims.",
+    "Zapier Free 100 tasks/month and Enterprise custom pricing are plan-attached. They are not monetary subscription amounts."
+  ],
+  "approval_claim_notes": [
+    "Gmail 2f391e143b4bbc2e is documentation_supported. The official stored excerpt is 'Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation'. That excerpt describes human-in-the-loop form elicitation confirmation.",
+    "Google Drive 973b1ce759f1b7da uses the same official excerpt on the Drive configure-mcp-server page and likewise describes human-in-the-loop form elicitation confirmation.",
+    "Both cited excerpts sit in the domain-wide-delegation troubleshooting sentence. The same stored pages also contain a broader sentence: 'Google Workspace MCP servers use server-driven human-in-the-loop approvals through MCP form elicitation'. The claims cite the narrower sentence. The cited excerpts still describe human-in-the-loop / form elicitation approval.",
+    "Klaviyo 96be328525f83f1e and 9d6073fd0c272cbc remain documentation_supported from pricing-page Composer copy: 'nothing goes live without human approval.' Those excerpts support a human-approval mention. They are marketing product copy, not MCP form elicitation."
+  ],
+  "limitations": [
+    "This review used stored pages and claims only. Live vendor sites were not re-fetched.",
+    "Eleven stored pages are sliced at 40,000 characters by services/intelligence/tiered.js. Truncation is present even where page metadata does not flag it. Cited excerpts for the 186 claims were still found in the stored text.",
+    "Excerpt containment was checked with whitespace-normalized matching. Semantic support was judged claim by claim and was not inferred from containment.",
+    "The round-2 failure list of 16 claim IDs is not stored in data/intelligence/deep/independent-review.json, so downgrade confirmation is by current unverified status and counts, not by a stored 16-ID roster.",
+    "Independent acceptance is not claimed. Verdict is reject because 10 remaining documentation-supported claims are not supported by their cited excerpts. Owner review is still required.",
+    "No product code, store.json, profiles, or claim files were modified. No hosted model was called to rewrite claims."
+  ]
+}

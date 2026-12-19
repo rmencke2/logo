@@ -80,6 +80,7 @@ async function discoverDocumentation(listing, options = {}) {
     maxRedirects: options.maxRedirects == null ? 4 : options.maxRedirects,
     maxBytes: options.maxBytes || 800000,
     maxText: options.maxText || 40000,
+    timeoutMs: Math.min(options.timeoutMs || options.pageBudgetMs || 12000, options.pageBudgetMs || 12000),
   }));
   const started = Date.now();
   const pages = [];
@@ -125,6 +126,7 @@ async function discoverDocumentation(listing, options = {}) {
     }
     if (!index && pages.length >= (options.maxPages || MAX_PAGES)) return;
     if (index && indexPages >= MAX_INDEX_PAGES) return;
+    if (options.isCancelled && options.isCancelled()) return;
     if (Date.now() - started > (options.pageBudgetMs || PAGE_BUDGET_MS)) return;
     seen.add(url);
     try {
@@ -199,6 +201,7 @@ async function discoverDocumentation(listing, options = {}) {
     const url = candidates[i];
     const index = /sitemap|llms\.txt/i.test(url);
     if (!index && pages.length >= (options.maxPages || MAX_PAGES)) continue;
+    if (options.isCancelled && options.isCancelled()) break;
     if (Date.now() - started > (options.pageBudgetMs || PAGE_BUDGET_MS)) break;
     const role = /pricing|plans/i.test(url) ? 'pricing'
       : /security|privacy/i.test(url) ? 'security'

@@ -288,4 +288,5 @@ module.exports = {
   backupPath,
   recordFingerprint,
   withLock,
+  storeDir,
 };

@@ -16,6 +16,8 @@ const { reviewRecommendations, applyAdvisory } = require('./advisoryReview');
 const { writeCheckpoint, readCheckpoint, reusable, hash } = require('./checkpoints');
 const { loadResearchFixture } = require('./researchFixture');
 const { lookupStoredIntelligence, mergeResearch, needsLiveResearch } = require('../intelligence/lookup');
+const { onDemandEnrichmentEnabled } = require('../intelligence/flags');
+const { requestIntelligence } = require('../intelligence/ondemand');
 
 const INPUT_ALLOWANCE_USD = 0.25;
 
@@ -664,8 +666,30 @@ async function runPremiumAssessment(input, options = {}) {
         .filter(Boolean);
       const startedResearch = Date.now();
       try {
-        const stored = lookupStoredIntelligence(report.profile, targets);
-        const live = needsLiveResearch(stored)
+        const adaptive = onDemandEnrichmentEnabled();
+        const onDemandResults = [];
+        if (adaptive) {
+          const required = [...new Set(targets.flatMap((item) => [
+            ...(item.mandatory_capabilities || []),
+            ...(item.required_capabilities || []),
+          ]))];
+          const slugs = [...new Set((report.profile.stack || []).map((item) => item.slug).filter(Boolean))];
+          const timeoutMs = options.researchTimeoutMs || 15000;
+          for (const slug of slugs) {
+            onDemandResults.push(await requestIntelligence({
+              slug,
+              reason: 'assessment',
+              depth_level: 3,
+              required_capabilities: required,
+              assessment_id: options.assessmentId || 'assessment',
+              timeout_ms: timeoutMs,
+              allow_hosted: options.allow_hosted === true,
+            }, { timeoutMs }));
+          }
+        }
+        const stored = lookupStoredIntelligence(report.profile, targets, { adaptiveGaps: adaptive });
+        const pendingResearch = onDemandResults.some((item) => item.status === 'pending');
+        const live = !pendingResearch && needsLiveResearch(stored)
           ? await investigatePriority(targets, report.profile, {
             search: options.vendorSearch,
             fetchPage: options.vendorFetch,

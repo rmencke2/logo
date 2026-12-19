@@ -254,6 +254,32 @@ tasks:
       it and fails the V2 PDF. Live Harbor reports have been generated and rejected.
       See docs/assessment/PHASE_5A_HANDOFF.md. Northline and Fieldnote stay unstarted.
 
+  - id: ASSESS-P5C
+    title: Adaptive intelligence and enrichment economics
+    depends_on: [ASSESS-P5B]
+    owner: lead
+    status: review
+    acceptance:
+      - Independent re-review of the repaired Phase 5B dataset is recorded
+      - Local-first enrichment, depth levels, on-demand jobs, refresh, and budgets exist
+      - Listing views do not trigger billable enrichment
+      - Sponsored enrichment stays feature-flagged and LIVE_BILLING stays off
+      - Bounded benchmark compares deep, deterministic, and local-first strategies
+      - bash scripts/verify-native.sh passes
+      - No deploy, no live billing, and no unrestricted catalog backfill
+    evidence:
+      - docs/assessment/PHASE_5C_RESULTS.md
+      - data/intelligence/adaptive/phase-5b-repair-independent-review.json
+      - data/intelligence/adaptive/benchmark.json
+      - scripts/test-intelligence-adaptive.js
+    blockers:
+      - Human review is required before done
+    notes: >
+      Implemented on cursor/phase-5c-adaptive-intelligence-34b4 from the Phase 5B branch.
+      Independent round-3 review scored 176/186 and rejected remaining unsupported claims.
+      Author downgrade followed. Independent acceptance is not claimed.
+      Independent Phase 5C code reviews rejected earlier trees. After timeout, budget, and persist-retry fixes, an independent reviewer approved the code with nits. That is not owner acceptance. Human review is required.
+
   - id: ASSESS-P5B
     title: Deep vendor and capability intelligence
     depends_on: [ASSESS-P5A]

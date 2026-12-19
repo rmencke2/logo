@@ -17,30 +17,6 @@
     "pricing_status": "published_applicability_unknown",
     "plans": [
       {
-        "text": "Radar pay-monthly pricing starts at $10.00 per month.",
-        "plan": "Pay monthly",
-        "amount": 10,
-        "currency": "$",
-        "unit": null,
-        "billing_period": "month",
-        "geography": null,
-        "limitations": "Starting price for Radar, not an MCP fee.",
-        "source_url": "https://stripe.com/pricing",
-        "verification_status": "documentation_supported"
-      },
-      {
-        "text": "Stripe Subscriptions pay-monthly pricing starts at $620.00 per month with a one-year contract.",
-        "plan": "Pay monthly",
-        "amount": 620,
-        "currency": "$",
-        "unit": null,
-        "billing_period": "month",
-        "geography": null,
-        "limitations": "Starting price with a one-year contract.",
-        "source_url": "https://stripe.com/pricing",
-        "verification_status": "documentation_supported"
-      },
-      {
         "text": "Tax Complete starts at $90.00 per month with a one-year contract.",
         "plan": "Tax Complete",
         "amount": 90,
@@ -491,13 +467,13 @@
       "retrieved_at": "2026-12-19T09:50:06.371Z",
       "extraction_method": "model_structured_extraction",
       "verification_method": "excerpt_in_retrieved_source",
-      "verification_status": "documentation_supported",
+      "verification_status": "unverified",
       "confidence": "medium",
       "product": "Stripe",
       "plan": "Pay monthly",
       "version": null,
       "geography": null,
-      "limitations": "Starting price for Radar, not an MCP fee.",
+      "limitations": "Starting price for Radar, not an MCP fee. Downgraded after independent Phase 5C re-review: Excerpt has the $10 pay-monthly amount but does not name Radar.",
       "billing_period": "month",
       "currency": "$",
       "amount": 10,
@@ -506,7 +482,10 @@
       "refresh_days": 14,
       "consequential": false,
       "independent_verification": false,
-      "scope": "product"
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
     },
     {
       "id": "9ba35b501b3eb9f4",
@@ -521,13 +500,13 @@
       "retrieved_at": "2026-12-19T09:50:06.371Z",
       "extraction_method": "model_structured_extraction",
       "verification_method": "excerpt_in_retrieved_source",
-      "verification_status": "documentation_supported",
+      "verification_status": "unverified",
       "confidence": "medium",
       "product": "Stripe",
       "plan": "Pay monthly",
       "version": null,
       "geography": null,
-      "limitations": "Starting price with a one-year contract.",
+      "limitations": "Starting price with a one-year contract. Downgraded after independent Phase 5C re-review: Excerpt has the $620 amount but does not name Stripe Subscriptions.",
       "billing_period": "month",
       "currency": "$",
       "amount": 620,
@@ -536,7 +515,10 @@
       "refresh_days": 14,
       "consequential": false,
       "independent_verification": false,
-      "scope": "product"
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
     },
     {
       "id": "dc62d80678a48747",
@@ -825,30 +807,6 @@
       "verification_method": "excerpt_in_retrieved_source",
       "plan": null,
       "limitations": "These are Stripe Payments integrations, not MCP client integrations."
-    },
-    {
-      "claim_id": "0930d4f3f6914728",
-      "kind": "pricing",
-      "text": "Radar pay-monthly pricing starts at $10.00 per month.",
-      "source_url": "https://stripe.com/pricing",
-      "retrieved_at": "2026-12-19T09:50:06.371Z",
-      "excerpt": "Pay as you go Starting at $0.05 per screened transaction Pay monthly Starting at $10.00 per month",
-      "verification_status": "documentation_supported",
-      "verification_method": "excerpt_in_retrieved_source",
-      "plan": "Pay monthly",
-      "limitations": "Starting price for Radar, not an MCP fee."
-    },
-    {
-      "claim_id": "9ba35b501b3eb9f4",
-      "kind": "pricing",
-      "text": "Stripe Subscriptions pay-monthly pricing starts at $620.00 per month with a one-year contract.",
-      "source_url": "https://stripe.com/pricing",
-      "retrieved_at": "2026-12-19T09:50:06.371Z",
-      "excerpt": "Pay as you go 0.7% of subscription volume Pay monthly Starting at $620.00 per month, 1-year contract",
-      "verification_status": "documentation_supported",
-      "verification_method": "excerpt_in_retrieved_source",
-      "plan": "Pay monthly",
-      "limitations": "Starting price with a one-year contract."
     },
     {
       "claim_id": "dc62d80678a48747",
