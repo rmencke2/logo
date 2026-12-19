@@ -20,6 +20,11 @@ function roundupPage(page) {
   return /\/(blog|resources|templates|magazine|articles)\//i.test(String(page?.url || ''));
 }
 
+function accountGate(page) {
+  const blob = `${page?.url || ''} ${page?.name || ''}`.toLowerCase();
+  return /accounts\.|sign-?in|log-?in|\/login\b|dictionary/.test(blob);
+}
+
 function describesWorkflow(page, design) {
   const text = `${page?.name || ''} ${page?.excerpt || ''}`.toLowerCase();
   const title = `${design?.opportunity_id || ''} ${design?.paths?.map((item) => item.reason).join(' ') || ''}`.toLowerCase();
@@ -44,8 +49,24 @@ function pageMatches(page, label) {
   return title.includes(needle) || tokenHit || (slug.length >= 4 && hostSlug.includes(slug));
 }
 
-function retainedPage(pages, retain) {
-  return (pages || []).find((page) => names(retain).some((name) => pageMatches(page, name))) || null;
+const DOC_HOSTS = {
+  quickbooks: ['intuit.com'],
+  gmail: ['google.com'],
+  google: ['google.com'],
+};
+
+function hostMatches(page, label) {
+  let host = '';
+  try { host = new URL(page.url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
+  const tokens = String(label || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 4 && word !== 'online');
+  if (tokens.some((token) => host.includes(token))) return true;
+  return tokens.some((token) => (DOC_HOSTS[token] || []).some((domain) => host === domain || host.endsWith(`.${domain}`)));
+}
+
+function retainedPage(pages, retain, design) {
+  const usable = (pages || []).filter((page) => usablePage(page) && !pricingPage(page) && !roundupPage(page));
+  const official = usable.filter((page) => !accountGate(page) && names(retain).some((name) => hostMatches(page, name)));
+  return official.find((page) => describesWorkflow(page, design)) || null;
 }
 
 function sentenceFor(path, retain, product, evidencePage) {
@@ -71,10 +92,46 @@ function sentenceFor(path, retain, product, evidencePage) {
   return `${kept} Next action: configure the current software. No new product is selected.`;
 }
 
-function reconcileRecommendation(design, proposal, evidence, retainNames) {
+function comparisonFor(record, profile) {
+  const technical = String(profile?.technical || 'unknown');
+  const specialist = (record.new_software || []).length > 0;
+  return [
+    {
+      id: 'configure_existing',
+      stance: record.path === 'configure_existing' || record.path === 'native_ai' ? 'selected' : 'alternative',
+      reason: 'Use the software the customer already runs when a fetched page describes the workflow.',
+    },
+    {
+      id: 'specialized_app',
+      stance: record.path === 'specialized_app' && specialist ? 'selected' : 'not_selected',
+      reason: specialist
+        ? 'An official page, not a pricing page or a blog, describes this product doing the workflow.'
+        : 'No official page shows a specialist product performing this workflow.',
+    },
+    {
+      id: 'nocode',
+      stance: record.path === 'nocode' ? 'selected' : 'not_selected',
+      reason: 'A general automation tool needs a published price inside the stated budget and a page that shows the workflow.',
+    },
+    {
+      id: 'mcp_agent',
+      stance: 'not_selected',
+      reason: technical === 'none'
+        ? 'This team has no engineer, so an agent connection is not the starting point.'
+        : 'An agent connection stays unselected until a fetched page documents the scopes and a person can review them.',
+    },
+    {
+      id: 'manual',
+      stance: 'oversight',
+      reason: 'A person still approves every post, send, or refund.',
+    },
+  ];
+}
+
+function reconcileRecommendation(design, proposal, evidence, retainNames, profile) {
   const stackRetain = names(proposal?.retain).length ? names(proposal.retain) : names(retainNames);
   const pages = (evidence?.pages || []).filter(usablePage);
-  const capabilityPages = pages.filter((page) => !pricingPage(page) && !roundupPage(page) && describesWorkflow(page, design));
+  const capabilityPages = pages.filter((page) => !pricingPage(page) && !roundupPage(page) && !accountGate(page) && describesWorkflow(page, design));
   const requested = names(proposal?.consider || proposal?.new_software);
   const matched = [];
   for (const label of requested) {
@@ -122,12 +179,19 @@ function reconcileRecommendation(design, proposal, evidence, retainNames) {
     record.unresolved.push('No capability page supports a new product, so the current-software path stands.');
   }
   if (!record.retain.length) record.unresolved.push('Name the software that stays in place.');
-  const evidencePage = retainedPage(pages, record.retain);
+  const evidencePage = retainedPage(pages, record.retain, design);
   if (evidencePage && record.path === 'configure_existing') {
     record.confidence = 'fetched_page';
     record.reasons.push(`A fetched page describes this workflow in ${record.retain.find((name) => pageMatches(evidencePage, name)) || 'the current software'}.`);
   }
-  record.next_action = sentenceFor(record.path, record.retain, record.new_software[0], evidencePage);
+  return explainRecommendation(record, profile, evidencePage);
+}
+
+function explainRecommendation(record, profile, evidencePage) {
+  record.comparison = comparisonFor(record, profile);
+  const page = evidencePage || (record.evidence || []).find((item) => item.url && !/\/(blog|resources|templates|magazine|articles|pricing)\//i.test(item.url)) || null;
+  const rejected = record.comparison.filter((item) => item.stance === 'not_selected').map((item) => item.reason);
+  record.next_action = `${sentenceFor(record.path, record.retain, record.new_software[0], page)} Why not the other paths: ${rejected.join(' ')}`;
   return record;
 }
 
@@ -164,4 +228,4 @@ function narrativeConflicts(markdown, records) {
   return failures;
 }
 
-module.exports = { reconcileRecommendation, alignNarrative, narrativeConflicts };
+module.exports = { reconcileRecommendation, alignNarrative, narrativeConflicts, comparisonFor, explainRecommendation };

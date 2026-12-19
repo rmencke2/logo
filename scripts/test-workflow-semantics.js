@@ -97,6 +97,46 @@ assertFails({ workflows: [disconnected] }, /unreachable/, 'disconnected');
 assertFails({ workflows: [failed] }, /exception path/, 'failed operation');
 assertOk({ workflows: [failedHandled] }, 'failed operation handled');
 
+const rejectByEdge = graph('client-email-draft', [
+  { id: 't', role: 'trigger', label: 'A client status update is needed' },
+  { id: 'p', role: 'approval', label: 'Bookkeeper approves or rejects the email before sending' },
+  { id: 'r', role: 'action', label: 'Correct the Gmail draft and leave it unsent' },
+  { id: 's', role: 'action', label: 'Bookkeeper manually selects Send in Gmail after approval' },
+  { id: 'o', role: 'outcome', label: 'The reviewed email has been manually sent' },
+], [edge('t', 'p'), edge('p', 's', 'approve'), edge('p', 'r', 'reject'), edge('s', 'o')]);
+assertOk({ workflows: [rejectByEdge] }, 'reject edge to an unsent draft');
+
+const falseReject = graph('client-email-draft', [
+  { id: 't', role: 'trigger', label: 'A client status update is needed' },
+  { id: 'p', role: 'approval', label: 'Bookkeeper approves or rejects the email before sending' },
+  { id: 's', role: 'action', label: 'Bookkeeper manually selects Send in Gmail after approval' },
+  { id: 'o', role: 'outcome', label: 'The reviewed email has been manually sent' },
+], [edge('t', 'p'), edge('p', 's', 'reject'), edge('s', 'o')]);
+assertFails({ workflows: [falseReject] }, /rejection path/, 'reject edge that still sends');
+
+const branchedBills = graph('supplier-bills', [
+  { id: 't', role: 'trigger', label: 'A supplier bill arrives' },
+  { id: 'd', role: 'decision', label: 'Is this an unpaid supplier bill, a sales invoice, or a paid expense?' },
+  { id: 'invoice', role: 'outcome', label: 'Route the sales invoice elsewhere' },
+  { id: 'p', role: 'approval', label: 'The bookkeeper approves posting the supplier bill' },
+  { id: 'hold', role: 'outcome', label: 'Hold the document without posting' },
+  { id: 'post', role: 'action', label: 'The bookkeeper manually posts the approved supplier bill' },
+  { id: 'posted', role: 'outcome', label: 'The approved supplier bill is recorded' },
+], [
+  edge('t', 'd'), edge('d', 'invoice', 'sales invoice'), edge('d', 'p', 'unpaid supplier bill'),
+  edge('p', 'post', 'approve'), edge('p', 'hold', 'reject'), edge('post', 'posted'),
+]);
+assertOk({ workflows: [branchedBills] }, 'approval reaches a later outcome');
+
+const heldFile = graph('document-filing', [
+  { id: 't', role: 'trigger', label: 'A document arrives' },
+  { id: 'p', role: 'approval', label: 'The bookkeeper approves the folder' },
+  { id: 'hold', role: 'outcome', label: 'Retain the original document without filing it' },
+  { id: 'file', role: 'action', label: 'The bookkeeper manually files the approved document' },
+  { id: 'done', role: 'outcome', label: 'The source document is retrievable' },
+], [edge('t', 'p'), edge('p', 'file', 'approve'), edge('p', 'hold', 'reject'), edge('file', 'done')]);
+assertOk({ workflows: [heldFile] }, 'reject ends on a hold outcome');
+
 const manifestPath = path.join(__dirname, '..', 'docs', 'assessments', 'internal-qa', 'workflow-decision-failure.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 assert.ok(manifest.blocked.includes('client-email-draft is missing a decision node'));

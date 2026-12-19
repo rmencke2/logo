@@ -4,6 +4,7 @@ const assert = require('assert');
 const {
   investigateOpportunity,
   parseSearchHits,
+  pageLinks,
   responseShape,
   failureFor,
   questionsFor,
@@ -32,6 +33,11 @@ const questions = questionsFor({
 assert.ok(questions.some((question) => question.startsWith('QuickBooks')));
 assert.ok(questions.some((question) => /pricing/.test(question)));
 assert.equal(questions.some((question) => /Dext|AutoEntry/.test(question)), false);
+
+const links = pageLinks('<a href="/pricing">Pricing</a><a href="https://other.example/docs">Other docs</a><a href="/about">About</a>', 'https://quickbooks.intuit.com/');
+assert.ok(links.some((item) => item.url === 'https://quickbooks.intuit.com/pricing'));
+assert.ok(links.some((item) => item.url === 'https://other.example/docs'));
+assert.equal(links.some((item) => /\/about$/.test(item.url)), false);
 
 async function main() {
   const unavailable = await investigateOpportunity({ id: 'supplier-bills', title: 'Capture supplier invoices' }, profile, {

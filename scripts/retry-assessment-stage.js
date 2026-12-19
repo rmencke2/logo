@@ -30,8 +30,8 @@ async function main() {
     usage();
     process.exit(2);
   }
-  if (stage !== 'workflow-architecture') {
-    console.error('This command resumes from workflow-architecture. Earlier stages are reused only when their saved output is still valid. Later stages run after it.');
+  if (stage !== 'workflow-architecture' && stage !== 'report-author') {
+    console.error('This command resumes from workflow-architecture or report-author. Earlier stages are reused only when their saved output is still valid.');
     process.exit(2);
   }
   const saved = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
@@ -49,13 +49,15 @@ async function main() {
     opportunities: saved.opportunities || [],
     designs: saved.designs || [],
     finance: saved.finance || [],
+    workflows: saved.workflow_attempt?.workflows || saved.workflows || [],
+    plans: saved.workflow_attempt?.plans || saved.plans || [],
     prompt_shas: promptShas,
   };
   if (!snapshot.analysis || !snapshot.external_research) {
     console.error('The snapshot has no analysis or research to resume from.');
     process.exit(2);
   }
-  const checkpointDir = path.join(__dirname, '..', 'data', 'assessment-checkpoints', saved.id || 'harbor-ledger');
+  const checkpointDir = path.join(__dirname, '..', 'data', 'assessment-checkpoints', saved.id || 'harbor-ledger', stage);
   if (arg('--dry-run') != null || process.argv.includes('--dry-run')) {
     console.log(JSON.stringify({
       stage,
@@ -87,7 +89,7 @@ async function main() {
     live: true,
     maxRepairs: 2,
     maxCostUsd: 25,
-    resumeFrom: 'workflow-architecture',
+    resumeFrom: stage,
     resumeSnapshot: snapshot,
     checkpointDir,
   });

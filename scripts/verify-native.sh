@@ -68,6 +68,9 @@ node scripts/test-workflow-semantics.js
 echo "== recommendation consistency =="
 node scripts/test-recommendation-consistency.js
 
+echo "== commercial advisory =="
+node scripts/test-commercial-advisory.js
+
 echo "== pricing research =="
 node scripts/test-pricing-research.js
 

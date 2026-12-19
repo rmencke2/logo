@@ -13,6 +13,7 @@ const STAGES = [
   'workflow-architecture',
   'implementation-roadmap',
   'report-author',
+  'advisory-review',
   'independent-evaluator',
   'repair',
 ];

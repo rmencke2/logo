@@ -40,7 +40,7 @@ body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-heig
 h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
 h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
 h3 { break-after: avoid; }
-table, svg, pre, p { break-inside: avoid; max-width: 100%; }
+table, svg, pre { break-inside: avoid; max-width: 100%; }
 svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
 .edge-note { font-size: 10pt; margin: 2px 0; }
 table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }

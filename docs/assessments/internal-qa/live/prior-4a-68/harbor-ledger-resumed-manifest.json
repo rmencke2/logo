@@ -1,0 +1,247 @@
+{
+  "company": "Harbor Ledger",
+  "live_validation": true,
+  "prompts": [
+    {
+      "id": "business-analysis",
+      "version": "v1",
+      "sha256": "92d30337411d6c00c027ec556b3dec38cf2ec7e0a545d94d68da31d939b87903"
+    },
+    {
+      "id": "research-synthesis",
+      "version": "v1",
+      "sha256": "5bc9edf88896bc43883d5d25b319c775e6641e531825771000c39b6a1088830f"
+    },
+    {
+      "id": "opportunity-discovery",
+      "version": "v1",
+      "sha256": "7d1763053bebd066c2778f0265ee2d07da149f0eddff4322591527b5bce6b732"
+    },
+    {
+      "id": "workflow-architecture",
+      "version": "v1",
+      "sha256": "2bc0f3f5a951ddde6170f9b43a2cb523992f50f37e45125ce8918a309f593fe1"
+    },
+    {
+      "id": "implementation-roadmap",
+      "version": "v1",
+      "sha256": "9b46d2ef2d56dcbe235907459de4bb2d99bcab4aa389b688b16878493148054b"
+    },
+    {
+      "id": "report-author",
+      "version": "v1",
+      "sha256": "57b24e71f5fc0748c0a5ad10301fb07ec40591f21805d31c7a500228b71c8e9d"
+    },
+    {
+      "id": "advisory-review",
+      "version": "v1",
+      "sha256": "6e11eceb9ebe7da5421e3dfa0a4d1481eeacc45b2e64674a15b1d466de9df7cb"
+    },
+    {
+      "id": "independent-evaluator",
+      "version": "v1",
+      "sha256": "2bb05af6039fb875db83a86cf6ff67f5b7e056d9441f0d36c2878630103d59f3"
+    },
+    {
+      "id": "repair",
+      "version": "v1",
+      "sha256": "67fee144244eea33dbf4179285f2d6c9ddf499d382338a4ac123809421ac80b8"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "advisory-review",
+      "prompt": "advisory-review",
+      "prompt_version": "v1",
+      "prompt_sha256": "6e11eceb9ebe7da5421e3dfa0a4d1481eeacc45b2e64674a15b1d466de9df7cb",
+      "model": "gpt-6.2-sol",
+      "request_id": "req_a8df08de2ee9429eba3910f83c968785",
+      "request_ids": [
+        "chatcmpl-EwbdYbHTQsNUNtfpxj1E1LWQsvw5p",
+        "req_a8df08de2ee9429eba3910f83c968785"
+      ],
+      "used": true,
+      "attempts": 1,
+      "unmetered_attempts": 0,
+      "input_tokens": 3827,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 3824,
+      "output_tokens": 703,
+      "reasoning_tokens": 0,
+      "reasoning_effort": "medium",
+      "long_context": false,
+      "rate_id": "gpt-6.2-sol",
+      "cost_usd": 0.0166,
+      "cost_status": "configured_rate",
+      "latency_ms": 9230
+    },
+    {
+      "stage": "report-author",
+      "prompt": "report-author",
+      "prompt_version": "v2",
+      "prompt_sha256": "8a20a3560aac41d3f91e4282ade676db53f690d80daa5d2a59a1331687ba0a06",
+      "model": "gpt-6.3-astra",
+      "request_id": "req_1e7d3b0aa20d414ca84fb16ed0ed1357",
+      "request_ids": [
+        "chatcmpl-EwbdiYsIv84sfkUfaL6I2qIW44ApD",
+        "req_1e7d3b0aa20d414ca84fb16ed0ed1357"
+      ],
+      "used": true,
+      "attempts": 1,
+      "unmetered_attempts": 0,
+      "input_tokens": 7261,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 7258,
+      "output_tokens": 1509,
+      "reasoning_tokens": 8,
+      "reasoning_effort": "medium",
+      "long_context": false,
+      "rate_id": "gpt-6.3-astra",
+      "cost_usd": 0.133,
+      "cost_status": "configured_rate",
+      "latency_ms": 27780
+    },
+    {
+      "stage": "independent-evaluator",
+      "prompt": "independent-evaluator",
+      "prompt_version": "v1",
+      "prompt_sha256": "2bb05af6039fb875db83a86cf6ff67f5b7e056d9441f0d36c2878630103d59f3",
+      "model": "gpt-6.2-sol",
+      "request_id": "req_872b6463eff648f8b953383b26931c85",
+      "request_ids": [
+        "chatcmpl-Ewbe9X9dFJpeUuAOQTuC8NTpxJYJU",
+        "req_872b6463eff648f8b953383b26931c85"
+      ],
+      "used": true,
+      "attempts": 1,
+      "unmetered_attempts": 0,
+      "input_tokens": 9600,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 9597,
+      "output_tokens": 909,
+      "reasoning_tokens": 68,
+      "reasoning_effort": "medium",
+      "long_context": false,
+      "rate_id": "gpt-6.2-sol",
+      "cost_usd": 0.0331,
+      "cost_status": "configured_rate",
+      "latency_ms": 14503
+    }
+  ],
+  "repairs": 0,
+  "dropped": [],
+  "tokens": {
+    "input": 20688,
+    "output": 3121,
+    "cached_input": 0,
+    "cache_write": 20679,
+    "reasoning": 76
+  },
+  "cost_usd": 0.1827,
+  "cost_status": "configured_rate",
+  "prompt_drift": [],
+  "resumed": [
+    "business-analysis",
+    "opportunity-discovery",
+    "external-research",
+    "workflow-architecture",
+    "implementation-roadmap"
+  ],
+  "research_actions": [
+    {
+      "action": "external_research",
+      "ok": true,
+      "resumed": true,
+      "pages": 9,
+      "billed": false
+    }
+  ],
+  "recommendation_conflicts": [],
+  "evaluation": {
+    "ok": false,
+    "failures": [
+      "commercial is below 70 percent of 15",
+      "technology is below 70 percent of 10",
+      "evidence is below 70 percent of 10",
+      "presentation is below 70 percent of 5",
+      "critical: The Recommendations and Customer Actions sections direct staff to use email-drafting and document-filing capabilities supposedly described by a QuickBooks sign-in page. The report itself acknowledges that the page demonstrates neither capability, leaving two customer-facing instructions unsupported and internally contradictory.",
+      "total 68 is below 85"
+    ],
+    "total": 68,
+    "dimensions": {
+      "business": 13,
+      "commercial": 7,
+      "financial": 11,
+      "workflow": 14,
+      "technology": 5,
+      "roadmap": 8,
+      "evidence": 3,
+      "presentation": 3,
+      "risk": 4
+    },
+    "critical": [
+      "The Recommendations and Customer Actions sections direct staff to use email-drafting and document-filing capabilities supposedly described by a QuickBooks sign-in page. The report itself acknowledges that the page demonstrates neither capability, leaving two customer-facing instructions unsupported and internally contradictory."
+    ],
+    "independent": false
+  },
+  "quality_failures": [],
+  "prompt_accounting": [
+    {
+      "id": "business-analysis",
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
+    },
+    {
+      "id": "research-synthesis",
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
+    },
+    {
+      "id": "opportunity-discovery",
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
+    },
+    {
+      "id": "workflow-architecture",
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
+    },
+    {
+      "id": "implementation-roadmap",
+      "executed": false,
+      "version": "v1",
+      "reason": "not_called"
+    },
+    {
+      "id": "report-author",
+      "executed": true,
+      "version": "v2",
+      "reason": "executed"
+    },
+    {
+      "id": "advisory-review",
+      "executed": true,
+      "version": "v1",
+      "reason": "executed"
+    },
+    {
+      "id": "independent-evaluator",
+      "executed": true,
+      "version": "v1",
+      "reason": "executed"
+    },
+    {
+      "id": "repair",
+      "executed": false,
+      "version": "v1",
+      "reason": "not_needed"
+    }
+  ],
+  "outcome": "rejected",
+  "latency_ms": 52604,
+  "resumed_from": "report-author"
+}

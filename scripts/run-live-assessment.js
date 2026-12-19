@@ -38,6 +38,11 @@ function qualityConfig(env) {
   config.models.evaluation.timeout_ms = Math.max(config.models.evaluation.timeout_ms, 180000);
   config.models.reasoning.reasoning_effort = env.ASSESSMENT_REASONING_EFFORT || 'medium';
   config.models.evaluation.reasoning_effort = env.ASSESSMENT_EVALUATION_REASONING_EFFORT || 'medium';
+  config.stage_effort = {};
+  if (env.ASSESSMENT_EFFORT_AUTHOR) config.stage_effort['report-author'] = env.ASSESSMENT_EFFORT_AUTHOR;
+  if (env.ASSESSMENT_EFFORT_ADVISORY) config.stage_effort['advisory-review'] = env.ASSESSMENT_EFFORT_ADVISORY;
+  if (env.ASSESSMENT_EFFORT_SYNTHESIS) config.stage_effort['research-synthesis'] = env.ASSESSMENT_EFFORT_SYNTHESIS;
+  if (env.ASSESSMENT_EFFORT_DISCOVERY) config.stage_effort['opportunity-discovery'] = env.ASSESSMENT_EFFORT_DISCOVERY;
   const ceiling = env.ASSESSMENT_MAX_COST_USD == null || env.ASSESSMENT_MAX_COST_USD === '' ? 25 : config.max_cost_usd;
   return { config, ceiling };
 }
@@ -78,6 +83,7 @@ function writeArtifacts(input, result) {
   }, null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-proposals.json`), JSON.stringify(result.report.proposals || null, null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-recommendations.json`), JSON.stringify(result.report.recommendations || [], null, 2));
+  fs.writeFileSync(path.join(OUT, `${stem}-advisory.json`), JSON.stringify(result.report.advisory_review || [], null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-finance.json`), JSON.stringify(result.report.finance || [], null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-cost.json`), JSON.stringify({
     outcome: result.manifest.outcome || null,

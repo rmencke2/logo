@@ -24,14 +24,14 @@ function workflowReachabilityFailures(graph) {
   const edges = asArray(graph?.edges);
   const id = graph?.id || 'workflow';
   const trigger = nodes.find((node) => node.role === 'trigger');
-  const outcome = nodes.find((node) => node.role === 'outcome');
+  const outcomes = nodes.filter((node) => node.role === 'outcome');
   const approval = nodes.find((node) => node.role === 'approval');
   const reached = reachableFrom(trigger && trigger.id, edges);
   for (const node of nodes) {
     if (node.id && !reached.has(node.id)) failures.push(`${id} node ${node.id} is unreachable from the trigger`);
   }
-  if (outcome && !reached.has(outcome.id)) failures.push(`${id} outcome is unreachable`);
-  if (approval && (!outcome || !reachableFrom(approval.id, edges).has(outcome.id))) {
+  if (outcomes.length && !outcomes.some((node) => reached.has(node.id))) failures.push(`${id} outcome is unreachable`);
+  if (approval && !outcomes.some((node) => reachableFrom(approval.id, edges).has(node.id))) {
     failures.push(`${id} approval does not reach the outcome`);
   }
   return failures;
@@ -76,7 +76,12 @@ function semanticFailures(graph) {
     const rejectEdge = edges.some((edge) => {
       if (edge.from !== approval.id) return false;
       const target = nodes.find((node) => node.id === edge.to);
-      return target && (target.role === 'exception' || /reject|do not|stop|not sent|not posted/i.test(target.label || ''));
+      if (!target) return false;
+      const completes = /selects send|posts the approved|files the approved|was sent|is sent|is posted|is recorded|is retrievable|manually files/i.test(target.label || '');
+      if (completes) return false;
+      return target.role === 'exception'
+        || /reject/i.test(String(edge.when || ''))
+        || /reject|do not|stop|not sent|not posted|unsent|unposted/i.test(target.label || '');
     });
     const decisionReject = decisions.some((node) => edges.filter((edge) => edge.from === node.id).length >= 2);
     if (!rejectEdge && !decisionReject) failures.push(`${id} approval has no rejection path`);
