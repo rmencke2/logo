@@ -1,0 +1,308 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi",
+      "title": "Prepare supplier bill drafts for bookkeeper review",
+      "objective": "Reduce manual retyping without changing who posts bills to the ledger.",
+      "proposal": "Extract the vendor, invoice number, dates, and amounts from supplier bills into a review worksheet linked to each source document. The bookkeeper verifies the fields and posts the bill in QuickBooks Online.",
+      "approach": "Run a 30-day no-code pilot with no QuickBooks write access. Compare manual entry with draft-assisted entry on representative bills, recording end-to-end handling time, field corrections, and duplicate flags. Expand only if the review step preserves accuracy and reduces handling time.",
+      "relevance": {
+        "fields": [
+          "goals.0",
+          "workflows.supplier-bills.statement",
+          "workflows.supplier-bills.volume",
+          "workflows.supplier-bills.human_gate",
+          "stack.quickbooks.name"
+        ],
+        "reason": "The stated workflow and goal establish a direct fit for bill preparation with a human posting gate. The recorded labor baseline covers supplier bills and client receipts together, so it does not establish bill-only savings."
+      },
+      "context": [
+        "The pilot covers supplier bills only. The $270 weekly baseline represents labor for the combined workflow, not projected savings."
+      ],
+      "assumptions": [
+        "A representative set of supplier bills can be approved for pilot use.",
+        "A review worksheet can be tested before committing to any QuickBooks integration."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "How much of the recorded six hours per week is spent on supplier bills rather than client receipts?",
+        "Which fields must be verified before posting, and how does the bookkeeper currently catch duplicate bills?",
+        "What software spend already counts toward the monthly budget?"
+      ],
+      "constraints": [
+        "Only a person posts to the ledger; no automated sending or refunds.",
+        "Keep software spend within the stated $200 monthly budget after confirming current commitments.",
+        "Use approved document access and keep source documents linked to their drafts."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.statement",
+            "value": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "goals.0",
+            "value": "Reduce retyping of supplier bills"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 270,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 1,
+              "hours_per_week": 6,
+              "hourly_rate_usd": 45
+            },
+            "workflow_id": "supplier-bills",
+            "result": 270
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "Reduce retyping of supplier bills"
+      ],
+      "problem": "The stated workflow and goal establish a direct fit for bill preparation with a human posting gate. The recorded labor baseline covers supplier bills and client receipts together, so it does not establish bill-only savings.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 270,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "document-filing",
+      "title": "File source documents by client and month",
+      "objective": "Test whether staff can find supporting documents more quickly during monthly close.",
+      "proposal": "Create a Google Drive index for a small client cohort that links source documents to the right client and month. If some documents arrive in Gmail, test a staff-applied label as an intake step.",
+      "approach": "Observe one close cycle for a small cohort. If retrieval is a real bottleneck, compare time to find a sample of documents before and after indexing and log any misfiled documents.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.gmail.name",
+          "stack.google-drive.name",
+          "workflows.supplier-bills.statement"
+        ],
+        "reason": "Monthly bookkeeping creates a recurring need to associate bills and receipts with clients and periods. Gmail and Drive are available for a lightweight pilot, but the profile does not establish where documents arrive or whether retrieval is slow."
+      },
+      "context": [
+        "Use links to existing files rather than migrating the archive during the pilot."
+      ],
+      "assumptions": [
+        "Staff can confirm the correct client and accounting month before a document is indexed."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "Where do bills and receipts arrive today, and how are they filed?",
+        "How much time do staff spend locating source documents, if any?",
+        "What client-level access and retention rules apply?"
+      ],
+      "constraints": [
+        "Preserve client-level access boundaries.",
+        "Do not move or delete originals during the pilot.",
+        "Leave financial benefit unquantified until workflow inputs are known."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.gmail.name",
+              "stack.google-drive.name",
+              "workflows.supplier-bills.statement"
+            ],
+            "reason": "Monthly bookkeeping creates a recurring need to associate bills and receipts with clients and periods. Gmail and Drive are available for a lightweight pilot, but the profile does not establish where documents arrive or whether retrieval is slow."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": "document-filing",
+      "profile_facts": [],
+      "problem": "Monthly bookkeeping creates a recurring need to associate bills and receipts with clients and periods. Gmail and Drive are available for a lightweight pilot, but the profile does not establish where documents arrive or whether retrieval is slow.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "merged",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS"
+    },
+    {
+      "id": "proposed-test-staff-reviewed-templates-for-client-close-e",
+      "title": "Test staff-reviewed templates for client close emails",
+      "objective": "Find out whether templates reduce drafting effort for recurring client updates.",
+      "proposal": "If staff identify recurring close updates or missing-document requests, create Gmail templates that staff fill from a verified checklist. Staff review the recipient and content before sending manually.",
+      "approach": "Ask staff to identify one recurring message type. If confirmed, test a template against the current drafting process and compare preparation time and edits needed before sending.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.gmail.name",
+          "forbidden.1"
+        ],
+        "reason": "Monthly bookkeeping and tax-ready packages create recurring milestones that could warrant similar client messages. Gmail is in the stack, and a template-only pilot respects the no-auto-send restriction. Repetitive email work is not established."
+      },
+      "context": [
+        "Start with templates rather than a live connection to accounting records."
+      ],
+      "assumptions": [
+        "At least one recurring message type has enough common wording to justify a template."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "Which client messages recur each month, and how often?",
+        "Do staff already use templates that meet this need?",
+        "Which details must staff verify before sending?"
+      ],
+      "constraints": [
+        "No automated sending.",
+        "Verify the recipient and any client-specific details before sending.",
+        "Leave financial benefit unquantified until workflow inputs are known."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.gmail.name",
+              "forbidden.1"
+            ],
+            "reason": "Monthly bookkeeping and tax-ready packages create recurring milestones that could warrant similar client messages. Gmail is in the stack, and a template-only pilot respects the no-auto-send restriction. Repetitive email work is not established."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "Monthly bookkeeping and tax-ready packages create recurring milestones that could warrant similar client messages. Gmail is in the stack, and a template-only pilot respects the no-auto-send restriction. Repetitive email work is not established.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    }
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Prepare supplier bill drafts for bookkeeper review"
+      },
+      {
+        "title": "Pilot a source-document index by client and month"
+      },
+      {
+        "title": "Test staff-reviewed templates for client close emails"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Prepare supplier bill drafts for bookkeeper review",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Pilot a source-document index by client and month",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Test staff-reviewed templates for client close emails",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Prepare supplier bill drafts for bookkeeper review",
+        "duplicate_of": null
+      },
+      {
+        "title": "Pilot a source-document index by client and month",
+        "duplicate_of": "document-filing"
+      },
+      {
+        "title": "Test staff-reviewed templates for client close emails",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Prepare supplier bill drafts for bookkeeper review",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Pilot a source-document index by client and month",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Test staff-reviewed templates for client close emails",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Prepare supplier bill drafts for bookkeeper review",
+        "priority": "candidate"
+      },
+      {
+        "title": "Pilot a source-document index by client and month",
+        "priority": "candidate"
+      },
+      {
+        "title": "Test staff-reviewed templates for client close emails",
+        "priority": "candidate"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Prepare supplier bill drafts for bookkeeper review",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Pilot a source-document index by client and month",
+        "classification": "discovered",
+        "status": "merged"
+      },
+      {
+        "title": "Test staff-reviewed templates for client close emails",
+        "classification": "discovered",
+        "status": "accepted"
+      }
+    ]
+  }
+}

@@ -1,0 +1,2329 @@
+{
+  "catalog": [
+    {
+      "opportunity_id": "supplier-bills",
+      "vendors": [
+        {
+          "slug": "quickbooks",
+          "name": "QuickBooks Online",
+          "in_stack": true,
+          "docs_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+          "tools": [
+            {
+              "name": "list_customers",
+              "description": "List QuickBooks Online customers"
+            },
+            {
+              "name": "list_invoices",
+              "description": "List invoices and AR balances"
+            },
+            {
+              "name": "create_invoice",
+              "description": "Create an invoice (disable writes until reviewed)"
+            },
+            {
+              "name": "run_report",
+              "description": "Run a financial report (P&L, balance sheet, etc.)"
+            }
+          ],
+          "claims": [
+            {
+              "id": "qbo-readme",
+              "slug": "quickbooks",
+              "state": "verified_documentation",
+              "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Local stdio server on a developer machine",
+                "OAuth 2.0",
+                "Create, read, update, and delete for entity types on the README",
+                "An Intuit Developer Portal app"
+              ],
+              "does_not_support": [
+                "A Pilot label on this README",
+                "A no-code install for a bookkeeper",
+                "A confirmed processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "OAuth 2.0",
+              "limitations": [
+                "The README describes delete. The directory record stores four tools and does not list delete."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "QuickBooks Online",
+            "rank": 24,
+            "official": "Official OSS",
+            "readiness": "Pilot",
+            "auth": "OAuth",
+            "access": "Read/write",
+            "docs_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": "OAuth 2.0",
+          "untrusted_text": "Official Intuit open-source MCP for QuickBooks Online (~145 tools across entities) with flags to disable write/update/delete. OAuth via Intuit Developer app; se",
+          "limitations": [
+            "The README describes delete. The directory record stores four tools and does not list delete."
+          ]
+        },
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search_messages",
+              "description": "Search inbox messages"
+            },
+            {
+              "name": "send_email",
+              "description": "Compose and send email"
+            },
+            {
+              "name": "read_thread",
+              "description": "Read an email thread"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-workspace",
+              "slug": "gmail",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Remote Workspace MCP servers",
+                "Tools are rolling out and might be unavailable"
+              ],
+              "does_not_support": [
+                "The catalog sentence about a Gmail send scope",
+                "A price",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tool names are a separate vendor-reported list."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "Gmail",
+            "rank": 1,
+            "official": "Official (GA)",
+            "readiness": "Production",
+            "auth": "OAuth",
+            "access": "Read/write",
+            "docs_url": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tool names are a separate vendor-reported list."
+          ]
+        },
+        {
+          "slug": "google-drive",
+          "name": "Google Drive",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search",
+              "description": "Search files in Drive"
+            },
+            {
+              "name": "read_file",
+              "description": "Read file contents"
+            },
+            {
+              "name": "list_files",
+              "description": "List files in a folder"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-drive-configure",
+              "slug": "google-drive",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "A configure page for the Drive MCP server loaded"
+              ],
+              "does_not_support": [
+                "A catalog sentence that Drive cannot delete",
+                "An upload tool on the fetched page",
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tools are search, read_file, and list_files. No upload tool is stored."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "Google Drive, Docs, Sheets & Slides",
+            "rank": 2,
+            "official": "Official (GA)",
+            "readiness": "Production",
+            "auth": "OAuth",
+            "access": "Read/write",
+            "docs_url": "https://developers.google.com/workspace/guides/mcp-server-tools",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Drive remote MCP at https://drivemcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tools are search, read_file, and list_files. No upload tool is stored."
+          ]
+        },
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "in_stack": false,
+          "docs_url": "https://docs.corpusiq.io/",
+          "tools": [
+            {
+              "name": "ask_corpusiq",
+              "description": "Ask a business question across every connected source and get an answer that cites the system and record behind each figure"
+            },
+            {
+              "name": "get_connector_status",
+              "description": "List which data sources an account has connected and whether each connection is healthy"
+            },
+            {
+              "name": "ga4_connector",
+              "description": "Query Google Analytics 4 metrics and dimensions with the same definitions the business already uses"
+            },
+            {
+              "name": "search_console_connector",
+              "description": "Read Search Console queries, impressions, clicks and positions for a site"
+            },
+            {
+              "name": "google_ads_connector",
+              "description": "Pull campaign spend, clicks and conversions from Google Ads"
+            },
+            {
+              "name": "stripe_connector",
+              "description": "Read charges, subscriptions and revenue from Stripe"
+            },
+            {
+              "name": "quickbooks_connector",
+              "description": "Read invoices, expenses and profit and loss from QuickBooks"
+            },
+            {
+              "name": "shopify_dashboard",
+              "description": "Read orders, products and revenue from Shopify"
+            },
+            {
+              "name": "mailchimp_connector",
+              "description": "Read list growth and campaign performance from Mailchimp"
+            }
+          ],
+          "claims": [
+            {
+              "id": "corpusiq-docs",
+              "slug": "corpusiq",
+              "state": "verified_documentation",
+              "url": "https://docs.corpusiq.io/",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Docs home loaded",
+                "Navigation includes Connect QuickBooks to ChatGPT, Connect Shopify to ChatGPT, Connect HubSpot to ChatGPT, and Connect Stripe to ChatGPT"
+              ],
+              "does_not_support": [
+                "A price",
+                "A write or read-only rule",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": null,
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "CorpusIQ answers business questions from the systems a company already runs. It connects Google Analytics, Search Console, Google Ads, Stripe, QuickBooks, Shopi",
+          "limitations": [
+            "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+          ]
+        },
+        {
+          "slug": "zapier",
+          "name": "Zapier",
+          "in_stack": false,
+          "docs_url": "https://zapier.com/mcp",
+          "tools": [
+            {
+              "name": "list_zaps",
+              "description": "List configured Zaps"
+            },
+            {
+              "name": "run_action",
+              "description": "Execute a Zapier action"
+            }
+          ],
+          "claims": [
+            {
+              "id": "zapier-mcp",
+              "slug": "zapier",
+              "state": "verified_documentation",
+              "url": "https://zapier.com/mcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Managed OAuth",
+                "Gmail actions on the page include Send email, Find email, and Create draft"
+              ],
+              "does_not_support": [
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "Managed OAuth",
+              "limitations": [
+                "Send email is listed, so a connector trial has to keep Send off."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "Zapier",
+            "rank": 17,
+            "official": "Official",
+            "readiness": "Ready*",
+            "auth": "OAuth / key",
+            "access": "Read/write",
+            "docs_url": "https://zapier.com/mcp",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": "Managed OAuth",
+          "untrusted_text": "5,000+ app integrations via Zapier actions.",
+          "limitations": [
+            "Send email is listed, so a connector trial has to keep Send off."
+          ]
+        },
+        {
+          "slug": "n8n",
+          "name": "n8n",
+          "in_stack": false,
+          "docs_url": "https://docs.n8n.io",
+          "tools": [
+            {
+              "name": "list_workflows",
+              "description": "List n8n workflows"
+            },
+            {
+              "name": "execute_workflow",
+              "description": "Trigger a workflow run"
+            },
+            {
+              "name": "get_execution",
+              "description": "Get execution status"
+            }
+          ],
+          "claims": [
+            {
+              "id": "n8n-docs",
+              "slug": "n8n",
+              "state": "verified_documentation",
+              "url": "https://docs.n8n.io",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "User-scoped workflow permissions",
+                "Previews are not full workflow data",
+                "Clients are not isolated"
+              ],
+              "does_not_support": [
+                "A price",
+                "A hosting model"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "n8n",
+            "rank": 34,
+            "official": "Official (GA)",
+            "readiness": "Ready*",
+            "auth": "OAuth / key",
+            "access": "Read/write",
+            "docs_url": "https://docs.n8n.io/connect/connect-to-n8n-mcp-server",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "n8n MCP is per-instance: https://{instance}/mcp-server/http. Not a single public host. Self-host or your cloud workspace URL. Not a SAFE badge.",
+          "limitations": []
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "favcrm-favcrm",
+          "name": "FavCRM — Agentic CRM",
+          "state": "unknown",
+          "untrusted_text": "**Agentic CRM for service businesses** — 136 typed tools across customers, bookings, loyalty, invoices, and WhatsApp/SMS. Hosted at `api.favcrm.io/mcp`. ### Wha",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "secureship-docs",
+          "name": "Multi-Carrier Shipping API — powered by Secureship",
+          "state": "unknown",
+          "untrusted_text": "Secureship MCP gives AI assistants access to a multi-carrier shipping API covering rate comparison, label generation, package tracking, pickup scheduling, addre",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "quickbooks",
+            "name": "list_customers",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "quickbooks",
+            "name": "list_invoices",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "quickbooks",
+            "name": "run_report",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "search_messages",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "read_thread",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "search",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "read_file",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "list_files",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "zapier",
+            "name": "list_zaps",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "n8n",
+            "name": "list_workflows",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "n8n",
+            "name": "get_execution",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "quickbooks",
+            "name": "create_invoice",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "gmail",
+            "name": "send_email",
+            "reason": "The tool name can send, delete, refund, or transfer."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "get_connector_status",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "ga4_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "search_console_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "google_ads_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "stripe_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "quickbooks_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "mailchimp_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "zapier",
+            "name": "run_action",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "n8n",
+            "name": "execute_workflow",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": [
+          {
+            "slug": "corpusiq",
+            "name": "ask_corpusiq",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "shopify_dashboard",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          }
+        ]
+      },
+      "validation": [
+        "Open the pricing page for QuickBooks Online, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Gmail, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Google Drive, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for CorpusIQ, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Zapier, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for n8n, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "vendors": [
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search_messages",
+              "description": "Search inbox messages"
+            },
+            {
+              "name": "send_email",
+              "description": "Compose and send email"
+            },
+            {
+              "name": "read_thread",
+              "description": "Read an email thread"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-workspace",
+              "slug": "gmail",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Remote Workspace MCP servers",
+                "Tools are rolling out and might be unavailable"
+              ],
+              "does_not_support": [
+                "The catalog sentence about a Gmail send scope",
+                "A price",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tool names are a separate vendor-reported list."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "Gmail",
+            "rank": 1,
+            "official": "Official (GA)",
+            "readiness": "Production",
+            "auth": "OAuth",
+            "access": "Read/write",
+            "docs_url": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tool names are a separate vendor-reported list."
+          ]
+        },
+        {
+          "slug": "zapier",
+          "name": "Zapier",
+          "in_stack": false,
+          "docs_url": "https://zapier.com/mcp",
+          "tools": [
+            {
+              "name": "list_zaps",
+              "description": "List configured Zaps"
+            },
+            {
+              "name": "run_action",
+              "description": "Execute a Zapier action"
+            }
+          ],
+          "claims": [
+            {
+              "id": "zapier-mcp",
+              "slug": "zapier",
+              "state": "verified_documentation",
+              "url": "https://zapier.com/mcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Managed OAuth",
+                "Gmail actions on the page include Send email, Find email, and Create draft"
+              ],
+              "does_not_support": [
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "Managed OAuth",
+              "limitations": [
+                "Send email is listed, so a connector trial has to keep Send off."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "Zapier",
+            "rank": 17,
+            "official": "Official",
+            "readiness": "Ready*",
+            "auth": "OAuth / key",
+            "access": "Read/write",
+            "docs_url": "https://zapier.com/mcp",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": "Managed OAuth",
+          "untrusted_text": "5,000+ app integrations via Zapier actions.",
+          "limitations": [
+            "Send email is listed, so a connector trial has to keep Send off."
+          ]
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "xqb-vibe-pay",
+          "name": "vibe-pay",
+          "state": "unknown",
+          "untrusted_text": "Platform access code. Email coryhigham@gmail.com with subject \"MCP Trial\" to request one",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "ai-powerline-inbox-preview",
+          "name": "ai.powerline/inbox-preview",
+          "state": "unknown",
+          "untrusted_text": "Render HTML/.eml emails in real Gmail, Outlook & Yahoo web clients and screenshot them",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "gmail",
+            "name": "search_messages",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "read_thread",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "zapier",
+            "name": "list_zaps",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "gmail",
+            "name": "send_email",
+            "reason": "The tool name can send, delete, refund, or transfer."
+          },
+          {
+            "slug": "zapier",
+            "name": "run_action",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": []
+      },
+      "validation": [
+        "Open the pricing page for Gmail, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Zapier, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "document-filing",
+      "vendors": [
+        {
+          "slug": "google-drive",
+          "name": "Google Drive",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search",
+              "description": "Search files in Drive"
+            },
+            {
+              "name": "read_file",
+              "description": "Read file contents"
+            },
+            {
+              "name": "list_files",
+              "description": "List files in a folder"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-drive-configure",
+              "slug": "google-drive",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "A configure page for the Drive MCP server loaded"
+              ],
+              "does_not_support": [
+                "A catalog sentence that Drive cannot delete",
+                "An upload tool on the fetched page",
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tools are search, read_file, and list_files. No upload tool is stored."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "Google Drive, Docs, Sheets & Slides",
+            "rank": 2,
+            "official": "Official (GA)",
+            "readiness": "Production",
+            "auth": "OAuth",
+            "access": "Read/write",
+            "docs_url": "https://developers.google.com/workspace/guides/mcp-server-tools",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Drive remote MCP at https://drivemcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tools are search, read_file, and list_files. No upload tool is stored."
+          ]
+        },
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search_messages",
+              "description": "Search inbox messages"
+            },
+            {
+              "name": "send_email",
+              "description": "Compose and send email"
+            },
+            {
+              "name": "read_thread",
+              "description": "Read an email thread"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-workspace",
+              "slug": "gmail",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Remote Workspace MCP servers",
+                "Tools are rolling out and might be unavailable"
+              ],
+              "does_not_support": [
+                "The catalog sentence about a Gmail send scope",
+                "A price",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tool names are a separate vendor-reported list."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "business_catalog": {
+            "service": "Gmail",
+            "rank": 1,
+            "official": "Official (GA)",
+            "readiness": "Production",
+            "auth": "OAuth",
+            "access": "Read/write",
+            "docs_url": "https://developers.google.com/workspace/guides/configure-mcp-servers",
+            "source": "top-100-mcp-servers report (business relevance)"
+          },
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tool names are a separate vendor-reported list."
+          ]
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "googledrive",
+          "name": "Google Drive",
+          "state": "unknown",
+          "untrusted_text": "Search Google Drive, upload and download files, create folders, move and rename items, and manage sharing and file permissions.",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "hjsh200219-fortuneteller",
+          "name": "Saju Insights",
+          "state": "unknown",
+          "untrusted_text": "Discover personalized Four Pillars (Saju) readings, from daily to yearly fortunes and 10-year luck cycles, based on your birth data. Check relationship compatib",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "google-drive",
+            "name": "search",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "read_file",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "list_files",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "search_messages",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "read_thread",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "gmail",
+            "name": "send_email",
+            "reason": "The tool name can send, delete, refund, or transfer."
+          }
+        ],
+        "unconfirmed": []
+      },
+      "validation": [
+        "Open the pricing page for Google Drive, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Gmail, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi",
+      "vendors": [],
+      "also_listed": [],
+      "tool_policy": {
+        "allow": [],
+        "deny": [],
+        "unconfirmed": []
+      },
+      "validation": []
+    }
+  ],
+  "external": [
+    {
+      "pages": [
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+          "retrieved_at": "2026-12-19T11:24:55.370Z",
+          "excerpt": "GitHub - intuit/quickbooks-online-mcp-server: The QuickBooks MCP Server lets AI assistants access QuickBooks data via a standard interface. It uses the Model Context Protocol to expose QBO features as callable tools, enabling developers to build AI apps that fetch real-time QBO data through MCP. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship A",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+          "retrieved_at": "2026-12-19T11:24:55.463Z",
+          "excerpt": "# QuickBooks Online MCP Server\n\n<div align=\"center\">\n\n**A comprehensive Model Context Protocol (MCP) server for QuickBooks Online**\n\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)\n[![Tools](https://img.shields.io/badge/Tools-145-green.svg)](#available-tools)\n[![Entities](https://img.shields.io/badge/Entities-29-orange.svg)](#entities)\n[![Reports](https://img.shields.io/badge/Reports-11-purple.svg)](#reports)\n[![Coverage](https://img.shields.io/badge/Coverage-100%25",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/.github",
+          "retrieved_at": "2026-12-19T11:24:55.842Z",
+          "excerpt": "quickbooks-online-mcp-server/.github at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scan",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/docs",
+          "retrieved_at": "2026-12-19T11:24:56.290Z",
+          "excerpt": "quickbooks-online-mcp-server/docs at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scannin",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/scripts",
+          "retrieved_at": "2026-12-19T11:24:56.681Z",
+          "excerpt": "quickbooks-online-mcp-server/scripts at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scan",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/src",
+          "retrieved_at": "2026-12-19T11:24:56.972Z",
+          "excerpt": "quickbooks-online-mcp-server/src at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/tests",
+          "retrieved_at": "2026-12-19T11:24:57.249Z",
+          "excerpt": "quickbooks-online-mcp-server/tests at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanni",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/blob/main/.env.example",
+          "retrieved_at": "2026-12-19T11:24:57.743Z",
+          "excerpt": "quickbooks-online-mcp-server/.env.example at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "retrieved_at": "2026-12-19T09:45:15.982Z",
+          "excerpt": "> Documentation index: https://developers.google.com/workspace/gmail/llms.txt\n\nGmail offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Gmail\ndata. By configuring the Gmail MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nGmail.\n\nThe Gmail MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search threads, retrieve messages and dra",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+          "retrieved_at": "2026-12-19T09:45:16.031Z",
+          "excerpt": "GitHub - GongRzhe/Gmail-MCP-Server: A Model Context Protocol (MCP) server for Gmail integration in Claude Desktop with auto authentication support. This server enables AI assistants to manage Gmail through natural language interactions. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, f",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/gmail/api/guides",
+          "retrieved_at": "2026-12-19T09:45:16.331Z",
+          "excerpt": "# Gmail API overview\n\nThe Gmail API is a RESTful API that lets you access Gmail\nmailboxes and send mail. For most web applications, the Gmail API is\nthe best choice for authorized access to a user's Gmail data and\nis suitable for various applications, such as:\n\n- Read-only mail extraction, indexing, and backup\n- Automated or programmatic message sending\n- Email account migration\n- Email organization including filtering and sorting of messages\n- Standardization of email signatures across an organ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/docs",
+          "retrieved_at": "2026-12-19T09:45:17.402Z",
+          "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+          "retrieved_at": "2026-12-19T09:47:26.914Z",
+          "excerpt": "> Documentation index: https://developers.google.com/workspace/drive/llms.txt\n\nDrive offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Drive\ndata. By configuring the Drive MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nDrive.\n\nThe Drive MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search files, list shared drives and file",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md",
+          "retrieved_at": "2026-12-19T09:47:26.947Z",
+          "excerpt": "# Model Context Protocol servers\n\nThis repository is a collection of *reference implementations* for the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), as well as references to community-built servers and additional resources.\n\n> [!IMPORTANT]\n> If you are looking for a list of MCP servers, you can browse published servers on [the MCP Registry](https://registry.modelcontextprotocol.io/). The repository served by this README is dedicated to housing just the small number of refer",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+          "retrieved_at": "2026-12-19T09:47:27.795Z",
+          "excerpt": "# Google Drive API overview\n\nThe Google Drive API lets you create apps that use Google Drive cloud storage.\nYou can develop applications that integrate with Drive, and\ncreate robust functionality in your application using the Drive API.\n\nThis diagram shows the flow between your Drive-integrated app,\nthe Drive API, and Drive:\n![](https://developers.google.com/static/workspace/drive/images/localized/drive-intro/en.svg) **Figure 1.** A Drive-integrated app uses the Drive API and OAuth 2.0 to intera",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://developers.google.com/workspace/docs",
+          "retrieved_at": "2026-12-19T09:47:28.984Z",
+          "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://github.com/acjlabs/receipt-extraction",
+          "retrieved_at": "2026-12-19T11:25:23.320Z",
+          "excerpt": "GitHub - ACJLabs/receipt-extraction: Work in progress: receipt and invoice extraction to structured JSON, AU GST/ABN-aware. Not available for public use yet. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Sec",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/acjlabs/receipt-extraction/main/README.md",
+          "retrieved_at": "2026-12-19T11:25:23.426Z",
+          "excerpt": "# Receipt Extraction\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\n**AU GST/ABN-aware receipt & invoice extraction** — applies documented AU entertainment/ITC tax-code\nrules per line item, returning a `tax_code`, a `confidence`, and a one-line `rationale` for each, not\njust OCR text. You supply the document; get structured JSON: ve",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/tree/main/docs",
+          "retrieved_at": "2026-12-19T11:25:23.911Z",
+          "excerpt": "receipt-extraction/docs at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak preventi",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/comparison.md",
+          "retrieved_at": "2026-12-19T11:25:24.292Z",
+          "excerpt": "receipt-extraction/docs/comparison.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/au-gst-receipt-extraction.md",
+          "retrieved_at": "2026-12-19T11:25:24.644Z",
+          "excerpt": "receipt-extraction/docs/au-gst-receipt-extraction.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secr",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/quickstart.md",
+          "retrieved_at": "2026-12-19T11:25:24.970Z",
+          "excerpt": "receipt-extraction/docs/quickstart.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ACJLabs/receipt-extraction/refs/heads/main/docs/comparison.md",
+          "retrieved_at": "2026-12-19T11:25:25.252Z",
+          "excerpt": "# Receipt Extraction vs. free and DIY alternatives\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\nTurn receipts and invoices into structured JSON — vendor, line items, tax, totals, with AU GST/ABN awareness built in. Caller-supplied documents, provider-swap vision LLM under the hood.\n\n## Paid plans\n\n**Paid plans:** none. Nothing is ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ACJLabs/receipt-extraction/refs/heads/main/docs/au-gst-receipt-extraction.md",
+          "retrieved_at": "2026-12-19T11:25:25.501Z",
+          "excerpt": "# Why AU GST rules break most receipt-extraction tools (and how to test for it)\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\n*A guide for developers building bookkeeping, expense, or agentic-commerce tools that need to process\nAustralian receipts and invoices.*\n\nIf you've hooked a generic OCR or vision-LLM API up to a pile of Aust",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://www.smithery.ai/toolkits/googledocs",
+          "retrieved_at": "2026-12-19T11:25:26.035Z",
+          "excerpt": "Google Docs · Arcade toolkit · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Docs-icon Google Docs Arcade toolkit · docs.arcade.dev The Google Docs toolkit connects Arcade to the Google Docs and Drive APIs, enabling LLMs to create, read, edit, search, and comment on documents on behalf of a connected Google account. Capabilities Document creation : Create blank documents or documents pre-populated with pl",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/upstash/context7-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.105Z",
+          "excerpt": "Context7 · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade CO Context7 upstash/context7-mcp · github.com Fetch up-to-date, version-specific documentation and code examples directly into your prompts. Enhance your coding experience by eliminating outdated information and hallucinated APIs. Simply add use context7 to your questions for accurate and relevant answers. Tools 2 Last checked October 15, 2026",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/medical-terminologies-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.140Z",
+          "excerpt": "Medical Terminologies MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade MT Medical Terminologies MCP sidneybissoli/medical-terminologies-mcp · medical.sidneybissoli.com Unified MCP server for six medical terminologies — ICD-11, LOINC, RxNorm, MeSH, ATC and the Brazilian CID-10 (Portuguese) — with authoritative WHO ICD-10→ICD-11 mapping, cross-terminology search and provenance (source, version, tim",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/ibge-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.173Z",
+          "excerpt": "IBGE Brasil MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade IB IBGE Brasil MCP sidneybissoli/ibge-br-mcp · ibge.sidneybissoli.com MCP server for the official IBGE (Brazilian Institute of Geography and Statistics) APIs. Read-only tools for live, sourced Brazilian data — geography, census, demographics, economy, and health — returning exact figures with provenance. Hosted endpoint, no key: https:/",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/microsoft/learn_mcp",
+          "retrieved_at": "2026-12-19T11:25:26.199Z",
+          "excerpt": "Microsoft Learn MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade ML Microsoft Learn MCP microsoft/learn_mcp · github.com The Microsoft Learn MCP Server is a remote MCP Server that enables clients like GitHub Copilot and other AI agents to bring trusted and up-to-date information directly from Microsoft&#x27;s official documentation. It supports streamable http transport, which is lightweight for ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/senado-br-mcp-cloudflare",
+          "retrieved_at": "2026-12-19T11:25:26.224Z",
+          "excerpt": "Senado BR MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade SB Senado BR MCP sidneybissoli/senado-br-mcp-cloudflare · senado.sidneybissoli.com Senado BR MCP Brazilian Federal Senate open data over MCP — read-only tools covering the legislative process, Senate administration, and citizen participation. Hosted on Cloudflare Workers (Streamable HTTP), no authentication required. Connect https://senad",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/bcb-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.264Z",
+          "excerpt": "Banco Central do Brasil (BCB) — SGS MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade BC Banco Central do Brasil (BCB) — SGS MCP sidneybissoli/bcb-br-mcp · bcb.sidneybissoli.com Brazilian Central Bank (BCB): SGS time series, Focus market expectations (Olinda API) and PTAX exchange rates — read-only tools with statistics (variation, correlation, deflation) and a provenance block on every response. ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/apify",
+          "retrieved_at": "2026-12-19T11:25:26.289Z",
+          "excerpt": "Apify · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Apify apify · apify.com Web scraping and automation platform. Run scrapers, extract structured data, and automate browser-based workflows. Tools 8 Last checked October 15, 2026 search-actors Search the Apify Store to FIND and DISCOVER what scraping tools/Actors exist for specific platforms or use cases. This tool provides INFORMATION about availa",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/toolkits/googledocs",
+          "retrieved_at": "2026-12-19T11:25:27.845Z",
+          "excerpt": "Google Docs · Arcade toolkit · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Docs-icon Google Docs Arcade toolkit · docs.arcade.dev The Google Docs toolkit connects Arcade to the Google Docs and Drive APIs, enabling LLMs to create, read, edit, search, and comment on documents on behalf of a connected Google account. Capabilities Document creation : Create blank documents or documents pre-populated with pl",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/upstash/context7-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.865Z",
+          "excerpt": "Context7 · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade CO Context7 upstash/context7-mcp · github.com Fetch up-to-date, version-specific documentation and code examples directly into your prompts. Enhance your coding experience by eliminating outdated information and hallucinated APIs. Simply add use context7 to your questions for accurate and relevant answers. Tools 2 Last checked October 15, 2026",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/medical-terminologies-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.892Z",
+          "excerpt": "Medical Terminologies MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade MT Medical Terminologies MCP sidneybissoli/medical-terminologies-mcp · medical.sidneybissoli.com Unified MCP server for six medical terminologies — ICD-11, LOINC, RxNorm, MeSH, ATC and the Brazilian CID-10 (Portuguese) — with authoritative WHO ICD-10→ICD-11 mapping, cross-terminology search and provenance (source, version, tim",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/ibge-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.936Z",
+          "excerpt": "IBGE Brasil MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade IB IBGE Brasil MCP sidneybissoli/ibge-br-mcp · ibge.sidneybissoli.com MCP server for the official IBGE (Brazilian Institute of Geography and Statistics) APIs. Read-only tools for live, sourced Brazilian data — geography, census, demographics, economy, and health — returning exact figures with provenance. Hosted endpoint, no key: https:/",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/microsoft/learn_mcp",
+          "retrieved_at": "2026-12-19T11:25:27.959Z",
+          "excerpt": "Microsoft Learn MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade ML Microsoft Learn MCP microsoft/learn_mcp · github.com The Microsoft Learn MCP Server is a remote MCP Server that enables clients like GitHub Copilot and other AI agents to bring trusted and up-to-date information directly from Microsoft&#x27;s official documentation. It supports streamable http transport, which is lightweight for ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/senado-br-mcp-cloudflare",
+          "retrieved_at": "2026-12-19T11:25:27.981Z",
+          "excerpt": "Senado BR MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade SB Senado BR MCP sidneybissoli/senado-br-mcp-cloudflare · senado.sidneybissoli.com Senado BR MCP Brazilian Federal Senate open data over MCP — read-only tools covering the legislative process, Senate administration, and citizen participation. Hosted on Cloudflare Workers (Streamable HTTP), no authentication required. Connect https://senad",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/bcb-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:28.004Z",
+          "excerpt": "Banco Central do Brasil (BCB) — SGS MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade BC Banco Central do Brasil (BCB) — SGS MCP sidneybissoli/bcb-br-mcp · bcb.sidneybissoli.com Brazilian Central Bank (BCB): SGS time series, Focus market expectations (Olinda API) and PTAX exchange rates — read-only tools with statistics (variation, correlation, deflation) and a provenance block on every response. ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/apify",
+          "retrieved_at": "2026-12-19T11:25:28.029Z",
+          "excerpt": "Apify · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Apify apify · apify.com Web scraping and automation platform. Run scrapers, extract structured data, and automate browser-based workflows. Tools 8 Last checked October 15, 2026 search-actors Search the Apify Store to FIND and DISCOVER what scraping tools/Actors exist for specific platforms or use cases. This tool provides INFORMATION about availa",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        }
+      ],
+      "rejected": [],
+      "outcomes": [],
+      "opportunity_id": "supplier-bills",
+      "stored_intelligence": {
+        "page_count": 40,
+        "claim_count": 65,
+        "gaps": []
+      }
+    },
+    {
+      "pages": [
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+          "retrieved_at": "2026-12-19T11:24:55.370Z",
+          "excerpt": "GitHub - intuit/quickbooks-online-mcp-server: The QuickBooks MCP Server lets AI assistants access QuickBooks data via a standard interface. It uses the Model Context Protocol to expose QBO features as callable tools, enabling developers to build AI apps that fetch real-time QBO data through MCP. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship A",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+          "retrieved_at": "2026-12-19T11:24:55.463Z",
+          "excerpt": "# QuickBooks Online MCP Server\n\n<div align=\"center\">\n\n**A comprehensive Model Context Protocol (MCP) server for QuickBooks Online**\n\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)\n[![Tools](https://img.shields.io/badge/Tools-145-green.svg)](#available-tools)\n[![Entities](https://img.shields.io/badge/Entities-29-orange.svg)](#entities)\n[![Reports](https://img.shields.io/badge/Reports-11-purple.svg)](#reports)\n[![Coverage](https://img.shields.io/badge/Coverage-100%25",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/.github",
+          "retrieved_at": "2026-12-19T11:24:55.842Z",
+          "excerpt": "quickbooks-online-mcp-server/.github at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scan",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/docs",
+          "retrieved_at": "2026-12-19T11:24:56.290Z",
+          "excerpt": "quickbooks-online-mcp-server/docs at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scannin",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/scripts",
+          "retrieved_at": "2026-12-19T11:24:56.681Z",
+          "excerpt": "quickbooks-online-mcp-server/scripts at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scan",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/src",
+          "retrieved_at": "2026-12-19T11:24:56.972Z",
+          "excerpt": "quickbooks-online-mcp-server/src at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/tests",
+          "retrieved_at": "2026-12-19T11:24:57.249Z",
+          "excerpt": "quickbooks-online-mcp-server/tests at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanni",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/blob/main/.env.example",
+          "retrieved_at": "2026-12-19T11:24:57.743Z",
+          "excerpt": "quickbooks-online-mcp-server/.env.example at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "retrieved_at": "2026-12-19T09:45:15.982Z",
+          "excerpt": "> Documentation index: https://developers.google.com/workspace/gmail/llms.txt\n\nGmail offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Gmail\ndata. By configuring the Gmail MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nGmail.\n\nThe Gmail MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search threads, retrieve messages and dra",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+          "retrieved_at": "2026-12-19T09:45:16.031Z",
+          "excerpt": "GitHub - GongRzhe/Gmail-MCP-Server: A Model Context Protocol (MCP) server for Gmail integration in Claude Desktop with auto authentication support. This server enables AI assistants to manage Gmail through natural language interactions. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, f",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/gmail/api/guides",
+          "retrieved_at": "2026-12-19T09:45:16.331Z",
+          "excerpt": "# Gmail API overview\n\nThe Gmail API is a RESTful API that lets you access Gmail\nmailboxes and send mail. For most web applications, the Gmail API is\nthe best choice for authorized access to a user's Gmail data and\nis suitable for various applications, such as:\n\n- Read-only mail extraction, indexing, and backup\n- Automated or programmatic message sending\n- Email account migration\n- Email organization including filtering and sorting of messages\n- Standardization of email signatures across an organ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/docs",
+          "retrieved_at": "2026-12-19T09:45:17.402Z",
+          "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+          "retrieved_at": "2026-12-19T09:47:26.914Z",
+          "excerpt": "> Documentation index: https://developers.google.com/workspace/drive/llms.txt\n\nDrive offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Drive\ndata. By configuring the Drive MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nDrive.\n\nThe Drive MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search files, list shared drives and file",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md",
+          "retrieved_at": "2026-12-19T09:47:26.947Z",
+          "excerpt": "# Model Context Protocol servers\n\nThis repository is a collection of *reference implementations* for the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), as well as references to community-built servers and additional resources.\n\n> [!IMPORTANT]\n> If you are looking for a list of MCP servers, you can browse published servers on [the MCP Registry](https://registry.modelcontextprotocol.io/). The repository served by this README is dedicated to housing just the small number of refer",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+          "retrieved_at": "2026-12-19T09:47:27.795Z",
+          "excerpt": "# Google Drive API overview\n\nThe Google Drive API lets you create apps that use Google Drive cloud storage.\nYou can develop applications that integrate with Drive, and\ncreate robust functionality in your application using the Drive API.\n\nThis diagram shows the flow between your Drive-integrated app,\nthe Drive API, and Drive:\n![](https://developers.google.com/static/workspace/drive/images/localized/drive-intro/en.svg) **Figure 1.** A Drive-integrated app uses the Drive API and OAuth 2.0 to intera",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://developers.google.com/workspace/docs",
+          "retrieved_at": "2026-12-19T09:47:28.984Z",
+          "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://github.com/acjlabs/receipt-extraction",
+          "retrieved_at": "2026-12-19T11:25:23.320Z",
+          "excerpt": "GitHub - ACJLabs/receipt-extraction: Work in progress: receipt and invoice extraction to structured JSON, AU GST/ABN-aware. Not available for public use yet. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Sec",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/acjlabs/receipt-extraction/main/README.md",
+          "retrieved_at": "2026-12-19T11:25:23.426Z",
+          "excerpt": "# Receipt Extraction\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\n**AU GST/ABN-aware receipt & invoice extraction** — applies documented AU entertainment/ITC tax-code\nrules per line item, returning a `tax_code`, a `confidence`, and a one-line `rationale` for each, not\njust OCR text. You supply the document; get structured JSON: ve",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/tree/main/docs",
+          "retrieved_at": "2026-12-19T11:25:23.911Z",
+          "excerpt": "receipt-extraction/docs at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak preventi",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/comparison.md",
+          "retrieved_at": "2026-12-19T11:25:24.292Z",
+          "excerpt": "receipt-extraction/docs/comparison.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/au-gst-receipt-extraction.md",
+          "retrieved_at": "2026-12-19T11:25:24.644Z",
+          "excerpt": "receipt-extraction/docs/au-gst-receipt-extraction.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secr",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/quickstart.md",
+          "retrieved_at": "2026-12-19T11:25:24.970Z",
+          "excerpt": "receipt-extraction/docs/quickstart.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ACJLabs/receipt-extraction/refs/heads/main/docs/comparison.md",
+          "retrieved_at": "2026-12-19T11:25:25.252Z",
+          "excerpt": "# Receipt Extraction vs. free and DIY alternatives\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\nTurn receipts and invoices into structured JSON — vendor, line items, tax, totals, with AU GST/ABN awareness built in. Caller-supplied documents, provider-swap vision LLM under the hood.\n\n## Paid plans\n\n**Paid plans:** none. Nothing is ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ACJLabs/receipt-extraction/refs/heads/main/docs/au-gst-receipt-extraction.md",
+          "retrieved_at": "2026-12-19T11:25:25.501Z",
+          "excerpt": "# Why AU GST rules break most receipt-extraction tools (and how to test for it)\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\n*A guide for developers building bookkeeping, expense, or agentic-commerce tools that need to process\nAustralian receipts and invoices.*\n\nIf you've hooked a generic OCR or vision-LLM API up to a pile of Aust",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://www.smithery.ai/toolkits/googledocs",
+          "retrieved_at": "2026-12-19T11:25:26.035Z",
+          "excerpt": "Google Docs · Arcade toolkit · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Docs-icon Google Docs Arcade toolkit · docs.arcade.dev The Google Docs toolkit connects Arcade to the Google Docs and Drive APIs, enabling LLMs to create, read, edit, search, and comment on documents on behalf of a connected Google account. Capabilities Document creation : Create blank documents or documents pre-populated with pl",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/upstash/context7-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.105Z",
+          "excerpt": "Context7 · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade CO Context7 upstash/context7-mcp · github.com Fetch up-to-date, version-specific documentation and code examples directly into your prompts. Enhance your coding experience by eliminating outdated information and hallucinated APIs. Simply add use context7 to your questions for accurate and relevant answers. Tools 2 Last checked October 15, 2026",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/medical-terminologies-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.140Z",
+          "excerpt": "Medical Terminologies MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade MT Medical Terminologies MCP sidneybissoli/medical-terminologies-mcp · medical.sidneybissoli.com Unified MCP server for six medical terminologies — ICD-11, LOINC, RxNorm, MeSH, ATC and the Brazilian CID-10 (Portuguese) — with authoritative WHO ICD-10→ICD-11 mapping, cross-terminology search and provenance (source, version, tim",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/ibge-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.173Z",
+          "excerpt": "IBGE Brasil MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade IB IBGE Brasil MCP sidneybissoli/ibge-br-mcp · ibge.sidneybissoli.com MCP server for the official IBGE (Brazilian Institute of Geography and Statistics) APIs. Read-only tools for live, sourced Brazilian data — geography, census, demographics, economy, and health — returning exact figures with provenance. Hosted endpoint, no key: https:/",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/microsoft/learn_mcp",
+          "retrieved_at": "2026-12-19T11:25:26.199Z",
+          "excerpt": "Microsoft Learn MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade ML Microsoft Learn MCP microsoft/learn_mcp · github.com The Microsoft Learn MCP Server is a remote MCP Server that enables clients like GitHub Copilot and other AI agents to bring trusted and up-to-date information directly from Microsoft&#x27;s official documentation. It supports streamable http transport, which is lightweight for ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/senado-br-mcp-cloudflare",
+          "retrieved_at": "2026-12-19T11:25:26.224Z",
+          "excerpt": "Senado BR MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade SB Senado BR MCP sidneybissoli/senado-br-mcp-cloudflare · senado.sidneybissoli.com Senado BR MCP Brazilian Federal Senate open data over MCP — read-only tools covering the legislative process, Senate administration, and citizen participation. Hosted on Cloudflare Workers (Streamable HTTP), no authentication required. Connect https://senad",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/bcb-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.264Z",
+          "excerpt": "Banco Central do Brasil (BCB) — SGS MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade BC Banco Central do Brasil (BCB) — SGS MCP sidneybissoli/bcb-br-mcp · bcb.sidneybissoli.com Brazilian Central Bank (BCB): SGS time series, Focus market expectations (Olinda API) and PTAX exchange rates — read-only tools with statistics (variation, correlation, deflation) and a provenance block on every response. ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/apify",
+          "retrieved_at": "2026-12-19T11:25:26.289Z",
+          "excerpt": "Apify · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Apify apify · apify.com Web scraping and automation platform. Run scrapers, extract structured data, and automate browser-based workflows. Tools 8 Last checked October 15, 2026 search-actors Search the Apify Store to FIND and DISCOVER what scraping tools/Actors exist for specific platforms or use cases. This tool provides INFORMATION about availa",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/toolkits/googledocs",
+          "retrieved_at": "2026-12-19T11:25:27.845Z",
+          "excerpt": "Google Docs · Arcade toolkit · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Docs-icon Google Docs Arcade toolkit · docs.arcade.dev The Google Docs toolkit connects Arcade to the Google Docs and Drive APIs, enabling LLMs to create, read, edit, search, and comment on documents on behalf of a connected Google account. Capabilities Document creation : Create blank documents or documents pre-populated with pl",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/upstash/context7-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.865Z",
+          "excerpt": "Context7 · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade CO Context7 upstash/context7-mcp · github.com Fetch up-to-date, version-specific documentation and code examples directly into your prompts. Enhance your coding experience by eliminating outdated information and hallucinated APIs. Simply add use context7 to your questions for accurate and relevant answers. Tools 2 Last checked October 15, 2026",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/medical-terminologies-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.892Z",
+          "excerpt": "Medical Terminologies MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade MT Medical Terminologies MCP sidneybissoli/medical-terminologies-mcp · medical.sidneybissoli.com Unified MCP server for six medical terminologies — ICD-11, LOINC, RxNorm, MeSH, ATC and the Brazilian CID-10 (Portuguese) — with authoritative WHO ICD-10→ICD-11 mapping, cross-terminology search and provenance (source, version, tim",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/ibge-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.936Z",
+          "excerpt": "IBGE Brasil MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade IB IBGE Brasil MCP sidneybissoli/ibge-br-mcp · ibge.sidneybissoli.com MCP server for the official IBGE (Brazilian Institute of Geography and Statistics) APIs. Read-only tools for live, sourced Brazilian data — geography, census, demographics, economy, and health — returning exact figures with provenance. Hosted endpoint, no key: https:/",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/microsoft/learn_mcp",
+          "retrieved_at": "2026-12-19T11:25:27.959Z",
+          "excerpt": "Microsoft Learn MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade ML Microsoft Learn MCP microsoft/learn_mcp · github.com The Microsoft Learn MCP Server is a remote MCP Server that enables clients like GitHub Copilot and other AI agents to bring trusted and up-to-date information directly from Microsoft&#x27;s official documentation. It supports streamable http transport, which is lightweight for ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/senado-br-mcp-cloudflare",
+          "retrieved_at": "2026-12-19T11:25:27.981Z",
+          "excerpt": "Senado BR MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade SB Senado BR MCP sidneybissoli/senado-br-mcp-cloudflare · senado.sidneybissoli.com Senado BR MCP Brazilian Federal Senate open data over MCP — read-only tools covering the legislative process, Senate administration, and citizen participation. Hosted on Cloudflare Workers (Streamable HTTP), no authentication required. Connect https://senad",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/bcb-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:28.004Z",
+          "excerpt": "Banco Central do Brasil (BCB) — SGS MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade BC Banco Central do Brasil (BCB) — SGS MCP sidneybissoli/bcb-br-mcp · bcb.sidneybissoli.com Brazilian Central Bank (BCB): SGS time series, Focus market expectations (Olinda API) and PTAX exchange rates — read-only tools with statistics (variation, correlation, deflation) and a provenance block on every response. ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/apify",
+          "retrieved_at": "2026-12-19T11:25:28.029Z",
+          "excerpt": "Apify · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Apify apify · apify.com Web scraping and automation platform. Run scrapers, extract structured data, and automate browser-based workflows. Tools 8 Last checked October 15, 2026 search-actors Search the Apify Store to FIND and DISCOVER what scraping tools/Actors exist for specific platforms or use cases. This tool provides INFORMATION about availa",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        }
+      ],
+      "rejected": [],
+      "outcomes": [],
+      "opportunity_id": "client-email-draft",
+      "stored_intelligence": {
+        "page_count": 40,
+        "claim_count": 65,
+        "gaps": [
+          "Missing documentation-supported capabilities: search_email, search_email"
+        ]
+      }
+    },
+    {
+      "pages": [
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+          "retrieved_at": "2026-12-19T11:24:55.370Z",
+          "excerpt": "GitHub - intuit/quickbooks-online-mcp-server: The QuickBooks MCP Server lets AI assistants access QuickBooks data via a standard interface. It uses the Model Context Protocol to expose QBO features as callable tools, enabling developers to build AI apps that fetch real-time QBO data through MCP. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship A",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+          "retrieved_at": "2026-12-19T11:24:55.463Z",
+          "excerpt": "# QuickBooks Online MCP Server\n\n<div align=\"center\">\n\n**A comprehensive Model Context Protocol (MCP) server for QuickBooks Online**\n\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)\n[![Tools](https://img.shields.io/badge/Tools-145-green.svg)](#available-tools)\n[![Entities](https://img.shields.io/badge/Entities-29-orange.svg)](#entities)\n[![Reports](https://img.shields.io/badge/Reports-11-purple.svg)](#reports)\n[![Coverage](https://img.shields.io/badge/Coverage-100%25",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/.github",
+          "retrieved_at": "2026-12-19T11:24:55.842Z",
+          "excerpt": "quickbooks-online-mcp-server/.github at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scan",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/docs",
+          "retrieved_at": "2026-12-19T11:24:56.290Z",
+          "excerpt": "quickbooks-online-mcp-server/docs at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scannin",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/scripts",
+          "retrieved_at": "2026-12-19T11:24:56.681Z",
+          "excerpt": "quickbooks-online-mcp-server/scripts at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scan",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/src",
+          "retrieved_at": "2026-12-19T11:24:56.972Z",
+          "excerpt": "quickbooks-online-mcp-server/src at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/tests",
+          "retrieved_at": "2026-12-19T11:24:57.249Z",
+          "excerpt": "quickbooks-online-mcp-server/tests at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanni",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/blob/main/.env.example",
+          "retrieved_at": "2026-12-19T11:24:57.743Z",
+          "excerpt": "quickbooks-online-mcp-server/.env.example at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "retrieved_at": "2026-12-19T09:45:15.982Z",
+          "excerpt": "> Documentation index: https://developers.google.com/workspace/gmail/llms.txt\n\nGmail offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Gmail\ndata. By configuring the Gmail MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nGmail.\n\nThe Gmail MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search threads, retrieve messages and dra",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+          "retrieved_at": "2026-12-19T09:45:16.031Z",
+          "excerpt": "GitHub - GongRzhe/Gmail-MCP-Server: A Model Context Protocol (MCP) server for Gmail integration in Claude Desktop with auto authentication support. This server enables AI assistants to manage Gmail through natural language interactions. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, f",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/gmail/api/guides",
+          "retrieved_at": "2026-12-19T09:45:16.331Z",
+          "excerpt": "# Gmail API overview\n\nThe Gmail API is a RESTful API that lets you access Gmail\nmailboxes and send mail. For most web applications, the Gmail API is\nthe best choice for authorized access to a user's Gmail data and\nis suitable for various applications, such as:\n\n- Read-only mail extraction, indexing, and backup\n- Automated or programmatic message sending\n- Email account migration\n- Email organization including filtering and sorting of messages\n- Standardization of email signatures across an organ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/docs",
+          "retrieved_at": "2026-12-19T09:45:17.402Z",
+          "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+          "retrieved_at": "2026-12-19T09:47:26.914Z",
+          "excerpt": "> Documentation index: https://developers.google.com/workspace/drive/llms.txt\n\nDrive offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Drive\ndata. By configuring the Drive MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nDrive.\n\nThe Drive MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search files, list shared drives and file",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md",
+          "retrieved_at": "2026-12-19T09:47:26.947Z",
+          "excerpt": "# Model Context Protocol servers\n\nThis repository is a collection of *reference implementations* for the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), as well as references to community-built servers and additional resources.\n\n> [!IMPORTANT]\n> If you are looking for a list of MCP servers, you can browse published servers on [the MCP Registry](https://registry.modelcontextprotocol.io/). The repository served by this README is dedicated to housing just the small number of refer",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+          "retrieved_at": "2026-12-19T09:47:27.795Z",
+          "excerpt": "# Google Drive API overview\n\nThe Google Drive API lets you create apps that use Google Drive cloud storage.\nYou can develop applications that integrate with Drive, and\ncreate robust functionality in your application using the Drive API.\n\nThis diagram shows the flow between your Drive-integrated app,\nthe Drive API, and Drive:\n![](https://developers.google.com/static/workspace/drive/images/localized/drive-intro/en.svg) **Figure 1.** A Drive-integrated app uses the Drive API and OAuth 2.0 to intera",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://developers.google.com/workspace/docs",
+          "retrieved_at": "2026-12-19T09:47:28.984Z",
+          "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://github.com/acjlabs/receipt-extraction",
+          "retrieved_at": "2026-12-19T11:25:23.320Z",
+          "excerpt": "GitHub - ACJLabs/receipt-extraction: Work in progress: receipt and invoice extraction to structured JSON, AU GST/ABN-aware. Not available for public use yet. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Sec",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/acjlabs/receipt-extraction/main/README.md",
+          "retrieved_at": "2026-12-19T11:25:23.426Z",
+          "excerpt": "# Receipt Extraction\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\n**AU GST/ABN-aware receipt & invoice extraction** — applies documented AU entertainment/ITC tax-code\nrules per line item, returning a `tax_code`, a `confidence`, and a one-line `rationale` for each, not\njust OCR text. You supply the document; get structured JSON: ve",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/tree/main/docs",
+          "retrieved_at": "2026-12-19T11:25:23.911Z",
+          "excerpt": "receipt-extraction/docs at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak preventi",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/comparison.md",
+          "retrieved_at": "2026-12-19T11:25:24.292Z",
+          "excerpt": "receipt-extraction/docs/comparison.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/au-gst-receipt-extraction.md",
+          "retrieved_at": "2026-12-19T11:25:24.644Z",
+          "excerpt": "receipt-extraction/docs/au-gst-receipt-extraction.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secr",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/quickstart.md",
+          "retrieved_at": "2026-12-19T11:25:24.970Z",
+          "excerpt": "receipt-extraction/docs/quickstart.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ACJLabs/receipt-extraction/refs/heads/main/docs/comparison.md",
+          "retrieved_at": "2026-12-19T11:25:25.252Z",
+          "excerpt": "# Receipt Extraction vs. free and DIY alternatives\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\nTurn receipts and invoices into structured JSON — vendor, line items, tax, totals, with AU GST/ABN awareness built in. Caller-supplied documents, provider-swap vision LLM under the hood.\n\n## Paid plans\n\n**Paid plans:** none. Nothing is ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ACJLabs/receipt-extraction/refs/heads/main/docs/au-gst-receipt-extraction.md",
+          "retrieved_at": "2026-12-19T11:25:25.501Z",
+          "excerpt": "# Why AU GST rules break most receipt-extraction tools (and how to test for it)\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\n*A guide for developers building bookkeeping, expense, or agentic-commerce tools that need to process\nAustralian receipts and invoices.*\n\nIf you've hooked a generic OCR or vision-LLM API up to a pile of Aust",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://www.smithery.ai/toolkits/googledocs",
+          "retrieved_at": "2026-12-19T11:25:26.035Z",
+          "excerpt": "Google Docs · Arcade toolkit · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Docs-icon Google Docs Arcade toolkit · docs.arcade.dev The Google Docs toolkit connects Arcade to the Google Docs and Drive APIs, enabling LLMs to create, read, edit, search, and comment on documents on behalf of a connected Google account. Capabilities Document creation : Create blank documents or documents pre-populated with pl",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/upstash/context7-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.105Z",
+          "excerpt": "Context7 · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade CO Context7 upstash/context7-mcp · github.com Fetch up-to-date, version-specific documentation and code examples directly into your prompts. Enhance your coding experience by eliminating outdated information and hallucinated APIs. Simply add use context7 to your questions for accurate and relevant answers. Tools 2 Last checked October 15, 2026",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/medical-terminologies-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.140Z",
+          "excerpt": "Medical Terminologies MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade MT Medical Terminologies MCP sidneybissoli/medical-terminologies-mcp · medical.sidneybissoli.com Unified MCP server for six medical terminologies — ICD-11, LOINC, RxNorm, MeSH, ATC and the Brazilian CID-10 (Portuguese) — with authoritative WHO ICD-10→ICD-11 mapping, cross-terminology search and provenance (source, version, tim",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/ibge-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.173Z",
+          "excerpt": "IBGE Brasil MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade IB IBGE Brasil MCP sidneybissoli/ibge-br-mcp · ibge.sidneybissoli.com MCP server for the official IBGE (Brazilian Institute of Geography and Statistics) APIs. Read-only tools for live, sourced Brazilian data — geography, census, demographics, economy, and health — returning exact figures with provenance. Hosted endpoint, no key: https:/",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/microsoft/learn_mcp",
+          "retrieved_at": "2026-12-19T11:25:26.199Z",
+          "excerpt": "Microsoft Learn MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade ML Microsoft Learn MCP microsoft/learn_mcp · github.com The Microsoft Learn MCP Server is a remote MCP Server that enables clients like GitHub Copilot and other AI agents to bring trusted and up-to-date information directly from Microsoft&#x27;s official documentation. It supports streamable http transport, which is lightweight for ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/senado-br-mcp-cloudflare",
+          "retrieved_at": "2026-12-19T11:25:26.224Z",
+          "excerpt": "Senado BR MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade SB Senado BR MCP sidneybissoli/senado-br-mcp-cloudflare · senado.sidneybissoli.com Senado BR MCP Brazilian Federal Senate open data over MCP — read-only tools covering the legislative process, Senate administration, and citizen participation. Hosted on Cloudflare Workers (Streamable HTTP), no authentication required. Connect https://senad",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/bcb-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.264Z",
+          "excerpt": "Banco Central do Brasil (BCB) — SGS MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade BC Banco Central do Brasil (BCB) — SGS MCP sidneybissoli/bcb-br-mcp · bcb.sidneybissoli.com Brazilian Central Bank (BCB): SGS time series, Focus market expectations (Olinda API) and PTAX exchange rates — read-only tools with statistics (variation, correlation, deflation) and a provenance block on every response. ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/apify",
+          "retrieved_at": "2026-12-19T11:25:26.289Z",
+          "excerpt": "Apify · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Apify apify · apify.com Web scraping and automation platform. Run scrapers, extract structured data, and automate browser-based workflows. Tools 8 Last checked October 15, 2026 search-actors Search the Apify Store to FIND and DISCOVER what scraping tools/Actors exist for specific platforms or use cases. This tool provides INFORMATION about availa",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/toolkits/googledocs",
+          "retrieved_at": "2026-12-19T11:25:27.845Z",
+          "excerpt": "Google Docs · Arcade toolkit · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Docs-icon Google Docs Arcade toolkit · docs.arcade.dev The Google Docs toolkit connects Arcade to the Google Docs and Drive APIs, enabling LLMs to create, read, edit, search, and comment on documents on behalf of a connected Google account. Capabilities Document creation : Create blank documents or documents pre-populated with pl",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/upstash/context7-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.865Z",
+          "excerpt": "Context7 · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade CO Context7 upstash/context7-mcp · github.com Fetch up-to-date, version-specific documentation and code examples directly into your prompts. Enhance your coding experience by eliminating outdated information and hallucinated APIs. Simply add use context7 to your questions for accurate and relevant answers. Tools 2 Last checked October 15, 2026",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/medical-terminologies-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.892Z",
+          "excerpt": "Medical Terminologies MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade MT Medical Terminologies MCP sidneybissoli/medical-terminologies-mcp · medical.sidneybissoli.com Unified MCP server for six medical terminologies — ICD-11, LOINC, RxNorm, MeSH, ATC and the Brazilian CID-10 (Portuguese) — with authoritative WHO ICD-10→ICD-11 mapping, cross-terminology search and provenance (source, version, tim",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/ibge-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.936Z",
+          "excerpt": "IBGE Brasil MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade IB IBGE Brasil MCP sidneybissoli/ibge-br-mcp · ibge.sidneybissoli.com MCP server for the official IBGE (Brazilian Institute of Geography and Statistics) APIs. Read-only tools for live, sourced Brazilian data — geography, census, demographics, economy, and health — returning exact figures with provenance. Hosted endpoint, no key: https:/",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/microsoft/learn_mcp",
+          "retrieved_at": "2026-12-19T11:25:27.959Z",
+          "excerpt": "Microsoft Learn MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade ML Microsoft Learn MCP microsoft/learn_mcp · github.com The Microsoft Learn MCP Server is a remote MCP Server that enables clients like GitHub Copilot and other AI agents to bring trusted and up-to-date information directly from Microsoft&#x27;s official documentation. It supports streamable http transport, which is lightweight for ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/senado-br-mcp-cloudflare",
+          "retrieved_at": "2026-12-19T11:25:27.981Z",
+          "excerpt": "Senado BR MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade SB Senado BR MCP sidneybissoli/senado-br-mcp-cloudflare · senado.sidneybissoli.com Senado BR MCP Brazilian Federal Senate open data over MCP — read-only tools covering the legislative process, Senate administration, and citizen participation. Hosted on Cloudflare Workers (Streamable HTTP), no authentication required. Connect https://senad",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/bcb-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:28.004Z",
+          "excerpt": "Banco Central do Brasil (BCB) — SGS MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade BC Banco Central do Brasil (BCB) — SGS MCP sidneybissoli/bcb-br-mcp · bcb.sidneybissoli.com Brazilian Central Bank (BCB): SGS time series, Focus market expectations (Olinda API) and PTAX exchange rates — read-only tools with statistics (variation, correlation, deflation) and a provenance block on every response. ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/apify",
+          "retrieved_at": "2026-12-19T11:25:28.029Z",
+          "excerpt": "Apify · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Apify apify · apify.com Web scraping and automation platform. Run scrapers, extract structured data, and automate browser-based workflows. Tools 8 Last checked October 15, 2026 search-actors Search the Apify Store to FIND and DISCOVER what scraping tools/Actors exist for specific platforms or use cases. This tool provides INFORMATION about availa",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        }
+      ],
+      "rejected": [],
+      "outcomes": [],
+      "opportunity_id": "document-filing",
+      "stored_intelligence": {
+        "page_count": 40,
+        "claim_count": 65,
+        "gaps": [
+          "Missing documentation-supported capabilities: list_files, list_files"
+        ]
+      }
+    },
+    {
+      "pages": [
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+          "retrieved_at": "2026-12-19T11:24:55.370Z",
+          "excerpt": "GitHub - intuit/quickbooks-online-mcp-server: The QuickBooks MCP Server lets AI assistants access QuickBooks data via a standard interface. It uses the Model Context Protocol to expose QBO features as callable tools, enabling developers to build AI apps that fetch real-time QBO data through MCP. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship A",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+          "retrieved_at": "2026-12-19T11:24:55.463Z",
+          "excerpt": "# QuickBooks Online MCP Server\n\n<div align=\"center\">\n\n**A comprehensive Model Context Protocol (MCP) server for QuickBooks Online**\n\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)\n[![Tools](https://img.shields.io/badge/Tools-145-green.svg)](#available-tools)\n[![Entities](https://img.shields.io/badge/Entities-29-orange.svg)](#entities)\n[![Reports](https://img.shields.io/badge/Reports-11-purple.svg)](#reports)\n[![Coverage](https://img.shields.io/badge/Coverage-100%25",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/.github",
+          "retrieved_at": "2026-12-19T11:24:55.842Z",
+          "excerpt": "quickbooks-online-mcp-server/.github at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scan",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/docs",
+          "retrieved_at": "2026-12-19T11:24:56.290Z",
+          "excerpt": "quickbooks-online-mcp-server/docs at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scannin",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/scripts",
+          "retrieved_at": "2026-12-19T11:24:56.681Z",
+          "excerpt": "quickbooks-online-mcp-server/scripts at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scan",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/src",
+          "retrieved_at": "2026-12-19T11:24:56.972Z",
+          "excerpt": "quickbooks-online-mcp-server/src at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/tree/main/tests",
+          "retrieved_at": "2026-12-19T11:24:57.249Z",
+          "excerpt": "quickbooks-online-mcp-server/tests at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanni",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://github.com/intuit/quickbooks-online-mcp-server/blob/main/.env.example",
+          "retrieved_at": "2026-12-19T11:24:57.743Z",
+          "excerpt": "quickbooks-online-mcp-server/.env.example at main · intuit/quickbooks-online-mcp-server · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "quickbooks"
+        },
+        {
+          "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "retrieved_at": "2026-12-19T09:45:15.982Z",
+          "excerpt": "> Documentation index: https://developers.google.com/workspace/gmail/llms.txt\n\nGmail offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Gmail\ndata. By configuring the Gmail MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nGmail.\n\nThe Gmail MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search threads, retrieve messages and dra",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+          "retrieved_at": "2026-12-19T09:45:16.031Z",
+          "excerpt": "GitHub - GongRzhe/Gmail-MCP-Server: A Model Context Protocol (MCP) server for Gmail integration in Claude Desktop with auto authentication support. This server enables AI assistants to manage Gmail through natural language interactions. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, f",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/gmail/api/guides",
+          "retrieved_at": "2026-12-19T09:45:16.331Z",
+          "excerpt": "# Gmail API overview\n\nThe Gmail API is a RESTful API that lets you access Gmail\nmailboxes and send mail. For most web applications, the Gmail API is\nthe best choice for authorized access to a user's Gmail data and\nis suitable for various applications, such as:\n\n- Read-only mail extraction, indexing, and backup\n- Automated or programmatic message sending\n- Email account migration\n- Email organization including filtering and sorting of messages\n- Standardization of email signatures across an organ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/docs",
+          "retrieved_at": "2026-12-19T09:45:17.402Z",
+          "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "gmail"
+        },
+        {
+          "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+          "retrieved_at": "2026-12-19T09:47:26.914Z",
+          "excerpt": "> Documentation index: https://developers.google.com/workspace/drive/llms.txt\n\nDrive offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Drive\ndata. By configuring the Drive MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nDrive.\n\nThe Drive MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search files, list shared drives and file",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/main/README.md",
+          "retrieved_at": "2026-12-19T09:47:26.947Z",
+          "excerpt": "# Model Context Protocol servers\n\nThis repository is a collection of *reference implementations* for the [Model Context Protocol](https://modelcontextprotocol.io/) (MCP), as well as references to community-built servers and additional resources.\n\n> [!IMPORTANT]\n> If you are looking for a list of MCP servers, you can browse published servers on [the MCP Registry](https://registry.modelcontextprotocol.io/). The repository served by this README is dedicated to housing just the small number of refer",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://developers.google.com/workspace/drive/api/guides/about-sdk?hl=fr",
+          "retrieved_at": "2026-12-19T09:47:27.795Z",
+          "excerpt": "# Google Drive API overview\n\nThe Google Drive API lets you create apps that use Google Drive cloud storage.\nYou can develop applications that integrate with Drive, and\ncreate robust functionality in your application using the Drive API.\n\nThis diagram shows the flow between your Drive-integrated app,\nthe Drive API, and Drive:\n![](https://developers.google.com/static/workspace/drive/images/localized/drive-intro/en.svg) **Figure 1.** A Drive-integrated app uses the Drive API and OAuth 2.0 to intera",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://developers.google.com/workspace/docs",
+          "retrieved_at": "2026-12-19T09:47:28.984Z",
+          "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "google-drive"
+        },
+        {
+          "url": "https://github.com/acjlabs/receipt-extraction",
+          "retrieved_at": "2026-12-19T11:25:23.320Z",
+          "excerpt": "GitHub - ACJLabs/receipt-extraction: Work in progress: receipt and invoice extraction to structured JSON, AU GST/ABN-aware. Not available for public use yet. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Sec",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/acjlabs/receipt-extraction/main/README.md",
+          "retrieved_at": "2026-12-19T11:25:23.426Z",
+          "excerpt": "# Receipt Extraction\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\n**AU GST/ABN-aware receipt & invoice extraction** — applies documented AU entertainment/ITC tax-code\nrules per line item, returning a `tax_code`, a `confidence`, and a one-line `rationale` for each, not\njust OCR text. You supply the document; get structured JSON: ve",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/tree/main/docs",
+          "retrieved_at": "2026-12-19T11:25:23.911Z",
+          "excerpt": "receipt-extraction/docs at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and leak preventi",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/comparison.md",
+          "retrieved_at": "2026-12-19T11:25:24.292Z",
+          "excerpt": "receipt-extraction/docs/comparison.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/au-gst-receipt-extraction.md",
+          "retrieved_at": "2026-12-19T11:25:24.644Z",
+          "excerpt": "receipt-extraction/docs/au-gst-receipt-extraction.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secr",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://github.com/ACJLabs/receipt-extraction/blob/main/docs/quickstart.md",
+          "retrieved_at": "2026-12-19T11:25:24.970Z",
+          "excerpt": "receipt-extraction/docs/quickstart.md at main · ACJLabs/receipt-extraction · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, fixes, and enforcement Codespaces Cloud development environments Secure Code Security Vulnerability detection and remediation Secret Protection Secret scanning and",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ACJLabs/receipt-extraction/refs/heads/main/docs/comparison.md",
+          "retrieved_at": "2026-12-19T11:25:25.252Z",
+          "excerpt": "# Receipt Extraction vs. free and DIY alternatives\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\nTurn receipts and invoices into structured JSON — vendor, line items, tax, totals, with AU GST/ABN awareness built in. Caller-supplied documents, provider-swap vision LLM under the hood.\n\n## Paid plans\n\n**Paid plans:** none. Nothing is ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ACJLabs/receipt-extraction/refs/heads/main/docs/au-gst-receipt-extraction.md",
+          "retrieved_at": "2026-12-19T11:25:25.501Z",
+          "excerpt": "# Why AU GST rules break most receipt-extraction tools (and how to test for it)\n\n> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.\n\n*A guide for developers building bookkeeping, expense, or agentic-commerce tools that need to process\nAustralian receipts and invoices.*\n\nIf you've hooked a generic OCR or vision-LLM API up to a pile of Aust",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "com-acjlabs-receipt-extraction"
+        },
+        {
+          "url": "https://www.smithery.ai/toolkits/googledocs",
+          "retrieved_at": "2026-12-19T11:25:26.035Z",
+          "excerpt": "Google Docs · Arcade toolkit · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Docs-icon Google Docs Arcade toolkit · docs.arcade.dev The Google Docs toolkit connects Arcade to the Google Docs and Drive APIs, enabling LLMs to create, read, edit, search, and comment on documents on behalf of a connected Google account. Capabilities Document creation : Create blank documents or documents pre-populated with pl",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/upstash/context7-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.105Z",
+          "excerpt": "Context7 · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade CO Context7 upstash/context7-mcp · github.com Fetch up-to-date, version-specific documentation and code examples directly into your prompts. Enhance your coding experience by eliminating outdated information and hallucinated APIs. Simply add use context7 to your questions for accurate and relevant answers. Tools 2 Last checked October 15, 2026",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/medical-terminologies-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.140Z",
+          "excerpt": "Medical Terminologies MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade MT Medical Terminologies MCP sidneybissoli/medical-terminologies-mcp · medical.sidneybissoli.com Unified MCP server for six medical terminologies — ICD-11, LOINC, RxNorm, MeSH, ATC and the Brazilian CID-10 (Portuguese) — with authoritative WHO ICD-10→ICD-11 mapping, cross-terminology search and provenance (source, version, tim",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/ibge-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.173Z",
+          "excerpt": "IBGE Brasil MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade IB IBGE Brasil MCP sidneybissoli/ibge-br-mcp · ibge.sidneybissoli.com MCP server for the official IBGE (Brazilian Institute of Geography and Statistics) APIs. Read-only tools for live, sourced Brazilian data — geography, census, demographics, economy, and health — returning exact figures with provenance. Hosted endpoint, no key: https:/",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/microsoft/learn_mcp",
+          "retrieved_at": "2026-12-19T11:25:26.199Z",
+          "excerpt": "Microsoft Learn MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade ML Microsoft Learn MCP microsoft/learn_mcp · github.com The Microsoft Learn MCP Server is a remote MCP Server that enables clients like GitHub Copilot and other AI agents to bring trusted and up-to-date information directly from Microsoft&#x27;s official documentation. It supports streamable http transport, which is lightweight for ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/senado-br-mcp-cloudflare",
+          "retrieved_at": "2026-12-19T11:25:26.224Z",
+          "excerpt": "Senado BR MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade SB Senado BR MCP sidneybissoli/senado-br-mcp-cloudflare · senado.sidneybissoli.com Senado BR MCP Brazilian Federal Senate open data over MCP — read-only tools covering the legislative process, Senate administration, and citizen participation. Hosted on Cloudflare Workers (Streamable HTTP), no authentication required. Connect https://senad",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/bcb-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:26.264Z",
+          "excerpt": "Banco Central do Brasil (BCB) — SGS MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade BC Banco Central do Brasil (BCB) — SGS MCP sidneybissoli/bcb-br-mcp · bcb.sidneybissoli.com Brazilian Central Bank (BCB): SGS time series, Focus market expectations (Olinda API) and PTAX exchange rates — read-only tools with statistics (variation, correlation, deflation) and a provenance block on every response. ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/apify",
+          "retrieved_at": "2026-12-19T11:25:26.289Z",
+          "excerpt": "Apify · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Apify apify · apify.com Web scraping and automation platform. Run scrapers, extract structured data, and automate browser-based workflows. Tools 8 Last checked October 15, 2026 search-actors Search the Apify Store to FIND and DISCOVER what scraping tools/Actors exist for specific platforms or use cases. This tool provides INFORMATION about availa",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "receiptor-ai-receiptor-mcp"
+        },
+        {
+          "url": "https://www.smithery.ai/toolkits/googledocs",
+          "retrieved_at": "2026-12-19T11:25:27.845Z",
+          "excerpt": "Google Docs · Arcade toolkit · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Docs-icon Google Docs Arcade toolkit · docs.arcade.dev The Google Docs toolkit connects Arcade to the Google Docs and Drive APIs, enabling LLMs to create, read, edit, search, and comment on documents on behalf of a connected Google account. Capabilities Document creation : Create blank documents or documents pre-populated with pl",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/upstash/context7-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.865Z",
+          "excerpt": "Context7 · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade CO Context7 upstash/context7-mcp · github.com Fetch up-to-date, version-specific documentation and code examples directly into your prompts. Enhance your coding experience by eliminating outdated information and hallucinated APIs. Simply add use context7 to your questions for accurate and relevant answers. Tools 2 Last checked October 15, 2026",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/medical-terminologies-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.892Z",
+          "excerpt": "Medical Terminologies MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade MT Medical Terminologies MCP sidneybissoli/medical-terminologies-mcp · medical.sidneybissoli.com Unified MCP server for six medical terminologies — ICD-11, LOINC, RxNorm, MeSH, ATC and the Brazilian CID-10 (Portuguese) — with authoritative WHO ICD-10→ICD-11 mapping, cross-terminology search and provenance (source, version, tim",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/ibge-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:27.936Z",
+          "excerpt": "IBGE Brasil MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade IB IBGE Brasil MCP sidneybissoli/ibge-br-mcp · ibge.sidneybissoli.com MCP server for the official IBGE (Brazilian Institute of Geography and Statistics) APIs. Read-only tools for live, sourced Brazilian data — geography, census, demographics, economy, and health — returning exact figures with provenance. Hosted endpoint, no key: https:/",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/microsoft/learn_mcp",
+          "retrieved_at": "2026-12-19T11:25:27.959Z",
+          "excerpt": "Microsoft Learn MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade ML Microsoft Learn MCP microsoft/learn_mcp · github.com The Microsoft Learn MCP Server is a remote MCP Server that enables clients like GitHub Copilot and other AI agents to bring trusted and up-to-date information directly from Microsoft&#x27;s official documentation. It supports streamable http transport, which is lightweight for ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/senado-br-mcp-cloudflare",
+          "retrieved_at": "2026-12-19T11:25:27.981Z",
+          "excerpt": "Senado BR MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade SB Senado BR MCP sidneybissoli/senado-br-mcp-cloudflare · senado.sidneybissoli.com Senado BR MCP Brazilian Federal Senate open data over MCP — read-only tools covering the legislative process, Senate administration, and citizen participation. Hosted on Cloudflare Workers (Streamable HTTP), no authentication required. Connect https://senad",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/sidneybissoli/bcb-br-mcp",
+          "retrieved_at": "2026-12-19T11:25:28.004Z",
+          "excerpt": "Banco Central do Brasil (BCB) — SGS MCP · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade BC Banco Central do Brasil (BCB) — SGS MCP sidneybissoli/bcb-br-mcp · bcb.sidneybissoli.com Brazilian Central Bank (BCB): SGS time series, Focus market expectations (Olinda API) and PTAX exchange rates — read-only tools with statistics (variation, correlation, deflation) and a provenance block on every response. ",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        },
+        {
+          "url": "https://www.smithery.ai/servers/apify",
+          "retrieved_at": "2026-12-19T11:25:28.029Z",
+          "excerpt": "Apify · MCP · Smithery 📣 Smithery&#x27;s MCP Proxy and managed identity shut down on October 31 . See what&#x27;s changing Smithery Sign up for Arcade Apify apify · apify.com Web scraping and automation platform. Run scrapers, extract structured data, and automate browser-based workflows. Tools 8 Last checked October 15, 2026 search-actors Search the Apify Store to FIND and DISCOVER what scraping tools/Actors exist for specific platforms or use cases. This tool provides INFORMATION about availa",
+          "evidence_status": "fetched_page",
+          "from_intelligence_store": true,
+          "listing_slug": "googledrive"
+        }
+      ],
+      "rejected": [],
+      "outcomes": [],
+      "opportunity_id": "proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi",
+      "stored_intelligence": {
+        "page_count": 40,
+        "claim_count": 65,
+        "gaps": []
+      }
+    }
+  ],
+  "actions": [
+    {
+      "action": "external_research",
+      "ok": true,
+      "pages": 160,
+      "intelligence_reused": [],
+      "intelligence_researched": [
+        "quickbooks",
+        "gmail",
+        "google-drive",
+        "com-acjlabs-receipt-extraction",
+        "receiptor-ai-receiptor-mcp",
+        "app-anjal-anjal",
+        "googledrive"
+      ],
+      "enrichment_latency_ms": 33994,
+      "failures": {},
+      "latency_ms": 34024,
+      "billed": false
+    }
+  ]
+}

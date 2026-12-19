@@ -86,6 +86,9 @@ node scripts/test-intelligence-deep.js
 echo "== intelligence adaptive architecture =="
 node scripts/test-intelligence-adaptive.js
 
+echo "== assessment intelligence integration =="
+node scripts/test-assessment-intelligence.js
+
 echo "== pricing research =="
 node scripts/test-pricing-research.js
 

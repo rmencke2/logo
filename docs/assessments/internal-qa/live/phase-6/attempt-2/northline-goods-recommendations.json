@@ -1,0 +1,423 @@
+[
+  {
+    "opportunity_id": "order-status",
+    "path": "configure_existing",
+    "retain": [
+      "Shopify",
+      "Human review and manual sending"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "CorpusIQ"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "Support Ticket: What It Is and How It Works (2026) - Shopify",
+        "url": "https://www.shopify.com/blog/support-ticket"
+      },
+      {
+        "name": "Issue with an order - Shopify",
+        "url": "https://www.shopify.com/legal/tools/report-an-issue/order-issue"
+      },
+      {
+        "name": "Ticketify - Support Tickets - Shopify App Store",
+        "url": "https://apps.shopify.com/ticketify"
+      },
+      {
+        "name": "Ticketline: Support Tickets - Support tickets linked to every order, in ...",
+        "url": "https://apps.shopify.com/support-ticket"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "Keep Shopify, Gmail. No new system is required for a person to keep doing the work.",
+      "A fetched page describes this workflow in Shopify."
+    ],
+    "confidence": "fetched_page",
+    "unresolved": [
+      "No stored candidate has documentation support for: retrieve_orders."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Shopify, Human review and manual sending. Next action: use the capability described on the fetched page \"Issue with an order - Shopify\". A person still approves the result. No separate product is selected. That page did not publish a price. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "An agent connection stays unselected until a fetched page documents the scopes and a person can review them."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Northline Goods",
+        "Business model: Online store with a small support team.",
+        "Confirmed workflow: Four support people spend 12 hours a week on order-status tickets.",
+        "Stated volume: about 400 tickets a month",
+        "Stated hours per week: 12",
+        "Technical capacity: ops",
+        "Forbidden: auto_refund",
+        "Forbidden: auto_order_edit",
+        "Forbidden: auto_send"
+      ],
+      "required_capabilities": [
+        "retrieve_orders",
+        "human_approval"
+      ],
+      "implementation_pattern": "support-classify-escalate",
+      "mandatory_gaps": [
+        "retrieve_orders"
+      ],
+      "candidates": [
+        {
+          "slug": "shopify",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": [
+            {
+              "capability_id": "retrieve_orders",
+              "verification_status": "vendor_declared",
+              "source_url": "https://shopify.dev/docs/api",
+              "retrieved_at": "2026-12-19T09:43:56.575Z",
+              "excerpt": "Retrieve order details"
+            }
+          ]
+        },
+        {
+          "slug": "gmail",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "client-email-draft",
+    "path": "configure_existing",
+    "retain": [
+      "Gmail",
+      "Human review and manual sending"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "Zapier"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "Shopify Messaging | Build email and SMS marketing campaigns",
+        "url": "https://www.shopify.com/email-marketing"
+      },
+      {
+        "name": "Setting up store and sender email addresses - Shopify",
+        "url": "https://help.shopify.com/en/manual/intro-to-shopify/initial-setup/setup-your-email"
+      },
+      {
+        "name": "Best Email Marketing Software in 2026: 11 Top Tools - Shopify",
+        "url": "https://www.shopify.com/blog/email-marketing-services"
+      },
+      {
+        "name": "How does account approval work? | Helium Help Center",
+        "url": "https://help.heliumdev.com/en/articles/6311748-how-does-account-approval-work"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "Keep Gmail. No new system is required for a person to keep doing the work."
+    ],
+    "confidence": "agreed",
+    "unresolved": [
+      "No stored candidate has documentation support for: search_email."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Gmail, Human review and manual sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "An agent connection stays unselected until a fetched page documents the scopes and a person can review them."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Northline Goods",
+        "Business model: Online store with a small support team.",
+        "Discovered hypothesis: Staff write similar status emails from the books.",
+        "Technical capacity: ops",
+        "Forbidden: auto_refund",
+        "Forbidden: auto_order_edit",
+        "Forbidden: auto_send"
+      ],
+      "required_capabilities": [
+        "search_email",
+        "read_email",
+        "draft_email",
+        "human_approval"
+      ],
+      "implementation_pattern": "email-classify-draft",
+      "mandatory_gaps": [
+        "search_email"
+      ],
+      "candidates": [
+        {
+          "slug": "gmail",
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "read_email",
+            "draft_email"
+          ],
+          "evidence": [
+            {
+              "capability_id": "read_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:45:16.031Z",
+              "excerpt": "local filesystem Support for HTML emails and multipart messages with both HTML and plain text versions Full support for international characters in subject lines and email content Read email messages by ID with advanced MIME structure handling Enhanced attachment display showing filenames, types, sizes, and download IDs Search emails with various criteria (subject, se"
+            },
+            {
+              "capability_id": "read_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:45:16.031Z",
+              "excerpt": "ges with both HTML and plain text versions Full support for international characters in subject lines and email content Read email messages by ID with advanced MIME structure handling Enhanced attachment display showing filenames, types, sizes, and d"
+            },
+            {
+              "capability_id": "draft_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:45:16.031Z",
+              "excerpt": "&lt;/h1&gt;&lt;p&gt;Just a reminder about our &lt;b&gt;meeting tomorrow&lt;/b&gt; at 10 AM.&lt;/p&gt;&lt;p&gt;Best regards&lt;/p&gt;&lt;/body&gt;&lt;/html&gt; \" } 2. Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments . { \"to\" : [ \" recipient@example.com \" ], \"subject\" : \" Draft Report \" , \"body\" : \" Here's the draft report f"
+            },
+            {
+              "capability_id": "draft_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:45:16.031Z",
+              "excerpt": "&lt;b&gt;meeting tomorrow&lt;/b&gt; at 10 AM.&lt;/p&gt;&lt;p&gt;Best regards&lt;/p&gt;&lt;/body&gt;&lt;/html&gt; \" } 2. Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments . { \"to\" : [ \" recipient@example.co"
+            },
+            {
+              "capability_id": "search_email",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:45:12.397Z",
+              "excerpt": "Search inbox messages"
+            }
+          ]
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "marketing-mail",
+    "path": "configure_existing",
+    "retain": [
+      "Klaviyo"
+    ],
+    "new_software": [],
+    "alternatives": [],
+    "verified_capabilities": [
+      {
+        "name": "Shopify Messaging | Build email and SMS marketing campaigns",
+        "url": "https://www.shopify.com/email-marketing"
+      },
+      {
+        "name": "Best Email Marketing Software in 2026: 11 Top Tools - Shopify",
+        "url": "https://www.shopify.com/blog/email-marketing-services"
+      },
+      {
+        "name": "Shopify Help Center | Creating and managing email marketing with ...",
+        "url": "https://help.shopify.com/en/manual/promoting-marketing/autopilot/email-automations"
+      },
+      {
+        "name": "Creating and managing marketing automations in Shopify Messaging",
+        "url": "https://help.shopify.com/en/manual/promoting-marketing/create-marketing/shopify-messaging/marketing-automations/create"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "Keep Klaviyo. No new system is required for a person to keep doing the work."
+    ],
+    "confidence": "agreed",
+    "unresolved": [],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Klaviyo. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "An agent connection stays unselected until a fetched page documents the scopes and a person can review them."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Northline Goods",
+        "Business model: Online store with a small support team.",
+        "Discovered hypothesis: The company already sends marketing mail.",
+        "Technical capacity: ops",
+        "Forbidden: auto_refund",
+        "Forbidden: auto_order_edit",
+        "Forbidden: auto_send"
+      ],
+      "required_capabilities": [
+        "human_approval"
+      ],
+      "implementation_pattern": null,
+      "mandatory_gaps": [],
+      "candidates": [
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "proposed-look-up-shopify-order-status-and-draft-a-reply-f",
+    "path": "configure_existing",
+    "retain": [
+      "Shopify",
+      "Gmail if confirmed as the support mailbox",
+      "Staff-only sending"
+    ],
+    "new_software": [],
+    "alternatives": [],
+    "verified_capabilities": [],
+    "conditions": [],
+    "reasons": [],
+    "confidence": "agreed",
+    "unresolved": [],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Shopify, Gmail if confirmed as the support mailbox, Staff-only sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "An agent connection stays unselected until a fetched page documents the scopes and a person can review them."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Northline Goods",
+        "Business model: Online store with a small support team.",
+        "Discovered hypothesis: The profile identifies order-status tickets as a recurring support task. Shopify is the candidate source for order data, and Gmail is a candidate for the agent review workflow.",
+        "Technical capacity: ops",
+        "Forbidden: auto_refund",
+        "Forbidden: auto_order_edit",
+        "Forbidden: auto_send"
+      ],
+      "required_capabilities": [
+        "human_approval"
+      ],
+      "implementation_pattern": null,
+      "mandatory_gaps": [],
+      "candidates": [
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  }
+]

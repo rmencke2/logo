@@ -1,0 +1,357 @@
+[
+  {
+    "id": "sales-notes",
+    "current_process": "Eight account executives each spend 3 hours a week rewriting sales notes. The seller saves the final note.",
+    "bottleneck": "Sellers spend time turning rough notes into usable CRM entries. Start with seller-provided context because automated CRM retrieval is not verified for this workflow.",
+    "metrics": "Reported baseline: 24 team hours per week ($2,160 of staff time). Track minutes per note through manual save, draft acceptance rate, and factual corrections.",
+    "nodes": [
+      {
+        "id": "start",
+        "role": "trigger",
+        "label": "Seller has rough notes from a sales interaction"
+      },
+      {
+        "id": "input",
+        "role": "action",
+        "label": "Seller selects relevant facts and removes payment data before prompting; no agent connection to HubSpot"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Draft a CRM note from the supplied facts and flag unverified details"
+      },
+      {
+        "id": "review",
+        "role": "approval",
+        "label": "Seller checks accuracy, edits the note, and explicitly approves it for saving"
+      },
+      {
+        "id": "save",
+        "role": "action",
+        "label": "Seller manually saves the approved note to the correct HubSpot record"
+      },
+      {
+        "id": "saved",
+        "role": "outcome",
+        "label": "Approved note saved"
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Seller handles a rejected draft or failed save outside the drafting workflow"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "Workflow ends without a confirmed save"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "input",
+        "when": "Seller requests drafting help"
+      },
+      {
+        "from": "input",
+        "to": "draft",
+        "when": "Payment-free context is ready"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft is ready"
+      },
+      {
+        "from": "review",
+        "to": "save",
+        "when": "Seller approves the final text"
+      },
+      {
+        "from": "review",
+        "to": "exception",
+        "when": "Seller rejects the draft"
+      },
+      {
+        "from": "save",
+        "to": "saved",
+        "when": "Save is confirmed"
+      },
+      {
+        "from": "save",
+        "to": "exception",
+        "when": "Save fails"
+      },
+      {
+        "from": "exception",
+        "to": "stop",
+        "when": "Drafting workflow stops"
+      }
+    ]
+  },
+  {
+    "id": "support-drafts",
+    "current_process": "Six support staff each spend 5 hours a week drafting replies. A staff member sends each reply.",
+    "bottleneck": "Staff spend time composing replies that can draw on approved Intercom Help Center articles. Payment and refund requests stay with staff.",
+    "metrics": "Reported baseline: 30 team hours per week ($2,400 of staff time). Track time to first draft, draft acceptance, and exceptions. Target zero payment-data prompt incidents and zero automated sends or refunds.",
+    "nodes": [
+      {
+        "id": "start",
+        "role": "trigger",
+        "label": "Support staff member opens a new customer question"
+      },
+      {
+        "id": "prepare",
+        "role": "action",
+        "label": "Staff member screens the request, excludes payment data, and checks the Intercom Help Center allowlist without an agent connection"
+      },
+      {
+        "id": "eligible",
+        "role": "decision",
+        "label": "Is the question in scope and supported by an allowlisted article?"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Draft an unsent reply using only the sanitized question and approved article excerpts"
+      },
+      {
+        "id": "review",
+        "role": "approval",
+        "label": "Staff member verifies the reply against its sources, edits it, and approves the final text"
+      },
+      {
+        "id": "send",
+        "role": "action",
+        "label": "Staff member manually sends the approved reply in Intercom"
+      },
+      {
+        "id": "sent",
+        "role": "outcome",
+        "label": "Staff-approved reply sent"
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Staff handle missing guidance, payment or refund requests, rejected drafts, or failed sends outside the drafting workflow"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "Workflow ends without a confirmed send"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "prepare",
+        "when": "Staff member starts triage"
+      },
+      {
+        "from": "prepare",
+        "to": "eligible",
+        "when": "Screening and source check are complete"
+      },
+      {
+        "from": "eligible",
+        "to": "draft",
+        "when": "Yes: the request is in scope and an approved source supports the answer"
+      },
+      {
+        "from": "eligible",
+        "to": "exception",
+        "when": "No: the request is out of scope or lacks approved guidance"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft is ready"
+      },
+      {
+        "from": "review",
+        "to": "send",
+        "when": "Staff member approves the final reply"
+      },
+      {
+        "from": "review",
+        "to": "exception",
+        "when": "Staff member rejects the draft"
+      },
+      {
+        "from": "send",
+        "to": "sent",
+        "when": "Send is confirmed"
+      },
+      {
+        "from": "send",
+        "to": "exception",
+        "when": "Send fails"
+      },
+      {
+        "from": "exception",
+        "to": "stop",
+        "when": "Drafting workflow stops"
+      }
+    ]
+  },
+  {
+    "id": "billing-lookup",
+    "current_process": "Hypothesis to validate: support or finance staff leave the helpdesk to verify a customer's subscription.",
+    "bottleneck": "A manual lookup may interrupt ticket handling. Keep it with authorized Stripe users because automated subscription retrieval is not verified for this workflow.",
+    "metrics": "No reported baseline. Track lookup volume, median time to verify a plan, and the share routed for manual follow-up. Target zero payment-data prompt incidents and zero automated refunds.",
+    "nodes": [
+      {
+        "id": "start",
+        "role": "trigger",
+        "label": "A support case requires subscription plan verification"
+      },
+      {
+        "id": "lookup",
+        "role": "action",
+        "label": "Authorized staff manually check the subscription in Stripe, outside the drafting workflow"
+      },
+      {
+        "id": "verified",
+        "role": "decision",
+        "label": "Can staff verify the plan for the correct customer?"
+      },
+      {
+        "id": "plan",
+        "role": "outcome",
+        "label": "Plan is verified for staff use; no Stripe records or payment data enter a prompt"
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Authorized staff handle access problems, failed lookups, or ambiguous matches without guessing"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "No plan confirmed; case remains with staff for follow-up"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "lookup",
+        "when": "Plan verification is needed"
+      },
+      {
+        "from": "lookup",
+        "to": "verified",
+        "when": "Staff assess the lookup result"
+      },
+      {
+        "from": "verified",
+        "to": "plan",
+        "when": "Yes: customer and plan are confirmed"
+      },
+      {
+        "from": "verified",
+        "to": "exception",
+        "when": "No: lookup failed or the customer or plan could not be verified"
+      },
+      {
+        "from": "exception",
+        "to": "stop",
+        "when": "Lookup ends without verification"
+      }
+    ]
+  },
+  {
+    "id": "proposed-draft-hubspot-notes-for-sellers-to-review-and-sa",
+    "current_process": "Sellers rewrite and save their own notes. HubSpot is available, but sellers still need to confirm it is the right destination for the pilot.",
+    "bottleneck": "Test whether a structured draft reduces rewriting while preserving seller control over the text and the destination record.",
+    "metrics": "Track time from rough notes to approved save, draft acceptance, and wrong-record saves. Use the sales-notes baseline; do not count this pilot as a separate savings opportunity.",
+    "nodes": [
+      {
+        "id": "start",
+        "role": "trigger",
+        "label": "Seller volunteers a rough note for the pilot"
+      },
+      {
+        "id": "destination",
+        "role": "decision",
+        "label": "Does the seller confirm HubSpot is the correct destination for this note?"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Create a structured draft from seller-selected facts after excluding payment data; do not connect an agent to HubSpot"
+      },
+      {
+        "id": "review",
+        "role": "approval",
+        "label": "Seller checks facts and next steps, edits the draft, and approves the text and target record"
+      },
+      {
+        "id": "save",
+        "role": "action",
+        "label": "Seller manually saves the approved note to the confirmed HubSpot record"
+      },
+      {
+        "id": "saved",
+        "role": "outcome",
+        "label": "Pilot note saved by the seller"
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Seller handles a rejected draft or failed save outside the pilot"
+      },
+      {
+        "id": "stop",
+        "role": "outcome",
+        "label": "Pilot ends without a confirmed HubSpot save"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "destination",
+        "when": "Seller confirms where the note belongs"
+      },
+      {
+        "from": "destination",
+        "to": "draft",
+        "when": "Yes: HubSpot is confirmed"
+      },
+      {
+        "from": "destination",
+        "to": "stop",
+        "when": "No: HubSpot is not confirmed"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft is ready"
+      },
+      {
+        "from": "review",
+        "to": "save",
+        "when": "Seller approves the final note and target record"
+      },
+      {
+        "from": "review",
+        "to": "exception",
+        "when": "Seller rejects the draft"
+      },
+      {
+        "from": "save",
+        "to": "saved",
+        "when": "Save is confirmed"
+      },
+      {
+        "from": "save",
+        "to": "exception",
+        "when": "Save fails"
+      },
+      {
+        "from": "exception",
+        "to": "stop",
+        "when": "Pilot ends for this note"
+      }
+    ]
+  }
+]

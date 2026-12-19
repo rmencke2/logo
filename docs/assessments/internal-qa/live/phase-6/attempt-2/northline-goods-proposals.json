@@ -1,0 +1,362 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-look-up-shopify-order-status-and-draft-a-reply-f",
+      "title": "Look up Shopify order status and draft a reply for review",
+      "objective": "Reduce the time support staff spend answering order-status tickets without giving the tool permission to change orders.",
+      "proposal": "Pilot a read-only Shopify lookup that shows verified order and fulfillment details and prepares a reply. The support agent checks the recipient and status, then sends the reply manually.",
+      "approach": "Within the 60-day horizon, start with cases that match a single verified order. Route ambiguous matches, missing status, and delivery exceptions to an agent. Compare handling time and draft correction rates against the existing process before expanding.",
+      "relevance": {
+        "fields": [
+          "goals.0",
+          "workflows.order-status.statement",
+          "workflows.order-status.volume",
+          "stack.0.name",
+          "stack.2.name"
+        ],
+        "reason": "The profile identifies order-status tickets as a recurring support task. Shopify is the candidate source for order data, and Gmail is a candidate for the agent review workflow."
+      },
+      "context": [
+        "Treat the 12 hours per week as the team total, not 12 hours per person."
+      ],
+      "assumptions": [
+        "Gmail may be part of the support workflow; confirm this before integrating it."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "How do agents verify that a requester is entitled to see an order's details?",
+        "Which order and fulfillment fields are reliable enough to use in a reply?",
+        "Where are order-status tickets handled today, and how long do straightforward cases take?"
+      ],
+      "constraints": [
+        "Grant only the Shopify read permissions needed for status lookup; do not enable refunds, order edits, or automatic sending.",
+        "Verify EU data residency for any in-scope processing, storage, and logs using vendor documentation or contractual evidence before using live customer data.",
+        "Confirm current software spend and incremental costs before committing against the USD 800 monthly budget."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.order-status.statement",
+            "value": "Four support people spend 12 hours a week on order-status tickets."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.order-status.volume",
+            "value": "about 400 tickets a month"
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Four support people spend 12 hours a week on order-status tickets.",
+        "about 400 tickets a month"
+      ],
+      "problem": "The profile identifies order-status tickets as a recurring support task. Shopify is the candidate source for order data, and Gmail is a candidate for the agent review workflow.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "proposed-test-reusable-gmail-drafts-for-non-status-suppor",
+      "title": "Test reusable Gmail drafts for non-status support replies",
+      "objective": "Find out whether reusable drafts would save agents time on a separate support task.",
+      "proposal": "Review a small sample of non-order-status support messages. If a recurring reply type emerges, test one manually reviewed template before adding any integration.",
+      "approach": "Test one template and track whether it reduces composition time without increasing corrections. Exclude order-status tickets from the comparison so the same benefit is not counted twice.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.2.name",
+          "forbidden.2"
+        ],
+        "reason": "A small online-store support team with Gmail in its stack is a plausible fit for reusable replies, and manual sending preserves the stated restriction. The profile does not establish that Gmail handles support or that non-status replies repeat."
+      },
+      "context": [],
+      "assumptions": [
+        "At least one non-status reply type may repeat often enough to justify a template."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "Does the support team handle non-status messages in Gmail?",
+        "Which replies recur often enough to template, and how much editing would agents still need?"
+      ],
+      "constraints": [
+        "Agents review and send every reply manually.",
+        "Keep the benefit unquantified until baseline effort is measured."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.2.name",
+              "forbidden.2"
+            ],
+            "reason": "A small online-store support team with Gmail in its stack is a plausible fit for reusable replies, and manual sending preserves the stated restriction. The profile does not establish that Gmail handles support or that non-status replies repeat."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "A small online-store support team with Gmail in its stack is a plausible fit for reusable replies, and manual sending preserves the stated restriction. The profile does not establish that Gmail handles support or that non-status replies repeat.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-check-whether-shopify-and-google-sheet-need-reco",
+      "title": "Check whether Shopify and Google Sheet need reconciliation",
+      "objective": "Determine whether a read-only comparison would catch discrepancies in product or inventory records.",
+      "proposal": "Ask what the Google Sheet tracks. If it duplicates product or inventory records from Shopify and staff rely on both, compare a small sample using a stable product identifier and report differences for manual review.",
+      "approach": "Start with a manual sample. Consider a recurring exception report only if the sample shows actionable differences and someone owns their resolution.",
+      "relevance": {
+        "fields": [
+          "industry",
+          "stack.0.name",
+          "stack.3.name"
+        ],
+        "reason": "For an ecommerce business using Shopify and a spreadsheet, overlap in product or inventory data is worth checking. The profile does not identify what the sheet contains or establish that discrepancies exist."
+      },
+      "context": [],
+      "assumptions": [
+        "The sheet may contain records that can be matched to Shopify products or variants."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "What does the sheet track, and does it overlap with Shopify?",
+        "If both sources hold the same data, which is authoritative and who resolves differences?"
+      ],
+      "constraints": [
+        "Keep the comparison read-only; do not sync changes back automatically.",
+        "Do not estimate savings without a measured baseline."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "industry",
+              "stack.0.name",
+              "stack.3.name"
+            ],
+            "reason": "For an ecommerce business using Shopify and a spreadsheet, overlap in product or inventory data is worth checking. The profile does not identify what the sheet contains or establish that discrepancies exist."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "For an ecommerce business using Shopify and a spreadsheet, overlap in product or inventory data is worth checking. The profile does not identify what the sheet contains or establish that discrepancies exist.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-defer-changes-to-marketing-email",
+      "title": "Defer changes to marketing email",
+      "objective": "Keep the support pilot separate from any marketing-email tooling decision.",
+      "proposal": "Leave Klaviyo and any existing marketing processes unchanged during the pilot. Revisit only if the team confirms an active marketing workflow and identifies a specific improvement to make.",
+      "approach": "Exclude campaign tooling and send permissions from the support pilot. If a separate marketing need is confirmed later, evaluate it on its own merits.",
+      "relevance": {
+        "fields": [
+          "stack.1.name",
+          "goals.0",
+          "forbidden.2"
+        ],
+        "reason": "Klaviyo is listed, but its presence does not establish that campaigns are active or that marketing needs new tooling. The stated goal concerns order-status support, and the pilot must not send messages automatically."
+      },
+      "context": [],
+      "assumptions": [],
+      "confidence": "high",
+      "validation_questions": [
+        "Is Klaviyo currently used for marketing email, and if so, is there a specific manual task worth improving?"
+      ],
+      "constraints": [
+        "Do not introduce automatic sending.",
+        "Do not assume campaign volume, current spend, or savings."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "stack.1.name",
+            "value": "Klaviyo"
+          }
+        }
+      ],
+      "classification": "deferred",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Klaviyo"
+      ],
+      "problem": "Klaviyo is listed, but its presence does not establish that campaigns are active or that marketing needs new tooling. The stated goal concerns order-status support, and the pilot must not send messages automatically.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_deferred",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "CUSTOMER_FACT",
+      "reason": "Deferred. The business question stays open."
+    }
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review"
+      },
+      {
+        "title": "Test reusable Gmail drafts for non-status support replies"
+      },
+      {
+        "title": "Check whether Shopify and Google Sheet need reconciliation"
+      },
+      {
+        "title": "Defer changes to marketing email"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Test reusable Gmail drafts for non-status support replies",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Check whether Shopify and Google Sheet need reconciliation",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Defer changes to marketing email",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "duplicate_of": null
+      },
+      {
+        "title": "Test reusable Gmail drafts for non-status support replies",
+        "duplicate_of": null
+      },
+      {
+        "title": "Check whether Shopify and Google Sheet need reconciliation",
+        "duplicate_of": null
+      },
+      {
+        "title": "Defer changes to marketing email",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Test reusable Gmail drafts for non-status support replies",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Check whether Shopify and Google Sheet need reconciliation",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Defer changes to marketing email",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "priority": "candidate"
+      },
+      {
+        "title": "Test reusable Gmail drafts for non-status support replies",
+        "priority": "candidate"
+      },
+      {
+        "title": "Check whether Shopify and Google Sheet need reconciliation",
+        "priority": "candidate"
+      },
+      {
+        "title": "Defer changes to marketing email",
+        "priority": "later"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Test reusable Gmail drafts for non-status support replies",
+        "classification": "discovered",
+        "status": "accepted"
+      },
+      {
+        "title": "Check whether Shopify and Google Sheet need reconciliation",
+        "classification": "discovered",
+        "status": "accepted"
+      },
+      {
+        "title": "Defer changes to marketing email",
+        "classification": "deferred",
+        "status": "accepted"
+      }
+    ]
+  }
+}

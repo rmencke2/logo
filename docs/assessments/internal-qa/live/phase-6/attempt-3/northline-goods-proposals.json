@@ -1,0 +1,255 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-give-support-staff-read-only-order-status-in-sho",
+      "title": "Give support staff read-only order status in Shopify",
+      "objective": "Reduce the time staff spend looking up order status without giving an assistant permission to change orders.",
+      "proposal": "Pilot a staff-only lookup that shows fulfillment status and available tracking details for a verified order. Keep the reply in Gmail under staff control.",
+      "approach": "Within the 60-day horizon, measure handling time on a sample of current tickets, then pilot the lookup with limited access. Compare handling time and answer accuracy before expanding. Route missing or conflicting status information to staff.",
+      "relevance": {
+        "fields": [
+          "workflows.order-status.statement",
+          "workflows.order-status.volume",
+          "stack.0.name",
+          "stack.2.name",
+          "goals.0"
+        ],
+        "reason": "The profile identifies recurring order-status work and names Shopify and Gmail. A read-only lookup directly addresses the stated goal without adding order-edit permissions."
+      },
+      "context": [
+        "Treat the reported 12 hours per week as the team's total, not as 12 hours per person. Time saved has not been measured."
+      ],
+      "assumptions": [
+        "Shopify has enough fulfillment and tracking data to answer at least some requests without checking another system."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "How do staff verify that the requester is entitled to see an order's status?",
+        "Which ticket types can staff answer from Shopify alone, and which require a carrier or warehouse check?",
+        "What read-only access and EU data-handling guarantees can the proposed tools provide?"
+      ],
+      "constraints": [
+        "No automatic refunds, order edits, or sending.",
+        "Limit access to the order fields needed for status lookup.",
+        "Verify EU data residency before processing live customer data.",
+        "Check recurring cost against the USD 800 monthly budget before rollout."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.order-status.statement",
+            "value": "Four support people spend 12 hours a week on order-status tickets."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.order-status.volume",
+            "value": "about 400 tickets a month"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "goals.0",
+            "value": "Answer order status without an agent that edits orders"
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Four support people spend 12 hours a week on order-status tickets.",
+        "about 400 tickets a month",
+        "Answer order status without an agent that edits orders"
+      ],
+      "problem": "The profile identifies recurring order-status work and names Shopify and Gmail. A read-only lookup directly addresses the stated goal without adding order-edit permissions.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "proposed-test-reusable-gmail-drafts-for-common-status-rep",
+      "title": "Test reusable Gmail drafts for common status replies",
+      "objective": "Find out whether reusable wording reduces reply-writing time while keeping staff in charge of what gets sent.",
+      "proposal": "Test a few Gmail templates populated only with facts staff have verified. Leave ambiguous cases and any delivery promises to staff.",
+      "approach": "Review a sample of replies, start with staff-selected templates for the most repeatable cases, and measure writing time and correction rates before considering draft automation.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.2.name",
+          "workflows.order-status.volume",
+          "forbidden.2"
+        ],
+        "reason": "A small support team handling recurring order-status requests may reuse similar wording. Gmail is already in the stack, and staff-reviewed drafts respect the restriction on automatic sending."
+      },
+      "context": [
+        "This is a separate step in the same workflow as the Shopify lookup. Measure its incremental effect rather than counting the reported workload twice."
+      ],
+      "assumptions": [
+        "Some status replies follow a repeatable pattern; the profile does not say whether templates already exist."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "Do staff already use Gmail templates or saved replies?",
+        "Which replies need little editing, and which require individualized judgment?",
+        "How much handling time goes to writing once the order status is known?"
+      ],
+      "constraints": [
+        "Staff must verify the recipient and order details and send the reply manually.",
+        "Do not insert unverified delivery dates or promises.",
+        "Verify EU data residency before adding any draft-processing service."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "stack.2.name",
+            "value": "Gmail"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "forbidden.2",
+            "value": "auto_send"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.2.name",
+              "workflows.order-status.volume",
+              "forbidden.2"
+            ],
+            "reason": "A small support team handling recurring order-status requests may reuse similar wording. Gmail is already in the stack, and staff-reviewed drafts respect the restriction on automatic sending."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Gmail",
+        "auto_send"
+      ],
+      "problem": "A small support team handling recurring order-status requests may reuse similar wording. Gmail is already in the stack, and staff-reviewed drafts respect the restriction on automatic sending.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "CUSTOMER_FACT",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    }
+  ],
+  "rejected": [
+    {
+      "title": "Keep marketing email out of the support pilot",
+      "reasons": [
+        "Assumptions are missing."
+      ],
+      "problem": null
+    }
+  ],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Give support staff read-only order status in Shopify"
+      },
+      {
+        "title": "Test reusable Gmail drafts for common status replies"
+      },
+      {
+        "title": "Keep marketing email out of the support pilot"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Give support staff read-only order status in Shopify",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Test reusable Gmail drafts for common status replies",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Keep marketing email out of the support pilot",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Give support staff read-only order status in Shopify",
+        "duplicate_of": null
+      },
+      {
+        "title": "Test reusable Gmail drafts for common status replies",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Give support staff read-only order status in Shopify",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Test reusable Gmail drafts for common status replies",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Give support staff read-only order status in Shopify",
+        "priority": "candidate"
+      },
+      {
+        "title": "Test reusable Gmail drafts for common status replies",
+        "priority": "candidate"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Give support staff read-only order status in Shopify",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Test reusable Gmail drafts for common status replies",
+        "classification": "discovered",
+        "status": "accepted"
+      },
+      {
+        "title": "Keep marketing email out of the support pilot",
+        "classification": null,
+        "status": "rejected"
+      }
+    ]
+  }
+}

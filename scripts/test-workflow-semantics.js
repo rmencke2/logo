@@ -142,4 +142,30 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 assert.ok(manifest.blocked.includes('client-email-draft is missing a decision node'));
 assertOk({ workflows: [linear] }, 'reproduced linear client email');
 
+const aliasedProcess = graph('sales-notes', [
+  { id: 't', role: 'trigger', label: 'A seller opens a HubSpot record' },
+  { id: 'd', role: 'process', label: 'Draft an unsaved CRM note' },
+  { id: 'p', role: 'approval', label: 'The seller approves the note before saving' },
+  { id: 'x', role: 'action', label: 'Stop without saving the note' },
+  { id: 'o', role: 'outcome', label: 'The approved note is saved by the seller' },
+], [edge('t', 'd'), edge('d', 'p'), edge('p', 'o', 'approved'), edge('p', 'x', 'rejected')]);
+assertOk({ workflows: [aliasedProcess] }, 'process role and stop path normalize');
+
+const recordedException = graph('supplier-bills', [
+  { id: 't', role: 'trigger', label: 'A supplier bill arrives' },
+  { id: 'd', role: 'decision', label: 'Is this an unpaid supplier bill, a sales invoice, or a paid expense?' },
+  { id: 'invoice', role: 'action', label: 'Route the sales invoice to accounts receivable review' },
+  { id: 'expense', role: 'action', label: 'Route the paid expense receipt to expense review' },
+  { id: 'p', role: 'approval', label: 'The bookkeeper approves posting the supplier bill' },
+  { id: 'stop', role: 'action', label: 'Record the exception and close the item without posting' },
+  { id: 'post', role: 'action', label: 'The bookkeeper manually posts the approved supplier bill' },
+  { id: 'done', role: 'outcome', label: 'The item is closed with its disposition' },
+], [
+  edge('t', 'd'), edge('d', 'p', 'unpaid supplier bill'), edge('d', 'invoice', 'sales invoice'),
+  edge('d', 'expense', 'paid expense'), edge('p', 'post', 'approve'), edge('p', 'stop', 'reject'),
+  edge('invoice', 'done'), edge('expense', 'done'), edge('post', 'done'),
+  edge('stop', 'done', 'Exception recorded'),
+]);
+assertOk({ workflows: [recordedException] }, 'recorded exception becomes an exception node');
+
 console.log('workflow semantics ok');

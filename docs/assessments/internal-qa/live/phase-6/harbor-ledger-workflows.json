@@ -1,0 +1,322 @@
+[
+  {
+    "id": "supplier-bills",
+    "current_process": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online. This workflow covers only unpaid supplier bills, not sales invoices or receipts for expenses already paid.",
+    "bottleneck": "Manual rekeying. Automated field extraction and unpaid bill creation are not verified for the selected setup, so the pilot uses a standard draft outside the ledger.",
+    "metrics": "Baseline: about 80 supplier bills per month and 6 hours per week for the combined bill-and-receipt workflow. During the 30-day pilot, measure staff minutes per bill, exception rate, and days from receipt to posting.",
+    "nodes": [
+      {
+        "id": "intake",
+        "role": "trigger",
+        "label": "Supplier document arrives in Gmail or is placed in Google Drive"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Prepare an off-ledger draft in Google Drive with the source link, vendor, bill number, bill and due dates, line items, and total"
+      },
+      {
+        "id": "approve",
+        "role": "approval",
+        "label": "Bookkeeper checks the draft against the source, confirms it is an unpaid supplier bill, checks for duplicates, and explicitly approves posting"
+      },
+      {
+        "id": "post",
+        "role": "action",
+        "label": "Bookkeeper manually posts the approved bill as unpaid in QuickBooks Online; no payment is made"
+      },
+      {
+        "id": "hold",
+        "role": "exception",
+        "label": "Record why approval was withheld: unreadable source, missing details, unknown vendor, duplicate, or wrong document type"
+      },
+      {
+        "id": "post-error",
+        "role": "exception",
+        "label": "Record the posting error and have the bookkeeper verify whether a bill exists before any retry"
+      },
+      {
+        "id": "posted",
+        "role": "outcome",
+        "label": "Unpaid supplier bill confirmed in QuickBooks Online"
+      },
+      {
+        "id": "unposted",
+        "role": "outcome",
+        "label": "Stopped without posting; item held for follow-up"
+      },
+      {
+        "id": "reconcile",
+        "role": "outcome",
+        "label": "Posting attempt stopped pending reconciliation"
+      }
+    ],
+    "edges": [
+      {
+        "from": "intake",
+        "to": "draft",
+        "when": "Document ready for intake"
+      },
+      {
+        "from": "draft",
+        "to": "approve",
+        "when": "Draft and source available for review"
+      },
+      {
+        "from": "approve",
+        "to": "post",
+        "when": "Bookkeeper explicitly approves posting"
+      },
+      {
+        "from": "approve",
+        "to": "hold",
+        "when": "Bookkeeper withholds approval"
+      },
+      {
+        "from": "hold",
+        "to": "unposted",
+        "when": "Reason recorded"
+      },
+      {
+        "from": "post",
+        "to": "posted",
+        "when": "Saved bill confirmed"
+      },
+      {
+        "from": "post",
+        "to": "post-error",
+        "when": "Save fails or result is unclear"
+      },
+      {
+        "from": "post-error",
+        "to": "reconcile",
+        "when": "Error recorded; no retry attempted"
+      }
+    ]
+  },
+  {
+    "id": "client-email-draft",
+    "current_process": "Staff may write similar client status emails; the current process and message volume are unconfirmed.",
+    "bottleneck": "Finding relevant context and rewriting common updates may take time. Staff locate the context manually in Gmail; automated search is not assumed.",
+    "metrics": "Baseline not established. Track drafts per week, median time to first draft, share accepted with minor or no edits, and any unintended sends.",
+    "nodes": [
+      {
+        "id": "request",
+        "role": "trigger",
+        "label": "Staff identifies a routine client update or reply to draft"
+      },
+      {
+        "id": "context",
+        "role": "action",
+        "label": "Staff opens the relevant Gmail thread and gathers the confirmed facts"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Use a reusable outline to prepare an unsent Gmail draft"
+      },
+      {
+        "id": "review",
+        "role": "approval",
+        "label": "Staff verifies the recipient, facts, and attachments and approves the draft for their own use"
+      },
+      {
+        "id": "hold",
+        "role": "exception",
+        "label": "Record missing context, sensitive requests, or review issues for staff follow-up"
+      },
+      {
+        "id": "ready",
+        "role": "outcome",
+        "label": "Reviewed draft remains unsent; only staff can send it outside this workflow"
+      },
+      {
+        "id": "held",
+        "role": "outcome",
+        "label": "Item held without sending"
+      }
+    ],
+    "edges": [
+      {
+        "from": "request",
+        "to": "context",
+        "when": "Staff starts the draft"
+      },
+      {
+        "from": "context",
+        "to": "draft",
+        "when": "Routine message with sufficient context"
+      },
+      {
+        "from": "context",
+        "to": "hold",
+        "when": "Context is missing or the request needs separate handling"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft is ready for review"
+      },
+      {
+        "from": "review",
+        "to": "ready",
+        "when": "Staff approves the draft"
+      },
+      {
+        "from": "review",
+        "to": "hold",
+        "when": "Staff withholds approval"
+      },
+      {
+        "from": "hold",
+        "to": "held",
+        "when": "Issue recorded"
+      }
+    ]
+  },
+  {
+    "id": "document-filing",
+    "current_process": "Source documents may be spread across Gmail and Google Drive; current filing practices and retrieval time are unconfirmed.",
+    "bottleneck": "Staff may have to look in multiple places for a document. Start with manual intake and consistent folders rather than assuming automated file listing.",
+    "metrics": "Baseline not established. Measure median retrieval time for a sample of documents, share filed under the correct client and month, and number held for clarification.",
+    "nodes": [
+      {
+        "id": "intake",
+        "role": "trigger",
+        "label": "Staff receives a Gmail attachment or finds an unfiled document in Google Drive"
+      },
+      {
+        "id": "identify",
+        "role": "action",
+        "label": "Identify the client, accounting month, and document type from the source"
+      },
+      {
+        "id": "verify",
+        "role": "approval",
+        "label": "Staff confirms the client and month and checks for an existing copy before filing"
+      },
+      {
+        "id": "file",
+        "role": "action",
+        "label": "Staff files the document in the correct client and month folder in Google Drive using a consistent filename, without changing sharing permissions"
+      },
+      {
+        "id": "hold",
+        "role": "exception",
+        "label": "Record unclear ownership, ambiguous month, potential duplicate, or a filing error for follow-up"
+      },
+      {
+        "id": "filed",
+        "role": "outcome",
+        "label": "Source document retrievable from the verified client and month folder"
+      },
+      {
+        "id": "held",
+        "role": "outcome",
+        "label": "Filing not completed; item held for follow-up"
+      }
+    ],
+    "edges": [
+      {
+        "from": "intake",
+        "to": "identify",
+        "when": "Document selected for filing"
+      },
+      {
+        "from": "identify",
+        "to": "verify",
+        "when": "Source and proposed destination ready for review"
+      },
+      {
+        "from": "verify",
+        "to": "file",
+        "when": "Staff confirms the destination and approves filing"
+      },
+      {
+        "from": "verify",
+        "to": "hold",
+        "when": "Staff withholds approval"
+      },
+      {
+        "from": "file",
+        "to": "filed",
+        "when": "File verified in the destination folder"
+      },
+      {
+        "from": "file",
+        "to": "hold",
+        "when": "Filing fails"
+      },
+      {
+        "from": "hold",
+        "to": "held",
+        "when": "Issue recorded"
+      }
+    ]
+  },
+  {
+    "id": "proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi",
+    "current_process": "The bookkeeper manually retypes supplier bills into QuickBooks Online. A separate review queue is proposed, not an established practice.",
+    "bottleneck": "The bookkeeper captures bill details during entry. Test whether a standard review queue reduces total staff effort before counting any time savings. This is the same bill workload as the supplier-bills opportunity.",
+    "metrics": "During the 30-day pilot, track preparation and review minutes per bill, the share of drafts requiring corrections, and the number of drafts held. Do not add these savings to the supplier-bills estimate.",
+    "nodes": [
+      {
+        "id": "intake",
+        "role": "trigger",
+        "label": "A source document is placed in the Google Drive supplier-bill intake folder"
+      },
+      {
+        "id": "prepare",
+        "role": "action",
+        "label": "Prepare a field summary and source link in the Google Drive review queue, outside QuickBooks Online"
+      },
+      {
+        "id": "review",
+        "role": "approval",
+        "label": "Bookkeeper verifies the source and accepts the draft only if it represents an unpaid supplier bill, not a sales invoice or a paid expense"
+      },
+      {
+        "id": "hold",
+        "role": "exception",
+        "label": "Record the reason a draft was rejected or held for clarification"
+      },
+      {
+        "id": "ready",
+        "role": "outcome",
+        "label": "Reviewed draft ready for separate manual posting by the bookkeeper; no ledger entry created here"
+      },
+      {
+        "id": "held",
+        "role": "outcome",
+        "label": "Draft held without a ledger entry"
+      }
+    ],
+    "edges": [
+      {
+        "from": "intake",
+        "to": "prepare",
+        "when": "Document queued for preparation"
+      },
+      {
+        "from": "prepare",
+        "to": "review",
+        "when": "Summary and source ready for review"
+      },
+      {
+        "from": "review",
+        "to": "ready",
+        "when": "Bookkeeper accepts the draft"
+      },
+      {
+        "from": "review",
+        "to": "hold",
+        "when": "Bookkeeper rejects or holds the draft"
+      },
+      {
+        "from": "hold",
+        "to": "held",
+        "when": "Reason recorded"
+      }
+    ]
+  }
+]

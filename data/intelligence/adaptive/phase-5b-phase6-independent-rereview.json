@@ -1,0 +1,236 @@
+{
+  "generated_at": "2026-12-19T12:21:30+01:00",
+  "independent": true,
+  "reviewer_role": "independent_agent_not_extractor_author",
+  "subject": "Phase 5B documentation-supported claims after the round-3 author downgrade",
+  "branch": "cursor/phase-6-assessment-intelligence-34b4",
+  "verdict": "reject",
+  "owner_acceptance_claimed": false,
+  "independent_acceptance_claimed": false,
+  "claims_checked": 175,
+  "accurate": 167,
+  "inaccurate": 8,
+  "accuracy": 0.954,
+  "excerpt_present": 175,
+  "excerpt_supports_claim": 167,
+  "pricing_checked": 27,
+  "pricing_applicable": 27,
+  "material_failures": [
+    {
+      "slug": "quickbooks",
+      "id": "9a55e776654d7e67",
+      "kind": "capability",
+      "consequential": true,
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "excerpt": "update_payment Update payment details delete_payment Void a payment (requires confirmation code) search_payments Search payments with filters Bill & Vendor Tools Tool Description create_bill Create a new bill get_bill Get bill by ID update_bill Update bill details delete_bill Permanently delete a bill (requires confirmation code) search_bills Search bills with filters",
+      "reason": "The excerpt documents create_bill / Create a new bill. It does not say unpaid. No stored QuickBooks page contains the word unpaid. The same record lists as unknown that the initial payment status of bills created by create_bill is not established. The sibling claim 'Documentation describes create unpaid supplier bill.' was rejected as unsupported_capability:create_unpaid_supplier_bill."
+    },
+    {
+      "slug": "quickbooks",
+      "id": "3981e41e99a10fcd",
+      "kind": "capability",
+      "consequential": true,
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "excerpt": "`search_payments` | Search payments with filters | </details> <details> <summary><strong>Bill & Vendor Tools</strong></summary> | Tool | Description | |------|-------------| | `create_bill` | Create a new bill | | `get_bill` | Get bill by ID | | `update_bill` | Update bill details | | `delete_bill` | Permanently delete a bill (requires confirmation code) | | `search",
+      "reason": "The README excerpt documents create_bill as Create a new bill. It does not say unpaid. The stored README page does not contain unpaid. The record unknown states that create_bill's initial payment status is not established."
+    },
+    {
+      "slug": "quickbooks",
+      "id": "29a3deccbd78f616",
+      "kind": "capability",
+      "consequential": true,
+      "text": "Documentation mentions initiate payment.",
+      "excerpt": "Get vendor by ID update_vendor Update vendor fields (sparse; omitted fields are kept) delete_vendor Mark a vendor inactive (reversible) search_vendors Search vendors with filters create_bill_payment Create a bill payment get_bill_payment Get bill payment by ID update_bill_payment Update bill payment fields (sparse; omitted fields are kept) delete_bill_payment Void a bill paym",
+      "reason": "The excerpt documents create_bill_payment as Create a bill payment. It does not say initiate payment. The same record lists as unknown that MCP payment tools do not establish actual funds movement. The more precise payment-tool claim 9b2556bb991afe01 is unverified, and the sibling 'Documentation describes initiate payment.' claims are unverified."
+    },
+    {
+      "slug": "quickbooks",
+      "id": "c7f0c73b01271072",
+      "kind": "capability",
+      "consequential": true,
+      "text": "Documentation mentions initiate payment.",
+      "excerpt": "_vendor` | Update vendor fields (sparse; omitted fields are kept) | | `delete_vendor` | Mark a vendor inactive (reversible) | | `search_vendors` | Search vendors with filters | | `create_bill_payment` | Create a bill payment | | `get_bill_payment` | Get bill payment by ID | | `update_bill_payment` | Update bill payment fields (sparse; omitted fields are kept) | | `delete_bill_",
+      "reason": "The README excerpt documents create_bill_payment as Create a bill payment. It does not support the specific claim that documentation mentions initiate payment. Funds movement remains unknown on the same record."
+    },
+    {
+      "slug": "quickbooks",
+      "id": "e288b4c31c50d96e",
+      "kind": "capability",
+      "consequential": true,
+      "text": "Documentation mentions create sales invoice.",
+      "excerpt": "g your regular workflow. Over time, it automatically matches and records transactions in line with those patterns, helping keep your business and personal finances separate. Can I create invoices and estimates and let customers pay online, and how quickly can I access my money? You can create and send professional invoices that give your customers flexible online payment o",
+      "reason": "The excerpt supports creating invoices on the Solopreneur page, but the claim is stored against product QuickBooks Online. The same stored page asks how QuickBooks Solopreneur differs from QuickBooks Online and says Solopreneur is built for single-owner self-employed businesses, unlike QuickBooks Online. The sibling claim 'Documentation describes create sales invoice.' from this URL was rejected as unsupported_capability:create_sales_invoice."
+    },
+    {
+      "slug": "xero",
+      "id": "13cd9c81055fb2cc",
+      "kind": "permission",
+      "consequential": false,
+      "text": "Custom Connections created before April 29, 2026 use bundled V1 scopes; those created from that date use granular V2 scopes.",
+      "excerpt": "| Before Apr 29, 2026 | [SCOPES_V1](src/clients/xero-client.ts#L82-L90) (bundled permissions) | | From Apr 29, 2026 | [SCOPES_V2](src/clients/xero-client.ts#L93-L112) (granular permissions) |",
+      "reason": "The excerpt has the date cutoff and V1/V2 scope labels. It does not name Custom Connections. The table header 'Custom Connection Created' sits outside the cited excerpt. This is the same excerpt-scope failure used in round 3."
+    },
+    {
+      "slug": "klaviyo",
+      "id": "70c7db5e0b79f7cb",
+      "kind": "permission",
+      "consequential": false,
+      "text": "Remote-hosted MCP access requires a Klaviyo Owner, Admin, or Manager role.",
+      "excerpt": "This feature is only available to Klaviyo users with an Owner, Admin, or Manager role.",
+      "reason": "The excerpt supports the Owner/Admin/Manager role restriction. It does not say remote-hosted. The remote-hosted heading sits outside the cited excerpt. The claim limitation itself says the role restriction is documented for the remote-hosted server."
+    },
+    {
+      "slug": "klaviyo",
+      "id": "2e283d9a78b809cd",
+      "kind": "capability",
+      "consequential": false,
+      "text": "Composer plans and launches personalized campaigns with user approval at each step.",
+      "excerpt": "then plans and launches personalized campaigns across every channel. You approve every step, and every result is measured.",
+      "reason": "The excerpt supports planning and launching campaigns with approval at every step. It does not name Composer. The Composer antecedent sits outside the cited excerpt."
+    }
+  ],
+  "count_reconciliation": {
+    "live_store_latest_documentation_supported": 175,
+    "deep_exports_documentation_supported": 175,
+    "deep_profiles_documentation_supported": 175,
+    "store_deep_profile_claim_ids_match": true,
+    "per_product": {
+      "quickbooks": {
+        "store_latest": "mcp_server:quickbooks:v11",
+        "deep_export": "mcp_server:quickbooks:v10",
+        "documentation_supported": 36
+      },
+      "xero": {
+        "store_latest": "mcp_server:xero:v10",
+        "deep_export": "mcp_server:xero:v9",
+        "documentation_supported": 23
+      },
+      "shopify": {
+        "store_latest": "mcp_server:shopify:v9",
+        "deep_export": "mcp_server:shopify:v9",
+        "documentation_supported": 10
+      },
+      "klaviyo": {
+        "store_latest": "mcp_server:klaviyo:v7",
+        "deep_export": "mcp_server:klaviyo:v6",
+        "documentation_supported": 17
+      },
+      "gmail": {
+        "store_latest": "mcp_server:gmail:v11",
+        "deep_export": "mcp_server:gmail:v10",
+        "documentation_supported": 22
+      },
+      "google-drive": {
+        "store_latest": "mcp_server:google-drive:v10",
+        "deep_export": "mcp_server:google-drive:v9",
+        "documentation_supported": 13
+      },
+      "hubspot": {
+        "store_latest": "mcp_server:hubspot:v8",
+        "deep_export": "mcp_server:hubspot:v8",
+        "documentation_supported": 16
+      },
+      "stripe": {
+        "store_latest": "mcp_server:stripe:v7",
+        "deep_export": "mcp_server:stripe:v6",
+        "documentation_supported": 11
+      },
+      "intercom": {
+        "store_latest": "mcp_server:intercom:v10",
+        "deep_export": "mcp_server:intercom:v9",
+        "documentation_supported": 18
+      },
+      "zapier": {
+        "store_latest": "mcp_server:zapier:v6",
+        "deep_export": "mcp_server:zapier:v6",
+        "documentation_supported": 9
+      }
+    },
+    "round3_documentation_supported": 186,
+    "author_downgrade_count": 11,
+    "expected_after_downgrade": 175,
+    "round3_failures_unverified": [
+      {
+        "slug": "quickbooks",
+        "id": "77fbe90a5a681f95",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "quickbooks",
+        "id": "4c159d6525ff5aa5",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "xero",
+        "id": "9821683b53030ead",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "xero",
+        "id": "9ae6862bae092870",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "xero",
+        "id": "a7d6df4bfbe99189",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "xero",
+        "id": "1ff61572ca9ffedc",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "xero",
+        "id": "2fd7bf9bbaf4f36b",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "klaviyo",
+        "id": "6657e5ab2b401b40",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "stripe",
+        "id": "0930d4f3f6914728",
+        "store": "unverified",
+        "deep": "unverified"
+      },
+      {
+        "slug": "stripe",
+        "id": "9ba35b501b3eb9f4",
+        "store": "unverified",
+        "deep": "unverified"
+      }
+    ],
+    "klaviyo_dollar1_promo_unverified": {
+      "id": "240c5d5c285f16d9",
+      "text": "Eligible Marketing plans are advertised at $1 for the first month, for up to 5,000 active profiles.",
+      "store": "unverified",
+      "deep": "unverified"
+    },
+    "notes": "Live store latest records, deep/*.json exports, and deep/profiles evidence ledgers all contain the same 175 documentation-supported claim IDs, texts, and excerpts. Deep export version IDs lag the live store on repaired products because the author downgrade wrote a new store version and patched the existing deep export in place. Counts still reconcile: 186 - 11 = 175."
+  },
+  "notes": [
+    "This review used stored pages and claims only. Live vendor sites were not re-fetched. Product files were not modified. Owner acceptance is not claimed.",
+    "All 175 remaining documentation-supported excerpts are contiguous whitespace-normalized quotes from the stored page at source_url. Containment is not semantic support.",
+    "The 10 round-3 failures and Klaviyo $1 first-month promo 240c5d5c285f16d9 are unverified in both the live store and the deep exports. None of those 11 IDs remains documentation_supported.",
+    "Eight remaining documentation-supported claims are not supported by their cited excerpts for the specific claim, product, or named feature. Five of those are consequential QuickBooks financial or invoice-creation claims.",
+    "Internal capability mapping treats create_bill as create_unpaid_supplier_bill and create_bill_payment as initiate_payment. That mapping is not documentation that a bill is unpaid or that a payment is initiated. The QuickBooks record itself keeps unpaid status and funds movement unknown.",
+    "Pricing: 27 documentation-supported pricing claims remain after the author downgrade. Each remaining pricing excerpt names the plan and the amount, or uses quote/custom language. Promotional QuickBooks Simple Start, Essentials, Plus, and Advanced prices state the three-month offer in the claim text. Xero Early and Growing claims store the listed usual prices. Xero Established stores the post-introductory $97 price. Intercom Essential stores the new-customer annual $19 rate. Zapier Free is a 100-task allowance, not a subscription amount.",
+    "Geography remains incompletely evidenced in several pricing excerpts. QuickBooks documentation-supported prices store geography US; the cited excerpts do not state US. Xero US Early, Growing, and Established claim texts assert US; the excerpts name the plans and amounts, and Growing/Early excerpts include USD, while Established does not repeat USD. The source URL is the US pricing page. Klaviyo Free and Email prices store geography 'United States pricing display'; the cited excerpts do not themselves state that geography. Stripe, Intercom, Shopify Agentic, and Zapier documentation-supported prices keep geography null.",
+    "Xero multi-organisation Enterprise claim 18300d023506ac2f stores currency USD while the same excerpt prices the other tiers in AUD. The claim text is quote-based and does not assert USD.",
+    "Gmail 2f391e143b4bbc2e and Google Drive 973b1ce759f1b7da remain documentation_supported. The cited official excerpts say Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation. Those excerpts describe human-in-the-loop form elicitation. The cited sentence is scoped to domain-wide delegation troubleshooting. The same stored pages contain a broader server-driven approval sentence that was not the cited excerpt.",
+    "Klaviyo 96be328525f83f1e and 9d6073fd0c272cbc remain documentation_supported from pricing-page Composer copy: 'nothing goes live without human approval.' Those excerpts support a human-approval mention. They are marketing product copy, not MCP form elicitation.",
+    "Eleven stored pages are sliced at 40,000 characters. Cited excerpts for the 175 claims were still found in the stored text. Truncation still limits what those pages can prove beyond the stored slice.",
+    "Verdict is reject because remaining documentation-supported claims include unsupported material financial, permission, and product-attribution claims. Independent acceptance is not claimed."
+  ]
+}

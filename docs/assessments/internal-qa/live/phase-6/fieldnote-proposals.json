@@ -1,0 +1,503 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-draft-hubspot-notes-for-sellers-to-review-and-sa",
+      "title": "Draft HubSpot notes for sellers to review and save",
+      "objective": "Reduce time account executives spend rewriting notes without giving the drafting tool permission to update the CRM.",
+      "proposal": "Pilot a structured draft with sections for the customer’s needs, decisions, and next steps. The seller corrects the draft, verifies the CRM record, and saves it manually.",
+      "approach": "Start with one note template and one sales team. Compare manual writing time with draft review and correction time, and track errors such as unsupported commitments or next steps.",
+      "relevance": {
+        "fields": [
+          "workflows.sales-notes.statement",
+          "workflows.sales-notes.human_gate",
+          "stack.hubspot.name",
+          "goals.0"
+        ],
+        "reason": "Fieldnote reports recurring note rewriting and specifies that the seller saves the note. HubSpot is already in the software stack, making it a candidate destination if sellers confirm that is where the notes belong."
+      },
+      "context": [
+        "The stated workload is 24 hours per week. Its baseline labor value is $2,160 per week, not an estimate of savings."
+      ],
+      "assumptions": [
+        "Sellers can provide approved source notes without including payment data."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "Which source material do sellers rewrite today, and where do they save the resulting notes?",
+        "Which note fields are required, and which details must never be inferred?"
+      ],
+      "constraints": [
+        "Only the seller saves the note.",
+        "No automatic CRM writes, sends, or refunds.",
+        "Exclude payment data before constructing the prompt."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.sales-notes.statement",
+            "value": "Eight account executives spend 3 hours a week each rewriting notes."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.sales-notes.human_gate",
+            "value": "seller_saves"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 2160,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 8,
+              "hours_per_week": 3,
+              "hourly_rate_usd": 90
+            },
+            "workflow_id": "sales-notes",
+            "result": 2160
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Eight account executives spend 3 hours a week each rewriting notes.",
+        "seller_saves"
+      ],
+      "problem": "Fieldnote reports recurring note rewriting and specifies that the seller saves the note. HubSpot is already in the software stack, making it a candidate destination if sellers confirm that is where the notes belong.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 2160,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "support-drafts",
+      "title": "Draft support replies from an allowlist",
+      "objective": "Reduce reply drafting time while keeping support agents responsible for what customers receive.",
+      "proposal": "Pilot drafts for a small set of Intercom ticket types using approved ticket excerpts, macros, and help content. Show the source alongside each draft and have the agent edit and send it.",
+      "approach": "Test on a reviewed set of historical tickets before a live pilot. Measure net handling time after review and corrections, and skip drafting when approved sources do not support an answer.",
+      "relevance": {
+        "fields": [
+          "workflows.support-drafts.statement",
+          "workflows.support-drafts.human_gate",
+          "stack.intercom.name",
+          "forbidden.1",
+          "forbidden.2"
+        ],
+        "reason": "Fieldnote reports recurring reply drafting and requires a person to send each reply. Intercom is a candidate pilot workspace, with prompts restricted to approved inputs that exclude payment data."
+      },
+      "context": [
+        "The stated workload is 30 hours per week. Its baseline labor value is $2,400 per week, not an estimate of savings."
+      ],
+      "assumptions": [
+        "At least one recurring ticket type can be answered using maintained guidance and without payment data."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "Which ticket types take the most drafting time and have reliable approved answers?",
+        "Where can payment data appear in ticket content, and which inputs can be reliably excluded before prompting?"
+      ],
+      "constraints": [
+        "Only an agent sends the reply.",
+        "Keep payment data out of prompts and give the drafting tool no send or refund permissions.",
+        "Limit the pilot to approved ticket types and sources."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.support-drafts.statement",
+            "value": "Six support people spend 5 hours a week each drafting replies."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.support-drafts.human_gate",
+            "value": "person_sends"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 2400,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 6,
+              "hours_per_week": 5,
+              "hourly_rate_usd": 80
+            },
+            "workflow_id": "support-drafts",
+            "result": 2400
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": "support-drafts",
+      "profile_facts": [
+        "Six support people spend 5 hours a week each drafting replies.",
+        "person_sends"
+      ],
+      "problem": "Fieldnote reports recurring reply drafting and requires a person to send each reply. Intercom is a candidate pilot workspace, with prompts restricted to approved inputs that exclude payment data.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "merged",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 2400,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "proposed-show-product-entitlements-beside-support-tickets",
+      "title": "Show product entitlements beside support tickets",
+      "objective": "Help agents answer plan and access questions without exposing payment data to the drafting tool.",
+      "proposal": "If ticket sampling shows repeat lookups, use a read-only panel to show an approved product plan label or feature entitlement from an authoritative source. Keep the panel separate from model prompts.",
+      "approach": "Observe representative tickets first. If lookups recur, prototype with one approved field and test account matching, stale values, and missing records before expanding.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.intercom.name",
+          "stack.stripe.name",
+          "forbidden.1"
+        ],
+        "reason": "A B2B SaaS support team may receive questions about feature access. Intercom is a candidate workspace, and the presence of Stripe alongside a payment-data restriction makes it worth checking whether support can verify entitlements without accessing billing records."
+      },
+      "context": [
+        "Lookup frequency and time are unknown; any benefit is unquantified."
+      ],
+      "assumptions": [
+        "An authoritative source may expose approved non-payment entitlement fields and support a reliable account match."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "How often do agents look up plan or feature access, and where do they look today?",
+        "Which system is authoritative for entitlements, and which fields can agents see without exposing payment data?"
+      ],
+      "constraints": [
+        "Read-only access to approved non-payment fields.",
+        "No raw billing records in prompts and no refund or send actions.",
+        "Do not show a value when the account match is uncertain."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.intercom.name",
+              "stack.stripe.name",
+              "forbidden.1"
+            ],
+            "reason": "A B2B SaaS support team may receive questions about feature access. Intercom is a candidate workspace, and the presence of Stripe alongside a payment-data restriction makes it worth checking whether support can verify entitlements without accessing billing records."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "A B2B SaaS support team may receive questions about feature access. Intercom is a candidate workspace, and the presence of Stripe alongside a payment-data restriction makes it worth checking whether support can verify entitlements without accessing billing records.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-find-and-cite-maintained-notion-guidance",
+      "title": "Find and cite maintained Notion guidance",
+      "objective": "Help agents find the current product guidance and verify it before replying.",
+      "proposal": "Test read-only search over a small set of approved Notion pages. Return a short excerpt and a page link so the agent can verify the answer before using it.",
+      "approach": "Ask agents for recent questions they had to research. Test whether search returns the right approved page and whether agents can verify the answer faster. Treat any time benefit as part of the support pilot until it can be measured separately.",
+      "relevance": {
+        "fields": [
+          "stack.notion.name",
+          "workflows.support-drafts.statement",
+          "business_model"
+        ],
+        "reason": "Fieldnote uses Notion and has an established support drafting workflow. If Notion contains maintained product guidance, searching it could address the source-finding step rather than just speeding up writing."
+      },
+      "context": [
+        "The profile does not establish that support guidance lives in Notion or that agents spend time searching for it."
+      ],
+      "assumptions": [
+        "Some relevant pages may have clear owners and be suitable for the support team to access."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "Which Notion pages, if any, are authoritative for common support questions?",
+        "How are outdated pages marked, and who resolves conflicting guidance?"
+      ],
+      "constraints": [
+        "Preserve page access controls and exclude sources containing payment data.",
+        "Flag conflicting or outdated guidance instead of choosing a source silently.",
+        "No automatic sends or refunds."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "stack.notion.name",
+              "workflows.support-drafts.statement",
+              "business_model"
+            ],
+            "reason": "Fieldnote uses Notion and has an established support drafting workflow. If Notion contains maintained product guidance, searching it could address the source-finding step rather than just speeding up writing."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "Fieldnote uses Notion and has an established support drafting workflow. If Notion contains maintained product guidance, searching it could address the source-finding step rather than just speeding up writing.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-test-a-reviewed-sales-to-support-handoff",
+      "title": "Test a reviewed sales-to-support handoff",
+      "objective": "Give support teams a concise record of customer commitments and onboarding constraints when they take over an account.",
+      "proposal": "If handoff gaps are found, reuse approved fields from the seller-reviewed note to create an internal brief. The seller verifies the brief and shares it manually.",
+      "approach": "Review recent handoffs with both teams. Pilot a template only if the same information gaps recur, and measure whether follow-up questions decrease without adding work for sellers.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "workflows.sales-notes.statement",
+          "stack.hubspot.name",
+          "stack.intercom.name"
+        ],
+        "reason": "Fieldnote has both sales and support teams, uses HubSpot and Intercom, and already spends time rewriting sales notes. A handoff brief could reuse verified details where support needs context recorded by sales, without assuming those gaps exist today."
+      },
+      "context": [
+        "Handoff frequency, missing information, and potential benefit are unverified."
+      ],
+      "assumptions": [
+        "A subset of accounts may have commitments or setup constraints that support needs after a sale."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "Who takes over after a sale, and what information do they need from the seller?",
+        "In recent handoffs, which details had to be requested again or verified elsewhere?"
+      ],
+      "constraints": [
+        "Use only reviewed, access-appropriate fields and exclude payment data before prompting.",
+        "Do not infer customer commitments.",
+        "No automatic posting, sending, or refunds."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "workflows.sales-notes.statement",
+              "stack.hubspot.name",
+              "stack.intercom.name"
+            ],
+            "reason": "Fieldnote has both sales and support teams, uses HubSpot and Intercom, and already spends time rewriting sales notes. A handoff brief could reuse verified details where support needs context recorded by sales, without assuming those gaps exist today."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "Fieldnote has both sales and support teams, uses HubSpot and Intercom, and already spends time rewriting sales notes. A handoff brief could reuse verified details where support needs context recorded by sales, without assuming those gaps exist today.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    }
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save"
+      },
+      {
+        "title": "Draft support replies from approved sources"
+      },
+      {
+        "title": "Show product entitlements beside support tickets"
+      },
+      {
+        "title": "Find and cite maintained Notion guidance"
+      },
+      {
+        "title": "Test a reviewed sales-to-support handoff"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Draft support replies from approved sources",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Show product entitlements beside support tickets",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Find and cite maintained Notion guidance",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Test a reviewed sales-to-support handoff",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "duplicate_of": null
+      },
+      {
+        "title": "Draft support replies from approved sources",
+        "duplicate_of": "support-drafts"
+      },
+      {
+        "title": "Show product entitlements beside support tickets",
+        "duplicate_of": null
+      },
+      {
+        "title": "Find and cite maintained Notion guidance",
+        "duplicate_of": null
+      },
+      {
+        "title": "Test a reviewed sales-to-support handoff",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Draft support replies from approved sources",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Show product entitlements beside support tickets",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Find and cite maintained Notion guidance",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Test a reviewed sales-to-support handoff",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "priority": "candidate"
+      },
+      {
+        "title": "Draft support replies from approved sources",
+        "priority": "candidate"
+      },
+      {
+        "title": "Show product entitlements beside support tickets",
+        "priority": "candidate"
+      },
+      {
+        "title": "Find and cite maintained Notion guidance",
+        "priority": "candidate"
+      },
+      {
+        "title": "Test a reviewed sales-to-support handoff",
+        "priority": "candidate"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Draft support replies from approved sources",
+        "classification": "confirmed",
+        "status": "merged"
+      },
+      {
+        "title": "Show product entitlements beside support tickets",
+        "classification": "discovered",
+        "status": "accepted"
+      },
+      {
+        "title": "Find and cite maintained Notion guidance",
+        "classification": "discovered",
+        "status": "accepted"
+      },
+      {
+        "title": "Test a reviewed sales-to-support handoff",
+        "classification": "discovered",
+        "status": "accepted"
+      }
+    ]
+  }
+}
