@@ -12,6 +12,7 @@ const { planFor } = require('./plan');
 const { validateProposals, fieldIndex } = require('./proposals');
 const { investigatePriority } = require('./vendorResearch');
 const { reconcileRecommendation, alignNarrative, narrativeConflicts } = require('./recommendation');
+const { writeCheckpoint, readCheckpoint, reusable, hash } = require('./checkpoints');
 
 const INPUT_ALLOWANCE_USD = 0.25;
 
@@ -285,11 +286,15 @@ async function runPremiumAssessment(input, options = {}) {
     cost_status: 'unknown',
   };
   if (!provider || provider.name === 'deterministic') {
+    report.generation_state = 'degraded';
     report.methodology.degraded_fallback = true;
     report.methodology.model_called = false;
+    report.methodology.customer_deliverable = false;
     manifest.blocked = 'model_not_configured';
     return { status: 'complete', publishable: false, live_validation: false, report, manifest };
   }
+  report.generation_state = 'running';
+  report.methodology.customer_deliverable = false;
 
   const opportunityIds = report.priority_ids;
   const profilePacket = {
@@ -514,10 +519,78 @@ async function runPremiumAssessment(input, options = {}) {
     report.run = manifest;
   }
 
+  function stageKey(stage) {
+    let promptSha = null;
+    try { promptSha = loadStagePrompt(stage).sha256; } catch { promptSha = null; }
+    return hash({ stage, prompt: promptSha, company: report.company_name, priority: report.priority_ids });
+  }
+
+  function remember(stage, output, validationStatus, extra = {}) {
+    if (!options.checkpointDir) return;
+    writeCheckpoint(options.checkpointDir, {
+      assessment_id: report.company_name,
+      stage,
+      input_hash: stageKey(stage),
+      prompt_version: extra.prompt_version || null,
+      model: extra.model || null,
+      evidence_version: extra.evidence_version || null,
+      output,
+      validation_status: validationStatus,
+      cost_usd: extra.cost_usd ?? null,
+      latency_ms: extra.latency_ms ?? null,
+      dependency_ids: report.priority_ids,
+    });
+  }
+
   try {
+    const resumeAtWorkflow = options.resumeFrom === 'workflow-architecture' && options.resumeSnapshot;
+    let discovered = null;
+    if (resumeAtWorkflow) {
+      const promptShas = options.resumeSnapshot.prompt_shas || {};
+      manifest.prompt_drift = [];
+      for (const stage of ['business-analysis', 'opportunity-discovery']) {
+        const drifted = Boolean(promptShas[stage] && promptShas[stage] !== loadStagePrompt(stage).sha256);
+        if (drifted) manifest.prompt_drift.push(stage);
+        if (options.checkpointDir && !drifted) {
+          const existing = readCheckpoint(options.checkpointDir, stage);
+          const expected = { assessment_id: report.company_name, input_hash: stageKey(stage), dependency_ids: report.priority_ids };
+          if (existing && !reusable(existing, expected).ok) {
+            const error = new Error(`Cannot resume ${stage}: ${reusable(existing, expected).reason}`);
+            error.code = 'stale_checkpoint';
+            throw error;
+          }
+          if (!existing) remember(stage, stage === 'business-analysis' ? options.resumeSnapshot.analysis : options.resumeSnapshot.proposals, 'passed');
+        }
+      }
+      report.analysis = options.resumeSnapshot.analysis || null;
+      report.proposals = options.resumeSnapshot.proposals || { accepted: [], rejected: [] };
+      report.external_research = options.resumeSnapshot.external_research || [];
+      if (Array.isArray(options.resumeSnapshot.priority_ids) && options.resumeSnapshot.priority_ids.length) {
+        report.priority_ids.splice(0, report.priority_ids.length, ...options.resumeSnapshot.priority_ids);
+      }
+      if (Array.isArray(options.resumeSnapshot.opportunities) && options.resumeSnapshot.opportunities.length) {
+        report.opportunities = options.resumeSnapshot.opportunities;
+      }
+      if (Array.isArray(options.resumeSnapshot.designs) && options.resumeSnapshot.designs.length) {
+        report.designs = options.resumeSnapshot.designs;
+      }
+      if (Array.isArray(options.resumeSnapshot.finance) && options.resumeSnapshot.finance.length) {
+        report.finance = options.resumeSnapshot.finance;
+      }
+      manifest.resumed = ['business-analysis', 'opportunity-discovery', 'external-research'];
+      manifest.research_actions = [{
+        action: 'external_research',
+        ok: true,
+        resumed: true,
+        pages: report.external_research.reduce((sum, bundle) => sum + (bundle.pages || []).length, 0),
+        billed: false,
+      }];
+    } else {
+    report.generation_state = 'running';
     const analysis = await tracked('business-analysis', profilePacket);
     report.analysis = analysis;
-    const discovered = await tracked('opportunity-discovery', profilePacket);
+    remember('business-analysis', analysis, 'passed');
+    discovered = await tracked('opportunity-discovery', profilePacket);
     report.proposals = { accepted: [], rejected: [] };
     for (const item of discovered?.opportunities || []) {
       if (!item?.id || item.profile_facts || item.claims || item.relevance || item.objective) continue;
@@ -534,7 +607,9 @@ async function runPremiumAssessment(input, options = {}) {
       if (item.oversight) target.oversight = String(item.oversight);
     }
     adoptProposals((discovered?.opportunities || []).filter((item) => !item?.id || item.profile_facts || item.claims || item.relevance || item.objective));
+    remember('opportunity-discovery', report.proposals, 'passed');
     manifest.research_actions = [];
+    report.generation_state = 'awaiting_research';
     if (options.live === true || options.vendorSearch || options.vendorFetch) {
       const targets = report.priority_ids
         .map((id) => report.opportunities.find((item) => item.id === id))
@@ -561,12 +636,17 @@ async function runPremiumAssessment(input, options = {}) {
         report.external_research = [];
         manifest.research_actions.push({ action: 'external_research', ok: false, reason: error.message, billed: false });
       }
+      remember('external-research', report.external_research, 'passed', {
+        evidence_version: hash((report.external_research || []).map((bundle) => (bundle.pages || []).map((page) => page.url))),
+        latency_ms: manifest.research_actions.at(-1)?.latency_ms || null,
+      });
     } else {
       report.external_research = [];
       manifest.research_actions.push({ action: 'external_research', ok: true, skipped: 'not_live', billed: false });
     }
+    }
     refreshPacket();
-    const research = await tracked('research-synthesis', profilePacket);
+    const research = resumeAtWorkflow ? { recommendations: [] } : await tracked('research-synthesis', profilePacket);
     for (const note of research?.rejected || []) manifest.dropped.push(String(note));
     const blob = JSON.stringify(research || {});
     for (const match of blob.match(/https?:\/\/[^\s"']+/g) || []) {
@@ -589,6 +669,7 @@ async function runPremiumAssessment(input, options = {}) {
     let workflowCheck = validateWorkflows(workflowPayload, { opportunityIds });
     let planCheck = validatePlans(planPayload, { opportunityIds });
     while ((!workflowCheck.ok || !planCheck.ok) && manifest.repairs < maxRepairs) {
+      report.generation_state = 'repair_required';
       manifest.repairs += 1;
       const repaired = await tracked('repair', {
         ...profilePacket,
@@ -602,9 +683,25 @@ async function runPremiumAssessment(input, options = {}) {
     if (!workflowCheck.ok || !planCheck.ok) {
       manifest.blocked = [...workflowCheck.failures, ...planCheck.failures];
       manifest.live_validation = options.live === true;
+      report.workflow_attempt = workflowPayload || null;
+      report.generation_state = 'failed_validation';
       report.methodology.model_called = true;
       report.methodology.degraded_fallback = true;
+      report.methodology.customer_deliverable = false;
+      const opener = 'Generated by the assessment engine from the structured profile. No model API was called. No vendor price was verified. Figures are planning math, not a quotation.';
+      const replacement = `Diagnostic draft. Generation state: failed_validation. ${manifest.blocked.join(' ')} The premium narrative was not written. This is not a customer deliverable.`;
+      if (String(report.markdown || '').includes(opener)) report.markdown = report.markdown.replace(opener, replacement);
+      report.summary = replacement;
+      report.recovery = {
+        entitlement_retained: true,
+        duplicate_payment_required: false,
+        resume_from: 'workflow-architecture',
+        note: 'A failed premium generation keeps the assessment credit. Resume reruns the failed stage. It does not request a second payment. Live billing is not active.',
+      };
+      remember('workflow-architecture', workflowPayload, 'failed', { latency_ms: null });
       seal(false);
+      manifest.outcome = 'failed_validation';
+      report.run = manifest;
       return { status: 'complete', publishable: false, live_validation: manifest.live_validation === true, report, manifest };
     }
     const prose = alignNarrative(
@@ -633,6 +730,7 @@ async function runPremiumAssessment(input, options = {}) {
       quality.acceptable = false;
       quality.failures.push(...conflicts);
     }
+    report.generation_state = 'ready_for_evaluation';
     const evaluationJson = await tracked('independent-evaluator', {
       profile: report.profile,
       markdown: report.markdown,
@@ -643,6 +741,8 @@ async function runPremiumAssessment(input, options = {}) {
     manifest.evaluation = evaluation;
     manifest.live_validation = options.live === true;
     const publishable = quality.acceptable && evaluation.ok;
+    report.generation_state = publishable ? 'approved' : 'rejected';
+    report.methodology.customer_deliverable = publishable;
     manifest.quality_failures = quality.failures.map((item) => item.code);
     seal(publishable);
     return {
@@ -657,6 +757,8 @@ async function runPremiumAssessment(input, options = {}) {
     const called = manifest.stages.some((stage) => stage.used === true);
     report.methodology.model_called = called;
     report.methodology.degraded_fallback = true;
+    report.generation_state = 'degraded';
+    report.methodology.customer_deliverable = false;
     manifest.blocked = error.code || error.message;
     manifest.live_validation = options.live === true && called;
     seal(false);

@@ -2,6 +2,7 @@
 
 const { assertSafePublicUrl } = require('../webmcp/ssrf');
 const cache = require('./researchCache');
+const { diagnosePricingText, isPricingUrl, pricingQuestion } = require('./pricingResearch');
 
 const MAX_PAGES = 12;
 const MAX_PER_OPPORTUNITY = 4;
@@ -56,19 +57,27 @@ function stripHtml(html) {
     .trim();
 }
 
+function publishedPrices(text) {
+  const found = [];
+  const pattern = /\$\s*(\d{1,5}(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:\/|per\s+)(month|mo|user|seat|year)\b/gi
+  for (const match of String(text || '').matchAll(pattern)) {
+    const amount = Number(match[1].replace(/,/g, ''));
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 100000) continue;
+    const unit = (match[2] || '').toLowerCase();
+    const price = {
+      amount,
+      unit: unit === 'mo' ? 'month' : (unit || 'unspecified'),
+      quote: match[0].replace(/\s+/g, ' ').trim(),
+      status: 'published_on_page',
+      contractual: false,
+    };
+    if (!found.some((item) => item.amount === price.amount && item.unit === price.unit)) found.push(price);
+  }
+  return found;
+}
+
 function publishedPrice(text) {
-  const match = String(text || '').match(/\$(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*(?:\/|per\s+)(month|mo|user|seat|year)\b/i);
-  if (!match) return null;
-  const amount = Number(match[1].replace(/,/g, ''));
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000) return null;
-  const unit = (match[2] || '').toLowerCase();
-  return {
-    amount,
-    unit: unit === 'mo' ? 'month' : (unit || 'unspecified'),
-    quote: match[0].trim(),
-    status: 'published_on_page',
-    contractual: false,
-  };
+  return publishedPrices(text)[0] || null;
 }
 
 function pageStatus(url, text) {
@@ -76,7 +85,8 @@ function pageStatus(url, text) {
   try { pathname = new URL(url).pathname; } catch { pathname = '/'; }
   const thin = text.length < 400;
   const home = pathname === '/' || pathname === '';
-  if (/sign in|log in|create an account/i.test(String(text).slice(0, 500))) return 'login_wall';
+  const head = String(text).slice(0, 400);
+  if (/sign in|log in|create an account/i.test(head) && text.length < 900 && !publishedPrice(text)) return 'login_wall';
   if (home && thin) return 'homepage_only';
   if (text.length < 80) return 'insufficient_text';
   return 'fetched_page';
@@ -129,7 +139,8 @@ async function searchProvider(query, provider, attempt = 0) {
   const endpoint = provider === 'duckduckgo_lite'
     ? `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}`
     : `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-  await wait(attempt > 0 ? 2500 : 1200);
+  const started = Date.now();
+  await wait(attempt > 0 ? 2000 : 400);
   let status = 0;
   let html = '';
   try {
@@ -167,6 +178,7 @@ async function searchProvider(query, provider, attempt = 0) {
     result_count: hits.length,
     failure,
     attempt,
+    elapsed_ms: Date.now() - started,
     reason: failure ? `${provider} returned ${status} with ${hits.length} parsed links (${shape}).` : null,
   };
   if (failure === 'provider_unavailable' && attempt < 1) {
@@ -176,7 +188,19 @@ async function searchProvider(query, provider, attempt = 0) {
   return { hits: failure ? [] : hits, diagnostic };
 }
 
+let searchTail = Promise.resolve();
+
+function enqueueSearch(work) {
+  const run = searchTail.then(work, work);
+  searchTail = run.then(() => undefined, () => undefined);
+  return run;
+}
+
 async function searchPublicWeb(query) {
+  return enqueueSearch(() => searchPublicWebUnlocked(query));
+}
+
+async function searchPublicWebUnlocked(query) {
   const diagnostics = [];
   const primary = await searchProvider(query, 'duckduckgo_html');
   if (primary.prior) diagnostics.push(primary.prior);
@@ -221,7 +245,7 @@ async function fetchPublicPage(url, redirects = 0) {
   const response = await fetch(safe.href, {
     headers: { 'user-agent': SEARCH_AGENT, accept: 'text/html' },
     redirect: 'manual',
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(12000),
   });
   if (response.status >= 300 && response.status < 400) {
     if (redirects >= 2) throw new Error('Too many redirects');
@@ -236,6 +260,7 @@ async function fetchPublicPage(url, redirects = 0) {
     url: safe.href,
     text,
     price: publishedPrice(text),
+    prices: publishedPrices(text),
     evidence_status: pageStatus(safe.href, text),
     links: pageLinks(html, safe.href).slice(0, 4),
   };
@@ -413,40 +438,139 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
       rejected.push({ url: hit.url, reason: error.message, failure: 'retrieval_failed' });
     }
   }
+  const pricing = [];
+  const hosts = [...new Set(pages.filter((page) => page.evidence_status === 'fetched_page').map((page) => page.host).filter(Boolean))]
+    .filter((host) => !/\.gov$|wikipedia|youtube/.test(host))
+    .slice(0, 1);
+  const stackNames = (profile?.stack || []).map((item) => item.name).filter(Boolean).slice(0, 2);
+  const pricedNames = deps._pricedNames || (deps._pricedNames = new Set());
+  for (const name of stackNames) {
+    if (pricedNames.has(name)) continue;
+    pricedNames.add(name);
+    const query = `${name} official pricing`.slice(0, 120);
+    let searched;
+    try {
+      searched = normalizeSearch(await search(query), query);
+    } catch (error) {
+      pricing.push({ host: name, url: null, status: 'inaccessible', failure: 'pricing_inaccessible', price: null });
+      outcomes.push({ stage: 'pricing', query, failure: 'pricing_inaccessible', reason: error.message });
+      continue;
+    }
+    outcomes.push(...searched.diagnostics.map((item) => ({ ...item, stage: 'pricing_search' })));
+    const hit = (searched.hits || []).find((item) => isPricingUrl(item.url));
+    if (!hit) {
+      pricing.push({ host: name, url: null, status: 'not_discovered', failure: 'pricing_page_not_discovered', price: null });
+      outcomes.push({ stage: 'pricing', query, failure: 'pricing_page_not_discovered', reason: 'No official pricing URL was in the search results.' });
+      continue;
+    }
+    try {
+      const page = await fetchPage(hit.url);
+      const price = page.price || page.published_price || null;
+      const diagnosis = diagnosePricingText(page.text || page.excerpt || '', { price, prices: page.prices, pricingUrlFound: true });
+      pricing.push({ host: name, url: page.url || hit.url, ...diagnosis });
+      if (diagnosis.failure) outcomes.push({ stage: 'pricing', url: page.url || hit.url, failure: diagnosis.failure, reason: diagnosis.status });
+      else outcomes.push({ stage: 'pricing', url: page.url || hit.url, failure: null, reason: 'published_price' });
+    } catch (error) {
+      pricing.push({ host: name, url: hit.url, status: 'inaccessible', failure: 'pricing_inaccessible', price: null });
+      outcomes.push({ stage: 'pricing', url: hit.url, failure: 'pricing_inaccessible', reason: error.message });
+    }
+  }
+  for (const host of hosts) {
+    const already = pages.find((page) => page.host === host && isPricingUrl(page.url));
+    if (already) {
+      const diagnosis = diagnosePricingText(already.excerpt, { price: already.published_price, pricingUrlFound: true });
+      pricing.push({ host, url: already.url, ...diagnosis });
+      if (diagnosis.failure) outcomes.push({ stage: 'pricing', url: already.url, failure: diagnosis.failure, reason: diagnosis.status });
+      continue;
+    }
+    const query = pricingQuestion(host);
+    let searched;
+    try {
+      searched = normalizeSearch(await search(query), query);
+    } catch (error) {
+      pricing.push({ host, url: null, status: 'inaccessible', failure: 'pricing_inaccessible', price: null });
+      outcomes.push({ stage: 'pricing', query, failure: 'pricing_inaccessible', reason: error.message });
+      continue;
+    }
+    outcomes.push(...searched.diagnostics.map((item) => ({ ...item, stage: 'pricing_search' })));
+    const hit = (searched.hits || []).find((item) => isPricingUrl(item.url) || /pricing/i.test(item.title || ''));
+    if (!hit) {
+      pricing.push({ host, url: null, status: 'not_discovered', failure: 'pricing_page_not_discovered', price: null });
+      outcomes.push({ stage: 'pricing', query, host, failure: 'pricing_page_not_discovered', reason: 'No pricing URL was in the search results.' });
+      continue;
+    }
+    try {
+      const page = await fetchPage(hit.url);
+      const price = page.price || page.published_price || null;
+      const diagnosis = diagnosePricingText(page.text || page.excerpt || '', { price, prices: page.prices, pricingUrlFound: true });
+      pricing.push({ host, url: page.url || hit.url, ...diagnosis });
+      if (diagnosis.failure) outcomes.push({ stage: 'pricing', url: page.url || hit.url, failure: diagnosis.failure, reason: diagnosis.status });
+      else outcomes.push({ stage: 'pricing', url: page.url || hit.url, failure: null, reason: 'published_price' });
+    } catch (error) {
+      pricing.push({ host, url: hit.url, status: 'inaccessible', failure: 'pricing_inaccessible', price: null });
+      outcomes.push({ stage: 'pricing', url: hit.url, failure: 'pricing_inaccessible', reason: error.message });
+    }
+  }
+  if (!pricing.length) {
+    pricing.push({ host: null, url: null, status: 'not_discovered', failure: 'pricing_page_not_discovered', price: null });
+  }
   return {
     opportunity_id: opportunity.id,
     questions,
     pages,
+    pricing,
     rejected,
     outcomes,
-    note: 'A homepage or a directory row is not enough to call a product suitable. Compatibility on a page is not an execution test.',
+    research_quality: {
+      providers_discovered: hosts,
+      official_pages: pages.filter((page) => page.evidence_status === 'fetched_page').length,
+      pricing_investigated: pricing.length,
+      prices_extracted: pricing.filter((item) => item.failure == null && item.price).length,
+      unknowns: [...new Set(pricing.map((item) => item.failure).filter(Boolean))],
+      complete: hosts.length > 0
+        && pages.some((page) => page.evidence_status === 'fetched_page' && !isPricingUrl(page.url))
+        && pricing.length > 0
+        && pricing.every((item) => item.failure == null || item.failure === 'sales_quote' || item.failure === 'plan_not_applicable'),
+    },
+    note: 'A fetched page is not a completed research result. A pricing page does not by itself select a product. Compatibility on a page is not an execution test.',
   };
 }
 
 async function investigatePriority(opportunities, profile, deps = {}) {
-  const bundles = [];
+  const sharedDeps = { ...deps, _pricedNames: deps._pricedNames || new Set() };
+  const concurrency = Math.max(1, Math.min(deps.concurrency || 2, 3));
+  const results = new Array(opportunities.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < opportunities.length) {
+      const current = cursor;
+      cursor += 1;
+      results[current] = await investigateOpportunity(opportunities[current], profile, sharedDeps);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, opportunities.length) }, () => worker()));
   let used = 0;
-  for (const opportunity of opportunities) {
-    if (used >= MAX_PAGES) {
-      bundles.push({
-        opportunity_id: opportunity.id,
-        questions: [],
+  return results.map((bundle) => {
+    used += (bundle.pages || []).length;
+    if (used > MAX_PAGES) {
+      return {
+        opportunity_id: bundle.opportunity_id,
+        questions: bundle.questions,
         pages: [],
+        pricing: bundle.pricing || [],
         rejected: [{ reason: 'Research page cap reached.', failure: 'filtered_out' }],
         outcomes: [{ stage: 'filter', failure: 'filtered_out', reason: 'Research page cap reached.' }],
-      });
-      continue;
+        research_quality: bundle.research_quality || null,
+      };
     }
-    const bundle = await investigateOpportunity(opportunity, profile, deps);
-    used += bundle.pages.length;
-    bundles.push(bundle);
-  }
-  return bundles;
+    return bundle;
+  });
 }
 
 module.exports = {
   questionsFor,
   publishedPrice,
+  publishedPrices,
   investigateOpportunity,
   investigatePriority,
   searchPublicWeb,

@@ -1,30 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Harbor Ledger — Influzer</title>
 <style>
-@page { size: A4; margin: 16mm 14mm 18mm; }
-body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; padding-bottom: 32px; }
-header, footer.running { color: #44403c; }
+@page { size: A4; margin: 18mm 14mm 16mm;
+  @top-left { content: "Influzer assessment"; font-size: 9px; color: #78716c; }
+  @top-right { content: "Harbor Ledger"; font-size: 9px; color: #78716c; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 9px; color: #78716c; }
+}
+body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
 .brand { display: flex; gap: 8px; align-items: center; font-weight: 700; }
 .brand svg { width: 28px; height: 28px; }
 .brand span { color: #C65D3B; }
 h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
 h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
-table, svg, pre { break-inside: avoid; max-width: 100%; }
-svg { height: auto; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.card { border: 1px solid #e7e5e4; padding: 10px 12px; background: #fffdf9; }
-.kicker { color: #C65D3B; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
-table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+h3 { break-after: avoid; }
+table, svg, pre, p { break-inside: avoid; max-width: 100%; }
+svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
+.edge-note { font-size: 10pt; margin: 2px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }
 th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
-pre { white-space: pre-wrap; background: #faf7f5; border-left: 3px solid #C65D3B; padding: 10px; }
-svg { display: block; margin: 8px 0 16px; }
-footer.running { position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px; background: #fffdf9; }
-.editor { margin: 8px 0 12px; }
-@media print {
-  .editor { display: none; }
-  footer.running { position: static; }
-  body { padding-bottom: 0; }
-}
+.banner { background: #fff4ef; border: 1px solid #C65D3B; padding: 8px 10px; }
 </style></head><body>
 <header class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Influzer">
   <!-- Brand: terracotta field, paper-white mark — "I" + influence ripples -->
@@ -39,53 +33,370 @@ footer.running { position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px;
   </g>
 </svg>
 <div>influzer<span>.ai</span></div></header>
-<p class="kicker">AI Business Assessment</p>
 <p class="banner">Internal QA. This live model output was rejected by the quality harness. Not publishable.</p>
 <h1>Harbor Ledger</h1>
-<p>Harbor Ledger is a 15-person accounting business in the United States. Monthly books and tax-ready packages for small shops. Blocker: The fetched page describes a developer install, and this team has no engineer. Verified prices in this report: 0.</p>
-<h2>Findings</h2>
-<div class="grid"><article class="card"><p class="kicker">confirmed</p><h3>Draft supplier bills and let a person post them</h3><p>Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work.</p></article><article class="card"><p class="kicker">discovered</p><h3>Draft client email and leave Send off</h3><p>Keep Gmail. No new system is required for a person to keep doing the work.</p></article><article class="card"><p class="kicker">discovered</p><h3>File source documents by client and month</h3><p>Keep Google Drive, Gmail. No new system is required for a person to keep doing the work.</p></article></div>
+
+
+<h2>Executive overview</h2>
+
+<p>Harbor Ledger should prioritize a 30-day pilot to reduce supplier-bill retyping while keeping the bookkeeper responsible for every ledger posting. One bookkeeper currently spends six hours per week on supplier bills and client receipts, representing $270 in weekly labor capacity. Under the base planning scenario, reducing that workload by 40% would release 2.4 hours per week, equivalent to $468 in monthly capacity or $5,616 annually. Start with the existing QuickBooks Online, Gmail and Google Drive workflow. Establish whether draft preparation actually reduces manual entry before committing to additional software. Client email drafting, document filing and a monthly completeness checklist are secondary opportunities that require validation. Keep any incremental spending within the $200 monthly budget and require human approval throughout.</p>
+
+<h2>Business context</h2>
+
+<p>Fact: Harbor Ledger is a US accounting business with 15 people.</p>
+<p>Fact: The business provides monthly books and tax-ready packages for small shops.</p>
+<p>Fact: The stated technical capability is none.</p>
+<p>Fact: The monthly budget is $200.</p>
+<p>Fact: The planning horizon is 30 days.</p>
+<p>Fact: The current software stack includes QuickBooks Online, Gmail, and Google Drive.</p>
+<p>Fact: One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.</p>
+<p>Fact: The workflow takes 6 hours per week at an hourly rate of $45.</p>
+<p>Fact: The workflow processes about 80 bills per month.</p>
+<p>Fact: The stated goal is to reduce retyping of supplier bills.</p>
+<p>Fact: Ledger posting requires human approval.</p>
+<p>Fact: Automatic ledger posting, automatic sending, and automatic refunds are forbidden.</p>
+<p>Assumption: A 25% reduction in workflow time represents the conservative savings scenario, not a measured result.</p>
+<p>Assumption: A 40% reduction in workflow time represents the base savings scenario, not a measured result.</p>
+<p>Assumption: A 55% reduction in workflow time represents the optimistic savings scenario, not a measured result.</p>
+<p>Assumption: Drafting supplier bills for human review could reduce manual retyping while preserving human control over ledger posting.</p>
+<p>Assumption: Staff write similar client status emails that could benefit from draft preparation; this workflow is unverified.</p>
+<p>Assumption: Source documents are stored in Google Drive or Gmail and take time to locate; this workflow is unverified.</p>
+<p>Missing: Current monthly software expenditure was not stated.</p>
+<p>Missing: Data residency requirements were not stated.</p>
+<p>Missing: Engineering hourly rate was not stated.</p>
+<p>Missing: Engineering setup hours were not stated.</p>
+<p>Missing: The split between time spent entering supplier bills and time spent entering client receipts is unknown.</p>
+<p>Missing: Monthly client receipt volume is unknown.</p>
+<p>Missing: Actual achievable time savings have not been measured.</p>
+<p>Missing: Client email drafting frequency, staffing, weekly hours, and hourly rates are unknown.</p>
+<p>Missing: Document filing and retrieval frequency, staffing, weekly hours, and hourly rates are unknown.</p>
+<p>Missing: The current process for locating source documents has not been confirmed.</p>
+<p>Missing: Potential overlap between the three proposed workflows has not been established.</p>
+<p>Missing: Implementation and ongoing operating costs have not been established.</p>
+
+<p>Harbor Ledger is a 15-person US accounting firm providing monthly books and tax-ready packages for small shops. Its stated goal is to reduce supplier-bill retyping. The firm uses QuickBooks Online, Gmail and Google Drive, has no stated technical capability, a monthly budget of $200 and a 30-day implementation horizon. One bookkeeper retypes supplier bills and client receipts into QuickBooks Online for six hours per week at $45 per hour. Reported volume is approximately 80 bills per month. This is the only opportunity with a quantified workload. Repetitive client correspondence and time-consuming document retrieval are hypotheses rather than established operational problems. A monthly completeness checklist is worth investigating because of the firm&#39;s recurring bookkeeping services, but no existing checklist deficiency, missing-document problem or month-end delay has been established.</p>
+
+<h2>Readiness</h2>
+
+<p>Blocker: The fetched page describes a developer install, and this team has no engineer.</p>
+
+<p>business: 2 of 3</p>
+<p>technology: 2 of 3</p>
+<p>data: 1 of 3</p>
+<p>employee: 1 of 3</p>
+<p>resources: 2 of 3</p>
+<p>security: 2 of 3</p>
+
+<h2>Opportunities</h2>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.</p>
+<p>This directly addresses the stated goal and documented retyping workflow. The current workflow represents $270 per week in labor time. That figure is a baseline, not an estimate of recoverable savings.</p>
+<p>Pilot document extraction that reads supplier bills and receipts, prepares draft transaction details, flags uncertain fields and potential duplicates, and presents the results to a bookkeeper for review. The bookkeeper remains responsible for posting each transaction to QuickBooks Online.</p>
+
+<h3>Draft client email and leave Send off</h3>
+
+<p>Staff write similar status emails from the books.</p>
+<p>A 15-person accounting firm providing recurring monthly services may have recurring client communication needs. Gmail and QuickBooks Online provide a relevant environment for evaluating draft assistance, while the prohibition on automatic sending establishes a clear human approval boundary. Repetitive email volume and preparation time have not been confirmed.</p>
+<p>Test reusable Gmail drafts for missing-document requests, bookkeeping status updates and package-readiness notifications. Populate drafts only from verified client-specific information and require a staff member to review, edit and send each message.</p>
+
+<h3>File source documents by client and month</h3>
+
+<p>Source files sit in Drive or email and take time to find.</p>
+<p>Monthly bookkeeping and tax-ready package preparation make organized supporting records relevant. The documented handling of bills and receipts, combined with Gmail and Google Drive, provides a plausible starting point for testing document organization. The current filing process and any retrieval delays remain unconfirmed.</p>
+<p>Pilot a workflow that identifies the likely client, document type and accounting period for incoming financial documents, then suggests a standardized filename and Google Drive destination. Require review before filing ambiguous documents.</p>
+
+<h3>Prepare a monthly bookkeeping completeness checklist</h3>
+
+<p>Recurring monthly bookkeeping and tax-ready package preparation provide a concrete reason to investigate repeatable completeness checks. A 15-person firm using QuickBooks Online and Google Drive may benefit from a consistent review process across clients. No existing checklist deficiency, missing-document problem or month-end delay has been established.</p>
+<p>Recurring monthly bookkeeping and tax-ready package preparation provide a concrete reason to investigate repeatable completeness checks. A 15-person firm using QuickBooks Online and Google Drive may benefit from a consistent review process across clients. No existing checklist deficiency, missing-document problem or month-end delay has been established.</p>
+<p>Create a configurable client-by-client checklist that compares expected supporting records and approved completion criteria with available evidence. Produce an internal exception list for staff review rather than making accounting decisions or marking work complete automatically.</p>
+<p>A person approves the result.</p>
+
+<h2>Recommendations</h2>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: use the capability described on the fetched page &quot;How to Enter a Supplier Bill in QuickBooks Online&quot;. A person still approves the result. No separate product is selected. That page did not publish a price.</p>
+
+<h3>Draft client email and leave Send off</h3>
+
+<p>Keep Gmail, QuickBooks Online. Next action: prepare drafts in AI Emaily and keep a person on the approval step. A fetched page describes the product. Any amount below is a published page price, not a contract.</p>
+
+<h3>File source documents by client and month</h3>
+
+<p>Keep Google Drive, Gmail, QuickBooks Online. Next action: use the capability described on the fetched page &quot;The Unbreakable Chain - Accounting Source Files and QuickBooks Document ...&quot;. A person still approves the result. No separate product is selected. That page did not publish a price.</p>
+
+<h3>Prepare a monthly bookkeeping completeness checklist</h3>
+
+<p>Keep QuickBooks Online, Google Drive. Next action: use the capability described on the fetched page &quot;QuickBooks Online reporting: monthly management report&quot;. A person still approves the result. No separate product is selected. That page did not publish a price.</p>
+
 <h2>Workflow</h2>
 
-<h2>Opportunity matrix</h2>
-<table><thead><tr><th>Opportunity</th><th>Class</th><th>Effort</th></tr></thead><tbody><tr><td>Draft supplier bills and let a person post them</td><td>confirmed</td><td>low</td></tr><tr><td>Draft client email and leave Send off</td><td>discovered</td><td>low</td></tr><tr><td>File source documents by client and month</td><td>discovered</td><td>low</td></tr></tbody></table>
-<h2>Vendors</h2>
-<table><thead><tr><th>Vendor</th><th>Price</th><th>Region</th><th>Source</th></tr></thead><tbody><tr><td>QuickBooks Online</td><td>unknown</td><td>not_required</td><td><a href="https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md">https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md</a></td></tr><tr><td>Gmail</td><td>unknown</td><td>not_required</td><td><a href="https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server">https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server</a></td></tr><tr><td>Google Drive</td><td>unknown</td><td>not_required</td><td><a href="https://developers.google.com/workspace/drive/api/guides/configure-mcp-server">https://developers.google.com/workspace/drive/api/guides/configure-mcp-server</a></td></tr><tr><td>CorpusIQ</td><td>unknown</td><td>not_required</td><td><a href="https://docs.corpusiq.io/">https://docs.corpusiq.io/</a></td></tr><tr><td>Zapier</td><td>unknown</td><td>not_required</td><td><a href="https://zapier.com/mcp">https://zapier.com/mcp</a></td></tr><tr><td>n8n</td><td>unknown</td><td>not_required</td><td><a href="https://docs.n8n.io">https://docs.n8n.io</a></td></tr><tr><td>Gmail</td><td>unknown</td><td>not_required</td><td><a href="https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server">https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server</a></td></tr><tr><td>Zapier</td><td>unknown</td><td>not_required</td><td><a href="https://zapier.com/mcp">https://zapier.com/mcp</a></td></tr><tr><td>Google Drive</td><td>unknown</td><td>not_required</td><td><a href="https://developers.google.com/workspace/drive/api/guides/configure-mcp-server">https://developers.google.com/workspace/drive/api/guides/configure-mcp-server</a></td></tr><tr><td>Gmail</td><td>unknown</td><td>not_required</td><td><a href="https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server">https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server</a></td></tr></tbody></table>
-<h2>Finance</h2>
-<h3>supplier-bills</h3><p>conditional_opportunity. Weekly labor $270. Payback withheld until a verified price exists.</p><table><thead><tr><th>Scenario</th><th>Share</th><th>Annual</th></tr></thead><tbody><tr><td>conservative</td><td>0.25</td><td>$3510</td></tr><tr><td>base</td><td>0.4</td><td>$5616</td></tr><tr><td>optimistic</td><td>0.55</td><td>$7722</td></tr></tbody></table><h3>client-email-draft</h3><p>unassessed. Weekly labor unknown. Payback withheld until a verified price exists.</p><table><thead><tr><th>Scenario</th><th>Share</th><th>Annual</th></tr></thead><tbody></tbody></table><h3>document-filing</h3><p>unassessed. Weekly labor unknown. Payback withheld until a verified price exists.</p><table><thead><tr><th>Scenario</th><th>Share</th><th>Annual</th></tr></thead><tbody></tbody></table>
-<div class="editor"><label>Hours for the first pool <input id="hours" type="number" min="0" step="0.5"></label> <output id="out"></output></div>
-<h2>Prompts</h2>
-<pre>Help with this workflow: Draft supplier bills and let a person post them.
-Allowed stored tools: quickbooks.list_customers, quickbooks.list_invoices, quickbooks.run_report, gmail.search_messages, gmail.read_thread, google-drive.search, google-drive.read_file, google-drive.list_files, zapier.list_zaps, n8n.list_workflows, n8n.get_execution.
-Do not call: quickbooks.create_invoice, gmail.send_email, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector, zapier.run_action, n8n.execute_workflow.
-A person posts every ledger row.
-Do not invent a price, a region, a certification, or a tool name that is not in the allowlist.</pre><pre>Help with this workflow: Draft client email and leave Send off.
-Allowed stored tools: gmail.search_messages, gmail.read_thread, zapier.list_zaps.
-Do not call: gmail.send_email, zapier.run_action.
-A person sends every email.
-Do not invent a price, a region, a certification, or a tool name that is not in the allowlist.</pre><pre>Help with this workflow: File source documents by client and month.
-Allowed stored tools: google-drive.search, google-drive.read_file, google-drive.list_files, gmail.search_messages, gmail.read_thread.
-Do not call: gmail.send_email.
-A person decides where a file belongs.
-Do not invent a price, a region, a certification, or a tool name that is not in the allowlist.</pre>
-<footer class="running">influzer.ai · sample · prices not verified</footer>
-<script type="application/json" id="finance">[{&quot;id&quot;:&quot;supplier-bills&quot;,&quot;conditional&quot;:true,&quot;weekly&quot;:270,&quot;rate&quot;:45},{&quot;id&quot;:&quot;client-email-draft&quot;,&quot;conditional&quot;:false,&quot;weekly&quot;:null,&quot;rate&quot;:null},{&quot;id&quot;:&quot;document-filing&quot;,&quot;conditional&quot;:false,&quot;weekly&quot;:null,&quot;rate&quot;:null}]</script>
-<script>
-const pools = JSON.parse(document.getElementById('finance').textContent);
-const input = document.getElementById('hours');
-const out = document.getElementById('out');
-const first = pools[0];
-if (!first || first.weekly == null || first.conditional || first.rate == null) {
-  input.disabled = true;
-  out.textContent = first && first.conditional ? 'Conditional opportunity. Not a forecast.' : 'No editable pool.';
-} else {
-  input.addEventListener('input', () => {
-    const hours = Number(input.value);
-    if (!Number.isFinite(hours) || hours < 0) { out.textContent = ''; return; }
-    const weekly = Math.round(hours * first.rate * 100) / 100;
-    const base = Math.round(weekly * 0.4 * 52 * 100) / 100;
-    out.textContent = 'Base annual $' + base + ' from weekly $' + weekly + '.';
-  });
-}
-</script>
+<p>1. Supplier bills — primary opportunity. Collect documents from Gmail or Google Drive. Identify whether each document is an unpaid supplier bill, a customer sales invoice or a receipt for an expense already paid. Route sales invoices to accounts receivable and paid receipts to expense review. For unpaid supplier bills, prepare an unposted draft containing the supplier, invoice number, dates, amounts and expense category. Compare the draft against the original document and existing QuickBooks Online records. The bookkeeper explicitly approves or rejects the draft. Only the bookkeeper manually posts approved bills and records the source reference. Investigate discrepancies, duplicates and unclear classifications without posting. Recheck corrected documents and record the reason for holding or closing unresolved items.</p>
+
+<p>2. Client email drafting — validation opportunity. Identify the client and reporting period, then prepare an unsent draft using verified bookkeeping information and an approved template. A staff member checks the recipient, figures, wording and confidentiality. Correct rejected drafts and submit them for review again, or discard them. Approved drafts remain unsent in Gmail until a person manually sends them.</p>
+
+<p>3. Document filing — validation opportunity. Identify the client, accounting month and document type, and check for duplicates. Propose a consistent filename and Google Drive destination without moving the original. A staff member reviews the destination and access permissions before filing and verifying the source reference. Do not create another copy of a confirmed duplicate. Leave uncertain documents in their original location until clarified.</p>
+
+<p>4. Monthly bookkeeping completeness checklist — exploratory opportunity. Select a client and accounting period. Compare QuickBooks Online reports with supporting documents in Google Drive. Prepare a checklist showing expected items, available evidence and identified gaps. The bookkeeper reviews and approves or rejects the assessment. Retain approved checklists in Google Drive. Record unresolved items and follow-up requirements on pending checklists without automatically changing the ledger.</p>
+
+<h3>supplier-bills</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="supplier-bills" viewBox="0 0 760 600"><defs><marker id="arrow-supplier-bills" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Document received</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Sales invoice issued to a customer</text><line x1="374" y1="460" x2="374" y2="492" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="474" font-size="11" font-family="sans-serif" fill="#44403c">Draft prepared</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">A supplier bill, sales invoice or receipt becomes available in Gmail or Google</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">Drive.</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Identify the document type and whether payment has already been made.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Route the sales invoice to the accounts receivable process, not supplier</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">bills.</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Route the paid receipt to the expense review process, not outstanding supplier</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">bills.</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Prepare an unposted supplier bill draft with supplier, invoice number, dates,</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">amounts and expense category.</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Check the draft against the source document and existing QuickBooks Online</text><text x="36" y="540" font-size="12" font-family="sans-serif" fill="#1c1917">records for discrepancies and duplicates.</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="504" role="img" aria-label="supplier-bills continued" viewBox="0 0 760 504"><defs><marker id="arrow-supplier-bills-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills-next)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">reject</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills-next)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Manual posting confirmed</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">The bookkeeper reviews the source and draft and explicitly approves or rejects</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">ledger posting.</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">The bookkeeper investigates missing information, duplicates, classification</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">errors or rejected drafts without posting.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">The bookkeeper manually enters or confirms the approved bill and posts it in</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">QuickBooks Online.</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">The approved supplier bill is recorded in QuickBooks Online with its source</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">reference.</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">The document is held or closed without ledger posting, with the reason</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">recorded.</text></svg><p class="edge-note">decision → action: Unpaid supplier bill</p><p class="edge-note">decision → outcome: Receipt for an already paid expense</p><p class="edge-note">decision → action: reject</p><p class="edge-note">decision → action: reject</p><p class="edge-note">decision → action: approve</p><p class="edge-note">action → decision: Corrected document or clarification available</p><p class="edge-note">action → outcome: Duplicate, invalid or unresolved document</p>
+
+
+<p>trigger: A supplier bill, sales invoice or receipt becomes available in Gmail or Google Drive.</p>
+<p>decision: Identify the document type and whether payment has already been made.</p>
+<p>outcome: Route the sales invoice to the accounts receivable process, not supplier bills.</p>
+<p>outcome: Route the paid receipt to the expense review process, not outstanding supplier bills.</p>
+<p>action: Prepare an unposted supplier bill draft with supplier, invoice number, dates, amounts and expense category.</p>
+<p>decision: Check the draft against the source document and existing QuickBooks Online records for discrepancies and duplicates.</p>
+<p>decision: The bookkeeper reviews the source and draft and explicitly approves or rejects ledger posting.</p>
+<p>action: The bookkeeper investigates missing information, duplicates, classification errors or rejected drafts without posting.</p>
+<p>action: The bookkeeper manually enters or confirms the approved bill and posts it in QuickBooks Online.</p>
+<p>outcome: The approved supplier bill is recorded in QuickBooks Online with its source reference.</p>
+<p>outcome: The document is held or closed without ledger posting, with the reason recorded.</p>
+
+<h3>client-email-draft</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="client-email-draft" viewBox="0 0 760 600"><defs><marker id="arrow-client-email-draft" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Client and reporting period identified</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Unsent draft ready</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">reject</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">A staff member identifies a client status email to prepare using Gmail and</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">QuickBooks Online.</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Prepare an unsent email draft using verified bookkeeping details and an</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">approved template.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">A staff member checks the recipient, figures, wording and confidentiality</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">before approving or rejecting the draft.</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">A staff member corrects the rejected draft or marks it for disposal.</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">The approved draft remains unsent in Gmail for a person to send manually.</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">The unsuitable draft is discarded without sending.</text></svg><p class="edge-note">decision → outcome: approve</p><p class="edge-note">action → decision: Corrections completed</p><p class="edge-note">action → outcome: Email unnecessary or unsuitable</p>
+
+
+<p>trigger: A staff member identifies a client status email to prepare using Gmail and QuickBooks Online.</p>
+<p>action: Prepare an unsent email draft using verified bookkeeping details and an approved template.</p>
+<p>decision: A staff member checks the recipient, figures, wording and confidentiality before approving or rejecting the draft.</p>
+<p>action: A staff member corrects the rejected draft or marks it for disposal.</p>
+<p>outcome: The approved draft remains unsent in Gmail for a person to send manually.</p>
+<p>outcome: The unsuitable draft is discarded without sending.</p>
+
+<h3>document-filing</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="document-filing" viewBox="0 0 760 600"><defs><marker id="arrow-document-filing" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Document available</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Client and month confirmed with no duplicate</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Filing proposal ready</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">reject</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">A source document becomes available in Gmail or Google Drive for filing.</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Check the client, accounting month, document type and possible duplicates</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">against Google Drive and relevant QuickBooks Online records.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Propose a consistent filename and client-month destination in Google Drive</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">without moving the original.</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">A staff member reviews the proposed filename, destination and client access</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">permissions.</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">A staff member investigates uncertain ownership, dates, duplicates or rejected</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">filing proposals.</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">A staff member files the approved document in Google Drive and verifies the</text><text x="36" y="540" font-size="12" font-family="sans-serif" fill="#1c1917">source reference.</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="312" role="img" aria-label="document-filing continued" viewBox="0 0 760 312"><defs><marker id="arrow-document-filing-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">The document is available in the approved client-month folder.</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">An existing copy is confirmed and no additional copy is filed.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">The unresolved document remains in its original location pending</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">clarification.</text></svg><p class="edge-note">decision → outcome: Existing identical document confirmed</p><p class="edge-note">decision → action: reject</p><p class="edge-note">decision → action: approve</p><p class="edge-note">action → decision: Classification corrected or clarified</p><p class="edge-note">action → outcome: Duplicate confirmed during investigation</p><p class="edge-note">action → outcome: Clarification unavailable</p>
+
+
+<p>trigger: A source document becomes available in Gmail or Google Drive for filing.</p>
+<p>decision: Check the client, accounting month, document type and possible duplicates against Google Drive and relevant QuickBooks Online records.</p>
+<p>action: Propose a consistent filename and client-month destination in Google Drive without moving the original.</p>
+<p>decision: A staff member reviews the proposed filename, destination and client access permissions.</p>
+<p>action: A staff member investigates uncertain ownership, dates, duplicates or rejected filing proposals.</p>
+<p>action: A staff member files the approved document in Google Drive and verifies the source reference.</p>
+<p>outcome: The document is available in the approved client-month folder.</p>
+<p>outcome: An existing copy is confirmed and no additional copy is filed.</p>
+<p>outcome: The unresolved document remains in its original location pending clarification.</p>
+
+<h3>proposed-prepare-a-monthly-bookkeeping-completeness-check</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="proposed-prepare-a-monthly-bookkeeping-completeness-check" viewBox="0 0 760 600"><defs><marker id="arrow-proposed-prepare-a-monthly-bookkeeping-completeness-check" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-prepare-a-monthly-bookkeeping-completeness-check)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Client and accounting period selected</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-prepare-a-monthly-bookkeeping-completeness-check)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Available reports and supporting documents reviewed</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-prepare-a-monthly-bookkeeping-completeness-check)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Checklist ready for human review</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-prepare-a-monthly-bookkeeping-completeness-check)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">reject</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">The bookkeeper starts a monthly completeness review for a selected client and</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">accounting period.</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Review the selected period&#39;s QuickBooks Online reports and available</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">supporting documents in Google Drive.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Prepare a checklist of expected bookkeeping items, supporting evidence and any</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">identified gaps.</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">The bookkeeper checks the evidence and approves or rejects the completeness</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">assessment.</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">The bookkeeper investigates discrepancies and records outstanding items</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">without automatically changing the ledger.</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">The reviewed checklist is marked complete and retained in Google Drive for</text><text x="36" y="540" font-size="12" font-family="sans-serif" fill="#1c1917">monthly package preparation.</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="120" role="img" aria-label="proposed-prepare-a-monthly-bookkeeping-completeness-check continued" viewBox="0 0 760 120"><defs><marker id="arrow-proposed-prepare-a-monthly-bookkeeping-completeness-check-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">The checklist remains pending with unresolved items and required follow-up</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">recorded.</text></svg><p class="edge-note">decision → outcome: approve</p><p class="edge-note">action → action: Evidence obtained or assessment corrected</p><p class="edge-note">action → outcome: Outstanding items remain unresolved</p>
+
+
+<p>trigger: The bookkeeper starts a monthly completeness review for a selected client and accounting period.</p>
+<p>action: Review the selected period&#39;s QuickBooks Online reports and available supporting documents in Google Drive.</p>
+<p>action: Prepare a checklist of expected bookkeeping items, supporting evidence and any identified gaps.</p>
+<p>decision: The bookkeeper checks the evidence and approves or rejects the completeness assessment.</p>
+<p>action: The bookkeeper investigates discrepancies and records outstanding items without automatically changing the ledger.</p>
+<p>outcome: The reviewed checklist is marked complete and retained in Google Drive for monthly package preparation.</p>
+<p>outcome: The checklist remains pending with unresolved items and required follow-up recorded.</p>
+
+<h2>Financial model</h2>
+
+<p>Figures below are computed by the deterministic finance module. They are capacity, not guaranteed cash savings.</p>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>Gross monthly productivity value: $468. This is capacity, not cash.</p>
+<p>Monthly incremental software: unknown (unknown).</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: $468.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+<p>If monthly software equals the stated budget of $200, first-year spend would be $2400. That is a planning assumption, not a vendor price.</p>
+<p>Weekly labor: $270.</p>
+<p>conservative: share 0.25, annual $3510</p>
+<p>base: share 0.4, annual $5616</p>
+<p>optimistic: share 0.55, annual $7722</p>
+
+<h3>Draft client email and leave Send off</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash.</p>
+<p>Monthly incremental software: unknown (unknown).</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h3>File source documents by client and month</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash.</p>
+<p>Monthly incremental software: unknown (unknown).</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h3>Prepare a monthly bookkeeping completeness checklist</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash.</p>
+<p>Monthly incremental software: unknown (unknown).</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h2>Roadmap</h2>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>Role: Bookkeeper. Horizon: 30 days.</p>
+
+<h3>Draft client email and leave Send off</h3>
+
+<p>Role: Bookkeeper. Horizon: 30 days.</p>
+
+<h3>File source documents by client and month</h3>
+
+<p>Role: Bookkeeper. Horizon: 30 days.</p>
+
+<h3>Prepare a monthly bookkeeping completeness checklist</h3>
+
+<p>Role: Bookkeeper. Horizon: 30 days.</p>
+
+<h2>Implementation playbook</h2>
+
+<p>Days 1–7: Establish the baseline. Have the bookkeeper record time spent collecting, classifying, entering, checking and correcting supplier bills and receipts. Separate unpaid bills from paid receipts so that the actual addressable workload is clear. Review representative documents, document the current QuickBooks Online entry process and confirm which existing features support preparation without posting. Confirm current software plans and expenditure.</p>
+
+<p>Days 8–14: Standardize bill preparation. Define the required draft fields, source-reference convention, duplicate checks and exception reasons. Test the procedure on a small representative batch, including paid receipts, sales invoices, duplicates and incomplete bills. Confirm that preparing a draft cannot cause an unintended ledger entry. Use a separate working draft if the existing entry process does not provide a verified unposted draft state.</p>
+
+<p>Days 15–21: Run a controlled pilot. Process a representative batch using the revised procedure. Record preparation time, review time, corrections, rejected drafts and manual posting time. Compare total handling time with the baseline, including exceptions. Test a client-month filing convention on a limited set of documents. Investigate whether repetitive client emails warrant a draft-only trial. Prepare one monthly completeness checklist for a selected client to assess its usefulness.</p>
+
+<p>Days 22–30: Review and decide. Compare actual handling time and accuracy against the baseline. Confirm that every posting was manually approved, no emails were automatically sent and no refunds were initiated automatically. Retain the revised supplier-bill procedure only if it reduces total effort without weakening financial controls. Document unresolved issues and assign follow-up responsibility. Consider additional software only after verifying capabilities, costs, access controls and measurable benefits. Do not expand secondary workflows until their workload and value have been established.</p>
+
+<p>Days 1-3: Confirm the current QuickBooks Online plan, software spend and existing bill-entry permissions. Record the current six weekly hours across supplier bills and receipts as a combined baseline.</p>
+<p>Days 4-7: Review a representative sample of documents from Gmail and Google Drive. Define separate handling rules for unpaid supplier bills, customer sales invoices and paid expenses.</p>
+<p>Days 8-12: Create a reusable supplier bill preparation template in Google Drive covering supplier, invoice number, bill date, due date, line items, category, tax and total.</p>
+<p>Days 13-18: Test draft preparation against source documents and existing QuickBooks Online records. Check duplicate detection, missing fields and incorrect document classifications without posting test entries.</p>
+<p>Days 19-25: Pilot the process on incoming supplier bills. Require the bookkeeper to review every draft and manually post only approved bills in QuickBooks Online.</p>
+<p>Days 26-30: Compare preparation time, corrections, duplicate catches and reviewed bill volume with the baseline. Treat the 25%, 40% and 55% savings scenarios as assumptions until measured; retain the process only if it reduces retyping without weakening review.</p>
+
+<p>Days 1-4: Confirm whether staff regularly prepare similar client status emails and record the time required for a sample.</p>
+<p>Days 5-8: Select recurring email types and create reusable wording based on verified QuickBooks Online information and existing Gmail correspondence.</p>
+<p>Days 9-12: Evaluate AI Emaily Copilot for draft-only use. Confirm current pricing, access permissions and affordability within the $200 monthly budget before any purchase; keep autonomous sending disabled.</p>
+<p>Days 13-17: Prepare unsent test drafts using approved templates in Gmail or the verified draft-only configuration. Check that no message can be sent automatically.</p>
+<p>Days 18-24: Have a staff member review each draft for recipient accuracy, bookkeeping figures, confidentiality and tone. Revise or discard rejected drafts.</p>
+<p>Days 25-30: Compare drafting time and correction rates with the baseline. Keep manual sending mandatory and continue with Gmail templates if the optional software is unsuitable or its cost remains unconfirmed.</p>
+
+<p>Days 1-4: Review a sample of documents in Gmail and Google Drive to establish whether retrieval delays, inconsistent naming or duplicate files are present.</p>
+<p>Days 5-8: Measure time spent locating documents and confirm the applicable staff rate before estimating potential savings.</p>
+<p>Days 9-12: Define a Google Drive folder structure by client and accounting month, with a consistent filename containing date, document type and reference.</p>
+<p>Days 13-17: Test proposed destinations against existing files and relevant QuickBooks Online records. Check client separation, access permissions and duplicate handling.</p>
+<p>Days 18-24: Pilot filing on a limited document sample. Require a staff member to approve each destination before filing and leave uncertain documents unchanged.</p>
+<p>Days 25-30: Test retrieval of filed documents, review misfiling and duplicate rates, and retain the naming and folder rules only if they improve retrieval without compromising client access controls.</p>
+
+<p>Days 1-4: Review the existing monthly bookkeeping and tax-ready package preparation process to determine whether a separate completeness checklist would address an actual need.</p>
+<p>Days 5-8: Select a small pilot group of client-months and define expected bookkeeping items and supporting documents for each.</p>
+<p>Days 9-12: Create a reusable checklist in Google Drive with client, period, expected item, evidence reference, review status and outstanding action.</p>
+<p>Days 13-17: Compare the checklist with QuickBooks Online monthly reports and available Google Drive documents without changing ledger records.</p>
+<p>Days 18-24: Have the bookkeeper review every assessment, investigate discrepancies and leave unresolved items pending rather than marking them complete.</p>
+<p>Days 25-30: Measure review time, confirmed gaps, false alarms and usefulness for monthly package preparation. Adopt the checklist only if the pilot demonstrates a benefit; do not assume existing deficiencies or savings.</p>
+
+<h2>Security and privacy</h2>
+
+<p>Prohibit automatic ledger posting, automatic email sending and automatic refunds. The bookkeeper must review the original document, confirm the correct client and accounting period, verify supplier details and amounts, check for duplicates and explicitly approve each posting. Treat incoming documents and email content as untrusted information rather than authorization to change financial records. Keep draft preparation separate from ledger changes. Hold incomplete, ambiguous or rejected documents for investigation. Maintain a record of source references, decisions, exceptions and manual posting confirmations. Restrict Gmail, Google Drive and QuickBooks Online access to the staff and client records necessary for each task. Verify client-folder permissions before filing documents and prevent cross-client disclosure. For email drafting, disable autonomous sending and require manual verification of recipients, figures and attachments. Before granting any additional application access to client information, review its permissions, data retention, confidentiality arrangements and applicable residency requirements. Use non-sensitive test material until these checks are complete. If a control fails, suspend the affected pilot and return to the existing manual procedure.</p>
+
+<h2>Technology</h2>
+
+<p>Supplier bills — configure the existing software. Keep QuickBooks Online, Gmail, Google Drive. Next action: use the capability described on the fetched page &quot;How to Enter a Supplier Bill in QuickBooks Online&quot;. A person still approves the result. No separate product is selected. That page did not publish a price.</p>
+<p>The available guide supports the supplier-bill entry procedure. It does not establish that automated document extraction, field population or an unposted draft capability is available on Harbor Ledger&#39;s current plan. Verify these capabilities before attributing a reduction in retyping to the proposed configuration.</p>
+
+<p>Client email drafting — evaluate a specialized application. Keep Gmail, QuickBooks Online. Next action: prepare drafts in AI Emaily and keep a person on the approval step. A fetched page describes the product. Any amount below is a published page price, not a contract.</p>
+<p>Confirm the current plan, the published price, and that a person still approves every result. Use draft-only operation and disable autonomous sending. No purchase commitment or budget fit has been established.</p>
+
+<p>Document filing — configure the existing software. Keep Google Drive, Gmail, QuickBooks Online. Next action: use the capability described on the fetched page &quot;The Unbreakable Chain - Accounting Source Files and QuickBooks Document ...&quot;. A person still approves the result. No separate product is selected. That page did not publish a price.</p>
+<p>Test a consistent client-month filing procedure and verify permissions manually. Automatic classification and file movement have not been established for the current configuration.</p>
+
+<p>Monthly bookkeeping completeness checklist — configure the existing software. Keep QuickBooks Online, Google Drive. Next action: use the capability described on the fetched page &quot;QuickBooks Online reporting: monthly management report&quot;. A person still approves the result. No separate product is selected. That page did not publish a price.</p>
+<p>Use the reporting guidance as a starting point for a human-reviewed checklist. Confirm which reports are available under the current plan and whether the checklist provides additional value over existing review practices.</p>
+
+<h2>Success metrics</h2>
+
+<p>Current baseline: 1 bookkeeper × 6 hours per week × $45 per hour = $270 in weekly labor capacity. Reported volume is approximately 80 supplier bills per month. The six-hour baseline also includes client receipts, so a bill-only handling time cannot yet be calculated reliably.</p>
+
+<p>Conservative scenario — 25% workload reduction: 1.5 hours released per week, $67.50 in weekly capacity, $292.50 in monthly capacity and $3,510 in annual capacity.</p>
+
+<p>Base scenario — 40% workload reduction: 2.4 hours released per week, $108 in weekly capacity, $468 in monthly capacity and $5,616 in annual capacity.</p>
+
+<p>Optimistic scenario — 55% workload reduction: 3.3 hours released per week, $148.50 in weekly capacity, $643.50 in monthly capacity and $7,722 in annual capacity.</p>
+
+<p>Commercial decision: The base recurring break-even threshold is $468 per month in gross productivity capacity. This is not a first-year purchasing limit and does not override the firm&#39;s $200 monthly budget. Incremental software costs, implementation costs and internal setup effort are unknown. Net capacity, first-year return and payback cannot yet be determined. Released capacity represents time available for other work, not guaranteed cash savings.</p>
+
+<p>Pilot measures: Track total weekly handling hours, time per document by document type, manual field corrections, duplicate detection, rejected drafts, unresolved exceptions and the proportion of bills manually approved before posting. Target 100% human approval for ledger postings, zero automatic postings, zero automatic sends and zero automatic refunds. Compare accuracy and total handling time against the baseline. For secondary opportunities, measure email drafting and review time, document retrieval time, filing errors and checklist preparation time before assigning any financial value. Do not combine unmeasured benefits with the supplier-bill capacity estimate.</p>
+
+<h2>Assumptions</h2>
+
+<p>The 25%, 40% and 55% workload reductions are planning assumptions, not measured results. Capacity estimates use the supplied $270 weekly labor figure and assume 52 weeks of activity per year. The estimates depend on the revised process reducing total handling effort after human review and exception management. Because the baseline covers both supplier bills and client receipts, the achievable reduction may be lower if only supplier bills benefit. The available documentation supports investigating the proposed workflows but does not prove that Harbor Ledger&#39;s existing subscriptions provide automated extraction, native unposted drafts, automatic filing or completeness detection. Current software expenditure, incremental subscription costs, setup effort and data residency requirements remain unknown. No financial benefit has been assigned to client email drafting, document filing or the monthly checklist. Questions to resolve: What do you pay per month for the software named here? How many hours a week go to finding source documents, and at what rate? How much of the six-hour weekly workload relates specifically to unpaid supplier bills rather than paid receipts? Which draft and document-entry features are available on the current QuickBooks Online plan? What client confidentiality and data residency requirements apply before connecting another application?</p>
+
+<h2>Sources</h2>
+
+<p>quickbooks: verified_documentation. https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md (2026-12-18).</p>
+<p>quickbooks business catalog: QuickBooks Online. Official OSS. Pilot. Auth: OAuth. https://github.com/intuit/quickbooks-online-mcp-server Source: top-100-mcp-servers report (business relevance).</p>
+<p>gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).</p>
+<p>gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).</p>
+<p>google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).</p>
+<p>google-drive business catalog: Google Drive, Docs, Sheets &amp; Slides. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/mcp-server-tools Source: top-100-mcp-servers report (business relevance).</p>
+<p>corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).</p>
+<p>zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).</p>
+<p>zapier business catalog: Zapier. Official. Ready*. Auth: OAuth / key. https://zapier.com/mcp Source: top-100-mcp-servers report (business relevance).</p>
+<p>n8n: verified_documentation. https://docs.n8n.io (2026-12-18).</p>
+<p>n8n business catalog: n8n. Official (GA). Ready*. Auth: OAuth / key. https://docs.n8n.io/connect/connect-to-n8n-mcp-server Source: top-100-mcp-servers report (business relevance).</p>
+<p>gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).</p>
+<p>gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).</p>
+<p>zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).</p>
+<p>zapier business catalog: Zapier. Official. Ready*. Auth: OAuth / key. https://zapier.com/mcp Source: top-100-mcp-servers report (business relevance).</p>
+<p>google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).</p>
+<p>google-drive business catalog: Google Drive, Docs, Sheets &amp; Slides. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/mcp-server-tools Source: top-100-mcp-servers report (business relevance).</p>
+<p>gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).</p>
+<p>gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).</p>
+<p>Fetched page for supplier-bills: How to Enter a Supplier Bill in QuickBooks Online. https://knowledge-base.mesa.cpa/how-to-enter-a-supplier-bill-in-quickbooks-online (2026-12-18T22:15:12.396Z). fetched_page.</p>
+<p>Fetched page for supplier-bills: What a Vendor Billing Invoice Should Include (+ Template). https://www.serina.ai/what-should-a-vendor-billing-invoice-include/ (2026-12-18T22:15:40.797Z). fetched_page.</p>
+<p>Fetched page for supplier-bills: 32.905 Payment documentation and process. | Acquisition.GOV. https://www.acquisition.gov/far/32.905 (2026-12-18T22:15:38.659Z). fetched_page.</p>
+<p>Fetched page for supplier-bills: How to Write an Integration Specification Document - Pandium. https://www.pandium.com/blogs/what-to-include-in-an-integration-requirements-document-template-included (2026-12-18T21:42:06.061Z). fetched_page.</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Fetched page for client-email-draft: Client Hub Pricing Guide. https://www.clienthub.app/pricing (2026-12-18T22:36:59.097Z). fetched_page.</p>
+<p>Fetched page for client-email-draft: Accounting services pricing guide: How to emphasize value in 2026. https://karbonhq.com/resources/accounting-services-pricing-guide/ (2026-12-18T22:36:59.345Z). fetched_page.</p>
+<p>Fetched page for client-email-draft: 27 Accounting Client Email Templates (Copy-Paste). https://aiemaily.com/blog/accounting-client-email-templates (2026-12-18T22:37:03.898Z). fetched_page.</p>
+<p>Fetched page for client-email-draft: 13 Email Templates for Accountants (2026) | Sequenzy. https://www.sequenzy.com/templates/accounting-email-templates (2026-12-18T22:37:04.087Z). fetched_page.</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Fetched page for document-filing: The Unbreakable Chain - Accounting Source Files and QuickBooks Document .... https://www.smartvault.com/resources/the-unbreakable-chain-accounting-source-files-and-quickbooks-document-management/ (2026-12-18T22:37:11.415Z). fetched_page.</p>
+<p>Fetched page for document-filing: Login (opens in a new tab). https://my.smartvault.com/secure/SignIn.aspx (2026-12-18T22:37:47.533Z). login_wall.</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page).</p>
+<p>Research not used: duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page).</p>
+<p>Research not used: duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page).</p>
+<p>Fetched page for proposed-prepare-a-monthly-bookkeeping-completeness-check: QuickBooks Online reporting: monthly management report. https://ataski.com/guides/quickbooks-online-management-report (2026-12-18T22:37:34.186Z). fetched_page.</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page).</p>
+<p>Research not used: duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page).</p>
+<p>Research not used: duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page).</p>
+<p>Research not used: duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page).</p>
+<p>Research not used: duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_html returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page). duckduckgo_lite returned 202 with 0 parsed links (blocked_page).</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+<p>Research not used: The operation was aborted due to timeout</p>
+
+<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Gross monthly productivity</th><th>Monthly software</th><th>Setup</th><th>First year</th><th>Recurring break-even</th><th>First-year break-even</th><th>Cash savings</th><th>Price status</th></tr></thead><tbody><tr><td>Draft supplier bills and let a person post them</td><td>270</td><td>468</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>468</td><td>Needs setup</td><td>Not established</td><td>unknown; $200 budget assumption</td></tr><tr><td>Draft client email and leave Send off</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr><tr><td>File source documents by client and month</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr><tr><td>Prepare a monthly bookkeeping completeness checklist</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr></tbody></table><p>Gross monthly productivity is capacity. Recurring break-even ignores setup. First-year break-even is lower once setup is known. Neither figure is guaranteed cash savings. A budget row is a planning assumption.</p>
+<footer>influzer.ai · internal QA · not publishable · published page prices are not contracts</footer>
 </body></html>

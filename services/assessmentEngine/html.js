@@ -78,6 +78,9 @@ function financeTable(report) {
 }
 
 function liveBanner(report) {
+  if (report.generation_state === 'failed_validation' || report.generation_state === 'degraded' || report.generation_state === 'repair_required') {
+    return 'Diagnostic draft. Generation did not finish a premium assessment. Not a customer deliverable.';
+  }
   if (report.run?.live_validation === true && report.run?.outcome === 'rejected') {
     return 'Internal QA. This live model output was rejected by the quality harness. Not publishable.';
   }
@@ -91,7 +94,8 @@ function renderHtml(report) {
   if (Array.isArray(report.workflows) && report.workflows.length && report.markdown) return premiumDocument(report);
   const findings = report.designs.map((design) => {
     const opportunity = report.opportunities.find((item) => item.id === design.opportunity_id);
-    return `<article class="card"><p class="kicker">${escapeHtml(opportunity?.kind || '')}</p><h3>${escapeHtml(opportunity?.title || design.opportunity_id)}</h3><p>${escapeHtml(design.paths.find((item) => item.status === 'recommended')?.reason || design.blocker || '')}</p></article>`;
+    const text = design.canonical?.next_action || 'A recommendation was not completed for this opportunity.';
+    return `<article class="card"><p class="kicker">${escapeHtml(opportunity?.kind || '')}</p><h3>${escapeHtml(opportunity?.title || design.opportunity_id)}</h3><p>${escapeHtml(text)}</p></article>`;
   }).join('');
   const matrix = report.opportunities.map((item) => `<tr><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.kind)}</td><td>${escapeHtml(item.complexity)}</td></tr>`).join('');
   const vendors = report.research.flatMap((bundle) => bundle.vendors.map((vendor) => `<tr><td>${escapeHtml(vendor.name)}</td><td>${escapeHtml(vendor.price_status)}</td><td>${escapeHtml(vendor.region?.status || 'unknown')}</td><td>${vendor.docs_url ? `<a href="${escapeHtml(vendor.docs_url)}">${escapeHtml(vendor.docs_url)}</a>` : ''}</td></tr>`)).join('');
