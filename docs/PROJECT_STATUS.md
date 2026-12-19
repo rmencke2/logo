@@ -10,20 +10,20 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
-- Branch: `cursor/intelligence-experiment-aee2`
+- Baseline: `main` at `3e389a67e36e5c07dc2cf22a9d2037ccb5dd464a`
 - Phase 4B code commit: `5b7a15cdb6368d979409b9a1e767d07cd5bf87b3`
-- Pull request: https://github.com/rmencke2/logo/pull/254
-- Base: `cursor/commercial-advisory-aee2` (PR #250)
-- Recommended Phase 5A base: fetch this branch and start from its tip, not from `main`
+- Assessment pull requests #234 through #254 are merged
+- Recommended Phase 5A base: `main`
 
 ## Last verified environment
 
 Local Linux, Node v22.24.0, 19 Dec 2026.
 
-- `bash scripts/verify-native.sh` exited 0.
+- `bash scripts/verify-native.sh` exited 0 on `main` at `3e389a6`.
 - `node scripts/verify-assessment-harness.js` exited 0.
 - `node scripts/verify-assessment-release.js` exited 1.
 - `scripts/run-live-assessment.js` exited 2 when live model settings were unset. No model call was made.
+- With commercial flags unset, assessment pages and APIs returned 404.
 
 `ASSESSMENT_MODEL_API_KEY` was present in the environment and was not printed. Production credentials were not read.
 
