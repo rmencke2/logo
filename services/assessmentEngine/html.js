@@ -62,15 +62,19 @@ function financeTable(report) {
     const terms = item.commercial || {};
     const title = (report.opportunities || []).find((entry) => entry.id === item.opportunity_id)?.title || item.opportunity_id;
     const weekly = pool?.weekly_usd == null ? 'Not stated' : String(pool.weekly_usd);
+    const gross = terms.gross_monthly_productivity_usd == null ? 'Unknown' : String(terms.gross_monthly_productivity_usd);
     const monthly = terms.incremental_monthly_software_usd == null ? 'Unknown' : String(terms.incremental_monthly_software_usd);
+    const setup = terms.one_time_setup_usd == null ? 'Unpublished' : String(terms.one_time_setup_usd);
     const firstYear = terms.first_year_investment_usd == null ? 'Conditional' : String(terms.first_year_investment_usd);
-    const payback = terms.payback_months == null ? 'Unpriced' : String(terms.payback_months);
+    const recurring = terms.recurring_break_even_monthly_usd == null ? 'Unknown' : String(terms.recurring_break_even_monthly_usd);
+    const yearBreak = terms.first_year_break_even_monthly_usd == null ? 'Needs setup' : String(terms.first_year_break_even_monthly_usd);
+    const cash = terms.realizable_cash_savings_usd == null ? 'Not established' : String(terms.realizable_cash_savings_usd);
     const budget = item.commercial_at_budget;
     const budgetCell = budget ? `$${budget.incremental_monthly_software_usd} budget assumption` : '';
-    return `<tr><td>${escapeHtml(title)}</td><td>${escapeHtml(weekly)}</td><td>${escapeHtml(monthly)}</td><td>${escapeHtml(firstYear)}</td><td>${escapeHtml(payback)}</td><td>${escapeHtml(terms.price_status || 'unknown')}${budgetCell ? `; ${escapeHtml(budgetCell)}` : ''}</td></tr>`;
+    return `<tr><td>${escapeHtml(title)}</td><td>${escapeHtml(weekly)}</td><td>${escapeHtml(gross)}</td><td>${escapeHtml(monthly)}</td><td>${escapeHtml(setup)}</td><td>${escapeHtml(firstYear)}</td><td>${escapeHtml(recurring)}</td><td>${escapeHtml(yearBreak)}</td><td>${escapeHtml(cash)}</td><td>${escapeHtml(terms.price_status || 'unknown')}${budgetCell ? `; ${escapeHtml(budgetCell)}` : ''}</td></tr>`;
   }).join('');
   if (!rows) return '';
-  return `<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Monthly software</th><th>First year</th><th>Payback months</th><th>Price status</th></tr></thead><tbody>${rows}</tbody></table><p>Productivity value is capacity, not guaranteed cash savings. A budget row is a planning assumption.</p>`;
+  return `<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Gross monthly productivity</th><th>Monthly software</th><th>Setup</th><th>First year</th><th>Recurring break-even</th><th>First-year break-even</th><th>Cash savings</th><th>Price status</th></tr></thead><tbody>${rows}</tbody></table><p>Gross monthly productivity is capacity. Recurring break-even ignores setup. First-year break-even is lower once setup is known. Neither figure is guaranteed cash savings. A budget row is a planning assumption.</p>`;
 }
 
 function liveBanner(report) {

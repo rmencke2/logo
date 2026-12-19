@@ -1,18 +1,29 @@
 'use strict';
 
 const { assertSafePublicUrl } = require('../webmcp/ssrf');
+const cache = require('./researchCache');
 
 const MAX_PAGES = 12;
 const MAX_PER_OPPORTUNITY = 4;
-const SEARCH_AGENT = 'Mozilla/5.0 (compatible; InfluzerResearch/1.0)';
+const SEARCH_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 InfluzerResearch/1.0';
 const STOP_WORDS = new Set(['draft', 'with', 'from', 'that', 'this', 'into', 'and', 'the', 'let', 'person', 'them', 'their', 'your', 'for', 'leave', 'off', 'file']);
+const SOURCE_TYPES = [
+  { id: 'functionality', suffix: '' },
+  { id: 'pricing', suffix: 'pricing' },
+  { id: 'integration', suffix: 'integration documentation' },
+  { id: 'plans', suffix: 'subscription plans' },
+  { id: 'implementation', suffix: 'implementation' },
+  { id: 'approval', suffix: 'approval' },
+  { id: 'security', suffix: 'security privacy' },
+];
 
 function topicOf(opportunity, profile) {
   const statement = (profile?.workflows || []).find((item) => item.id === opportunity?.id)?.statement || '';
   const wordsOf = (value) => String(value || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 3 && !STOP_WORDS.has(word));
+  const source = [opportunity?.problem, opportunity?.objective, opportunity?.title, statement].filter(Boolean).join(' ');
   const titleWords = wordsOf(opportunity?.title);
-  const extra = wordsOf(statement).filter((word) => !titleWords.includes(word) && !['bookkeeper', 'client', 'retypes', 'online', 'quickbooks'].includes(word));
-  const preferred = extra.find((word) => /receipt|invoice|document|email/.test(word));
+  const extra = wordsOf(source).filter((word) => !titleWords.includes(word) && !['bookkeeper', 'client', 'retypes', 'online'].includes(word));
+  const preferred = extra.find((word) => /receipt|invoice|document|email|order|campaign|ticket/.test(word));
   const words = [...titleWords.slice(0, 2), preferred || extra[0]].filter(Boolean);
   return words.join(' ') || 'workflow';
 }
@@ -20,11 +31,16 @@ function topicOf(opportunity, profile) {
 function questionsFor(opportunity, profile) {
   const stack = (profile?.stack || []).map((item) => item.name).filter(Boolean)[0] || 'current software';
   const topic = topicOf(opportunity, profile);
-  return [
+  const base = [
     `${stack} ${topic}`.slice(0, 120),
     `${topic} software ${stack}`.slice(0, 120),
     `${stack} ${topic} approval`.slice(0, 120),
   ];
+  for (const source of SOURCE_TYPES) {
+    if (!source.suffix || source.id === 'approval') continue;
+    base.push(`${topic} ${source.suffix}`.slice(0, 120));
+  }
+  return [...new Set(base)].slice(0, 6);
 }
 
 function stripHtml(html) {
@@ -41,7 +57,7 @@ function stripHtml(html) {
 }
 
 function publishedPrice(text) {
-  const match = String(text || '').match(/\$(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*(?:\/|per\s+)?(month|mo|user|seat|year)?/i);
+  const match = String(text || '').match(/\$(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*(?:\/|per\s+)(month|mo|user|seat|year)\b/i);
   if (!match) return null;
   const amount = Number(match[1].replace(/,/g, ''));
   if (!Number.isFinite(amount) || amount <= 0 || amount > 100000) return null;
@@ -67,42 +83,114 @@ function pageStatus(url, text) {
 }
 
 function decodeDuckLink(raw) {
-  const href = String(raw || '');
+  const href = String(raw || '').replace(/&amp;/g, '&');
   const wrapped = href.match(/uddg=([^&"]+)/);
   const target = wrapped ? decodeURIComponent(wrapped[1]) : href;
   if (!/^https:\/\//i.test(target)) return null;
+  if (/duckduckgo\.com/i.test(target)) return null;
   return target;
+}
+
+function parseSearchHits(html) {
+  const found = [];
+  const seen = new Set();
+  const pattern = /<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let match = pattern.exec(html);
+  while (match && found.length < 5) {
+    const url = decodeDuckLink(match[1]);
+    const title = stripHtml(match[2]).slice(0, 160);
+    if (url && title.length >= 3 && !seen.has(url)) {
+      seen.add(url);
+      found.push({ url, title });
+    }
+    match = pattern.exec(html);
+  }
+  return found;
+}
+
+function responseShape(status, html, hits) {
+  if (status === 202 || /anomaly-modal|g-recaptcha|cf-challenge/i.test(String(html).slice(0, 2500))) return 'blocked_page';
+  if (status >= 400) return 'http_error';
+  if (hits.length) return 'result_links';
+  return 'empty';
+}
+
+function failureFor(status, shape, hits) {
+  if (shape === 'blocked_page' || shape === 'http_error' || status === 0) return 'provider_unavailable';
+  if (!hits.length) return 'no_results';
+  return null;
 }
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function searchPublicWeb(query, attempt = 0) {
-  await wait(attempt > 0 ? 1200 * attempt : 700);
-  const endpoint = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-  await assertSafePublicUrl(endpoint);
-  const response = await fetch(endpoint, {
-    headers: { 'user-agent': SEARCH_AGENT, accept: 'text/html' },
-    signal: AbortSignal.timeout(12000),
-  });
-  const html = await response.text();
-  if (!response.ok || !html.includes('result__a')) {
-    if (attempt < 2) return searchPublicWeb(query, attempt + 1);
-    const error = new Error(`Search returned ${response.status} without result links`);
-    error.code = 'search_unavailable';
-    throw error;
+async function searchProvider(query, provider, attempt = 0) {
+  const endpoint = provider === 'duckduckgo_lite'
+    ? `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}`
+    : `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+  await wait(attempt > 0 ? 2500 : 1200);
+  let status = 0;
+  let html = '';
+  try {
+    await assertSafePublicUrl(endpoint);
+    const response = await fetch(endpoint, {
+      headers: { 'user-agent': SEARCH_AGENT, accept: 'text/html' },
+      signal: AbortSignal.timeout(12000),
+    });
+    status = response.status;
+    html = await response.text();
+  } catch (error) {
+    return {
+      hits: [],
+      diagnostic: {
+        stage: 'search',
+        query,
+        provider,
+        request_status: status,
+        response_shape: 'error',
+        result_count: 0,
+        failure: 'provider_unavailable',
+        reason: error.message,
+      },
+    };
   }
-  const found = [];
-  const pattern = /<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  let match = pattern.exec(html);
-  while (match && found.length < 5) {
-    const url = decodeDuckLink(match[1]);
-    const title = stripHtml(match[2]).slice(0, 160);
-    if (url && title) found.push({ url, title });
-    match = pattern.exec(html);
+  const hits = parseSearchHits(html);
+  const shape = responseShape(status, html, hits);
+  const failure = failureFor(status, shape, hits);
+  const diagnostic = {
+    stage: 'search',
+    query,
+    provider,
+    request_status: status,
+    response_shape: shape,
+    result_count: hits.length,
+    failure,
+    attempt,
+    reason: failure ? `${provider} returned ${status} with ${hits.length} parsed links (${shape}).` : null,
+  };
+  if (failure === 'provider_unavailable' && attempt < 1) {
+    const again = await searchProvider(query, provider, attempt + 1);
+    return { hits: again.hits, diagnostic: again.diagnostic, prior: diagnostic };
   }
-  return found;
+  return { hits: failure ? [] : hits, diagnostic };
+}
+
+async function searchPublicWeb(query) {
+  const diagnostics = [];
+  const primary = await searchProvider(query, 'duckduckgo_html');
+  if (primary.prior) diagnostics.push(primary.prior);
+  diagnostics.push(primary.diagnostic);
+  if (primary.hits.length) return { hits: primary.hits, diagnostics, provider: 'duckduckgo_html', failure: null };
+  const fallback = await searchProvider(query, 'duckduckgo_lite');
+  if (fallback.prior) diagnostics.push(fallback.prior);
+  diagnostics.push(fallback.diagnostic);
+  return {
+    hits: fallback.hits,
+    diagnostics,
+    provider: fallback.hits.length ? 'duckduckgo_lite' : null,
+    failure: fallback.hits.length ? null : (fallback.diagnostic.failure || primary.diagnostic.failure),
+  };
 }
 
 function pageLinks(html, pageUrl) {
@@ -133,7 +221,7 @@ async function fetchPublicPage(url, redirects = 0) {
   const response = await fetch(safe.href, {
     headers: { 'user-agent': SEARCH_AGENT, accept: 'text/html' },
     redirect: 'manual',
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(20000),
   });
   if (response.status >= 300 && response.status < 400) {
     if (redirects >= 2) throw new Error('Too many redirects');
@@ -153,47 +241,148 @@ async function fetchPublicPage(url, redirects = 0) {
   };
 }
 
+function normalizeSearch(result, question) {
+  if (Array.isArray(result)) {
+    return {
+      hits: result,
+      diagnostics: [{
+        stage: 'search',
+        query: question,
+        provider: 'injected',
+        request_status: 200,
+        response_shape: result.length ? 'result_links' : 'empty',
+        result_count: result.length,
+        failure: result.length ? null : 'no_results',
+        reason: result.length ? null : 'The injected search returned no links.',
+      }],
+    };
+  }
+  return {
+    hits: result?.hits || [],
+    diagnostics: result?.diagnostics || (result?.diagnostic ? [result.diagnostic] : []),
+  };
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+}
+
 async function investigateOpportunity(opportunity, profile, deps = {}) {
   const search = deps.search || searchPublicWeb;
   const fetchPage = deps.fetchPage || fetchPublicPage;
-  const questions = questionsFor(opportunity, profile);
+  const useCache = !deps.fetchPage && deps.cache !== false;
+  const questions = deps.questions || questionsFor(opportunity, profile);
   const pages = [];
   const rejected = [];
+  const outcomes = [];
   const seen = new Set();
   for (const question of questions) {
     if (pages.length >= MAX_PER_OPPORTUNITY) break;
-    let hits = [];
+    let searched;
     try {
-      hits = await search(question);
+      searched = normalizeSearch(await search(question), question);
     } catch (error) {
-      rejected.push({ question, reason: `Search failed: ${error.message}` });
+      const outcome = {
+        stage: 'search',
+        query: question,
+        provider: 'unknown',
+        request_status: 0,
+        response_shape: 'error',
+        result_count: 0,
+        failure: 'provider_unavailable',
+        reason: error.message,
+      };
+      outcomes.push(outcome);
+      rejected.push({ question, reason: outcome.reason, failure: outcome.failure });
       continue;
     }
-    for (const hit of (hits || []).slice(0, 2)) {
+    outcomes.push(...searched.diagnostics);
+    if (!searched.hits.length) {
+      rejected.push({
+        question,
+        reason: searched.diagnostics.map((item) => item.reason).filter(Boolean).join(' ') || 'Search returned no results.',
+        failure: searched.diagnostics.find((item) => item.failure)?.failure || 'no_results',
+      });
+      continue;
+    }
+    for (const hit of searched.hits.slice(0, 2)) {
       if (pages.length >= MAX_PER_OPPORTUNITY) break;
-      if (!hit?.url || seen.has(hit.url)) continue;
-      let host = '';
-      try { host = new URL(hit.url).hostname; } catch { host = ''; }
+      if (!hit?.url || seen.has(hit.url)) {
+        outcomes.push({ stage: 'filter', query: question, url: hit?.url || null, failure: 'filtered_out', reason: 'Duplicate or empty result.' });
+        continue;
+      }
+      const host = hostOf(hit.url);
       if (/youtube|youtu\.be|accounts\.intuit\.com/.test(host)) {
-        rejected.push({ url: hit.url, reason: 'Video and sign-in pages are not used as product evidence.' });
+        outcomes.push({ stage: 'filter', query: question, url: hit.url, failure: 'url_rejected', reason: 'Video and sign-in pages are not used as product evidence.' });
+        rejected.push({ url: hit.url, reason: 'Video and sign-in pages are not used as product evidence.', failure: 'url_rejected' });
         continue;
       }
       seen.add(hit.url);
+      const cached = useCache ? cache.lookup(hit.url) : null;
       try {
-        const page = await fetchPage(hit.url);
-        pages.push({
+        const page = cached || await fetchPage(hit.url);
+        const status = page.evidence_status;
+        const price = page.price || page.published_price || null;
+        if (status !== 'fetched_page') {
+          outcomes.push({
+            stage: 'extract',
+            query: question,
+            url: page.url || hit.url,
+            fetch_status: 'retrieved',
+            evidence_status: status,
+            failure: 'evidence_absent',
+            reason: `Retrieved page is ${status}.`,
+          });
+        } else if (!price) {
+          outcomes.push({
+            stage: 'extract',
+            query: question,
+            url: page.url || hit.url,
+            fetch_status: 'retrieved',
+            evidence_status: status,
+            failure: 'pricing_absent',
+            reason: 'The page did not publish a parseable price.',
+          });
+        } else {
+          outcomes.push({
+            stage: 'extract',
+            query: question,
+            url: page.url || hit.url,
+            fetch_status: cached ? 'cache' : 'retrieved',
+            evidence_status: status,
+            failure: null,
+            reason: null,
+          });
+        }
+        const stored = {
           question,
-          name: hit.title || hit.name || null,
-          url: page.url,
-          retrieved_at: new Date().toISOString(),
-          evidence_status: page.evidence_status,
-          excerpt: page.text.slice(0, 700),
-          published_price: page.price,
-          suitable_for_recommendation: page.evidence_status === 'fetched_page',
+          source_type: SOURCE_TYPES.find((source) => source.suffix && question.endsWith(source.suffix))?.id || 'functionality',
+          name: hit.title || hit.name || page.name || null,
+          url: page.url || hit.url,
+          host,
+          outside_directory: true,
+          retrieved_at: page.retrieved_at || new Date().toISOString(),
+          evidence_status: status,
+          excerpt: String(page.text || page.excerpt || '').slice(0, 700),
+          published_price: price,
+          suitable_for_recommendation: status === 'fetched_page',
+          compatibility: 'documented_on_page',
+          execution_tested: false,
+          cache_hit: Boolean(cached),
           links: page.links || [],
-        });
+        };
+        pages.push(stored);
+        if (useCache && !cached && status === 'fetched_page') cache.store(stored);
       } catch (error) {
-        rejected.push({ url: hit.url, reason: error.message });
+        outcomes.push({
+          stage: 'fetch',
+          query: question,
+          url: hit.url,
+          fetch_status: 'failed',
+          failure: 'retrieval_failed',
+          reason: error.message,
+        });
+        rejected.push({ url: hit.url, reason: error.message, failure: 'retrieval_failed' });
       }
     }
   }
@@ -205,17 +394,23 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
       const page = await fetchPage(hit.url);
       pages.push({
         question: 'Followed a link from a fetched page',
+        source_type: 'functionality',
         name: hit.title || null,
         url: page.url,
+        host: hostOf(page.url),
+        outside_directory: true,
         retrieved_at: new Date().toISOString(),
         evidence_status: page.evidence_status,
         excerpt: page.text.slice(0, 700),
         published_price: page.price,
         suitable_for_recommendation: page.evidence_status === 'fetched_page',
+        compatibility: 'documented_on_page',
+        execution_tested: false,
         links: [],
       });
     } catch (error) {
-      rejected.push({ url: hit.url, reason: error.message });
+      outcomes.push({ stage: 'fetch', url: hit.url, failure: 'retrieval_failed', reason: error.message });
+      rejected.push({ url: hit.url, reason: error.message, failure: 'retrieval_failed' });
     }
   }
   return {
@@ -223,7 +418,8 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
     questions,
     pages,
     rejected,
-    note: 'A homepage or a directory row is not enough to call a product suitable.',
+    outcomes,
+    note: 'A homepage or a directory row is not enough to call a product suitable. Compatibility on a page is not an execution test.',
   };
 }
 
@@ -232,7 +428,13 @@ async function investigatePriority(opportunities, profile, deps = {}) {
   let used = 0;
   for (const opportunity of opportunities) {
     if (used >= MAX_PAGES) {
-      bundles.push({ opportunity_id: opportunity.id, questions: [], pages: [], rejected: [{ reason: 'Research page cap reached.' }] });
+      bundles.push({
+        opportunity_id: opportunity.id,
+        questions: [],
+        pages: [],
+        rejected: [{ reason: 'Research page cap reached.', failure: 'filtered_out' }],
+        outcomes: [{ stage: 'filter', failure: 'filtered_out', reason: 'Research page cap reached.' }],
+      });
       continue;
     }
     const bundle = await investigateOpportunity(opportunity, profile, deps);
@@ -250,4 +452,8 @@ module.exports = {
   searchPublicWeb,
   fetchPublicPage,
   stripHtml,
+  parseSearchHits,
+  responseShape,
+  failureFor,
+  SOURCE_TYPES,
 };

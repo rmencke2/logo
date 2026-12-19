@@ -9,7 +9,7 @@ const { commercialTerms } = require('./finance');
 const { researchOpportunity } = require('./research');
 const { design } = require('./architecture');
 const { planFor } = require('./plan');
-const { validateProposals } = require('./proposals');
+const { validateProposals, fieldIndex } = require('./proposals');
 const { investigatePriority } = require('./vendorResearch');
 const { reconcileRecommendation, alignNarrative, narrativeConflicts } = require('./recommendation');
 
@@ -131,9 +131,14 @@ function composeMarkdown(report, prose) {
     lines.push('');
     const terms = item.commercial;
     if (terms) {
-      lines.push(`Monthly software: ${terms.incremental_monthly_software_usd == null ? 'unknown' : `$${terms.incremental_monthly_software_usd}`} (${terms.price_status}).`);
-      lines.push(`First-year software investment: ${terms.first_year_investment_usd == null ? 'conditional until a published price is known' : `$${terms.first_year_investment_usd}`}.`);
-      lines.push(`Break-even monthly software spend: ${terms.break_even_monthly_software_usd == null ? 'unknown' : `$${terms.break_even_monthly_software_usd}`}.`);
+      lines.push(`Gross monthly productivity value: ${terms.gross_monthly_productivity_usd == null ? 'unknown' : `$${terms.gross_monthly_productivity_usd}`}. This is capacity, not cash.`);
+      lines.push(`Monthly incremental software: ${terms.incremental_monthly_software_usd == null ? 'unknown' : `$${terms.incremental_monthly_software_usd}`} (${terms.price_status}).`);
+      lines.push(`One-time setup: ${terms.one_time_setup_usd == null ? 'unpublished' : `$${terms.one_time_setup_usd}`}.`);
+      lines.push(`First-year investment: ${terms.first_year_investment_usd == null ? 'conditional until a published price is known' : `$${terms.first_year_investment_usd}`}.`);
+      lines.push(`First-year modeled net productivity: ${terms.first_year_modeled_net_productivity_usd == null ? 'conditional' : `$${terms.first_year_modeled_net_productivity_usd}`}.`);
+      lines.push(`Recurring break-even software cost: ${terms.recurring_break_even_monthly_usd == null ? 'unknown' : `$${terms.recurring_break_even_monthly_usd}`}.`);
+      lines.push(`First-year break-even software cost: ${terms.first_year_break_even_monthly_usd == null ? 'unknown until setup is known' : `$${terms.first_year_break_even_monthly_usd}`}.`);
+      lines.push(`Realizable cash savings: ${terms.realizable_cash_savings_usd == null ? 'not established' : `$${terms.realizable_cash_savings_usd}`}.`);
       lines.push(`Indicative payback: ${terms.payback_months == null ? 'not calculated' : `${terms.payback_months} months`}.`);
       if (item.commercial_at_budget) {
         lines.push(`If monthly software equals the stated budget of $${item.commercial_at_budget.incremental_monthly_software_usd}, first-year spend would be $${item.commercial_at_budget.first_year_investment_usd}. That is a planning assumption, not a vendor price.`);
@@ -298,6 +303,7 @@ async function runPremiumAssessment(input, options = {}) {
       ...(report.profile.workflows || []).map((item) => item.statement),
       ...(report.profile.stack || []).map((item) => item.name),
     ].filter(Boolean),
+    profile_fields: [...fieldIndex(report.profile)].map(([id, value]) => ({ id, value })),
     finance: report.finance.map((item) => ({
       id: item.opportunity_id,
       weekly_usd: item.pools[0]?.weekly_usd ?? null,
@@ -395,6 +401,7 @@ async function runPremiumAssessment(input, options = {}) {
     report.proposals = {
       accepted: [...prior.accepted, ...proposals.accepted],
       rejected: [...prior.rejected, ...proposals.rejected],
+      stages: proposals.stages,
     };
     let prioritized = 0;
     for (const item of proposals.accepted) {
@@ -403,6 +410,7 @@ async function runPremiumAssessment(input, options = {}) {
         if (!target) continue;
         if (item.problem) target.problem = item.problem;
         if (item.proposal) target.proposal = item.proposal;
+        target.classification = item.classification;
         continue;
       }
       const opportunity = {
@@ -420,8 +428,16 @@ async function runPremiumAssessment(input, options = {}) {
         benefits: item.benefit ? [item.benefit] : [],
         assessment_specific: true,
         complexity: 'medium',
+        classification: item.classification,
+        implementation_status: item.implementation_status,
+        finance_status: item.finance_status,
       };
       report.opportunities.push(opportunity);
+      if (item.implementation_status === 'blocked' || item.classification === 'deferred') {
+        item.status = item.implementation_status === 'blocked' ? 'accepted_blocked' : 'accepted_deferred';
+        item.reason = item.implementation_block || 'Deferred. The business question stays open.';
+        continue;
+      }
       if (prioritized >= 1 || report.priority_ids.length >= 4) {
         item.status = 'accepted_not_prioritized';
         item.reason = 'Accepted, and kept off the priority list so the same labor pool is not counted twice.';
@@ -443,7 +459,9 @@ async function runPremiumAssessment(input, options = {}) {
         payback_months: null,
         break_even_monthly_usd: null,
         setup: null,
-        note: 'No separate hours or rate were stated, so this discovery does not add a second labor value.',
+        note: item.finance_status === 'insufficient_inputs'
+          ? 'No separate hours or rate were stated, so this discovery does not add a second labor value.'
+          : 'No separate hours or rate were stated, so this discovery does not add a second labor value.',
         hourly_rate_usd: null,
       });
       prioritized += 1;
@@ -502,12 +520,12 @@ async function runPremiumAssessment(input, options = {}) {
     const discovered = await tracked('opportunity-discovery', profilePacket);
     report.proposals = { accepted: [], rejected: [] };
     for (const item of discovered?.opportunities || []) {
-      if (!item?.id || item.profile_facts) continue;
+      if (!item?.id || item.profile_facts || item.claims || item.relevance || item.objective) continue;
       const target = report.opportunities.find((opportunity) => opportunity.id === item.id);
       if (!target) {
         report.proposals.rejected.push({
           title: item.title || item.id,
-          reasons: ['The id is not in this assessment and no copied profile fact was supplied.'],
+          reasons: ['The id is not in this assessment and the proposal has no provenance.'],
         });
         continue;
       }
@@ -515,7 +533,7 @@ async function runPremiumAssessment(input, options = {}) {
       if (item.proposal) target.proposal = String(item.proposal);
       if (item.oversight) target.oversight = String(item.oversight);
     }
-    adoptProposals((discovered?.opportunities || []).filter((item) => !item?.id || item.profile_facts));
+    adoptProposals((discovered?.opportunities || []).filter((item) => !item?.id || item.profile_facts || item.claims || item.relevance || item.objective));
     manifest.research_actions = [];
     if (options.live === true || options.vendorSearch || options.vendorFetch) {
       const targets = report.priority_ids
@@ -527,10 +545,15 @@ async function runPremiumAssessment(input, options = {}) {
           search: options.vendorSearch,
           fetchPage: options.vendorFetch,
         });
+        const outcomes = report.external_research.flatMap((bundle) => bundle.outcomes || []);
         manifest.research_actions.push({
           action: 'external_research',
           ok: true,
           pages: report.external_research.reduce((sum, bundle) => sum + (bundle.pages || []).length, 0),
+          failures: outcomes.filter((item) => item.failure).reduce((counts, item) => {
+            counts[item.failure] = (counts[item.failure] || 0) + 1;
+            return counts;
+          }, {}),
           latency_ms: Date.now() - startedResearch,
           billed: false,
         });

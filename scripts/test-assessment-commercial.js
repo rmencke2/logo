@@ -55,11 +55,11 @@ assert.equal(discovered.accepted[0].quantified, false);
 const wrapped = validateProposals([{
   title: 'Chase missing receipts before the close',
   problem: 'The close waits on receipts the profile already describes.',
-  profile_facts: [`Bookkeepers said: ${copied}`],
-  workflow: 'Draft the request and let a person send it.',
+  classification: 'confirmed',
+  claims: [{ category: 'CUSTOMER_FACT', field: 'workflows.supplier-bills.statement', value: `Bookkeepers said: ${copied}` }],
 }], profile, []);
-assert.equal(wrapped.accepted.length, 1);
-assert.ok(wrapped.accepted[0].id.startsWith('proposed-'));
+assert.equal(wrapped.accepted.length, 0);
+assert.ok(wrapped.rejected[0].reasons.some((reason) => /does not match/.test(reason)));
 
 const fabricated = validateProposals([{
   title: 'Stop refund leakage',
@@ -68,7 +68,7 @@ const fabricated = validateProposals([{
   workflow: 'Refund customers automatically.',
 }], profile, []);
 assert.equal(fabricated.accepted.length, 0);
-assert.ok(fabricated.rejected[0].reasons.some((reason) => /not present in the customer profile|number/i.test(reason)));
+assert.ok(fabricated.rejected[0].reasons.some((reason) => /does not match|amount/i.test(reason)));
 
 const duplicate = validateProposals([{
   title: 'Draft supplier bills and let a person post them',
@@ -176,6 +176,14 @@ async function main() {
   const unknown = commercialTerms({ annualCapacity: 5616, monthlySoftware: null, setupCost: null, priceStatus: 'unknown' });
   assert.equal(unknown.payback_months, null);
   assert.equal(unknown.break_even_monthly_software_usd, 468);
+  assert.equal(terms.gross_monthly_productivity_usd, 468);
+  assert.equal(terms.recurring_break_even_monthly_usd, 468);
+  assert.equal(terms.first_year_break_even_monthly_usd, null);
+  assert.equal(terms.realizable_cash_savings_usd, null);
+  const withSetup = commercialTerms({ annualCapacity: 5616, monthlySoftware: null, setupCost: 1200, priceStatus: 'unknown' });
+  assert.equal(withSetup.recurring_break_even_monthly_usd, 468);
+  assert.equal(withSetup.first_year_break_even_monthly_usd, 368);
+  assert.ok(withSetup.purchasing_threshold_note.includes('setup'));
 
   assert.throws(() => assertNoDoubleCount([
     { id: 'a', overlap_group: 'close' },
@@ -204,6 +212,12 @@ async function main() {
     ],
   };
   const svg = renderWorkflowSvg(graph);
+  const long = renderWorkflowSvg({
+    id: 'long-label',
+    nodes: [{ id: 'n1', role: 'trigger', label: 'A'.repeat(90) }],
+    edges: [],
+  });
+  assert.ok(!long.includes('A'.repeat(79)));
   assert.ok(svg.includes('A source document is available'));
   assert.ok(svg.includes('marker-end'));
   const report = {

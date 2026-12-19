@@ -1,26 +1,521 @@
 {
-  "accepted": [],
-  "rejected": [
+  "accepted": [
     {
-      "title": "Draft supplier bills and receipts for bookkeeper approval",
-      "reasons": [
-        "A number in the proposal is not in the customer profile ($270)."
+      "id": "supplier-bills",
+      "title": "Draft supplier bills and let a person post them",
+      "objective": "Reduce manual retyping of supplier bills and client receipts while retaining human control over ledger posting.",
+      "proposal": "Pilot document extraction that prepares draft bill details for bookkeeper review. Capture supplier names, invoice numbers, dates, amounts and tax details where available. Present each draft alongside its source document, flag possible duplicates and require the bookkeeper to approve and post each transaction.",
+      "approach": "Prioritize this opportunity for the 30-day pilot. First, inspect existing QuickBooks Online capabilities and establish baseline processing times. Next, test extraction using a representative set of authorized documents in a non-posting review queue. Compare extracted fields against the originals and measure correction time. During the final pilot stage, allow the bookkeeper to manually post approv",
+      "relevance": {
+        "fields": [
+          "goals.0",
+          "workflows.supplier-bills.statement",
+          "workflows.supplier-bills.volume",
+          "workflows.supplier-bills.people",
+          "workflows.supplier-bills.hours_per_week",
+          "workflows.supplier-bills.hourly_rate_usd",
+          "workflows.supplier-bills.human_gate",
+          "stack.quickbooks.name",
+          "forbidden.0"
+        ],
+        "reason": "This directly addresses the stated retyping workflow and business goal. The existing workload has a calculated weekly labor value of $270. That is the baseline labor cost, not a forecast of achievable savings."
+      },
+      "context": [
+        "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "about 80 bills a month",
+        "Reduce retyping of supplier bills"
       ],
-      "problem": "One bookkeeper manually retypes supplier bills and client receipts into QuickBooks Online, spending six hours per week on the workflow."
+      "assumptions": [
+        "A meaningful share of incoming documents can be processed through document extraction.",
+        "A suitable draft-only or external staging workflow can be configured without automatically posting transactions.",
+        "Any reduction in processing time must be measured after accounting for review, corrections and exceptions.",
+        "Savings shares of 25, 40, and 55 percent are planning assumptions, not measurements."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "How do supplier bills and client receipts arrive today?",
+        "Which QuickBooks Online subscription and document capture features are currently available?",
+        "How much of the six weekly hours is spent typing rather than reviewing, coding or resolving exceptions?",
+        "What percentage of documents are scans, photographs, PDFs or electronic invoices?"
+      ],
+      "constraints": [
+        "Never automatically post to the ledger.",
+        "Require a human decision before every ledger posting.",
+        "Do not enable automatic email sending or refunds.",
+        "Keep proposed recurring expenditure within the $200 monthly budget, subject to clarification of existing software costs.",
+        "Prefer configuration-based tools that do not require engineering resources.",
+        "Verify client-data permissions, retention practices and access controls before processing financial documents."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "goals.0",
+            "value": "Reduce retyping of supplier bills"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.statement",
+            "value": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.volume",
+            "value": "about 80 bills a month"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.people",
+            "value": 1
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.hours_per_week",
+            "value": 6
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.hourly_rate_usd",
+            "value": 45
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.human_gate",
+            "value": "ledger_post"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "forbidden.0",
+            "value": "auto_post_ledger"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "budget_monthly_usd",
+            "value": 200
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "horizon_days",
+            "value": 30
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "technical",
+            "value": "none"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 270,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 1,
+              "hours_per_week": 6,
+              "hourly_rate_usd": 45
+            },
+            "workflow_id": "supplier-bills",
+            "result": 270
+          }
+        },
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "goals.0",
+              "workflows.supplier-bills.statement",
+              "workflows.supplier-bills.volume",
+              "workflows.supplier-bills.people",
+              "workflows.supplier-bills.hours_per_week",
+              "workflows.supplier-bills.hourly_rate_usd",
+              "workflows.supplier-bills.human_gate",
+              "stack.quickbooks.name",
+              "forbidden.0"
+            ],
+            "reason": "This directly addresses the stated retyping workflow and business goal. The existing workload has a calculated weekly labor value of $270. That is the baseline labor cost, not a forecast of achievable savings."
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": "supplier-bills",
+      "profile_facts": [
+        "Reduce retyping of supplier bills",
+        "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "about 80 bills a month",
+        "1",
+        "6",
+        "45",
+        "ledger_post",
+        "auto_post_ledger",
+        "200",
+        "30",
+        "none"
+      ],
+      "problem": "This directly addresses the stated retyping workflow and business goal. The existing workload has a calculated weekly labor value of $270. That is the baseline labor cost, not a forecast of achievable savings.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "merged",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 270,
+      "fact_basis": "CUSTOMER_FACT"
     },
     {
-      "title": "Organize supplier bills and receipts by client and month",
-      "reasons": [
-        "A supporting fact is not present in the customer profile."
+      "id": "client-email-draft",
+      "title": "Draft client email and leave Send off",
+      "objective": "Reduce repetitive client correspondence while keeping staff responsible for accuracy, confidentiality and sending.",
+      "proposal": "Test reusable Gmail drafts for missing-document requests, monthly bookkeeping updates and tax-package readiness notifications. Generate drafts only from staff-approved information and leave every message unsent until a person reviews the recipient and content.",
+      "approach": "Review a small set of authorized, representative emails and identify repetitive message types. Start with manually selected templates and approved placeholders. If that proves useful, test assisted drafting using verified client-specific inputs. Measure preparation and review time against the current process before considering broader adoption.",
+      "relevance": {
+        "fields": [
+          "industry",
+          "business_model",
+          "stack.gmail.name",
+          "stack.quickbooks.name",
+          "forbidden.1",
+          "people"
+        ],
+        "reason": "Monthly bookkeeping and tax-ready package preparation may generate recurring client communications. Gmail provides a potential place to introduce a draft-first process. The frequency and effort of such correspondence have not been established."
+      },
+      "context": [
+        "Monthly books and tax-ready packages for small shops.",
+        "Gmail",
+        "QuickBooks Online"
       ],
-      "problem": "The confirmed bill and receipt entry workflow presents an opportunity to organize its source documents consistently. Whether document retrieval currently creates additional work is unconfirmed."
+      "assumptions": [
+        "Staff may write similar client messages during monthly bookkeeping cycles.",
+        "Some messages may be suitable for standardized templates.",
+        "Staff can identify approved information that may be included in a client draft.",
+        "The volume and time spent on correspondence remain unmeasured."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "Which client emails, if any, do staff repeatedly write each month?",
+        "How many people prepare these messages, and how many hours per week do they spend?",
+        "What hourly labor rate applies to this work?",
+        "Which messages require professional judgment rather than a reusable template?"
+      ],
+      "constraints": [
+        "Never send an email automatically.",
+        "Require a person to verify the recipient, attachments and message content.",
+        "Prevent information from one client appearing in another client's draft.",
+        "Do not infer financial status, tax conclusions or filing readiness from incomplete information.",
+        "Avoid additional subscriptions until repetitive communication volume and available budget are established.",
+        "Leave financial benefits unquantified until workflow hours and labor rates are supplied."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "industry",
+            "value": "accounting"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "business_model",
+            "value": "Monthly books and tax-ready packages for small shops."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "stack.gmail.name",
+            "value": "Gmail"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "forbidden.1",
+            "value": "auto_send"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "industry",
+              "business_model",
+              "stack.gmail.name",
+              "stack.quickbooks.name",
+              "forbidden.1",
+              "people"
+            ],
+            "reason": "Monthly bookkeeping and tax-ready package preparation may generate recurring client communications. Gmail provides a potential place to introduce a draft-first process. The frequency and effort of such correspondence have not been established."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": "client-email-draft",
+      "profile_facts": [
+        "accounting",
+        "Monthly books and tax-ready packages for small shops.",
+        "Gmail",
+        "auto_send"
+      ],
+      "problem": "Monthly bookkeeping and tax-ready package preparation may generate recurring client communications. Gmail provides a potential place to introduce a draft-first process. The frequency and effort of such correspondence have not been established.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "merged",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "CUSTOMER_FACT"
     },
     {
-      "title": "Draft client follow-ups for missing or unclear receipts",
-      "reasons": [
-        "A supporting fact is not present in the customer profile."
+      "id": "document-filing",
+      "title": "File source documents by client and month",
+      "objective": "Make accounting source documents easier to organize, retrieve and associate with the correct client and reporting period.",
+      "proposal": "Pilot a consistent Google Drive filing structure with client-specific folders, reporting periods and standardized filenames. Where authorized, test suggestions for document type, client and month, with ambiguous documents routed to a human review queue.",
+      "approach": "Map the existing document journey before changing any folders. Test a proposed naming convention and client-by-month structure on authorized copies for a small pilot group. Compare retrieval time and filing accuracy before and after the test. Introduce assisted classification only if the manual structure proves useful and client separation can be verified.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.google-drive.name",
+          "stack.gmail.name",
+          "workflows.supplier-bills.statement",
+          "workflows.supplier-bills.volume",
+          "industry"
+        ],
+        "reason": "The confirmed supplier-bill and receipt workflow involves source documents, and monthly bookkeeping creates a natural reporting-period structure. Google Drive and Gmail are potential document locations. Neither the current filing process nor any difficulty finding documents has been confirmed."
+      },
+      "context": [
+        "Monthly books and tax-ready packages for small shops.",
+        "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "Google Drive",
+        "Gmail"
       ],
-      "problem": "The receipt entry workflow may require client follow-up when supporting documents are missing or unclear. The frequency and effort of these exceptions have not been confirmed."
+      "assumptions": [
+        "Some source documents may arrive through Gmail or be stored in Google Drive.",
+        "A consistent client and reporting-period structure may improve retrieval or preparation of tax-ready packages.",
+        "Existing folder conventions and permissions may need to be preserved.",
+        "Document retrieval time may overlap with the confirmed supplier-bill workflow."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "Where are supplier bills, receipts and other source documents received and stored today?",
+        "How many hours a week go to finding source documents, and at what rate?",
+        "How many staff members perform filing and retrieval?",
+        "Is document handling already included in the six weekly hours reported for supplier bills?"
+      ],
+      "constraints": [
+        "Preserve original documents and existing retention requirements.",
+        "Do not automatically delete, overwrite or relocate original files during the pilot.",
+        "Require human confirmation when the client, document type or reporting period is uncertain.",
+        "Preserve client-specific access boundaries.",
+        "Avoid double-counting time savings shared with supplier-bill processing.",
+        "Leave financial benefits unquantified until independent workload and rate inputs are available."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "business_model",
+            "value": "Monthly books and tax-ready packages for small shops."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "stack.google-drive.name",
+            "value": "Google Drive"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "stack.gmail.name",
+            "value": "Gmail"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.statement",
+            "value": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+          }
+        },
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.google-drive.name",
+              "stack.gmail.name",
+              "workflows.supplier-bills.statement",
+              "workflows.supplier-bills.volume",
+              "industry"
+            ],
+            "reason": "The confirmed supplier-bill and receipt workflow involves source documents, and monthly bookkeeping creates a natural reporting-period structure. Google Drive and Gmail are potential document locations. Neither the current filing process nor any difficulty finding documents has been confirmed."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": "document-filing",
+      "profile_facts": [
+        "Monthly books and tax-ready packages for small shops.",
+        "Google Drive",
+        "Gmail",
+        "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+      ],
+      "problem": "The confirmed supplier-bill and receipt workflow involves source documents, and monthly bookkeeping creates a natural reporting-period structure. Google Drive and Gmail are potential document locations. Neither the current filing process nor any difficulty finding documents has been confirmed.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "merged",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "CUSTOMER_FACT"
     }
-  ]
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Draft supplier bills and let a person post them"
+      },
+      {
+        "title": "Draft client emails and leave Send off"
+      },
+      {
+        "title": "File source documents by client and month"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Draft supplier bills and let a person post them",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Draft client emails and leave Send off",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "File source documents by client and month",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Draft supplier bills and let a person post them",
+        "duplicate_of": "supplier-bills"
+      },
+      {
+        "title": "Draft client emails and leave Send off",
+        "duplicate_of": "client-email-draft"
+      },
+      {
+        "title": "File source documents by client and month",
+        "duplicate_of": "document-filing"
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Draft supplier bills and let a person post them",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Draft client emails and leave Send off",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "File source documents by client and month",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Draft supplier bills and let a person post them",
+        "priority": "candidate"
+      },
+      {
+        "title": "Draft client emails and leave Send off",
+        "priority": "candidate"
+      },
+      {
+        "title": "File source documents by client and month",
+        "priority": "candidate"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Draft supplier bills and let a person post them",
+        "classification": "confirmed",
+        "status": "merged"
+      },
+      {
+        "title": "Draft client emails and leave Send off",
+        "classification": "discovered",
+        "status": "merged"
+      },
+      {
+        "title": "File source documents by client and month",
+        "classification": "discovered",
+        "status": "merged"
+      }
+    ]
+  }
 }
