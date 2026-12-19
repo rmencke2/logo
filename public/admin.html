@@ -1013,6 +1013,11 @@
     <div class="modal-content modal-content--wide">
       <h3>Edit catalog listing</h3>
       <div id="mcpCatalogEditAlert"></div>
+      <div class="form-group">
+        <label>Listing safety</label>
+        <div id="mcpCatalogSafety" class="mcp-tools-preview" style="white-space:pre-wrap;"></div>
+        <button type="button" class="btn btn-secondary" id="mcpClearRiskBtn" hidden data-admin-action="clearMcpListingRisk">Clear risk flags</button>
+      </div>
       <form id="mcpCatalogEditForm" data-admin-submit="handleMcpCatalogSave">
         <input type="hidden" id="mcpEditOriginalSlug" />
         <div class="form-group">
@@ -3301,7 +3306,34 @@
         }
         document.getElementById('mcpCatalogEditAlert').innerHTML = alertHtml;
 
+        const safety = data.safety || {};
+        const flags = Array.isArray(safety.risk_flags) ? safety.risk_flags : [];
+        const held = Boolean(data.held_for_review);
+        document.getElementById('mcpCatalogSafety').textContent = held
+          ? `Held for review. Flags:\n${flags.map((f) => `${f.severity || ''} ${f.id || ''} (${f.field || ''})`).join('\n') || '(none)'}`
+          : (flags.length ? `Not held. Stored flags:\n${flags.map((f) => `${f.severity || ''} ${f.id || ''} (${f.field || ''})`).join('\n')}` : 'No detector flags. Listing is public.');
+        const clearBtn = document.getElementById('mcpClearRiskBtn');
+        clearBtn.hidden = !held;
+        clearBtn.dataset.slug = slug;
+
         document.getElementById('mcpCatalogEditModal').classList.add('active');
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function clearMcpListingRisk() {
+      const slug = document.getElementById('mcpClearRiskBtn').dataset.slug
+        || document.getElementById('mcpEditOriginalSlug').value;
+      if (!slug) return;
+      try {
+        const res = await fetch(`/admin/api/mcp/listings/${encodeURIComponent(slug)}/clear-risk`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to clear risk flags');
+        await openMcpCatalogEdit(slug);
       } catch (err) {
         alert(err.message);
       }

@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 18 Dec 2026 (Europe/Rome), after the WebMCP Trust & Quality tiers were retuned to webmcp-trust-2.
+Updated: 19 Dec 2026 (Europe/Rome), after MCP listing output hardening, `submit_mcp_server`, and the listing-safety dry-run scan.
 
 ## Current milestone
 
@@ -8,7 +8,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement are implemente
 
 ## Last verified environment
 
-Local Linux, Node v22.24.0. `npm test` passed, including the commercial catalog, rank, assessment, and billing scripts. No Stripe API call. Production credentials were not read.
+Local Linux, Node v22.24.0. `npm test` passed, including listing sanitiser fixtures, `submit_mcp_server` tests, the backfill dry-run tests, and the commercial catalog, rank, assessment, and billing scripts. No Stripe API call. Production credentials were not read. The listing-safety backfill was run as a dry run only.
 
 ## Completed tasks and evidence
 
@@ -20,6 +20,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 - `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0006-scope-cut.md`
 - `docs/decisions/0007-commercial-slice-without-live-billing.md`
+- `docs/decisions/0008-mcp-listing-untrusted-text.md`
 
 ## Risks and blockers
 
@@ -32,7 +33,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-`WEBMCP-GEN`, `WEBMCP-APPS`, and `WEBMCP-TRUST` are in review. The directory category `chatgpt-plugin-mcp-app` lists ChatGPT plugins and MCP Apps. `npm run monitor-openai-webmcp` records OpenAI's WebMCP platform row. `services/webmcp/webmcpScorer.js` (`webmcp-trust-2`) attaches a Trust & Quality score at catalog load. Strong is the high badge. Needs Review is not used for a high score with ordinary origin warnings. Human review is still required before those tasks are done. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+`MCP-SAFE-01`, `MCP-SUBMIT-01`, and `MCP-BACKFILL-01` are in review. Discovery tools sanitise listing text and return labelled untrusted fields. `submit_mcp_server` stores pending submissions only. The backfill dry run scanned 15472 listings and flagged 24; `--apply` has not been run. Human review is still required. `WEBMCP-GEN`, `WEBMCP-APPS`, and `WEBMCP-TRUST` remain in review. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

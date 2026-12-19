@@ -175,8 +175,8 @@ async function submitMcpServer(args = {}, ctx = {}) {
     detected = await probe(normalizedUrl);
   } catch (err) {
     logReject({ ip, normalizedUrl, reason: err.message || 'handshake_failed' });
-    await recordEvent({ rateKey, ip, normalizedUrl, accepted: false, reason: 'handshake_failed' });
-    return { error: 'MCP handshake failed', status: 'rejected' };
+    await recordEvent({ rateKey, ip, normalizedUrl, accepted: false, reason: err.message || 'handshake_failed' });
+    return { error: err.message || 'MCP handshake failed', status: 'rejected' };
   }
   if (!detected?.ok) {
     logReject({ ip, normalizedUrl, reason: detected?.error || 'handshake_failed' });

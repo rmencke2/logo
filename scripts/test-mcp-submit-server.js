@@ -109,6 +109,13 @@ async function main() {
   );
   assert.equal(failed.status, 'rejected');
 
+  const loopback = await submitMcpServer(
+    { server_url: 'https://127.0.0.1/mcp' },
+    { ip: '203.0.113.13' },
+  );
+  assert.equal(loopback.status, 'rejected');
+  assert.match(loopback.error, /Private IP/);
+
   for (let i = 0; i < 2; i += 1) {
     const ok = await submitMcpServer(
       { server_url: `https://mcp.example.com/mcp-${i}` },

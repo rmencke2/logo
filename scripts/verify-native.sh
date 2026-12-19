@@ -20,6 +20,12 @@ node scripts/test-mcp-listing-sanitizer.js
 echo "== mcp submit_mcp_server =="
 node scripts/test-mcp-submit-server.js
 
+echo "== mcp listing backfill =="
+node scripts/test-mcp-listing-backfill.js
+
+echo "== mcp install snippets =="
+node scripts/test-mcp-install-snippets.js
+
 echo "== mcp pricing =="
 node scripts/test-mcp-pricing.js
 
