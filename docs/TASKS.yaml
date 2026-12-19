@@ -201,9 +201,27 @@ tasks:
       - No model was called, so model-output rejection is untested
       - Owner has not reviewed the generated samples
     notes: >
-      The V2 assignment authorized this engine. The live form and the 49900-cent
-      default are unchanged. Richer intake is not stored. Independent review was
-      not a second person. LIVE_BILLING stays off.
+      Rejected on 18 Dec 2026. The deterministic draft scored 70 and dropped
+      workflow detail. See docs/decisions/0010-reject-v2-assessment-draft.md.
+      LIVE_BILLING stays off.
+
+  - id: ASSESS-GOLDEN-HARBOR
+    title: Publishable Harbor Ledger assessment
+    depends_on: [ASSESS-P0-BUILD]
+    owner: lead
+    status: blocked
+    acceptance:
+      - The quality gate rejects the V2 Harbor draft
+      - A new Harbor report is produced by a model-backed pipeline and passes the gate
+      - The report is not a copy of the golden PDF and is not hand-edited
+      - An independent reviewer scores it with reasons
+      - Northline and Fieldnote stay unstarted until the owner approves Harbor
+    blockers:
+      - No model provider is configured. Available secrets are deploy credentials only.
+    notes: >
+      The golden pack is vendored for evaluation only. The starter checker passes
+      it and fails the V2 PDF. The quality gate is in CI. The candidate is not
+      generated.
 
   - id: ASSESS-P1
     title: Free preview, premium report, sandbox $49 entitlement

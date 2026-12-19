@@ -1,0 +1,1306 @@
+{
+  "schema_version": "golden-reference-1.0",
+  "status": "draft_for_owner_approval",
+  "profile": {
+    "name": "Harbor Ledger",
+    "synthetic": true,
+    "country": "US",
+    "employees": 15,
+    "industry": "bookkeeping",
+    "services": "monthly books and tax-ready packages for small shops",
+    "stack": [
+      "QuickBooks Online",
+      "Gmail",
+      "Google Drive"
+    ],
+    "hours_per_week": 6,
+    "bills_per_month": 80,
+    "loaded_hourly_usd": 45,
+    "new_software_budget_monthly_usd": 200,
+    "internal_engineer": false,
+    "human_ledger_approval": true,
+    "unknowns": [
+      "client count and entity boundaries",
+      "QuickBooks plan per entity",
+      "current software spend",
+      "document search time",
+      "receipt vs bill mix",
+      "permissions and retention",
+      "quality baseline"
+    ]
+  },
+  "opportunities": [
+    [
+      "O1",
+      "Supplier bill and receipt capture",
+      "Confirmed",
+      "High",
+      "Low-medium",
+      "Now",
+      "6 hours/week of retyping; validate unpaid bills separately from receipts."
+    ],
+    [
+      "O2",
+      "Client document intake and retrieval",
+      "Confirmed, unquantified",
+      "Medium",
+      "Low",
+      "Now",
+      "Documents are scattered; isolate client folders and measure search effort."
+    ],
+    [
+      "O3",
+      "Missing-document requests",
+      "Discovery hypothesis",
+      "Medium",
+      "Low",
+      "Test next",
+      "Repeated requests may delay close; ask how many follow-ups occur."
+    ],
+    [
+      "O4",
+      "Reconciliation exception review",
+      "Discovery hypothesis",
+      "Medium-high",
+      "Medium",
+      "Investigate",
+      "Measure unresolved matches; investigate native bank matching first."
+    ],
+    [
+      "O5",
+      "Month-end close checklist",
+      "Discovery hypothesis",
+      "Medium",
+      "Low",
+      "Investigate",
+      "Measure late closes and handoff delays; standardize review before AI."
+    ],
+    [
+      "O6",
+      "Client management summaries",
+      "Discovery hypothesis",
+      "Medium",
+      "Medium",
+      "Defer",
+      "Confirm demand for narrative reports and approved finalized ledger inputs."
+    ]
+  ],
+  "workflows": {
+    "invoice_current": {
+      "nodes": [
+        [
+          "c1",
+          "Supplier sends bill",
+          "Gmail / Drive | Supplier"
+        ],
+        [
+          "c2",
+          "Read and retype",
+          "Bookkeeper | manual fields"
+        ],
+        [
+          "c3",
+          "Enter unpaid bill",
+          "QuickBooks | correct client"
+        ],
+        [
+          "c4",
+          "Review and post",
+          "Bookkeeper | existing control"
+        ],
+        [
+          "c5",
+          "File source document",
+          "Drive | client and period"
+        ]
+      ],
+      "edges": [
+        [
+          "c1",
+          "c2"
+        ],
+        [
+          "c2",
+          "c3"
+        ],
+        [
+          "c3",
+          "c4"
+        ],
+        [
+          "c4",
+          "c5"
+        ]
+      ]
+    },
+    "invoice_future": {
+      "nodes": [
+        [
+          "f1",
+          "Receive and route",
+          "Gmail / Drive | assigned client"
+        ],
+        [
+          "f2",
+          "Extract candidate fields",
+          "Native capture or approved vendor"
+        ],
+        [
+          "f3",
+          "Validate and deduplicate",
+          "Bookkeeper | totals, vendor, entity"
+        ],
+        [
+          "f4",
+          "Approve posting?",
+          "Yes: proceed | No: hold"
+        ],
+        [
+          "f5",
+          "Publish or enter unpaid bill",
+          "Confirmed: archive | Failed: hold"
+        ],
+        [
+          "f6",
+          "Record bill ID and source",
+          "Restricted Drive / tracker"
+        ],
+        [
+          "f7",
+          "Manual exception queue",
+          "Wrong entity, duplicate, missing field"
+        ]
+      ],
+      "edges": [
+        [
+          "f1",
+          "f2"
+        ],
+        [
+          "f2",
+          "f3"
+        ],
+        [
+          "f3",
+          "f4"
+        ],
+        [
+          "f4",
+          "f5",
+          "yes"
+        ],
+        [
+          "f4",
+          "f7",
+          "no"
+        ],
+        [
+          "f5",
+          "f6",
+          "confirmed"
+        ],
+        [
+          "f5",
+          "f7",
+          "failed / ambiguous"
+        ],
+        [
+          "f7",
+          "f3",
+          "recheck"
+        ]
+      ]
+    },
+    "documents": {
+      "nodes": [
+        [
+          "d1",
+          "Receive attachment",
+          "Gmail | assigned client"
+        ],
+        [
+          "d2",
+          "Identify client and period",
+          "Bookkeeper; uncertain -> hold"
+        ],
+        [
+          "d3",
+          "Route to restricted intake",
+          "Drive; no cross-client sharing"
+        ],
+        [
+          "d4",
+          "Check duplicates and naming",
+          "Review / link source"
+        ],
+        [
+          "d5",
+          "Record retrieval link",
+          "Tracker; retained source"
+        ]
+      ],
+      "edges": [
+        [
+          "d1",
+          "d2"
+        ],
+        [
+          "d2",
+          "d3"
+        ],
+        [
+          "d3",
+          "d4"
+        ],
+        [
+          "d4",
+          "d5"
+        ]
+      ]
+    },
+    "requests": {
+      "nodes": [
+        [
+          "r1",
+          "Check missing items",
+          "Close checklist"
+        ],
+        [
+          "r2",
+          "Prepare draft request",
+          "Gmail template"
+        ],
+        [
+          "r3",
+          "Verify recipient and facts",
+          "Human review"
+        ],
+        [
+          "r4",
+          "Send approved request",
+          "Bookkeeper only"
+        ],
+        [
+          "r5",
+          "Log follow-up date",
+          "Client tracker"
+        ]
+      ],
+      "edges": [
+        [
+          "r1",
+          "r2"
+        ],
+        [
+          "r2",
+          "r3"
+        ],
+        [
+          "r3",
+          "r4"
+        ],
+        [
+          "r4",
+          "r5"
+        ]
+      ]
+    }
+  },
+  "financial_scenarios": [
+    {
+      "scenario": "Conservative",
+      "saved_fraction": 0.25,
+      "hrs_week": 1.5,
+      "monthly_software_assumption": 100,
+      "setup_usd": 360,
+      "gross_annual": 3510.0,
+      "annual_recurring": 1200,
+      "year_one_net": 1950.0,
+      "payback_months": 1.87012987012987
+    },
+    {
+      "scenario": "Base",
+      "saved_fraction": 0.4,
+      "hrs_week": 2.4000000000000004,
+      "monthly_software_assumption": 46,
+      "setup_usd": 360,
+      "gross_annual": 5616.0,
+      "annual_recurring": 552,
+      "year_one_net": 4704.0,
+      "payback_months": 0.8530805687203792
+    },
+    {
+      "scenario": "Upside",
+      "saved_fraction": 0.55,
+      "hrs_week": 3.3000000000000003,
+      "monthly_software_assumption": 0,
+      "setup_usd": 360,
+      "gross_annual": 7722.000000000001,
+      "annual_recurring": 0,
+      "year_one_net": 7362.000000000001,
+      "payback_months": 0.5594405594405594
+    }
+  ],
+  "evidence": [
+    {
+      "id": "S1",
+      "title": "Intuit | Capture and review receipts and bills",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+      "scope": "Extraction and review; upload, email and Drive methods. Exact unpaid-bill behavior depends on plan and test.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S2",
+      "title": "Intuit | Email receipts and bills",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+      "scope": "Email intake and review; check sender, account and permissions.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S3",
+      "title": "Intuit | US QuickBooks pricing",
+      "url": "https://quickbooks.intuit.com/pricing/",
+      "scope": "Displayed regular list prices: Simple Start $38, Essentials $85, Plus $140, Advanced $340 per month; promotions excluded. Existing firm/client contracts unknown.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S4",
+      "title": "Dext | US pricing",
+      "url": "https://dext.com/us/business/pricing",
+      "scope": "Business offer $25.21/month equivalent, $302.50 billed annually, 250 documents/month, 5 users; accounting-firm/multi-entity quote required.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S5",
+      "title": "Dext | Publish into QuickBooks Online",
+      "url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+      "scope": "Cost item may be sent as unpaid Bill by selecting appropriate destination and publishing.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S6",
+      "title": "Dext | Auto-publish settings",
+      "url": "https://help.dext.com/en/s/article/automatically-publishing-your-items",
+      "scope": "Automatic posting settings exist; disable and test before pilot.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S7",
+      "title": "Dext | QuickBooks publishing errors",
+      "url": "https://help.dext.com/en/articles/622582-quickbooks-online-publishing-error-messages",
+      "scope": "Dext states Bill destination unavailable for Simple Start. Check actual plan.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S8",
+      "title": "AutoEntry | Pricing",
+      "url": "https://www.autoentry.com/pricing",
+      "scope": "US Gold tier published at $46/month for 200 credits; accountant plans and taxes must be confirmed.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S9",
+      "title": "AutoEntry | Credit usage",
+      "url": "https://help.autoentry.com/en/articles/6007778-autoentry-credits-explained",
+      "scope": "One credit per standard invoice, two with line items; statement pricing differs.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S10",
+      "title": "AutoEntry | Publish invoices",
+      "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+      "scope": "QuickBooks coding and manual Publish action documented; automatic publication is optional.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S11",
+      "title": "Google | Shared-drive access",
+      "url": "https://support.google.com/a/users/answer/12380484",
+      "scope": "Membership, sharing restrictions and limited-access folders; configuration is organization-dependent.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S12",
+      "title": "Google | Add files to a shared drive",
+      "url": "https://support.google.com/a/users/answer/9310154",
+      "scope": "Folder creation, upload and permissions; verify access before moving client data.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    },
+    {
+      "id": "S13",
+      "title": "Google | Gmail message templates",
+      "url": "https://support.google.com/mail/answer/14864208",
+      "scope": "Desktop template feature; manual use does not require an automatic-response filter.",
+      "verification": "public_documentation_only",
+      "observed": "2026-12-18"
+    }
+  ],
+  "report_pages": [
+    {
+      "section": "EXECUTIVE BRIEF",
+      "title": "Harbor Ledger",
+      "subtitle": "AI business assessment | 18 December 2026 | Synthetic demonstration",
+      "blocks": [
+        {
+          "type": "metrics",
+          "items": [
+            [
+              "$5,616",
+              "Annual base-case time value"
+            ],
+            [
+              "2.4 hrs",
+              "Weekly target time released"
+            ],
+            [
+              "$200",
+              "Monthly new software ceiling"
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "The decision"
+        },
+        {
+          "type": "p",
+          "text": "Keep QuickBooks Online. Pilot its existing capture and review workflow first, then test one specialist document-capture product only if the native route cannot handle unpaid bills or meet the team’s accuracy and time targets. A human must approve every ledger post. Do not purchase an agent gateway, replace the ledger, or introduce automated payments."
+        },
+        {
+          "type": "h",
+          "text": "Why this is worth doing"
+        },
+        {
+          "type": "p",
+          "text": "The known bottleneck is 6 hours per week of invoice and receipt retyping for roughly 80 bills a month. At $45 per hour, that represents $14,040 of annual labor capacity on a 52-week basis. A 40% reduction would release about 125 hours a year. This is capacity, not a promise of payroll savings."
+        },
+        {
+          "type": "h",
+          "text": "Your first three actions"
+        },
+        {
+          "type": "steps",
+          "steps": [
+            [
+              "This week",
+              "Confirm entity count and subscription plans. Time a normal batch and agree approval controls."
+            ],
+            [
+              "Week 2",
+              "Trial native capture with historical, approved documents; compare against 20 representative cases."
+            ],
+            [
+              "Weeks 3–4",
+              "If needed, trial AutoEntry or obtain a Dext firm quote. Adopt only a solution passing accuracy, security and cost gates."
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": "Decision status: pilot recommended; production procurement conditional. All figures use synthetic intake data and planning assumptions. No client tenant, vendor test account or paid contract was accessed."
+        },
+        {
+          "type": "h",
+          "text": "Report guide"
+        },
+        {
+          "type": "p",
+          "text": "02 Business baseline · 03 Opportunity portfolio · 04 Vendor shortlist · 05–08 Workflows and playbooks · 09 Investment · 10 Roadmap · 11 Controls · 12 Implementation brief · 13–14 Evidence"
+        }
+      ]
+    },
+    {
+      "section": "01 / BASELINE",
+      "title": "Understand the business",
+      "subtitle": "Separate observed facts, unknowns and readiness.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Known from intake",
+            "Implication"
+          ],
+          "rows": [
+            [
+              "15 employees; no engineer",
+              "Prefer native features or managed, operator-friendly software."
+            ],
+            [
+              "QuickBooks, Gmail, Drive",
+              "Keep ledger as financial system of record; inbox and archive serve distinct roles."
+            ],
+            [
+              "80 bills/month; 6 hrs/week; $45/hr",
+              "Quantified workflow; baseline must be timed before rollout."
+            ],
+            [
+              "$200/month new software ceiling",
+              "Count all incremental plans and client-entity charges."
+            ],
+            [
+              "Human approval on every posting",
+              "No autonomous posting, payments, or wide write scopes."
+            ]
+          ],
+          "widths": [
+            0.43,
+            0.57
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Readiness assessment"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Dimension",
+            "Status and reason"
+          ],
+          "rows": [
+            [
+              "Process",
+              "Partial: measured workload estimate, but no error or cycle-time log."
+            ],
+            [
+              "Technology",
+              "Partial: named tools; per-client plan and permissions unknown."
+            ],
+            [
+              "Data",
+              "Partial: source documents exist; completeness and entity routing untested."
+            ],
+            [
+              "People",
+              "Unassessed: no engineer; operator skill to be tested."
+            ],
+            [
+              "Controls",
+              "Partial: approval rule supplied; technical enforcement not tested."
+            ]
+          ],
+          "widths": [
+            0.24,
+            0.76
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Five high-impact questions"
+        },
+        {
+          "type": "p",
+          "text": "How many distinct client books share the 80 invoices? Which QuickBooks plan and subscription owner applies to each? What proportion is unpaid supplier bills versus paid receipts? Are account/tax mappings and invoice IDs reliable? Who may access each client’s mailbox, folder and ledger?"
+        },
+        {
+          "type": "note",
+          "text": "Readiness is qualitative, not a certification. Confidence in the reported workload is higher than confidence in vendor fit; these dimensions are intentionally separate."
+        }
+      ]
+    },
+    {
+      "section": "02 / OPPORTUNITIES",
+      "title": "Where AI creates value",
+      "subtitle": "Prioritize outcomes rather than individual tool calls.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Opportunity",
+            "Status",
+            "Impact / effort",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "Supplier bill and receipt capture",
+              "Confirmed",
+              "High / Low-medium",
+              "Now"
+            ],
+            [
+              "Client document intake and retrieval",
+              "Confirmed, unquantified",
+              "Medium / Low",
+              "Now"
+            ],
+            [
+              "Missing-document requests",
+              "Discovery hypothesis",
+              "Medium / Low",
+              "Test next"
+            ],
+            [
+              "Reconciliation exception review",
+              "Discovery hypothesis",
+              "Medium-high / Medium",
+              "Investigate"
+            ],
+            [
+              "Month-end close checklist",
+              "Discovery hypothesis",
+              "Medium / Low",
+              "Investigate"
+            ],
+            [
+              "Client management summaries",
+              "Discovery hypothesis",
+              "Medium / Medium",
+              "Defer"
+            ]
+          ],
+          "widths": [
+            0.36,
+            0.25,
+            0.24,
+            0.15
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Priority 1 | Capture and review"
+        },
+        {
+          "type": "p",
+          "text": "Reduce repetitive entry without reducing review quality. The existing accounting platform is the destination; capture can happen in the native tool or a specialist inbox. Test vendor, currency, invoice number, dates, total, tax, expense mapping and correct client entity before any ledger write."
+        },
+        {
+          "type": "h",
+          "text": "Priority 2 | Document intake"
+        },
+        {
+          "type": "p",
+          "text": "A client-scoped archive reduces search time and helps reviewers retrieve evidence. The intake reports scattered documents but gives no time estimate. Begin with a two-client pilot; quantify separately and do not add this benefit to the invoice calculation."
+        },
+        {
+          "type": "h",
+          "text": "Priority 3 | Missing-document requests"
+        },
+        {
+          "type": "p",
+          "text": "This is a discovered hypothesis, not a confirmed bottleneck. Ask the close lead how often reminders are sent, how many remain unresolved, and whether missing records delay delivery. Pilot a human-approved template only if the workload is material."
+        },
+        {
+          "type": "note",
+          "text": "Reconciliation, close management and client reporting are discovery candidates. Validate volume and impact before purchasing tools or committing to a second automation project."
+        }
+      ]
+    },
+    {
+      "section": "03 / VENDOR DECISION",
+      "title": "Start with the incumbent",
+      "subtitle": "A real shortlist, not a directory of integrations.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Path",
+            "Published price / fit",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "QuickBooks native capture [S1–S3]",
+              "Incremental $0 if included in current plan. Regular US list: Simple Start $38; Essentials $85; Plus $140/mo. Current client contracts unknown.",
+              "Trial first. Confirm unpaid Bill object, not just receipt/expense."
+            ],
+            [
+              "AutoEntry Gold [S8–S10]",
+              "$46/mo for 200 credits (US tier); 80 invoices use 80 or 160 credits depending on line extraction.",
+              "Second pilot if native falls short. Confirm per-client entitlement and disabled auto-publish."
+            ],
+            [
+              "Dext [S4–S7]",
+              "$25.21/mo equivalent on published business offer; $302.50 annual, 250 docs/mo, 5 users. Not an accounting-firm quote.",
+              "Request firm quote; compare only after total entity fees known."
+            ],
+            [
+              "Custom MCP/API",
+              "No verified total cost; developer setup and maintenance required.",
+              "Defer. No internal engineer; business app is simpler."
+            ]
+          ],
+          "widths": [
+            0.27,
+            0.43,
+            0.3
+          ]
+        },
+        {
+          "type": "h",
+          "text": "The distinction that matters"
+        },
+        {
+          "type": "p",
+          "text": "QuickBooks describes capturing document information and providing a review step [S1–S2]. That is not proof that Harbor Ledger’s plan creates the exact unpaid supplier-bill object. Dext explicitly documents publishing an unpaid cost to Bill and warns that Simple Start lacks this destination [S5, S7]. AutoEntry documents QuickBooks coding and manual publishing [S10]. Each is documentation evidence, not a successful run in the customer account."
+        },
+        {
+          "type": "note",
+          "text": "Pricing observed 18 Dec 2026, USD, before applicable taxes. Regular list and public tiers are not customer quotes. Never add a new product on top of a qualifying native feature without a measured reason."
+        }
+      ]
+    },
+    {
+      "section": "04 / WORKFLOW",
+      "title": "Replace retyping, not review",
+      "subtitle": "Supplier invoice processing | current and proposed states",
+      "blocks": [
+        {
+          "type": "workflow",
+          "id": "invoice_compare"
+        },
+        {
+          "type": "h",
+          "text": "What changes"
+        },
+        {
+          "type": "p",
+          "text": "A capture tool prepares candidate data; a designated bookkeeper validates it and explicitly posts. In the specialist path the human may approve via the vendor’s manual Publish action, which creates the ledger record; do not describe this as a QuickBooks draft unless verified. Native capture may require manual creation of unpaid bills."
+        },
+        {
+          "type": "note",
+          "text": "An ambiguous publish status is an exception, not a retry invitation. Query the ledger or inspect the correct client books before attempting to publish again."
+        }
+      ]
+    },
+    {
+      "section": "05 / SUPPLIER BILL PLAYBOOK",
+      "title": "Configure a four-week pilot",
+      "subtitle": "Owner: bookkeeping lead | approved sandbox or historical fixtures only",
+      "blocks": [
+        {
+          "type": "steps",
+          "steps": [
+            [
+              "1 | Baseline (days 1–3)",
+              "Time at least 20 representative bills or the next normal full week. Log active minutes, corrections, duplicates, missing fields and time spent filing; note paid receipts vs unpaid bills."
+            ],
+            [
+              "2 | Native trial (days 4–7)",
+              "Confirm entity, plan and source access. Use QuickBooks Receipts to upload a historical document from computer or Drive [S1]; review extracted fields. For email forwarding, verify correct recipient and permitted senders [S2]. Confirm unpaid bill behavior in test books."
+            ],
+            [
+              "3 | Specialist trial (week 2)",
+              "If native path fails, obtain AutoEntry tier and firm entitlement confirmation; set correct company connection; disable auto-publish. Code vendor, expense account and tax as applicable; authorize manual Publish only after review [S9–S10]. If trial Dext instead, set unpaid costs to Bill and disable auto-publish [S5–S7]."
+            ],
+            [
+              "4 | Controlled pilot (week 3)",
+              "Run 20 representative synthetic/redacted documents; include duplicate, credit note, incorrect client, wrong amount, missing due date, and failed publish. Correct every field against original. Then process a small approved live batch if the owner has signed off."
+            ],
+            [
+              "5 | Decide (week 4)",
+              "Compare median active minutes to baseline and review errors. Adopt one path only if documented controls operate and all-in incremental cost is within both the $200 ceiling and the business case. Otherwise revert to the current process."
+            ]
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Operational success criteria"
+        },
+        {
+          "type": "p",
+          "text": "Suggested release gates: zero unauthorized or duplicate posts; zero wrong-client writes; all posted amounts and entity assignments match source; one reviewed approval event for every posted bill; 100% of exceptions logged; target 40% lower active minutes in a comparable sample. No payment processing is in scope."
+        },
+        {
+          "type": "note",
+          "text": "Stop immediately if wrong-entity access, unauthorized posting or ambiguous ledger status occurs. Disable forwarding/connector, reconcile existing records, and route future items manually; a reviewer corrects any posted records under normal accounting policy."
+        }
+      ]
+    },
+    {
+      "section": "06 / DOCUMENT PLAYBOOK",
+      "title": "Make documents retrievable",
+      "subtitle": "Second priority | do not estimate savings until measured",
+      "blocks": [
+        {
+          "type": "workflow",
+          "id": "documents"
+        },
+        {
+          "type": "h",
+          "text": "Implementation"
+        },
+        {
+          "type": "p",
+          "text": "Start with two client entities with the owner’s permission. Map the existing Google Drive folder owner and authorized staff. If Workspace supports shared drives, use separate restricted client containers or limited-access folders; verify inherited permissions and external access [S11–S12]. Do not create one shared folder visible to all clients."
+        },
+        {
+          "type": "p",
+          "text": "Adopt an agreed structure such as CLIENT-ID / YYYY-MM / Supplier bills, and a naming convention using document date, reference and an internal identifier. Avoid putting personal identifiers in filenames. Preserve originals, use links rather than duplicate file copies, and keep a holding queue for unidentified clients. Use Gmail as intake, not as the archive."
+        },
+        {
+          "type": "h",
+          "text": "AI boundary"
+        },
+        {
+          "type": "p",
+          "text": "Initially classify manually. If a later approved assistant suggests client, date or document type, treat the output as a draft and check against the source. Never auto-move uncertain files or grant a broad Drive permission solely for convenience."
+        },
+        {
+          "type": "note",
+          "text": "Acceptance: 20 sample records filed in the right client/period; zero cross-client access; all original files retained; 10 retrieval attempts timed and successful. Roll back via the recorded source locations, not bulk deletion."
+        }
+      ]
+    },
+    {
+      "section": "07 / CLIENT COMMUNICATION",
+      "title": "Reduce document chasing",
+      "subtitle": "Third priority | discovery hypothesis, not a known time-saving pool",
+      "blocks": [
+        {
+          "type": "workflow",
+          "id": "requests"
+        },
+        {
+          "type": "h",
+          "text": "Pilot the lowest-risk version"
+        },
+        {
+          "type": "p",
+          "text": "Ask the close lead whether missing receipts delay monthly books and measure reminders per client, response time and unresolved requests. If material, create a client-specific checklist listing missing item, period, owner, due date and status. Use existing Gmail templates on desktop [S13]. Do not enable automatic responding or scheduled bulk sends."
+        },
+        {
+          "type": "h",
+          "text": "Example customer-ready template"
+        },
+        {
+          "type": "note",
+          "text": "Subject: Documents for [PERIOD] | [CLIENT]\nHello [FIRST NAME], we are preparing your monthly books. Please provide [VERIFIED MISSING ITEMS] using your approved upload channel by [AGREED DATE]. If you already supplied an item, please let us know. Thank you, Harbor Ledger."
+        },
+        {
+          "type": "p",
+          "text": "A bookkeeper selects the correct checklist and verifies recipient, dates and missing items before sending. If an approved AI drafting service is later used, send only necessary, permitted metadata; no bank account, tax identifier or full invoice contents in the prompt. Keep the final send human-controlled."
+        },
+        {
+          "type": "h",
+          "text": "Measure and decide"
+        },
+        {
+          "type": "p",
+          "text": "Test five synthetic reminders, then one approved client cohort. Require correct recipient and checklist, zero auto-sends, and no confidential data in outbound drafts. Measure minutes per request and time to receipt. Stop if it creates extra follow-ups or the missing-document workload is negligible."
+        }
+      ]
+    },
+    {
+      "section": "08 / INVESTMENT",
+      "title": "A transparent business case",
+      "subtitle": "No guaranteed savings | USD | 52-week planning basis",
+      "blocks": [
+        {
+          "type": "metrics",
+          "items": [
+            [
+              "$14,040",
+              "Current annual labor value"
+            ],
+            [
+              "$468",
+              "Base gross monthly time value"
+            ],
+            [
+              "$422",
+              "Base net monthly time value"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Baseline: 6 hours × $45 × 52 = $14,040/year. At 80 bills/month, the average is 19.5 minutes per bill only if all stated time and volume refer to the same pool. Base scenario releases 2.4 hours/week; a 48-week year would reduce its gross value to $5,184."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Scenario",
+            "Hours saved/wk",
+            "Software / mo",
+            "Gross / yr",
+            "Year 1 net*",
+            "Payback*"
+          ],
+          "rows": [
+            [
+              "Conservative",
+              "1.5",
+              "$100",
+              "$3,510",
+              "$1,950",
+              "1.9 mo"
+            ],
+            [
+              "Base",
+              "2.4",
+              "$46",
+              "$5,616",
+              "$4,704",
+              "0.9 mo"
+            ],
+            [
+              "Upside",
+              "3.3",
+              "$0",
+              "$7,722",
+              "$7,362",
+              "0.6 mo"
+            ]
+          ],
+          "widths": [
+            0.19,
+            0.15,
+            0.16,
+            0.17,
+            0.18,
+            0.15
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Conservative: 25% savings, $100/month allowance. Base: 40%, $46/month AutoEntry Gold public tier, assuming one covered purchase and no plan upgrade. Upside: 55%, $0 incremental native capture if already included. Shares are illustrative planning assumptions, not vendor benchmarks."
+        },
+        {
+          "type": "h",
+          "text": "Investment and purchasing threshold"
+        },
+        {
+          "type": "p",
+          "text": "Internal setup allowance: 8 hours × $45 = $360, not a customer quote. Base recurring net: $5,616 − $552 = $5,064/year; first-year net $4,704. For first-year break-even the base scenario allows $438/month in total incremental expense after setup, but the actual constraint is the $200 budget. If a $47/mo plan upgrade is needed, base total rises to $93/mo and first-year modeled net falls to $4,140. Multiply plan/processor charges per client where applicable."
+        },
+        {
+          "type": "note",
+          "text": "*Net is modeled productivity value minus incremental software and setup, not cash profit. Taxes, ongoing admin, additional usage, migration and support are excluded; include verified amounts before purchase. Payback assumes benefits begin immediately after setup."
+        },
+        {
+          "type": "bars"
+        }
+      ]
+    },
+    {
+      "section": "09 / ROADMAP",
+      "title": "Deliver in four weeks",
+      "subtitle": "Do not wait 90 days for a contained pilot.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "When",
+            "Owner",
+            "Deliverable / release gate"
+          ],
+          "rows": [
+            [
+              "Days 1–3",
+              "Owner + close lead",
+              "Entity/plan inventory, baseline times, approval and access policy."
+            ],
+            [
+              "Days 4–7",
+              "Bookkeeper",
+              "Native capture test; confirm unpaid bill vs paid receipt behavior."
+            ],
+            [
+              "Week 2",
+              "Bookkeeper + owner",
+              "If native fails, trial one specialist. All-in price and data review before client-data upload."
+            ],
+            [
+              "Week 3",
+              "Bookkeeper",
+              "20 representative cases and authorized limited pilot; verify exception handling."
+            ],
+            [
+              "Week 4",
+              "Owner",
+              "Adopt or stop based on time, accuracy, permissions and cost."
+            ],
+            [
+              "Days 30–60",
+              "Close lead",
+              "Pilot document intake and measure search time separately."
+            ],
+            [
+              "Days 60–90",
+              "Owner",
+              "Validate missing documents, close checklist, reconciliation and reporting hypotheses."
+            ]
+          ],
+          "widths": [
+            0.19,
+            0.23,
+            0.58
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Keep / stop decision"
+        },
+        {
+          "type": "p",
+          "text": "Adopt only if a comparable workload demonstrates meaningful time savings, no unauthorized postings, accurate records, acceptable access controls and a viable total cost. A target of 40% is aspirational; a smaller saving may still be worthwhile if it exceeds costs and risk. Record observed median minutes and correction rates rather than claiming the modeled scenario occurred."
+        },
+        {
+          "type": "h",
+          "text": "Accountability"
+        },
+        {
+          "type": "p",
+          "text": "Owner approves purchase and processors. Bookkeeping lead owns mapping, workflow and monitoring. Assigned reviewer authorizes ledger publication. Workspace administrator controls access and archive rules. A vendor support contact is preferable to a custom agent developer for this firm."
+        },
+        {
+          "type": "note",
+          "text": "Do not migrate the ledger, enable automatic payments or build a gateway in this milestone. Reassess after pilot evidence."
+        }
+      ]
+    },
+    {
+      "section": "10 / CONTROL PLAN",
+      "title": "Security and exceptions",
+      "subtitle": "Human control is a hard constraint, not a preference.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Risk",
+            "Required control / test"
+          ],
+          "rows": [
+            [
+              "Wrong client entity",
+              "One approved client mapping per connection; cross-client sample denied."
+            ],
+            [
+              "Wrong amount / tax mapping",
+              "Verify totals and account/tax fields against source; unresolved items held."
+            ],
+            [
+              "Duplicate or uncertain write",
+              "Check entity, vendor and reference; inspect ledger before retry."
+            ],
+            [
+              "Automatic posting or payment",
+              "Disable auto-publish; no payment credentials; operator approval required."
+            ],
+            [
+              "Confidential information",
+              "Approved processors only; use redacted fixtures; no sensitive IDs in general prompts."
+            ],
+            [
+              "Unauthorized folder access",
+              "Test with permitted and non-permitted users; preserve originals."
+            ],
+            [
+              "Connectivity failure",
+              "Manual queue, clear status and assigned owner; no blind replays."
+            ]
+          ],
+          "widths": [
+            0.38,
+            0.62
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Vendor due diligence questions"
+        },
+        {
+          "type": "p",
+          "text": "Ask each finalist: Which client entities and plans are covered? Is the exact unpaid Bill workflow supported? Can automation run without write or payment scope until a human decides? Where are documents processed and retained? Which subprocessors have access? Can staff revoke access and export/delete records? What is the full cost for the declared monthly volume?"
+        },
+        {
+          "type": "h",
+          "text": "Operational rollback"
+        },
+        {
+          "type": "p",
+          "text": "Pause intake rules, disconnect the integration using the existing administrator account, retain originals and review the pending queue. Reconcile any transactions that reached the ledger and have the bookkeeping lead handle corrections. The fallback is the known manual workflow, not a second untested automation."
+        },
+        {
+          "type": "note",
+          "text": "This is a risk checklist, not a data-protection, regulatory or security certification. Harbor Ledger must confirm contractual obligations and obtain authorized approval before sharing real client financial documents."
+        }
+      ]
+    },
+    {
+      "section": "11 / IMPLEMENTATION BRIEF",
+      "title": "Hand this to your implementation partner",
+      "subtitle": "A copyable specification for the invoice pilot",
+      "blocks": [
+        {
+          "type": "note",
+          "text": "Act as a no-code bookkeeping workflow implementer. Configure a pilot for one Harbor Ledger client entity using QuickBooks Online and its native document capture first. Preserve manual approval and never enable payments or automatic ledger publication."
+        },
+        {
+          "type": "h",
+          "text": "Inputs and milestones"
+        },
+        {
+          "type": "p",
+          "text": "Obtain the client identifier, authorized account, plan, 20 permitted synthetic or redacted documents, vendor/account mappings, correct tax treatment inputs and the approval policy. Start by documenting the actual supported UI and plan. If native unpaid-bill capture is unavailable, compare specialist alternatives using the evidence register and get approval for one trial."
+        },
+        {
+          "type": "h",
+          "text": "Workflow contract"
+        },
+        {
+          "type": "p",
+          "text": "Input fields: client identifier, original document reference, vendor, invoice number, issue date, due date, currency, subtotal/tax/total and account suggestion. Missing or unreadable fields remain unknown. Route wrong-client, duplicate and failed items to manual review. Before posting, require an authorized operator to compare the source and explicitly approve the correct bill. Record ledger reference and audit event only after success. Never create sales invoices as a substitute for supplier bills."
+        },
+        {
+          "type": "h",
+          "text": "Acceptance tests"
+        },
+        {
+          "type": "steps",
+          "steps": [
+            [
+              "Correct document",
+              "Extract fields, independently compare to source; correct client and one reviewed bill only."
+            ],
+            [
+              "Duplicate / missing data",
+              "No additional record; exception visibly queued."
+            ],
+            [
+              "Wrong entity / rejected item",
+              "No ledger write; bookkeeper can correct or abandon."
+            ],
+            [
+              "Failed publish",
+              "No blind retry; inspect ledger and resolve state."
+            ],
+            [
+              "Payment / unauthorized user",
+              "No payment capability and no unapproved post."
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "text": "Return a configuration checklist, plan compatibility evidence, annotated workflow, timed pilot result, recurring cost and rollback instructions. Report blocked requirements explicitly; never invent API methods or claim tests that were not performed."
+        }
+      ]
+    },
+    {
+      "section": "12 / EVIDENCE",
+      "title": "Sources and methodology",
+      "subtitle": "Provider information researched on 18 December 2026.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "ID / source",
+            "Claim and limitation"
+          ],
+          "rows": [
+            [
+              "<link href=\"https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US\">S1 | Intuit | Capture and review receipts and bills</link>",
+              "Extraction and review; upload, email and Drive methods. Exact unpaid-bill behavior depends on plan and test."
+            ],
+            [
+              "<link href=\"https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US\">S2 | Intuit | Email receipts and bills</link>",
+              "Email intake and review; check sender, account and permissions."
+            ],
+            [
+              "<link href=\"https://quickbooks.intuit.com/pricing/\">S3 | Intuit | US QuickBooks pricing</link>",
+              "Displayed regular list prices: Simple Start $38, Essentials $85, Plus $140, Advanced $340 per month; promotions excluded. Existing firm/client contracts unknown."
+            ],
+            [
+              "<link href=\"https://dext.com/us/business/pricing\">S4 | Dext | US pricing</link>",
+              "Business offer $25.21/month equivalent, $302.50 billed annually, 250 documents/month, 5 users; accounting-firm/multi-entity quote required."
+            ],
+            [
+              "<link href=\"https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online\">S5 | Dext | Publish into QuickBooks Online</link>",
+              "Cost item may be sent as unpaid Bill by selecting appropriate destination and publishing."
+            ],
+            [
+              "<link href=\"https://help.dext.com/en/s/article/automatically-publishing-your-items\">S6 | Dext | Auto-publish settings</link>",
+              "Automatic posting settings exist; disable and test before pilot."
+            ],
+            [
+              "<link href=\"https://help.dext.com/en/articles/622582-quickbooks-online-publishing-error-messages\">S7 | Dext | QuickBooks publishing errors</link>",
+              "Dext states Bill destination unavailable for Simple Start. Check actual plan."
+            ]
+          ],
+          "widths": [
+            0.39,
+            0.61
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Evidence interpretation"
+        },
+        {
+          "type": "p",
+          "text": "Documentation supports product capabilities, not a successfully executed customer workflow. A pricing page supports a public price, not a customer contract. Before implementation confirm the customer’s actual tier, eligible entities, role permissions and billing units. No source is treated as an independent execution test."
+        },
+        {
+          "type": "note",
+          "text": "See next page for remaining source records and methodology."
+        }
+      ]
+    },
+    {
+      "section": "13 / EVIDENCE",
+      "title": "Sources and methodology, continued",
+      "subtitle": "Provider information researched on 18 December 2026.",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "ID / source",
+            "Claim and limitation"
+          ],
+          "rows": [
+            [
+              "<link href=\"https://www.autoentry.com/pricing\">S8 | AutoEntry | Pricing</link>",
+              "US Gold tier published at $46/month for 200 credits; accountant plans and taxes must be confirmed."
+            ],
+            [
+              "<link href=\"https://help.autoentry.com/en/articles/6007778-autoentry-credits-explained\">S9 | AutoEntry | Credit usage</link>",
+              "One credit per standard invoice, two with line items; statement pricing differs."
+            ],
+            [
+              "<link href=\"https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software\">S10 | AutoEntry | Publish invoices</link>",
+              "QuickBooks coding and manual Publish action documented; automatic publication is optional."
+            ],
+            [
+              "<link href=\"https://support.google.com/a/users/answer/12380484\">S11 | Google | Shared-drive access</link>",
+              "Membership, sharing restrictions and limited-access folders; configuration is organization-dependent."
+            ],
+            [
+              "<link href=\"https://support.google.com/a/users/answer/9310154\">S12 | Google | Add files to a shared drive</link>",
+              "Folder creation, upload and permissions; verify access before moving client data."
+            ],
+            [
+              "<link href=\"https://support.google.com/mail/answer/14864208\">S13 | Google | Gmail message templates</link>",
+              "Desktop template feature; manual use does not require an automatic-response filter."
+            ]
+          ],
+          "widths": [
+            0.39,
+            0.61
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The business inputs come from the supplied synthetic Harbor Ledger V1 report. The assessment uses published vendor documentation and price pages, not account-level contract verification or execution testing. Links are clickable. The customer should reconfirm prices, plans, regional practices and exact permissions before buying."
+        },
+        {
+          "type": "note",
+          "text": "No financial outcomes were measured, no live vendor account was connected, and no production data was used. This is an independently authored golden reference for product-owner review, not an output of the existing Influzer generator."
+        }
+      ]
+    }
+  ]
+}
