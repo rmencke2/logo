@@ -1,5 +1,5 @@
 # Engineering harness — bootstrap and execution
-This is a framework-neutral starter, not an installed or tested CI system. The lead must adapt it to the actual repository. Preserve existing agent instructions and CI; merge rather than overwrite.
+This harness is installed. `bash scripts/verify.sh` is the general engineering command, and `.github/workflows/verify.yml` runs it on pull requests. Assessment controls live in `node scripts/verify-assessment-harness.js`. A premium assessment is not approved until `node scripts/verify-assessment-release.js` exits 0. The inventory is `docs/assessment/HARNESS_INVENTORY.md`. Preserve existing agent instructions and CI; merge rather than overwrite.
 
 ## Bootstrap (blocking)
 - Inventory repository stack, routes, schema, migrations, authentication, MCP tools, data sources, analytics, deployment, billing and existing tests. Run baseline checks without changing production. Document commands, versions, known failures and limitations in CURRENT_STATE.md.

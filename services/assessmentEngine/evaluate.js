@@ -1,5 +1,7 @@
 'use strict';
 
+// Structural score only. A total of 85 here is not release approval.
+// node scripts/verify-assessment-release.js is the approval gate.
 const WEIGHTS = {
   personalization: 15,
   opportunity: 15,

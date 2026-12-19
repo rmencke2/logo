@@ -21,8 +21,8 @@ if python3 "$checker" "$rejected"; then
   exit 1
 fi
 
-if grep -R --include='*.js' -n 'Harbor-Ledger-Golden' services scripts; then
-  echo "Production code imports the golden Harbor reference." >&2
+if grep -R --include='*.js' -n 'Harbor-Ledger-Golden' services; then
+  echo "The assessment generator imports the golden Harbor reference." >&2
   exit 1
 fi
 

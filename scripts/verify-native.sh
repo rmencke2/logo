@@ -47,13 +47,8 @@ node scripts/test-commercial-billing.js
 echo "== commercial page =="
 node scripts/test-commercial-page.js
 
-echo "== assessment engine =="
-node scripts/test-assessment-engine.js
-
-echo "== assessment quality =="
-node scripts/test-assessment-quality.js
-node scripts/verify-assessment-quality.js
-bash scripts/verify-golden-reference.sh
+echo "== assessment harness =="
+node scripts/verify-assessment-harness.js
 
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js

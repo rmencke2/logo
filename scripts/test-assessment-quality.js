@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { checkReport } = require('../services/assessmentEngine/quality');
+const { checkReport, checkRenderedParity } = require('../services/assessmentEngine/quality');
 
 function passingReport() {
   const markdown = [
@@ -86,6 +86,13 @@ function main() {
   noReject.workflows[0].edges = noReject.workflows[0].edges.filter((edge) => edge.to !== 'n5');
   const rejected = checkReport(noReject);
   assert.ok(rejected.failures.some((item) => item.detail.includes('no reject path')));
+
+  const rendered = passingReport();
+  rendered.company_name = 'Example Books';
+  const parity = checkRenderedParity(rendered, `${rendered.markdown}\nExample Books\nDraft supplier bills`);
+  assert.equal(parity.ok, true, JSON.stringify(parity.failures));
+  const placeholder = checkRenderedParity(rendered, 'Now: a person, existing system');
+  assert.ok(placeholder.failures.some((item) => item.code === 'rendered_generic_workflow'));
 
   console.log('assessment-quality rules ok');
 }

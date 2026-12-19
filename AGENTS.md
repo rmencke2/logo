@@ -22,4 +22,6 @@ There was no AGENTS.md in the repo when this harness was installed (16 Dec 2026,
 - Treat product pricing as configurable hypotheses. One-time payments are not MRR.
 
 ## Assessment quality
-A premium assessment is publishable only when `scripts/verify-assessment-quality.js` and `services/assessmentEngine/quality.js` accept it. A deterministic draft, a generic workflow box, a missing implementation section, or an unverified price presented as fact is not a premium report. Do not copy a golden customer report into the generator, and do not embed one customer's vendors, workflows, or figures in production code. The contracts live in `docs/assessment/`.
+Before changing assessment generation, prompts, research, finance, workflows, report rendering, or PDF output, read `docs/assessment/CURRENT_SPRINT.md`, `docs/assessment/MASTER_PRODUCT_SPEC.md`, and `docs/assessment/QUALITY_STANDARDS.md`. Run `node scripts/verify-assessment-harness.js`.
+
+A premium assessment is approved only when `node scripts/verify-assessment-release.js` exits 0. A deterministic draft, a generic workflow box, a missing implementation section, or an unverified price presented as fact is not a premium report. Do not copy a golden customer report into the generator, and do not embed one customer's vendors, workflows, or figures in production code. The contracts live in `docs/assessment/`.

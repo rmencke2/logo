@@ -9,7 +9,7 @@ The Harbor Ledger golden pack is vendored, unchanged, in `docs/assessment/golden
 
 `scripts/verify-golden-reference.sh` runs that checker on the golden PDF and expects a pass, then runs it on `docs/assessments/v2/harbor-ledger.pdf` and expects a failure. The same script fails if application JavaScript imports the golden files.
 
-That phrase check is only for this reference pair. A report for another company must not be required to repeat Harbor's headings, the `$46` tier, or the golden sentences. The publishable-report gate remains `services/assessmentEngine/quality.js`.
+That phrase check is only for this reference pair. A report for another company must not be required to repeat Harbor's headings, the `$46` tier, or the golden sentences. `services/assessmentEngine/referenceCheck.js` checks this file's schema, recomputes the scenarios, and checks that the rendered PDF contains the profile name, the opportunity titles, and the scenario amounts. One diagram label, "Manual exception queue", is split by the two-column text extract. That gap is reported and the PDF is not edited to hide it. The publishable-report gate remains `services/assessmentEngine/quality.js`.
 
 The generator must not read this directory. A future Harbor candidate is produced from the original synthetic inputs, then compared with this PDF. It is not a copy of the PDF.
 
