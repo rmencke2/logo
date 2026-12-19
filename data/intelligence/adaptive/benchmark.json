@@ -1,0 +1,668 @@
+{
+  "generated_at": "2026-12-19T10:42:44.562Z",
+  "cohort": [
+    "quickbooks",
+    "xero",
+    "shopify",
+    "klaviyo",
+    "gmail",
+    "google-drive",
+    "hubspot",
+    "stripe",
+    "intercom",
+    "zapier"
+  ],
+  "unrestricted_catalog_run": false,
+  "hardware": {
+    "cpus": 4,
+    "total_memory_bytes": 16780603392,
+    "free_memory_bytes": 4607483904,
+    "platform": "linux",
+    "arch": "x64",
+    "gpu": null
+  },
+  "local_model": {
+    "enabled": false,
+    "available": false,
+    "reason": "Local model processing is optional and defaults off.",
+    "hardware": {
+      "cpus": 4,
+      "total_memory_bytes": 16780603392,
+      "free_memory_bytes": 4607483904,
+      "platform": "linux",
+      "arch": "x64",
+      "gpu": null
+    },
+    "suitable_for_replacing_hosted_extraction": false,
+    "note": "Do not replace the hosted extractor solely to reduce API spend if quality would deteriorate."
+  },
+  "stages": [
+    {
+      "id": "url_safety",
+      "module": "services/intelligence/safety.js",
+      "class": "deterministic_local",
+      "hosted_model": false
+    },
+    {
+      "id": "retrieval",
+      "module": "services/intelligence/fetch.js",
+      "class": "deterministic_local",
+      "hosted_model": false
+    },
+    {
+      "id": "html_parse_and_link_discovery",
+      "module": "services/intelligence/discover.js",
+      "class": "deterministic_local",
+      "hosted_model": false
+    },
+    {
+      "id": "structured_metadata_and_tool_schema",
+      "module": "services/intelligence/extract.js",
+      "class": "deterministic_local",
+      "hosted_model": false
+    },
+    {
+      "id": "excerpt_validation",
+      "module": "services/intelligence/evidence.js",
+      "class": "deterministic_local",
+      "hosted_model": false
+    },
+    {
+      "id": "change_detection",
+      "module": "services/intelligence/fingerprint.js",
+      "class": "deterministic_local",
+      "hosted_model": false
+    },
+    {
+      "id": "deduplication_and_idempotent_persist",
+      "module": "services/intelligence/store.js",
+      "class": "deterministic_local",
+      "hosted_model": false
+    },
+    {
+      "id": "financial_calculations",
+      "module": "services/assessmentEngine/finance.js",
+      "class": "deterministic_local",
+      "hosted_model": false
+    },
+    {
+      "id": "local_semantic_search",
+      "module": "services/intelligence/semantic.js",
+      "class": "local_semantic_search",
+      "hosted_model": false
+    },
+    {
+      "id": "optional_local_model",
+      "module": "services/intelligence/localModel.js",
+      "class": "optional_local_model",
+      "hosted_model": false
+    },
+    {
+      "id": "hosted_deep_extraction",
+      "module": "services/intelligence/deepExtract.js",
+      "class": "hosted_llm",
+      "hosted_model": true,
+      "when": "Required capabilities remain unknown after deterministic extraction and local search, and a job explicitly allows hosted spend."
+    }
+  ],
+  "strategies": {
+    "A_deep_every_product": {
+      "description": "Phase 5B stored deep enrichment of the 10-product cohort. Costs are the measured final-pilot list prices already recorded.",
+      "products": [
+        {
+          "slug": "quickbooks",
+          "documented_claims": 36,
+          "depth_level": 3,
+          "model_cost_usd": 0.0863,
+          "pages": 8,
+          "coverage": [
+            "create_unpaid_supplier_bill"
+          ]
+        },
+        {
+          "slug": "xero",
+          "documented_claims": 23,
+          "depth_level": 3,
+          "model_cost_usd": 0.1617,
+          "pages": 8,
+          "coverage": []
+        },
+        {
+          "slug": "shopify",
+          "documented_claims": 10,
+          "depth_level": 3,
+          "model_cost_usd": 0.0645,
+          "pages": 8,
+          "coverage": []
+        },
+        {
+          "slug": "klaviyo",
+          "documented_claims": 17,
+          "depth_level": 3,
+          "model_cost_usd": 0.0755,
+          "pages": 8,
+          "coverage": [
+            "human_approval"
+          ]
+        },
+        {
+          "slug": "gmail",
+          "documented_claims": 22,
+          "depth_level": 3,
+          "model_cost_usd": 0.0469,
+          "pages": 4,
+          "coverage": [
+            "human_approval"
+          ]
+        },
+        {
+          "slug": "google-drive",
+          "documented_claims": 13,
+          "depth_level": 3,
+          "model_cost_usd": 0.0359,
+          "pages": 4,
+          "coverage": [
+            "read_files",
+            "human_approval"
+          ]
+        },
+        {
+          "slug": "hubspot",
+          "documented_claims": 16,
+          "depth_level": 3,
+          "model_cost_usd": 0.0651,
+          "pages": 8,
+          "coverage": []
+        },
+        {
+          "slug": "stripe",
+          "documented_claims": 11,
+          "depth_level": 3,
+          "model_cost_usd": 0.0764,
+          "pages": 8,
+          "coverage": []
+        },
+        {
+          "slug": "intercom",
+          "documented_claims": 18,
+          "depth_level": 3,
+          "model_cost_usd": 0.0731,
+          "pages": 8,
+          "coverage": []
+        },
+        {
+          "slug": "zapier",
+          "documented_claims": 9,
+          "depth_level": 3,
+          "model_cost_usd": 0.0691,
+          "pages": 8,
+          "coverage": []
+        }
+      ],
+      "documented_claims": 175,
+      "measured_model_cost_usd": 0.7545,
+      "hosted": true
+    },
+    "B_deterministic_plus_targeted_deep": {
+      "description": "Deterministic extraction on the same stored pages. Hosted deep research is reserved for later targeted requests.",
+      "products": [
+        {
+          "slug": "quickbooks",
+          "documented_claims": 14,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 13,
+          "coverage": [
+            "create_unpaid_supplier_bill"
+          ]
+        },
+        {
+          "slug": "xero",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 9,
+          "coverage": []
+        },
+        {
+          "slug": "shopify",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 3,
+          "coverage": []
+        },
+        {
+          "slug": "klaviyo",
+          "documented_claims": 1,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 9,
+          "coverage": [
+            "human_approval"
+          ]
+        },
+        {
+          "slug": "gmail",
+          "documented_claims": 5,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 3,
+          "coverage": [
+            "human_approval"
+          ]
+        },
+        {
+          "slug": "google-drive",
+          "documented_claims": 2,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 3,
+          "coverage": [
+            "read_files"
+          ]
+        },
+        {
+          "slug": "hubspot",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 5,
+          "coverage": []
+        },
+        {
+          "slug": "stripe",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 8,
+          "coverage": []
+        },
+        {
+          "slug": "intercom",
+          "documented_claims": 5,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 5,
+          "coverage": []
+        },
+        {
+          "slug": "zapier",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "latency_ms": 7,
+          "coverage": []
+        }
+      ],
+      "documented_claims": 27,
+      "measured_model_cost_usd": 0,
+      "hosted": false
+    },
+    "C_local_first_demand_driven": {
+      "description": "Local deterministic extraction plus local semantic search. Hosted model analysis is demand-driven and was not re-run in this benchmark.",
+      "products": [
+        {
+          "slug": "quickbooks",
+          "documented_claims": 20,
+          "depth_level": 3,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "read_files",
+            "human_approval",
+            "get_order"
+          ],
+          "latency_ms": 136,
+          "coverage": [
+            "create_unpaid_supplier_bill"
+          ],
+          "phase_5b_hosted_cost_usd": 0.0863
+        },
+        {
+          "slug": "xero",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "read_files",
+            "human_approval",
+            "get_order"
+          ],
+          "latency_ms": 25,
+          "coverage": [],
+          "phase_5b_hosted_cost_usd": 0.1617
+        },
+        {
+          "slug": "shopify",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "read_files",
+            "human_approval",
+            "get_order"
+          ],
+          "latency_ms": 23,
+          "coverage": [],
+          "phase_5b_hosted_cost_usd": 0.0645
+        },
+        {
+          "slug": "klaviyo",
+          "documented_claims": 2,
+          "depth_level": 3,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "read_files",
+            "get_order"
+          ],
+          "latency_ms": 37,
+          "coverage": [
+            "human_approval"
+          ],
+          "phase_5b_hosted_cost_usd": 0.0755
+        },
+        {
+          "slug": "gmail",
+          "documented_claims": 8,
+          "depth_level": 3,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "read_files",
+            "get_order"
+          ],
+          "latency_ms": 34,
+          "coverage": [
+            "human_approval"
+          ],
+          "phase_5b_hosted_cost_usd": 0.0469
+        },
+        {
+          "slug": "google-drive",
+          "documented_claims": 4,
+          "depth_level": 3,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "human_approval",
+            "get_order"
+          ],
+          "latency_ms": 17,
+          "coverage": [
+            "read_files"
+          ],
+          "phase_5b_hosted_cost_usd": 0.0359
+        },
+        {
+          "slug": "hubspot",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "read_files",
+            "human_approval",
+            "get_order"
+          ],
+          "latency_ms": 18,
+          "coverage": [],
+          "phase_5b_hosted_cost_usd": 0.0651
+        },
+        {
+          "slug": "stripe",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "read_files",
+            "human_approval",
+            "get_order"
+          ],
+          "latency_ms": 30,
+          "coverage": [],
+          "phase_5b_hosted_cost_usd": 0.0764
+        },
+        {
+          "slug": "intercom",
+          "documented_claims": 7,
+          "depth_level": 3,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "read_files",
+            "human_approval",
+            "get_order"
+          ],
+          "latency_ms": 28,
+          "coverage": [],
+          "phase_5b_hosted_cost_usd": 0.0731
+        },
+        {
+          "slug": "zapier",
+          "documented_claims": 0,
+          "depth_level": 2,
+          "model_cost_usd": 0,
+          "hosted_needed_for_gaps": true,
+          "missing_capabilities": [
+            "create_unpaid_supplier_bill",
+            "read_files",
+            "human_approval",
+            "get_order"
+          ],
+          "latency_ms": 27,
+          "coverage": [],
+          "phase_5b_hosted_cost_usd": 0.0691
+        }
+      ],
+      "documented_claims": 41,
+      "measured_model_cost_usd": 0,
+      "hosted_gaps_remaining": [
+        "quickbooks",
+        "xero",
+        "shopify",
+        "klaviyo",
+        "gmail",
+        "google-drive",
+        "hubspot",
+        "stripe",
+        "intercom",
+        "zapier"
+      ],
+      "hosted": false
+    }
+  },
+  "local_semantic_search": {
+    "queries": 10,
+    "latency_ms": 77,
+    "method": "local_tfidf_hashed_embedding"
+  },
+  "demonstrations": {
+    "repeated_request": {
+      "first_cache_hit": true,
+      "second_cache_hit": true,
+      "second_status": "ready"
+    },
+    "concurrent_requests": {
+      "job_ids_equal": true,
+      "duplicate_avoided": true
+    },
+    "incremental_refresh": {
+      "reused_claims": 46,
+      "changed_urls": [
+        "https://github.com/intuit/quickbooks-online-mcp-server"
+      ],
+      "historical_version": 10
+    },
+    "insufficient_evidence": {
+      "status": "conditional",
+      "missing_capabilities": [
+        "create_unpaid_supplier_bill"
+      ],
+      "fabricated": false
+    },
+    "listing_view_not_billed": {
+      "billed": false,
+      "hosted_model": false,
+      "reason": "listing_view"
+    }
+  },
+  "matching_mandatory_supported": [],
+  "priority_top": [
+    {
+      "slug": "gmail",
+      "score": 0.41,
+      "target_depth": 3
+    },
+    {
+      "slug": "google-drive",
+      "score": 0.41,
+      "target_depth": 3
+    },
+    {
+      "slug": "hubspot",
+      "score": 0.41,
+      "target_depth": 3
+    },
+    {
+      "slug": "intercom",
+      "score": 0.41,
+      "target_depth": 3
+    },
+    {
+      "slug": "klaviyo",
+      "score": 0.41,
+      "target_depth": 3
+    },
+    {
+      "slug": "quickbooks",
+      "score": 0.41,
+      "target_depth": 3
+    },
+    {
+      "slug": "shopify",
+      "score": 0.41,
+      "target_depth": 3
+    },
+    {
+      "slug": "ahrefs",
+      "score": 0.31,
+      "target_depth": 3
+    },
+    {
+      "slug": "airtable",
+      "score": 0.31,
+      "target_depth": 3
+    },
+    {
+      "slug": "amazon-selling-partner",
+      "score": 0.31,
+      "target_depth": 3
+    }
+  ],
+  "listing_views_available": false,
+  "listing_views_note": "Local page_views table contained 0 rows. Usage was not invented.",
+  "cost_projections_from_phase_5b_final_average": [
+    {
+      "products": 100,
+      "projected_model_usd": 7.55,
+      "measured": false,
+      "note": "Projection from a measured per-product average. This is not a catalog run."
+    },
+    {
+      "products": 500,
+      "projected_model_usd": 37.75,
+      "measured": false,
+      "note": "Projection from a measured per-product average. This is not a catalog run."
+    },
+    {
+      "products": 1000,
+      "projected_model_usd": 75.5,
+      "measured": false,
+      "note": "Projection from a measured per-product average. This is not a catalog run."
+    },
+    {
+      "products": 10000,
+      "projected_model_usd": 755,
+      "measured": false,
+      "note": "Projection from a measured per-product average. This is not a catalog run."
+    }
+  ],
+  "measured_vs_projected": {
+    "measured_phase_5b_final_average_usd": 0.0755,
+    "measured_phase_5b_including_repairs_usd": 0.20235,
+    "projections_are_not_catalog_runs": true
+  },
+  "budget_ledger_after_demo": {
+    "schema_version": 1,
+    "updated_at": "2026-12-19T10:42:43.946Z",
+    "limits": {
+      "per_job_usd": 0.5,
+      "per_assessment_usd": 1.5,
+      "aggregate_usd": 5,
+      "per_product_usd": 0.5
+    },
+    "totals": {
+      "local_jobs": 2,
+      "hosted_jobs": 0,
+      "retrieval_requests": 0,
+      "model_tokens_in": 0,
+      "model_tokens_out": 0,
+      "model_cost_usd": 0,
+      "retry_cost_usd": 0,
+      "repair_cost_usd": 0,
+      "refresh_cost_usd": 0,
+      "cache_hits": 2,
+      "duplicate_jobs_avoided": 0
+    },
+    "by_product": {
+      "quickbooks": {
+        "model_cost_usd": 0,
+        "jobs": 2,
+        "retrieval_requests": 0
+      }
+    },
+    "by_level": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    "by_assessment": {},
+    "events": [
+      {
+        "at": "2026-12-19T10:42:43.827Z",
+        "slug": "quickbooks",
+        "depth_level": 3,
+        "hosted": false,
+        "model_cost_usd": 0,
+        "cache_hit": true,
+        "duplicate_avoided": false,
+        "reason": "assessment"
+      },
+      {
+        "at": "2026-12-19T10:42:43.946Z",
+        "slug": "quickbooks",
+        "depth_level": 3,
+        "hosted": false,
+        "model_cost_usd": 0,
+        "cache_hit": true,
+        "duplicate_avoided": false,
+        "reason": "assessment"
+      }
+    ]
+  },
+  "quality_note": "Strategies B and C reuse stored Phase 5B pages. They do not claim hosted-model accuracy. Independent Phase 5B repair review is recorded separately."
+}

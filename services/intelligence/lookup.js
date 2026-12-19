@@ -2,6 +2,9 @@
 
 const { latestRecords } = require('./store');
 const { verifiedLike } = require('./schema');
+const { inferDepth } = require('./depth');
+const { evaluateRecordFreshness } = require('./freshness');
+const { missingCapabilities } = require('./localfirst');
 
 function pagesFromRecord(record) {
   return (record.sources || []).map((source) => ({
@@ -21,6 +24,19 @@ function lookupStoredIntelligence(profile, opportunities, options = {}) {
   return (opportunities || []).map((opportunity) => {
     const pages = relevant.flatMap(pagesFromRecord);
     const claims = relevant.flatMap((record) => (record.claims || []).filter((claim) => verifiedLike(claim.verification_status)));
+    const required = [
+      ...(opportunity.mandatory_capabilities || []),
+      ...(opportunity.required_capabilities || []),
+    ];
+    const missing = missingCapabilities(claims, required);
+    const stale = relevant.filter((record) => evaluateRecordFreshness(record).refresh_needed);
+    // Keep the Phase 5A gap contract: live research is required only when no verified claims exist.
+    // Adaptive missing-capability and freshness details are reported separately.
+    const gaps = claims.length ? [] : ['No verified stored intelligence for the current stack.'];
+    if (options.adaptiveGaps) {
+      if (missing.length) gaps.push(`Missing documentation-supported capabilities: ${missing.join(', ')}`);
+      if (stale.length) gaps.push('Stored intelligence is stale for at least one stack product.');
+    }
     return {
       opportunity_id: opportunity.id,
       source: 'intelligence_store',
@@ -34,7 +50,14 @@ function lookupStoredIntelligence(profile, opportunities, options = {}) {
         verification_status: claim.verification_status,
         excerpt: claim.excerpt,
       })),
-      gaps: claims.length ? [] : ['No verified stored intelligence for the current stack.'],
+      depth: relevant.map((record) => ({
+        slug: record.listing_slug,
+        depth_level: inferDepth(record),
+      })),
+      missing_capabilities: missing,
+      stale_records: stale.map((record) => record.listing_slug),
+      pending: false,
+      gaps,
     };
   });
 }

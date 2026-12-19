@@ -1142,13 +1142,13 @@
       "retrieved_at": "2026-12-19T09:42:18.783Z",
       "extraction_method": "model_structured_extraction",
       "verification_method": "excerpt_in_retrieved_source",
-      "verification_status": "documentation_supported",
+      "verification_status": "unverified",
       "confidence": "medium",
       "product": "Xero",
       "plan": null,
       "version": null,
       "geography": null,
-      "limitations": "The recommendation refers to Custom Connections.",
+      "limitations": "The recommendation refers to Custom Connections. Downgraded after independent Phase 5C re-review: Excerpt mentions Claude Desktop but not Custom Connections.",
       "billing_period": null,
       "currency": null,
       "amount": null,
@@ -1157,7 +1157,10 @@
       "refresh_days": 30,
       "consequential": false,
       "independent_verification": false,
-      "scope": "product"
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
     },
     {
       "id": "13cd9c81055fb2cc",
@@ -1352,13 +1355,13 @@
       "retrieved_at": "2026-12-19T09:42:18.783Z",
       "extraction_method": "model_structured_extraction",
       "verification_method": "excerpt_in_retrieved_source",
-      "verification_status": "documentation_supported",
+      "verification_status": "unverified",
       "confidence": "medium",
       "product": "Xero",
       "plan": "Early",
       "version": null,
       "geography": "US",
-      "limitations": "The excerpt does not include the invoice footnote or state when the limits reset.",
+      "limitations": "The excerpt does not include the invoice footnote or state when the limits reset. Downgraded after independent Phase 5C re-review: Excerpt lists invoice and bill limits but does not name the Early plan.",
       "billing_period": null,
       "currency": null,
       "amount": null,
@@ -1367,7 +1370,10 @@
       "refresh_days": 30,
       "consequential": false,
       "independent_verification": false,
-      "scope": "product"
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
     },
     {
       "id": "a7d6df4bfbe99189",
@@ -1382,13 +1388,13 @@
       "retrieved_at": "2026-12-19T09:42:18.783Z",
       "extraction_method": "model_structured_extraction",
       "verification_method": "excerpt_in_retrieved_source",
-      "verification_status": "documentation_supported",
+      "verification_status": "unverified",
       "confidence": "medium",
       "product": "Xero",
       "plan": "Established",
       "version": null,
       "geography": "US",
-      "limitations": null,
+      "limitations": "Downgraded after independent Phase 5C re-review: Excerpt lists features but does not name the Established plan.",
       "billing_period": null,
       "currency": null,
       "amount": null,
@@ -1397,7 +1403,10 @@
       "refresh_days": 30,
       "consequential": false,
       "independent_verification": false,
-      "scope": "product"
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
     },
     {
       "id": "1ff61572ca9ffedc",
@@ -1412,13 +1421,13 @@
       "retrieved_at": "2026-12-19T09:42:18.783Z",
       "extraction_method": "model_structured_extraction",
       "verification_method": "excerpt_in_retrieved_source",
-      "verification_status": "documentation_supported",
+      "verification_status": "unverified",
       "confidence": "medium",
       "product": "Xero",
       "plan": "Established, Growing",
       "version": null,
       "geography": "US",
-      "limitations": "Add-on pricing is not shown.",
+      "limitations": "Add-on pricing is not shown. Downgraded after independent Phase 5C re-review: Excerpt shows the payroll add-on but does not name Established or Growing.",
       "billing_period": null,
       "currency": null,
       "amount": null,
@@ -1427,7 +1436,10 @@
       "refresh_days": 30,
       "consequential": false,
       "independent_verification": false,
-      "scope": "product"
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
     },
     {
       "id": "61da7eb375718c38",
@@ -1901,13 +1913,13 @@
       "retrieved_at": "2026-12-19T09:42:18.783Z",
       "extraction_method": "model_structured_extraction",
       "verification_method": "excerpt_in_retrieved_source",
-      "verification_status": "documentation_supported",
+      "verification_status": "unverified",
       "confidence": "medium",
       "product": "Xero",
       "plan": "Free, Maker, Builder",
       "version": null,
       "geography": null,
-      "limitations": "Demo company only on Free.",
+      "limitations": "Demo company only on Free. Downgraded after independent Phase 5C re-review: Excerpt is a table row without Free, Maker, and Builder headers.",
       "billing_period": null,
       "currency": null,
       "amount": null,
@@ -1916,7 +1928,10 @@
       "refresh_days": 30,
       "consequential": false,
       "independent_verification": false,
-      "scope": "product"
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
     },
     {
       "id": "7eea39d26bc6108e",
@@ -2245,7 +2260,7 @@
   "stored_at": "2026-12-19T09:51:54.957Z",
   "content_hash": "dcddbe883776703c473605df080f11d74931a9ef58fe6a15b516ab5b9d6dc57a",
   "id": "mcp_server:xero:v9",
-  "validated_at": "2026-12-19T09:54:24.034Z",
+  "validated_at": "2026-12-19T09:51:54.939Z",
   "pages": [
     {
       "url": "https://github.com/XeroAPI/xero-mcp-server",
@@ -2296,6 +2311,8 @@
       "text": "Changelog — Xero Developer Skip to main content Getting Started Grow with Xero Documentation Tools Support Sign up Log in Main content start Changes to the API Last updated: 16 December 2026 Xero regularly updates its APIs to support new features or deprecate old ones. This page keeps track of all future and previous changes that have occurred to the API, and what you need to do to ensure your integrations keep working. You can find our respective SDK release notes by following the links below. .NET Java Node Ruby Python PHP Maintenance notifications Payroll API: Scheduled maintenance outages (AU, NZ, UK) 16 December 2026 by Xero Developer Relations Upcoming scheduled maintenance: We’re moving the Payroll databases to new infrastructure as part of a Xero-wide migration. The Payroll API (AU, NZ and UK) will be unavailable during three planned outages of about 3 hours each. The proposed dates are Sunday 24 January, 7 February and 14 February 2027 . Each outage will most likely run from 1600 to 1900 UTC on the Saturday (0300 to 0600 AEDT on the Sunday). What you need to do: Avoid scheduling Payroll API calls in these windows, and make sure your integration retries after the outage instead of showing errors to your users. We’ll confirm the final dates and times before each outage. Upcoming Changes These changes may have impacts to how integrations are currently calling the API. Please update your integration accordingly. Invoices endpoint no longer accepts mixed ACCREC and ACCPAY payloads 8 December 2026 by Xero Developer Relations Upcoming breaking change: PUT and POST requests to the Invoices endpoint that contain both ACCREC (sales invoices) and ACCPAY (bills) in the same payload are now rejected with a validation error. This lets us offer better support for invoices and bills through dedicated endpoints in future. Apps that start sending mixed payloads will receive the validation error from today. Apps we have identified as already sending mixed payloads are not blocked yet. They have until the target date below to update their integration, and we are contacting them directly. The error you will see: a 400 Bad Request response with these details: ErrorNumber : 10 Type : ValidationException Message : \"A request cannot contain both ACCREC and ACCPAY invoices. Send each invoice type in a separate request.\" What you need to do: Send ACCREC (sales invoices) and ACCPAY (bills) in separate requests. The target date for this change is 4 March 2027. Invoices Email returns 429 for daily rate limit 15 October 2026 by Xero Developer Relations Upcoming breaking change: When an organisation reaches its daily limit for sending invoice emails, POST Invoices/{InvoiceID}/Email will return a 429 Too Many Requests response instead of a generic 500 Internal Server Error. No Retry-After header is included. What you need to do: Handle 429 on this endpoint as a temporary, retriable condition, not a failure. The limit is daily, so don&#x27;t retry immediately, queue the send for later or let your user know sending was delayed, and try again after the limit resets. The target date for this change is the 14th January 2027 Files API: file type detected from upload content 7 December 2026 by Xero Developer Relations Upcoming breaking change: POST /Files and POST /Files/{FolderId} will detect each file&#x27;s type from its content. If the Content-Type you send doesn&#x27;t match, we&#x27;ll store and return the detected type. If we can&#x27;t identify the content, we&#x27;ll store application/octet-stream . Uploads never fail because of a mismatch, and no request or response fields change. Only the MimeType returned for new uploads, and the Content-Type returned on download, may differ from what you sent. Existing files are unchanged. Your app may be affected if it compares the returned MimeType with the Content-Type it sent, or uses MimeType to filter, route or name files. What you need to do: Send the standard Content-Type for each file, for example message/rfc822 for .eml. Read MimeType from our response rather than assuming it matches what you sent. The target date for this change is the 4 March 2027. Classic Expenses API Deprecation 31 July 2025 by Xero Developer Relations As part of efforts to retire the Classic Expenses product we will be disabling access to the already deprecated ExpenseClaims endpoint. We will also be deprecating the Receipts endpoint. Depreciation Feb 2027 XPM Public API v3.0 deprecation and v3.1 focus 29 April 2026 by Xero Developer Relations We are deprecating the Xero Practice Manager (XPM) Public API v3.0 and beginning a 12‑month migration period to retire version 3.0. To ensure long‑term scalability and align with Xero&#x27;s API standards, all new investment (including JSON, field selection, and upcoming enhancements) will be focused on Practice Manager 3.1, and developers should plan to migrate their integrations to v3.1 ahead of the retirement date. Depreciation 6th May 2027 Broad scopes deprecation 6 August 2026 by Xero Developer Relations Broad scopes for the Accounting API are being replaced by granular scopes. Apps created on or after 2 March 2026 already use granular scopes. Existing apps have until 13 September 2027 to migrate. The accounting.transactions scope is replaced by accounting.invoices, accounting.payments, accounting.banktransactions, and accounting.manualjournals. The accounting.reports.read scope is replaced by individual report scopes. Scopes for settings, contacts, attachments, and budgets are unchanged. View full scope mapping → | FAQs → Depreciation 13 September 2027 Change History All updates that have been made to our APIs, including new features. KiwiSaverStatus required on NZ Payroll employee tax endpoint 3rd December 2026 by Xero Developer Relations Payroll API - KiwiSaverStatus will be required when creating or updating employee tax details for all tax codes except WT and NSW. Requests to POST/payroll.xro/2.0/employees/{EmployeeID}/tax that omit KiwiSaverStatus for affected tax codes will return a 400 Bad Request. Profit and Loss report filters by archived tracking options and validates tracking parameters 3 December 2026 by Xero Developer Relations Accounting API - GET /Reports/ProfitAndLoss now applies an archived tracking option as a filter, the same way as an active one. Before, a trackingOptionID for an archived option was ignored and the report was split by the category instead. The report also now validates its tracking parameters and returns a validation error if: trackingCategoryID - isn&#x27;t an active tracking category, including archived or deleted categories trackingOptionID - isn&#x27;t an option of the trackingCategoryID you supplied trackingOptionID is sent without a trackingCategoryID What you need to do: Check that the tracking IDs you send are recognised by Xero. Use GET /TrackingCategories?includeArchived=true to see current statuses. Stop filtering on archived or deleted tracking categories. Organisation Class is now an extensible enum in the OpenAPI spec and SDKs 3 December 2026 by Xero Developer Relations Accounting API - In the OpenAPI spec, Class on the Organisation model is now an extensible enum ( x-extensible-enum ) rather than a closed enum. The list of plan values will keep growing, so SDKs generated from the updated spec accept values they don&#x27;t recognise instead of failing when a new plan is added. The API response itself is unchanged: Class was always returned as a string. What this means for you - If you use a Xero SDK, update to the next release to get the change. Apps pinned to an older SDK version can still fail with a deserialisation error when a new plan value (for example, the new US Simple plan) is returned. If your code switches or pattern matches on the typed Class enum, update it to handle a string value, and add a default case for plans you don&#x27;t recognise. If you call the REST API directly and treat Class as a plain string, no action is required. Introducing the Account Data API (beta) 5 November 2026 by Xero Developer Relations Public API Platform (beta) - We&#x27;ve introduced the Account Data API, giving apps read-only, account-centric access to Account Transactions, Account Balances, and Account Movements directly via the API. It&#x27;s gated behind the Advanced Developer Plan, and endpoints, parameters, and schemas may still change before general availability. More explicit connection contract for the FeedConnection endpoint 5 November 2026 by Xero Developer Relations Bank Feeds API - Feed Connections 2.0 gives you explicit control over which Xero Bank Account a connection uses, and reports a result for every item in a request, making it easier to identify and recover from partial failures. CreatedDateUTC added to the Accounts endpoint 5 November 2026 by Xero Developer Relations Accounting API - We&#x27;ve added a new optional, read-only CreatedDateUTC field to the Accounts endpoint responses (GET Accounts and GET Accounts/{AccountID}). It returns the UTC date and time the account was created, in the same format as the existing UpdatedDateUTC field. It is not returned on POST or PUT responses. This is an additive, non-breaking change, so no action is required for existing integrations. Xero Analytics budgets added to the Budgets endpoint 5 November 2026 by Xero Developer Relations Accounting API - The Budgets endpoint now returns budgets created in Xero Analytics, alongside those created in Budget Manager. We&#x27;ve added a new CreatedIn field to all budgets returned, with a value of XERO_ANALYTICS or BUDGETS_MANAGER, showing which Xero tool was used to create the budget. This is an additive, non-breaking change, so no action is required for existing integrations. Payments webhook launched 5 November 2026 by Xero Developer Relations Webhooks - The Payments webhook is now available. Subscribe to receive notifications when payments are created or updated in Xero. Events include the payment type, status, and latest update time to allow you to filter and retrieve information that is relevant to you. Developer Remote MCP Launch 15 October 2026 by Xero Developer Relations Developer Platform — We’ve launched a Remote Model Context Protocol (MCP), a new tool in our AI Toolkit to empower AI builders. This tool is available to commercial apps on Core or above, with 39 tools on Invoicing, Accounting, Reporting and Payments. To get started, visit the Developer Remote MCP documentation . Contact matching required for Accounting API allocations 8 October 2026 by Xero Developer Relations Xero will begin enforcing matching contacts when allocating credit notes, prepayments, and overpayments to invoices or bills through the Accounting API. The source document and the invoice or bill must belong to the same contact. Requests that attempt to create a new contact mismatch will return a validation error. This is a behaviour change to existing allocation operations; no request fields are being added or removed. What you need to do: Before submitting an allocation, confirm that the contact IDs on both documents match. If the request returns a validation error, resolve the contact mismatch before retrying. Do not retry the unchanged request, as it will continue to fail while the contacts differ. Qualifying Earnings properties on Earnings Rates and Pay Items becoming mandatory 10 September 2026 by Xero Developer Relations The IsQualifyingEarnings property is now required in all create and update requests for AU Earnings Rates and Pay Items. Requests that omit it will return a 400 validation error. If IsQualifyingEarnings is true: then Pay Items: IsExemptFromSuper must be false and Earnings Rates: IsSubjectToSuper must be true . Update your integration to include IsQualifyingEarnings and ensure its value matches the relevant superannuation property. Practice Manager 3.1 - JSON and XML response 3 September 2026 by Xero Developer Relations Strict content negotiation for XML and JSON is now enforced in the Practice Manager 3.1 API What has changed: Previously, the API typically returned XML by default, even if your integration sent Accept: application/json . The API now strictly honors your request&#x27;s Accept and Content-Type headers and returns data in the specified format. What you need to do: If you have not already updated your integration, ensure it explicitly sets the correct Accept and Content-Type headers for the format you require (JSON or XML). Integrations that rely on receiving XML without explicitly requesting it may experience issues. For full details please refer to the content negotiation documentation . Overpayments webhook launched 3 September 2026 by Xero Developer Relations Webhooks - The Prepayments webhook is now available. Subscribe to receive notifications when overpayments are created or updated in Xero. Events include the prepayment type, status, and latest update time to allow you to filter and retrieve information that is relevant to you. Prepayments webhook launched 14 August 2026 by Xero Developer Relations Webhooks - The Prepayments webhook is now available. Subscribe to receive notifications when prepayments are created or updated in Xero. Events include the prepayment type, status, and latest update time to allow you to filter and retrieve information that is relevant to you. Backorders supported - Invoice 10 August 2026 by Xero Developer Relations The Invoices endpoint now supports backorders for tracked inventory items. When an invoice exceeds available stock, retry the request with allowBackorders=true to proceed. Apps that do not support backorders can continue using their existing flow unchanged. Item responses now include QuantityOnBackorder and QuantityAvailable Backorders are not currently supported in Canada or Singapore. See the Invoice documentation for details. Xero Practice Manager endpoint retirement (Leads, Suppliers, Purchase Orders) 10 August 2026 by Xero Developer Relations The Leads, Purchase Orders, and Suppliers endpoints in Xero Practice Manager have now been retired as part of the deprecation of low-usage LSPO features. Requests to these endpoints will return errors. Integrations that use them should be removed or updated. Reference and InvoiceNumber fields for Prepayments 16 July 2026 by Xero Developer Relations Accounting API - To evolve our API to be more internally consistent, and better reflect and align with the Xero web experience, some changes are being made to the Bank Transaction, Prepayment, and Payment endpoints. Users will be able to retrieve references for prepayments, across all bank transaction types, and be able to use optimised filtering by reference for the BankTransaction and Prepayments endpoints. For Bank Transaction, Prepayment, and Payment endpoints, where reference currently returns Invoice Number, e.g. for a RECEIVE-PREPAYMENT type prepayment, a new field called InvoiceNumber will be introduced. Going forward, InvoiceNumber should be treated as the source of truth for RECEIVE-PREPAYMENT numbers rather than Reference. This will apply to both GET Prepayments and PUT Payments where detailed prepayment information is nested in the response. UpdatedDateUTCString addition - Accounting API 16 July 2026 by Xero Developer Relations Accounting API — We’ve added a new optional, read-only UpdatedDateUTCString field to the Payments, Prepayments, Overpayments, Credit Notes, and Invoices endpoints. This field returns the same value as UpdatedDateUTC, but in ISO-8601 string format to make parsing easier. This is an additive, non-breaking change, so no action is required for existing integrations. If useful, developers can begin reading UpdatedDateUTCString as an alternative to UpdatedDateUTC when consuming these responses. New ULTRA org plan to Organisation response 30th June 2026 Accounting API: We’ve added ULTRA to the Class enum returned by the Organisation endpoint to cater for Australian organisations using the new Xero Ultra plan. If your integration handles organisation plan types, update it to support ULTRA. Integrations that assume only existing values may fail to maintain their connection to Xero. Authorisation updates - Accounting API 29 June 2026 Accounting API — We are aligning authorisation on several endpoints with the roles and permissions described on Xero Central. No code changes are required. However, if a connection was authorised by a user without the required permissions, affected calls will fail with an authorisation error, and that user will need their roles and permissions updated within Xero. When calling the manualjournals and journals endpoints, Standard users must have reporting permissions enabled. Connections authorised by Standard-only users will no longer be able to access these endpoints. Advisor roles are unaffected. The BankAccountAdmin permission will be required for any calls that create or update contact bank account details, whether via the Contacts endpoint or through document endpoints such as Invoices and CreditNotes. There is no change to viewing bank account details — only creating and updating are affected. You can check whether a user has the required bank account permission by calling the Organisation Actions endpoint and confirming the UpdateContactBankAccount action is ALLOWED. Extending Payments to support creation of Amount-based FX Payments 22 June 2026 by Xero Developer Relations Accounting API – We’ve added a new way to create multicurrency payments for ACCREC and ACCPAY documents. A multicurrency payment is created when you pay an FX document, or use an FX bank account. Currently, the FX payment would include an Amount in the currency of the document and, optionally, a CurrencyRate between the FX and organisation base currency. Now, the payment can instead include an amount in the currency of the document (Amount), and amount paid in the currency of the account (BankAmount). Internally, we will calculate the CurrencyRate. Creating payments in this way avoids precision losses seen when dealing with large amounts and relying on CurrencyRate. It gives you full control of the amounts to match against for Bank Rec. It also avoids a common cause of accounting discrepancies: what to specify for CurrencyRate in the FX-to-same-FX payment scenario. Read more here . Profit & Loss Reports – New 1,000 Tracking Column Limit 15 June 2026 by Xero Developer Relations Accounting API – We introduced a hard limit of 1,000 total tracking columns for the Profit and Loss report in the Accounting API. The total number of columns is calculated by multiplying the number of tracking options within the selected tracking categories. Requests that exceed the new limit will return a 400 error. Developers do not need to change their request shape, but should handle this new failure state and guide users to reduce tracking selections where needed. Removed the Employees endpoint documentation 5 May 2026 by Xero Developer Relations Accounting API – The Employees endpoint documentation has been removed from the Accounting API documentation as part of the Global Pay Run (GPR) decommissioning. The endpoint was only used for managing employees in Global Pay Run, which was retired on 28 November 2025. See the Xero Central article for more information about the Global Pay Run retirement. Decommissioned Accounting Activities API 4 May 2026 by Xero Developer Relations Finance API - We decommissioned the Accounting Activities API . The Accounting Activities API—which included Account Usage, Lock History, Report History, and User Activities endpoints—was retired. For cash flow and financial analysis needs, we recommend using our Bank Statements API as an alternative solution. All Accounting Activities endpoints will now return errors. Added JSON support, field selection, and Job State endpoint for Practice Manager 3.1 29 April 2026 by Xero Developer Relations Practice Manager 3.1 - As part of the Practice Manager 3.1 release, we are: Adding JSON response support alongside XML . Introducing a fields query parameter for field‑level selection . Adding new client fields: DateOfDeath, PlaceOfBirth, ClientReferenceCode, + readonly Industry, IndustryTitle(all regions) MiddleName, Title (UK clients) Releasing the Job State endpoint These changes are backwards compatible, allow apps to fetch only the data they need, reduce payload sizes, and help manage usage‑based \"data out\" costs. During an initial opt‑in period, integrators can use the Xero-Features: practice-strict-content-type header to test strict content negotiation for XML/JSON before it is enforced globally. Added CurrencyRate validation warnings 7 April 2026 by Xero Developer Relations Accounting API - We added new CurrencyRate validation warnings to multicurrency endpoints in the Accounting API (Invoices, Credit Notes, Purchase Orders, Bank Transactions, and Payments). When a supplied CurrencyRate looks incorrect (for example, 1‑to‑1 rates where the recommended rate is not 1, inverse rates, or significantly out‑of‑range rates), the API will now return non‑blocking warnings alongside a successful response. This will help developers detect and correct suspicious FX rates in their integrations, which may stem from a misunderstanding of how multicurrency works in the API , without changing existing requests or responses. Enabled edits to partially and fully paid AP invoices 19 March 2026 by Xero Developer Relations Accounting API - We have relaxed the validation on the Invoices endpoint, to enable edits to non financial fields on partially and fully paid bills (AP invoices). This capability already exists in this endpoint for AR invoices, so this change is to deliver feature parity and symmetry in the API endpoint&#x27;s functionality and also with the UI offering. With this change we also rolled out: Reference Field Clearing: Allowing the Reference field to be cleared to an empty string instead of null for both ACCPAY and ACCREC invoices (Paid and Partially paid). InvoiceNumber Field Clearing: Allowing the InvoiceNumber field to be cleared for ACCPAY invoices only (Paid and Partially paid). Enabled paid $0 FX invoices to be edited 17 March 2026 by Xero Developer Relations Accounting API - We have fixed a bug that prevents paid $0 FX invoices from being edited the same way paid $0 non-multicurrency invoices can be edited. This change allows parity of behaviour between actions already enabled in the invoicing UI and the API. Now FX paid $0 invoices (ACCREC & ACCPAY) can be treated the same as non-multicurrency documents of the same nature. Added UUID field in XPM V3.0 17 March 2026 by Xero Developer Relations Practice Manager 3.0 - We have now added the UUID field to the API V3.0 Endpoints. This UUID Field will make it easier for app partners to upgrade to V3.1. Introduced version 2.0 support for Timesheets in AU Payroll 6 March 2026 by Xero Developer Relations AU Payroll API - We are introducing support for AU Timesheets in the Payroll 2.0 API. Previously, timesheet support for the AU region was only available via the Payroll 1.0 API, while our NZ and UK regions utilized version 2.0. We are making this update to unify our timesheet endpoints across regions and provide a consistent developer experience within the 2.0 API. You can now choose to update your integrations to utilize the 2.0 API for AU timesheets, which is especially beneficial if your application operates across multiple regions. Introduced webhook events for Credit Notes 4 March 2026 by Xero Developer Relations Webhooks - Xero has made the decision to introduce a new webhook schema model, with each event type having its own schema. The very first webhook event we&#x27;ve introduced is for Credit Notes . There is no breaking change for existing app partners subscribed to invoices, subscription and contact events. The change will only apply to new app partners subscribing to Credit notes events, enabling them to receive near real time notifications when credit notes are created, or updated in Xero. New granular scope for the Accounting API 4 March 2026 by Xero Developer Relations Accounting API - You can now request smaller, more specific scopes instead of the broad accounting.transactions and accounting.reports.read scopes. This gives you more control over what your app can access, and gives your users a clearer picture of what they&#x27;re approving when they connect your app. See the OAuth 2.0 scopes documentation for the full list of scopes, and the Granular scopes FAQ for more. accounting.journals.read is no longer granted by default. To access journals, you&#x27;ll need the Advanced tier and certification. Your existing accounting.transactions and accounting.reports.read scopes will keep working for now. When you&#x27;re ready, update your app to request only the scopes it needs, and ask your users to reconnect. \"Qualifying Earnings\" as a new property to some AU payroll entities 18 February 2026 by Xero Developer Relations AU Payroll API - New IsQualifyingEarnings field added to support Payday Super compliance and Qualifying Earnings classification for superannuation and ATO reporting purposes. This field is now available on: Earnings Rates - Indicates whether earnings are classified as qualifying earnings for super. Must be false if IsExemptFromSuper is true. If not provided, the value will be derived from IsExemptFromSuper Pay Items - Earnings Rates - Indicates whether earnings are classified as qualifying earnings for super. Must be false if IsExemptFromSuper is true. If not provided, the value will be derived from IsExemptFromSuper Pay Items - Leave Types - Indicates whether a leave payment is classified as qualifying earnings for super. Must be false if SGCExempt is true. If not provided, the value will be derived from SGCExempt Employees - Tax Declaration - New IncludeLeaveLoadingInQualifyingEarnings field to control if leave loading should be included when calculating qualifying earnings for super purposes. Employees - Pay Template Lines - Indicates whether leave earnings on employee termination payments are classified as qualifying earnings. For POST calls these fields are currently optional. If supplied, the value will be validated and an error returned if it fails validation. These fields will become mandatory at a future date. NZ Payroll validation for the SalaryAndWages endpoint 28 January 2026 by Xero Developer Relations NZ Payroll API - We introduced a new validation to the SalaryAndWages endpoint to align with the behaviour of the Xero UI. In the past we accepted daysPerWeek being \"0\" and numberOfUnitsPerDay having a value for a days and hours work pattern. This will no longer be accepted and numberOfUnitsPerDay must also be \"0\" when daysPerWeek is \"0\". If numberOfUnitsPerDay is not \"0\" when daysPerWeek is \"0\", we will fail with a BadRequest response (400). Employment Status and Contract Types to UK Payroll 28 January 2026 by Xero Developer Relations UK Payroll API - In October 2025, we communicated that new fields in the contracts collection will become mandatory for creating a new employee or adding employment details to an active employee. This change was due to take place on Jan 20, 2026. This will now remain optional moving forward. Whilst it will remain optional, we recommend supplying this data as part of the employee creation process as it will ensure completeness and reduce call to actions on the UI to update these employee records. Accounts can no longer be deleted if they have a payment service attached 16 December 2025 by Xero Developer Relations Accounting API - Account DELETE requests for accounts which are linked to a payment service will now fail with a BadRequest response (400). The Account DELETE failed message will change to &#x27;Account cannot be deleted as there is an approved transaction, fixed asset or payment service assigned to it&#x27;. Validation for ACCPAY and ACCPAYCREDITNOTE documents is being relaxed 8 December 2025 by Xero Developer Relations Accounting API - Validation for ACCPAY and ACCPAYCREDITNOTE documents is being relaxed. Documents with only CIS Materials Purchase Lines can be saved in any status (DRAFT, SUBMITTED, AUTHORISED) regardless of whether the contact has a CIS deduction rate. Documents with at least one CIS Labour Expense Line can be saved as DRAFT or SUBMITTED without a CIS deduction rate, but AUTHORISED status still requires one. XPM Client notes migration from Folders to Tags 8 December 2025 by Xero Developer Relations Practice Manager 3.0 & 3.1 – We migrated from using the Folder field to a new Tag field within the client record’s Notes section in the GET /clients/{id} endpoint. To further unify our practice management tools, we moved to Tags in Xero Practice Manager (XPM), leveraging existing Xero HQ functionality. Existing folder-based notes have been automatically migrated. The Folder field within the client record’s Notes section will now return NULL , and a new Tag field will contain associated tags. If you use GET /clients/{id} , update your integration to handle the new Tag field and NULL values in the Folder field. This is now the default experience for all UK, US, CA, and ROW XPM accounts. These changes will apply to practices as they transition to the Single Client IRS changes for 2025 report is now available 12 November 2025 by Xero Developer Relations Accounting API - IRS changes for 2025 report is now available for the Ten Ninety Nine Report . This is a non-breaking change. Excess golden parachute payments should be reported in NEC forms (previously in MISC forms). Set up your rules in Xero for 2025 report year to reflect the new changes. Payroll AU API PayRuns Endpoint Update 10 November 2025 by Xero Developer Relations AU Payroll API - Effective November 10th, 2025, we are updating the Payroll AU API endpoint for pay runs (specifically POST PayRuns ) to process only a single pay run per request. While the request contract will continue to accept an array of pay runs, starting from effective date above, requests containing more than one pay run will be rejected with HTTP status code 400 and an accompanying message. There are no changes to the response contract. NZ Payroll Updates to comply with the Holidays Act 10 November 2025 by Xero Developer Relations NZ Payroll API - NZ Payroll customers will be migrating to new features to better manage leave and compliance with the Holidays Act. These changes will require some restrictions to be implemented which may affect some customers. The changes relate to behaviour locking Salary & Wages at the time of the migration, and a limitation on the assignment of pay frequencies. Once an Organisation has adopted new features to better manage leave and compliance with the Holidays Act, the following API behaviour will change: Change to POST & DELETE. Salary & Wages locking behaviour. Currently SalaryAndWages are only locked after they are included in a pay run. However, because we need to use the SalaryAndWages record to convert leave units from hours into weeks / days, if the SalaryAndWages record is the one that is in effect for the employee on the date of migration, that SalaryAndWages will now be locked regardless if used in a pay run or not and can not be updated or deleted Change to POST Employment . Currently pay frequencies can be assigned to employees, but after the employee’s leave units have been converted, a pay frequency with an end date prior to their date of conversion can not be used. Setting Fixed term end date (Immediately after release): It will be possible to set the fixed term end date for employees who have not yet been migrated. Assigning Pay Frequency (Once migrated): if the pay calendar’s end date is before the date of conversion, it won’t be possible to assign it to that employee. Change to POST pay runs . Once migrated, it won’t be possible to have a scheduled pay-run prior to the migration date. It won’t be possible to assign an employee a pay-frequency that would include them prior to their migration date. Change to POST & PUT employee leave . Once migrated, Leave will not be able to be processed in a pay-run that is before the employee’s migration date. Any historic leave requests will be processed in a pay-run after the employee’s migration date. Introducing Employment Status and Contract Types to UK Payroll 14 October 2025 by Xero Developer Relations UK Payroll API - To help support our UK customers with capturing Employment Status information, we’ve added new functionality to allow API consumers to specify an employee&#x27;s employment status (i.e. Employee, Worker) and their contract type (i.e. Full Time, Part Time, Zero Hour). &#x27;Unspecified&#x27; is a system generated value that is used to represent any gaps between the start date of an employee and their first contract. All new fields will initially be optional. They will become mandatory (breaking) from 20th Jan 2026 when creating a new employee or adding employment details to an active employee. As part of this change we’re also locking down the ability to change Employment Start Date once an employee has been included in a pay run. Update to Contacts API to mask US Tax Numbers 22 September 2025 by Xero Developer Relations Accounting API - We introduced a change to retrofit an authorisation check, which masks US Tax Numbers (with only the last 4 digits revealed) for contacts retrieved via the Contacts API endpoint for Standard role users. Standard users are still be able to update the tax number. New Document Type validation for Payments 6 September 2025 by Xero Developer Relations Accounting API - We are improving the validation on accounting document IDs for the Payments and /*/allocations endpoints to only find the document for the given ID if it&#x27;s type matches the expected type. Eg. you can no longer create a payment for a credit note, prepayment or overpayment by using the InvoiceID field. The apps which are using the wrong document types in their requests will start to see NOT FOUND. Currently the request succeeds but creates the payment or allocation against a document they might not be expecting. New properties to Batch Payments 27 May 2025 by Xero Developer Relations Accounting API - We added 3 new fields to the response of the BatchPayments endpoints to allow API consumers to detect FX scenarios, and ensure that Amounts from the response are denominated in the correct currencies in their own systems: BatchPayment.Account.CurrencyCode - CurrencyCode e.g. GBP of the account used to make the payment(s). BatchPayment.Payments[].Invoice.CurrencyCode - CurrencyCode e.g. EUR of the Invoice the payment was made against BatchPayment.Payments[].BankAmount - The absolute value of the amount being paid in the currency of the account (read-only) Update to DiscountAmount and DiscountRate values 25 May 2025 by Xero Developer Relations Accounting API - We fixed a bug where DiscountAmount and DiscountRate properties on existing LineItems are saved with incorrect values after an Invoice update operation where LineItems are not included in the request. New SIMPLE org plan to Organisation response 1 May 2025 by Xero Developer Relations Accounting API - We added a new value, SIMPLE, to the Class enum for the Organisation Endpoint . This is to support you and your clients with MTD for IT. Our non-VAT Xero Cashbook plan is evolving into Xero Simple New neonatalcare leave earnings types 7 April 2025 by Xero Developer Relations UK Payroll API - We added neonatalcare leave earnings types to EarningsRate type. This rate can appear on the following endpoints: EarningRates, EmployeeStatutoryLeaveBalance, EmployeeStatutoryLeaveSummary. If you use the UK Payroll API via one of our public SDKs, it is important you update to the latest version to support this new type. N ew fields for the National Insurance category data type 4 March 2025 by Xero Developer Relations UK Payroll API - We are added two additional fields to the NI Category type used in the endpoints GET Employee by ID and POST Employment . These fields relate to specific NI category letters. Users setting one of these categories through the Payroll API should provide a valid value for the relevant field. Requests without the field populated will generate an error result after 1 June 2025. `dateFirstEmployedAsCivilian` is applicable to category the veterans category (V). `workplacePostcode` applies to Freeport and Investment Zone categories (F, I, L, S, N, E, D or K). R emoving some fields from the CashValidation API 10 February 2025 by Xero Developer Relations Finance API - We removed some fields from the CashValidation API responses that were previously marked as unused, from the the API response itself. The fields removed are: bankStatement.statementLines.dataSource.indirectBankFeed bankStatement.statementLines.dataSource.indirectBankFeedPos bankStatement.statementLines.dataSource.indirectBankFeedNeg New Validation for Tracking Categories 10 February 2025 by Xero Developer Relations Accounting API - We added a small piece of validation to enforce a 100 character limit when creating Tracking Category options. We now check the name length and return a 400 message explaining why the request failed. We previously returned a 500 message with no explanation. New Validation for AU Payroll Employees endpoint 10 February 2025 by Xero Developer Relations AU Payroll API - A new validation has been introduced on the Post Employees endpoint to prevent employment termination if the employee has any unprocessed leave requests that have not yet been included in a pay run. New XPM Endpoint to support pagination in the Client list 5 February 2025 by Xero Developer Relations Practice Manager API - We added new API end points to support pagination in the Client list . This will assist 3rd Party App integrators with customers who have large client lists and who have previously come across pages timing out. The response is similar to the current unpaginated list, except that it is presented with pagination and a simple data format - it does not include Contacts, Notes, Groups/Relationship. 2023-2024 Changes September 2024 Accounting API - The Accounts endpoint now allows creating and updating bank and credit card accounts. Accounting API - Changes to validation error messages in the Payments API . When a payment is submitted with a payment date during an Organisation&#x27;s lock date, the validation message was missing whitespace between the word &#x27;date&#x27; and the date itself. For example, an error message may have been returned as \"Organisation accounts are locked on the specified payment date18/08/24 \". There will now be space between the word \"date\" and the payment date, i.e. \"Organisation accounts are locked on the specified payment date 18/08/24 \". UK Payroll API - We have added a new field to the Employee Leave Types Endpoint. We have added the ScheduleOfAccrualDate FIELD to the Payroll UK - Employee Leave Types Endpoint. This is an extension of the existing OnAnniversaryDate functionality that enables an employee’s leave to accrue based on a custom date. This will only be applicable when the scheduleOfAccrual is set to “OnAnniversaryDate” and a value is specified for ScheduleOfAccrualDate. Accounting API - New US Sales Tax fields have been added to the Credit Notes and Invoices Endpoint . New functionality has been added to specify US Sales tax level fields when retrieving auto tax credit notes and invoices. Public API users will see the following new fields when fetching an auto tax credit note or invoice: InvoiceAddresses Taxability TaxBreakdown SalesTaxCodeId Accounting API – We will be enforcing high volume threshold limits to key endpoints in the Accounting API , set to come into force from 1 September 2024. This will help to enhance the stability of our platform and provide a better experience for all users. These limits are similar to the limit that is already in place for the GET Payments endpoint. The pr"
     }
   ],
+  "repaired_at": "2026-12-19T10:31:37.312Z",
+  "repair_note": "Author downgrade after independent round-3 review. Independent acceptance of this repair is not claimed.",
   "profile": {
     "listing_slug": "xero",
     "product": {
@@ -2463,14 +2480,6 @@
         "verification_status": "documentation_supported",
         "source_url": "https://www.xero.com/us/pricing-plans/",
         "excerpt": "Create Purchase Orders Create and send digital purchase orders in minutes.",
-        "scope": "product"
-      },
-      {
-        "capability_ids": [],
-        "text": "The US Established plan includes multicurrency, project time and cost tracking, and employee expense and mileage claims.",
-        "verification_status": "documentation_supported",
-        "source_url": "https://www.xero.com/us/pricing-plans/",
-        "excerpt": "Included Use multiple currencies Included Track time and costs for projects Included Employee expense and mileage claims",
         "scope": "product"
       },
       {
@@ -2824,12 +2833,12 @@
       {
         "text": "The Xero MCP server documents Claude Desktop integration using a Custom Connection.",
         "source_url": "https://raw.githubusercontent.com/XeroAPI/xero-mcp-server/main/README.md",
-        "verification_status": "documentation_supported"
+        "verification_status": "unverified"
       },
       {
         "text": "Xero Payroll, powered by Gusto, is listed as an optional add-on on the US Established and Growing plan cards.",
         "source_url": "https://www.xero.com/us/pricing-plans/",
-        "verification_status": "documentation_supported"
+        "verification_status": "unverified"
       }
     ],
     "mcp_and_webmcp_operations": [
@@ -3652,13 +3661,13 @@
         "text": "The US Early plan lists sending quotes and 20 invoices, and includes 5 bills.",
         "source_url": "https://www.xero.com/us/pricing-plans/",
         "excerpt": "Included Send quotes and 20 invoices† Included Accept online invoice payments^ Included 5 bills",
-        "verification_status": "documentation_supported"
+        "verification_status": "unverified"
       },
       {
         "text": "Single-organisation Free has Remote MCP access for the demo company only; Maker and Builder include Remote MCP access.",
         "source_url": "https://developer.xero.com/single-org-app-pricing",
         "excerpt": "Remote MCP Access Demo company only Included Included",
-        "verification_status": "documentation_supported"
+        "verification_status": "unverified"
       },
       {
         "text": "Xero's API consumer security standard requires OAuth 2.0 and prohibits exposing or sharing OAuth tokens or customer-identifying information.",
@@ -3697,18 +3706,6 @@
         "verification_method": "excerpt_in_retrieved_source",
         "plan": null,
         "limitations": null
-      },
-      {
-        "claim_id": "9821683b53030ead",
-        "kind": "integration",
-        "text": "The Xero MCP server documents Claude Desktop integration using a Custom Connection.",
-        "source_url": "https://raw.githubusercontent.com/XeroAPI/xero-mcp-server/main/README.md",
-        "retrieved_at": "2026-12-19T09:42:18.783Z",
-        "excerpt": "It is also the recommended approach if you are integrating this into 3rd party MCP clients such as Claude Desktop.",
-        "verification_status": "documentation_supported",
-        "verification_method": "excerpt_in_retrieved_source",
-        "plan": null,
-        "limitations": "The recommendation refers to Custom Connections."
       },
       {
         "claim_id": "13cd9c81055fb2cc",
@@ -3781,42 +3778,6 @@
         "verification_method": "excerpt_in_retrieved_source",
         "plan": null,
         "limitations": "Product-level feature; this excerpt does not verify an MCP operation."
-      },
-      {
-        "claim_id": "9ae6862bae092870",
-        "kind": "limitation",
-        "text": "The US Early plan lists sending quotes and 20 invoices, and includes 5 bills.",
-        "source_url": "https://www.xero.com/us/pricing-plans/",
-        "retrieved_at": "2026-12-19T09:42:18.783Z",
-        "excerpt": "Included Send quotes and 20 invoices† Included Accept online invoice payments^ Included 5 bills",
-        "verification_status": "documentation_supported",
-        "verification_method": "excerpt_in_retrieved_source",
-        "plan": "Early",
-        "limitations": "The excerpt does not include the invoice footnote or state when the limits reset."
-      },
-      {
-        "claim_id": "a7d6df4bfbe99189",
-        "kind": "capability",
-        "text": "The US Established plan includes multicurrency, project time and cost tracking, and employee expense and mileage claims.",
-        "source_url": "https://www.xero.com/us/pricing-plans/",
-        "retrieved_at": "2026-12-19T09:42:18.783Z",
-        "excerpt": "Included Use multiple currencies Included Track time and costs for projects Included Employee expense and mileage claims",
-        "verification_status": "documentation_supported",
-        "verification_method": "excerpt_in_retrieved_source",
-        "plan": "Established",
-        "limitations": null
-      },
-      {
-        "claim_id": "1ff61572ca9ffedc",
-        "kind": "integration",
-        "text": "Xero Payroll, powered by Gusto, is listed as an optional add-on on the US Established and Growing plan cards.",
-        "source_url": "https://www.xero.com/us/pricing-plans/",
-        "retrieved_at": "2026-12-19T09:42:18.783Z",
-        "excerpt": "Optional add-ons Inventory Plus (optional) Xero Payroll, powered by Gusto",
-        "verification_status": "documentation_supported",
-        "verification_method": "excerpt_in_retrieved_source",
-        "plan": "Established, Growing",
-        "limitations": "Add-on pricing is not shown."
       },
       {
         "claim_id": "61da7eb375718c38",
@@ -3961,18 +3922,6 @@
         "verification_method": "excerpt_in_retrieved_source",
         "plan": "Builder",
         "limitations": "Single organisation connection; AUD pricing is tax inclusive."
-      },
-      {
-        "claim_id": "2fd7bf9bbaf4f36b",
-        "kind": "limitation",
-        "text": "Single-organisation Free has Remote MCP access for the demo company only; Maker and Builder include Remote MCP access.",
-        "source_url": "https://developer.xero.com/single-org-app-pricing",
-        "retrieved_at": "2026-12-19T09:42:18.783Z",
-        "excerpt": "Remote MCP Access Demo company only Included Included",
-        "verification_status": "documentation_supported",
-        "verification_method": "excerpt_in_retrieved_source",
-        "plan": "Free, Maker, Builder",
-        "limitations": "Demo company only on Free."
       },
       {
         "claim_id": "7eea39d26bc6108e",

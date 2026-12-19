@@ -83,6 +83,9 @@ node scripts/test-intelligence-store.js
 echo "== intelligence deep extraction =="
 node scripts/test-intelligence-deep.js
 
+echo "== intelligence adaptive architecture =="
+node scripts/test-intelligence-adaptive.js
+
 echo "== pricing research =="
 node scripts/test-pricing-research.js
 
