@@ -19,6 +19,10 @@ browser / MCP host
 
 There is no separate worker process, no vector index, and no migration runner. Schema changes today are `CREATE TABLE IF NOT EXISTS` inside `initDatabase()`.
 
+## Assessment engine, implemented on the assessment branch
+
+The premium path is `services/assessmentEngine/premium.js`. It is present on `cursor/intelligence-experiment-aee2` and is not on `main` at `675472e`. Finance remains deterministic. Live research fetches public pages under SSRF checks. A seeded fixture can replace live search for the Harbor experiment. Stored vendor intelligence, submission enrichment, and assessment lookup of that store are proposed in `docs/assessment/PHASE_5A_HANDOFF.md`. They are not implemented.
+
 ## Proposed commercial modules
 
 Add modules beside the directory. Do not replace it.

@@ -18,23 +18,33 @@ Directory data is JSON:
 
 No foreign keys tie a listing to a user except claim files that store an email and slug.
 
-## Target entities (not created yet)
+## Assessment intelligence
 
-Map the spec onto this store. Do not introduce a second database.
+Implemented assessment evidence today is per report: fetched page URL, excerpt, retrieval time, and price status. `services/assessmentEngine/data/evidence-claims.json` holds a small dated claim set. Submission rows can store `docs_url` and are not enriched.
+
+Proposed, not created: versioned intelligence claims with extraction method, verification method, plan, version, confidence, and expiry. See `docs/assessment/VENDOR_INTELLIGENCE_REVIEW.md`. Do not add a graph database for that proposal.
+
+## Commercial slice tables
+
+`scripts/migrations/001_commercial_slice.sql` and `scripts/migrations/002_assessment_versions.sql` define commercial providers, capabilities, evidence, pricing snapshots, organizations, assessments, reports, entitlements, and payment events. They are applied in tests or when `COMMERCIAL_ASSESSMENTS` is on. They are not the public JSON directory. Intelligence claim versions, extraction method, and expiry are still proposed.
+
+## Target entities still outside the first public product
+
+Map the spec onto this store. Do not introduce a second database. The rows below remain the product mapping. Some commercial tables already exist behind the flag. Do not recreate them.
 
 | Spec entity | Mapping |
 |---|---|
 | User | existing `users` |
-| Organization, Membership | new tables. Roles: `owner`, `admin`, `member`, `vendor_analyst`. `users.is_admin` remains the platform admin bit until a `platform_admin` membership exists. |
-| Provider | MCP server slug. Commercial status and verification status are new columns or a side table, not a rewrite of `servers-generated.json`. |
+| Organization, Membership | `commercial_orgs` and `commercial_memberships` exist behind `COMMERCIAL_ASSESSMENTS`. Roles in the spec remain `owner`, `admin`, `member`, `vendor_analyst`. `users.is_admin` remains the platform admin bit. |
+| Provider | MCP server slug. `commercial_providers` exists behind the same flag. Do not rewrite `servers-generated.json`. |
 | Integration | the server row’s transport, endpoint, auth. One integration per listing until a listing exposes more than one. |
 | Capability, UseCase | new tables. Seed from real tool names and the business Top 100 categories. Unknown tools stay uncategorized. |
 | Evidence | source URL, observed time, type, confidence, excerpt hash. Manual catalog text is `vendor_claimed` or `report_sourced`, not `verified`, unless a probe recorded a pass. |
 | PricingSnapshot | only when a source gives currency and amount. Missing price is null. The existing pricing summary string is a claim, not a snapshot. |
-| Assessment, Recommendation, Report | new tables, `org_id` on every row. |
+| Assessment, Recommendation, Report | `commercial_assessments` and `commercial_reports` exist behind `COMMERCIAL_ASSESSMENTS`, with organization scope. |
 | Event | allowlisted names only. No raw prompt text. |
 | Lead, Consent, LeadDelivery | not in the first slice. |
-| Subscription, Entitlement, PaymentEvent | new tables. `subscription_tier` stays the logo quota field. |
+| Subscription, Entitlement, PaymentEvent | `commercial_entitlements` and `commercial_payment_events` exist behind the flag. `subscription_tier` stays the logo quota field. Live billing stays off. |
 | APIKey | hash only, prefix, scopes, `revoked_at`. Not in the first slice. |
 | AuditLog, IngestionRun | audit when claims or entitlements change. Ingestion runs already exist as GitHub Actions logs, not as rows. |
 

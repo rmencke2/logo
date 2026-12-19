@@ -15,4 +15,4 @@ The generator must not read this directory. A future Harbor candidate is produce
 
 The separately supplied PDF has the same 14 pages and the same 3,604 words. Its file hash differs from the pack copy. The pack copy is the file the checker was written against, so that copy is the one stored here.
 
-Northline Goods and Fieldnote stay on hold until the owner approves a publishable Harbor candidate. No model provider is configured, so that candidate is not generated in this change.
+Northline Goods and Fieldnote stay on hold until the owner approves a publishable Harbor candidate. Live Harbor reports have been generated and rejected. The best rejected fixture score is 77/100. See `docs/assessment/PHASE_5A_HANDOFF.md`. The golden prices and vendor choices must not be copied into the generator.

@@ -1,5 +1,7 @@
 # Phase 4B — Controlled intelligence experiment
 
+Next-session entry point: `docs/assessment/PHASE_5A_HANDOFF.md`.
+
 The release gate stays 85/100. Rubric weights are unchanged. `independent` stays false. These reports are rejected internal QA. They are not customer deliverables.
 
 The question was whether Harbor quality is limited mainly by research, by model effort, or by downstream decision logic. The customer profile, finance rules, rubric, and report requirements stayed the same. Experiment A reused the scored 67-point report. Experiments B and C injected the same verified research fixture. No live search ran in B, C, or D.

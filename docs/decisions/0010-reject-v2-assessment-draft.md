@@ -1,5 +1,7 @@
 # 0010 — The V2 assessment draft is rejected and cannot be published
 
+Later live runs are recorded in `docs/assessment/PHASE_5A_HANDOFF.md`. The sentence below that no model provider was configured is the 18 Dec 2026 condition. It is not the current environment description.
+
 Date: 18 Dec 2026 (Europe/Rome). Status: accepted. Supersedes the claim in `0009` that the deterministic pipeline is the premium assessment. `0009` still records the module layout and the evidence rules.
 
 ## Decision

@@ -1,8 +1,28 @@
 # Start here
-Installed into this repository on 16 Dec 2026 (Europe/Rome). Audit, contracts, and the native verification script are in `docs/CURRENT_STATE.md`, `docs/PROJECT_STATUS.md`, and `scripts/verify-native.sh`. `scripts/verify.sh` runs those checks. Copy/merge these files into the existing repository (do not overwrite existing instructions or CI). Give the lead agent repository read/write access on a development branch, a test environment, approved tools, and the prompt below. Do not grant production credentials.
 
-## Lead agent kickoff prompt
-Read AGENTS.md and docs/PRODUCT_SPEC.md, docs/ENGINEERING_HARNESS.md, docs/TASKS.yaml and docs/PROJECT_STATUS.md. Inspect the repository and existing agent instructions. Execute BOOT-01 and BOOT-02 first. Produce actual architecture, test baseline, integration contracts and an executable verification harness using the existing stack. Report the resulting task graph and blockers. Then implement the first paid assessment vertical slice, one reviewed task at a time, with independent verification and evidence. Keep the working product intact. Use isolated branches, staging and sandbox billing only. Stop irreversible operations at approval gates. Do not claim completion from mock UI or unexecuted tests. Do not expand into vendor dashboards, enterprise gateways or marketplaces before the first milestone is accepted.
+Current assessment handoff: `docs/assessment/PHASE_5A_HANDOFF.md`.
+
+That file is the entry point for a new coding session. It records the branch, commit, pull request stack, what is implemented, what is only proposed, the Harbor score history, and the commands that were re-run on 19 Dec 2026 (Europe/Rome).
+
+## Read before editing
+
+1. `AGENTS.md`
+2. `docs/assessment/PHASE_5A_HANDOFF.md`
+3. `docs/PRODUCT_SPEC.md`
+4. `docs/ENGINEERING_HARNESS.md`
+5. `docs/TASKS.yaml`
+6. `docs/PROJECT_STATUS.md`
+
+Phase 5A, Influzer Intelligence Foundation, has not been started. Do not deploy. Do not enable `LIVE_BILLING`. Do not start a catalog-wide backfill.
+
+## Current base
+
+Assessment work is on `cursor/intelligence-experiment-aee2`, pull request https://github.com/rmencke2/logo/pull/254. Fetch that branch and start from its tip. The Phase 4B code commit is `5b7a15c`. The branch is stacked on `cursor/commercial-advisory-aee2`. `main` does not contain this assessment stack.
+
+## Historical kickoff
+
+The harness was installed on 16 Dec 2026 (Europe/Rome). The original bootstrap tasks `BOOT-01` and `BOOT-02` are done. Their audit remains in `docs/CURRENT_STATE.md`. Later assessment phases are listed in the Phase 5A handoff. Do not treat the 16 Dec audit as the current assessment status.
 
 ## Owner inputs
-Current repository and branch; staging/test environment; existing brand and design examples; authorized data sources; sandbox API and billing access via secret manager; one sample business assessment and expected result; owner approval channel; initial operating cost budget. If unavailable, document blockers and use synthetic fixtures for safe local work.
+
+Staging or test environment, sandbox billing through a secret manager, and owner approval for deploy, live billing, or a production backfill. If those are unavailable, use synthetic fixtures and keep billing off. Never print API keys.

@@ -1,42 +1,77 @@
 # Project status
 
-Updated: 18 Dec 2026 (Europe/Rome), after the AI Business Assessment sample review package, the ChatGPT plugin / MCP App category, and the WebMCP Trust & Quality tiers retuned to webmcp-trust-2.
+Updated: 19 Dec 2026 (Europe/Rome). Primary handoff: `docs/assessment/PHASE_5A_HANDOFF.md`.
 
 ## Current milestone
 
-Catalog seed, deterministic assessment, and test-mode entitlement are implemented behind `COMMERCIAL_ASSESSMENTS` (default off). Hosted checkout and production are not.
+The premium assessment engine can generate a live Harbor Ledger report. No generated Harbor report has passed the 85/100 gate. The best rejected score is 77/100, from the Phase 4B fixture experiment. Phase 5A has not been started.
+
+Catalog seed, deterministic assessment, and test-mode entitlement remain behind `COMMERCIAL_ASSESSMENTS`, default off. `LIVE_BILLING` is off. Nothing in this status authorizes a deploy.
+
+## Current branch
+
+- Branch: `cursor/intelligence-experiment-aee2`
+- Phase 4B code commit: `5b7a15cdb6368d979409b9a1e767d07cd5bf87b3`
+- Pull request: https://github.com/rmencke2/logo/pull/254
+- Base: `cursor/commercial-advisory-aee2` (PR #250)
+- Recommended Phase 5A base: fetch this branch and start from its tip, not from `main`
 
 ## Last verified environment
 
-Local Linux, Node v22.24.0. `npm test` passed, including the commercial catalog, rank, assessment, and billing scripts. No Stripe API call. Production credentials were not read.
+Local Linux, Node v22.24.0, 19 Dec 2026.
 
-## Completed tasks and evidence
+- `bash scripts/verify-native.sh` exited 0.
+- `node scripts/verify-assessment-harness.js` exited 0.
+- `node scripts/verify-assessment-release.js` exited 1.
+- `scripts/run-live-assessment.js` exited 2 when live model settings were unset. No model call was made.
 
-`BOOT-01`, `BOOT-02`, `CAT-01`, `DISC-01`, `ADV-01`, `PAY-01`, and `ADV-02` are done. Independent review of the assessment page approved pull request 206 with no required changes. Verify passed on commit `9c1c71c`.
+`ASSESSMENT_MODEL_API_KEY` was present in the environment and was not printed. Production credentials were not read.
 
-Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped rows (no slug). `azure` is listed twice and stored once. No pricing snapshots. No `verified_pass` rows.
+## Assessment scores
+
+| Phase | Score | Record |
+|---|---:|---|
+| 3B | 69 | `docs/assessment/PHASE_3B_LIVE_BASELINE.md` |
+| 3C | 72 | `docs/assessment/PHASE_3C_COMMERCIAL_INTELLIGENCE.md` |
+| 3E | 69 | `docs/assessment/PHASE_3E_PIPELINE_RELIABILITY.md` |
+| 4A | 67 | `docs/assessment/PHASE_4A_COMMERCIAL_ADVISORY.md` |
+| 4B fixture run B | 77 | `docs/assessment/PHASE_4B_INTELLIGENCE_EXPERIMENT.md` |
+| 4B fixture run C | 73 | same record |
+
+All of these reports are rejected internal QA. `independent` is false.
+
+## Implemented
+
+- Premium assessment pipeline, deterministic finance, workflow validation, canonical recommendations, and advisory review.
+- Live research with SSRF checks, plus a seeded Harbor research fixture.
+- Vendor help-center `/articles/` pages can count as capability evidence. Other `/articles/` paths remain roundups.
+- Native verification, assessment harness, and fixture tests.
+
+## Proposed, not implemented
+
+- Submission enrichment and a reusable vendor-intelligence store.
+- Assessment lookup of stored intelligence before external search.
+- Bounded catalog backfill.
+- A publishable Harbor report, and later Northline Goods and Fieldnote assessments.
 
 ## Decisions
 
-- `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0006-scope-cut.md`
-- `docs/decisions/0007-commercial-slice-without-live-billing.md`
-- `docs/decisions/0008-ai-business-assessment.md` — $49 implementation-plan hypothesis. Samples are not a release.
+- `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0012-premium-model-pipeline.md`
+- Assessment prices in the spec are hypotheses. One-time fees are not MRR.
+- The golden Harbor pack is a quality reference. The generator must not import it.
 
 ## Risks and blockers
 
-- `GATE-01` stays blocked for a real Stripe secret, a customer sample, and production sign-off. The owner allowed local work to continue without those.
-- Checkout returns `delivery: "not_sent"` while `LIVE_BILLING` is off, even if a Stripe secret is present. Turning that flag on is the approval gate for a hosted charge.
-- A member of more than one organization chooses one on the intake form. A foreign organization id is rejected.
-- `npm run lint:js` is still broken and is not a gate.
-- Branch protection on `main` is still an owner setting.
-- Prices in the spec are hypotheses. One-time assessment fees are not MRR.
+- `GATE-01` stays blocked for a real Stripe secret, a customer sample, and production sign-off.
+- QuickBooks Online documentation retrieval is intermittent. Native capability and price stay unknown until an official page is retrieved.
+- `npm run lint:js` is broken and is not a gate.
+- Branch protection on `main` is an owner setting.
+- Human review is required. Independent review was unavailable.
 
 ## Next task
 
-The Phase 4B intelligence experiment is in `docs/assessment/PHASE_4B_INTELLIGENCE_EXPERIMENT.md`. Verified official excerpts raised a rejected Harbor report from 67 to 77. A stronger effort setting scored 73. The 85 gate was not met. Catalog redesign and backfill were not started. Commercial advisory quality is in `docs/assessment/PHASE_4A_COMMERCIAL_ADVISORY.md`. The scored Harbor Ledger report, resumed into authorship on 19 Dec 2026 at about 00:31 Europe/Rome, cost $0.1857 for that resume and scored 67/100 with no critical findings. The research it used came from a generation that cost $0.9143 and was blocked by workflow validation. The 85 gate is unchanged. The report is rejected and is not a customer deliverable. The previous full scored report remains 69/100, and the highest remains 72/100. Pipeline reliability is in `docs/assessment/PHASE_3E_PIPELINE_RELIABILITY.md`. A fresh Harbor Ledger run on 18 Dec 2026, 23:42 Europe/Rome, cost $1.1505, took 492718 ms, and scored 69/100. The baseline was 69/100, recorded in `docs/assessment/PHASE_3B_LIVE_BASELINE.md`. Opportunity research remains in `docs/assessment/PHASE_3D_OPPORTUNITY_RESEARCH.md`. The commercial-intelligence pass remains in `docs/assessment/PHASE_3C_COMMERCIAL_INTELLIGENCE.md`. Northline Goods and Fieldnote were not generated. The owner still needs to read the PDF. `node scripts/verify-assessment-release.js` still exits 1. Branded PDF and plain DOCX copies are in `docs/assessments/export/`. `WEBMCP-GEN`, `WEBMCP-APPS`, and `WEBMCP-TRUST` are in review. The directory category `chatgpt-plugin-mcp-app` lists ChatGPT plugins and MCP Apps. `npm run monitor-openai-webmcp` records OpenAI's WebMCP platform row. `services/webmcp/webmcpScorer.js` (`webmcp-trust-2`) attaches a Trust & Quality score at catalog load. Strong is the high badge. Needs Review is not used for a high score with ordinary origin warnings. Human review is still required before those tasks are done. `LIVE_BILLING` stays off. The checkout default remains 49900 cents. `GATE-01` is still the stop for a hosted charge.
-
-Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
+Phase 5A is defined in `docs/assessment/PHASE_5A_HANDOFF.md`. Do not start it by rewriting the assessment engine. Do not deploy. Do not set `LIVE_BILLING`.
 
 ## Checks
 
-`npm test` runs `scripts/verify.sh`. The Zendesk assertion change is described in `docs/decisions/0005-do-not-retune-mcp-rank.md`.
+`npm test` runs `scripts/verify.sh`, which runs `scripts/verify-native.sh`.

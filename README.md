@@ -16,7 +16,7 @@ See [LOCAL_SETUP.md](LOCAL_SETUP.md) for full local development setup and [DEPLO
 
 ## Engineering harness
 
-Commercial work starts from [START_HERE.md](START_HERE.md), [AGENTS.md](AGENTS.md), and [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). Current architecture and blockers are in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md).
+Commercial work starts from [START_HERE.md](START_HERE.md), [AGENTS.md](AGENTS.md), and [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md). The current assessment handoff is [docs/assessment/PHASE_5A_HANDOFF.md](docs/assessment/PHASE_5A_HANDOFF.md). The 16 Dec 2026 audit remains in [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md).
 
 ```bash
 npm test   # scripts/verify.sh → scripts/verify-native.sh

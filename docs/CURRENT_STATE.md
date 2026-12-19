@@ -1,5 +1,7 @@
 # Current state
 
+Later assessment status is in `docs/assessment/PHASE_5A_HANDOFF.md`. This file is the 16 Dec 2026 audit and is not the current Harbor score record. On the assessment branch, commercial SQLite tables exist behind `COMMERCIAL_ASSESSMENTS`. That flag defaults off.
+
 Audit date: 16 Dec 2026 (Europe/Rome). Branch under review: `cursor/engineering-harness-readiness-4211`. Production was not deployed, and production credentials were not read. `.env` and `.deploy.env` were not opened.
 
 ## What the product is today

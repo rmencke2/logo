@@ -1,4 +1,7 @@
 # Engineering harness — bootstrap and execution
+
+Current assessment state is in `docs/assessment/PHASE_5A_HANDOFF.md`. The bootstrap notes below remain the installation record. They are not a claim that live assessment work has not happened.
+
 This harness is installed. `bash scripts/verify.sh` is the general engineering command, and `.github/workflows/verify.yml` runs it on pull requests. Assessment controls live in `node scripts/verify-assessment-harness.js`. A premium assessment is not approved until `node scripts/verify-assessment-release.js` exits 0. The inventory is `docs/assessment/HARNESS_INVENTORY.md`. Preserve existing agent instructions and CI; merge rather than overwrite.
 
 ## Bootstrap (blocking)

@@ -16,6 +16,8 @@ An independent reviewer scores a report the gate has already accepted:
 
 The reviewer records a reason for each score. A missing roadmap, a generic workflow, a fabricated price, a wrong labor figure, or a forbidden tool in the allow list fails the report regardless of the total.
 
-Model-backed scoring is a separate command with a cost ceiling. It is not part of `scripts/verify-native.sh`. No model key is configured in this environment, so that command does not exist yet.
+The engine release score is the dimension table in `docs/assessment/COMMERCIAL_RUBRIC.md`: business 15, commercial 15, financial 15, workflow 15, technology 10, roadmap 10, evidence 10, presentation 5, risk 5. The gate is 85, and each dimension must reach 70 percent of its maximum.
+
+Model-backed scoring runs inside `runPremiumAssessment` when a live provider is configured. It is not part of `scripts/verify-native.sh`. `node scripts/verify-assessment-release.js` still exits 1 without a configured live evaluation and an independent reviewer. The evaluator sets `independent` to false.
 
 The author of the report does not record the release score alone.

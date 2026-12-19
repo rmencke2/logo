@@ -1,5 +1,5 @@
 # Influzer engineering operating rules
-Read docs/PRODUCT_SPEC.md, docs/ENGINEERING_HARNESS.md and docs/TASKS.yaml before editing. Existing repository conventions take precedence for implementation details; product requirements and security rules must not be weakened. If this file conflicts with existing agent instructions, document and reconcile before edits.
+Read docs/assessment/PHASE_5A_HANDOFF.md, docs/PRODUCT_SPEC.md, docs/ENGINEERING_HARNESS.md and docs/TASKS.yaml before editing. The handoff is the current assessment state. Phase 5A has not been started. Existing repository conventions take precedence for implementation details; product requirements and security rules must not be weakened. If this file conflicts with existing agent instructions, document and reconcile before edits.
 
 ## Reconciliation with this repository
 There was no AGENTS.md in the repo when this harness was installed (16 Dec 2026, Europe/Rome). Implementation conventions in README.md, services/README.md, and the Express, SQLite, and JSON-catalog stack take precedence for how code is written. Product requirements and the security rules below stay binding. Resolved conflicts live in docs/decisions/. Do not overwrite .github/workflows that refresh or validate the live catalogs.
@@ -22,6 +22,6 @@ There was no AGENTS.md in the repo when this harness was installed (16 Dec 2026,
 - Treat product pricing as configurable hypotheses. One-time payments are not MRR.
 
 ## Assessment quality
-Before changing assessment generation, prompts, research, finance, workflows, report rendering, or PDF output, read `docs/assessment/CURRENT_SPRINT.md`, `docs/assessment/MASTER_PRODUCT_SPEC.md`, and `docs/assessment/QUALITY_STANDARDS.md`. Run `node scripts/verify-assessment-harness.js`.
+Before changing assessment generation, prompts, research, finance, workflows, report rendering, or PDF output, read `docs/assessment/PHASE_5A_HANDOFF.md`, `docs/assessment/PHASE_4B_INTELLIGENCE_EXPERIMENT.md`, `docs/assessment/MASTER_PRODUCT_SPEC.md`, and `docs/assessment/QUALITY_STANDARDS.md`. Run `node scripts/verify-assessment-harness.js`. Do not deploy, enable live billing, or start an unrestricted catalog backfill.
 
 A premium assessment is approved only when `node scripts/verify-assessment-release.js` exits 0. A deterministic draft, a generic workflow box, a missing implementation section, or an unverified price presented as fact is not a premium report. Do not copy a golden customer report into the generator, and do not embed one customer's vendors, workflows, or figures in production code. The contracts live in `docs/assessment/`.

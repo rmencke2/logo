@@ -1,5 +1,7 @@
 # Harness inventory
 
+Current assessment status is in `docs/assessment/PHASE_5A_HANDOFF.md`. The rows below are the 18 Dec 2026 harness audit. Live Harbor reports have since been generated and rejected. The best rejected fixture score is 77/100. A model key can be present while the default shell still leaves the provider unset, so `verify-assessment-release.js` still exits 1.
+
 Audit date: 18 Dec 2026 (Europe/Rome), on the assessment-harness branch. This compares the installed repository with `Influzer-AI-Engineering-Harness` and `Harbor-Ledger-Golden-Engineering-Pack`. Working checks were left in place.
 
 | Component | State | Evidence |

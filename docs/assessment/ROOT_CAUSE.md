@@ -1,5 +1,7 @@
 # Why the V2 Harbor report was worse than V1
 
+Later live Harbor results are in `docs/assessment/PHASE_5A_HANDOFF.md`. This file explains the rejected V2 draft. The sentence that no model was configured describes that 18 Dec 2026 run.
+
 Date: 18 Dec 2026 (Europe/Rome). The V2 implementation is rejected. This file traces the pipeline that produced `docs/assessments/v2/harbor-ledger.pdf`.
 
 ## What ran
