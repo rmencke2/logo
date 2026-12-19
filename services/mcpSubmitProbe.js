@@ -103,13 +103,20 @@ async function probeRemoteMcp(serverUrl, { fetchImpl = fetchPinned } = {}) {
     tools,
   });
 
+  const capabilities = initResult.capabilities && typeof initResult.capabilities === 'object'
+    ? Object.keys(initResult.capabilities).slice(0, 20)
+    : [];
+
   return {
     ok: true,
     auth_type: authType,
     tools: sanitisedTools,
     raw_tool_count: Array.isArray(tools) ? tools.length : 0,
     server_name: serverName || null,
+    server_version: sanitizeListingText(initResult.serverInfo?.version || '', 'name') || null,
     protocol_version: initResult.protocolVersion || null,
+    capabilities,
+    instructions: sanitizeListingText(initResult.instructions || '', 'long_description') || null,
     risk,
   };
 }

@@ -95,7 +95,7 @@ function mapListing(item, server, { synthetic = false } = {}) {
       ? {
           slug: slugify(category),
           category,
-          problem: category,
+          problem: String(server.use_case || category).trim() || category,
           source_type: 'report_sourced',
           synthetic: synthetic || item.synthetic === true ? 1 : 0,
         }

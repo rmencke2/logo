@@ -261,7 +261,7 @@ const TOOL_DEFINITIONS = [
   {
     name: 'submit_mcp_server',
     description:
-      'Submit a remote MCP server URL for public listing on Influzer.ai. This sends the server for human review. Nothing is published automatically. A repeat submission of the same URL returns the existing pending submission.',
+      'Submit a remote MCP server URL for public listing on Influzer.ai. This sends the server for human review. Nothing is published automatically. Include documentation, business URL, use case, and claimed pricing when you have them. A repeat submission of the same URL returns the existing pending submission and can fill missing profile fields.',
     annotations: {
       readOnlyHint: false,
       destructiveHint: false,
@@ -287,6 +287,39 @@ const TOOL_DEFINITIONS = [
         note: {
           type: 'string',
           description: 'Optional short note for the reviewer',
+        },
+        docs_url: {
+          type: 'string',
+          description: 'Optional https documentation URL for assessment and review',
+        },
+        business_url: {
+          type: 'string',
+          description: 'Optional https vendor or business website',
+        },
+        use_case: {
+          type: 'string',
+          description: 'Optional short description of the business use case',
+        },
+        commercial: {
+          type: 'boolean',
+          description: 'True when this is a commercial MCP server. Pricing is then requested and stored as a vendor claim.',
+        },
+        pricing_model: {
+          type: 'string',
+          enum: ['free', 'freemium', 'paid', 'usage', 'contact'],
+          description: 'Claimed pricing model. Omit when unknown. Never invent a price.',
+        },
+        pricing_summary: {
+          type: 'string',
+          description: 'Claimed pricing summary from the vendor. Stored as claimed, not verified.',
+        },
+        pricing_url: {
+          type: 'string',
+          description: 'Optional https URL of the vendor pricing page',
+        },
+        pricing_starting_price: {
+          type: 'string',
+          description: 'Claimed starting price text, only when the vendor publishes one. Omit when unknown.',
         },
       },
       required: ['server_url'],
@@ -361,12 +394,30 @@ function detailServer(server) {
     ...summary,
     description: presented.listing.description,
     listing: presented.listing,
-    untrusted_fields: presented.untrusted_fields,
+    untrusted_fields: [
+      ...presented.untrusted_fields,
+      ...(server.use_case ? ['use_case'] : []),
+      ...(server.pricing && server.pricing.summary ? ['pricing.summary'] : []),
+    ],
     curated: presented.curated,
     verified: false,
     stars: server.stars || 0,
     github_url: validateHttpsUrl(server.github_url) || null,
     docs_url: validateHttpsUrl(server.docs_url) || null,
+    website: validateHttpsUrl(server.website) || null,
+    use_case: server.use_case ? sanitizeListingText(server.use_case, 'short_description') : null,
+    pricing: server.pricing
+      ? {
+          model: server.pricing.model || null,
+          summary: server.pricing.summary
+            ? sanitizeListingText(server.pricing.summary, 'short_description')
+            : null,
+          starting_price: server.pricing.starting_price || null,
+          url: validateHttpsUrl(server.pricing.url) || null,
+          status: server.pricing.status === 'claimed' ? 'claimed' : 'unknown',
+        }
+      : { status: 'unknown' },
+    github_profile: server.github_profile || null,
     mcp_endpoint: validateHttpsUrl(
       server.mcp_endpoint || server.primary_url || server.deployment_url || '',
     ),
@@ -981,6 +1032,7 @@ async function handleToolCall(name, args, ctx = {}) {
       const result = await submitMcpServer(args || {}, {
         ip,
         probe: ctx.probe,
+        githubFetch: ctx.githubFetch,
       });
       return toolResult(result, Boolean(result.error));
     }

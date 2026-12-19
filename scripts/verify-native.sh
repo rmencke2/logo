@@ -20,6 +20,9 @@ node scripts/test-mcp-listing-sanitizer.js
 echo "== mcp submit_mcp_server =="
 node scripts/test-mcp-submit-server.js
 
+echo "== mcp submit assessment profile =="
+node scripts/test-mcp-submit-profile.js
+
 echo "== mcp listing backfill =="
 node scripts/test-mcp-listing-backfill.js
 

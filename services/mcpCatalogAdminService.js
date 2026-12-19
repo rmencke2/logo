@@ -153,9 +153,38 @@ function submissionToManualServer(sub, overrides = {}) {
     featured: Boolean(overrides.featured),
     github_url: overrides.githubUrl || sub.githubUrl || undefined,
     docs_url: overrides.docsUrl || sub.docsUrl || undefined,
-    stars: parseInt(overrides.stars ?? sub.stars ?? '0', 10) || 0,
+    website: overrides.businessUrl || sub.businessUrl || undefined,
+    use_case: sanitizeListingText(overrides.useCase || sub.useCase || '', 'short_description') || undefined,
+    stars:
+      sub.github && sub.github.status === 'observed' && sub.github.stars != null
+        ? Number(sub.github.stars)
+        : parseInt(overrides.stars ?? sub.stars ?? '0', 10) || 0,
     tools,
   };
+  if (sub.github && sub.github.status === 'observed') {
+    server.github_profile = {
+      status: 'observed',
+      source: 'github_api',
+      repo: sub.github.repo || null,
+      stars: sub.github.stars,
+      forks: sub.github.forks,
+      open_issues: sub.github.open_issues,
+      contributors: sub.github.contributors,
+      license: sub.github.license,
+      last_push: sub.github.last_push,
+      observed_at: sub.github.observed_at || null,
+    };
+    if (sub.github.contributors != null) server.contributors = sub.github.contributors;
+  }
+  if (sub.pricing && (sub.pricing.status === 'claimed' || sub.pricing.summary || sub.pricing.model)) {
+    server.pricing = {
+      model: sub.pricing.model,
+      summary: sub.pricing.summary,
+      starting_price: sub.pricing.starting_price,
+      url: sub.pricing.url,
+      status: 'claimed',
+    };
+  }
 
   if (transport === 'http' || transport === 'sse') {
     server.mcp_endpoint = overrides.mcpEndpoint || primaryUrl || undefined;

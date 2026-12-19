@@ -97,6 +97,9 @@
                 <% } %>
               </div>
               <p class="mcp-detail-desc"><%= server.description %></p>
+              <% if (server.use_case) { %>
+                <p class="mcp-detail-desc">Use case: <%= server.use_case %></p>
+              <% } %>
               <% if (server.pricing && (server.pricing.summary || server.pricing.starting_price || server.pricing.model_label)) { %>
                 <div class="mcp-pricing" aria-label="Pricing">
                   <div class="mcp-pricing__label">Pricing</div>
@@ -108,6 +111,9 @@
                   <% } %>
                   <% if (server.pricing.summary) { %>
                     <p class="mcp-pricing__summary"><%= server.pricing.summary %></p>
+                  <% } %>
+                  <% if (server.pricing.status === 'claimed' || server.pricing.status_label) { %>
+                    <p class="mcp-pricing__summary">Claimed by the vendor. Not a verified price.</p>
                   <% } %>
                   <% if (server.pricing.url) { %>
                     <a class="mcp-pricing__link" href="<%= server.pricing.url %>" target="_blank" rel="nofollow noopener ugc">Official pricing ↗</a>
@@ -127,6 +133,9 @@
                 <% } %>
                 <% if (server.docs_url && server.docs_url !== server.github_url) { %>
                   <a class="mcp-btn-outline" href="<%= server.docs_url %>" target="_blank" rel="nofollow noopener ugc">Docs ↗</a>
+                <% } %>
+                <% if (server.website && server.website !== server.docs_url && server.website !== server.github_url) { %>
+                  <a class="mcp-btn-outline" href="<%= server.website %>" target="_blank" rel="nofollow noopener ugc">Website ↗</a>
                 <% } %>
                 <% if (typeof showPromoteCta !== 'undefined' && showPromoteCta && typeof promoteOffer !== 'undefined' && promoteOffer) { %>
                   <a class="mcp-btn-outline mcp-btn-promote" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>">
@@ -462,6 +471,12 @@
               <span class="mcp-glance__key">Tools indexed</span>
               <span class="mcp-glance__val"><%= (server.tools && server.tools.length) || 0 %></span>
             </div>
+            <% if (server.github_profile && server.github_profile.contributors != null) { %>
+              <div class="mcp-glance__row">
+                <span class="mcp-glance__key">Contributors</span>
+                <span class="mcp-glance__val"><%= server.github_profile.contributors %></span>
+              </div>
+            <% } %>
             <% if (server.pricing) { %>
               <div class="mcp-glance__row">
                 <span class="mcp-glance__key">Pricing</span>

@@ -357,8 +357,13 @@ async function sendMcpSubmissionEmail(submission) {
               ${formatSubmissionField('Official server', submission.official ? 'Yes' : 'No')}
               ${formatSubmissionField('GitHub URL', submission.githubUrl)}
               ${formatSubmissionField('Docs URL', submission.docsUrl)}
+              ${formatSubmissionField('Business URL', submission.businessUrl)}
+              ${formatSubmissionField('Use case', submission.useCase)}
+              ${formatSubmissionField('Commercial', submission.commercial ? 'Yes' : 'No')}
+              ${formatSubmissionField('Pricing', submission.pricing && submission.pricing.status === 'claimed' ? `${submission.pricing.model || 'claimed'} — ${submission.pricing.summary || ''}` : 'Unknown')}
               ${formatSubmissionField('Primary / install URL', submission.primaryUrl)}
-              ${formatSubmissionField('Stars (estimate)', submission.stars)}
+              ${formatSubmissionField('Stars', submission.github && submission.github.stars != null ? `${submission.github.stars} (GitHub)` : submission.stars)}
+              ${formatSubmissionField('Contributors', submission.github && submission.github.contributors != null ? String(submission.github.contributors) : '')}
               ${formatSubmissionField('Submitter name', submission.submitterName)}
               ${formatSubmissionField('Submitter email', submission.submitterEmail)}
               ${formatSubmissionField('Description', submission.description)}
@@ -383,8 +388,13 @@ async function sendMcpSubmissionEmail(submission) {
       `Official: ${submission.official ? 'Yes' : 'No'}`,
       `GitHub: ${submission.githubUrl || '(none)'}`,
       `Docs: ${submission.docsUrl || '(none)'}`,
+      `Business: ${submission.businessUrl || '(none)'}`,
+      `Use case: ${submission.useCase || '(none)'}`,
+      `Commercial: ${submission.commercial ? 'Yes' : 'No'}`,
+      `Pricing: ${submission.pricing && submission.pricing.status === 'claimed' ? `${submission.pricing.model || 'claimed'} — ${submission.pricing.summary || ''}` : 'Unknown'}`,
       `Primary URL: ${submission.primaryUrl || '(none)'}`,
-      `Stars: ${submission.stars || '(none)'}`,
+      `Stars: ${submission.github && submission.github.stars != null ? `${submission.github.stars} (GitHub)` : submission.stars || '(none)'}`,
+      `Contributors: ${submission.github && submission.github.contributors != null ? submission.github.contributors : '(unknown)'}`,
       `Submitter: ${submission.submitterName || '(none)'} <${submission.submitterEmail}>`,
       '',
       'Description:',
