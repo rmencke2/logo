@@ -25,8 +25,6 @@ bash scripts/verify-native.sh
 
 `verify-assessment-release.js` exited 1. Blockers: `model_evaluation_unconfigured`, `degraded_fallback`, `not_publishable`, `render_parity`, `prompt_unversioned`, `independent_review_missing`.
 
-## Harbor candidate
+## Phase 2
 
-Not generated. The pipeline that exists would produce another fallback, and the release gate rejects that. A candidate needs a configured model provider, an approved prompt version, and an independent score of at least 85 with no critical failure.
-
-This sprint stops at that gate. It does not continue to Northline or Fieldnote, and it does not turn on billing.
+The model pipeline is implemented and tested against a local mock. See `docs/assessment/PHASE_2_EVALUATION.md`. A live Harbor candidate is still not generated. The release command exits 1. Billing stays off.

@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
+const { renderWorkflowSvg } = require('./workflowSvg');
 const LOGO = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'assessments', 'export', 'logo.svg'), 'utf8');
 
 function renderHtml(report) {
@@ -13,7 +14,9 @@ function renderHtml(report) {
   const matrix = report.opportunities.map((item) => `<tr><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.kind)}</td><td>${escapeHtml(item.complexity)}</td></tr>`).join('');
   const vendors = report.research.flatMap((bundle) => bundle.vendors.map((vendor) => `<tr><td>${escapeHtml(vendor.name)}</td><td>${escapeHtml(vendor.price_status)}</td><td>${escapeHtml(vendor.region?.status || 'unknown')}</td><td>${vendor.docs_url ? `<a href="${escapeHtml(vendor.docs_url)}">${escapeHtml(vendor.docs_url)}</a>` : ''}</td></tr>`)).join('');
   const finance = report.finance.map((item) => financeBlock(item)).join('');
-  const diagrams = report.designs.map((design) => workflowSvg(design)).join('');
+  const diagrams = Array.isArray(report.workflows) && report.workflows.length
+    ? report.workflows.map((graph) => renderWorkflowSvg(graph)).join('')
+    : '';
   const prompts = report.plans.map((plan) => `<pre>${escapeHtml(plan.prompt)}</pre>`).join('');
   const data = escapeHtml(JSON.stringify(report.finance.map((item) => ({
     id: item.opportunity_id,
@@ -31,7 +34,9 @@ header, footer.running { color: #44403c; }
 .brand svg { width: 28px; height: 28px; }
 .brand span { color: #C65D3B; }
 h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
-h2 { border-top: 2px solid #C65D3B; padding-top: 8px; }
+h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
+table, svg, pre { break-inside: avoid; max-width: 100%; }
+svg { height: auto; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .card { border: 1px solid #e7e5e4; padding: 10px 12px; background: #fffdf9; }
 .kicker { color: #C65D3B; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -41,10 +46,15 @@ pre { white-space: pre-wrap; background: #faf7f5; border-left: 3px solid #C65D3B
 svg { display: block; margin: 8px 0 16px; }
 footer.running { position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px; background: #fffdf9; }
 .editor { margin: 8px 0 12px; }
-@media print { .editor { display: none; } }
+@media print {
+  .editor { display: none; }
+  footer.running { position: static; }
+  body { padding-bottom: 0; }
+}
 </style></head><body>
 <header class="brand">${LOGO}<div>influzer<span>.ai</span></div></header>
 <p class="kicker">AI Business Assessment</p>
+<p class="banner">${report.run ? 'Internal QA rendering. Not publishable. Not a live model assessment.' : 'Sample assessment. Not a quotation.'}</p>
 <h1>${escapeHtml(report.company_name)}</h1>
 <p>${escapeHtml(report.summary || '')}</p>
 <h2>Findings</h2>
@@ -84,14 +94,10 @@ if (!first || first.weekly == null || first.conditional || first.rate == null) {
 }
 
 function financeBlock(item) {
-  const rows = (item.pools[0]?.scenarios || []).map((scenario) => `<tr><td>${scenario.id}</td><td>${scenario.share}</td><td>$${scenario.annual_usd}</td></tr>`).join('');
-  return `<h3>${escapeHtml(item.opportunity_id)}</h3><p>${escapeHtml(item.status)}. Payback withheld.</p><table><thead><tr><th>Scenario</th><th>Share</th><th>Annual</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
-function workflowSvg(design) {
-  const current = 'Now: a person, existing system';
-  const next = design.recommended === 'mcp_agent' ? 'Next: read tools, person approves' : 'Next: person keeps the system';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="88" role="img" aria-label="Workflow"><rect x="8" y="16" width="280" height="56" fill="#fffdf9" stroke="#e7e5e4"/><rect x="340" y="16" width="280" height="56" fill="#fff7f4" stroke="#C65D3B"/><text x="20" y="48" font-size="12" font-family="sans-serif">${escapeHtml(current)}</text><text x="352" y="48" font-size="12" font-family="sans-serif">${escapeHtml(next)}</text></svg>`;
+  const pool = item.pools[0];
+  const rows = (pool?.scenarios || []).map((scenario) => `<tr><td>${scenario.id}</td><td>${scenario.share}</td><td>$${scenario.annual_usd}</td></tr>`).join('');
+  const weekly = pool?.weekly_usd == null ? 'unknown' : `$${pool.weekly_usd}`;
+  return `<h3>${escapeHtml(item.opportunity_id)}</h3><p>${escapeHtml(item.status)}. Weekly labor ${escapeHtml(weekly)}. Payback withheld until a verified price exists.</p><table><thead><tr><th>Scenario</th><th>Share</th><th>Annual</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function escapeHtml(value) {

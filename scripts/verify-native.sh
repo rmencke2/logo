@@ -50,6 +50,9 @@ node scripts/test-commercial-page.js
 echo "== assessment harness =="
 node scripts/verify-assessment-harness.js
 
+echo "== assessment premium mock path =="
+node scripts/test-assessment-premium.js
+
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 

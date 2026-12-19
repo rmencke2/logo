@@ -1,5 +1,7 @@
 'use strict';
 
+const { workflowReachabilityFailures } = require('./schemas');
+
 const REQUIRED_HEADINGS = [
   ['executive', /executive/i],
   ['readiness', /readiness/i],
@@ -52,6 +54,9 @@ function checkReport(report, extras = {}) {
       if (outgoing.length < 2) {
         failures.push({ code: 'invalid_workflow_connection', detail: `${graph.id || 'workflow'} decision ${node.id} has no reject path` });
       }
+    }
+    for (const detail of workflowReachabilityFailures(graph)) {
+      failures.push({ code: 'invalid_workflow_connection', detail });
     }
   }
 
