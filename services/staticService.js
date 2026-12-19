@@ -1390,7 +1390,7 @@ ${itemsXml}
     );
   }
 
-  function renderMcpListingPage(req, res, server, serverRecipes, assetVersion, { noindex = false } = {}) {
+  async function renderMcpListingPage(req, res, server, serverRecipes, assetVersion, { noindex = false } = {}) {
     const inTop100 = isInTop100(server.slug);
     const sponsored = isSponsoredSlug(server.slug);
     // Lean offer — listing CTA only needs price / scarcity, not the full media kit.
@@ -1398,6 +1398,19 @@ ${itemsXml}
     if (noindex) {
       res.setHeader('X-Robots-Tag', 'noindex, follow');
     }
+    const { ensureListingSafetyReady, isListingHeld, getCachedSafety } = require('./mcpListingSafetyDb');
+    const { publicListingText } = require('./mcpListingSanitizer');
+    await ensureListingSafetyReady();
+    if (isListingHeld(server.slug)) {
+      return renderMissingMcpListing(req, res, assetVersion);
+    }
+    const presented = publicListingText(server, getCachedSafety(server.slug));
+    server = {
+      ...server,
+      name: presented.name,
+      description: presented.curated ? presented.approved_summary : presented.long_description,
+      tools: presented.tools,
+    };
     return res.render('mcp-server', {
       server,
       installSnippets: buildInstallSnippets(server),
@@ -1470,13 +1483,13 @@ ${itemsXml}
       } catch (err) {
         console.error('Server recipes load failed:', err.message || err);
       }
-      return renderMcpListingPage(req, res, server, serverRecipes, assetVersion, {
+      return await renderMcpListingPage(req, res, server, serverRecipes, assetVersion, {
         noindex: thinListing,
       });
     } catch (err) {
       console.error('MCP listing render failed:', req.params.slug, err.message || err);
       try {
-        return renderMcpListingPage(req, res, catalogServer, [], assetVersion, {
+        return await renderMcpListingPage(req, res, catalogServer, [], assetVersion, {
           noindex: thinListing,
         });
       } catch (fallbackErr) {

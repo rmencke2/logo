@@ -128,10 +128,12 @@ function stripHiddenUnicode(text) {
 
 function sanitizeTool(tool) {
   if (!tool || typeof tool !== 'object') return tool;
+  const { sanitizeTool: sanitizeListingTool } = require('./mcpListingSanitizer');
+  const cleaned = sanitizeListingTool(tool);
   return {
     ...tool,
-    name: stripHiddenUnicode(tool.name || ''),
-    description: stripHiddenUnicode(tool.description || ''),
+    name: cleaned.name,
+    description: cleaned.description,
   };
 }
 
