@@ -6,7 +6,45 @@ const path = require('path');
 const { renderWorkflowSvg } = require('./workflowSvg');
 const LOGO = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'assessments', 'export', 'logo.svg'), 'utf8');
 
+function premiumDocument(report) {
+  const diagrams = new Map((report.workflows || []).map((graph) => [graph.id, renderWorkflowSvg(graph)]));
+  const body = String(report.markdown || '').split('\n').map((line) => {
+    if (line.startsWith('### ')) {
+      const id = line.slice(4).trim();
+      const diagram = diagrams.get(id) || '';
+      return `<h3>${escapeHtml(id)}</h3>${diagram}`;
+    }
+    if (line.startsWith('## ')) return `<h2>${escapeHtml(line.slice(3))}</h2>`;
+    if (line.startsWith('# ')) return '';
+    if (line.startsWith('- ')) return `<p>${escapeHtml(line.slice(2))}</p>`;
+    if (!line.trim()) return '';
+    return `<p>${escapeHtml(line)}</p>`;
+  }).join('\n');
+  const banner = report.run?.live_validation === true
+    ? 'Internal QA rendering. A live model ran. Not publishable until release review.'
+    : 'Internal QA rendering. Not publishable. Not a live model assessment.';
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(report.company_name)} — Influzer</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 18mm; }
+body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
+h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
+h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
+h3 { break-after: avoid; }
+table, svg, pre, p { break-inside: avoid; max-width: 100%; }
+svg { height: auto; display: block; margin: 8px 0 16px; }
+.banner { background: #fff4ef; border: 1px solid #C65D3B; padding: 8px 10px; }
+</style></head><body>
+<header class="brand">${LOGO}<div>influzer<span>.ai</span></div></header>
+<p class="banner">${banner}</p>
+<h1>${escapeHtml(report.company_name)}</h1>
+${body}
+<footer>influzer.ai · internal QA · not publishable · prices not verified</footer>
+</body></html>`;
+}
+
 function renderHtml(report) {
+  if (Array.isArray(report.workflows) && report.workflows.length && report.markdown) return premiumDocument(report);
   const findings = report.designs.map((design) => {
     const opportunity = report.opportunities.find((item) => item.id === design.opportunity_id);
     return `<article class="card"><p class="kicker">${escapeHtml(opportunity?.kind || '')}</p><h3>${escapeHtml(opportunity?.title || design.opportunity_id)}</h3><p>${escapeHtml(design.paths.find((item) => item.status === 'recommended')?.reason || design.blocker || '')}</p></article>`;
@@ -54,7 +92,7 @@ footer.running { position: fixed; bottom: 0; left: 0; right: 0; font-size: 10px;
 </style></head><body>
 <header class="brand">${LOGO}<div>influzer<span>.ai</span></div></header>
 <p class="kicker">AI Business Assessment</p>
-<p class="banner">${report.run ? 'Internal QA rendering. Not publishable. Not a live model assessment.' : 'Sample assessment. Not a quotation.'}</p>
+<p class="banner">${report.run?.live_validation === true ? 'Internal QA rendering. A live model ran. Not publishable until release review.' : (report.run ? 'Internal QA rendering. Not publishable. Not a live model assessment.' : 'Sample assessment. Not a quotation.')}</p>
 <h1>${escapeHtml(report.company_name)}</h1>
 <p>${escapeHtml(report.summary || '')}</p>
 <h2>Findings</h2>

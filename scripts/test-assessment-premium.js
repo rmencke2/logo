@@ -95,6 +95,14 @@ function listen(handler) {
 }
 
 async function main() {
+  const liveEnv = { ...process.env };
+  for (const name of ['ASSESSMENT_MODEL_API_KEY', 'OPENAI_API_KEY', 'XAI_API_KEY', 'ASSESSMENT_ALLOW_MODEL_SPEND', 'ASSESSMENT_MODEL_PROVIDER', 'ASSESSMENT_MODEL_REASONING', 'ASSESSMENT_MODEL_EVALUATION']) {
+    delete liveEnv[name];
+  }
+  const blockedLive = spawnSync(process.execPath, [path.join(__dirname, 'run-live-assessment.js')], { env: liveEnv, encoding: 'utf8' });
+  assert.equal(blockedLive.status, 2);
+  assert.match(blockedLive.stderr, /ASSESSMENT_MODEL_API_KEY/);
+  assert.equal(blockedLive.stderr.includes('sk-'), false);
   let rateHits = 0;
   const server = await listen((req, res) => {
     const chunks = [];
@@ -199,7 +207,12 @@ async function main() {
     const parity = checkRenderedParity(result.report, html);
     assert.equal(parity.ok, true, JSON.stringify(parity.failures));
     const weekly = result.report.finance.find((item) => item.pools[0]?.weekly_usd != null);
-    if (input.id === 'harbor-ledger') assert.equal(weekly.pools[0].weekly_usd, 270);
+    if (input.id === 'harbor-ledger') {
+      assert.equal(weekly.pools[0].weekly_usd, 270);
+      const quickbooks = result.report.research.flatMap((bundle) => bundle.vendors).find((vendor) => vendor.slug === 'quickbooks');
+      assert.equal(quickbooks.business_catalog.official, 'Official OSS');
+      assert.match(result.report.markdown, /business catalog/);
+    }
     runs.push({
       id: input.id,
       company: result.report.company_name,

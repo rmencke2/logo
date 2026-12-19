@@ -24,6 +24,8 @@ The planning rate is not an invoice. This environment has no model key. Deploy c
 
 ## Suggested live setup
 
-Use a reasoning model for analysis, workflows, and the report. Point `ASSESSMENT_MODEL_EVALUATION` at a second model so the scorer is not the author. Start with the $3 ceiling. Expect the first live Harbor run to be measured, not estimated from the mock. The mock test used a made-up rate of $2 and $8 per million tokens and a few hundred tokens, which is not a forecast of a full report.
+For the first quality run, set `ASSESSMENT_MODEL_PROVIDER=openai`, `ASSESSMENT_MODEL_REASONING=gpt-6.3-astra`, and `ASSESSMENT_MODEL_EVALUATION=gpt-6.2-sol`. Those ids are from OpenAI's pricing page on 18 Dec 2026. This repository has not called them. Astra's short-context rate that day was $8 per million input tokens and $40 per million output tokens. Sol was $2 and $10. One planning rate cannot price both exactly.
+
+Run `node scripts/run-live-assessment.js` only after `ASSESSMENT_ALLOW_MODEL_SPEND=1` and a key are present. The command exits 2 otherwise. It does not fall back to the deterministic provider. The unset cost ceiling for that command is $25. The default engine ceiling remains $3 for other callers.
 
 Anthropic's native API is not wired. An OpenAI-compatible gateway can be used through `ASSESSMENT_MODEL_BASE_URL`.

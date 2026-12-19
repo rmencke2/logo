@@ -45,6 +45,18 @@ function composeMarkdown(report, prose) {
   lines.push('');
   lines.push(prose.executive || report.summary);
   lines.push('');
+  if (report.analysis) {
+    lines.push('## Business context');
+    lines.push('');
+    for (const fact of report.analysis.facts || []) lines.push(`- Fact: ${fact}`);
+    for (const assumption of report.analysis.assumptions || []) lines.push(`- Assumption: ${assumption}`);
+    for (const gap of report.analysis.gaps || []) lines.push(`- Missing: ${gap}`);
+    lines.push('');
+  }
+  if (prose.context) {
+    lines.push(prose.context);
+    lines.push('');
+  }
   lines.push('## Readiness');
   lines.push('');
   if (report.readiness.blocker) lines.push(`Blocker: ${report.readiness.blocker}`);
@@ -59,6 +71,9 @@ function composeMarkdown(report, prose) {
     lines.push(`### ${item.title}`);
     lines.push('');
     lines.push(item.hypothesis || '');
+    if (item.problem) lines.push(item.problem);
+    if (item.proposal) lines.push(item.proposal);
+    if (item.oversight) lines.push(item.oversight);
     lines.push('');
   }
   lines.push('## Recommendations');
@@ -75,6 +90,10 @@ function composeMarkdown(report, prose) {
   lines.push('');
   for (const graph of report.workflows || []) {
     lines.push(`### ${graph.id}`);
+    lines.push('');
+    if (graph.current_process) lines.push(String(graph.current_process));
+    if (graph.bottleneck) lines.push(`Bottleneck: ${graph.bottleneck}`);
+    if (graph.metrics) lines.push(`Metrics: ${graph.metrics}`);
     lines.push('');
     for (const node of graph.nodes) lines.push(`- ${node.role}: ${node.label}`);
     lines.push('');
@@ -114,12 +133,34 @@ function composeMarkdown(report, prose) {
   lines.push('');
   lines.push(prose.security || 'A person approves every restricted action. Forbidden actions stay off.');
   lines.push('');
+  if (prose.technology) {
+    lines.push('## Technology');
+    lines.push('');
+    lines.push(prose.technology);
+    lines.push('');
+  }
+  if (prose.metrics) {
+    lines.push('## Success metrics');
+    lines.push('');
+    lines.push(prose.metrics);
+    lines.push('');
+  }
+  if (prose.assumptions) {
+    lines.push('## Assumptions');
+    lines.push('');
+    lines.push(prose.assumptions);
+    lines.push('');
+  }
   lines.push('## Sources');
   lines.push('');
   for (const bundle of report.research) {
     for (const vendor of bundle.vendors || []) {
       for (const claim of vendor.claims || []) {
         lines.push(`- ${vendor.slug}: ${claim.state}. ${claim.url} (${claim.retrieved_at}).`);
+      }
+      const catalog = vendor.business_catalog;
+      if (catalog) {
+        lines.push(`- ${vendor.slug} business catalog: ${catalog.service}. ${catalog.official || 'official status unstated'}. ${catalog.readiness || 'readiness unstated'}. Auth: ${catalog.auth || 'unstated'}. ${catalog.docs_url || 'No documentation URL in the catalog.'} Source: ${catalog.source}.`);
       }
     }
   }
@@ -213,14 +254,22 @@ async function runPremiumAssessment(input, options = {}) {
   }
 
   try {
-    await tracked('business-analysis', profilePacket);
+    const analysis = await tracked('business-analysis', profilePacket);
+    report.analysis = analysis;
     const research = await tracked('research-synthesis', profilePacket);
     for (const note of research?.rejected || []) manifest.dropped.push(String(note));
     const blob = JSON.stringify(research || {});
     for (const match of blob.match(/https?:\/\/[^\s"']+/g) || []) {
       if (!knownUrls(report).has(match.replace(/[",.]+$/, ''))) manifest.dropped.push(match);
     }
-    await tracked('opportunity-discovery', profilePacket);
+    const discovered = await tracked('opportunity-discovery', profilePacket);
+    for (const item of discovered?.opportunities || []) {
+      const target = report.opportunities.find((opportunity) => opportunity.id === item.id);
+      if (!target) continue;
+      if (item.problem) target.problem = String(item.problem);
+      if (item.proposal) target.proposal = String(item.proposal);
+      if (item.oversight) target.oversight = String(item.oversight);
+    }
     let workflowPayload = await tracked('workflow-architecture', profilePacket);
     let planPayload = await tracked('implementation-roadmap', profilePacket);
     let workflowCheck = validateWorkflows(workflowPayload, { opportunityIds });
@@ -238,10 +287,11 @@ async function runPremiumAssessment(input, options = {}) {
     }
     if (!workflowCheck.ok || !planCheck.ok) {
       manifest.blocked = [...workflowCheck.failures, ...planCheck.failures];
+      manifest.live_validation = options.live === true;
       report.methodology.model_called = true;
       report.methodology.degraded_fallback = true;
       report.run = manifest;
-      return { status: 'complete', publishable: false, live_validation: false, report, manifest };
+      return { status: 'complete', publishable: false, live_validation: manifest.live_validation === true, report, manifest };
     }
     const prose = await tracked('report-author', { ...profilePacket, workflows: workflowCheck.workflows });
     report.workflows = workflowCheck.workflows;
@@ -273,23 +323,26 @@ async function runPremiumAssessment(input, options = {}) {
       manifest.cost_usd = Math.round(costs.reduce((sum, value) => sum + value, 0) * 10000) / 10000;
       manifest.cost_status = 'configured_rate';
     }
+    manifest.live_validation = options.live === true;
     report.run = manifest;
     const publishable = quality.acceptable && evaluation.ok;
     manifest.quality_failures = quality.failures.map((item) => item.code);
     return {
       status: 'complete',
       publishable,
-      live_validation: false,
+      live_validation: manifest.live_validation === true,
       report,
       manifest,
       quality,
     };
   } catch (error) {
-    report.methodology.model_called = false;
+    const called = manifest.stages.some((stage) => stage.used === true);
+    report.methodology.model_called = called;
     report.methodology.degraded_fallback = true;
     manifest.blocked = error.code || error.message;
+    manifest.live_validation = options.live === true && called;
     report.run = manifest;
-    return { status: 'failed', publishable: false, live_validation: false, report, manifest, error: { code: error.code || 'failed', message: error.message } };
+    return { status: 'failed', publishable: false, live_validation: manifest.live_validation === true, report, manifest, error: { code: error.code || 'failed', message: error.message } };
   }
 }
 

@@ -6,6 +6,9 @@ const { findMcpServerBySlug, searchMcpServers } = require('../mcpDirectoryServic
 
 const CLAIMS = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'evidence-claims.json'), 'utf8'));
 const TAXONOMY = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'taxonomy.json'), 'utf8'));
+const TOP100_PATH = path.join(__dirname, '..', '..', 'data', 'mcp-business-top100.json');
+const TOP100 = fs.existsSync(TOP100_PATH) ? JSON.parse(fs.readFileSync(TOP100_PATH, 'utf8')) : { items: [] };
+const TOP100_BY_SLUG = new Map((TOP100.items || []).filter((item) => item.slug).map((item) => [item.slug, item]));
 
 function claimsFor(slug) {
   return CLAIMS.claims.filter((claim) => claim.slug === slug);
@@ -34,6 +37,21 @@ function serverBySlug(slug) {
   };
 }
 
+function businessCatalogEntry(slug) {
+  const item = TOP100_BY_SLUG.get(slug);
+  if (!item) return null;
+  return {
+    service: item.service,
+    rank: item.rank,
+    official: item.official_label || null,
+    readiness: item.readiness_label || null,
+    auth: item.auth_label || null,
+    access: item.access_label || null,
+    docs_url: item.docs_url || null,
+    source: TOP100.source || 'business Top 100',
+  };
+}
+
 function searchDirectory(term) {
   const query = String(term || '').trim().toLowerCase();
   if (!query) return [];
@@ -57,4 +75,5 @@ module.exports = {
   isFresh,
   serverBySlug,
   searchDirectory,
+  businessCatalogEntry,
 };
