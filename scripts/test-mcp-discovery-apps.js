@@ -49,7 +49,16 @@ async function main() {
   }
 
   for (const tool of TOOL_DEFINITIONS) {
-    assert.equal(tool.annotations.readOnlyHint, true);
+    if (tool.name === 'submit_mcp_server') {
+      assert.equal(tool.annotations.readOnlyHint, false);
+      assert.equal(tool.annotations.destructiveHint, false);
+      assert.equal(tool.annotations.idempotentHint, true);
+      assert.equal(tool.annotations.openWorldHint, true);
+      assert.match(tool.description, /human review/i);
+      assert.match(tool.description, /Nothing is published automatically/);
+    } else {
+      assert.equal(tool.annotations.readOnlyHint, true);
+    }
     assert.equal(tool._meta.ui.resourceUri, WORKBENCH_URI);
     assert.equal(tool._meta['openai/outputTemplate'], WORKBENCH_URI);
     assert.equal(tool._meta['openai/widgetAccessible'], true);

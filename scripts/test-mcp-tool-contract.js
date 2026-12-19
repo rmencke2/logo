@@ -13,6 +13,7 @@ const EXPECTED = [
   'build_mcp_stack',
   'check_mcp_server_health',
   'generate_mcp_stack_export',
+  'submit_mcp_server',
 ];
 
 const names = TOOL_DEFINITIONS.map((tool) => tool.name);
