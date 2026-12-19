@@ -14,8 +14,9 @@ The next product is the AI Business Assessment in `docs/decisions/0008-ai-busine
 GATE-01 owner inputs (blocked for live billing and production)
 BOOT-01, BOOT-02, CAT-01, DISC-01, ADV-01, PAY-01, ADV-02 -- done for the local path
 REL-01 -- blocked until owner sign-off
-ASSESS-P0 samples -- in review, average 75.3/100
-ASSESS-P0 build and ASSESS-P1 -- todo, after the owner accepts a sample direction
+ASSESS-P0 samples -- in review, hand-written average 79.3/100
+ASSESS-P0 build -- in review, generated samples score 70/100, no model call
+ASSESS-P1 -- todo, after the owner accepts a sample direction
 ASSESS-P2 -- todo, after a paid path exists
 ```
 

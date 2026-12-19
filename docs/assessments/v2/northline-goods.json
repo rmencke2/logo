@@ -1,0 +1,1077 @@
+{
+  "schema_version": 2,
+  "kind": "sample",
+  "generated_by": "assessmentEngine",
+  "company_name": "Northline Goods",
+  "profile": {
+    "schema_version": 1,
+    "id": "northline-goods",
+    "synthetic": true,
+    "held_out": false,
+    "company_name": "Northline Goods",
+    "industry": "ecommerce",
+    "business_model": "Online store with a small support team.",
+    "people": 50,
+    "region": "EU",
+    "residency_required": "EU",
+    "technical": "ops",
+    "budget_monthly_usd": 800,
+    "software_spend_monthly_usd": null,
+    "horizon_days": 60,
+    "engineering_rate_usd": null,
+    "engineering_setup_hours": null,
+    "stack": [
+      {
+        "name": "Shopify",
+        "slug": "shopify"
+      },
+      {
+        "name": "Klaviyo",
+        "slug": "klaviyo"
+      },
+      {
+        "name": "Gmail",
+        "slug": "gmail"
+      },
+      {
+        "name": "Google Sheet",
+        "slug": null
+      }
+    ],
+    "workflows": [
+      {
+        "id": "order-status",
+        "function": "support",
+        "statement": "Four support people spend 12 hours a week on order-status tickets.",
+        "people": 4,
+        "hours_per_week": 12,
+        "hours_are_total": true,
+        "hourly_rate_usd": 28,
+        "volume": "about 400 tickets a month",
+        "human_gate": "no_refund_no_order_edit",
+        "overlap_group": null
+      }
+    ],
+    "forbidden": [
+      "auto_refund",
+      "auto_order_edit",
+      "auto_send"
+    ],
+    "goals": [
+      "Answer order status without an agent that edits orders"
+    ],
+    "customer_claims": [],
+    "facts": [
+      "50 people",
+      "ecommerce",
+      "EU",
+      "Four support people spend 12 hours a week on order-status tickets."
+    ],
+    "assumptions": [
+      "Savings shares of 25, 40, and 55 percent are planning assumptions, not measurements."
+    ],
+    "gaps": [
+      "Current software spend was not stated."
+    ],
+    "questions": [
+      "What do you pay per month for the software named here?",
+      "Which admin screen shows where this vendor stores the workspace? A customer answer does not verify the vendor."
+    ]
+  },
+  "readiness": {
+    "dimensions": {
+      "business": 2,
+      "technology": 1,
+      "data": 1,
+      "employee": 1,
+      "resources": 2,
+      "security": 2
+    },
+    "assessed_sum": 9,
+    "assessed_max": 18,
+    "unassessed": [],
+    "confidence": "medium",
+    "blocker": "The fetched page does not confirm the required processing region, so an agent connection stays blocked.",
+    "overall_hides_blocker": false,
+    "rule": "Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total."
+  },
+  "opportunities": [
+    {
+      "id": "order-status",
+      "function": "support",
+      "title": "Answer order-status questions from the store",
+      "kind": "confirmed",
+      "priority": 100,
+      "complexity": "medium",
+      "hypothesis": "Four support people spend 12 hours a week on order-status tickets.",
+      "proposed": "A person reads get_order and writes the reply. An agent connection waits on a processing region.",
+      "benefits": "Less lookup time if a person can already see the order.",
+      "risks": [
+        "update_inventory changes the store",
+        "An agent path without a confirmed processing region"
+      ],
+      "human_gate": "No refunds and no order edits by software.",
+      "systems": [
+        "shopify",
+        "gmail"
+      ],
+      "alternatives": [
+        "corpusiq"
+      ],
+      "search_terms": [
+        "shopify",
+        "order"
+      ],
+      "stated": true,
+      "unanswered": []
+    },
+    {
+      "id": "client-email-draft",
+      "function": "administration",
+      "title": "Draft client email and leave Send off",
+      "kind": "discovered",
+      "priority": 40,
+      "complexity": "low",
+      "hypothesis": "Staff write similar status emails from the books.",
+      "proposed": "Search and read mail, draft a reply, and do not send it.",
+      "benefits": "A draft can save writing time. Sending stays a person.",
+      "risks": [
+        "Zapier's Gmail actions include Send email"
+      ],
+      "human_gate": "A person sends every email.",
+      "systems": [
+        "gmail"
+      ],
+      "alternatives": [
+        "zapier"
+      ],
+      "search_terms": [
+        "gmail"
+      ],
+      "stated": false,
+      "unanswered": [
+        "The customer did not describe this workflow."
+      ]
+    },
+    {
+      "id": "marketing-mail",
+      "function": "marketing",
+      "title": "Leave marketing mail on its current tool",
+      "kind": "discovered",
+      "priority": 40,
+      "complexity": "low",
+      "hypothesis": "The company already sends marketing mail.",
+      "proposed": "Do not add a second mail tool to fix support.",
+      "benefits": "Avoids a tool the support workflow does not need.",
+      "risks": [
+        "Write and Send stay off until a person signs in"
+      ],
+      "human_gate": "A person approves any new send.",
+      "systems": [
+        "klaviyo",
+        "mailchimp"
+      ],
+      "alternatives": [],
+      "search_terms": [
+        "klaviyo"
+      ],
+      "stated": false,
+      "unanswered": [
+        "The customer did not describe this workflow."
+      ]
+    }
+  ],
+  "priority_ids": [
+    "order-status",
+    "client-email-draft",
+    "marketing-mail"
+  ],
+  "research": [
+    {
+      "opportunity_id": "order-status",
+      "vendors": [
+        {
+          "slug": "shopify",
+          "name": "Shopify",
+          "in_stack": true,
+          "docs_url": "https://shopify.dev/docs/apps/build/devmcp",
+          "tools": [
+            {
+              "name": "list_products",
+              "description": "List store products"
+            },
+            {
+              "name": "get_order",
+              "description": "Retrieve order details"
+            },
+            {
+              "name": "update_inventory",
+              "description": "Update product inventory"
+            }
+          ],
+          "claims": [
+            {
+              "id": "shopify-toolkit",
+              "slug": "shopify",
+              "state": "verified_documentation",
+              "url": "https://shopify.dev/docs/apps/build/devmcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Shopify MCP is listed beside the CLI and the Admin API as a developer toolkit"
+              ],
+              "does_not_support": [
+                "A processing region",
+                "A merchant on/off switch",
+                "A refund guarantee",
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "A developer toolkit page does not prove a support agent can use it."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": "EU",
+            "status": "unknown",
+            "detail": null,
+            "clears": false
+          },
+          "auth": null,
+          "untrusted_text": "Shopify store MCP is per-shop, not a single public host: https://{shop}/api/mcp and https://{shop}/api/ucp/mcp. Customer Accounts MCP is discovered via /.well-k",
+          "limitations": [
+            "A developer toolkit page does not prove a support agent can use it."
+          ]
+        },
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search_messages",
+              "description": "Search inbox messages"
+            },
+            {
+              "name": "send_email",
+              "description": "Compose and send email"
+            },
+            {
+              "name": "read_thread",
+              "description": "Read an email thread"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-workspace",
+              "slug": "gmail",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Remote Workspace MCP servers",
+                "Tools are rolling out and might be unavailable"
+              ],
+              "does_not_support": [
+                "The catalog sentence about a Gmail send scope",
+                "A price",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tool names are a separate vendor-reported list."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": "EU",
+            "status": "unknown",
+            "detail": null,
+            "clears": false
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tool names are a separate vendor-reported list."
+          ]
+        },
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "in_stack": false,
+          "docs_url": "https://docs.corpusiq.io/",
+          "tools": [
+            {
+              "name": "ask_corpusiq",
+              "description": "Ask a business question across every connected source and get an answer that cites the system and record behind each figure"
+            },
+            {
+              "name": "get_connector_status",
+              "description": "List which data sources an account has connected and whether each connection is healthy"
+            },
+            {
+              "name": "ga4_connector",
+              "description": "Query Google Analytics 4 metrics and dimensions with the same definitions the business already uses"
+            },
+            {
+              "name": "search_console_connector",
+              "description": "Read Search Console queries, impressions, clicks and positions for a site"
+            },
+            {
+              "name": "google_ads_connector",
+              "description": "Pull campaign spend, clicks and conversions from Google Ads"
+            },
+            {
+              "name": "stripe_connector",
+              "description": "Read charges, subscriptions and revenue from Stripe"
+            },
+            {
+              "name": "quickbooks_connector",
+              "description": "Read invoices, expenses and profit and loss from QuickBooks"
+            },
+            {
+              "name": "shopify_dashboard",
+              "description": "Read orders, products and revenue from Shopify"
+            },
+            {
+              "name": "mailchimp_connector",
+              "description": "Read list growth and campaign performance from Mailchimp"
+            }
+          ],
+          "claims": [
+            {
+              "id": "corpusiq-docs",
+              "slug": "corpusiq",
+              "state": "verified_documentation",
+              "url": "https://docs.corpusiq.io/",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Docs home loaded",
+                "Navigation includes Connect QuickBooks to ChatGPT, Connect Shopify to ChatGPT, Connect HubSpot to ChatGPT, and Connect Stripe to ChatGPT"
+              ],
+              "does_not_support": [
+                "A price",
+                "A write or read-only rule",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": "EU",
+            "status": "unknown",
+            "detail": null,
+            "clears": false
+          },
+          "auth": null,
+          "untrusted_text": "CorpusIQ answers business questions from the systems a company already runs. It connects Google Analytics, Search Console, Google Ads, Stripe, QuickBooks, Shopi",
+          "limitations": [
+            "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+          ]
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "creativelead-unclick",
+          "name": "UnClick",
+          "state": "unknown",
+          "untrusted_text": "AI agent tool marketplace. 60+ tools for social, e-commerce, accounting, messaging, media, and more. Search and call tools for Slack, Reddit, Discord, Shopify, ",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "vivaldoeuropes-vivaldo-product-discovery",
+          "name": "Vivaldo Product Discovery",
+          "state": "unknown",
+          "untrusted_text": "Public read-only MCP server for Vivaldo.shop, a European online store for MacBook cases, iPad cases, laptop sleeves, keyboard covers, screen protectors and ever",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "shopify",
+            "name": "list_products",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "shopify",
+            "name": "get_order",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "search_messages",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "read_thread",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "shopify",
+            "name": "update_inventory",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "gmail",
+            "name": "send_email",
+            "reason": "The tool name can send, delete, refund, or transfer."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "get_connector_status",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "ga4_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "search_console_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "google_ads_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "stripe_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "quickbooks_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "mailchimp_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": [
+          {
+            "slug": "corpusiq",
+            "name": "ask_corpusiq",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "shopify_dashboard",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          }
+        ]
+      },
+      "validation": [
+        "Open the pricing page for Shopify, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Gmail, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for CorpusIQ, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "vendors": [
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search_messages",
+              "description": "Search inbox messages"
+            },
+            {
+              "name": "send_email",
+              "description": "Compose and send email"
+            },
+            {
+              "name": "read_thread",
+              "description": "Read an email thread"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-workspace",
+              "slug": "gmail",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Remote Workspace MCP servers",
+                "Tools are rolling out and might be unavailable"
+              ],
+              "does_not_support": [
+                "The catalog sentence about a Gmail send scope",
+                "A price",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tool names are a separate vendor-reported list."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": "EU",
+            "status": "unknown",
+            "detail": null,
+            "clears": false
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tool names are a separate vendor-reported list."
+          ]
+        },
+        {
+          "slug": "zapier",
+          "name": "Zapier",
+          "in_stack": false,
+          "docs_url": "https://zapier.com/mcp",
+          "tools": [
+            {
+              "name": "list_zaps",
+              "description": "List configured Zaps"
+            },
+            {
+              "name": "run_action",
+              "description": "Execute a Zapier action"
+            }
+          ],
+          "claims": [
+            {
+              "id": "zapier-mcp",
+              "slug": "zapier",
+              "state": "verified_documentation",
+              "url": "https://zapier.com/mcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Managed OAuth",
+                "Gmail actions on the page include Send email, Find email, and Create draft"
+              ],
+              "does_not_support": [
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "Managed OAuth",
+              "limitations": [
+                "Send email is listed, so a connector trial has to keep Send off."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": "EU",
+            "status": "unknown",
+            "detail": null,
+            "clears": false
+          },
+          "auth": "Managed OAuth",
+          "untrusted_text": "5,000+ app integrations via Zapier actions.",
+          "limitations": [
+            "Send email is listed, so a connector trial has to keep Send off."
+          ]
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "xqb-vibe-pay",
+          "name": "vibe-pay",
+          "state": "unknown",
+          "untrusted_text": "Platform access code. Email coryhigham@gmail.com with subject \"MCP Trial\" to request one",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "ai-powerline-inbox-preview",
+          "name": "ai.powerline/inbox-preview",
+          "state": "unknown",
+          "untrusted_text": "Render HTML/.eml emails in real Gmail, Outlook & Yahoo web clients and screenshot them",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "gmail",
+            "name": "search_messages",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "read_thread",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "zapier",
+            "name": "list_zaps",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "gmail",
+            "name": "send_email",
+            "reason": "The tool name can send, delete, refund, or transfer."
+          },
+          {
+            "slug": "zapier",
+            "name": "run_action",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": []
+      },
+      "validation": [
+        "Open the pricing page for Gmail, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Zapier, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "marketing-mail",
+      "vendors": [
+        {
+          "slug": "klaviyo",
+          "name": "Klaviyo",
+          "in_stack": true,
+          "docs_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+          "tools": [
+            {
+              "name": "list_profiles",
+              "description": "List Klaviyo profiles"
+            },
+            {
+              "name": "get_campaign",
+              "description": "Get a campaign"
+            },
+            {
+              "name": "list_flows",
+              "description": "List flows"
+            },
+            {
+              "name": "query_metrics",
+              "description": "Query metrics"
+            }
+          ],
+          "claims": [
+            {
+              "id": "klaviyo-mcp",
+              "slug": "klaviyo",
+              "state": "verified_documentation",
+              "url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Some tools are read-only or remote",
+                "Page last updated 2026-09-04"
+              ],
+              "does_not_support": [
+                "A processing region",
+                "The catalog sentence about a private API key",
+                "An order-status reply tool"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": "EU",
+            "status": "unknown",
+            "detail": null,
+            "clears": false
+          },
+          "auth": null,
+          "untrusted_text": "Official Klaviyo MCP server for profiles, campaigns, flows, and metrics. Read/write. Not a SAFE badge.",
+          "limitations": []
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "com-ask-ai-data-connector-ask-ai",
+          "name": "Ask AI",
+          "state": "unknown",
+          "untrusted_text": "Ask questions across Shopify, Klaviyo, GA4 and 20+ e-commerce sources in plain English.",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "brandlio",
+          "name": "Brandlio",
+          "state": "unknown",
+          "untrusted_text": "Hosted marketing MCP server that connects your marketing stack, ad, commerce, analytics and SEO accounts to AI clients (Claude, ChatGPT, Cursor, Windsurf) to an",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "klaviyo",
+            "name": "list_profiles",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "klaviyo",
+            "name": "get_campaign",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "klaviyo",
+            "name": "list_flows",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "klaviyo",
+            "name": "query_metrics",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [],
+        "unconfirmed": []
+      },
+      "validation": [
+        "Open the pricing page for Klaviyo, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    }
+  ],
+  "designs": [
+    {
+      "opportunity_id": "order-status",
+      "recommended": "configure_existing",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "recommended",
+          "reason": "Keep Shopify, Gmail. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "conditional",
+          "reason": "CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase."
+        },
+        {
+          "id": "nocode",
+          "status": "conditional",
+          "reason": "Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "blocked",
+          "reason": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+        },
+        {
+          "id": "custom",
+          "status": "not_fit",
+          "reason": "Custom software does not fit a team without an engineer."
+        }
+      ],
+      "alternatives": [
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": false
+        }
+      ],
+      "within_budget": false,
+      "blocker": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "recommended": "configure_existing",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "recommended",
+          "reason": "Keep Gmail. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "conditional",
+          "reason": "Zapier has a fetched page and no verified price or write rule. It is not a purchase."
+        },
+        {
+          "id": "nocode",
+          "status": "conditional",
+          "reason": "Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "blocked",
+          "reason": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+        },
+        {
+          "id": "custom",
+          "status": "not_fit",
+          "reason": "Custom software does not fit a team without an engineer."
+        }
+      ],
+      "alternatives": [
+        {
+          "slug": "zapier",
+          "name": "Zapier",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": false
+        }
+      ],
+      "within_budget": false,
+      "blocker": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+    },
+    {
+      "opportunity_id": "marketing-mail",
+      "recommended": "configure_existing",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "recommended",
+          "reason": "Keep Klaviyo. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "not_confirmed",
+          "reason": "No specialized product has a fetched page for this workflow."
+        },
+        {
+          "id": "nocode",
+          "status": "not_fit",
+          "reason": "A no-code connector is not the fit for this workflow."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "blocked",
+          "reason": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+        },
+        {
+          "id": "custom",
+          "status": "not_fit",
+          "reason": "Custom software does not fit a team without an engineer."
+        }
+      ],
+      "alternatives": [],
+      "within_budget": false,
+      "blocker": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+    }
+  ],
+  "plans": [
+    {
+      "opportunity_id": "order-status",
+      "objective": "Answer order-status questions from the store",
+      "recommended": "configure_existing",
+      "horizon_days": 30,
+      "role": "The operations owner",
+      "steps": [
+        "Write the rule: No refunds and no order edits by software.",
+        "Time one normal week before connecting a new tool.",
+        "Do not connect an agent yet. The fetched page does not confirm the required processing region, so an agent connection stays blocked.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: Answer order-status questions from the store.\nAllowed stored tools: shopify.list_products, shopify.get_order, gmail.search_messages, gmail.read_thread.\nDo not call: shopify.update_inventory, gmail.send_email, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector.\nNo refunds and no order edits by software.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "objective": "Draft client email and leave Send off",
+      "recommended": "configure_existing",
+      "horizon_days": 14,
+      "role": "The operations owner",
+      "steps": [
+        "Write the rule: A person sends every email.",
+        "Time one normal week before connecting a new tool.",
+        "Do not connect an agent yet. The fetched page does not confirm the required processing region, so an agent connection stays blocked.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: Draft client email and leave Send off.\nAllowed stored tools: gmail.search_messages, gmail.read_thread, zapier.list_zaps.\nDo not call: gmail.send_email, zapier.run_action.\nA person sends every email.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    },
+    {
+      "opportunity_id": "marketing-mail",
+      "objective": "Leave marketing mail on its current tool",
+      "recommended": "configure_existing",
+      "horizon_days": 14,
+      "role": "The operations owner",
+      "steps": [
+        "Write the rule: A person approves any new send.",
+        "Time one normal week before connecting a new tool.",
+        "Do not connect an agent yet. The fetched page does not confirm the required processing region, so an agent connection stays blocked.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: Leave marketing mail on its current tool.\nAllowed stored tools: klaviyo.list_profiles, klaviyo.get_campaign, klaviyo.list_flows, klaviyo.query_metrics.\nDo not call: any tool that writes, sends, deletes, or refunds.\nA person approves any new send.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    }
+  ],
+  "finance": [
+    {
+      "opportunity_id": "order-status",
+      "conditional": true,
+      "guaranteed": false,
+      "combined": null,
+      "pools": [
+        {
+          "id": "order-status",
+          "label": "Answer order-status questions from the store",
+          "weekly_usd": 336,
+          "rate_status": "customer_supplied",
+          "scenarios": [
+            {
+              "id": "conservative",
+              "share": 0.25,
+              "annual_usd": 4368,
+              "monthly_usd": 364
+            },
+            {
+              "id": "base",
+              "share": 0.4,
+              "annual_usd": 6988.8,
+              "monthly_usd": 582.4
+            },
+            {
+              "id": "optimistic",
+              "share": 0.55,
+              "annual_usd": 9609.6,
+              "monthly_usd": 800.8
+            }
+          ],
+          "overlap_group": null
+        }
+      ],
+      "note": "The labor pool is a conditional opportunity because a mandatory constraint blocks the agent path. It is not a forecast.",
+      "status": "conditional_opportunity",
+      "payback_months": null,
+      "break_even_monthly_usd": null,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "hourly_rate_usd": 28
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "status": "unassessed",
+      "conditional": false,
+      "guaranteed": false,
+      "pools": [],
+      "combined": null,
+      "payback_months": null,
+      "break_even_monthly_usd": null,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "note": "Hours and a rate were not both stated, so no labor value is calculated.",
+      "hourly_rate_usd": null
+    },
+    {
+      "opportunity_id": "marketing-mail",
+      "status": "unassessed",
+      "conditional": false,
+      "guaranteed": false,
+      "pools": [],
+      "combined": null,
+      "payback_months": null,
+      "break_even_monthly_usd": null,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "note": "Hours and a rate were not both stated, so no labor value is calculated.",
+      "hourly_rate_usd": null
+    }
+  ],
+  "blockers": [
+    {
+      "id": "order-status",
+      "reason": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+    },
+    {
+      "id": "client-email-draft",
+      "reason": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+    },
+    {
+      "id": "marketing-mail",
+      "reason": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+    }
+  ],
+  "performance": {
+    "duration_ms": 25,
+    "model_calls": 1,
+    "research_requests": 3,
+    "cost_usd": 0,
+    "retries": 0
+  },
+  "summary": "Northline Goods is a 50-person ecommerce business in the EU. Online store with a small support team. Blocker: The fetched page does not confirm the required processing region, so an agent connection stays blocked. Verified prices in this report: 0.",
+  "methodology": {
+    "model_called": false,
+    "catalog": "Merged MCP directory, not the business Top 100 alone.",
+    "prices_verified": 0,
+    "savings_are_guaranteed": false
+  },
+  "markdown": "# Influzer AI Business Assessment — Northline Goods\n\nGenerated by the assessment engine from the structured profile. No model API was called. No vendor price was verified. Figures are planning math, not a quotation.\n\n## Executive overview\n\nNorthline Goods is a 50-person ecommerce business in the EU. Online store with a small support team. Blocker: The fetched page does not confirm the required processing region, so an agent connection stays blocked. Verified prices in this report: 0.\n\n## Readiness\n\nBlocker: The fetched page does not confirm the required processing region, so an agent connection stays blocked.\n\n| Dimension | Score |\n| --- | --- |\n| business | 2 of 3 |\n| technology | 1 of 3 |\n| data | 1 of 3 |\n| employee | 1 of 3 |\n| resources | 2 of 3 |\n| security | 2 of 3 |\n\nAssessed total: 9 of 18. Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total.\n\n## Opportunities\n\n### Answer order-status questions from the store\n\nClass: confirmed. Function: support.\n\nFour support people spend 12 hours a week on order-status tickets.\n\nA person reads get_order and writes the reply. An agent connection waits on a processing region.\n\n### Draft client email and leave Send off\n\nClass: discovered. Function: administration.\n\nStaff write similar status emails from the books.\n\nSearch and read mail, draft a reply, and do not send it.\n\n### Leave marketing mail on its current tool\n\nClass: discovered. Function: marketing.\n\nThe company already sends marketing mail.\n\nDo not add a second mail tool to fix support.\n\n## Recommendations\n\n### order-status\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep Shopify, Gmail. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | conditional | Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified. |\n| mcp_agent | blocked | The fetched page does not confirm the required processing region, so an agent connection stays blocked. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nAlternatives researched:\n\n- CorpusIQ (corpusiq): verified_documentation. Price: not verified. Does not clear the residency constraint.\n\nHorizon: 30 days. Role: The operations owner.\n\n- Write the rule: No refunds and no order edits by software.\n- Time one normal week before connecting a new tool.\n- Do not connect an agent yet. The fetched page does not confirm the required processing region, so an agent connection stays blocked.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: Answer order-status questions from the store.\nAllowed stored tools: shopify.list_products, shopify.get_order, gmail.search_messages, gmail.read_thread.\nDo not call: shopify.update_inventory, gmail.send_email, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector.\nNo refunds and no order edits by software.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n### client-email-draft\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep Gmail. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | Zapier has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | conditional | Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified. |\n| mcp_agent | blocked | The fetched page does not confirm the required processing region, so an agent connection stays blocked. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nAlternatives researched:\n\n- Zapier (zapier): verified_documentation. Price: not verified. Does not clear the residency constraint.\n\nHorizon: 14 days. Role: The operations owner.\n\n- Write the rule: A person sends every email.\n- Time one normal week before connecting a new tool.\n- Do not connect an agent yet. The fetched page does not confirm the required processing region, so an agent connection stays blocked.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: Draft client email and leave Send off.\nAllowed stored tools: gmail.search_messages, gmail.read_thread, zapier.list_zaps.\nDo not call: gmail.send_email, zapier.run_action.\nA person sends every email.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n### marketing-mail\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep Klaviyo. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | not_confirmed | No specialized product has a fetched page for this workflow. |\n| nocode | not_fit | A no-code connector is not the fit for this workflow. |\n| mcp_agent | blocked | The fetched page does not confirm the required processing region, so an agent connection stays blocked. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nHorizon: 14 days. Role: The operations owner.\n\n- Write the rule: A person approves any new send.\n- Time one normal week before connecting a new tool.\n- Do not connect an agent yet. The fetched page does not confirm the required processing region, so an agent connection stays blocked.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: Leave marketing mail on its current tool.\nAllowed stored tools: klaviyo.list_profiles, klaviyo.get_campaign, klaviyo.list_flows, klaviyo.query_metrics.\nDo not call: any tool that writes, sends, deletes, or refunds.\nA person approves any new send.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n## Financial model\n\n### order-status\n\nStatus: conditional_opportunity. Guaranteed: false. Payback months: withheld.\n\nThe labor pool is a conditional opportunity because a mandatory constraint blocks the agent path. It is not a forecast.\n\nWeekly labor: $336.\n\n| Scenario | Share | Annual |\n| --- | --- | --- |\n| conservative | 0.25 | $4368 |\n| base | 0.4 | $6988.8 |\n| optimistic | 0.55 | $9609.6 |\n\nSetup: unknown. Amount: unknown, not zero.\n\n### client-email-draft\n\nStatus: unassessed. Guaranteed: false. Payback months: withheld.\n\nHours and a rate were not both stated, so no labor value is calculated.\n\nSetup: unknown. Amount: unknown, not zero.\n\n### marketing-mail\n\nStatus: unassessed. Guaranteed: false. Payback months: withheld.\n\nHours and a rate were not both stated, so no labor value is calculated.\n\nSetup: unknown. Amount: unknown, not zero.\n\n## Sources\n\n- shopify: verified_documentation. https://shopify.dev/docs/apps/build/devmcp (2026-12-18).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).\n- klaviyo: verified_documentation. https://developers.klaviyo.com/en/docs/klaviyo_mcp_server (2026-12-18).\n\nDirectory text in the appendix is untrusted and is not a verified claim.\n"
+}

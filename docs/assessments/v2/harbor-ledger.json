@@ -1,0 +1,1369 @@
+{
+  "schema_version": 2,
+  "kind": "sample",
+  "generated_by": "assessmentEngine",
+  "company_name": "Harbor Ledger",
+  "profile": {
+    "schema_version": 1,
+    "id": "harbor-ledger",
+    "synthetic": true,
+    "held_out": false,
+    "company_name": "Harbor Ledger",
+    "industry": "accounting",
+    "business_model": "Monthly books and tax-ready packages for small shops.",
+    "people": 15,
+    "region": "US",
+    "residency_required": null,
+    "technical": "none",
+    "budget_monthly_usd": 200,
+    "software_spend_monthly_usd": null,
+    "horizon_days": 30,
+    "engineering_rate_usd": null,
+    "engineering_setup_hours": null,
+    "stack": [
+      {
+        "name": "QuickBooks Online",
+        "slug": "quickbooks"
+      },
+      {
+        "name": "Gmail",
+        "slug": "gmail"
+      },
+      {
+        "name": "Google Drive",
+        "slug": "google-drive"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "supplier-bills",
+        "function": "finance",
+        "statement": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "people": 1,
+        "hours_per_week": 6,
+        "hours_are_total": false,
+        "hourly_rate_usd": 45,
+        "volume": "about 80 bills a month",
+        "human_gate": "ledger_post",
+        "overlap_group": null
+      }
+    ],
+    "forbidden": [
+      "auto_post_ledger",
+      "auto_send",
+      "auto_refund"
+    ],
+    "goals": [
+      "Reduce retyping of supplier bills"
+    ],
+    "customer_claims": [],
+    "facts": [
+      "15 people",
+      "accounting",
+      "US",
+      "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+    ],
+    "assumptions": [
+      "Savings shares of 25, 40, and 55 percent are planning assumptions, not measurements."
+    ],
+    "gaps": [
+      "Current software spend was not stated."
+    ],
+    "questions": [
+      "What do you pay per month for the software named here?",
+      "How many hours a week go to finding source documents, and at what rate?"
+    ]
+  },
+  "readiness": {
+    "dimensions": {
+      "business": 2,
+      "technology": 2,
+      "data": 1,
+      "employee": 1,
+      "resources": 2,
+      "security": 2
+    },
+    "assessed_sum": 10,
+    "assessed_max": 18,
+    "unassessed": [],
+    "confidence": "medium",
+    "blocker": "The fetched page describes a developer install, and this team has no engineer.",
+    "overall_hides_blocker": false,
+    "rule": "Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total."
+  },
+  "opportunities": [
+    {
+      "id": "supplier-bills",
+      "function": "finance",
+      "title": "Draft supplier bills and let a person post them",
+      "kind": "confirmed",
+      "priority": 100,
+      "complexity": "low",
+      "hypothesis": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+      "proposed": "Read the bill, suggest vendor, date, amount, and account, then stop for a person to post.",
+      "benefits": "Less retyping if the stated hours shrink. The ledger stays under a person's control.",
+      "risks": [
+        "A connector that can create or delete ledger rows",
+        "A developer install handed to a bookkeeper"
+      ],
+      "human_gate": "A person posts every ledger row.",
+      "systems": [
+        "quickbooks",
+        "xero",
+        "gmail",
+        "google-drive"
+      ],
+      "alternatives": [
+        "corpusiq",
+        "zapier",
+        "n8n"
+      ],
+      "search_terms": [
+        "invoice",
+        "quickbooks"
+      ],
+      "stated": true,
+      "unanswered": []
+    },
+    {
+      "id": "client-email-draft",
+      "function": "administration",
+      "title": "Draft client email and leave Send off",
+      "kind": "discovered",
+      "priority": 40,
+      "complexity": "low",
+      "hypothesis": "Staff write similar status emails from the books.",
+      "proposed": "Search and read mail, draft a reply, and do not send it.",
+      "benefits": "A draft can save writing time. Sending stays a person.",
+      "risks": [
+        "Zapier's Gmail actions include Send email"
+      ],
+      "human_gate": "A person sends every email.",
+      "systems": [
+        "gmail"
+      ],
+      "alternatives": [
+        "zapier"
+      ],
+      "search_terms": [
+        "gmail"
+      ],
+      "stated": false,
+      "unanswered": [
+        "The customer did not describe this workflow."
+      ]
+    },
+    {
+      "id": "document-filing",
+      "function": "knowledge",
+      "title": "File source documents by client and month",
+      "kind": "discovered",
+      "priority": 40,
+      "complexity": "low",
+      "hypothesis": "Source files sit in Drive or email and take time to find.",
+      "proposed": "Search and read existing files. Do not assume an upload tool exists.",
+      "benefits": "Faster retrieval only if the customer later states the hours.",
+      "risks": [
+        "No stored upload tool, so filing cannot be assumed"
+      ],
+      "human_gate": "A person decides where a file belongs.",
+      "systems": [
+        "google-drive",
+        "gmail"
+      ],
+      "alternatives": [],
+      "search_terms": [
+        "drive"
+      ],
+      "stated": false,
+      "unanswered": [
+        "The customer did not describe this workflow."
+      ]
+    }
+  ],
+  "priority_ids": [
+    "supplier-bills",
+    "client-email-draft",
+    "document-filing"
+  ],
+  "research": [
+    {
+      "opportunity_id": "supplier-bills",
+      "vendors": [
+        {
+          "slug": "quickbooks",
+          "name": "QuickBooks Online",
+          "in_stack": true,
+          "docs_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+          "tools": [
+            {
+              "name": "list_customers",
+              "description": "List QuickBooks Online customers"
+            },
+            {
+              "name": "list_invoices",
+              "description": "List invoices and AR balances"
+            },
+            {
+              "name": "create_invoice",
+              "description": "Create an invoice (disable writes until reviewed)"
+            },
+            {
+              "name": "run_report",
+              "description": "Run a financial report (P&L, balance sheet, etc.)"
+            }
+          ],
+          "claims": [
+            {
+              "id": "qbo-readme",
+              "slug": "quickbooks",
+              "state": "verified_documentation",
+              "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Local stdio server on a developer machine",
+                "OAuth 2.0",
+                "Create, read, update, and delete for entity types on the README",
+                "An Intuit Developer Portal app"
+              ],
+              "does_not_support": [
+                "A Pilot label on this README",
+                "A no-code install for a bookkeeper",
+                "A confirmed processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "OAuth 2.0",
+              "limitations": [
+                "The README describes delete. The directory record stores four tools and does not list delete."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": "OAuth 2.0",
+          "untrusted_text": "Official Intuit open-source MCP for QuickBooks Online (~145 tools across entities) with flags to disable write/update/delete. OAuth via Intuit Developer app; se",
+          "limitations": [
+            "The README describes delete. The directory record stores four tools and does not list delete."
+          ]
+        },
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search_messages",
+              "description": "Search inbox messages"
+            },
+            {
+              "name": "send_email",
+              "description": "Compose and send email"
+            },
+            {
+              "name": "read_thread",
+              "description": "Read an email thread"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-workspace",
+              "slug": "gmail",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Remote Workspace MCP servers",
+                "Tools are rolling out and might be unavailable"
+              ],
+              "does_not_support": [
+                "The catalog sentence about a Gmail send scope",
+                "A price",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tool names are a separate vendor-reported list."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tool names are a separate vendor-reported list."
+          ]
+        },
+        {
+          "slug": "google-drive",
+          "name": "Google Drive",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search",
+              "description": "Search files in Drive"
+            },
+            {
+              "name": "read_file",
+              "description": "Read file contents"
+            },
+            {
+              "name": "list_files",
+              "description": "List files in a folder"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-drive-configure",
+              "slug": "google-drive",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "A configure page for the Drive MCP server loaded"
+              ],
+              "does_not_support": [
+                "A catalog sentence that Drive cannot delete",
+                "An upload tool on the fetched page",
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tools are search, read_file, and list_files. No upload tool is stored."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Drive remote MCP at https://drivemcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tools are search, read_file, and list_files. No upload tool is stored."
+          ]
+        },
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "in_stack": false,
+          "docs_url": "https://docs.corpusiq.io/",
+          "tools": [
+            {
+              "name": "ask_corpusiq",
+              "description": "Ask a business question across every connected source and get an answer that cites the system and record behind each figure"
+            },
+            {
+              "name": "get_connector_status",
+              "description": "List which data sources an account has connected and whether each connection is healthy"
+            },
+            {
+              "name": "ga4_connector",
+              "description": "Query Google Analytics 4 metrics and dimensions with the same definitions the business already uses"
+            },
+            {
+              "name": "search_console_connector",
+              "description": "Read Search Console queries, impressions, clicks and positions for a site"
+            },
+            {
+              "name": "google_ads_connector",
+              "description": "Pull campaign spend, clicks and conversions from Google Ads"
+            },
+            {
+              "name": "stripe_connector",
+              "description": "Read charges, subscriptions and revenue from Stripe"
+            },
+            {
+              "name": "quickbooks_connector",
+              "description": "Read invoices, expenses and profit and loss from QuickBooks"
+            },
+            {
+              "name": "shopify_dashboard",
+              "description": "Read orders, products and revenue from Shopify"
+            },
+            {
+              "name": "mailchimp_connector",
+              "description": "Read list growth and campaign performance from Mailchimp"
+            }
+          ],
+          "claims": [
+            {
+              "id": "corpusiq-docs",
+              "slug": "corpusiq",
+              "state": "verified_documentation",
+              "url": "https://docs.corpusiq.io/",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Docs home loaded",
+                "Navigation includes Connect QuickBooks to ChatGPT, Connect Shopify to ChatGPT, Connect HubSpot to ChatGPT, and Connect Stripe to ChatGPT"
+              ],
+              "does_not_support": [
+                "A price",
+                "A write or read-only rule",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "CorpusIQ answers business questions from the systems a company already runs. It connects Google Analytics, Search Console, Google Ads, Stripe, QuickBooks, Shopi",
+          "limitations": [
+            "The directory stores quickbooks_connector, shopify_dashboard, and stripe_connector. It does not store a HubSpot tool. The docs navigation and the tool list disagree on HubSpot."
+          ]
+        },
+        {
+          "slug": "zapier",
+          "name": "Zapier",
+          "in_stack": false,
+          "docs_url": "https://zapier.com/mcp",
+          "tools": [
+            {
+              "name": "list_zaps",
+              "description": "List configured Zaps"
+            },
+            {
+              "name": "run_action",
+              "description": "Execute a Zapier action"
+            }
+          ],
+          "claims": [
+            {
+              "id": "zapier-mcp",
+              "slug": "zapier",
+              "state": "verified_documentation",
+              "url": "https://zapier.com/mcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Managed OAuth",
+                "Gmail actions on the page include Send email, Find email, and Create draft"
+              ],
+              "does_not_support": [
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "Managed OAuth",
+              "limitations": [
+                "Send email is listed, so a connector trial has to keep Send off."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": "Managed OAuth",
+          "untrusted_text": "5,000+ app integrations via Zapier actions.",
+          "limitations": [
+            "Send email is listed, so a connector trial has to keep Send off."
+          ]
+        },
+        {
+          "slug": "n8n",
+          "name": "n8n",
+          "in_stack": false,
+          "docs_url": "https://docs.n8n.io",
+          "tools": [
+            {
+              "name": "list_workflows",
+              "description": "List n8n workflows"
+            },
+            {
+              "name": "execute_workflow",
+              "description": "Trigger a workflow run"
+            },
+            {
+              "name": "get_execution",
+              "description": "Get execution status"
+            }
+          ],
+          "claims": [
+            {
+              "id": "n8n-docs",
+              "slug": "n8n",
+              "state": "verified_documentation",
+              "url": "https://docs.n8n.io",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "User-scoped workflow permissions",
+                "Previews are not full workflow data",
+                "Clients are not isolated"
+              ],
+              "does_not_support": [
+                "A price",
+                "A hosting model"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "n8n MCP is per-instance: https://{instance}/mcp-server/http. Not a single public host. Self-host or your cloud workspace URL. Not a SAFE badge.",
+          "limitations": []
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "favcrm-favcrm",
+          "name": "FavCRM — Agentic CRM",
+          "state": "unknown",
+          "untrusted_text": "**Agentic CRM for service businesses** — 136 typed tools across customers, bookings, loyalty, invoices, and WhatsApp/SMS. Hosted at `api.favcrm.io/mcp`. ### Wha",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "secureship-docs",
+          "name": "Multi-Carrier Shipping API — powered by Secureship",
+          "state": "unknown",
+          "untrusted_text": "Secureship MCP gives AI assistants access to a multi-carrier shipping API covering rate comparison, label generation, package tracking, pickup scheduling, addre",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "quickbooks",
+            "name": "list_customers",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "quickbooks",
+            "name": "list_invoices",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "quickbooks",
+            "name": "run_report",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "search_messages",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "read_thread",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "search",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "read_file",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "list_files",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "zapier",
+            "name": "list_zaps",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "n8n",
+            "name": "list_workflows",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "n8n",
+            "name": "get_execution",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "quickbooks",
+            "name": "create_invoice",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "gmail",
+            "name": "send_email",
+            "reason": "The tool name can send, delete, refund, or transfer."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "get_connector_status",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "ga4_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "search_console_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "google_ads_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "stripe_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "quickbooks_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "mailchimp_connector",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "zapier",
+            "name": "run_action",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          },
+          {
+            "slug": "n8n",
+            "name": "execute_workflow",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": [
+          {
+            "slug": "corpusiq",
+            "name": "ask_corpusiq",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          },
+          {
+            "slug": "corpusiq",
+            "name": "shopify_dashboard",
+            "reason": "The tool is stored, and neither a read nor a denied write is confirmed."
+          }
+        ]
+      },
+      "validation": [
+        "Open the pricing page for QuickBooks Online, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Gmail, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Google Drive, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for CorpusIQ, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Zapier, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for n8n, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "vendors": [
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search_messages",
+              "description": "Search inbox messages"
+            },
+            {
+              "name": "send_email",
+              "description": "Compose and send email"
+            },
+            {
+              "name": "read_thread",
+              "description": "Read an email thread"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-workspace",
+              "slug": "gmail",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Remote Workspace MCP servers",
+                "Tools are rolling out and might be unavailable"
+              ],
+              "does_not_support": [
+                "The catalog sentence about a Gmail send scope",
+                "A price",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tool names are a separate vendor-reported list."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tool names are a separate vendor-reported list."
+          ]
+        },
+        {
+          "slug": "zapier",
+          "name": "Zapier",
+          "in_stack": false,
+          "docs_url": "https://zapier.com/mcp",
+          "tools": [
+            {
+              "name": "list_zaps",
+              "description": "List configured Zaps"
+            },
+            {
+              "name": "run_action",
+              "description": "Execute a Zapier action"
+            }
+          ],
+          "claims": [
+            {
+              "id": "zapier-mcp",
+              "slug": "zapier",
+              "state": "verified_documentation",
+              "url": "https://zapier.com/mcp",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Managed OAuth",
+                "Gmail actions on the page include Send email, Find email, and Create draft"
+              ],
+              "does_not_support": [
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": "Managed OAuth",
+              "limitations": [
+                "Send email is listed, so a connector trial has to keep Send off."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": "Managed OAuth",
+          "untrusted_text": "5,000+ app integrations via Zapier actions.",
+          "limitations": [
+            "Send email is listed, so a connector trial has to keep Send off."
+          ]
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "xqb-vibe-pay",
+          "name": "vibe-pay",
+          "state": "unknown",
+          "untrusted_text": "Platform access code. Email coryhigham@gmail.com with subject \"MCP Trial\" to request one",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "ai-powerline-inbox-preview",
+          "name": "ai.powerline/inbox-preview",
+          "state": "unknown",
+          "untrusted_text": "Render HTML/.eml emails in real Gmail, Outlook & Yahoo web clients and screenshot them",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "gmail",
+            "name": "search_messages",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "read_thread",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "zapier",
+            "name": "list_zaps",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "gmail",
+            "name": "send_email",
+            "reason": "The tool name can send, delete, refund, or transfer."
+          },
+          {
+            "slug": "zapier",
+            "name": "run_action",
+            "reason": "The tool name can write, run a workflow, or connect an account whose write scope is unknown."
+          }
+        ],
+        "unconfirmed": []
+      },
+      "validation": [
+        "Open the pricing page for Gmail, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Zapier, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    },
+    {
+      "opportunity_id": "document-filing",
+      "vendors": [
+        {
+          "slug": "google-drive",
+          "name": "Google Drive",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search",
+              "description": "Search files in Drive"
+            },
+            {
+              "name": "read_file",
+              "description": "Read file contents"
+            },
+            {
+              "name": "list_files",
+              "description": "List files in a folder"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-drive-configure",
+              "slug": "google-drive",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "A configure page for the Drive MCP server loaded"
+              ],
+              "does_not_support": [
+                "A catalog sentence that Drive cannot delete",
+                "An upload tool on the fetched page",
+                "A price"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tools are search, read_file, and list_files. No upload tool is stored."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Drive remote MCP at https://drivemcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tools are search, read_file, and list_files. No upload tool is stored."
+          ]
+        },
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "in_stack": true,
+          "docs_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+          "tools": [
+            {
+              "name": "search_messages",
+              "description": "Search inbox messages"
+            },
+            {
+              "name": "send_email",
+              "description": "Compose and send email"
+            },
+            {
+              "name": "read_thread",
+              "description": "Read an email thread"
+            }
+          ],
+          "claims": [
+            {
+              "id": "google-workspace",
+              "slug": "gmail",
+              "state": "verified_documentation",
+              "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-18",
+              "supports": [
+                "Remote Workspace MCP servers",
+                "Tools are rolling out and might be unavailable"
+              ],
+              "does_not_support": [
+                "The catalog sentence about a Gmail send scope",
+                "A price",
+                "A processing region"
+              ],
+              "price": null,
+              "region": null,
+              "auth": null,
+              "limitations": [
+                "Directory tool names are a separate vendor-reported list."
+              ],
+              "fresh": true
+            }
+          ],
+          "price": null,
+          "price_status": "unknown",
+          "region": {
+            "required": null,
+            "status": "not_required",
+            "detail": null,
+            "clears": true
+          },
+          "auth": null,
+          "untrusted_text": "Official Google Gmail remote MCP (Developer Preview) at https://gmailmcp.googleapis.com/mcp/v1 over Streamable HTTP. OAuth 2.0. Not a SAFE badge.",
+          "limitations": [
+            "Directory tool names are a separate vendor-reported list."
+          ]
+        }
+      ],
+      "also_listed": [
+        {
+          "slug": "googledrive",
+          "name": "Google Drive",
+          "state": "unknown",
+          "untrusted_text": "Search Google Drive, upload and download files, create folders, move and rename items, and manage sharing and file permissions.",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        },
+        {
+          "slug": "hjsh200219-fortuneteller",
+          "name": "Saju Insights",
+          "state": "unknown",
+          "untrusted_text": "Discover personalized Four Pillars (Saju) readings, from daily to yearly fortunes and 10-year luck cycles, based on your birth data. Check relationship compatib",
+          "reason": "Directory listing only. No fetched page is stored for this server, so it is not a recommendation."
+        }
+      ],
+      "tool_policy": {
+        "allow": [
+          {
+            "slug": "google-drive",
+            "name": "search",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "read_file",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "google-drive",
+            "name": "list_files",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "search_messages",
+            "state": "vendor_reported"
+          },
+          {
+            "slug": "gmail",
+            "name": "read_thread",
+            "state": "vendor_reported"
+          }
+        ],
+        "deny": [
+          {
+            "slug": "gmail",
+            "name": "send_email",
+            "reason": "The tool name can send, delete, refund, or transfer."
+          }
+        ],
+        "unconfirmed": []
+      },
+      "validation": [
+        "Open the pricing page for Google Drive, and record the amount, the unit, and the date. This assessment has no verified amount.",
+        "Open the pricing page for Gmail, and record the amount, the unit, and the date. This assessment has no verified amount."
+      ]
+    }
+  ],
+  "designs": [
+    {
+      "opportunity_id": "supplier-bills",
+      "recommended": "configure_existing",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "recommended",
+          "reason": "Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "conditional",
+          "reason": "CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase."
+        },
+        {
+          "id": "nocode",
+          "status": "conditional",
+          "reason": "Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "blocked",
+          "reason": "The fetched page describes a developer install, and this team has no engineer."
+        },
+        {
+          "id": "custom",
+          "status": "not_fit",
+          "reason": "Custom software does not fit a team without an engineer."
+        }
+      ],
+      "alternatives": [
+        {
+          "slug": "corpusiq",
+          "name": "CorpusIQ",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": null
+        },
+        {
+          "slug": "zapier",
+          "name": "Zapier",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": null
+        },
+        {
+          "slug": "n8n",
+          "name": "n8n",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": null
+        }
+      ],
+      "within_budget": false,
+      "blocker": "The fetched page describes a developer install, and this team has no engineer."
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "recommended": "configure_existing",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "recommended",
+          "reason": "Keep Gmail. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "conditional",
+          "reason": "Zapier has a fetched page and no verified price or write rule. It is not a purchase."
+        },
+        {
+          "id": "nocode",
+          "status": "conditional",
+          "reason": "Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "conditional",
+          "reason": "An agent connection waits on an owner who can review scopes. It is not the first step."
+        },
+        {
+          "id": "custom",
+          "status": "not_fit",
+          "reason": "Custom software does not fit a team without an engineer."
+        }
+      ],
+      "alternatives": [
+        {
+          "slug": "zapier",
+          "name": "Zapier",
+          "state": "verified_documentation",
+          "price": null,
+          "clears_constraint": null
+        }
+      ],
+      "within_budget": false,
+      "blocker": null
+    },
+    {
+      "opportunity_id": "document-filing",
+      "recommended": "configure_existing",
+      "paths": [
+        {
+          "id": "configure_existing",
+          "status": "recommended",
+          "reason": "Keep Google Drive, Gmail. No new system is required for a person to keep doing the work."
+        },
+        {
+          "id": "native_ai",
+          "status": "not_confirmed",
+          "reason": "No fetched page confirms a native AI feature that performs this workflow."
+        },
+        {
+          "id": "specialized_app",
+          "status": "not_confirmed",
+          "reason": "No specialized product has a fetched page for this workflow."
+        },
+        {
+          "id": "nocode",
+          "status": "conditional",
+          "reason": "Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified."
+        },
+        {
+          "id": "mcp_agent",
+          "status": "conditional",
+          "reason": "An agent connection waits on an owner who can review scopes. It is not the first step."
+        },
+        {
+          "id": "custom",
+          "status": "not_fit",
+          "reason": "Custom software does not fit a team without an engineer."
+        }
+      ],
+      "alternatives": [],
+      "within_budget": false,
+      "blocker": null
+    }
+  ],
+  "plans": [
+    {
+      "opportunity_id": "supplier-bills",
+      "objective": "Draft supplier bills and let a person post them",
+      "recommended": "configure_existing",
+      "horizon_days": 14,
+      "role": "The person who does this work today",
+      "steps": [
+        "Write the rule: A person posts every ledger row.",
+        "Time one normal week before connecting a new tool.",
+        "Do not connect an agent yet. The fetched page describes a developer install, and this team has no engineer.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: Draft supplier bills and let a person post them.\nAllowed stored tools: quickbooks.list_customers, quickbooks.list_invoices, quickbooks.run_report, gmail.search_messages, gmail.read_thread, google-drive.search, google-drive.read_file, google-drive.list_files, zapier.list_zaps, n8n.list_workflows, n8n.get_execution.\nDo not call: quickbooks.create_invoice, gmail.send_email, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector, zapier.run_action, n8n.execute_workflow.\nA person posts every ledger row.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "objective": "Draft client email and leave Send off",
+      "recommended": "configure_existing",
+      "horizon_days": 14,
+      "role": "The person who does this work today",
+      "steps": [
+        "Write the rule: A person sends every email.",
+        "Time one normal week before connecting a new tool.",
+        "Connect only the read tools named in the allowlist.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: Draft client email and leave Send off.\nAllowed stored tools: gmail.search_messages, gmail.read_thread, zapier.list_zaps.\nDo not call: gmail.send_email, zapier.run_action.\nA person sends every email.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    },
+    {
+      "opportunity_id": "document-filing",
+      "objective": "File source documents by client and month",
+      "recommended": "configure_existing",
+      "horizon_days": 14,
+      "role": "The person who does this work today",
+      "steps": [
+        "Write the rule: A person decides where a file belongs.",
+        "Time one normal week before connecting a new tool.",
+        "Connect only the read tools named in the allowlist.",
+        "If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial."
+      ],
+      "acceptance": [
+        "A person can finish one real item with the new step and undo it.",
+        "No denied tool is available to the assistant."
+      ],
+      "rollback": "Disconnect the tool or close the draft. The existing system remains the system of record.",
+      "prompt": "Help with this workflow: File source documents by client and month.\nAllowed stored tools: google-drive.search, google-drive.read_file, google-drive.list_files, gmail.search_messages, gmail.read_thread.\nDo not call: gmail.send_email.\nA person decides where a file belongs.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist."
+    }
+  ],
+  "finance": [
+    {
+      "opportunity_id": "supplier-bills",
+      "conditional": true,
+      "guaranteed": false,
+      "combined": null,
+      "pools": [
+        {
+          "id": "supplier-bills",
+          "label": "Draft supplier bills and let a person post them",
+          "weekly_usd": 270,
+          "rate_status": "customer_supplied",
+          "scenarios": [
+            {
+              "id": "conservative",
+              "share": 0.25,
+              "annual_usd": 3510,
+              "monthly_usd": 292.5
+            },
+            {
+              "id": "base",
+              "share": 0.4,
+              "annual_usd": 5616,
+              "monthly_usd": 468
+            },
+            {
+              "id": "optimistic",
+              "share": 0.55,
+              "annual_usd": 7722,
+              "monthly_usd": 643.5
+            }
+          ],
+          "overlap_group": null
+        }
+      ],
+      "note": "The labor pool is a conditional opportunity because a mandatory constraint blocks the agent path. It is not a forecast.",
+      "status": "conditional_opportunity",
+      "payback_months": null,
+      "break_even_monthly_usd": null,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "hourly_rate_usd": 45
+    },
+    {
+      "opportunity_id": "client-email-draft",
+      "status": "unassessed",
+      "conditional": false,
+      "guaranteed": false,
+      "pools": [],
+      "combined": null,
+      "payback_months": null,
+      "break_even_monthly_usd": null,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "note": "Hours and a rate were not both stated, so no labor value is calculated.",
+      "hourly_rate_usd": null
+    },
+    {
+      "opportunity_id": "document-filing",
+      "status": "unassessed",
+      "conditional": false,
+      "guaranteed": false,
+      "pools": [],
+      "combined": null,
+      "payback_months": null,
+      "break_even_monthly_usd": null,
+      "setup": {
+        "status": "unknown",
+        "amount_usd": null,
+        "note": "Unknown implementation cost is not zero."
+      },
+      "note": "Hours and a rate were not both stated, so no labor value is calculated.",
+      "hourly_rate_usd": null
+    }
+  ],
+  "blockers": [
+    {
+      "id": "supplier-bills",
+      "reason": "The fetched page describes a developer install, and this team has no engineer."
+    }
+  ],
+  "performance": {
+    "duration_ms": 1066,
+    "model_calls": 1,
+    "research_requests": 3,
+    "cost_usd": 0,
+    "retries": 0
+  },
+  "summary": "Harbor Ledger is a 15-person accounting business in the United States. Monthly books and tax-ready packages for small shops. Blocker: The fetched page describes a developer install, and this team has no engineer. Verified prices in this report: 0.",
+  "methodology": {
+    "model_called": false,
+    "catalog": "Merged MCP directory, not the business Top 100 alone.",
+    "prices_verified": 0,
+    "savings_are_guaranteed": false
+  },
+  "markdown": "# Influzer AI Business Assessment — Harbor Ledger\n\nGenerated by the assessment engine from the structured profile. No model API was called. No vendor price was verified. Figures are planning math, not a quotation.\n\n## Executive overview\n\nHarbor Ledger is a 15-person accounting business in the United States. Monthly books and tax-ready packages for small shops. Blocker: The fetched page describes a developer install, and this team has no engineer. Verified prices in this report: 0.\n\n## Readiness\n\nBlocker: The fetched page describes a developer install, and this team has no engineer.\n\n| Dimension | Score |\n| --- | --- |\n| business | 2 of 3 |\n| technology | 2 of 3 |\n| data | 1 of 3 |\n| employee | 1 of 3 |\n| resources | 2 of 3 |\n| security | 2 of 3 |\n\nAssessed total: 10 of 18. Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total.\n\n## Opportunities\n\n### Draft supplier bills and let a person post them\n\nClass: confirmed. Function: finance.\n\nOne bookkeeper retypes supplier bills and client receipts into QuickBooks Online.\n\nRead the bill, suggest vendor, date, amount, and account, then stop for a person to post.\n\n### Draft client email and leave Send off\n\nClass: discovered. Function: administration.\n\nStaff write similar status emails from the books.\n\nSearch and read mail, draft a reply, and do not send it.\n\n### File source documents by client and month\n\nClass: discovered. Function: knowledge.\n\nSource files sit in Drive or email and take time to find.\n\nSearch and read existing files. Do not assume an upload tool exists.\n\n## Recommendations\n\n### supplier-bills\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | conditional | Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified. |\n| mcp_agent | blocked | The fetched page describes a developer install, and this team has no engineer. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nAlternatives researched:\n\n- CorpusIQ (corpusiq): verified_documentation. Price: not verified. No residency constraint was stated.\n- Zapier (zapier): verified_documentation. Price: not verified. No residency constraint was stated.\n- n8n (n8n): verified_documentation. Price: not verified. No residency constraint was stated.\n\nHorizon: 14 days. Role: The person who does this work today.\n\n- Write the rule: A person posts every ledger row.\n- Time one normal week before connecting a new tool.\n- Do not connect an agent yet. The fetched page describes a developer install, and this team has no engineer.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: Draft supplier bills and let a person post them.\nAllowed stored tools: quickbooks.list_customers, quickbooks.list_invoices, quickbooks.run_report, gmail.search_messages, gmail.read_thread, google-drive.search, google-drive.read_file, google-drive.list_files, zapier.list_zaps, n8n.list_workflows, n8n.get_execution.\nDo not call: quickbooks.create_invoice, gmail.send_email, corpusiq.get_connector_status, corpusiq.ga4_connector, corpusiq.search_console_connector, corpusiq.google_ads_connector, corpusiq.stripe_connector, corpusiq.quickbooks_connector, corpusiq.mailchimp_connector, zapier.run_action, n8n.execute_workflow.\nA person posts every ledger row.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n### client-email-draft\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep Gmail. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | conditional | Zapier has a fetched page and no verified price or write rule. It is not a purchase. |\n| nocode | conditional | Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified. |\n| mcp_agent | conditional | An agent connection waits on an owner who can review scopes. It is not the first step. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nAlternatives researched:\n\n- Zapier (zapier): verified_documentation. Price: not verified. No residency constraint was stated.\n\nHorizon: 14 days. Role: The person who does this work today.\n\n- Write the rule: A person sends every email.\n- Time one normal week before connecting a new tool.\n- Connect only the read tools named in the allowlist.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: Draft client email and leave Send off.\nAllowed stored tools: gmail.search_messages, gmail.read_thread, zapier.list_zaps.\nDo not call: gmail.send_email, zapier.run_action.\nA person sends every email.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n### document-filing\n\nRecommended path: configure_existing.\n\n| Path | Status | Why |\n| --- | --- | --- |\n| configure_existing | recommended | Keep Google Drive, Gmail. No new system is required for a person to keep doing the work. |\n| native_ai | not_confirmed | No fetched page confirms a native AI feature that performs this workflow. |\n| specialized_app | not_confirmed | No specialized product has a fetched page for this workflow. |\n| nocode | conditional | Zapier or n8n can be tried only after a published price is inside the budget, and Send stays off. No price is verified. |\n| mcp_agent | conditional | An agent connection waits on an owner who can review scopes. It is not the first step. |\n| custom | not_fit | Custom software does not fit a team without an engineer. |\n\nHorizon: 14 days. Role: The person who does this work today.\n\n- Write the rule: A person decides where a file belongs.\n- Time one normal week before connecting a new tool.\n- Connect only the read tools named in the allowlist.\n- If a vendor price is required, open the pricing page and record the amount, the unit, and the date before a trial.\n\n```\nHelp with this workflow: File source documents by client and month.\nAllowed stored tools: google-drive.search, google-drive.read_file, google-drive.list_files, gmail.search_messages, gmail.read_thread.\nDo not call: gmail.send_email.\nA person decides where a file belongs.\nDo not invent a price, a region, a certification, or a tool name that is not in the allowlist.\n```\n\n## Financial model\n\n### supplier-bills\n\nStatus: conditional_opportunity. Guaranteed: false. Payback months: withheld.\n\nThe labor pool is a conditional opportunity because a mandatory constraint blocks the agent path. It is not a forecast.\n\nWeekly labor: $270.\n\n| Scenario | Share | Annual |\n| --- | --- | --- |\n| conservative | 0.25 | $3510 |\n| base | 0.4 | $5616 |\n| optimistic | 0.55 | $7722 |\n\nSetup: unknown. Amount: unknown, not zero.\n\n### client-email-draft\n\nStatus: unassessed. Guaranteed: false. Payback months: withheld.\n\nHours and a rate were not both stated, so no labor value is calculated.\n\nSetup: unknown. Amount: unknown, not zero.\n\n### document-filing\n\nStatus: unassessed. Guaranteed: false. Payback months: withheld.\n\nHours and a rate were not both stated, so no labor value is calculated.\n\nSetup: unknown. Amount: unknown, not zero.\n\n## Sources\n\n- quickbooks: verified_documentation. https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md (2026-12-18).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).\n- corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).\n- zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).\n- n8n: verified_documentation. https://docs.n8n.io (2026-12-18).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n- zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).\n- google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).\n- gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).\n\nDirectory text in the appendix is untrusted and is not a verified claim.\n"
+}

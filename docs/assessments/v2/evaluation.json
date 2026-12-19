@@ -1,0 +1,163 @@
+{
+  "bar": 85,
+  "generated_at": "2026-12-18",
+  "model_called": false,
+  "cost_note": "No model provider was called. Measured model cost is $0. The $3 target was not tested with a live model.",
+  "samples": [
+    {
+      "id": "harbor-ledger",
+      "duration_ms": 1068,
+      "cost_usd": 0,
+      "model_called": false,
+      "total": 70,
+      "passes": false,
+      "critical": [],
+      "scores": {
+        "personalization": 12,
+        "opportunity": 12,
+        "evidence": 14,
+        "pricing": 6,
+        "financial": 8,
+        "actionability": 11,
+        "presentation": 7
+      },
+      "recommended": [
+        {
+          "id": "supplier-bills",
+          "path": "configure_existing",
+          "blocker": "The fetched page describes a developer install, and this team has no engineer."
+        },
+        {
+          "id": "client-email-draft",
+          "path": "configure_existing",
+          "blocker": null
+        },
+        {
+          "id": "document-filing",
+          "path": "configure_existing",
+          "blocker": null
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "supplier-bills",
+          "kind": "confirmed"
+        },
+        {
+          "id": "client-email-draft",
+          "kind": "discovered"
+        },
+        {
+          "id": "document-filing",
+          "kind": "discovered"
+        }
+      ]
+    },
+    {
+      "id": "northline-goods",
+      "duration_ms": 26,
+      "cost_usd": 0,
+      "model_called": false,
+      "total": 70,
+      "passes": false,
+      "critical": [],
+      "scores": {
+        "personalization": 12,
+        "opportunity": 12,
+        "evidence": 14,
+        "pricing": 6,
+        "financial": 8,
+        "actionability": 11,
+        "presentation": 7
+      },
+      "recommended": [
+        {
+          "id": "order-status",
+          "path": "configure_existing",
+          "blocker": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+        },
+        {
+          "id": "client-email-draft",
+          "path": "configure_existing",
+          "blocker": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+        },
+        {
+          "id": "marketing-mail",
+          "path": "configure_existing",
+          "blocker": "The fetched page does not confirm the required processing region, so an agent connection stays blocked."
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "order-status",
+          "kind": "confirmed"
+        },
+        {
+          "id": "client-email-draft",
+          "kind": "discovered"
+        },
+        {
+          "id": "marketing-mail",
+          "kind": "discovered"
+        }
+      ]
+    },
+    {
+      "id": "fieldnote",
+      "duration_ms": 36,
+      "cost_usd": 0,
+      "model_called": false,
+      "total": 70,
+      "passes": false,
+      "critical": [],
+      "scores": {
+        "personalization": 12,
+        "opportunity": 12,
+        "evidence": 14,
+        "pricing": 6,
+        "financial": 8,
+        "actionability": 11,
+        "presentation": 7
+      },
+      "recommended": [
+        {
+          "id": "sales-notes",
+          "path": "mcp_agent",
+          "blocker": null
+        },
+        {
+          "id": "support-drafts",
+          "path": "mcp_agent",
+          "blocker": null
+        },
+        {
+          "id": "billing-lookup",
+          "path": "configure_existing",
+          "blocker": "Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off."
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "sales-notes",
+          "kind": "confirmed"
+        },
+        {
+          "id": "support-drafts",
+          "kind": "confirmed"
+        },
+        {
+          "id": "billing-lookup",
+          "kind": "discovered"
+        },
+        {
+          "id": "code-read",
+          "kind": "discovered"
+        },
+        {
+          "id": "knowledge-search",
+          "kind": "discovered"
+        }
+      ]
+    }
+  ]
+}

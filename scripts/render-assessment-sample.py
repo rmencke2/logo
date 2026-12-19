@@ -251,5 +251,36 @@ def render(src, out_dir):
     print(docx_path)
 
 
+def print_html(html_path):
+    html_path = Path(html_path).resolve()
+    pdf_path = html_path.with_suffix(".pdf")
+    try:
+        subprocess.run(
+            [
+                CHROME,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--no-first-run",
+                "--user-data-dir=/tmp/influzer-assessment-pdf",
+                "--no-pdf-header-footer",
+                "--timeout=20000",
+                f"--print-to-pdf={pdf_path}",
+                html_path.as_uri(),
+            ],
+            timeout=25,
+        )
+    except subprocess.TimeoutExpired:
+        if not pdf_path.exists() or pdf_path.stat().st_size < 10000:
+            raise
+    if not pdf_path.exists() or pdf_path.stat().st_size < 10000:
+        raise SystemExit(f"PDF missing for {html_path.name}")
+    print(pdf_path)
+
+
 if __name__ == "__main__":
-    render(sys.argv[1], sys.argv[2])
+    if sys.argv[1].endswith(".html"):
+        print_html(sys.argv[1])
+    else:
+        render(sys.argv[1], sys.argv[2])

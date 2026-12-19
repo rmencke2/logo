@@ -159,4 +159,6 @@ The owner replaced the one-time assessment hypothesis of $499 with a $49 Influze
 
 The paid report is a personalized implementation plan: summary, readiness rubric, opportunities, stack, comparisons, investment, deterministic labor value, a 30/60/90 roadmap, playbooks, risks, and sources. The free preview is a real summary of the same inputs, not a truncated vendor list. The current ranker remains the shipped baseline and is not the paid product.
 
-Schema: `docs/assessments/report-schema.json`. Pipeline: `docs/assessments/evidence-pipeline.md`. Gap: `docs/assessments/gap-analysis.md`. Sample reports and the score against the 85/100 bar: `docs/assessments/sample-evaluation.md`. Product code waits on the owner's review of those samples. `LIVE_BILLING` stays off.
+Schema: `docs/assessments/report-schema.json`. Pipeline: `docs/assessments/evidence-pipeline.md`. Gap: `docs/assessments/gap-analysis.md`. Sample reports and the score against the 85/100 bar: `docs/assessments/sample-evaluation.md`.
+
+The 18 Dec V2 assignment adds `services/assessmentEngine/` and decision `docs/decisions/0009-assessment-engine-v2.md`. Generated samples and the automated score live in `docs/assessments/v2/`. The engine does not call a model, does not change the live assessment page, and does not change the 49900-cent default. `LIVE_BILLING` stays off. The automated score is 70/100. The 85 bar is not met.

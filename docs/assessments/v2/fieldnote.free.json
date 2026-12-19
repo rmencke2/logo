@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "kind": "free_preview",
+  "company_name": "Fieldnote",
+  "executive": "Fieldnote is a 150-person saas business in the United States. B2B software with support and a sales team. Blocker: Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off. Verified prices in this report: 0.",
+  "readiness": {
+    "dimensions": {
+      "business": 2,
+      "technology": 2,
+      "data": 1,
+      "employee": 2,
+      "resources": 2,
+      "security": 2
+    },
+    "assessed_sum": 11,
+    "assessed_max": 18,
+    "unassessed": [],
+    "confidence": "medium",
+    "blocker": "Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off.",
+    "overall_hides_blocker": false,
+    "rule": "Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total."
+  },
+  "opportunities": [
+    {
+      "id": "sales-notes",
+      "title": "Draft the CRM note and let the seller save it",
+      "kind": "confirmed",
+      "hypothesis": "Eight account executives spend 3 hours a week each rewriting notes."
+    },
+    {
+      "id": "support-drafts",
+      "title": "Draft support replies from an allowlist",
+      "kind": "confirmed",
+      "hypothesis": "Six support people spend 5 hours a week each drafting replies."
+    },
+    {
+      "id": "billing-lookup",
+      "title": "Look up a plan without payment data in the prompt",
+      "kind": "discovered",
+      "hypothesis": "Support or finance staff leave the helpdesk to check a subscription."
+    }
+  ],
+  "value_preview": [
+    {
+      "id": "sales-notes",
+      "status": "illustrative_assumption",
+      "weekly_usd": 2160
+    },
+    {
+      "id": "support-drafts",
+      "status": "illustrative_assumption",
+      "weekly_usd": 2400
+    },
+    {
+      "id": "billing-lookup",
+      "status": "unassessed",
+      "weekly_usd": null
+    }
+  ],
+  "roadmap_preview": [
+    {
+      "id": "sales-notes",
+      "objective": "Draft the CRM note and let the seller save it",
+      "horizon_days": 60
+    },
+    {
+      "id": "support-drafts",
+      "objective": "Draft support replies from an allowlist",
+      "horizon_days": 60
+    },
+    {
+      "id": "billing-lookup",
+      "objective": "Look up a plan without payment data in the prompt",
+      "horizon_days": 30
+    }
+  ],
+  "blockers": [
+    {
+      "id": "billing-lookup",
+      "reason": "Create a refund is on the Stripe method list, and payment payloads are not confirmed. Stripe tools stay off."
+    }
+  ]
+}
