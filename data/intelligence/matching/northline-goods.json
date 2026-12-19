@@ -1,0 +1,120 @@
+{
+  "business_id": "northline-goods",
+  "company_name": "Northline Goods",
+  "industry": "ecommerce",
+  "synthetic_profile": true,
+  "generated_at": "2026-12-19T09:01:32.977Z",
+  "live_report": false,
+  "rows": [
+    {
+      "business_process": "Order-status customer support",
+      "proposed_opportunity": "Answer order status without editing orders or issuing refunds",
+      "required_capabilities": [
+        "retrieve_orders",
+        "human_approval"
+      ],
+      "candidates": [
+        {
+          "slug": "gmail",
+          "name": "Gmail",
+          "protocol": "mcp",
+          "in_existing_stack": true,
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "human_approval"
+          ],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "retrieve_orders"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "human_approval",
+              "verification_status": "documentation_supported",
+              "source_url": "https://raw.githubusercontent.com/GongRzhe/Gmail-MCP-Server/main/README.md",
+              "retrieved_at": "2026-12-19T09:01:15.214Z",
+              "excerpt": "y><h1>Meeting Reminder</h1><p>Just a reminder about our <b>meeting tomorrow</b> at 10 AM.</p><p>Best regards</p></body></html>\" } ``` ### 2. Draft Email (`draft_email`) Creates a draft email without sending it. **Also supports attachments**. ```json { \"to\": [\"recipient@example.com\"], \"subject\": \"Draft Report\", \"body\": \"Here's the draft report for your review.\", \"cc\": [\"manag"
+            }
+          ],
+          "commercial": {
+            "status": "unknown",
+            "amount": null,
+            "currency": null
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "shopify",
+          "name": "Shopify",
+          "protocol": "mcp",
+          "in_existing_stack": true,
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "mandatory_conditional": [
+            "retrieve_orders"
+          ],
+          "mandatory_unknown": [
+            "human_approval"
+          ],
+          "optional_supported": [],
+          "unsupported_requirements": [],
+          "evidence": [
+            {
+              "capability_id": "retrieve_orders",
+              "verification_status": "vendor_declared",
+              "source_url": "https://shopify.dev/docs/api",
+              "retrieved_at": "2026-12-19T09:01:11.505Z",
+              "excerpt": "Retrieve order details"
+            }
+          ],
+          "commercial": {
+            "status": "unknown",
+            "amount": null,
+            "currency": null
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "A mandatory capability is unverified or unknown, so this candidate stays conditional."
+          }
+        },
+        {
+          "slug": "manual-process",
+          "name": "Keep the current manual process",
+          "protocol": "manual",
+          "in_existing_stack": true,
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "mandatory_conditional": [],
+          "mandatory_unknown": [
+            "retrieve_orders",
+            "human_approval"
+          ],
+          "optional_supported": [],
+          "evidence": [],
+          "commercial": {
+            "status": "no_new_software_price",
+            "amount": 0,
+            "currency": "USD",
+            "contractual": false
+          },
+          "implementation": {
+            "consequential": false,
+            "human_approval_required": true,
+            "notes": "Manual work remains available when software capability is unknown."
+          }
+        }
+      ],
+      "outstanding_questions": [
+        "No candidate has documentation-supported evidence for every mandatory capability.",
+        "Applicable commercial cost is unknown or not confirmed for this customer type and region."
+      ]
+    }
+  ]
+}

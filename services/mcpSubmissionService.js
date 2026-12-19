@@ -428,6 +428,13 @@ function registerMcpSubmissionRoutes(app) {
       const reference = path.basename(savedPath, '.json');
 
       try {
+        const { enqueueSubmission } = require('./intelligence/queue');
+        enqueueSubmission(data, reference);
+      } catch (enrichError) {
+        console.error('MCP submission saved but intelligence enqueue failed:', enrichError.message);
+      }
+
+      try {
         const { subscribeToNewsletter } = require('./newsletterService');
         const subResult = await subscribeToNewsletter(data.submitterEmail, 'mcp-submit', ip);
         if (!subResult?.success) {
