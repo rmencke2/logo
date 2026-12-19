@@ -1,0 +1,81 @@
+[
+  {
+    "opportunity_id": "supplier-bills",
+    "conditional": true,
+    "guaranteed": false,
+    "combined": null,
+    "pools": [
+      {
+        "id": "supplier-bills",
+        "label": "Draft supplier bills and let a person post them",
+        "weekly_usd": 270,
+        "rate_status": "customer_supplied",
+        "scenarios": [
+          {
+            "id": "conservative",
+            "share": 0.25,
+            "annual_usd": 3510,
+            "monthly_usd": 292.5
+          },
+          {
+            "id": "base",
+            "share": 0.4,
+            "annual_usd": 5616,
+            "monthly_usd": 468
+          },
+          {
+            "id": "optimistic",
+            "share": 0.55,
+            "annual_usd": 7722,
+            "monthly_usd": 643.5
+          }
+        ],
+        "overlap_group": null
+      }
+    ],
+    "note": "The labor pool is a conditional opportunity because a mandatory constraint blocks the agent path. It is not a forecast.",
+    "status": "conditional_opportunity",
+    "payback_months": null,
+    "break_even_monthly_usd": null,
+    "setup": {
+      "status": "unknown",
+      "amount_usd": null,
+      "note": "Unknown implementation cost is not zero."
+    },
+    "hourly_rate_usd": 45
+  },
+  {
+    "opportunity_id": "client-email-draft",
+    "status": "unassessed",
+    "conditional": false,
+    "guaranteed": false,
+    "pools": [],
+    "combined": null,
+    "payback_months": null,
+    "break_even_monthly_usd": null,
+    "setup": {
+      "status": "unknown",
+      "amount_usd": null,
+      "note": "Unknown implementation cost is not zero."
+    },
+    "note": "Hours and a rate were not both stated, so no labor value is calculated.",
+    "hourly_rate_usd": null
+  },
+  {
+    "opportunity_id": "document-filing",
+    "status": "unassessed",
+    "conditional": false,
+    "guaranteed": false,
+    "pools": [],
+    "combined": null,
+    "payback_months": null,
+    "break_even_monthly_usd": null,
+    "setup": {
+      "status": "unknown",
+      "amount_usd": null,
+      "note": "Unknown implementation cost is not zero."
+    },
+    "note": "Hours and a rate were not both stated, so no labor value is calculated.",
+    "hourly_rate_usd": null
+  }
+]

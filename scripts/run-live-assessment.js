@@ -28,10 +28,16 @@ function publicHost(env) {
 
 function qualityConfig(env) {
   const config = loadConfig(env);
-  config.models.reasoning.max_tokens = Math.max(config.models.reasoning.max_tokens, 16000);
-  config.models.evaluation.max_tokens = Math.max(config.models.evaluation.max_tokens, 6000);
+  // max_completion_tokens covers reasoning and visible output together.
+  // 16,000 left too little room once reasoning is included. 25,000 is the
+  // provider's starting buffer. The evaluator rubric is smaller, but medium
+  // reasoning still needs more than the old 6,000 cap.
+  config.models.reasoning.max_tokens = Math.max(config.models.reasoning.max_tokens, 25000);
+  config.models.evaluation.max_tokens = Math.max(config.models.evaluation.max_tokens, 12000);
   config.models.reasoning.timeout_ms = Math.max(config.models.reasoning.timeout_ms, 180000);
   config.models.evaluation.timeout_ms = Math.max(config.models.evaluation.timeout_ms, 180000);
+  config.models.reasoning.reasoning_effort = env.ASSESSMENT_REASONING_EFFORT || 'medium';
+  config.models.evaluation.reasoning_effort = env.ASSESSMENT_EVALUATION_REASONING_EFFORT || 'medium';
   const ceiling = env.ASSESSMENT_MAX_COST_USD == null || env.ASSESSMENT_MAX_COST_USD === '' ? 25 : config.max_cost_usd;
   return { config, ceiling };
 }
@@ -64,6 +70,16 @@ function writeArtifacts(input, result) {
   fs.writeFileSync(path.join(OUT, `${stem}.json`), JSON.stringify(result.report, null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-manifest.json`), JSON.stringify(result.manifest, null, 2));
   fs.writeFileSync(path.join(OUT, `${stem}-evaluation.json`), JSON.stringify(result.manifest.evaluation || null, null, 2));
+  fs.writeFileSync(path.join(OUT, `${stem}-workflows.json`), JSON.stringify(result.report.workflows || [], null, 2));
+  fs.writeFileSync(path.join(OUT, `${stem}-research.json`), JSON.stringify(result.report.research || [], null, 2));
+  fs.writeFileSync(path.join(OUT, `${stem}-finance.json`), JSON.stringify(result.report.finance || [], null, 2));
+  fs.writeFileSync(path.join(OUT, `${stem}-cost.json`), JSON.stringify({
+    outcome: result.manifest.outcome || null,
+    cost_usd: result.manifest.cost_usd,
+    cost_status: result.manifest.cost_status,
+    tokens: result.manifest.tokens,
+    stages: result.manifest.stages,
+  }, null, 2));
   const pdf = writePdf(htmlPath, path.join(OUT, `${stem}.pdf`));
   return { htmlPath, pdf };
 }
@@ -80,6 +96,9 @@ async function main() {
     console.error('ASSESSMENT_MODEL_PROVIDER=openai ASSESSMENT_ALLOW_MODEL_SPEND=1 ASSESSMENT_MODEL_REASONING=gpt-6.3-astra ASSESSMENT_MODEL_EVALUATION=gpt-6.2-sol node scripts/run-live-assessment.js');
     process.exit(2);
   }
+  if (process.env.ASSESSMENT_INPUT_USD_PER_MILLION || process.env.ASSESSMENT_OUTPUT_USD_PER_MILLION) {
+    console.error('Single blended rate variables are ignored. Astra and Sol use their own list prices.');
+  }
   const { config, ceiling } = qualityConfig(process.env);
   const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
   let spent = 0;
@@ -90,7 +109,7 @@ async function main() {
       break;
     }
     const started = Date.now();
-    const result = await runPremiumAssessment(input, { provider, config, live: true, maxRepairs: 2 });
+    const result = await runPremiumAssessment(input, { provider, config, live: true, maxRepairs: 2, maxCostUsd: ceiling });
     const elapsed = Date.now() - started;
     const files = result.report ? writeArtifacts(input, result) : null;
     const summary = {
