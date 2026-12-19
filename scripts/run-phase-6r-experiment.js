@@ -310,6 +310,7 @@ async function runD(provider, config, fixture) {
     'markdown must include executive, readiness, opportunities, recommendations, workflow, financial, roadmap, playbook, security, and sources sections.',
     'Every discovered opportunity in markdown must be labeled "Hypothesis, not a confirmed customer fact".',
     'Cite only fixture URLs. Use the supplied weekly labor $270 and do not invent cash savings.',
+    'Commercial requirements: distinguish unknown, claimed, and verified facts; do not treat listing rank or payment as evidence; keep posting with a person; state costs as capacity rather than guaranteed cash savings; name the first action, the unresolved verification step, and the stop condition.',
   ].join(' ');
   const input = {
     profile: base.profile,
