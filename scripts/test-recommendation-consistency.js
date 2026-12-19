@@ -156,7 +156,25 @@ const agentRecord = reconcileRecommendation({
   paths: [],
   alternatives: [],
 }, { path: 'mcp_agent', retain: ['HubSpot'] }, { pages: [] }, ['HubSpot'], { technical: 'engineering' });
+assert.equal(agentRecord.path, 'configure_existing');
 assert.equal(/no engineer/.test(agentRecord.next_action), false);
-assert.match(agentRecord.next_action, /review scopes/);
+assert.equal(/do not start with an agent connection/.test(agentRecord.next_action), false);
+assert.match(agentRecord.next_action, /configure the current software/);
+
+const unrelated = reconcileRecommendation({
+  opportunity_id: 'supplier-bills',
+  recommended: 'configure_existing',
+  paths: [],
+  alternatives: [],
+}, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+  pages: [{
+    name: 'WinRAR',
+    url: 'https://www.win-rar.com/',
+    evidence_status: 'fetched_page',
+    suitable_for_recommendation: true,
+    excerpt: 'WinRAR is a file archiver. It can extract invoice archives.',
+  }],
+}, ['QuickBooks Online']);
+assert.equal(unrelated.verified_capabilities.length, 0);
 
 console.log('recommendation consistency ok');

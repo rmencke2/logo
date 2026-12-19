@@ -49,16 +49,15 @@ function matchOpportunity(opportunity, options = {}) {
       else unknown.push(cap);
     }
     const optionalSupported = optional.filter((cap) => capabilityState([record], cap).state === 'supported');
-    if (!supported.length && !conditional.length && !optionalSupported.length) continue;
+    const inStack = stack.has(String(slug).toLowerCase())
+      || stack.has(String(record.identity?.product?.name || '').toLowerCase());
+    if (!inStack && !supported.length && !conditional.length && !optionalSupported.length) continue;
 
     const mandatoryOk = mandatory.every((cap) => supported.includes(cap));
     const hasConditionalMandatory = conditional.length > 0 || unknown.length > 0;
     let recommendation = 'alternative';
     if (mandatoryOk) recommendation = 'supported';
     else if (supported.length || conditional.length) recommendation = 'conditional';
-
-    const inStack = stack.has(String(slug).toLowerCase())
-      || stack.has(String(record.identity?.product?.name || '').toLowerCase());
 
     candidates.push({
       slug,

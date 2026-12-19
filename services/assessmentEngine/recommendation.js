@@ -10,6 +10,20 @@ function usablePage(page) {
   return page && page.suitable_for_recommendation === true && page.evidence_status === 'fetched_page' && page.url;
 }
 
+function unrelatedHost(page) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { return true; }
+  return /(^|\.)(cnn\.com|yahoo\.com|bing\.com|duckduckgo\.com|win-rar\.com|invoice-generator\.com|invoicehome\.com|x\.com|twitter\.com)$/.test(host)
+    || host === 'google.com'
+    || host.startsWith('search.');
+}
+
+function pageSupportsLabels(page, labels, design) {
+  if (!usablePage(page) || pricingPage(page) || roundupPage(page) || accountGate(page) || unrelatedHost(page)) return false;
+  if (!describesWorkflow(page, design)) return false;
+  return names(labels).some((label) => pageMatches(page, label) || hostMatches(page, label));
+}
+
 function pricingPage(page) {
   const url = String(page?.url || '');
   const name = String(page?.name || '');
@@ -102,6 +116,12 @@ function sentenceFor(path, retain, product, evidencePage, profile) {
       : 'An owner still has to review scopes and confirm who can operate the connection';
     return `${kept} Next action: do not start with an agent connection. ${staffing}.`;
   }
+  if (path === 'conditional_verify') {
+    return `${kept} Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval.`;
+  }
+  if (path === 'conditional_pilot' && product) {
+    return `${kept} Next action: a conditional pilot of ${product.name} is allowed only after an official page verifies the unresolved mandatory capabilities. Do not buy, connect, or treat this as an unconditional implementation. A person still approves every result.`;
+  }
   if (path === 'custom') {
     return `${kept} Next action: do not commission custom software for this workflow.`;
   }
@@ -147,21 +167,22 @@ function comparisonFor(record, profile) {
 function reconcileRecommendation(design, proposal, evidence, retainNames, profile) {
   const stackRetain = names(proposal?.retain).length ? names(proposal.retain) : names(retainNames);
   const pages = (evidence?.pages || []).filter(usablePage);
-  const capabilityPages = pages.filter((page) => !pricingPage(page) && !roundupPage(page) && !accountGate(page) && describesWorkflow(page, design));
   const requested = names(proposal?.consider || proposal?.new_software);
+  const evidenceLabels = [...stackRetain, ...requested];
+  const capabilityPages = pages.filter((page) => pageSupportsLabels(page, evidenceLabels, design));
   const matched = [];
   for (const label of requested) {
-    const page = capabilityPages.find((item) => pageMatches(item, label));
+    const page = capabilityPages.find((item) => pageMatches(item, label) || hostMatches(item, label));
     if (page) matched.push({ name: label, url: page.url, published_price: page.published_price || null });
   }
   const requestedPath = PATHS.includes(proposal?.path) ? proposal.path : null;
   const record = {
     opportunity_id: design?.opportunity_id || proposal?.opportunity_id || null,
-    path: design?.recommended || 'configure_existing',
+    path: design?.recommended === 'mcp_agent' ? 'configure_existing' : (design?.recommended || 'configure_existing'),
     retain: stackRetain,
     new_software: [],
     alternatives: (design?.alternatives || []).map((item) => item.name).filter(Boolean),
-    verified_capabilities: pages.map((page) => ({ name: page.name, url: page.url })),
+    verified_capabilities: capabilityPages.map((page) => ({ name: page.name, url: page.url })),
     conditions: [],
     reasons: [design?.paths?.find((item) => item.id === design.recommended)?.reason].filter(Boolean),
     confidence: 'design_default',
@@ -200,6 +221,9 @@ function reconcileRecommendation(design, proposal, evidence, retainNames, profil
     record.confidence = 'fetched_page';
     record.reasons.push(`A fetched page describes this workflow in ${record.retain.find((name) => pageMatches(evidencePage, name)) || 'the current software'}.`);
   }
+  if (design?.recommended === 'mcp_agent') {
+    record.unresolved.push('An agent connection stays unselected until scopes are documented and an owner can review them.');
+  }
   return explainRecommendation(record, profile, evidencePage);
 }
 
@@ -207,6 +231,17 @@ function explainRecommendation(record, profile, evidencePage) {
   record.comparison = comparisonFor(record, profile);
   const page = evidencePage || (record.evidence || []).find((item) => item.url && !/\/(blog|resources|templates|magazine|articles|pricing)\//i.test(item.url)) || null;
   const rejected = record.comparison.filter((item) => item.stance === 'not_selected').map((item) => item.reason);
+  if (record.conditional && (record.mandatory_gaps || []).length) {
+    const product = (record.new_software || [])[0] || null;
+    if (product && (record.path === 'specialized_app' || record.path === 'nocode')) {
+      record.next_action = `${sentenceFor('conditional_pilot', record.retain, product, null, profile)} Unresolved mandatory capabilities: ${record.mandatory_gaps.join(', ')}. Verify each one on an official product page before any purchase or connection. Why not the other paths: ${rejected.join(' ')}`;
+      return record;
+    }
+    record.path = 'configure_existing';
+    record.new_software = [];
+    record.next_action = `${sentenceFor('conditional_verify', record.retain, null, null, profile)} Unresolved mandatory capabilities: ${record.mandatory_gaps.join(', ')}. Why not the other paths: ${rejected.join(' ')}`;
+    return record;
+  }
   record.next_action = `${sentenceFor(record.path, record.retain, record.new_software[0], page, profile)} Why not the other paths: ${rejected.join(' ')}`;
   return record;
 }
@@ -244,4 +279,4 @@ function narrativeConflicts(markdown, records) {
   return failures;
 }
 
-module.exports = { reconcileRecommendation, alignNarrative, narrativeConflicts, comparisonFor, explainRecommendation };
+module.exports = { reconcileRecommendation, alignNarrative, narrativeConflicts, comparisonFor, explainRecommendation, pageSupportsLabels, unrelatedHost };

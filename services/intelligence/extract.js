@@ -109,8 +109,8 @@ function documentationClaims(listing, page) {
       retrieved_at: retrievedAt,
       extraction_method: 'deterministic_phrase',
       verification_method: 'documentation_fetch',
-      verification_status: 'documentation_supported',
-      confidence: 'medium',
+      verification_status: 'unverified',
+      confidence: 'low',
       product: listing.name,
       plan: null,
       version: listing.version || null,
@@ -118,6 +118,7 @@ function documentationClaims(listing, page) {
       refresh_days: 30,
       consequential: CONSEQUENTIAL.has(capability),
       independent_verification: false,
+      limitations: 'A phrase match is not a specific documentation-supported claim.',
     });
   }
   for (const tool of listing.tools || []) {

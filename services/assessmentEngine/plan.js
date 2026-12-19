@@ -6,9 +6,9 @@ function planFor(profile, opportunity, design, research) {
     : profile.technical === 'ops'
       ? 'The operations owner'
       : 'The person who does this work today';
-  let horizon = 30;
-  if (opportunity.complexity === 'low' && design.recommended === 'configure_existing') horizon = 14;
-  if (design.recommended === 'mcp_agent') horizon = Math.min(profile.horizon_days || 60, 60);
+  let horizon = Number(profile.horizon_days) > 0 ? Number(profile.horizon_days) : 30;
+  if (opportunity.complexity === 'low' && design.recommended === 'configure_existing') horizon = Math.min(horizon, 14);
+  if (design.recommended === 'mcp_agent') horizon = Math.min(horizon, 60);
   const allow = research.tool_policy.allow.map((item) => `${item.slug}.${item.name}`);
   const deny = research.tool_policy.deny.map((item) => `${item.slug}.${item.name}`);
   const steps = [

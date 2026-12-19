@@ -8,6 +8,8 @@ const {
   discoverCandidates,
   buildIntelligencePacket,
   matchForAssessment,
+  applyMatchConstraints,
+  enrichAssessmentIntelligence,
   DEEP_COHORT,
 } = require('../services/assessmentEngine/intelligenceIntegration');
 const { lookupStoredIntelligence } = require('../services/intelligence/lookup');
@@ -15,12 +17,17 @@ const { composeMarkdown } = require('../services/assessmentEngine/premium');
 const { latestRecords } = require('../services/intelligence/store');
 const { inferDepth } = require('../services/intelligence/depth');
 const { evaluateRecordFreshness } = require('../services/intelligence/freshness');
+const { reconcileRecommendation } = require('../services/assessmentEngine/recommendation');
+const { design } = require('../services/assessmentEngine/architecture');
+const { checkReport } = require('../services/assessmentEngine/quality');
+const { documentationClaims } = require('../services/intelligence/extract');
+const { planFor } = require('../services/assessmentEngine/plan');
 
 function priority(profile) {
   return discoverOpportunities(profile).priority.map((item) => annotateOpportunity(item, profile));
 }
 
-function main() {
+async function main() {
   const harborOps = priority(harbor);
   const bills = harborOps.find((item) => item.id === 'supplier-bills');
   assert.ok(bills, 'Harbor keeps the confirmed supplier-bill opportunity');
@@ -40,10 +47,8 @@ function main() {
 
   const discovery = discoverCandidates(harbor, bills);
   assert.ok(discovery.required_capabilities.includes('extract_document_data'));
-  assert.ok(
-    discovery.discovered.length >= 1 || discovery.outside_deep_cohort.length >= 0,
-    'Discovery runs from capability requirements',
-  );
+  assert.ok(discovery.discovered.length >= 1, 'Discovery returns at least one candidate');
+  assert.ok(discovery.outside_deep_cohort.length >= 1, 'Discovery looks outside the deep cohort');
   assert.ok(
     discovery.discovered.every((item) => item.sponsored === false),
     'Sponsorship is not used as a suitability signal',
@@ -52,7 +57,6 @@ function main() {
     discovery.discovered.some((item) => !DEEP_COHORT.includes(item.slug)),
     'Harbor discovery looks beyond the ten-product deep cohort',
   );
-  assert.ok(discovery.outside_deep_cohort.length >= 1);
   const filing = harborOps.find((item) => item.id === 'document-filing');
   const filingDiscovery = discoverCandidates(harbor, filing);
   assert.ok(!filingDiscovery.discovered.some((item) => item.slug === 'googledrive' || item.slug === 'google-drive'));
@@ -62,11 +66,20 @@ function main() {
   assert.ok(match.mandatory_gaps.includes('extract_document_data'));
   assert.ok(match.candidates.some((item) => item.slug === 'quickbooks'));
   assert.ok(match.candidates.some((item) => item.slug === 'manual-process'));
-  const paid = match.candidates.find((item) => item.commercial && item.commercial.amount != null);
-  if (paid) {
-    const unpaidTwin = matchOpportunityScoreWithoutPayment(match, paid.slug);
-    assert.equal(unpaidTwin, paid.recommendation);
-  }
+
+  const baselineOrder = match.candidates.map((item) => `${item.slug}:${item.recommendation}`).join('|');
+  const pricedRecords = latestRecords().map((record) => ({
+    ...record,
+    claims: (record.claims || []).map((claim) => (
+      claim.kind === 'pricing' && claim.amount != null
+        ? { ...claim, amount: Number(claim.amount) + 1000 }
+        : claim
+    )),
+  }));
+  assert.ok(pricedRecords.some((record) => (record.claims || []).some((claim) => claim.kind === 'pricing' && claim.amount != null)), 'The store must contain a published price to test payment independence');
+  const rescored = matchForAssessment(harbor, bills, { records: pricedRecords });
+  const rescoredOrder = rescored.candidates.map((item) => `${item.slug}:${item.recommendation}`).join('|');
+  assert.equal(rescoredOrder, baselineOrder, 'Changing a listed price must not change capability matching');
 
   const packet = buildIntelligencePacket(harbor, harborOps);
   const row = packet.rows.find((item) => item.opportunity_id === 'supplier-bills');
@@ -74,6 +87,53 @@ function main() {
   assert.equal(row.implementation_pattern.id, 'document-extraction-approval');
   assert.ok(row.customer_facts.some((item) => /retypes supplier bills/i.test(item)));
   assert.equal(packet.payment_ignored, true);
+
+  const openGapRecord = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    paths: [],
+    alternatives: [],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online', 'Gmail', 'Google Drive'] }, { pages: [] }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(openGapRecord, row, harbor);
+  assert.equal(openGapRecord.conditional, true);
+  assert.ok(openGapRecord.mandatory_gaps.includes('extract_document_data'));
+  assert.match(openGapRecord.next_action, /do not configure or connect software/i);
+  assert.match(openGapRecord.next_action, /extract_document_data/);
+  assert.doesNotMatch(openGapRecord.next_action, /Next action: configure the current software/);
+  assert.equal(openGapRecord.confidence, 'unverified_mandatory');
+
+  const specialist = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    paths: [],
+    alternatives: [],
+  }, { path: 'specialized_app', retain: ['QuickBooks Online'], consider: ['Dext'] }, {
+    pages: [{
+      name: 'Dext and QuickBooks',
+      url: 'https://dext.com/en/integrations/quickbooks',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'Dext publishes supplier bills and receipts to QuickBooks. Nothing publishes without review.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(specialist, row, harbor);
+  assert.equal(specialist.conditional, true);
+  assert.ok(specialist.mandatory_gaps.includes('extract_document_data'));
+  assert.match(specialist.next_action, /conditional pilot of Dext/i);
+  assert.match(specialist.next_action, /extract_document_data/);
+  assert.doesNotMatch(specialist.next_action, /Next action: configure the current software/);
+
+  const agentRecord = reconcileRecommendation({
+    opportunity_id: 'sales-notes',
+    recommended: 'mcp_agent',
+    paths: [],
+    alternatives: [],
+  }, { path: 'mcp_agent', retain: ['HubSpot'] }, { pages: [] }, ['HubSpot'], fieldnote);
+  assert.notEqual(agentRecord.path, 'mcp_agent');
+  assert.doesNotMatch(agentRecord.next_action, /do not start with an agent connection/);
+
+  const fieldDesign = design(fieldnote, priority(fieldnote).find((item) => item.id === 'sales-notes'), { vendors: [] });
+  assert.notEqual(fieldDesign.recommended, 'mcp_agent');
 
   const stackOnly = lookupStoredIntelligence(harbor, [bills]);
   const withCandidates = lookupStoredIntelligence(harbor, [bills], {
@@ -119,8 +179,49 @@ function main() {
   assert.match(markdown, /Do not treat this checklist as vendor click-path instructions/);
   assert.doesNotMatch(markdown, /click Settings then Billing/);
 
-  const reuse = buildIntelligencePacket(northline, northOps);
-  assert.ok(Array.isArray(reuse.reused_slugs));
+  const northMarkdown = composeMarkdown({
+    company_name: northline.company_name,
+    profile: northline,
+    summary: 'Draft.',
+    readiness: { dimensions: { data: 1 } },
+    opportunities: northOps,
+    priority_ids: northOps.map((item) => item.id),
+    designs: [],
+    workflows: [],
+    finance: [],
+    plans: [],
+    research: [],
+    external_research: [],
+    recommendations: [],
+    intelligence: buildIntelligencePacket(northline, northOps),
+  }, { executive: 'Start with order status.', workflow: 'See the graph.', playbook: 'Follow the steps.', security: 'A person sends.' });
+  assert.match(northMarkdown, /Hypothesis, not a confirmed customer fact/);
+  assert.doesNotMatch(northMarkdown, /The company already sends marketing mail/);
+  assert.doesNotMatch(northMarkdown, /Staff write similar status emails from the books/);
+
+  const factFailure = checkReport({
+    methodology: { model_called: true },
+    markdown: '## Executive\n## Readiness\n## Opportunities\n## Recommendations\n## Workflow\n## Financial\n## Roadmap\n## Playbook\n## Security\n## Sources\nThe company already sends marketing mail.',
+    opportunities: [{ id: 'marketing-mail', title: 'Leave marketing mail on its current tool', kind: 'discovered', hypothesis: 'The company already sends marketing mail.' }],
+    workflows: [{ id: 'marketing-mail', nodes: [] }],
+    plans: [{ opportunity_id: 'marketing-mail', steps: ['a', 'b', 'c', 'd', 'e', 'f'] }],
+    research: [{ vendors: [{ slug: 'klaviyo', price: null, pricing_scenario: { status: 'unknown' } }] }],
+    finance: [],
+    recommendations: [{
+      opportunity_id: 'order-status',
+      path: 'configure_existing',
+      next_action: 'Keep Shopify. Next action: configure the current software.',
+      mandatory_gaps: ['retrieve_orders'],
+      verified_capabilities: [{ url: 'https://www.win-rar.com/' }],
+    }],
+    profile: northline,
+  });
+  assert.ok(factFailure.failures.some((item) => item.code === 'unconfirmed_as_fact'));
+  assert.ok(factFailure.failures.some((item) => item.code === 'unverified_mandatory_recommendation'));
+  assert.ok(factFailure.failures.some((item) => item.code === 'irrelevant_evidence'));
+
+  const reusePacket = buildIntelligencePacket(northline, northOps);
+  assert.ok(reusePacket.reused_slugs.includes('shopify') || reusePacket.reused_slugs.includes('gmail') || reusePacket.reused_slugs.includes('klaviyo'));
 
   const quickbooks = latestRecords().find((record) => record.listing_slug === 'quickbooks');
   assert.ok(quickbooks, 'QuickBooks intelligence is stored');
@@ -130,11 +231,28 @@ function main() {
   const unpaid = (quickbooks.claims || []).find((claim) => claim.id === '9a55e776654d7e67');
   assert.equal(unpaid?.verification_status, 'unverified');
 
+  const shopify = latestRecords().find((record) => record.listing_slug === 'shopify');
+  assert.ok(shopify, 'Shopify intelligence is stored');
+  assert.ok(inferDepth(shopify) >= 3);
+  assert.equal(evaluateRecordFreshness(shopify).fresh, true);
+  const reuseRun = await enrichAssessmentIntelligence(northline, northOps);
+  assert.ok(reuseRun.enrichment.reused.includes('shopify'), 'Fresh depth-3 Shopify intelligence must be reused');
+  assert.equal(reuseRun.enrichment.researched.includes('shopify'), false, 'A fresh depth-3 Shopify record must not be re-extracted');
+
+  const northPlan = planFor(northline, orders, { recommended: 'configure_existing', blocker: null }, { tool_policy: { allow: [], deny: [] } });
+  assert.equal(northPlan.horizon_days, 60);
+
+  const generic = documentationClaims(
+    { slug: 'example', name: 'Example', subject_type: 'mcp_server' },
+    { url: 'https://example.com/docs', text: 'This documentation describes extract document data from receipts and invoices for bookkeeping teams that review every field before posting.', retrieved_at: '2026-12-19T00:00:00.000Z' },
+  );
+  assert.ok(generic.length >= 1);
+  assert.ok(generic.every((claim) => claim.verification_status !== 'documentation_supported'));
+
   console.log('assessment intelligence ok');
 }
 
-function matchOpportunityScoreWithoutPayment(match, slug) {
-  return match.candidates.find((item) => item.slug === slug)?.recommendation;
-}
-
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

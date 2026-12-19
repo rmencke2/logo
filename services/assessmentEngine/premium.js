@@ -722,7 +722,12 @@ async function runPremiumAssessment(input, options = {}) {
         });
         continue;
       }
-      if (item.problem) target.problem = String(item.problem);
+      if (item.problem) {
+        const problem = String(item.problem);
+        target.problem = target.kind && target.kind !== 'confirmed' && !/hypothesis|not a confirmed|did not confirm/i.test(problem)
+          ? `Hypothesis, not a confirmed customer fact: ${problem}`
+          : problem;
+      }
       if (item.proposal) target.proposal = String(item.proposal);
       if (item.oversight) target.oversight = String(item.oversight);
     }
@@ -819,7 +824,7 @@ async function runPremiumAssessment(input, options = {}) {
       const proposal = (research?.recommendations || []).find((entry) => entry.opportunity_id === item.opportunity_id);
       const evidence = (report.external_research || []).find((entry) => entry.opportunity_id === item.opportunity_id);
       const record = reconcileRecommendation(item, proposal, evidence, retain, report.profile);
-      applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id));
+      applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id), report.profile);
       item.canonical = record;
       item.recommended = record.path;
       return record;
@@ -852,6 +857,7 @@ async function runPremiumAssessment(input, options = {}) {
     applyAdvisory(records, report.advisory_review);
     for (const record of records) {
       if (record.advisory_changed) explainRecommendation(record, report.profile);
+      applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === record.opportunity_id), report.profile);
     }
     for (const design of report.designs) {
       const record = records.find((item) => item.opportunity_id === design.opportunity_id);

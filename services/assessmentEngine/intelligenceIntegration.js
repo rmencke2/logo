@@ -435,10 +435,10 @@ function candidateSlugsFromPacket(packet) {
   ]).filter((slug) => slug && slug !== 'manual-process'))];
 }
 
-function applyMatchConstraints(record, packetRow) {
+function applyMatchConstraints(record, packetRow, profile) {
   if (!record || !packetRow) return record;
   const named = (record.new_software || [])[0];
-  const gaps = packetRow.match?.mandatory_gaps || [];
+  const gaps = (packetRow.match?.mandatory_gaps || []).filter((gap) => gap && gap !== 'human_approval');
   record.intelligence_trace = {
     customer_facts: packetRow.customer_facts,
     required_capabilities: packetRow.required_capabilities,
@@ -451,18 +451,34 @@ function applyMatchConstraints(record, packetRow) {
       evidence: item.evidence,
     })),
   };
+  record.conditions = record.conditions || [];
+  record.unresolved = record.unresolved || [];
+  if (record.path === 'mcp_agent') {
+    record.path = 'configure_existing';
+    record.unresolved.push('An agent connection stays unselected until scopes are documented and an owner can review them.');
+  }
   if (named) {
     const candidate = (packetRow.match?.candidates || []).find((item) => item.name === named.name || item.slug === named.slug);
     const unknown = candidate?.mandatory_unknown || packetRow.required_capabilities || [];
     if (!candidate || unknown.length) {
-      record.conditions = record.conditions || [];
-      record.unresolved = record.unresolved || [];
       record.conditions.push('A named product stays conditional until documentation supports every mandatory capability.');
       record.unresolved.push(`Mandatory capabilities still unverified: ${(unknown.length ? unknown : gaps).join(', ') || 'unknown'}.`);
     }
   } else if (gaps.length) {
-    record.unresolved = record.unresolved || [];
     record.unresolved.push(`No stored candidate has documentation support for: ${gaps.join(', ')}.`);
+  }
+  if (gaps.length) {
+    record.conditional = true;
+    record.mandatory_gaps = gaps;
+    record.confidence = 'unverified_mandatory';
+    const specialist = (record.new_software || []).length && (record.path === 'specialized_app' || record.path === 'nocode');
+    if (!specialist) {
+      record.path = 'configure_existing';
+      record.new_software = [];
+    }
+    record.conditions.push('Verify each unresolved mandatory capability on an official page before any software change.');
+    const { explainRecommendation } = require('./recommendation');
+    explainRecommendation(record, profile);
   }
   return record;
 }
