@@ -15,6 +15,7 @@ const { sanitizeListingText, sanitizeTools } = require('./mcpListingSanitizer');
 const { submitRateLimitKey } = require('./mcpSubmitClientIp');
 const { detectListingRisk } = require('./mcpInjectionDetector');
 const { upsertSafety } = require('./mcpListingSafetyDb');
+const { readProfile, assessmentGaps, fetchGithubProfile } = require('./mcpSubmitProfile');
 
 const BLOCKLIST_PATH = path.join(__dirname, '..', 'data', 'mcp-submit-blocklist.json');
 const SUBMISSIONS_DIR =
@@ -99,6 +100,51 @@ async function findExisting({ normalizedUrl, repoUrl }) {
   return null;
 }
 
+async function mergePendingProfile(existing, detected, profile, ctx) {
+  if (existing.status !== 'pending_review') return detected;
+  const nextProfile = {
+    ...(detected.profile || {}),
+    docs_url: profile.docs_url || detected.profile?.docs_url || null,
+    business_url: profile.business_url || detected.profile?.business_url || null,
+    use_case: profile.use_case || detected.profile?.use_case || null,
+    commercial: profile.commercial || Boolean(detected.profile?.commercial),
+    pricing:
+      profile.pricing?.status === 'claimed'
+        ? profile.pricing
+        : detected.profile?.pricing || profile.pricing,
+  };
+  const github =
+    detected.github && detected.github.status === 'observed'
+      ? detected.github
+      : await fetchGithubProfile(existing.repo_url || '', { fetchImpl: ctx.githubFetch });
+  const merged = {
+    ...detected,
+    profile: nextProfile,
+    github,
+    assessment_gaps: assessmentGaps(nextProfile, github),
+  };
+  const db = await openAndMigrate();
+  await run(
+    db,
+    `UPDATE mcp_tool_submissions SET detected_json = ?, updated_at = ? WHERE id = ?`,
+    [JSON.stringify(merged), new Date().toISOString(), existing.id],
+  );
+  const file = path.join(SUBMISSIONS_DIR, `${existing.id}.json`);
+  if (fs.existsSync(file)) {
+    const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+    current.docsUrl = nextProfile.docs_url || current.docsUrl || '';
+    current.businessUrl = nextProfile.business_url || current.businessUrl || '';
+    current.useCase = nextProfile.use_case || current.useCase || '';
+    current.commercial = nextProfile.commercial;
+    current.pricing = nextProfile.pricing?.status === 'claimed' ? nextProfile.pricing : current.pricing || null;
+    current.github = github;
+    current.assessmentGaps = merged.assessment_gaps;
+    if (github.stars != null) current.stars = String(github.stars);
+    fs.writeFileSync(file, `${JSON.stringify(current, null, 2)}\n`, 'utf8');
+  }
+  return merged;
+}
+
 function persistReviewFile(payload) {
   if (!fs.existsSync(SUBMISSIONS_DIR)) fs.mkdirSync(SUBMISSIONS_DIR, { recursive: true });
   const file = path.join(SUBMISSIONS_DIR, `${payload.id}.json`);
@@ -132,6 +178,15 @@ async function submitMcpServer(args = {}, ctx = {}) {
     }
   }
 
+  const profileRead = readProfile(args);
+  if (profileRead.errors.length) {
+    const reason = profileRead.errors[0];
+    logReject({ ip, normalizedUrl, reason });
+    await recordEvent({ rateKey, ip, normalizedUrl, accepted: false, reason });
+    return { error: reason, status: 'rejected' };
+  }
+  const profile = profileRead.profile;
+
   if (urlBlocked(normalizedUrl) || (repoUrl && urlBlocked(repoUrl))) {
     logReject({ ip, normalizedUrl, reason: 'blocklist' });
     await recordEvent({ rateKey, ip, normalizedUrl, accepted: false, reason: 'blocklist' });
@@ -140,11 +195,13 @@ async function submitMcpServer(args = {}, ctx = {}) {
 
   const existing = await findExisting({ normalizedUrl, repoUrl });
   if (existing) {
+    const detected = JSON.parse(existing.detected_json);
+    const merged = await mergePendingProfile(existing, detected, profile, ctx);
     return {
       submission_id: existing.id,
       status: existing.status,
       idempotent: true,
-      detected: JSON.parse(existing.detected_json),
+      detected: merged,
     };
   }
 
@@ -189,14 +246,22 @@ async function submitMcpServer(args = {}, ctx = {}) {
   const id = `mcp-submit-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
   const now = new Date().toISOString();
   const sanitisedTools = sanitizeTools(detected.tools || []);
+  const github = await fetchGithubProfile(repoUrl || '', { fetchImpl: ctx.githubFetch });
   const publicDetected = {
     server_url: normalizedUrl,
     repo_url: repoUrl || null,
     server_name: sanitizeListingText(detected.server_name || '', 'name') || null,
+    server_version: detected.server_version || null,
     auth_type: detected.auth_type,
     protocol_version: detected.protocol_version,
+    capabilities: detected.capabilities || [],
+    instructions: detected.instructions || null,
     tools: sanitisedTools,
     risk_flags: detected.risk?.risk_flags || [],
+    profile,
+    github,
+    assessment_gaps: assessmentGaps(profile, github),
+    untrusted_fields: ['server_name', 'instructions', 'tools[].description', 'profile.use_case', 'profile.pricing.summary'],
   };
 
   const db = await openAndMigrate();
@@ -221,6 +286,14 @@ async function submitMcpServer(args = {}, ctx = {}) {
     transport: 'http',
     primaryUrl: normalizedUrl,
     githubUrl: repoUrl || '',
+    docsUrl: profile.docs_url || '',
+    businessUrl: profile.business_url || '',
+    useCase: profile.use_case || '',
+    commercial: profile.commercial,
+    pricing: profile.pricing.status === 'claimed' ? profile.pricing : null,
+    stars: github.stars != null ? String(github.stars) : '',
+    github,
+    assessmentGaps: publicDetected.assessment_gaps,
     tools: sanitisedTools,
     submitterEmail: contact,
     additionalNotes: note,

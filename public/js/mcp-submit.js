@@ -11,7 +11,7 @@
     (linksHint && linksHint.textContent) ||
     'Provide at least one MCP server URL so we can verify it (GitHub, docs, or primary/install).';
 
-  const URL_FIELDS = ['github_url', 'docs_url', 'primary_url'];
+  const URL_FIELDS = ['github_url', 'docs_url', 'business_url', 'pricing_url', 'primary_url'];
 
   function parseToolLines(raw) {
     return String(raw || '')
@@ -94,8 +94,12 @@
     if (!category) fail('category', 'Please select a valid category.');
     if (!transport) fail('transport', 'Please select a valid transport type.');
 
+    const businessUrl = String(fd.get('business_url') || '').trim();
+    const pricingUrl = String(fd.get('pricing_url') || '').trim();
     if (githubUrl && !isValidHttpUrl(githubUrl)) fail('github_url', 'GitHub URL must be a valid http(s) link.');
     if (docsUrl && !isValidHttpUrl(docsUrl)) fail('docs_url', 'Docs URL must be a valid http(s) link.');
+    if (businessUrl && !isValidHttpUrl(businessUrl)) fail('business_url', 'Business URL must be a valid http(s) link.');
+    if (pricingUrl && !isValidHttpUrl(pricingUrl)) fail('pricing_url', 'Pricing URL must be a valid http(s) link.');
     if (primaryUrl && !isValidHttpUrl(primaryUrl)) {
       fail('primary_url', 'Primary URL must be a valid http(s) link.');
     }
@@ -186,6 +190,13 @@
       transport: fd.get('transport'),
       github_url: fd.get('github_url'),
       docs_url: fd.get('docs_url'),
+      business_url: fd.get('business_url'),
+      use_case: fd.get('use_case'),
+      commercial: fd.get('commercial') === '1',
+      pricing_model: fd.get('pricing_model'),
+      pricing_summary: fd.get('pricing_summary'),
+      pricing_starting_price: fd.get('pricing_starting_price'),
+      pricing_url: fd.get('pricing_url'),
       primary_url: fd.get('primary_url'),
       setup_instructions: fd.get('setup_instructions'),
       additional_notes: fd.get('additional_notes'),

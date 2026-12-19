@@ -274,3 +274,20 @@ tasks:
     blockers:
       - Owner must review the dry-run report before --apply
     notes: Dry run on 19 Dec 2026 scanned 15472 listings, flagged 24, and found 15472 without approved_summary. --apply was not run.
+
+  - id: MCP-PROFILE-01
+    title: Capture docs, business, use case, pricing, and GitHub facts on submit
+    depends_on: [MCP-SUBMIT-01]
+    owner: lead
+    status: review
+    acceptance:
+      - submit_mcp_server and the web form accept docs, business URL, use case, and claimed pricing
+      - Commercial submissions without pricing stay unknown and list pricing as an assessment gap
+      - GitHub submissions store observed stars and contributors, or unknown when the API lookup fails
+      - Approval copies docs, website, use case, claimed pricing, and observed GitHub facts onto the listing
+      - Claimed prices are not treated as verified pricing snapshots
+    evidence:
+      - scripts/test-mcp-submit-profile.js
+      - docs/decisions/0009-mcp-submit-assessment-profile.md
+    blockers: []
+    notes: Independent review is requested. Documentation URLs are stored and not fetched.

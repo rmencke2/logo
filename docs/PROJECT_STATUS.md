@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 19 Dec 2026 (Europe/Rome), after MCP listing output hardening, `submit_mcp_server`, and the listing-safety dry-run scan.
+Updated: 19 Dec 2026 (Europe/Rome), after MCP listing output hardening, `submit_mcp_server`, the listing-safety dry-run scan, and assessment-profile capture on submit.
 
 ## Current milestone
 
@@ -21,6 +21,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 - `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0006-scope-cut.md`
 - `docs/decisions/0007-commercial-slice-without-live-billing.md`
 - `docs/decisions/0008-mcp-listing-untrusted-text.md`
+- `docs/decisions/0009-mcp-submit-assessment-profile.md`
 
 ## Risks and blockers
 
@@ -33,7 +34,7 @@ Seed result from the business Top 100: 97 providers, 19 use cases, 2 skipped row
 
 ## Next task
 
-`MCP-SAFE-01`, `MCP-SUBMIT-01`, and `MCP-BACKFILL-01` are in review. Discovery tools sanitise listing text and return labelled untrusted fields. `submit_mcp_server` stores pending submissions only. The backfill dry run scanned 15472 listings and flagged 24; `--apply` has not been run. Human review is still required. `WEBMCP-GEN`, `WEBMCP-APPS`, and `WEBMCP-TRUST` remain in review. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
+`MCP-SAFE-01`, `MCP-SUBMIT-01`, `MCP-BACKFILL-01`, and `MCP-PROFILE-01` are in review. Discovery tools sanitise listing text and return labelled untrusted fields. `submit_mcp_server` stores pending submissions only. Submissions can carry docs, business URL, use case, claimed pricing, observed GitHub stars and contributors, and live probe metadata. The backfill dry run scanned 15472 listings and flagged 24; `--apply` has not been run. Human review is still required. `WEBMCP-GEN`, `WEBMCP-APPS`, and `WEBMCP-TRUST` remain in review. `LIVE_BILLING` stays off. `GATE-01` is still the stop for a hosted charge.
 
 Do not deploy this to production and do not set `LIVE_BILLING` from an agent.
 

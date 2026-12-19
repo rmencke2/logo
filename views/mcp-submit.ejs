@@ -126,8 +126,50 @@
               <input type="url" name="docs_url" maxlength="500" placeholder="https://docs.example.com/mcp" />
             </label>
             <label class="mcp-submit-field mcp-submit-field--wide">
+              <span>Business or vendor website</span>
+              <input type="url" name="business_url" maxlength="500" placeholder="https://example.com" />
+            </label>
+            <label class="mcp-submit-field mcp-submit-field--wide">
+              <span>Business use case</span>
+              <input type="text" name="use_case" maxlength="300" placeholder="What job should a buyer hire this server for?" />
+            </label>
+            <label class="mcp-submit-field mcp-submit-field--wide">
               <span>Primary / install URL</span>
               <input type="url" name="primary_url" maxlength="500" placeholder="npm package, Smithery, or connection endpoint docs" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="mcp-submit-fieldset">
+          <legend>Commercial listing</legend>
+          <p class="mcp-submit-hint">If this is a commercial MCP server, add the pricing you publish. Leave it blank when the price is unknown. We store a submitted price as a vendor claim, not a verified amount.</p>
+          <div class="mcp-submit-grid">
+            <label class="mcp-submit-field mcp-submit-field--check mcp-submit-field--wide">
+              <input type="checkbox" name="commercial" value="1" />
+              <span>This is a commercial MCP server</span>
+            </label>
+            <label class="mcp-submit-field">
+              <span>Pricing model</span>
+              <select name="pricing_model">
+                <option value="">Unknown</option>
+                <option value="free">Free</option>
+                <option value="freemium">Freemium</option>
+                <option value="paid">Paid</option>
+                <option value="usage">Usage-based</option>
+                <option value="contact">Contact for pricing</option>
+              </select>
+            </label>
+            <label class="mcp-submit-field">
+              <span>Starting price, if published</span>
+              <input type="text" name="pricing_starting_price" maxlength="40" placeholder="e.g. $20 / seat / month" />
+            </label>
+            <label class="mcp-submit-field mcp-submit-field--wide">
+              <span>Pricing summary</span>
+              <input type="text" name="pricing_summary" maxlength="280" placeholder="What a buyer pays, in the vendor's words" />
+            </label>
+            <label class="mcp-submit-field mcp-submit-field--wide">
+              <span>Pricing page URL</span>
+              <input type="url" name="pricing_url" maxlength="500" placeholder="https://example.com/pricing" />
             </label>
           </div>
         </fieldset>

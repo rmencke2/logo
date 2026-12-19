@@ -73,6 +73,7 @@ function normalizePricing(raw, { strict = false } = {}) {
   if (summary) out.summary = summary;
   if (startingPrice) out.starting_price = startingPrice;
   if (url) out.url = url;
+  if (raw.status === 'claimed') out.status = 'claimed';
   return Object.keys(out).length ? out : null;
 }
 
@@ -118,6 +119,7 @@ function attachPricingDisplay(server) {
         pricing.starting_price ||
         (pricing.model ? MODEL_LABELS[pricing.model] : null) ||
         'See details',
+      status_label: pricing.status === 'claimed' ? 'Claimed by vendor' : null,
     },
   };
 }

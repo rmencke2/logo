@@ -9,6 +9,8 @@ const { sendMcpSubmissionEmail } = require('../emailService');
 const { getOptionalAuthUser } = require('../auth');
 const { getDatabase } = require('../database');
 const { scanListingText } = require('./mcpSourceSafety');
+const { fetchGithubProfile, assessmentGaps } = require('./mcpSubmitProfile');
+const { sanitizeListingText } = require('./mcpListingSanitizer');
 
 const SUBMISSIONS_DIR = path.join(__dirname, '..', 'data', 'mcp-submissions');
 const MAX_FIELD = 8000;
@@ -109,6 +111,9 @@ function validateSubmission(body) {
   const transport = cleanText(body.transport, 20).toLowerCase() || 'unknown';
   const githubUrl = cleanText(body.github_url, 500);
   const docsUrl = cleanText(body.docs_url, 500);
+  const businessUrl = cleanText(body.business_url, 500);
+  const useCase = cleanText(body.use_case, 300);
+  const commercial = Boolean(body.commercial);
   const primaryUrl = cleanText(body.primary_url, 500);
   const setupInstructions = cleanText(body.setup_instructions, MAX_FIELD);
   const additionalNotes = cleanText(body.additional_notes, MAX_FIELD);
@@ -133,6 +138,7 @@ function validateSubmission(body) {
   }
   if (!isValidUrl(githubUrl)) errors.push('GitHub URL must be a valid http(s) link.');
   if (!isValidUrl(docsUrl)) errors.push('Docs URL must be a valid http(s) link.');
+  if (!isValidUrl(businessUrl)) errors.push('Business URL must be a valid http(s) link.');
   if (!isValidUrl(primaryUrl)) errors.push('Primary URL must be a valid http(s) link.');
   if (!githubUrl && !docsUrl && !primaryUrl) {
     errors.push('Provide at least one MCP server URL (GitHub, docs, or primary/install).');
@@ -168,6 +174,18 @@ function validateSubmission(body) {
       transport,
       githubUrl,
       docsUrl,
+      businessUrl,
+      useCase: sanitizeListingText(useCase, 'short_description'),
+      commercial,
+      pricing: (() => {
+        const pricing = require('./mcpPricing').normalizePricing({
+          model: body.pricing_model,
+          summary: sanitizeListingText(body.pricing_summary || '', 'short_description'),
+          starting_price: sanitizeListingText(body.pricing_starting_price || '', 'name'),
+          url: body.pricing_url,
+        });
+        return pricing ? { ...pricing, status: 'claimed', source: 'submitter' } : null;
+      })(),
       primaryUrl,
       setupInstructions,
       additionalNotes,
@@ -402,8 +420,20 @@ function registerMcpSubmissionRoutes(app) {
 
       const authUser = await getOptionalAuthUser(req);
       const submittedAt = new Date().toISOString();
+      const github = await fetchGithubProfile(data.githubUrl || '');
+      const profile = {
+        docs_url: data.docsUrl || null,
+        business_url: data.businessUrl || null,
+        use_case: data.useCase || null,
+        commercial: Boolean(data.commercial),
+        pricing: data.pricing || { status: 'unknown', source: 'none' },
+      };
       const payload = {
         ...data,
+        github,
+        assessmentGaps: assessmentGaps(profile, github),
+        stars: github.stars != null ? String(github.stars) : data.stars,
+        starsEstimate: data.stars || '',
         ip,
         submittedAt,
         reviewStatus: 'pending',
