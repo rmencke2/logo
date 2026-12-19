@@ -51,7 +51,10 @@ function labeled(prefix, value) {
 }
 
 function titleFor(report, id) {
-  return report.opportunities.find((item) => item.id === id)?.title || id;
+  const item = (report.opportunities || []).find((entry) => entry.id === id);
+  if (!item) return id;
+  if (item.kind && item.kind !== 'confirmed') return `Hypothesis, not a confirmed customer fact: ${item.title}`;
+  return item.title;
 }
 
 function labelUnknownPrices(report, dropped) {
@@ -104,7 +107,7 @@ function composeMarkdown(report, prose) {
   lines.push('## Opportunities');
   lines.push('');
   for (const item of report.opportunities) {
-    lines.push(`### ${item.title}`);
+    lines.push(`### ${item.kind && item.kind !== 'confirmed' ? `Hypothesis, not a confirmed customer fact: ${item.title}` : item.title}`);
     lines.push('');
     const hypothesis = item.hypothesis || '';
     const labeled = /hypothesis, not a confirmed customer fact|did not confirm/i.test(hypothesis);
@@ -259,7 +262,7 @@ function appendOpportunityBriefs(lines, report) {
     const finance = (report.finance || []).find((item) => item.opportunity_id === id);
     const graph = (report.workflows || []).find((item) => item.id === id);
     if (!opportunity || !row) continue;
-    lines.push(`### ${opportunity.title}`);
+    lines.push(`### ${opportunity.kind && opportunity.kind !== 'confirmed' ? `Hypothesis, not a confirmed customer fact: ${opportunity.title}` : opportunity.title}`);
     lines.push('');
     const hypothesis = opportunity.hypothesis || opportunity.title;
     const labeled = /hypothesis, not a confirmed customer fact|did not confirm/i.test(hypothesis || '');

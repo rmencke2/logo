@@ -17,7 +17,8 @@ const { composeMarkdown } = require('../services/assessmentEngine/premium');
 const { latestRecords } = require('../services/intelligence/store');
 const { inferDepth } = require('../services/intelligence/depth');
 const { evaluateRecordFreshness } = require('../services/intelligence/freshness');
-const { reconcileRecommendation } = require('../services/assessmentEngine/recommendation');
+const { reconcileRecommendation, explainRecommendation } = require('../services/assessmentEngine/recommendation');
+const { applyAdvisory } = require('../services/assessmentEngine/advisoryReview');
 const { design } = require('../services/assessmentEngine/architecture');
 const { checkReport } = require('../services/assessmentEngine/quality');
 const { documentationClaims } = require('../services/intelligence/extract');
@@ -105,6 +106,15 @@ async function main() {
   assert.match(openGapRecord.next_action, /extract_document_data/);
   assert.doesNotMatch(openGapRecord.next_action, /Next action: configure the current software/);
   assert.equal(openGapRecord.confidence, 'unverified_mandatory');
+
+  const afterAdvisory = { ...openGapRecord, path: 'specialized_app', new_software: [{ name: 'Roundup App', url: 'https://example.com/blog/roundup' }] };
+  applyAdvisory([afterAdvisory], [{ opportunity_id: 'supplier-bills', action: 'withdraw_product', url: 'https://example.com/blog/roundup' }]);
+  assert.equal(afterAdvisory.path, 'configure_existing');
+  explainRecommendation(afterAdvisory, harbor);
+  applyMatchConstraints(afterAdvisory, row, harbor);
+  assert.equal(afterAdvisory.path, 'conditional_verify');
+  assert.match(afterAdvisory.next_action, /do not configure or connect software/i);
+  assert.doesNotMatch(afterAdvisory.next_action, /Next action: configure the current software/);
 
   const specialist = reconcileRecommendation({
     opportunity_id: 'supplier-bills',
@@ -243,6 +253,24 @@ async function main() {
   });
   assert.ok(unlabeledTitle.failures.some((item) => item.code === 'unconfirmed_as_fact' && /not labeled as a hypothesis/.test(item.detail)));
 
+  const laterUnlabeled = checkReport({
+    methodology: { model_called: true },
+    markdown: `## Executive\n## Readiness\n## Opportunities\n### Hypothesis, not a confirmed customer fact: Draft client email and leave Send off\n\nHypothesis, not a confirmed customer fact: Staff may write similar status emails.\n${'Measured context. '.repeat(40)}\n## Recommendations\n### Draft client email and leave Send off\nKeep Gmail.\n## Workflow\n## Financial\n## Roadmap\n## Playbook\n## Security\n## Sources\n`,
+    opportunities: [{
+      id: 'client-email-draft',
+      title: 'Draft client email and leave Send off',
+      kind: 'discovered',
+      hypothesis: 'Hypothesis, not a confirmed customer fact: Staff may write similar status emails.',
+    }],
+    workflows: [{ id: 'client-email-draft', nodes: [] }],
+    plans: [{ opportunity_id: 'client-email-draft', steps: ['Write the draft rule now', 'Time one normal week', 'Keep sending manual', 'Record any price', 'Test one real email', 'Stop on exceptions'] }],
+    research: [{ vendors: [{ slug: 'gmail', price: null, pricing_scenario: { status: 'unknown' } }] }],
+    finance: [],
+    recommendations: [],
+    profile: harbor,
+  });
+  assert.ok(laterUnlabeled.failures.some((item) => item.code === 'unconfirmed_as_fact' && /not labeled as a hypothesis/.test(item.detail)));
+
   const reusePacket = buildIntelligencePacket(northline, northOps);
   assert.ok(reusePacket.reused_slugs.includes('shopify') || reusePacket.reused_slugs.includes('gmail') || reusePacket.reused_slugs.includes('klaviyo'));
 
@@ -367,12 +395,71 @@ async function main() {
   assert.equal(namedFiles.path, 'conditional_verify');
   assert.equal((namedFiles.new_software || []).length, 0);
 
+  const titledArchive = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+    candidate_names: ['Files'],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'example-archive invoice extract',
+      url: 'https://files.example-archive.test/invoice-extract',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'This tool can extract invoice archives and upload invoice files.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(titledArchive, row, harbor);
+  assert.equal(titledArchive.verified_capabilities.length, 0);
+  assert.equal((titledArchive.specialist_candidates || []).length, 0);
+  assert.equal(titledArchive.path, 'conditional_verify');
+
+  const invoiceTools = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'invoicetools capture',
+      url: 'https://www.invoicetools.example/capture',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'InvoiceTools can extract invoice data and upload supplier bills.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(invoiceTools, row, harbor);
+  assert.equal(invoiceTools.verified_capabilities.length, 0);
+  assert.equal((invoiceTools.specialist_candidates || []).length, 0);
+  assert.equal(invoiceTools.path, 'conditional_verify');
+
+  const tipsHost = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'QuickBooks extract tips',
+      url: 'https://quickbooks-tips.example/extract',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'QuickBooks tips for extracting supplier bills and uploading invoices.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  assert.equal(tipsHost.verified_capabilities.length, 0);
+
   const mentioned = reconcileRecommendation({
     opportunity_id: 'supplier-bills',
     recommended: 'configure_existing',
     mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
     paths: [],
     alternatives: [],
+    candidate_names: ['Dext'],
   }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
     pages: [{
       name: 'Accounting Integrations | Xero, QuickBooks, Sage | Dext',
@@ -391,6 +478,7 @@ async function main() {
     mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
     paths: [],
     alternatives: [],
+    candidate_names: ['AutoEntry'],
   }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
     pages: [
       {

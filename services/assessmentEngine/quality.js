@@ -17,6 +17,21 @@ const REQUIRED_HEADINGS = [
 
 const GENERIC_WORKFLOW = /a person, existing system|person keeps the system|person keeps the existing system/i;
 
+function titleAppearsUnlabeled(markdown, title) {
+  const text = String(markdown || '');
+  const needle = String(title || '');
+  if (!needle || !text.includes(needle)) return false;
+  let from = 0;
+  while (from < text.length) {
+    const index = text.indexOf(needle, from);
+    if (index === -1) return false;
+    const window = text.slice(Math.max(0, index - 280), Math.min(text.length, index + needle.length + 280));
+    if (!/hypothesis, not a confirmed customer fact|did not confirm/i.test(window)) return true;
+    from = index + needle.length;
+  }
+  return false;
+}
+
 function checkReport(report, extras = {}) {
   const failures = [];
   const markdown = String(report?.markdown || '');
@@ -88,7 +103,7 @@ function checkReport(report, extras = {}) {
     if (!labeled) {
       failures.push({ code: 'unconfirmed_as_fact', detail: item.id || item.title || 'discovered opportunity' });
     }
-    if (item.title && markdown.includes(item.title) && !new RegExp(`(hypothesis, not a confirmed customer fact|did not confirm)[\\s\\S]{0,280}${item.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|${item.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]{0,280}(hypothesis, not a confirmed customer fact|did not confirm)`, 'i').test(markdown)) {
+    if (item.title && titleAppearsUnlabeled(markdown, item.title)) {
       failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} is not labeled as a hypothesis in the report` });
     }
     if (/the company already sends marketing mail|staff write similar status emails from the books/i.test(blob)

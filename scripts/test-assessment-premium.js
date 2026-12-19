@@ -307,6 +307,10 @@ async function main() {
       assert.doesNotMatch(result.report.markdown, /supplier-bills:[^\n]*configure the current software/);
       assert.match(result.report.markdown, /Hypothesis, not a confirmed customer fact/);
       assert.doesNotMatch(result.report.markdown, /Hypothesis, not a confirmed customer fact: Hypothesis, not a confirmed customer fact:/);
+      const premiumSource = fs.readFileSync(path.join(__dirname, '..', 'services', 'assessmentEngine', 'premium.js'), 'utf8');
+      const advisoryAt = premiumSource.indexOf('applyAdvisory(records, report.advisory_review)');
+      assert.ok(advisoryAt >= 0, 'Premium generation still applies advisory review');
+      assert.match(premiumSource.slice(advisoryAt, advisoryAt + 700), /applyMatchConstraints\(/);
     }
     runs.push({
       id: input.id,

@@ -50,7 +50,7 @@ function pageSupportsLabels(page, labels, design) {
 
 function pageSupportsRetain(page, retain, design) {
   if (!pageEligible(page, design)) return false;
-  return names(retain).some((label) => hostMatches(page, label));
+  return names(retain).some((label) => officialRetainHost(page, label));
 }
 
 function productNameFromPage(page) {
@@ -72,22 +72,31 @@ function registrableLabel(page) {
   return parts[0] || '';
 }
 
-function officialNamedProduct(page) {
-  const label = registrableLabel(page);
-  if (label.length < 4) return false;
-  return new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(String(page?.name || ''));
+function officialRetainHost(page, label) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
+  const tokens = String(label || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 4 && word !== 'online');
+  if (tokens.some((token) => (DOC_HOSTS[token] || []).some((domain) => host === domain || host.endsWith(`.${domain}`)))) return true;
+  const registrable = registrableLabel(page);
+  const slug = String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return Boolean(registrable) && (registrable === slug || tokens.includes(registrable));
+}
+
+function officialProductHost(page, label) {
+  if (officialRetainHost(page, label)) return true;
+  const registrable = registrableLabel(page);
+  if (!registrable || registrable.length < 4) return false;
+  const slug = String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const tokens = String(label || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 4 && word !== 'online');
+  if (slug.length >= 4 && (registrable === slug || registrable.includes(slug) || slug.includes(registrable))) return true;
+  return tokens.some((token) => registrable === token || registrable.includes(token) || token.includes(registrable));
 }
 
 function officialForLabel(page, label) {
   const product = String(label || '').trim();
   if (product.length < 3) return false;
   if (!(pageMatches(page, product) || hostMatches(page, product))) return false;
-  if (officialNamedProduct(page)) return true;
-  const registrable = registrableLabel(page);
-  if (registrable.length < 4) return false;
-  const lowered = product.toLowerCase();
-  const tokens = lowered.split(/[^a-z0-9]+/).filter((word) => word.length >= 4 && word !== 'online');
-  return lowered.includes(registrable) || tokens.some((token) => registrable.includes(token));
+  return officialProductHost(page, product);
 }
 
 function specialistPages(pages, retain, design) {
@@ -96,9 +105,8 @@ function specialistPages(pages, retain, design) {
     ...(design?.candidate_names || []),
   ]);
   return (pages || []).filter((page) => {
-    if (!pageEligible(page, design) || names(retain).some((label) => hostMatches(page, label))) return false;
-    if (known.some((label) => officialForLabel(page, label))) return true;
-    return officialNamedProduct(page);
+    if (!pageEligible(page, design) || names(retain).some((label) => officialRetainHost(page, label))) return false;
+    return known.some((label) => officialForLabel(page, label));
   });
 }
 
@@ -182,7 +190,7 @@ function hostMatches(page, label) {
 
 function retainedPage(pages, retain, design) {
   const usable = (pages || []).filter((page) => usablePage(page) && !pricingPage(page) && !roundupPage(page));
-  const official = usable.filter((page) => !accountGate(page) && names(retain).some((name) => hostMatches(page, name)));
+  const official = usable.filter((page) => !accountGate(page) && names(retain).some((name) => officialRetainHost(page, name)));
   return official.find((page) => describesWorkflow(page, design)) || null;
 }
 
