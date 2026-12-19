@@ -1,6 +1,7 @@
 'use strict';
 
 const { PATHS } = require('./architecture');
+const { capabilitiesInText } = require('../intelligence/capabilities');
 
 function names(values) {
   return (values || []).map((item) => String(item || '').trim()).filter(Boolean);
@@ -18,10 +19,65 @@ function unrelatedHost(page) {
     || host.startsWith('search.');
 }
 
-function pageSupportsLabels(page, labels, design) {
+const CAPABILITY_EVIDENCE = {
+  extract_document_data: /extract|ocr|upload .{0,40}(invoice|receipt|bill|document)|capture .{0,40}(invoice|receipt|document)|purchase invoices?/i,
+  create_unpaid_supplier_bill: /unpaid (supplier )?bill|create (a )?(new )?bill|create_bill|publish (it|the invoice|an invoice)|review the invoice and publish/i,
+  search_email: /search(_| )?(email|mail|inbox)|find .{0,20}(email|message)/i,
+  list_files: /list(_| )?files|folder upload|file upload/i,
+  retrieve_orders: /retrieve orders?|get_order|order status|look up (an )?order/i,
+  query_crm_records: /query crm|crm records?|deal|contact record/i,
+};
+
+function pageSupportsRequiredCapabilities(page, design) {
+  const required = (design?.mandatory_capabilities || design?.required_capabilities || []).filter((cap) => cap && cap !== 'human_approval');
+  if (!required.length) return true;
+  const text = `${page?.name || ''} ${page?.excerpt || ''}`;
+  const found = capabilitiesInText(text);
+  return required.some((cap) => found.includes(cap) || (CAPABILITY_EVIDENCE[cap] && CAPABILITY_EVIDENCE[cap].test(text)));
+}
+
+function pageEligible(page, design) {
   if (!usablePage(page) || pricingPage(page) || roundupPage(page) || accountGate(page) || unrelatedHost(page)) return false;
   if (!describesWorkflow(page, design)) return false;
+  if (!pageSupportsRequiredCapabilities(page, design)) return false;
+  return true;
+}
+
+function pageSupportsLabels(page, labels, design) {
+  if (!pageEligible(page, design)) return false;
   return names(labels).some((label) => pageMatches(page, label) || hostMatches(page, label));
+}
+
+function pageSupportsRetain(page, retain, design) {
+  if (!pageEligible(page, design)) return false;
+  return names(retain).some((label) => hostMatches(page, label));
+}
+
+function productNameFromPage(page) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { host = ''; }
+  const bare = host.replace(/^(help|support|docs)\./, '');
+  const base = bare.split('.')[0] || '';
+  const titled = String(page?.name || '').match(new RegExp(base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+  if (titled) return titled[0];
+  if (base.length >= 3) return base.charAt(0).toUpperCase() + base.slice(1);
+  return String(page?.name || '').split('|')[0].trim() || host;
+}
+
+function specialistPages(pages, retain, design) {
+  return (pages || []).filter((page) => pageEligible(page, design) && !names(retain).some((label) => hostMatches(page, label)));
+}
+
+function publishedPriceFor(pages, name) {
+  const page = (pages || []).find((item) => pricingPage(item) && (pageMatches(item, name) || hostMatches(item, name)) && item.published_price);
+  return page?.published_price || null;
+}
+
+function capabilityCoverage(page, design) {
+  const required = (design?.mandatory_capabilities || design?.required_capabilities || []).filter((cap) => cap && cap !== 'human_approval');
+  const text = `${page?.name || ''} ${page?.excerpt || ''}`;
+  const found = capabilitiesInText(text);
+  return required.filter((cap) => found.includes(cap) || (CAPABILITY_EVIDENCE[cap] && CAPABILITY_EVIDENCE[cap].test(text))).length;
 }
 
 function pricingPage(page) {
@@ -135,14 +191,18 @@ function comparisonFor(record, profile) {
     {
       id: 'configure_existing',
       stance: record.path === 'configure_existing' || record.path === 'native_ai' ? 'selected' : 'alternative',
-      reason: 'Use the software the customer already runs when a fetched page describes the workflow.',
+      reason: record.path === 'conditional_verify'
+        ? 'Current software stays in place until an official page verifies the unresolved mandatory capabilities.'
+        : 'Use the software the customer already runs when a fetched page describes the workflow.',
     },
     {
       id: 'specialized_app',
-      stance: record.path === 'specialized_app' && specialist ? 'selected' : 'not_selected',
+      stance: record.path === 'specialized_app' && specialist ? 'selected' : ((record.specialist_candidates || []).length ? 'alternative' : 'not_selected'),
       reason: specialist
-        ? 'An official page, not a pricing page or a blog, describes this product doing the workflow.'
-        : 'No official page shows a specialist product performing this workflow.',
+        ? 'An official page, not a pricing page or a blog, describes this product doing the workflow. The pilot stays conditional until every mandatory capability is verified.'
+        : ((record.specialist_candidates || []).length
+          ? 'An official specialist page describes part of this workflow. It is not an unconditional purchase.'
+          : 'No official page shows a specialist product performing this workflow.'),
     },
     {
       id: 'nocode',
@@ -168,12 +228,16 @@ function reconcileRecommendation(design, proposal, evidence, retainNames, profil
   const stackRetain = names(proposal?.retain).length ? names(proposal.retain) : names(retainNames);
   const pages = (evidence?.pages || []).filter(usablePage);
   const requested = names(proposal?.consider || proposal?.new_software);
-  const evidenceLabels = [...stackRetain, ...requested];
-  const capabilityPages = pages.filter((page) => pageSupportsLabels(page, evidenceLabels, design));
+  const retainPages = pages.filter((page) => pageSupportsRetain(page, stackRetain, design));
+  const requestedPages = pages.filter((page) => pageSupportsLabels(page, requested, design));
+  const specialists = specialistPages(pages, stackRetain, design)
+    .slice()
+    .sort((left, right) => capabilityCoverage(right, design) - capabilityCoverage(left, design) || String(left.url).localeCompare(String(right.url)));
+  const capabilityPages = [...retainPages, ...requestedPages, ...specialists.filter((page) => !retainPages.includes(page) && !requestedPages.includes(page))];
   const matched = [];
   for (const label of requested) {
-    const page = capabilityPages.find((item) => pageMatches(item, label) || hostMatches(item, label));
-    if (page) matched.push({ name: label, url: page.url, published_price: page.published_price || null });
+    const page = requestedPages.find((item) => pageMatches(item, label) || hostMatches(item, label));
+    if (page) matched.push({ name: label, url: page.url, published_price: page.published_price || publishedPriceFor(evidence?.pages, label) });
   }
   const requestedPath = PATHS.includes(proposal?.path) ? proposal.path : null;
   const record = {
@@ -183,6 +247,11 @@ function reconcileRecommendation(design, proposal, evidence, retainNames, profil
     new_software: [],
     alternatives: (design?.alternatives || []).map((item) => item.name).filter(Boolean),
     verified_capabilities: capabilityPages.map((page) => ({ name: page.name, url: page.url })),
+    specialist_candidates: specialists.map((page) => ({
+      name: productNameFromPage(page),
+      url: page.url,
+      published_price: publishedPriceFor(evidence?.pages, productNameFromPage(page)),
+    })),
     conditions: [],
     reasons: [design?.paths?.find((item) => item.id === design.recommended)?.reason].filter(Boolean),
     confidence: 'design_default',
@@ -237,7 +306,7 @@ function explainRecommendation(record, profile, evidencePage) {
       record.next_action = `${sentenceFor('conditional_pilot', record.retain, product, null, profile)} Unresolved mandatory capabilities: ${record.mandatory_gaps.join(', ')}. Verify each one on an official product page before any purchase or connection. Why not the other paths: ${rejected.join(' ')}`;
       return record;
     }
-    record.path = 'configure_existing';
+    record.path = 'conditional_verify';
     record.new_software = [];
     record.next_action = `${sentenceFor('conditional_verify', record.retain, null, null, profile)} Unresolved mandatory capabilities: ${record.mandatory_gaps.join(', ')}. Why not the other paths: ${rejected.join(' ')}`;
     return record;

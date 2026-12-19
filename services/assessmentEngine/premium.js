@@ -107,7 +107,8 @@ function composeMarkdown(report, prose) {
     lines.push(`### ${item.title}`);
     lines.push('');
     const hypothesis = item.hypothesis || '';
-    lines.push(item.kind && item.kind !== 'confirmed' ? `Hypothesis, not a confirmed customer fact: ${hypothesis}` : hypothesis);
+    const labeled = /hypothesis, not a confirmed customer fact|did not confirm/i.test(hypothesis);
+    lines.push(item.kind && item.kind !== 'confirmed' && !labeled ? `Hypothesis, not a confirmed customer fact: ${hypothesis}` : hypothesis);
     if (item.problem) lines.push(item.problem);
     if (item.proposal) lines.push(item.proposal);
     if (item.oversight) lines.push(item.oversight);
@@ -823,6 +824,8 @@ async function runPremiumAssessment(input, options = {}) {
     const records = report.designs.map((item) => {
       const proposal = (research?.recommendations || []).find((entry) => entry.opportunity_id === item.opportunity_id);
       const evidence = (report.external_research || []).find((entry) => entry.opportunity_id === item.opportunity_id);
+      const opportunity = (report.opportunities || []).find((entry) => entry.id === item.opportunity_id);
+      item.mandatory_capabilities = opportunity?.mandatory_capabilities || item.mandatory_capabilities || [];
       const record = reconcileRecommendation(item, proposal, evidence, retain, report.profile);
       applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id), report.profile);
       item.canonical = record;

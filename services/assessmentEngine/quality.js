@@ -84,9 +84,12 @@ function checkReport(report, extras = {}) {
   for (const item of report?.opportunities || []) {
     if (!item || (item.kind !== 'discovered' && item.kind !== 'strategic')) continue;
     const blob = `${item.hypothesis || ''} ${item.problem || ''}`;
-    const labeled = /hypothesis, not a confirmed customer fact/i.test(`${blob} ${markdown}`) || /did not confirm/i.test(blob);
+    const labeled = /hypothesis, not a confirmed customer fact/i.test(blob) || /did not confirm/i.test(blob);
     if (!labeled) {
       failures.push({ code: 'unconfirmed_as_fact', detail: item.id || item.title || 'discovered opportunity' });
+    }
+    if (item.title && markdown.includes(item.title) && !new RegExp(`(hypothesis, not a confirmed customer fact|did not confirm)[\\s\\S]{0,280}${item.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|${item.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]{0,280}(hypothesis, not a confirmed customer fact|did not confirm)`, 'i').test(markdown)) {
+      failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} is not labeled as a hypothesis in the report` });
     }
     if (/the company already sends marketing mail|staff write similar status emails from the books/i.test(blob)
       && !/hypothesis|did not confirm/i.test(blob)) {
@@ -103,6 +106,9 @@ function checkReport(report, extras = {}) {
     if (gaps.length && /next action: configure the current software/i.test(record.next_action || '')) {
       failures.push({ code: 'unverified_mandatory_recommendation', detail: record.opportunity_id });
     }
+    if (gaps.length && record.path === 'configure_existing') {
+      failures.push({ code: 'unverified_mandatory_recommendation', detail: `${record.opportunity_id} stored an unconditional path` });
+    }
     if (gaps.length && (record.path === 'specialized_app' || record.path === 'nocode')
       && !/unresolved mandatory capabilities/i.test(record.next_action || '')) {
       failures.push({ code: 'unverified_mandatory_recommendation', detail: record.opportunity_id });
@@ -114,6 +120,14 @@ function checkReport(report, extras = {}) {
       if (/win-rar\.com|cnn\.com|search\.yahoo\.com|invoice-generator\.com|invoicehome\.com/i.test(capability.url || '')) {
         failures.push({ code: 'irrelevant_evidence', detail: capability.url });
       }
+    }
+  }
+  for (const record of report?.recommendations || []) {
+    const gaps = (record.mandatory_gaps || record.intelligence_trace?.mandatory_gaps || []).filter((gap) => gap && gap !== 'human_approval');
+    if (!gaps.length || !record.opportunity_id) continue;
+    const conflict = new RegExp(`${record.opportunity_id}[^\\n]{0,240}configure the current software`, 'i');
+    if (conflict.test(markdown) || /next action: configure the current software/i.test(record.next_action || '')) {
+      failures.push({ code: 'recommendation_conflict', detail: `${record.opportunity_id} still tells the customer to configure current software while mandatory capabilities remain unverified` });
     }
   }
 

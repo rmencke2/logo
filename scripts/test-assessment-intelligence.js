@@ -96,6 +96,8 @@ async function main() {
   }, { path: 'configure_existing', retain: ['QuickBooks Online', 'Gmail', 'Google Drive'] }, { pages: [] }, ['QuickBooks Online'], harbor);
   applyMatchConstraints(openGapRecord, row, harbor);
   assert.equal(openGapRecord.conditional, true);
+  assert.equal(openGapRecord.path, 'conditional_verify');
+  assert.notEqual(openGapRecord.path, 'configure_existing');
   assert.ok(openGapRecord.mandatory_gaps.includes('extract_document_data'));
   assert.match(openGapRecord.next_action, /do not configure or connect software/i);
   assert.match(openGapRecord.next_action, /extract_document_data/);
@@ -107,13 +109,14 @@ async function main() {
     recommended: 'configure_existing',
     paths: [],
     alternatives: [],
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
   }, { path: 'specialized_app', retain: ['QuickBooks Online'], consider: ['Dext'] }, {
     pages: [{
       name: 'Dext and QuickBooks',
       url: 'https://dext.com/en/integrations/quickbooks',
       evidence_status: 'fetched_page',
       suitable_for_recommendation: true,
-      excerpt: 'Dext publishes supplier bills and receipts to QuickBooks. Nothing publishes without review.',
+      excerpt: 'Dext uploads supplier bills and receipts, extracts the fields, and publishes the bill to QuickBooks. Nothing publishes without review.',
     }],
   }, ['QuickBooks Online'], harbor);
   applyMatchConstraints(specialist, row, harbor);
@@ -248,6 +251,144 @@ async function main() {
   );
   assert.ok(generic.length >= 1);
   assert.ok(generic.every((claim) => claim.verification_status !== 'documentation_supported'));
+
+  const unrelated = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'WinRAR',
+      url: 'https://www.win-rar.com/',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'WinRAR is a file archiver. It can extract invoice archives.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  assert.equal(unrelated.verified_capabilities.length, 0);
+
+  const overview = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'QuickBooks invoices overview',
+      url: 'https://quickbooks.intuit.com/learn-support/invoices',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'QuickBooks Online can create and send sales invoices to customers.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  assert.equal(overview.verified_capabilities.length, 0);
+
+  const mentioned = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'Accounting Integrations | Xero, QuickBooks, Sage | Dext',
+      url: 'https://dext.com/us/business/product/integrate-with-accounting-software',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'Dext uploads supplier bills and receipts, extracts the fields, and publishes the bill to QuickBooks. Nothing publishes without review.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  assert.equal(mentioned.verified_capabilities.some((item) => /quickbooks\.intuit\.com|learn-support/i.test(item.url)), false);
+  assert.equal(mentioned.specialist_candidates.some((item) => item.name === 'Dext'), true);
+
+  const fixturePilot = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [
+      {
+        name: 'Upload invoices to AutoEntry | AutoEntry Help Center',
+        url: 'https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry',
+        evidence_status: 'fetched_page',
+        suitable_for_recommendation: true,
+        excerpt: 'You can upload both sales invoices and purchase invoices to AutoEntry, as well as credit notes and receipts.',
+      },
+      {
+        name: 'Publish an invoice to accounting software | AutoEntry Help Center',
+        url: 'https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software',
+        evidence_status: 'fetched_page',
+        suitable_for_recommendation: true,
+        excerpt: 'You can then review the invoice and publish it to your integrated accounting software.',
+      },
+      {
+        name: 'Pricing - Data Entry Automation Software | AutoEntry',
+        url: 'https://www.autoentry.com/pricing',
+        evidence_status: 'fetched_page',
+        suitable_for_recommendation: true,
+        excerpt: 'US Dollar Bronze 50 credits per month $ 13 per month',
+        published_price: { amount: 13, unit: 'month', quote: '$ 13 per month', status: 'published_on_page', contractual: false },
+      },
+    ],
+  }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(fixturePilot, row, harbor);
+  assert.equal(fixturePilot.conditional, true);
+  assert.equal(fixturePilot.path, 'specialized_app');
+  assert.equal(fixturePilot.new_software[0].name, 'AutoEntry');
+  assert.match(fixturePilot.next_action, /conditional pilot of AutoEntry/i);
+  assert.match(fixturePilot.next_action, /extract_document_data/);
+  assert.doesNotMatch(fixturePilot.next_action, /Next action: configure the current software/);
+  assert.doesNotMatch(fixturePilot.comparison.find((item) => item.id === 'specialized_app').reason, /No official page shows a specialist/);
+
+  const marketingOk = checkReport({
+    methodology: { model_called: true },
+    markdown: '## Executive\n## Readiness\n## Opportunities\n## Recommendations\n## Workflow\n## Financial\n## Roadmap\n## Playbook\n## Security\n## Sources\n- marketing-mail: Keep Klaviyo. Next action: configure the current software.\n- order-status: do not configure or connect software yet.',
+    opportunities: [{ id: 'order-status', title: 'Answer order-status questions from the store', kind: 'confirmed', hypothesis: 'Support staff look up order status.' }],
+    workflows: [{
+      id: 'order-status',
+      nodes: [
+        { id: 't', role: 'trigger', label: 'A customer asks for order status' },
+        { id: 'a', role: 'action', label: 'A person looks up the order' },
+        { id: 'd', role: 'decision', label: 'Is the requester verified?' },
+        { id: 'p', role: 'approval', label: 'A person approves the reply' },
+        { id: 'o', role: 'outcome', label: 'The customer receives the status' },
+        { id: 'e', role: 'exception', label: 'Hold the ticket for a person' },
+      ],
+      edges: [
+        { from: 't', to: 'a' },
+        { from: 'a', to: 'd' },
+        { from: 'd', to: 'p', when: 'yes' },
+        { from: 'p', to: 'o', when: 'approved' },
+        { from: 'd', to: 'e', when: 'no' },
+      ],
+    }],
+    plans: [{ opportunity_id: 'order-status', steps: ['Write the reply rule now', 'Time one normal support week', 'Keep refunds manual today', 'Record any software price', 'Test one real ticket', 'Stop on unverified requesters'] }],
+    research: [{ vendors: [{ slug: 'shopify', price: null, pricing_scenario: { status: 'unknown' } }] }],
+    finance: [],
+    recommendations: [
+      {
+        opportunity_id: 'order-status',
+        path: 'conditional_verify',
+        next_action: 'Keep Shopify. Next action: do not configure or connect software for this workflow yet.',
+        mandatory_gaps: ['retrieve_orders'],
+        verified_capabilities: [],
+      },
+      {
+        opportunity_id: 'marketing-mail',
+        path: 'configure_existing',
+        next_action: 'Keep Klaviyo. Next action: configure the current software.',
+        mandatory_gaps: [],
+        verified_capabilities: [],
+      },
+    ],
+    profile: northline,
+  });
+  assert.equal(marketingOk.failures.some((item) => item.code === 'recommendation_conflict'), false);
 
   console.log('assessment intelligence ok');
 }

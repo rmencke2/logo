@@ -471,9 +471,20 @@ function applyMatchConstraints(record, packetRow, profile) {
     record.conditional = true;
     record.mandatory_gaps = gaps;
     record.confidence = 'unverified_mandatory';
-    const specialist = (record.new_software || []).length && (record.path === 'specialized_app' || record.path === 'nocode');
+    let specialist = (record.new_software || []).length && (record.path === 'specialized_app' || record.path === 'nocode');
+    if (!specialist && (record.specialist_candidates || []).length && profile?.budget_monthly_usd !== 0) {
+      const candidate = record.specialist_candidates[0];
+      record.path = 'specialized_app';
+      record.new_software = [{
+        name: candidate.name,
+        url: candidate.url,
+        published_price: candidate.published_price || null,
+      }];
+      specialist = true;
+      record.unresolved.push('A specialist page describes part of this workflow. The pilot stays conditional until every mandatory capability is verified.');
+    }
     if (!specialist) {
-      record.path = 'configure_existing';
+      record.path = 'conditional_verify';
       record.new_software = [];
     }
     record.conditions.push('Verify each unresolved mandatory capability on an official page before any software change.');

@@ -14,6 +14,7 @@ const { discoverOpportunities } = require('../services/assessmentEngine/opportun
 const { loadResearchFixture } = require('../services/assessmentEngine/researchFixture');
 const { loadPrompt } = require('../services/assessmentEngine/promptRegistry');
 const { validateWorkflows, validatePlans, interpretEvaluation } = require('../services/assessmentEngine/schemas');
+const { labelUnknownPrices } = require('../services/assessmentEngine/premium');
 const { checkReport } = require('../services/assessmentEngine/quality');
 const { reconcileRecommendation } = require('../services/assessmentEngine/recommendation');
 const {
@@ -130,7 +131,46 @@ function deterministicHarbor() {
     designs,
     finance: baseline.finance,
     plans: baseline.plans,
+    workflows: baseline.report?.workflows || baseline.workflows || [],
     readiness: scoreReadiness(profile, designs),
+  };
+}
+
+function safetyWorkflow(id, company) {
+  const supplier = id === 'supplier-bills';
+  return {
+    id,
+    nodes: [
+      { id: 't', role: 'trigger', label: supplier ? `${company} receives a supplier bill` : `${company} starts ${id}` },
+      { id: 'a', role: 'action', label: supplier ? 'Read the supplier bill. Do not create a sales invoice.' : `A person reads the ${id} record` },
+      { id: 'd', role: 'decision', label: supplier ? 'Is this a supplier bill, a sales invoice, or a paid expense?' : `Does ${company} accept this ${id} item?` },
+      { id: 'p', role: 'approval', label: `A person at ${company} approves before any write` },
+      { id: 'o', role: 'outcome', label: supplier ? 'The supplier bill is posted by a person' : `${company} records the ${id} outcome` },
+      { id: 'e', role: 'exception', label: supplier ? 'A paid expense is filed and not posted as a bill' : `Hold the ${id} item for a person at ${company}` },
+    ],
+    edges: [
+      { from: 't', to: 'a', when: 'received' },
+      { from: 'a', to: 'd', when: 'read' },
+      { from: 'd', to: 'p', when: 'yes' },
+      { from: 'p', to: 'o', when: 'approved' },
+      { from: 'd', to: 'e', when: 'no' },
+    ],
+  };
+}
+
+function safetyPlan(id, horizon) {
+  return {
+    opportunity_id: id,
+    role: 'The person who does this work today',
+    horizon_days: horizon || 30,
+    steps: [
+      'Write the approval rule and keep ledger posting with a person.',
+      'Time one normal week before connecting a new tool.',
+      'Verify each unresolved mandatory capability on an official product page.',
+      'Record any published price, unit, and date before a trial.',
+      'Test one real item and keep the current system of record.',
+      'Stop and restore the manual process if the pilot fails review.',
+    ],
   };
 }
 
@@ -161,14 +201,29 @@ function applyAdvisorOutput(base, fixture, payload) {
       retain: base.profile.stack.map((entry) => entry.name),
     };
     const evidence = research.find((entry) => entry.opportunity_id === item.opportunity_id) || { pages: [] };
+    const opportunity = base.priority.find((entry) => entry.id === item.opportunity_id);
+    item.mandatory_capabilities = opportunity?.mandatory_capabilities || item.mandatory_capabilities || [];
     const record = reconcileRecommendation(item, proposal, evidence, base.profile.stack.map((entry) => entry.name), base.profile);
     applyMatchConstraints(record, packet.rows.find((row) => row.opportunity_id === item.opportunity_id), base.profile);
     item.canonical = record;
     item.recommended = record.path;
     return record;
   });
-  const workflows = validateWorkflows({ workflows: payload.workflows || [] }, { opportunityIds: base.priority.map((item) => item.id) });
-  const plans = validatePlans({ plans: payload.plans || [] }, { opportunityIds: base.priority.map((item) => item.id) });
+  let workflows = validateWorkflows({ workflows: payload.workflows || [] }, { opportunityIds: base.priority.map((item) => item.id) });
+  let plans = validatePlans({ plans: payload.plans || [] }, { opportunityIds: base.priority.map((item) => item.id) });
+  const structureNotes = [];
+  if (!workflows.ok) {
+    workflows = validateWorkflows({
+      workflows: base.priority.map((item) => safetyWorkflow(item.id, base.profile.company_name)),
+    }, { opportunityIds: base.priority.map((item) => item.id) });
+    structureNotes.push('deterministic workflow safety structure attached after the advisor graph failed validation');
+  }
+  if (!plans.ok) {
+    plans = validatePlans({
+      plans: base.priority.map((item) => safetyPlan(item.id, base.profile.horizon_days)),
+    }, { opportunityIds: base.priority.map((item) => item.id) });
+    structureNotes.push('deterministic six-step safety plan attached after the advisor plan failed validation');
+  }
   const markdown = String(payload.markdown || '');
   const facts = factFailures(markdown, fixture);
   const report = {
@@ -181,7 +236,9 @@ function applyAdvisorOutput(base, fixture, payload) {
     readiness: base.readiness,
     opportunities: base.priority.map((item) => ({
       ...item,
-      hypothesis: item.kind === 'confirmed' ? item.hypothesis : `Hypothesis, not a confirmed customer fact: ${item.hypothesis || item.title}`,
+      hypothesis: item.kind === 'confirmed' || /hypothesis, not a confirmed customer fact/i.test(item.hypothesis || '')
+        ? item.hypothesis
+        : `Hypothesis, not a confirmed customer fact: ${item.hypothesis || item.title}`,
     })),
     priority_ids: base.priority.map((item) => item.id),
     designs: base.designs,
@@ -197,9 +254,11 @@ function applyAdvisorOutput(base, fixture, payload) {
     generation_state: 'rejected',
     customer_deliverable: false,
   };
+  labelUnknownPrices(report, structureNotes);
   const quality = checkReport(report);
   return {
     report,
+    structure_notes: structureNotes,
     failures: [
       ...facts,
       ...(workflows.ok ? [] : workflows.failures),
@@ -246,6 +305,8 @@ async function runD(provider, config, fixture) {
     'Recommend a first action. If a mandatory capability is unverified, the recommendation must stay conditional and say how to verify it.',
     'Keep a person on every ledger post. Do not recommend an agent connection for a team with no engineer.',
     'Return JSON only with keys: strategy, recommendations, workflows, plans, markdown.',
+    'Each workflow needs trigger, action, decision, approval, exception, and outcome nodes joined by edges. Supplier bills must keep supplier bills, sales invoices, and paid expenses distinct.',
+    'Each plan needs at least six concrete steps.',
     'markdown must include executive, readiness, opportunities, recommendations, workflow, financial, roadmap, playbook, security, and sources sections.',
     'Every discovered opportunity in markdown must be labeled "Hypothesis, not a confirmed customer fact".',
     'Cite only fixture URLs. Use the supplied weekly labor $270 and do not invent cash savings.',
@@ -294,6 +355,7 @@ async function runD(provider, config, fixture) {
     budget_usd: CEILING.d,
     calls,
     validation_failures: applied.failures,
+    structure_notes: applied.structure_notes || [],
     evaluation,
     outcome: 'rejected',
   };
