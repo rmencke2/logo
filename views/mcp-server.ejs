@@ -110,7 +110,7 @@
                     <p class="mcp-pricing__summary"><%= server.pricing.summary %></p>
                   <% } %>
                   <% if (server.pricing.url) { %>
-                    <a class="mcp-pricing__link" href="<%= server.pricing.url %>" target="_blank" rel="noopener noreferrer">Official pricing ↗</a>
+                    <a class="mcp-pricing__link" href="<%= server.pricing.url %>" target="_blank" rel="nofollow noopener ugc">Official pricing ↗</a>
                   <% } %>
                 </div>
               <% } %>
@@ -120,13 +120,13 @@
                 <% } else if (server.connection_url) { %>
                   <button type="button" class="mcp-btn-primary" data-copy-install data-copy-text="<%= server.connection_url %>">Copy endpoint</button>
                 <% } else if (server.github_url) { %>
-                  <a class="mcp-btn-primary" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">Install from GitHub</a>
+                  <a class="mcp-btn-primary" href="<%= server.github_url %>" target="_blank" rel="nofollow noopener ugc">Install from GitHub</a>
                 <% } %>
                 <% if (server.github_url) { %>
-                  <a class="mcp-btn-outline" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                  <a class="mcp-btn-outline" href="<%= server.github_url %>" target="_blank" rel="nofollow noopener ugc">GitHub ↗</a>
                 <% } %>
                 <% if (server.docs_url && server.docs_url !== server.github_url) { %>
-                  <a class="mcp-btn-outline" href="<%= server.docs_url %>" target="_blank" rel="noopener noreferrer">Docs ↗</a>
+                  <a class="mcp-btn-outline" href="<%= server.docs_url %>" target="_blank" rel="nofollow noopener ugc">Docs ↗</a>
                 <% } %>
                 <% if (typeof showPromoteCta !== 'undefined' && showPromoteCta && typeof promoteOffer !== 'undefined' && promoteOffer) { %>
                   <a class="mcp-btn-outline mcp-btn-promote" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>">
@@ -277,7 +277,7 @@
                     <div class="mcp-step__title">Open the project docs</div>
                     <div class="mcp-step__help">
                       <% if (server.github_url) { %>
-                        Follow the install steps in the <a href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub repository</a>.
+                        Follow the install steps in the <a href="<%= server.github_url %>" target="_blank" rel="nofollow noopener ugc">GitHub repository</a>.
                       <% } else { %>
                         Check the server documentation for client-specific setup.
                       <% } %>
@@ -467,7 +467,7 @@
                 <span class="mcp-glance__key">Pricing</span>
                 <span class="mcp-glance__val">
                   <% if (server.pricing.url) { %>
-                    <a href="<%= server.pricing.url %>" target="_blank" rel="noopener noreferrer"><%= server.pricing.glance_value %></a>
+                    <a href="<%= server.pricing.url %>" target="_blank" rel="nofollow noopener ugc"><%= server.pricing.glance_value %></a>
                   <% } else { %>
                     <%= server.pricing.glance_value %>
                   <% } %>

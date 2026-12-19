@@ -19,7 +19,16 @@ const {
   suggestApiMcpUrl,
 } = require('../scripts/utils/mcp-live-client');
 const { assertSafePublicUrl } = require('./webmcp/ssrf');
-const { scanListingText, sanitizeTools } = require('./mcpSourceSafety');
+const { scanListingText } = require('./mcpSourceSafety');
+const { sanitizeTools, sanitizeListingText, publicListingText } = require('./mcpListingSanitizer');
+const { detectListingRisk } = require('./mcpInjectionDetector');
+const {
+  recordApproval,
+  upsertSafety,
+  getCachedSafety,
+  ensureListingSafetyReady,
+  clearListingRisk,
+} = require('./mcpListingSafetyDb');
 const { redactSubmission, testAccountListFields } = require('./mcpSubmissionService');
 const {
   probeEndpointForTools,
@@ -425,10 +434,36 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
   const server = submissionToManualServer(sub, body);
   validateManualServer(server);
   server.tools = sanitizeTools(server.tools);
+  server.name = sanitizeListingText(server.name, 'name');
+  server.description = sanitizeListingText(server.description, 'long_description');
+
+  const approvedSummary = sanitizeListingText(body.approvedSummary || body.approved_summary || '', 'approved_summary');
+  const acceptSanitized = Boolean(body.acceptSanitizedDescription || body.accept_sanitized_description);
+  if (!approvedSummary && !acceptSanitized) {
+    throw new Error('Approving a listing requires approved_summary or an explicit accept of the sanitised description');
+  }
 
   const sourceSafety = scanListingText({
     description: server.description,
     tools: server.tools,
+  });
+  const risk = detectListingRisk({
+    name: sub.serverName || server.name,
+    description: sub.description || server.description,
+    tools: sub.tools || server.tools,
+  });
+
+  await recordApproval({
+    slug: server.slug,
+    approved_summary: approvedSummary,
+    accept_sanitized_description: acceptSanitized,
+    approved_by: reviewedBy,
+  });
+  await upsertSafety(server.slug, {
+    risk_flags: risk.risk_flags,
+    risk_cleared: !risk.flagged,
+    held_for_review: risk.flagged,
+    claimed_by: null,
   });
 
   upsertManualServer(server);
@@ -480,7 +515,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     }
   });
 
-  app.get('/admin/api/mcp/submissions/:id', requireAuth, requireAdmin, (req, res) => {
+  app.get('/admin/api/mcp/submissions/:id', requireAuth, requireAdmin, async (req, res) => {
     try {
       const sub = readSubmissionFile(req.params.id);
       if (!sub) return res.status(404).json({ error: 'Submission not found' });
@@ -494,16 +529,40 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
               additionalNotes: sub.additionalNotes,
               tools: preview.tools || sub.tools,
             });
+      await ensureListingSafetyReady();
+      const sanitised = publicListingText({
+        name: sub.serverName || preview.name,
+        category: sub.category || preview.category,
+        description: sub.description || preview.description,
+        tools: preview.tools || sub.tools,
+      });
+      const risk = detectListingRisk({
+        name: sub.serverName,
+        description: sub.description,
+        tools: preview.tools || sub.tools,
+      });
       res.json({
         submission: redactSubmission(sub),
         preview,
         sourceSafety,
+        sanitised,
+        risk,
+        safety: getCachedSafety(preview.slug),
         categories: [...getMcpCategories(), 'Other'],
         alreadyInCatalog: Boolean(findMcpServerBySlug(preview.slug)),
       });
     } catch (err) {
       console.error('MCP submission detail error:', err);
       res.status(500).json({ error: 'Failed to load submission' });
+    }
+  });
+
+  app.post('/admin/api/mcp/listings/:slug/clear-risk', requireAuth, requireAdmin, async (req, res) => {
+    try {
+      const safety = await clearListingRisk(req.params.slug);
+      res.json({ success: true, safety });
+    } catch (err) {
+      res.status(400).json({ error: err.message || 'Failed to clear risk flags' });
     }
   });
 

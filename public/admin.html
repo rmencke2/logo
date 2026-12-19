@@ -904,8 +904,23 @@
           <input type="text" id="mcpSlug" required pattern="[a-z0-9-]+" />
         </div>
         <div class="form-group">
-          <label>Description</label>
+          <label>Description (raw submitter text)</label>
           <textarea id="mcpDescription" required minlength="20"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Sanitised description</label>
+          <div id="mcpSanitisedDescription" class="mcp-tools-preview" style="white-space:pre-wrap;"></div>
+        </div>
+        <div class="form-group">
+          <label>Approved summary (max 300, required to publish)</label>
+          <textarea id="mcpApprovedSummary" maxlength="300" placeholder="Reviewer-written summary shown to other users' models"></textarea>
+        </div>
+        <div class="form-row-check">
+          <label><input type="checkbox" id="mcpAcceptSanitised" /> Accept sanitised description if no approved summary</label>
+        </div>
+        <div class="form-group">
+          <label>Risk flags and detected tools</label>
+          <div id="mcpRiskFlags" class="mcp-tools-preview" style="white-space:pre-wrap;"></div>
         </div>
         <div class="form-group">
           <label>Category</label>
@@ -2884,7 +2899,20 @@
 
         document.getElementById('mcpServerName').value = preview.name || '';
         document.getElementById('mcpSlug').value = preview.slug || '';
-        document.getElementById('mcpDescription').value = preview.description || '';
+        document.getElementById('mcpDescription').value = sub.description || preview.description || '';
+        document.getElementById('mcpSanitisedDescription').textContent =
+          (data.sanitised && data.sanitised.long_description) || '';
+        document.getElementById('mcpApprovedSummary').value =
+          (data.safety && data.safety.approved_summary) || '';
+        document.getElementById('mcpAcceptSanitised').checked = Boolean(
+          data.safety && data.safety.accept_sanitized_description,
+        );
+        const riskFlags = (data.risk && data.risk.risk_flags) || [];
+        const detectedTools = ((data.sanitised && data.sanitised.tools) || [])
+          .map((tool) => `${tool.name} — ${tool.description || ''}`)
+          .join('\n');
+        document.getElementById('mcpRiskFlags').textContent =
+          `${riskFlags.length ? riskFlags.map((f) => `${f.severity} ${f.id} (${f.field})`).join('\n') : 'No detector flags.'}\n\nDetected tools (sanitised):\n${detectedTools || '(none)'}`;
         document.getElementById('mcpCategory').value = preview.category || 'Dev Tools';
         document.getElementById('mcpTransport').value = preview.transport || 'unknown';
         document.getElementById('mcpEndpoint').value = preview.mcp_endpoint || sub.primaryUrl || '';
@@ -3029,6 +3057,8 @@
         serverName: document.getElementById('mcpServerName').value.trim(),
         slug: document.getElementById('mcpSlug').value.trim(),
         description: document.getElementById('mcpDescription').value.trim(),
+        approvedSummary: document.getElementById('mcpApprovedSummary').value.trim(),
+        acceptSanitizedDescription: document.getElementById('mcpAcceptSanitised').checked,
         category: document.getElementById('mcpCategory').value,
         transport: document.getElementById('mcpTransport').value,
         mcpEndpoint: document.getElementById('mcpEndpoint').value.trim(),
