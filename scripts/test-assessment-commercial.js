@@ -94,8 +94,8 @@ async function main() {
       if (/software/.test(question)) return [{ url: 'https://vendor.example/broken', title: 'Broken page' }];
       if (question.startsWith('QuickBooks')) {
         return [
-          { url: 'https://vendor.example/capture', title: 'Northwind Capture' },
-          { url: 'https://vendor.example/', title: 'Northwind home' },
+          { url: 'https://www.northwindcapture.com/capture', title: 'Northwind Capture' },
+          { url: 'https://www.northwindcapture.com/', title: 'Northwind home' },
         ];
       }
       return [];
@@ -129,6 +129,19 @@ async function main() {
   assert.equal(accepted.path, 'specialized_app');
   assert.ok(accepted.next_action.includes('Northwind Capture'));
   assert.equal(/no new system is required/i.test(accepted.next_action), false);
+
+  const unnamedHost = reconcileRecommendation(design, {
+    path: 'specialized_app',
+    retain: ['QuickBooks Online'],
+    consider: ['Northwind Capture'],
+  }, {
+    pages: [{
+      ...fetched,
+      url: 'https://vendor.example/capture',
+    }],
+  }, ['QuickBooks Online']);
+  assert.equal(unnamedHost.proposal_status, 'rejected');
+  assert.equal(unnamedHost.new_software.length, 0);
 
   const refused = reconcileRecommendation(design, {
     path: 'specialized_app',

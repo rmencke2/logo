@@ -299,6 +299,14 @@ async function main() {
       const quickbooks = result.report.research.flatMap((bundle) => bundle.vendors).find((vendor) => vendor.slug === 'quickbooks');
       assert.equal(quickbooks.business_catalog.official, 'Official OSS');
       assert.match(result.report.markdown, /business catalog/);
+      const bills = (result.report.recommendations || []).find((item) => item.opportunity_id === 'supplier-bills');
+      assert.ok(bills, 'Harbor premium generation stores a supplier-bill recommendation');
+      assert.notEqual(bills.path, 'configure_existing');
+      assert.ok((bills.mandatory_gaps || []).includes('extract_document_data'));
+      assert.doesNotMatch(bills.next_action || '', /Next action: configure the current software/);
+      assert.doesNotMatch(result.report.markdown, /supplier-bills:[^\n]*configure the current software/);
+      assert.match(result.report.markdown, /Hypothesis, not a confirmed customer fact/);
+      assert.doesNotMatch(result.report.markdown, /Hypothesis, not a confirmed customer fact: Hypothesis, not a confirmed customer fact:/);
     }
     runs.push({
       id: input.id,

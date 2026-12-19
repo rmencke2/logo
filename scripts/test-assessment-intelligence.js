@@ -21,6 +21,8 @@ const { reconcileRecommendation } = require('../services/assessmentEngine/recomm
 const { design } = require('../services/assessmentEngine/architecture');
 const { checkReport } = require('../services/assessmentEngine/quality');
 const { documentationClaims } = require('../services/intelligence/extract');
+const { deterministicDeepClaims } = require('../services/intelligence/deepExtract');
+const { matchOpportunity } = require('../services/intelligence/match');
 const { planFor } = require('../services/assessmentEngine/plan');
 
 function priority(profile) {
@@ -223,6 +225,24 @@ async function main() {
   assert.ok(factFailure.failures.some((item) => item.code === 'unverified_mandatory_recommendation'));
   assert.ok(factFailure.failures.some((item) => item.code === 'irrelevant_evidence'));
 
+  const unlabeledTitle = checkReport({
+    methodology: { model_called: true },
+    markdown: '## Executive\n## Readiness\n## Opportunities\n### Draft client email and leave Send off\n\nStaff may write similar status emails.\n## Recommendations\n## Workflow\n## Financial\n## Roadmap\n## Playbook\n## Security\n## Sources\n',
+    opportunities: [{
+      id: 'client-email-draft',
+      title: 'Draft client email and leave Send off',
+      kind: 'discovered',
+      hypothesis: 'Hypothesis, not a confirmed customer fact: Staff may write similar status emails.',
+    }],
+    workflows: [{ id: 'client-email-draft', nodes: [] }],
+    plans: [{ opportunity_id: 'client-email-draft', steps: ['Write the draft rule now', 'Time one normal week', 'Keep sending manual', 'Record any price', 'Test one real email', 'Stop on exceptions'] }],
+    research: [{ vendors: [{ slug: 'gmail', price: null, pricing_scenario: { status: 'unknown' } }] }],
+    finance: [],
+    recommendations: [],
+    profile: harbor,
+  });
+  assert.ok(unlabeledTitle.failures.some((item) => item.code === 'unconfirmed_as_fact' && /not labeled as a hypothesis/.test(item.detail)));
+
   const reusePacket = buildIntelligencePacket(northline, northOps);
   assert.ok(reusePacket.reused_slugs.includes('shopify') || reusePacket.reused_slugs.includes('gmail') || reusePacket.reused_slugs.includes('klaviyo'));
 
@@ -251,6 +271,24 @@ async function main() {
   );
   assert.ok(generic.length >= 1);
   assert.ok(generic.every((claim) => claim.verification_status !== 'documentation_supported'));
+
+  const deepGeneric = deterministicDeepClaims(
+    { slug: 'example', name: 'Example', subject_type: 'mcp_server' },
+    [{ url: 'https://example.com/docs', text: 'This documentation describes extract document data from receipts and invoices for bookkeeping teams that review every field before posting.', retrieved_at: '2026-12-19T00:00:00.000Z' }],
+  );
+  assert.ok(deepGeneric.length >= 1);
+  assert.ok(deepGeneric.every((claim) => claim.verification_status !== 'documentation_supported'));
+  assert.ok(deepGeneric.every((claim) => /^Documentation describes /.test(claim.text)));
+
+  const receipt = latestRecords().find((record) => record.listing_slug === 'com-acjlabs-receipt-extraction');
+  assert.ok(receipt, 'Receipt Extraction intelligence is stored');
+  const receiptMatch = matchOpportunity({
+    mandatory_capabilities: ['extract_document_data'],
+    optional_capabilities: [],
+    existing_software: [],
+  }, { records: [receipt] });
+  const receiptCandidate = (receiptMatch.candidates || []).find((item) => item.slug === 'com-acjlabs-receipt-extraction');
+  assert.equal((receiptCandidate?.mandatory_supported || []).includes('extract_document_data'), false);
 
   const unrelated = reconcileRecommendation({
     opportunity_id: 'supplier-bills',
@@ -285,6 +323,49 @@ async function main() {
     }],
   }, ['QuickBooks Online'], harbor);
   assert.equal(overview.verified_capabilities.length, 0);
+
+  const unnamed = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+  }, { path: 'configure_existing', retain: ['QuickBooks Online'] }, {
+    pages: [{
+      name: 'Extract invoice archives',
+      url: 'https://files.example-archive.test/invoice-extract',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'This tool can extract invoice archives and upload invoice files.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(unnamed, row, harbor);
+  assert.equal(unnamed.verified_capabilities.length, 0);
+  assert.equal((unnamed.specialist_candidates || []).length, 0);
+  assert.equal(unnamed.path, 'conditional_verify');
+  assert.equal((unnamed.new_software || []).length, 0);
+
+  const namedFiles = reconcileRecommendation({
+    opportunity_id: 'supplier-bills',
+    recommended: 'configure_existing',
+    mandatory_capabilities: ['extract_document_data', 'create_unpaid_supplier_bill'],
+    paths: [],
+    alternatives: [],
+    candidate_names: ['Files'],
+  }, { path: 'specialized_app', retain: ['QuickBooks Online'], consider: ['Files'] }, {
+    pages: [{
+      name: 'Extract invoice archives',
+      url: 'https://files.example-archive.test/invoice-extract',
+      evidence_status: 'fetched_page',
+      suitable_for_recommendation: true,
+      excerpt: 'This tool can extract invoice archives and upload invoice files.',
+    }],
+  }, ['QuickBooks Online'], harbor);
+  applyMatchConstraints(namedFiles, row, harbor);
+  assert.equal(namedFiles.verified_capabilities.length, 0);
+  assert.equal((namedFiles.specialist_candidates || []).length, 0);
+  assert.equal(namedFiles.path, 'conditional_verify');
+  assert.equal((namedFiles.new_software || []).length, 0);
 
   const mentioned = reconcileRecommendation({
     opportunity_id: 'supplier-bills',

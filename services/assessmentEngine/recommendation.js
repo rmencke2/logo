@@ -64,8 +64,42 @@ function productNameFromPage(page) {
   return String(page?.name || '').split('|')[0].trim() || host;
 }
 
+function registrableLabel(page) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
+  const parts = host.split('.').filter(Boolean);
+  if (parts.length >= 2) return parts[parts.length - 2];
+  return parts[0] || '';
+}
+
+function officialNamedProduct(page) {
+  const label = registrableLabel(page);
+  if (label.length < 4) return false;
+  return new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(String(page?.name || ''));
+}
+
+function officialForLabel(page, label) {
+  const product = String(label || '').trim();
+  if (product.length < 3) return false;
+  if (!(pageMatches(page, product) || hostMatches(page, product))) return false;
+  if (officialNamedProduct(page)) return true;
+  const registrable = registrableLabel(page);
+  if (registrable.length < 4) return false;
+  const lowered = product.toLowerCase();
+  const tokens = lowered.split(/[^a-z0-9]+/).filter((word) => word.length >= 4 && word !== 'online');
+  return lowered.includes(registrable) || tokens.some((token) => registrable.includes(token));
+}
+
 function specialistPages(pages, retain, design) {
-  return (pages || []).filter((page) => pageEligible(page, design) && !names(retain).some((label) => hostMatches(page, label)));
+  const known = names([
+    ...(design?.alternatives || []).map((item) => item.name || item),
+    ...(design?.candidate_names || []),
+  ]);
+  return (pages || []).filter((page) => {
+    if (!pageEligible(page, design) || names(retain).some((label) => hostMatches(page, label))) return false;
+    if (known.some((label) => officialForLabel(page, label))) return true;
+    return officialNamedProduct(page);
+  });
 }
 
 function publishedPriceFor(pages, name) {
@@ -229,7 +263,7 @@ function reconcileRecommendation(design, proposal, evidence, retainNames, profil
   const pages = (evidence?.pages || []).filter(usablePage);
   const requested = names(proposal?.consider || proposal?.new_software);
   const retainPages = pages.filter((page) => pageSupportsRetain(page, stackRetain, design));
-  const requestedPages = pages.filter((page) => pageSupportsLabels(page, requested, design));
+  const requestedPages = pages.filter((page) => pageEligible(page, design) && requested.some((label) => officialForLabel(page, label)));
   const specialists = specialistPages(pages, stackRetain, design)
     .slice()
     .sort((left, right) => capabilityCoverage(right, design) - capabilityCoverage(left, design) || String(left.url).localeCompare(String(right.url)));
@@ -246,6 +280,7 @@ function reconcileRecommendation(design, proposal, evidence, retainNames, profil
     retain: stackRetain,
     new_software: [],
     alternatives: (design?.alternatives || []).map((item) => item.name).filter(Boolean),
+    mandatory_capabilities: design?.mandatory_capabilities || design?.required_capabilities || [],
     verified_capabilities: capabilityPages.map((page) => ({ name: page.name, url: page.url })),
     specialist_candidates: specialists.map((page) => ({
       name: productNameFromPage(page),

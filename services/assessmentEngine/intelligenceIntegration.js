@@ -179,6 +179,18 @@ function relevantToCapabilities(hit, capabilities, searchTerms) {
   return terms.some((term) => blob.includes(term));
 }
 
+function storedAvailability(slug, records) {
+  const record = (records || []).find((item) => (item.listing_slug || item.subject_id) === slug);
+  const blob = JSON.stringify({
+    unknowns: record?.unknowns || [],
+    claims: (record?.claims || []).map((claim) => `${claim.text} ${claim.excerpt} ${claim.limitations || ''}`),
+  }).toLowerCase();
+  if (/not available for public use|not publicly available|do not use it or send it any data|work in progress/.test(blob)) {
+    return 'not_public';
+  }
+  return 'unknown';
+}
+
 function discoverCandidates(profile, opportunity, options = {}) {
   const required = requiredCapabilities(opportunity);
   const stack = (profile.stack || []).map((item) => item.slug).filter(Boolean);
@@ -198,7 +210,11 @@ function discoverCandidates(profile, opportunity, options = {}) {
     if (!slug || stack.includes(slug) || seen.has(canonicalSlug(slug))) continue;
     const claims = record.claims || [];
     const specialist = required.mandatory.filter((cap) => cap !== 'human_approval');
-    const supportsSpecialist = specialist.some((cap) => claims.some((claim) => (claim.capability_ids || []).includes(cap) && verifiedLike(claim.verification_status)));
+    const supportsSpecialist = specialist.some((cap) => claims.some((claim) => (
+      (claim.capability_ids || []).includes(cap)
+      && verifiedLike(claim.verification_status)
+      && !/^(Documentation mentions |Documentation describes )/i.test(claim.text || '')
+    )));
     if (!supportsSpecialist) continue;
     add({
       slug,
@@ -208,6 +224,7 @@ function discoverCandidates(profile, opportunity, options = {}) {
       listing_status: 'stored',
       sponsored: false,
       depth_level: inferDepth(record),
+      availability: storedAvailability(slug, records),
     });
   }
 
@@ -223,6 +240,7 @@ function discoverCandidates(profile, opportunity, options = {}) {
         listing_status: 'listed',
         sponsored: false,
         description: hit.description,
+        availability: storedAvailability(hit.slug, records),
       });
       if (found.length >= 6) break;
     }
@@ -436,7 +454,12 @@ function candidateSlugsFromPacket(packet) {
 }
 
 function applyMatchConstraints(record, packetRow, profile) {
-  if (!record || !packetRow) return record;
+  if (!record) return record;
+  if (!packetRow) {
+    const gaps = (record.mandatory_capabilities || []).filter((gap) => gap && gap !== 'human_approval');
+    if (!gaps.length) return record;
+    packetRow = { match: { mandatory_gaps: gaps, candidates: [] }, required_capabilities: record.mandatory_capabilities, customer_facts: [] };
+  }
   const named = (record.new_software || [])[0];
   const gaps = (packetRow.match?.mandatory_gaps || []).filter((gap) => gap && gap !== 'human_approval');
   record.intelligence_trace = {

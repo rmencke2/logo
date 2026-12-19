@@ -261,8 +261,10 @@ function appendOpportunityBriefs(lines, report) {
     if (!opportunity || !row) continue;
     lines.push(`### ${opportunity.title}`);
     lines.push('');
+    const hypothesis = opportunity.hypothesis || opportunity.title;
+    const labeled = /hypothesis, not a confirmed customer fact|did not confirm/i.test(hypothesis || '');
     const problem = opportunity.kind && opportunity.kind !== 'confirmed'
-      ? `Hypothesis, not a confirmed customer fact: ${opportunity.hypothesis || opportunity.title}`
+      ? (labeled ? hypothesis : `Hypothesis, not a confirmed customer fact: ${hypothesis}`)
       : (opportunity.problem || opportunity.hypothesis || 'The customer described this workflow.');
     lines.push(`Customer problem: ${problem}`);
     lines.push(`Recommended path: ${design?.canonical?.next_action || design?.recommended || 'No canonical recommendation yet.'}`);
@@ -285,6 +287,9 @@ function appendOpportunityBriefs(lines, report) {
     const discovered = row.discovery?.discovered || [];
     if (discovered.length) {
       lines.push(`Candidates researched beyond the current stack: ${discovered.map((item) => item.name).join(', ')}. None is selected by listing status or enrichment depth.`);
+      for (const item of discovered.filter((entry) => entry.availability === 'not_public')) {
+        lines.push(`${item.name}: Not available for public use; do not send it customer data.`);
+      }
     }
     if (graph?.current_process) lines.push(`Current process: ${graph.current_process}`);
     if (row.implementation_pattern) {
@@ -825,7 +830,12 @@ async function runPremiumAssessment(input, options = {}) {
       const proposal = (research?.recommendations || []).find((entry) => entry.opportunity_id === item.opportunity_id);
       const evidence = (report.external_research || []).find((entry) => entry.opportunity_id === item.opportunity_id);
       const opportunity = (report.opportunities || []).find((entry) => entry.id === item.opportunity_id);
+      const packetRow = (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id);
       item.mandatory_capabilities = opportunity?.mandatory_capabilities || item.mandatory_capabilities || [];
+      item.candidate_names = [
+        ...(packetRow?.discovery?.discovered || []).map((entry) => entry.name || entry.slug),
+        ...(item.alternatives || []).map((entry) => entry.name || entry),
+      ].filter(Boolean);
       const record = reconcileRecommendation(item, proposal, evidence, retain, report.profile);
       applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id), report.profile);
       item.canonical = record;

@@ -4,11 +4,15 @@ const { latestRecords } = require('./store');
 const { verifiedLike } = require('./schema');
 const { CONSEQUENTIAL } = require('./capabilities');
 
+function genericPhraseClaim(claim) {
+  return /^(Documentation mentions |Documentation describes )/i.test(String(claim?.text || ''));
+}
+
 function capabilityState(records, capabilityId) {
   const claims = records.flatMap((record) => (record.claims || []).map((claim) => ({ claim, record })));
   const hits = claims.filter((item) => (item.claim.capability_ids || []).includes(capabilityId));
   if (!hits.length) return { state: 'unknown', claims: [] };
-  const supported = hits.filter((item) => verifiedLike(item.claim.verification_status));
+  const supported = hits.filter((item) => verifiedLike(item.claim.verification_status) && !genericPhraseClaim(item.claim));
   if (supported.length) return { state: 'supported', claims: supported.map((item) => item.claim) };
   const declared = hits.filter((item) => item.claim.verification_status === 'vendor_declared');
   if (declared.length) return { state: 'conditional', claims: declared.map((item) => item.claim) };
