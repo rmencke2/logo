@@ -28,6 +28,7 @@ const {
   getCachedSafety,
   ensureListingSafetyReady,
   clearListingRisk,
+  isListingHeld,
 } = require('./mcpListingSafetyDb');
 const { redactSubmission, testAccountListFields } = require('./mcpSubmissionService');
 const {
@@ -834,13 +835,16 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     }
   });
 
-  app.get('/admin/api/mcp/catalog/:slug', requireAuth, requireAdmin, (req, res) => {
+  app.get('/admin/api/mcp/catalog/:slug', requireAuth, requireAdmin, async (req, res) => {
     try {
+      await ensureListingSafetyReady();
       const server = findMcpServerBySlug(req.params.slug);
       if (!server) return res.status(404).json({ error: 'Server not found in catalog' });
       res.json({
         server: catalogServerToEditPayload(server),
         categories: [...getMcpCategories(), 'Other'],
+        safety: getCachedSafety(server.slug),
+        held_for_review: isListingHeld(server.slug),
       });
     } catch (err) {
       console.error('MCP catalog detail error:', err);

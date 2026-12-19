@@ -8,7 +8,7 @@ const {
   parseStdioFromInstall,
 } = require('../services/mcpInstallSnippets');
 
-function main() {
+async function main() {
   assert.equal(configKey('Influzer MCP Discovery'), 'influzer-mcp-discovery');
   assert.equal(
     httpsRemoteUrl({ mcp_endpoint: 'https://www.influzer.ai/mcp/discovery' }),
@@ -69,7 +69,7 @@ function main() {
   assert.equal(local.badge_markdown, null);
 
   const { snippetsForSlug } = require('../services/mcpInstallService');
-  const live = snippetsForSlug('influzer-mcp-discovery');
+  const live = await snippetsForSlug('influzer-mcp-discovery');
   assert.ok(live);
   assert.equal(live.slug, 'influzer-mcp-discovery');
   assert.equal(live.has_remote, true);

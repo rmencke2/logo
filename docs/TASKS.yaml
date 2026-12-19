@@ -221,3 +221,56 @@ tasks:
       U+200C and U+200D are warnings because they appear in ordinary Arabic and Indic spelling.
       webmcp-trust-2 badges follow the score and critical safety findings. Strong replaces Trusted.
       Unverified sites and origin warnings no longer force Needs Review. tier_reason explains a cap.
+
+  - id: MCP-SAFE-01
+    title: Sanitise MCP listing output and hold flagged listings
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - One sanitiser owns listing text for discovery tools, generated configs, and HTML pages
+      - Search, recommend, compare, and stack return approved_summary when a reviewer wrote one
+      - Existing listings without approved_summary stay live with curated false
+      - Flagged listings stay out of search until a person clears them
+      - Adversarial injection fixtures run in npm test
+    evidence:
+      - scripts/test-mcp-listing-sanitizer.js
+      - fixtures/mcp-injection-payloads.json
+      - scripts/migrations/003_mcp_listing_safety.sql
+    blockers: []
+    notes: >
+      Independent review was not available as a separate author in this run. Human review is requested.
+      Semantic injection that a pattern detector cannot catch remains possible. Sanitised text can still influence a model.
+
+  - id: MCP-SUBMIT-01
+    title: Add submit_mcp_server with SSRF and spam controls
+    depends_on: [MCP-SAFE-01]
+    owner: lead
+    status: review
+    acceptance:
+      - submit_mcp_server stores pending_review and never publishes automatically
+      - Probe uses https, DNS pin, private-range refusal, redirect re-check, timeouts, and a 1 MB cap
+      - Per-IP and global caps are config; rejected attempts are logged
+      - Reviewer approval requires approved_summary or explicit accept of the sanitised description
+    evidence:
+      - scripts/test-mcp-submit-server.js
+      - scripts/migrations/004_mcp_submit_controls.sql
+      - docs/mcp-listing-ownership-todo.md
+    blockers: []
+    notes: Ownership verification via /.well-known is documented and not built. claimed_by stays nullable.
+
+  - id: MCP-BACKFILL-01
+    title: Dry-run scan of existing MCP listings
+    depends_on: [MCP-SUBMIT-01]
+    owner: lead
+    status: review
+    acceptance:
+      - Script defaults to dry run and prints flagged slugs plus missing approved_summary count
+      - --apply writes risk_flags and holds flagged listings
+      - Re-running --apply is idempotent
+    evidence:
+      - scripts/backfill-mcp-listing-safety.js
+      - scripts/test-mcp-listing-backfill.js
+    blockers:
+      - Owner must review the dry-run report before --apply
+    notes: Dry run on 19 Dec 2026 scanned 15472 listings, flagged 24, and found 15472 without approved_summary. --apply was not run.

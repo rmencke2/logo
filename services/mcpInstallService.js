@@ -3,6 +3,12 @@
 const path = require('path');
 const { findMcpServerBySlug } = require('./mcpDirectoryService');
 const { buildInstallSnippets } = require('./mcpInstallSnippets');
+const { publicListingText, sanitizeListingText } = require('./mcpListingSanitizer');
+const {
+  ensureListingSafetyReady,
+  getCachedSafety,
+  isListingHeld,
+} = require('./mcpListingSafetyDb');
 
 const SITE_BASE = 'https://www.influzer.ai';
 
@@ -15,15 +21,37 @@ function setInstallCors(res) {
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
 }
 
-function snippetsForSlug(slug) {
-  const server = findMcpServerBySlug(String(slug || '').trim().toLowerCase());
+function listingForPublicInstall(server) {
+  if (!server || isListingHeld(server.slug)) return null;
+  const text = publicListingText(server, getCachedSafety(server.slug));
+  return {
+    ...server,
+    name: text.name,
+    description: text.curated ? text.approved_summary : text.long_description,
+    tools: text.tools,
+    quality: server.quality
+      ? {
+          ...server.quality,
+          note: server.quality.note
+            ? sanitizeListingText(server.quality.note, 'short_description')
+            : server.quality.note,
+        }
+      : server.quality,
+  };
+}
+
+async function snippetsForSlug(slug) {
+  await ensureListingSafetyReady();
+  const server = listingForPublicInstall(
+    findMcpServerBySlug(String(slug || '').trim().toLowerCase()),
+  );
   if (!server) return null;
   return buildInstallSnippets(server);
 }
 
-function handleInstallJson(req, res) {
+async function handleInstallJson(req, res) {
   setInstallCors(res);
-  const snippets = snippetsForSlug(req.params.slug);
+  const snippets = await snippetsForSlug(req.params.slug);
   if (!snippets) {
     res.setHeader('Cache-Control', 'public, max-age=60');
     return res.status(404).json({
@@ -65,9 +93,9 @@ function registerMcpInstallRoutes(app) {
     res.status(204).end();
   });
 
-  app.get('/embed/mcp/:file', (req, res) => {
+  app.get('/embed/mcp/:file', async (req, res) => {
     setInstallCors(res);
-    const snippets = snippetsForSlug(String(req.params.file || '').replace(/\.md$/i, ''));
+    const snippets = await snippetsForSlug(String(req.params.file || '').replace(/\.md$/i, ''));
     if (!snippets) {
       return res.status(404).type('text/plain').send('MCP listing not found');
     }
@@ -87,4 +115,5 @@ function registerMcpInstallRoutes(app) {
 module.exports = {
   registerMcpInstallRoutes,
   snippetsForSlug,
+  listingForPublicInstall,
 };

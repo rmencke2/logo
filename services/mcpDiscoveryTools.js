@@ -379,7 +379,12 @@ function detailServer(server) {
     topics_url: 'https://www.influzer.ai/mcp/topics',
     install_api: `https://www.influzer.ai/api/v1/install/${server.slug}`,
     markdown_url: `https://www.influzer.ai/embed/mcp/${server.slug}.md`,
-    install: slimInstallForAgent(server),
+    install: slimInstallForAgent({
+      ...server,
+      name: presented.listing.name,
+      description: presented.listing.description,
+      tools: presented.listing.tools || server.tools,
+    }),
   };
 }
 
