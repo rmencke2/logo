@@ -428,6 +428,7 @@ async function main() {
     await new Promise((resolve) => setTimeout(resolve, 150));
     assert.equal(readJob(lateJob.id, { dir: lateDir }).status, 'timed_out');
 
+    await require('../services/intelligence/safety').assertEnrichmentUrl('https://example.com/docs');
     let fetches = 0;
     const fetchDir = tempDir();
     const fetched = await requestIntelligence({
@@ -435,27 +436,27 @@ async function main() {
       reason: 'explicit_research',
       depth_level: 2,
       required_capabilities: ['create_unpaid_supplier_bill'],
-      timeout_ms: 50,
+      timeout_ms: 2500,
     }, {
       dir: fetchDir,
-      listing: listing(),
+      listing: { ...listing(), docs_url: 'https://example.com/docs' },
       persist: true,
       fetchPage: async (url) => {
         fetches += 1;
-        await new Promise((resolve) => setTimeout(resolve, 80));
+        await new Promise((resolve) => setTimeout(resolve, 4000));
         return {
           url,
           text: 'QuickBooks Online can create a new bill.',
           retrieved_at: new Date().toISOString(),
           bytes: 40,
-          links: [{ url: 'https://docs.example.com/pricing' }],
+          links: [{ url: 'https://example.com/pricing' }],
         };
       },
     });
     const fetchesAtReturn = fetches;
     assert.ok(fetchesAtReturn >= 1);
     assert.equal(fetched.status, 'pending');
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => setTimeout(resolve, 500));
     assert.equal(fetches, fetchesAtReturn);
     assert.equal(readStore({ dir: fetchDir }).records.length, 0);
     if (fetched.job_id) assert.equal(readJob(fetched.job_id, { dir: fetchDir }).status, 'timed_out');
