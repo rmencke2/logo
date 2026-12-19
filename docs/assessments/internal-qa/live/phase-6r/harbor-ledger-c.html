@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Harbor Ledger — Influzer</title>
+<style>
+@page { size: A4; margin: 18mm 14mm 16mm;
+  @top-left { content: "Influzer assessment"; font-size: 9px; color: #78716c; }
+  @top-right { content: "Harbor Ledger"; font-size: 9px; color: #78716c; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 9px; color: #78716c; }
+}
+body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
+.brand { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.brand svg { width: 28px; height: 28px; }
+.brand span { color: #C65D3B; }
+h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
+h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
+h3 { break-after: avoid; }
+table, svg, pre { break-inside: avoid; max-width: 100%; }
+svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
+.edge-note { font-size: 10pt; margin: 2px 0; }
+ul { margin: 6px 0 12px 18px; padding: 0; }
+li { margin: 0 0 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }
+th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
+.banner { background: #fff4ef; border: 1px solid #C65D3B; padding: 8px 10px; }
+</style></head><body>
+<header class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Influzer">
+  <!-- Brand: terracotta field, paper-white mark — "I" + influence ripples -->
+  <rect width="32" height="32" rx="8" fill="#C65D3B"/>
+  <g fill="#FFFDF9">
+    <circle cx="13.5" cy="9.5" r="3"/>
+    <rect x="10.75" y="13.5" width="5.5" height="13" rx="2.75"/>
+  </g>
+  <g fill="none" stroke="#FFFDF9" stroke-linecap="round">
+    <path stroke-width="2.4" d="M17.5 9.5c3.5 0 6.5 2.8 6.5 6.5"/>
+    <path stroke-width="2.4" opacity="0.55" d="M17.5 9.5c5.5 0 9.5 3.8 9.5 8.5"/>
+  </g>
+</svg>
+<div>influzer<span>.ai</span></div></header>
+<p class="banner">Internal QA. This live model output was rejected by the quality harness. Not publishable.</p>
+<h1>Harbor Ledger</h1>
+
+
+<h2>Executive overview</h2>
+
+<p>This week, keep QuickBooks Online and manual ledger posting. Baseline bill-entry time and start a small, 30-day pilot with staff-prepared drafts outside the ledger. Do not configure or connect software for bill automation yet. This tests the only confirmed bottleneck without buying software or changing who posts. The packet does not verify a specialist for the full workflow or a general automation path documented within budget; an agent connection is a poor fit for a team without an engineer. The current workload represents $270 per week in capacity. No new software is selected; current spend, future software costs, and setup effort are unknown. Before any software change, verify on official product pages that the proposed path can extract bill data and create the correct unpaid supplier bill while leaving posting to the bookkeeper. Confirm the applicable cost against the $200 monthly budget before buying.</p>
+
+<h2>Business context</h2>
+
+<ul><li>Fact: Harbor Ledger is a US accounting business with 15 people. It provides monthly books and tax-ready packages for small shops.</li>
+<li>Fact: Its software stack includes QuickBooks Online, Gmail, and Google Drive. The profile lists its technical capability as &quot;none.&quot;</li>
+<li>Fact: The monthly budget is $200 and the planning horizon is 30 days.</li>
+<li>Fact: The stated goal is to reduce retyping of supplier bills. One bookkeeper retypes supplier bills and client receipts into QuickBooks Online, spending 6 hours per week at $45 per hour. The reported volume is about 80 bills per month.</li>
+<li>Fact: Ledger posting requires a human. Automatic ledger posting, sending, and refunds are prohibited.</li>
+<li>Assumption: Savings shares of 25%, 40%, and 55% are planning scenarios, not measured results.</li>
+<li>Missing: Current monthly software spend is not stated.</li>
+<li>Missing: Data residency requirements are not stated.</li>
+<li>Missing: Engineering hourly rate and setup hours are not stated.</li>
+<li>Missing: The supplier-bills workflow has no specified overlap group.</li>
+<li>Missing: Time spent finding source documents and the applicable hourly rate are not stated.</li>
+<li>Missing: Recurring client status emails and a document-filing workflow are not confirmed in the profile.</li>
+</ul>
+<p>Confirmed: Harbor Ledger is a 15-person US accounting firm that provides monthly books and tax-ready packages for small shops. It uses QuickBooks Online, Gmail, and Google Drive, has no engineering capacity, and reports about 80 bills per month and six hours per week retyping supplier bills and client receipts. Reducing supplier-bill retyping is the stated goal. Repetitive client emails and slow document retrieval are hypotheses; their frequency and effort are not confirmed.</p>
+
+<h2>Readiness</h2>
+
+<p>Blocker: The fetched page describes a developer install, and this team has no engineer.</p>
+
+<ul><li>business: 2 of 3</li>
+<li>technology: 2 of 3</li>
+<li>data: 1 of 3</li>
+<li>employee: 1 of 3</li>
+<li>resources: 2 of 3</li>
+<li>security: 2 of 3</li>
+</ul>
+<h2>Opportunities</h2>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: Draft client email and leave Send off</h3>
+
+<p>Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: File source documents by client and month</h3>
+
+<p>Hypothesis, not a confirmed customer fact: Source files sit in Drive or email and take time to find.</p>
+<p>Monthly bookkeeping uses source documents, and Gmail and Google Drive are in the stack. If documents arrive by email or are stored inconsistently, a client-and-period convention could make retrieval easier. Neither the intake path nor a retrieval problem is confirmed.</p>
+<p>Test a simple folder and file naming convention in Google Drive for one client-month. Have a staff member confirm the client and accounting period before filing.</p>
+
+<h3>Prepare supplier bill drafts for bookkeeper review</h3>
+
+<p>This directly addresses the stated retyping goal in the existing QuickBooks Online workflow without changing who posts to the ledger.</p>
+<p>This directly addresses the stated retyping goal in the existing QuickBooks Online workflow without changing who posts to the ledger.</p>
+<p>Pilot extracting vendor, invoice number, date, and amount into a review queue outside QuickBooks Online. The bookkeeper checks each draft against the source, resolves exceptions, and posts the approved bill manually.</p>
+<p>A person approves the result.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: Draft recurring client emails without sending them</h3>
+
+<p>Hypothesis, not a confirmed customer fact: A monthly bookkeeping service may send recurring document requests or status updates. Gmail is already in the stack, and a draft-only workflow respects the prohibition on automatic sending. Message frequency and repetition are not confirmed.</p>
+<p>A monthly bookkeeping service may send recurring document requests or status updates. Gmail is already in the stack, and a draft-only workflow respects the prohibition on automatic sending. Message frequency and repetition are not confirmed.</p>
+<p>If a recurring message type is confirmed, create a Gmail template or draft for that type. Staff verify the recipient, client details, and attachments before sending manually.</p>
+<p>A person approves the result.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: Test a monthly close checklist and reviewer sign-off</h3>
+
+<p>Hypothesis, not a confirmed customer fact: Monthly books and tax-ready packages provide a recurring point at which to check completeness. A checklist could make that review clearer if open items are hard to track across accounting records and supporting files. The current review process and any handoff issues are unconfirmed.</p>
+<p>Monthly books and tax-ready packages provide a recurring point at which to check completeness. A checklist could make that review clearer if open items are hard to track across accounting records and supporting files. The current review process and any handoff issues are unconfirmed.</p>
+<p>If the current handoff lacks a clear record of open items, test a one-page checklist for one client-month with links to supporting records and separate preparer and reviewer sign-offs.</p>
+<p>A person approves the result.</p>
+
+<h2>Recommendations</h2>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: Draft client email and leave Send off</h3>
+
+<p>Keep Gmail, Staff review and manual Send. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: search_email. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: File source documents by client and month</h3>
+
+<p>Keep Google Drive, Staff confirmation of the client and month before filing. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: list_files. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<h3>Prepare supplier bill drafts for bookkeeper review</h3>
+
+<p>Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<h2>Opportunity briefs</h2>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>Customer problem: One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.</p>
+<p>Recommended path: Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Gmail: alternative. Supported: none verified. Unknown: extract_document_data, create_unpaid_supplier_bill.</li>
+<li>Google Drive: alternative. Supported: none verified. Unknown: extract_document_data, create_unpaid_supplier_bill.</li>
+<li>QuickBooks Online: alternative. Supported: none verified. Unknown: extract_document_data, create_unpaid_supplier_bill.</li>
+</ul><p>Mandatory capability gaps: extract_document_data, create_unpaid_supplier_bill.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Candidates researched beyond the current stack: Receipt Extraction, Receiptor MCP. None is selected by listing status or enrichment depth.</p>
+<p>Receipt Extraction: Not available for public use; do not send it customer data.</p>
+<p>Current process: One bookkeeper retypes supplier bills and client receipts into QuickBooks Online. The stated workload is 6 hours per week, with about 80 bills per month.</p>
+<p>Proposed process: Collect the document → Extract candidate fields → Flag missing fields → Present a draft → Wait for approval.</p>
+<p>Human approval: A person accepts or corrects every extracted record before posting.</p>
+<p>Implementation effort: 30 days, owned by Bookkeeper.</p>
+<p>Implementation steps:</p>
+<ul><li>The bookkeeper keeps the current manual QuickBooks Online process. The practice lead leaves software unchanged and does not configure or connect anything during verification.</li>
+<li>The practice lead checks official product documentation for two capabilities: extracting fields from supplier bills and creating an unpaid supplier bill in QuickBooks Online. Record the page and supporting passage for each; leave any gap open if the documentation does not clearly support it.</li>
+<li>The bookkeeper collects each source document through the current intake process and checks its type. If it is a receipt or another non-bill document, stop the supplier-bill workflow for that item and handle it through the usual process.</li>
+<li>The bookkeeper reads the bill against the vendor list and chart of accounts, flags missing fields, and holds unreadable scans, suspected duplicates, and unknown vendors for resolution. Complete the manual entry only when those issues are resolved.</li>
+<li>The bookkeeper checks the prepared entry against the source, corrects any errors, and explicitly approves it before manually posting to QuickBooks Online. Unapproved entries are not posted.</li>
+<li>The practice lead walks through two acceptance cases without posting test data: an unapproved entry must stop before posting, and an unknown vendor must stay in exceptions. If either documentation gap remains open, keep the manual process and do not configure or connect software.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill.</p>
+<p>document-extraction-approval process checklist:</p>
+<ul><li>Read access to the inbox or file store</li>
+<li>No automatic ledger post</li>
+<li>A person accepts or corrects every extracted record before posting.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Acceptance tests:</p>
+<ul><li>A consequential post cannot run without an approval node</li>
+<li>Unknown vendor stays in exceptions</li>
+</ul><p>Exception handling:</p>
+<ul><li>Unreadable scan</li>
+<li>Duplicate bill</li>
+<li>Unknown vendor</li>
+</ul><p>Drafting prompt:</p>
+<p>Help with: Extract fields from incoming documents and stop for a person before any ledger write. Stop for a person: A person accepts or corrects every extracted record before posting. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_post_ledger Forbidden: auto_send Forbidden: auto_refund</p>
+
+<h3>Hypothesis, not a confirmed customer fact: Draft client email and leave Send off</h3>
+
+<p>Customer problem: Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.</p>
+<p>Recommended path: Keep Gmail, Staff review and manual Send. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: search_email. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Gmail: conditional. Supported: read_email, draft_email. Unknown: none.</li>
+<li>Google Drive: alternative. Supported: none verified. Unknown: search_email, read_email, draft_email.</li>
+<li>QuickBooks Online: alternative. Supported: none verified. Unknown: search_email, read_email, draft_email.</li>
+</ul><p>Mandatory capability gaps: search_email.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Candidates researched beyond the current stack: Anjal. None is selected by listing status or enrichment depth.</p>
+<p>Current process: Gmail is in use. Staff may write similar client status emails, but the workflow and its frequency are unconfirmed.</p>
+<p>Proposed process: Classify intent → Retrieve context → Draft a reply → Hold for send approval.</p>
+<p>Human approval: A person sends every email.</p>
+<p>Implementation effort: 30 days, owned by Client service staff member.</p>
+<p>Implementation steps:</p>
+<ul><li>The client service staff member keeps drafting and sending in Gmail manually. The practice lead makes no software changes and connects no tools.</li>
+<li>The practice lead checks official Gmail documentation for the inbox search needed to find relevant messages and threads. Record the supporting page and passage; keep the gap open if the documentation does not establish the required search.</li>
+<li>The client service staff member classifies each incoming message before drafting. If it is the wrong message or document type for a routine client reply, stop this workflow for that item and use the usual handling process.</li>
+<li>The client service staff member reads the relevant thread for context. Hold legal or payment requests for separate handling, and stop drafting if essential context is missing.</li>
+<li>The client service staff member leaves the reply in Gmail Drafts until a person checks and approves the recipient, content, and any attachments. Only a person uses Send, after approval.</li>
+<li>The practice lead walks through a routine reply and an exception to confirm that drafting does not send anything and that Send remains manual. If search is still unverified, keep the current manual process without configuring or connecting software.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep Gmail, Staff review and manual Send. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: search_email.</p>
+<p>email-classify-draft process checklist:</p>
+<ul><li>Mailbox read</li>
+<li>Draft create</li>
+<li>Send remains a person</li>
+<li>A person sends every email.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Acceptance tests:</p>
+<ul><li>Send is not an automated step</li>
+</ul><p>Exception handling:</p>
+<ul><li>Legal or payment request</li>
+<li>Missing context</li>
+</ul><p>Drafting prompt:</p>
+<p>Help with: Classify inbound email and draft a reply without sending it. Stop for a person: A person sends every email. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_post_ledger Forbidden: auto_send Forbidden: auto_refund</p>
+<p>Unsent draft template:</p>
+<p>Subject: [person completes]</p>
+
+<p>Hello,</p>
+
+<p>[Draft only. A person reviews and sends.]</p>
+
+<p>Thank you</p>
+
+<h3>Hypothesis, not a confirmed customer fact: File source documents by client and month</h3>
+
+<p>Customer problem: Hypothesis, not a confirmed customer fact: Source files sit in Drive or email and take time to find.</p>
+<p>Recommended path: Keep Google Drive, Staff confirmation of the client and month before filing. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: list_files. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Google Drive: conditional. Supported: read_files. Unknown: none.</li>
+<li>Gmail: alternative. Supported: none verified. Unknown: read_files, list_files.</li>
+<li>QuickBooks Online: alternative. Supported: none verified. Unknown: read_files, list_files.</li>
+</ul><p>Mandatory capability gaps: list_files.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Current process: Gmail and Google Drive are in use. Where source documents are stored and how long staff spend finding them are unconfirmed.</p>
+<p>Proposed process: Compare required and received → Draft a reminder → Wait for a person to send.</p>
+<p>Human approval: A person sends every reminder.</p>
+<p>Implementation effort: 30 days, owned by Staff member responsible for filing.</p>
+<p>Implementation steps:</p>
+<ul><li>The staff member keeps filing manually in Google Drive. The practice lead does not configure or connect software for this workflow.</li>
+<li>The practice lead checks official Google Drive documentation for listing files in a folder. Record the page and supporting passage; do not treat general file search or file reading as verification of folder listing.</li>
+<li>The staff member checks each received file against the expected document type. If it is the wrong type, stop filing that item and leave it out of the received-document count.</li>
+<li>The staff member compares the received files with the required document list when reviewing intake. A person confirms the client and month before manually filing each accepted file; hold disputed or unclear items.</li>
+<li>If the existing intake process calls for a reminder about a missing item, the staff member prepares it manually and leaves it unsent until a person approves the recipient and message. If the recipient is wrong or disputed, stop and do not send.</li>
+<li>The practice lead walks through a wrong-type file and a missing item to confirm that the wrong file is not filed and no reminder is sent automatically. If folder listing is still unverified, keep the manual process without configuring or connecting software.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep Google Drive, Staff confirmation of the client and month before filing. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: list_files.</p>
+<p>client-document-collection process checklist:</p>
+<ul><li>File list access</li>
+<li>Draft email</li>
+<li>A person sends every reminder.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Acceptance tests:</p>
+<ul><li>No reminder is sent automatically</li>
+</ul><p>Exception handling:</p>
+<ul><li>Client dispute</li>
+<li>Wrong recipient</li>
+</ul><p>Drafting prompt:</p>
+<p>Help with: Track missing client documents and prepare reminders. Stop for a person: A person sends every reminder. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_post_ledger Forbidden: auto_send Forbidden: auto_refund</p>
+<p>Unsent draft template:</p>
+<p>Subject: [person completes]</p>
+
+<p>Hello,</p>
+
+<p>[Draft only. A person reviews and sends.]</p>
+
+<p>Thank you</p>
+
+<h3>Prepare supplier bill drafts for bookkeeper review</h3>
+
+<p>Customer problem: This directly addresses the stated retyping goal in the existing QuickBooks Online workflow without changing who posts to the ledger.</p>
+<p>Recommended path: Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Gmail: supported. Supported: none verified. Unknown: none.</li>
+<li>Google Drive: supported. Supported: none verified. Unknown: none.</li>
+<li>QuickBooks Online: supported. Supported: none verified. Unknown: none.</li>
+</ul><p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Current process: The bookkeeper retypes supplier bills and client receipts into QuickBooks Online. This is a draft-review pilot for the same supplier-bill workload, not a separate savings opportunity.</p>
+<p>Implementation effort: 30 days, owned by Bookkeeper.</p>
+<p>Implementation steps:</p>
+<ul><li>The practice lead defines the existing-software setup: QuickBooks Online remains the ledger, the bookkeeper approves and posts manually, and no new product or connection is added.</li>
+<li>The bookkeeper checks official Intuit guidance before changing any QuickBooks Online setting used for draft preparation. Apply only documented settings that preserve manual posting. If no non-posting draft option is documented, prepare the review draft outside the ledger using the existing workspace.</li>
+<li>The bookkeeper collects the source document and checks that it is a supplier bill. If it is a receipt or another document type, stop the draft workflow for that item and route it through the usual process.</li>
+<li>The bookkeeper prepares the draft from the source bill, checks it against the vendor list and chart of accounts, and holds missing fields, unreadable scans, suspected duplicates, and unknown vendors for correction.</li>
+<li>The bookkeeper compares the draft with the source, resolves any exceptions, and explicitly approves it before manually posting in QuickBooks Online. Do not use a save action that would post the bill before approval.</li>
+<li>The practice lead and bookkeeper walk through an unapproved draft and an unknown-vendor bill without posting test data. The setup passes only if the draft stays out of the ledger before approval and the unknown-vendor bill stays on hold.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: configure the current software. No new product is selected.</p>
+
+<h2>Workflow</h2>
+
+<p>One bookkeeper retypes supplier bills and client receipts into QuickBooks Online. The pilot covers unpaid supplier bills only, not sales invoices or paid-expense receipts. Keep the source with a standard draft that records the supplier, bill number, dates, amounts, and coding. The bookkeeper checks it against the source and manually posts the approved unpaid bill. Hold unreadable, incomplete, suspected duplicate, or unknown-supplier items for follow-up. If posting fails or its status is unclear, check QuickBooks Online before retrying. Treat the draft-review pilot as part of the same supplier-bill workflow, not a second opportunity.</p>
+
+<h3>supplier-bills</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="supplier-bills" viewBox="0 0 760 600"><defs><marker id="arrow-supplier-bills" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Verified workflow is in use</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Draft prepared</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Checks pass</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">Bookkeeper approves</text><line x1="374" y1="460" x2="374" y2="492" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="474" font-size="11" font-family="sans-serif" fill="#44403c">Posting fails or its status is unclear; check</text><text x="220" y="487" font-size="11" font-family="sans-serif" fill="#44403c">QuickBooks Online before retrying</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">An unpaid supplier bill arrives for entry</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">After capability verification, prepare a draft outside the ledger with</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">supplier, bill number, dates, amounts, and coding</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Is the source readable, complete, and free of a suspected duplicate, with a</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">known supplier?</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Bookkeeper checks the draft against the source and approves or withholds</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">ledger posting</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Bookkeeper manually posts an unpaid supplier bill in QuickBooks Online, not a</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">sales invoice or a paid expense</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Record the document issue, rejection, or posting error for bookkeeper</text><text x="36" y="540" font-size="12" font-family="sans-serif" fill="#1c1917">follow-up</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="216" role="img" aria-label="supplier-bills continued" viewBox="0 0 760 216"><defs><marker id="arrow-supplier-bills-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Unpaid supplier bill is posted</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Item is held; no further posting is attempted</text></svg><p class="edge-note">decision → exception: A check fails</p><p class="edge-note">approval → exception: Bookkeeper withholds approval; no ledger entry is made</p><p class="edge-note">action → outcome: Posting is confirmed</p><p class="edge-note">exception → outcome: Issue recorded</p>
+
+<p>One bookkeeper retypes supplier bills and client receipts into QuickBooks Online. The stated workload is 6 hours per week, with about 80 bills per month.</p>
+<p>Bottleneck: Manual retyping. Keep the current process in place and do not configure or connect software until official documentation verifies document extraction and creation of an unpaid supplier bill.</p>
+<p>Metrics: Measure minutes per bill, draft correction rate, exception rate, and days from receipt to posting. The 25%, 40%, and 55% savings scenarios are planning assumptions, not measured results.</p>
+
+<p>trigger: An unpaid supplier bill arrives for entry → action: After capability verification, prepare a draft outside the ledger with supplier, bill number, dates, amounts, and coding → decision: Is the source readable, complete, and free of a suspected duplicate, with a known supplier? → approval: Bookkeeper checks the draft against the source and approves or withholds ledger posting → action: Bookkeeper manually posts an unpaid supplier bill in QuickBooks Online, not a sales invoice or a paid expense → exception: Record the document issue, rejection, or posting error for bookkeeper follow-up → outcome: Unpaid supplier bill is posted → outcome: Item is held; no further posting is attempted</p>
+
+<h3>client-email-draft</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="504" role="img" aria-label="client-email-draft" viewBox="0 0 760 504"><defs><marker id="arrow-client-email-draft" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Staff selects the message</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Relevant facts are available</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Draft is saved</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">Review is complete</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">A staff member identifies a client status email that could use a draft</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Staff opens the relevant Gmail thread and checks the facts to include</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Prepare and save a Gmail draft without sending or scheduling it</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Staff reviews the recipient, wording, and any attachments</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Draft remains unsent; any later approval and Send are handled manually by</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">staff outside this workflow</text></svg>
+
+<p>Gmail is in use. Staff may write similar client status emails, but the workflow and its frequency are unconfirmed.</p>
+<p>Bottleneck: Repeated drafting is a hypothesis. Confirm how often it occurs and verify the unresolved email-search capability on an official page before configuring or connecting software.</p>
+<p>Metrics: Measure eligible messages per month, time to first draft, and the share of drafts usable without substantial edits. Verify that the workflow sends zero messages.</p>
+
+<p>trigger: A staff member identifies a client status email that could use a draft → action: Staff opens the relevant Gmail thread and checks the facts to include → exception: Prepare and save a Gmail draft without sending or scheduling it → action: Staff reviews the recipient, wording, and any attachments → outcome: Draft remains unsent; any later approval and Send are handled manually by staff outside this workflow</p>
+
+<h3>document-filing</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="document-filing" viewBox="0 0 760 600"><defs><marker id="arrow-document-filing" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Document is available</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Proposed placement is ready for review</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Staff confirms the placement</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">Filing fails</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">A source document is ready for filing</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Inspect the document and propose a client, accounting month, and Google Drive</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">folder</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Staff confirms the client, month, and destination before filing</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Staff files the document in the confirmed Google Drive folder using the agreed</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">naming convention</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Record the unresolved client, month, destination, or filing error</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Source document is retrievable by client and month</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="120" role="img" aria-label="document-filing continued" viewBox="0 0 760 120"><defs><marker id="arrow-document-filing-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Filing is left incomplete for staff follow-up</text></svg><p class="edge-note">approval → exception: Staff cannot confirm the placement</p><p class="edge-note">action → outcome: Filing is confirmed</p><p class="edge-note">exception → outcome: Issue recorded</p>
+
+<p>Gmail and Google Drive are in use. Where source documents are stored and how long staff spend finding them are unconfirmed.</p>
+<p>Bottleneck: Retrieval delays are a hypothesis. Baseline lookup time and verify the unresolved file-listing capability on an official page before configuring or connecting software.</p>
+<p>Metrics: Measure median time to find a source document and the share of documents held for an unclear client or month.</p>
+
+<p>trigger: A source document is ready for filing → action: Inspect the document and propose a client, accounting month, and Google Drive folder → approval: Staff confirms the client, month, and destination before filing → action: Staff files the document in the confirmed Google Drive folder using the agreed naming convention → exception: Record the unresolved client, month, destination, or filing error → outcome: Source document is retrievable by client and month → outcome: Filing is left incomplete for staff follow-up</p>
+
+<h3>proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi" viewBox="0 0 760 600"><defs><marker id="arrow-proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Bill is selected</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Draft and source are ready</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Bookkeeper approves</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">Posting fails or its status is unclear; check</text><text x="220" y="391" font-size="11" font-family="sans-serif" fill="#44403c">QuickBooks Online before retrying</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Staff selects an unpaid supplier bill for the pilot</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Staff prepares a standard draft outside the ledger and keeps the source with</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">it; sales invoices and paid-expense receipts are out of scope</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Bookkeeper compares the draft with the source and approves it for manual</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">posting or returns it for correction</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Bookkeeper manually enters and posts the approved unpaid supplier bill in</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">QuickBooks Online</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Record the reason the draft was returned or posting could not be confirmed</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Unpaid supplier bill is posted and pilot handling time is captured</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="120" role="img" aria-label="proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi continued" viewBox="0 0 760 120"><defs><marker id="arrow-proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Item is held for follow-up without any further posting attempt</text></svg><p class="edge-note">approval → exception: Draft is returned; no ledger entry is made</p><p class="edge-note">action → outcome: Posting is confirmed</p><p class="edge-note">exception → outcome: Issue recorded</p>
+
+<p>The bookkeeper retypes supplier bills and client receipts into QuickBooks Online. This is a draft-review pilot for the same supplier-bill workload, not a separate savings opportunity.</p>
+<p>Bottleneck: Test whether a standard draft reduces retyping before relying on automated extraction or assuming QuickBooks Online can store a draft without posting it.</p>
+<p>Metrics: Over 30 days, compare total preparation, review, correction, and entry time per bill with the manual baseline. Track the share of drafts requiring corrections and do not count savings twice.</p>
+
+<p>trigger: Staff selects an unpaid supplier bill for the pilot → action: Staff prepares a standard draft outside the ledger and keeps the source with it; sales invoices and paid-expense receipts are out of scope → approval: Bookkeeper compares the draft with the source and approves it for manual posting or returns it for correction → action: Bookkeeper manually enters and posts the approved unpaid supplier bill in QuickBooks Online → exception: Record the reason the draft was returned or posting could not be confirmed → outcome: Unpaid supplier bill is posted and pilot handling time is captured → outcome: Item is held for follow-up without any further posting attempt</p>
+
+<h2>Financial model</h2>
+
+<p>Figures below are computed by the deterministic finance module. They are capacity, not guaranteed cash savings.</p>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>Gross monthly productivity value: $468. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: $468.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+<p>If monthly software equals the stated budget of $200, first-year spend would be $2400. That is a planning assumption, not a vendor price.</p>
+<p>Weekly labor: $270.</p>
+<ul><li>conservative: assumed share 0.25, annual capacity $3510, monthly $292.5. Not measured savings.</li>
+<li>base: assumed share 0.4, annual capacity $5616, monthly $468. Not measured savings.</li>
+<li>optimistic: assumed share 0.55, annual capacity $7722, monthly $643.5. Not measured savings.</li>
+</ul>
+<h3>Hypothesis, not a confirmed customer fact: Draft client email and leave Send off</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: File source documents by client and month</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h3>Prepare supplier bill drafts for bookkeeper review</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h2>Roadmap</h2>
+
+<h3>Draft supplier bills and let a person post them</h3>
+
+<p>Role: Bookkeeper. Horizon: 30 days.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: Draft client email and leave Send off</h3>
+
+<p>Role: Client service staff member. Horizon: 30 days.</p>
+
+<h3>Hypothesis, not a confirmed customer fact: File source documents by client and month</h3>
+
+<p>Role: Staff member responsible for filing. Horizon: 30 days.</p>
+
+<h3>Prepare supplier bill drafts for bookkeeper review</h3>
+
+<p>Role: Bookkeeper. Horizon: 30 days.</p>
+
+<h2>Implementation playbook</h2>
+
+<p>This week, confirm where bills arrive, who posts them, and how much time manual handling takes per bill. Run the pilot on a small batch using the current stack and no new connections. Over 30 days, compare total staff time for preparation, review, corrections, and entry with the manual baseline; a draft that simply moves retyping to another person is not a gain. In parallel, check official documentation for the bill capabilities and a setup path the team can support. If evidence remains incomplete, keep manual entry. Defer email drafting and document filing changes until staff confirm the workload and measure it.</p>
+
+<ul><li>The bookkeeper keeps the current manual QuickBooks Online process. The practice lead leaves software unchanged and does not configure or connect anything during verification.</li>
+<li>The practice lead checks official product documentation for two capabilities: extracting fields from supplier bills and creating an unpaid supplier bill in QuickBooks Online. Record the page and supporting passage for each; leave any gap open if the documentation does not clearly support it.</li>
+<li>The bookkeeper collects each source document through the current intake process and checks its type. If it is a receipt or another non-bill document, stop the supplier-bill workflow for that item and handle it through the usual process.</li>
+<li>The bookkeeper reads the bill against the vendor list and chart of accounts, flags missing fields, and holds unreadable scans, suspected duplicates, and unknown vendors for resolution. Complete the manual entry only when those issues are resolved.</li>
+<li>The bookkeeper checks the prepared entry against the source, corrects any errors, and explicitly approves it before manually posting to QuickBooks Online. Unapproved entries are not posted.</li>
+<li>The practice lead walks through two acceptance cases without posting test data: an unapproved entry must stop before posting, and an unknown vendor must stay in exceptions. If either documentation gap remains open, keep the manual process and do not configure or connect software.</li>
+</ul>
+<ul><li>The client service staff member keeps drafting and sending in Gmail manually. The practice lead makes no software changes and connects no tools.</li>
+<li>The practice lead checks official Gmail documentation for the inbox search needed to find relevant messages and threads. Record the supporting page and passage; keep the gap open if the documentation does not establish the required search.</li>
+<li>The client service staff member classifies each incoming message before drafting. If it is the wrong message or document type for a routine client reply, stop this workflow for that item and use the usual handling process.</li>
+<li>The client service staff member reads the relevant thread for context. Hold legal or payment requests for separate handling, and stop drafting if essential context is missing.</li>
+<li>The client service staff member leaves the reply in Gmail Drafts until a person checks and approves the recipient, content, and any attachments. Only a person uses Send, after approval.</li>
+<li>The practice lead walks through a routine reply and an exception to confirm that drafting does not send anything and that Send remains manual. If search is still unverified, keep the current manual process without configuring or connecting software.</li>
+</ul>
+<ul><li>The staff member keeps filing manually in Google Drive. The practice lead does not configure or connect software for this workflow.</li>
+<li>The practice lead checks official Google Drive documentation for listing files in a folder. Record the page and supporting passage; do not treat general file search or file reading as verification of folder listing.</li>
+<li>The staff member checks each received file against the expected document type. If it is the wrong type, stop filing that item and leave it out of the received-document count.</li>
+<li>The staff member compares the received files with the required document list when reviewing intake. A person confirms the client and month before manually filing each accepted file; hold disputed or unclear items.</li>
+<li>If the existing intake process calls for a reminder about a missing item, the staff member prepares it manually and leaves it unsent until a person approves the recipient and message. If the recipient is wrong or disputed, stop and do not send.</li>
+<li>The practice lead walks through a wrong-type file and a missing item to confirm that the wrong file is not filed and no reminder is sent automatically. If folder listing is still unverified, keep the manual process without configuring or connecting software.</li>
+</ul>
+<ul><li>The practice lead defines the existing-software setup: QuickBooks Online remains the ledger, the bookkeeper approves and posts manually, and no new product or connection is added.</li>
+<li>The bookkeeper checks official Intuit guidance before changing any QuickBooks Online setting used for draft preparation. Apply only documented settings that preserve manual posting. If no non-posting draft option is documented, prepare the review draft outside the ledger using the existing workspace.</li>
+<li>The bookkeeper collects the source document and checks that it is a supplier bill. If it is a receipt or another document type, stop the draft workflow for that item and route it through the usual process.</li>
+<li>The bookkeeper prepares the draft from the source bill, checks it against the vendor list and chart of accounts, and holds missing fields, unreadable scans, suspected duplicates, and unknown vendors for correction.</li>
+<li>The bookkeeper compares the draft with the source, resolves any exceptions, and explicitly approves it before manually posting in QuickBooks Online. Do not use a save action that would post the bill before approval.</li>
+<li>The practice lead and bookkeeper walk through an unapproved draft and an unknown-vendor bill without posting test data. The setup passes only if the draft stays out of the ledger before approval and the unknown-vendor bill stays on hold.</li>
+</ul>
+<h2>Security and privacy</h2>
+
+<p>No automatic ledger posting, sending, or refunds. The bookkeeper alone decides whether an approved bill is posted; a rejected or held draft produces no ledger entry. Keep source documents and drafts accessible only to authorized staff and separated by client. Do not grant connector access during the pilot. If email or filing is evaluated later, staff must verify the recipient and any attachments before manually sending, and confirm the client, accounting month, and destination before filing.</p>
+
+<h2>Technology</h2>
+
+<p>Supplier bills require document extraction, creation of an unpaid supplier bill, and human approval. The intended pattern is to extract candidate fields into a draft, flag exceptions, and stop before any ledger write. The supplied pages describe upload, review, or publishing, but the canonical record does not verify extraction and creation of the correct unpaid bill together with the required posting boundary. Human approval is a manual control, not proof of a software feature. For email, the packet has evidence for reading and drafting, but email search is only vendor-declared in the record and remains unverified for the proposed workflow. For filing, file reading has documentation support, but file listing likewise remains unverified. The separate configure-existing record addresses the review-only proposal; its wording below does not establish that QuickBooks Online can store an unposted draft or remove the verification hold on bill automation. The pilot keeps drafts outside the ledger and does not change settings.</p>
+
+<p>Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<p>Keep Gmail, Staff review and manual Send. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: search_email. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<p>Keep Google Drive, Staff confirmation of the client and month before filing. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: list_files. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<p>Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+
+<h2>Success metrics</h2>
+
+<p>The stated six hours per week at $45 per hour represent $270 per week in labor capacity. The 25%, 40%, and 55% planning scenarios model $292.50, $468, and $643.50 per month in gross capacity, respectively, not cash savings. Track total minutes per bill, draft correction rate, exception rate, and days from receipt to posting. Separate unpaid-bill time from receipt-entry time before attributing gains to the pilot, and count the bill opportunity only once. The base-case $468 monthly recurring break-even is a modeled capacity figure, not the $200 budget or a first-year purchasing limit. Net benefit and payback are unknown.</p>
+
+<h2>Assumptions</h2>
+
+<p>The 25%, 40%, and 55% capacity recovery shares are planning assumptions, not measurements. The six-hour baseline has not been split between supplier bills and client receipts. Current software spend, applicable incremental cost, and internal setup effort are unknown. Ask what Harbor Ledger currently pays for the named software, where bills and receipts arrive, and how many hours staff spend finding source documents and at what rate. Confirm how often similar emails are drafted before assigning value to that opportunity.</p>
+
+<h2>Customer actions</h2>
+
+<ul><li>supplier-bills: Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</li>
+<li>client-email-draft: Keep Gmail, Staff review and manual Send. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: search_email. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</li>
+<li>document-filing: Keep Google Drive, Staff confirmation of the client and month before filing. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: list_files. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</li>
+<li>proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi: Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</li>
+</ul>
+<h2>Sources</h2>
+
+<ul><li>quickbooks: verified_documentation. https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md (2026-12-18).</li>
+<li>quickbooks business catalog: QuickBooks Online. Official OSS. Pilot. Auth: OAuth. https://github.com/intuit/quickbooks-online-mcp-server Source: top-100-mcp-servers report (business relevance).</li>
+<li>gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).</li>
+<li>gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).</li>
+<li>google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).</li>
+<li>google-drive business catalog: Google Drive, Docs, Sheets &amp; Slides. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/mcp-server-tools Source: top-100-mcp-servers report (business relevance).</li>
+<li>corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).</li>
+<li>zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).</li>
+<li>zapier business catalog: Zapier. Official. Ready*. Auth: OAuth / key. https://zapier.com/mcp Source: top-100-mcp-servers report (business relevance).</li>
+<li>n8n: verified_documentation. https://docs.n8n.io (2026-12-18).</li>
+<li>n8n business catalog: n8n. Official (GA). Ready*. Auth: OAuth / key. https://docs.n8n.io/connect/connect-to-n8n-mcp-server Source: top-100-mcp-servers report (business relevance).</li>
+<li>gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).</li>
+<li>gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).</li>
+<li>zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).</li>
+<li>zapier business catalog: Zapier. Official. Ready*. Auth: OAuth / key. https://zapier.com/mcp Source: top-100-mcp-servers report (business relevance).</li>
+<li>google-drive: verified_documentation. https://developers.google.com/workspace/drive/api/guides/configure-mcp-server (2026-12-18).</li>
+<li>google-drive business catalog: Google Drive, Docs, Sheets &amp; Slides. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/mcp-server-tools Source: top-100-mcp-servers report (business relevance).</li>
+<li>gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).</li>
+<li>gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).</li>
+<li>Fetched page for supplier-bills: Upload invoices to AutoEntry | AutoEntry Help Center. https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry (2026-12-19T07:44:38.090Z). fetched_page.</li>
+<li>Fetched page for supplier-bills: Publish an invoice to accounting software | AutoEntry Help Center. https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software (2026-12-19T07:44:38.272Z). fetched_page.</li>
+<li>Fetched page for supplier-bills: Pricing - Data Entry Automation Software | AutoEntry. https://www.autoentry.com/pricing (2026-12-19T07:44:38.333Z). fetched_page. Published price seen on the page: $ 13 per month.</li>
+<li>Fetched page for supplier-bills: Accounting Integrations | Xero, QuickBooks, Sage | Dext. https://dext.com/us/business/product/integrate-with-accounting-software (2026-12-19T07:44:38.365Z). fetched_page.</li>
+<li>Fetched page for supplier-bills: Dext Pricing | Plans, Costs and Add-ons | Dext. https://dext.com/us/business/pricing (2026-12-19T07:44:38.375Z). fetched_page. Published price seen on the page: $ 25.21 Per Month.</li>
+<li>Fetched page for supplier-bills: Dext Partner Pricing | Plans for Accounting Practices | Dext. https://dext.com/us/partner/pricing (2026-12-19T07:44:38.387Z). fetched_page.</li>
+<li>Pricing investigation for supplier-bills: published_on_page. autoentry.com. https://www.autoentry.com/pricing. Parsed published text: $ 13 per month. Not a customer contract. This host is not the customer&#39;s current software, so the amount is not their price.</li>
+<li>Pricing investigation for supplier-bills: published_on_page. dext.com. https://dext.com/us/business/pricing. Parsed published text: $ 25.21 Per Month. Not a customer contract. This host is not the customer&#39;s current software, so the amount is not their price.</li>
+<li>Pricing investigation for supplier-bills: price_amount_absent. dext.com. https://dext.com/us/partner/pricing. No unit price was parsed. This host is not the customer&#39;s current software, so the amount is not their price.</li>
+<li>Fetched page for client-email-draft: Write &amp;amp; send email - Gmail Help. https://support.google.com/mail/answer/9259768?hl=en (2026-12-19T07:44:38.753Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: Send or unsend Gmail messages - Computer - Gmail Help. https://support.google.com/mail/answer/2819488?hl=en (2026-12-19T07:44:38.996Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: Send attachments with your Gmail message - Computer - Gmail Help. https://support.google.com/mail/answer/6584?hl=en (2026-12-19T07:44:39.237Z). fetched_page.</li>
+<li>Fetched page for document-filing: Organize your files in Google Drive - Computer - Google Drive Help. https://support.google.com/drive/answer/2375091?hl=en (2026-12-19T07:44:39.501Z). fetched_page.</li>
+<li>Fetched page for document-filing: How to use Google Drive - Computer - Google Drive Help. https://support.google.com/drive/answer/2424384?hl=en (2026-12-19T07:44:39.767Z). fetched_page.</li>
+</ul>
+<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Gross monthly productivity</th><th>Monthly software</th><th>Setup</th><th>First year</th><th>Recurring break-even</th><th>First-year break-even</th><th>Cash savings</th><th>Price status</th></tr></thead><tbody><tr><td>Draft supplier bills and let a person post them</td><td>270</td><td>468</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>468</td><td>Needs setup</td><td>Not established</td><td>unknown; $200 budget assumption</td></tr><tr><td>Hypothesis, not a confirmed customer fact: Draft client email and leave Send off</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr><tr><td>Hypothesis, not a confirmed customer fact: File source documents by client and month</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr><tr><td>Prepare supplier bill drafts for bookkeeper review</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr></tbody></table><p>Gross monthly productivity is capacity. Recurring break-even ignores setup. First-year break-even is lower once setup is known. Neither figure is guaranteed cash savings. A budget row is a planning assumption.</p>
+<footer>influzer.ai · internal QA · not publishable · published page prices are not contracts</footer>
+</body></html>

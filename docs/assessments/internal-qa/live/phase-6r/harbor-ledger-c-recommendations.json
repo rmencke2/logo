@@ -1,0 +1,485 @@
+[
+  {
+    "opportunity_id": "supplier-bills",
+    "path": "conditional_verify",
+    "retain": [
+      "QuickBooks Online",
+      "Bookkeeper review and manual ledger posting"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "CorpusIQ",
+      "Zapier",
+      "n8n"
+    ],
+    "mandatory_capabilities": [
+      "extract_document_data",
+      "create_unpaid_supplier_bill",
+      "human_approval"
+    ],
+    "verified_capabilities": [],
+    "specialist_candidates": [],
+    "conditions": [
+      "Verify each unresolved mandatory capability on an official page before any software change.",
+      "Verify each unresolved mandatory capability on an official page before any software change."
+    ],
+    "reasons": [
+      "Keep QuickBooks Online, Gmail, Google Drive. No new system is required for a person to keep doing the work."
+    ],
+    "confidence": "unverified_mandatory",
+    "unresolved": [
+      "No stored candidate has documentation support for: extract_document_data, create_unpaid_supplier_bill.",
+      "No stored candidate has documentation support for: extract_document_data, create_unpaid_supplier_bill."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Current software stays in place until an official page verifies the unresolved mandatory capabilities."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Confirmed workflow: One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "Stated volume: about 80 bills a month",
+        "Stated hours per week: 6",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "extract_document_data",
+        "create_unpaid_supplier_bill",
+        "human_approval"
+      ],
+      "implementation_pattern": "document-extraction-approval",
+      "mandatory_gaps": [
+        "extract_document_data",
+        "create_unpaid_supplier_bill"
+      ],
+      "candidates": [
+        {
+          "slug": "gmail",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "google-drive",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "quickbooks",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "conditional": true,
+    "mandatory_gaps": [
+      "extract_document_data",
+      "create_unpaid_supplier_bill"
+    ],
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "client-email-draft",
+    "path": "conditional_verify",
+    "retain": [
+      "Gmail",
+      "Staff review and manual Send"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "Zapier"
+    ],
+    "mandatory_capabilities": [
+      "search_email",
+      "read_email",
+      "draft_email",
+      "human_approval"
+    ],
+    "verified_capabilities": [],
+    "specialist_candidates": [],
+    "conditions": [
+      "Verify each unresolved mandatory capability on an official page before any software change.",
+      "Verify each unresolved mandatory capability on an official page before any software change."
+    ],
+    "reasons": [
+      "Keep Gmail. No new system is required for a person to keep doing the work.",
+      "A fetched page describes this workflow in Gmail."
+    ],
+    "confidence": "unverified_mandatory",
+    "unresolved": [
+      "No stored candidate has documentation support for: search_email.",
+      "No stored candidate has documentation support for: search_email."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Gmail, Staff review and manual Send. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: search_email. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Current software stays in place until an official page verifies the unresolved mandatory capabilities."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Discovered hypothesis: Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "search_email",
+        "read_email",
+        "draft_email",
+        "human_approval"
+      ],
+      "implementation_pattern": "email-classify-draft",
+      "mandatory_gaps": [
+        "search_email"
+      ],
+      "candidates": [
+        {
+          "slug": "gmail",
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "read_email",
+            "draft_email"
+          ],
+          "evidence": [
+            {
+              "capability_id": "read_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:46:53.494Z",
+              "excerpt": "Read Email ( read_email ) Retrieves the content of a specific email by its ID."
+            },
+            {
+              "capability_id": "draft_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:46:53.494Z",
+              "excerpt": "Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments ."
+            },
+            {
+              "capability_id": "search_email",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:45:12.397Z",
+              "excerpt": "Search inbox messages"
+            }
+          ]
+        },
+        {
+          "slug": "google-drive",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "quickbooks",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "conditional": true,
+    "mandatory_gaps": [
+      "search_email"
+    ],
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "document-filing",
+    "path": "conditional_verify",
+    "retain": [
+      "Google Drive",
+      "Staff confirmation of the client and month before filing"
+    ],
+    "new_software": [],
+    "alternatives": [],
+    "mandatory_capabilities": [
+      "read_files",
+      "list_files",
+      "human_approval"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "How to use Google Drive - Computer - Google Drive Help",
+        "url": "https://support.google.com/drive/answer/2424384?hl=en"
+      }
+    ],
+    "specialist_candidates": [],
+    "conditions": [
+      "Verify each unresolved mandatory capability on an official page before any software change.",
+      "Verify each unresolved mandatory capability on an official page before any software change."
+    ],
+    "reasons": [
+      "Keep Google Drive, Gmail. No new system is required for a person to keep doing the work.",
+      "A fetched page describes this workflow in Google Drive."
+    ],
+    "confidence": "unverified_mandatory",
+    "unresolved": [
+      "No stored candidate has documentation support for: list_files.",
+      "No stored candidate has documentation support for: list_files."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Google Drive, Staff confirmation of the client and month before filing. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: list_files. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Current software stays in place until an official page verifies the unresolved mandatory capabilities."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Discovered hypothesis: Hypothesis, not a confirmed customer fact: Source files sit in Drive or email and take time to find.",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "read_files",
+        "list_files",
+        "human_approval"
+      ],
+      "implementation_pattern": "client-document-collection",
+      "mandatory_gaps": [
+        "list_files"
+      ],
+      "candidates": [
+        {
+          "slug": "google-drive",
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "read_files"
+          ],
+          "evidence": [
+            {
+              "capability_id": "read_files",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:49:05.002Z",
+              "excerpt": "Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content."
+            },
+            {
+              "capability_id": "list_files",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:47:23.494Z",
+              "excerpt": "List files in a folder"
+            }
+          ]
+        },
+        {
+          "slug": "gmail",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "quickbooks",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "conditional": true,
+    "mandatory_gaps": [
+      "list_files"
+    ],
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "proposed-prepare-supplier-bill-drafts-for-bookkeeper-revi",
+    "path": "configure_existing",
+    "retain": [
+      "QuickBooks Online",
+      "Bookkeeper review and manual ledger posting"
+    ],
+    "new_software": [],
+    "alternatives": [],
+    "mandatory_capabilities": [
+      "human_approval"
+    ],
+    "verified_capabilities": [],
+    "specialist_candidates": [],
+    "conditions": [],
+    "reasons": [],
+    "confidence": "agreed",
+    "unresolved": [],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep QuickBooks Online, Bookkeeper review and manual ledger posting. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Discovered hypothesis: This directly addresses the stated retyping goal in the existing QuickBooks Online workflow without changing who posts to the ledger.",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "human_approval"
+      ],
+      "implementation_pattern": null,
+      "mandatory_gaps": [],
+      "candidates": [
+        {
+          "slug": "gmail",
+          "recommendation": "supported",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "google-drive",
+          "recommendation": "supported",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "quickbooks",
+          "recommendation": "supported",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  }
+]

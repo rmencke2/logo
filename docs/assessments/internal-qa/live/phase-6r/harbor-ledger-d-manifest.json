@@ -1,0 +1,53 @@
+{
+  "arm": "d",
+  "architecture": "senior-advisor",
+  "fixture": "docs/assessment/fixtures/harbor-verified-research.json",
+  "latency_ms": 137840,
+  "cost_usd": 0.1835,
+  "budget_usd": 3,
+  "calls": [
+    {
+      "stage": "senior-advisor",
+      "cost_usd": 0.0819,
+      "model": "gpt-6.2-sol",
+      "request_id": "req_b4338e686ec54295a9453f6b7853f927"
+    },
+    {
+      "stage": "repair",
+      "cost_usd": 0.0747,
+      "model": "gpt-6.2-sol",
+      "request_id": "req_a6c34e22cf2c47e8b1506481d757ed7d"
+    },
+    {
+      "stage": "independent-evaluator",
+      "cost_usd": 0.0269,
+      "model": "gpt-6.2-sol",
+      "request_id": "req_8486b9cd0e7e474a942a2a9c803ea65e"
+    }
+  ],
+  "validation_failures": [],
+  "structure_notes": [
+    "deterministic workflow safety structure attached after the advisor graph failed validation"
+  ],
+  "evaluation": {
+    "ok": false,
+    "failures": [
+      "total 80 is below 85"
+    ],
+    "total": 80,
+    "dimensions": {
+      "business": 14,
+      "commercial": 11,
+      "financial": 12,
+      "workflow": 12,
+      "technology": 7,
+      "roadmap": 8,
+      "evidence": 7,
+      "presentation": 5,
+      "risk": 4
+    },
+    "critical": [],
+    "independent": false
+  },
+  "outcome": "rejected"
+}
