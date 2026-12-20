@@ -68,6 +68,9 @@ node scripts/test-workflow-semantics.js
 echo "== recommendation consistency =="
 node scripts/test-recommendation-consistency.js
 
+echo "== senior advisor composition =="
+node scripts/test-senior-advisor.js
+
 echo "== commercial advisory =="
 node scripts/test-commercial-advisory.js
 

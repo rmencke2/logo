@@ -249,7 +249,7 @@ function comparisonFor(record, profile) {
         ? 'An official page, not a pricing page or a blog, describes this product doing the workflow. The pilot stays conditional until every mandatory capability is verified.'
         : ((record.specialist_candidates || []).length
           ? 'An official specialist page describes part of this workflow. It is not an unconditional purchase.'
-          : 'No official page shows a specialist product performing this workflow.'),
+          : 'No official specialist page in the supplied evidence describes this workflow.'),
     },
     {
       id: 'nocode',
@@ -396,4 +396,4 @@ function narrativeConflicts(markdown, records) {
   return failures;
 }
 
-module.exports = { reconcileRecommendation, alignNarrative, narrativeConflicts, comparisonFor, explainRecommendation, pageSupportsLabels, unrelatedHost };
+module.exports = { reconcileRecommendation, alignNarrative, narrativeConflicts, comparisonFor, explainRecommendation, pageSupportsLabels, unrelatedHost, productNameFromPage };
