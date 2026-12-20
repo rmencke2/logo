@@ -77,6 +77,7 @@ node scripts/test-playbook.js
 node scripts/test-playbook-commercial.js
 node scripts/test-playbook-completeness.js
 node scripts/test-playbook-generalization.js
+node scripts/test-blueprint.js
 
 echo "== commercial advisory =="
 node scripts/test-commercial-advisory.js

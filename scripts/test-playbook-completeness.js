@@ -180,7 +180,7 @@ function main() {
     evidence: { pages: [] },
     decision: northDecision,
   });
-  assert.equal(northRecord.deliverable_completeness.later_comparison.hubdoc_ceiling, null);
+  assert.equal(Object.prototype.hasOwnProperty.call(northRecord.deliverable_completeness.later_comparison, 'hubdoc_ceiling'), false);
   assert.equal((northRecord.deliverable_completeness.later_comparison.net_capacity || []).some((item) => /AutoEntry|Dext|Hubdoc/.test(item.path)), false);
 
   const source = fs.readFileSync(path.join(ROOT, 'services/playbook/completeness.js'), 'utf8')

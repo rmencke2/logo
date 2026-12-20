@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration checklist</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1,h2{font-family:sans-serif} .check{margin:4px 0} .nested{margin-left:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main><h1>Configuration checklist</h1>
+<p>Purpose: give the support lead and account owner the next setup actions without opening raw playbook JSON.</p>
+<p>Opportunity: support-drafts</p>
+<p>Decision: Start in the existing Intercom Inbox with a no-purchase, test-only manual dry run. Validate teammate-facing Copilot separately; use Notion as the second incumbent path for approved page lookup. Keep Fin automatic customer answers off.</p>
+<p>Use a non-production account named by the owner. Keep consequential actions behind a person.</p>
+<p class="check"><label><input type="checkbox"> Support lead: Nominate pilot agents and a reviewer; prepare the fictional question, approved source, and no-send baseline. Done when: An agent can complete the dry run without real customer or payment data.</label></p>
+<p class="check"><label><input type="checkbox"> Knowledge owner: Approve the topic-to-source index and flag stale, internal-only, and excluded content. Done when: Each eligible topic has a current, reviewed source or an explicit no-answer route.</label></p>
+<p class="check"><label><input type="checkbox"> Account owner: Record the current edition, hosting, permissions, and automation affecting pilot channels. Establish a test-only conversation before testing in the account. Done when: The code-free manual path works and no automated customer answering is in scope.</label></p>
+<p class="check"><label><input type="checkbox"> Engineering and support lead: Validate restricted inputs, retrieval, draft isolation, and no-send behavior with the pilot suite before any live assisted case. Done when: Required test evidence is recorded or the path is reverted to manual.</label></p>
+<p class="check"><label><input type="checkbox"> Budget owner: Review current spend and any required written terms separately from the pilot. Done when: No paid change is made without explicit authorization.</label></p>
+<h2>Documented product steps</h2>
+<p class="check"><label><input type="checkbox"> Intercom: Intercom Inbox → open the conversation → composer → person sends</label></p>
+<p class="check nested"><label><input type="checkbox"> Open the conversation in the Intercom Inbox.</label></p>
+<p class="check nested"><label><input type="checkbox"> Prepare the reply in the Inbox composer. Do not send it yet.</label></p>
+<p class="check nested"><label><input type="checkbox"> Leave Copilot off for the first dry run. Validate Copilot separately, and only then review a Copilot draft against the source article before any send.</label></p>
+<p class="check nested"><label><input type="checkbox"> A person sends the reply. Leave automatic customer answers off.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: A reviewable draft in the Inbox. No customer reply is sent until a person acts.</label></p>
+<p class="check"><label><input type="checkbox"> Notion: Notion search for pages and content</label></p>
+<p class="check nested"><label><input type="checkbox"> Search the approved Notion pages for the customer question.</label></p>
+<p class="check nested"><label><input type="checkbox"> Copy only the matching approved passage into the draft.</label></p>
+<p class="check nested"><label><input type="checkbox"> If no approved page matches, stop and send the ticket to a person.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: A cited internal page, or an exception if no approved page matches.</label></p>
+<h2>Restrictions</h2>
+<p class="check"><label><input type="checkbox"> Intercom: The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.</label></p>
+<p class="check"><label><input type="checkbox"> Intercom: The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.</label></p>
+<h2>Stop</h2>
+<p class="check"><label><input type="checkbox"> Stop the assisted path if it can send or refund, can ingest payment data or unapproved context, cannot substantiate claims from approved sources, or does not beat the improved manual baseline at the agreed quality level. Continue the improved manual process where a human-only channel is confirmed.</label></p><p><a href="index.html">Back to the toolkit index</a></p></main></body></html>

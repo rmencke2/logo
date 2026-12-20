@@ -11,7 +11,7 @@ Purpose: record account results during a supervised demonstration. A marketing c
 3. Can automatic send, refund, or order edit stay off?
 4. Which plan or edition is required? Record any documented restriction from the retrieved pages.
 5. What published price or seat rule applies, and what still needs a written quote?
-- Shopify: Basic: $39 per month, or $29 per month on the yearly view; Grow: $105 per month, or $79 per month on the yearly view; Advanced: $399 per month, or $299 per month on the yearly view
+- Shopify: Basic: $39 per month billed monthly, or $29 per month on the yearly view; Grow: $105 per month billed monthly, or $79 per month on the yearly view; Advanced: $399 per month billed monthly, or $299 per month on the yearly view
 6. Can a trial run without a paid subscription? Record the published trial terms:
 - Shopify: Try 3 days free, then $1/month for 3 months.
 7. What data leaves the business, and where is it stored?

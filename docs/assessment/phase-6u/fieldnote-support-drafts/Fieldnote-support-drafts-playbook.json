@@ -165,15 +165,14 @@
     {
       "product": "Intercom",
       "role": "Current support Inbox; first account validation",
-      "documented": "Help Center articles can be found through search and used in Inbox conversations. The Inbox documents editable reply drafts and human sending. The developer guide documents Help Center search_articles with at least one search parameter. Copilot is teammate-facing and can draw on conversation history, internal and public articles, and external content.",
+      "documented": "Help Center articles can be found through search and used in Inbox conversations. The Inbox documents editable reply drafts and human sending. Copilot is teammate-facing and can draw on conversation history, internal and public articles, and external content.",
       "unverified": "Fieldnote's plan, actual access, native Copilot source confinement, and whether attached conversation context can be excluded. No specific Intercom plan requirement for this proposed manual Inbox path was established in the supplied decision record.",
       "validation": "Test Help Center lookup and manual drafting first. Test Copilot only in an isolated, synthetic setup with approved and excluded canary sources. If retrieval or context boundaries cannot be demonstrated, leave Copilot out. MCP is an optional research path, not a pilot prerequisite.",
       "evidence_ids": [
         "E1",
         "E2",
         "E3",
-        "E4",
-        "E10"
+        "E4"
       ]
     },
     {
@@ -222,57 +221,86 @@
       "other_products": [
         {
           "product": "Intercom pricing evidence",
-          "evidence_id": "E1",
+          "source_url": "https://www.intercom.com/pricing",
           "model": "subscription",
           "currency": "USD",
           "geography": "US",
-          "unit": "per seat per month",
-          "scenario_seats": 1,
           "plans": [
             {
               "name": "Essential",
               "monthly_amount": 29,
-              "promotional_monthly_amount": 19
+              "promotional_monthly_amount": 19,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
             },
             {
               "name": "Advanced",
               "monthly_amount": 85,
-              "promotional_monthly_amount": null
+              "promotional_monthly_amount": null,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
             },
             {
               "name": "Expert",
               "monthly_amount": 132,
-              "promotional_monthly_amount": null
+              "promotional_monthly_amount": null,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
             }
           ],
-          "additional_costs": []
+          "additional_costs": [
+            "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+            "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+          ]
         },
         {
           "product": "Notion pricing evidence",
-          "evidence_id": "E7",
+          "source_url": "https://www.notion.com/pricing",
           "model": "subscription",
           "currency": "USD",
           "geography": "US",
-          "unit": "per seat per month",
-          "scenario_seats": 1,
           "plans": [
             {
               "name": "Free",
-              "monthly_amount": 0
+              "monthly_amount": 0,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
             },
             {
               "name": "Plus",
-              "monthly_amount": 10
+              "monthly_amount": 10,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
             },
             {
               "name": "Business",
-              "monthly_amount": 20
+              "monthly_amount": 20,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
             }
           ],
           "additional_costs": []
         }
       ],
-      "interpretation": "These are the supplied one-seat page references, not pricing for Fieldnote's six support people or a recommendation to change plans. The empty additional-cost lists are not proof that usage or add-ons would be free. No credit-priced deployment was calculated."
+      "volume_note": "Volume is unknown."
     },
     "other_published_terms": {
       "Intercom": {
@@ -282,7 +310,7 @@
         "fin_trial": "The FAQ describes a separate 14-day Fin trial starting when Fin is set live, with an Early Stage exception. Do not start it for this pilot.",
         "pro_reference_not_modeled": "Optional USD 100/month; includes analysis of 500 conversations/month and 6,000 credits/month. Additional credits are USD 0.01 each. Included credits can scale with conversation volume on contracted plans. These terms are not used to size the pilot.",
         "discount_reference_not_assumed": "Early Stage advertises up to 93% off and one year of Fin free; no Fieldnote eligibility is assumed.",
-        "unmapped_price_figures": "The supplied price extraction also shows USD 0.99 and USD 10 without sufficient labels in the excerpt to assign their units or pilot applicability. Neither is included in the modeled scenarios."
+        "unmapped_price_figures": "Fin $0.99 per outcome and Notion Plus $10 per seat are labeled published prices. They are not unmapped. Neither figure is a recommendation to change plan or enable automatic answers."
       },
       "Notion": {
         "enterprise": "Custom pricing; a written quote is required if Enterprise becomes necessary.",
@@ -622,7 +650,7 @@
     ],
     "documented_path": {
       "product": "Intercom",
-      "path": "Open the conversation in the Intercom Inbox, prepare a reply or Copilot draft, and let a person send it.",
+      "path": "Open the conversation in the Intercom Inbox, prepare a reply in the composer, and let a person send it. Leave Copilot off for the first dry run.",
       "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
       "verification_status": "documentation_retrieved"
     }
@@ -996,8 +1024,8 @@
   "omitted_sections": [],
   "commercial_release_approved": false,
   "customer_deliverable": false,
-  "generated_at": "2026-12-20T13:37:06.721Z",
-  "evidence_reused_pages": 0,
+  "generated_at": "2026-12-20T14:40:27.955Z",
+  "evidence_reused_pages": 9,
   "commercial_decision_record": {
     "schema_version": "commercial-decision-1",
     "opportunity_id": "support-drafts",
@@ -1421,7 +1449,7 @@
     ],
     "documented_implementation_path": {
       "product": "Intercom",
-      "path": "Open the conversation in the Intercom Inbox, prepare a reply or Copilot draft, and let a person send it.",
+      "path": "Open the conversation in the Intercom Inbox, prepare a reply in the composer, and let a person send it. Leave Copilot off for the first dry run.",
       "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
       "verification_status": "documentation_retrieved"
     },
@@ -1474,7 +1502,7 @@
           "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
         ],
         "source_url": "https://www.intercom.com/pricing",
-        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price."
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Evidence retrieved 2026-12-20T13:37:04.167Z. A later public page can differ. Confirm the account price before any plan decision."
       },
       {
         "product": "Notion",
@@ -1490,7 +1518,7 @@
         "billing_period": "month",
         "add_ons": [],
         "source_url": "https://www.notion.com/pricing",
-        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price."
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Evidence retrieved 2026-12-20T13:37:06.492Z. A later public page can differ. Confirm the account price before any plan decision."
       }
     ],
     "restrictions": [
@@ -1584,8 +1612,7 @@
           "net_capacity_usd": 4160,
           "note": "No new software. Capacity, not cash."
         }
-      ],
-      "hubdoc_ceiling": null
+      ]
     },
     "uncertainties": [
       "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
@@ -1700,7 +1727,7 @@
         },
         {
           "id": "specialist-branch",
-          "label": "If the incumbent path fails: Stay with the improved manual process until a documented specialist path exists.",
+          "label": "If the incumbent path fails: Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.",
           "kind": "alternative"
         },
         {
@@ -1754,7 +1781,7 @@
         {
           "id": "specialist-branch",
           "when": "If the incumbent path fails",
-          "label": "Stay with the improved manual process until a documented specialist path exists.",
+          "label": "Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.",
           "kind": "alternative",
           "children": []
         },
@@ -1875,7 +1902,7 @@
       },
       {
         "id": "specialist-branch",
-        "label": "If the incumbent path fails: Stay with the improved manual process until a documented specialist path exists.",
+        "label": "If the incumbent path fails: Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.",
         "kind": "alternative"
       },
       {
@@ -1929,7 +1956,7 @@
       {
         "id": "specialist-branch",
         "when": "If the incumbent path fails",
-        "label": "Stay with the improved manual process until a documented specialist path exists.",
+        "label": "Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.",
         "kind": "alternative",
         "children": []
       },

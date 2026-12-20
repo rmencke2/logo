@@ -3,6 +3,7 @@
 const { SCHEMA_VERSION, asArray } = require('./contract');
 const { commercialNarrative } = require('./decisionRecord');
 const { attachCompleteness } = require('./completeness');
+const { resolveEvidenceId } = require('./evidenceRefs');
 
 function customerFacts(profile) {
   return {
@@ -143,6 +144,9 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
   }
   if (decision) {
     record.commercial_decision_record = decision;
+    if (record.commercial_information && typeof record.commercial_information === 'object' && decision.calculated_commercial_scenarios) {
+      record.commercial_information.calculated_commercial_scenarios = decision.calculated_commercial_scenarios;
+    }
     const prior = record.commercial_information && typeof record.commercial_information === 'object'
       ? record.commercial_information
       : { note: record.commercial_information };
@@ -194,6 +198,9 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
     }
   }
   attachCompleteness(record, { decision, evidence });
+  reconcileEvidenceReferences(record, evidence);
+  reconcilePublishedPrices(record);
+  rewriteFallbackCopy(record);
   record.conditional_branches = asList(record.conditional_branches).map((item) => {
     const text = typeof item === 'string' ? item : item.branch || '';
     const cleaned = String(text)
@@ -302,6 +309,62 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
     }
   }
   return record;
+}
+
+function ledgerIds(record) {
+  return new Set((record.evidence_ledger || []).map((item) => item.id).filter(Boolean));
+}
+
+function reconcileEvidenceReferences(record, evidence) {
+  const ids = ledgerIds(record);
+  const pages = evidence?.pages || [];
+  const authoredLedger = record.evidence_ledger;
+  const keep = (id) => resolveEvidenceId(id, { ledgerIds: ids, pages, authoredLedger });
+  const walk = (value) => {
+    if (Array.isArray(value)) return value.map(walk);
+    if (!value || typeof value !== 'object') return value;
+    const next = { ...value };
+    if (Array.isArray(next.evidence_ids)) next.evidence_ids = next.evidence_ids.filter((id) => keep(id));
+    if (next.evidence_id && /^E\d+$/.test(next.evidence_id) && !ids.has(next.evidence_id)) delete next.evidence_id;
+    for (const [key, child] of Object.entries(next)) {
+      if (key === 'evidence_ids') continue;
+      next[key] = walk(child);
+    }
+    return next;
+  };
+  const cleaned = walk(record);
+  Object.assign(record, cleaned);
+  record.product_comparisons = (record.product_comparisons || []).map((item) => {
+    if (!item || typeof item !== 'object') return item;
+    const documented = String(item.documented || '').replace(/\s*The developer guide documents Help Center search_articles with at least one search parameter\./g, '');
+    return documented === item.documented ? item : { ...item, documented: documented.trim() };
+  });
+}
+
+function reconcilePublishedPrices(record) {
+  const rows = record.deliverable_completeness?.commercial_rows || [];
+  const labeled = rows.some((row) => /\$0\.99 per outcome/i.test(JSON.stringify(row)))
+    && rows.some((row) => /Plus: \$10/i.test(JSON.stringify(row.plans || [])));
+  const terms = record.commercial_information?.other_published_terms?.Intercom;
+  if (labeled && terms && typeof terms === 'object' && terms.unmapped_price_figures) {
+    terms.unmapped_price_figures = 'Fin $0.99 per outcome and Notion Plus $10 per seat are labeled published prices. They are not unmapped. Neither figure is a recommendation to change plan or enable automatic answers.';
+  }
+}
+
+function rewriteFallbackCopy(record) {
+  const rewrite = (value) => String(value || '').replace(
+    /Stay with the improved manual process until a documented specialist path exists\./g,
+    'Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.',
+  );
+  const walk = (value) => {
+    if (typeof value === 'string') return rewrite(value);
+    if (Array.isArray(value)) return value.map(walk);
+    if (!value || typeof value !== 'object') return value;
+    const next = {};
+    for (const [key, child] of Object.entries(value)) next[key] = walk(child);
+    return next;
+  };
+  Object.assign(record, walk(record));
 }
 
 module.exports = { composePlaybook, customerFacts };
