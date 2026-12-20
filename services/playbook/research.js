@@ -58,8 +58,8 @@ function excerpt(text, url = '') {
   const blob = String(text || '').replace(/\s+/g, ' ').trim();
   const pricing = /pricing|plans/i.test(url);
   const needles = pricing
-    ? ['bronze', 'silver', 'gold', 'platinum', 'per month', 'credit', 'per client', 'per seat', 'basic', 'grow', 'essential', '$']
-    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically', 'order', 'fulfillment', 'draft', 'article', 'search', 'reply', 'send', 'copilot', 'permission'];
+    ? ['bronze', 'silver', 'gold', 'platinum', 'per month', 'credit', 'per client', 'per seat', 'basic', 'grow', 'essential', 'trial', 'staff', 'cardless', 'outcome', 'copilot', '$']
+    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically', 'order', 'fulfillment', 'orders page', 'draft', 'article', 'search', 'reply', 'send', 'copilot', 'permission'];
   const lower = blob.toLowerCase();
   const windows = [];
   for (const needle of needles) {
@@ -104,7 +104,13 @@ async function refreshPages(pages, options = {}) {
       continue;
     }
     try {
-      const fetched = await fetchDocumentation(page.url, { timeoutMs: options.timeoutMs || 12000 });
+      let fetched;
+      try {
+        fetched = await fetchDocumentation(page.url, { timeoutMs: options.timeoutMs || 12000 });
+      } catch (firstError) {
+        if (firstError.code !== 'http_403') throw firstError;
+        fetched = await fetchDocumentation(page.url, { timeoutMs: options.timeoutMs || 12000 });
+      }
       refreshed.push({
         ...page,
         retrieved_at: fetched.retrieved_at,

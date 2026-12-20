@@ -200,14 +200,6 @@
       ]
     },
     {
-      "product": "Freshdesk",
-      "role": "Named specialist alternative; not in the commercial decision record's ranked options",
-      "documented": "No supplied official Freshdesk evidence.",
-      "unverified": "Article search, draft-only control, migration implications, and pricing.",
-      "validation": "No evaluation or purchase recommendation in this plan. If reconsidered, require official capability evidence, the same isolated tests, and a written quote for any required unpublished pricing.",
-      "evidence_ids": []
-    },
-    {
       "product": "Improved manual process",
       "role": "Baseline comparator and fallback",
       "documented": "Use the documented Inbox composer with a human-maintained source index and reply template; no new software is required.",
@@ -319,7 +311,7 @@
               "promotional_monthly_amount": 19,
               "currency": "USD",
               "geography": "US",
-              "billing_period": "month",
+              "billing_period": "pay_annually_display",
               "seats": 1,
               "status": "published_page_reference_not_a_contract"
             },
@@ -329,7 +321,7 @@
               "promotional_monthly_amount": null,
               "currency": "USD",
               "geography": "US",
-              "billing_period": "month",
+              "billing_period": "pay_annually_display",
               "seats": 1,
               "status": "published_page_reference_not_a_contract"
             },
@@ -339,12 +331,15 @@
               "promotional_monthly_amount": null,
               "currency": "USD",
               "geography": "US",
-              "billing_period": "month",
+              "billing_period": "pay_annually_display",
               "seats": 1,
               "status": "published_page_reference_not_a_contract"
             }
           ],
-          "additional_costs": []
+          "additional_costs": [
+            "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+            "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+          ]
         },
         {
           "product": "Notion pricing evidence",
@@ -426,8 +421,8 @@
         "rank_class": "incumbent",
         "incumbent_order": 1,
         "status": "promising_conditional",
-        "reason": "Current Notion path. Test the existing account before any new software.",
-        "rationale": "Preferred starting path because Notion is already on the customer stack."
+        "reason": "Current Notion path. Test it after the first incumbent path.",
+        "rationale": "Second incumbent path. Notion is already on the customer stack and is tested after the first path."
       },
       {
         "product": "Fin automatic customer replies",
@@ -991,7 +986,7 @@
   "omitted_sections": [],
   "commercial_release_approved": false,
   "customer_deliverable": false,
-  "generated_at": "2026-12-20T13:19:54.102Z",
+  "generated_at": "2026-12-20T13:30:25.386Z",
   "evidence_reused_pages": 0,
   "commercial_decision_record": {
     "schema_version": "commercial-decision-1",
@@ -1012,8 +1007,8 @@
         "rank_class": "incumbent",
         "incumbent_order": 1,
         "status": "promising_conditional",
-        "reason": "Current Notion path. Test the existing account before any new software.",
-        "rationale": "Preferred starting path because Notion is already on the customer stack."
+        "reason": "Current Notion path. Test it after the first incumbent path.",
+        "rationale": "Second incumbent path. Notion is already on the customer stack and is tested after the first path."
       },
       {
         "product": "Fin automatic customer replies",
@@ -1046,7 +1041,7 @@
               "promotional_monthly_amount": 19,
               "currency": "USD",
               "geography": "US",
-              "billing_period": "month",
+              "billing_period": "pay_annually_display",
               "seats": 1,
               "status": "published_page_reference_not_a_contract"
             },
@@ -1056,7 +1051,7 @@
               "promotional_monthly_amount": null,
               "currency": "USD",
               "geography": "US",
-              "billing_period": "month",
+              "billing_period": "pay_annually_display",
               "seats": 1,
               "status": "published_page_reference_not_a_contract"
             },
@@ -1066,12 +1061,15 @@
               "promotional_monthly_amount": null,
               "currency": "USD",
               "geography": "US",
-              "billing_period": "month",
+              "billing_period": "pay_annually_display",
               "seats": 1,
               "status": "published_page_reference_not_a_contract"
             }
           ],
-          "additional_costs": []
+          "additional_costs": [
+            "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+            "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+          ]
         },
         {
           "product": "Notion pricing evidence",
@@ -1435,7 +1433,7 @@
       {
         "product": "Notion",
         "status": "promising_conditional",
-        "rationale": "Preferred starting path because Notion is already on the customer stack."
+        "rationale": "Second incumbent path. Notion is already on the customer stack and is tested after the first path."
       },
       {
         "product": "Fin automatic customer replies",
@@ -1459,8 +1457,12 @@
         ],
         "usage": "Current plan is unknown. These are published prices, not a recommendation to change plan.",
         "sizing": [],
-        "trial": null,
-        "billing_period": "month",
+        "trial": "14-day trial. The retrieved page says the trial is cardless or needs no credit card.",
+        "billing_period": "pay_annually_display",
+        "add_ons": [
+          "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+          "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+        ],
         "source_url": "https://www.intercom.com/pricing",
         "note": "Test the existing account without a plan change. A promotional price is not the regular plan price."
       },
@@ -1476,6 +1478,7 @@
         "sizing": [],
         "trial": null,
         "billing_period": "month",
+        "add_ons": [],
         "source_url": "https://www.notion.com/pricing",
         "note": "Test the existing account without a plan change. A promotional price is not the regular plan price."
       }
@@ -1671,6 +1674,11 @@
           "kind": "path"
         },
         {
+          "id": "incumbent-next",
+          "label": "Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.",
+          "kind": "path"
+        },
+        {
           "id": "approval",
           "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
           "kind": "approval"
@@ -1715,6 +1723,11 @@
         {
           "id": "incumbent",
           "label": "Test Intercom first. Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.",
+          "kind": "path"
+        },
+        {
+          "id": "incumbent-next",
+          "label": "Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.",
           "kind": "path"
         },
         {
@@ -1836,6 +1849,11 @@
         "kind": "path"
       },
       {
+        "id": "incumbent-next",
+        "label": "Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.",
+        "kind": "path"
+      },
+      {
         "id": "approval",
         "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
         "kind": "approval"
@@ -1880,6 +1898,11 @@
       {
         "id": "incumbent",
         "label": "Test Intercom first. Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.",
+        "kind": "path"
+      },
+      {
+        "id": "incumbent-next",
+        "label": "Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.",
         "kind": "path"
       },
       {

@@ -17,8 +17,8 @@
       "rank_class": "incumbent",
       "incumbent_order": 1,
       "status": "promising_conditional",
-      "reason": "Current Gmail path. Test the existing account before any new software.",
-      "rationale": "Preferred starting path because Gmail is already on the customer stack."
+      "reason": "Current Gmail path. Test it after the first incumbent path.",
+      "rationale": "Second incumbent path. Gmail is already on the customer stack and is tested after the first path."
     },
     {
       "product": "Improved manual process",
@@ -36,14 +36,14 @@
         "source_url": "https://www.shopify.com/pricing",
         "model": "subscription",
         "currency": "USD",
-        "geography": "EU",
+        "geography": "USD published page; EU account region is not established by the pricing page",
         "plans": [
           {
             "name": "Basic",
             "monthly_amount": 39,
             "yearly_monthly_equivalent": 29,
             "currency": "USD",
-            "geography": "EU",
+            "geography": "USD published page; EU account region is not established by the pricing page",
             "billing_period": "month",
             "status": "published_page_reference_not_a_contract"
           },
@@ -52,7 +52,7 @@
             "monthly_amount": 105,
             "yearly_monthly_equivalent": 79,
             "currency": "USD",
-            "geography": "EU",
+            "geography": "USD published page; EU account region is not established by the pricing page",
             "billing_period": "month",
             "status": "published_page_reference_not_a_contract"
           },
@@ -61,7 +61,7 @@
             "monthly_amount": 399,
             "yearly_monthly_equivalent": 299,
             "currency": "USD",
-            "geography": "EU",
+            "geography": "USD published page; EU account region is not established by the pricing page",
             "billing_period": "month",
             "status": "published_page_reference_not_a_contract"
           }
@@ -87,6 +87,11 @@
     {
       "url": "https://www.shopify.com/orders",
       "claim": "Shopify order management overview",
+      "role": "supporting"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+      "claim": "Shopify admin Orders page and order status",
       "role": "supporting"
     },
     {
@@ -116,6 +121,7 @@
       "source_evidence": [
         "https://www.shopify.com/pricing",
         "https://www.shopify.com/orders",
+        "https://help.shopify.com/en/manual/fulfillment/managing-orders",
         "https://shopify.dev/docs/api/admin-rest/latest/resources/order"
       ],
       "verification_status": "documentation_supported_account_untested",
@@ -126,6 +132,10 @@
         },
         {
           "url": "https://www.shopify.com/orders",
+          "claim": "Shopify supporting evidence"
+        },
+        {
+          "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
           "claim": "Shopify supporting evidence"
         },
         {
@@ -147,6 +157,7 @@
       "source_evidence": [
         "https://www.shopify.com/pricing",
         "https://www.shopify.com/orders",
+        "https://help.shopify.com/en/manual/fulfillment/managing-orders",
         "https://shopify.dev/docs/api/admin-rest/latest/resources/order"
       ],
       "verification_status": "documentation_supported_account_untested",
@@ -157,6 +168,10 @@
         },
         {
           "url": "https://www.shopify.com/orders",
+          "claim": "Shopify supporting evidence"
+        },
+        {
+          "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
           "claim": "Shopify supporting evidence"
         },
         {
@@ -196,9 +211,9 @@
     }
   ],
   "documented_implementation_path": {
-    "product": "Gmail",
-    "path": "Gmail saves a draft. A person reviews the draft and sends it.",
-    "source_url": "https://support.google.com/mail/answer/9259768?hl=en",
+    "product": "Shopify",
+    "path": "Shopify admin → Orders → search the order → view order details and fulfillment status. Do not edit the order.",
+    "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
     "verification_status": "documentation_retrieved"
   },
   "finance": {

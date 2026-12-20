@@ -15,6 +15,14 @@ function money(value) {
   return Number(value);
 }
 
+function staffLimitNote(pages, url) {
+  const page = (pages || []).find((item) => item.url === url);
+  const text = pageText(page);
+  const match = text.match(/up to\s+(\d+)\s+staff accounts/i);
+  if (!match) return '';
+  return `The pricing page states up to ${match[1]} staff accounts. The retrieved text does not isolate which plan that limit belongs to. Confirm the account edition.`;
+}
+
 function trialFromPages(pages, pattern) {
   const page = (pages || []).find((item) => pattern.test(item.url || ''));
   const text = pageText(page);
@@ -28,6 +36,12 @@ function trialFromPages(pages, pattern) {
     return { text: ['Trial includes 25 free credits.', ...extras].join(' '), source_url: page.url };
   }
   if (/14[- ]day/i.test(text) && /no card/i.test(text)) return { text: '14-day trial, no card required.', source_url: page.url };
+  if (/14[- ]day/i.test(text) && /no credit card|cardless/i.test(text)) {
+    return { text: '14-day trial. The retrieved page says the trial is cardless or needs no credit card.', source_url: page.url };
+  }
+  if (/try 3 days free/i.test(text) && /\$1\/month for 3 months/i.test(text)) {
+    return { text: 'Try 3 days free, then $1/month for 3 months.', source_url: page.url };
+  }
   if (/30[- ]day trial/i.test(text)) return { text: '30-day trial, no credit card required.', source_url: page.url };
   return null;
 }
@@ -70,7 +84,7 @@ function customerEvidence(pages, decision) {
   ].filter(Boolean));
   const kept = [];
   for (const page of pages || []) {
-    if (!page.url || IRRELEVANT_URL.test(page.url)) continue;
+    if (!page.url || page.refresh_failed || IRRELEVANT_URL.test(page.url)) continue;
     const material = cited.has(page.url)
       || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial|shopify\.com|shopify\.dev|intercom\.com|notion\.com|support\.google\.com\/mail/i.test(page.url);
     if (!material) continue;
@@ -204,14 +218,20 @@ function applicableCommercialRows(decision, pages, commercial) {
       plans: (product.plans || []).map((plan) => {
         const yearly = plan.yearly_monthly_equivalent != null ? `, or $${plan.yearly_monthly_equivalent} per month on the yearly view` : '';
         const promo = plan.promotional_monthly_amount != null ? `. Promotional display $${plan.promotional_monthly_amount} is not the regular seat price` : '';
-        return `${plan.name}: $${plan.monthly_amount} per ${plan.billing_period || 'month'}${plan.seats ? ' per seat' : ''}${yearly}${promo}`;
+        const period = plan.billing_period === 'pay_annually_display' ? 'month' : (plan.billing_period || 'month');
+        return `${plan.name}: $${plan.monthly_amount} per ${period}${plan.seats ? ' per seat' : ''}${yearly}${promo}`;
       }),
       usage: 'Current plan is unknown. These are published prices, not a recommendation to change plan.',
       sizing: [],
       trial: trialFromPages(pages, new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'))?.text || null,
       billing_period: product.plans[0]?.billing_period || 'month',
+      add_ons: product.additional_costs || [],
       source_url: url,
-      note: 'Test the existing account without a plan change. A promotional price is not the regular plan price.',
+      note: [
+        'Test the existing account without a plan change. A promotional price is not the regular plan price.',
+        staffLimitNote(pages, url),
+        product.geography && !/^US$/i.test(product.geography) ? `Price geography: ${product.geography}.` : '',
+      ].filter(Boolean).join(' '),
     });
   }
   return rows;
@@ -275,7 +295,8 @@ function laterComparison(record, decision, commercialRows) {
 
 function decisionDiagram(decision, record, later) {
   const options = decision?.applicable_product_options || [];
-  const incumbent = options.find((item) => item.rank_class === 'incumbent');
+  const incumbents = options.filter((item) => item.rank_class === 'incumbent');
+  const incumbent = incumbents[0];
   const specialists = options.filter((item) => item.rank_class === 'published_specialist' || item.rank_class === 'quote_specialist');
   const held = options.filter((item) => item.rank_class === 'held_later' || item.status === 'held_later');
   const manual = options.find((item) => item.rank_class === 'manual');
@@ -288,6 +309,7 @@ function decisionDiagram(decision, record, later) {
   const branches = [
     { id: 'start', label: 'Start with the improved manual baseline and record the current plan, role, and sample timing.', kind: 'start' },
     { id: 'incumbent', label: incumbent ? `Test ${incumbent.product} first. ${incumbent.rationale || incumbent.reason}` : 'Test the current software path first.', kind: 'path' },
+    ...(incumbents[1] ? [{ id: 'incumbent-next', label: `Then test ${incumbents[1].product}. ${incumbents[1].rationale || incumbents[1].reason}`, kind: 'path' }] : []),
     { id: 'approval', label: approval, kind: 'approval' },
     {
       id: 'native-success',

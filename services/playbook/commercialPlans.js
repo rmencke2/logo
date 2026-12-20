@@ -68,6 +68,22 @@ function parsePublishedMonthlyAmount(text) {
   return match ? money(match[1]) : null;
 }
 
+function publishedAddOns(text, url) {
+  const blob = String(text || '').replace(/\s+/g, ' ');
+  const addOns = [];
+  if (/intercom\.com\/pricing/i.test(url)) {
+    const fin = blob.match(/\$\s*0\.99\s*per outcome/i);
+    if (fin) addOns.push('Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.');
+    const copilotAnnual = blob.match(/Copilot[\s\S]{0,280}?\$\s*([0-9]+(?:\.[0-9]+)?)\s*per teammate\/mo/i);
+    const copilotMonthly = blob.match(/\$\s*([0-9]+(?:\.[0-9]+)?)\s*per agent\/month billed monthly/i);
+    if (copilotAnnual) {
+      const monthly = copilotMonthly ? `, or $${copilotMonthly[1]} per agent/month billed monthly` : '';
+      addOns.push(`Copilot unlimited usage: $${copilotAnnual[1]} per teammate/month on the retrieved display${monthly}. Free included usage is stated separately on the same page.`);
+    }
+  }
+  return addOns;
+}
+
 function parsePublishedSeatPlans(text, options = {}) {
   const blob = String(text || '');
   const plans = [];
@@ -96,7 +112,7 @@ function parsePublishedSeatPlans(text, options = {}) {
       promotional_monthly_amount: match[3] ? money(match[3]) : null,
       currency: options.currency || 'USD',
       geography: options.geography || 'unspecified',
-      billing_period: 'month',
+      billing_period: /pay annually/i.test(blob) ? 'pay_annually_display' : 'month',
       seats: 1,
       status: 'published_page_reference_not_a_contract',
     }));
@@ -292,7 +308,7 @@ function plansFromEvidence(pages, options = {}) {
         currency,
         geography,
         plans: seatPlans,
-        additional_costs: [],
+        additional_costs: publishedAddOns(text, url),
       });
       continue;
     }

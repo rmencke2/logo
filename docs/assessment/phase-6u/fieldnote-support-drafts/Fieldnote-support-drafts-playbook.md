@@ -8,7 +8,7 @@ This playbook does not configure a live account, negotiate a vendor contract, or
 
 **Opportunity.** Six support people each spend five hours per week drafting replies.
 
-**Confirmed workload.** Six support people spend 5 hours a week each drafting replies. 5 hours a week at $80. Volume: unknown.
+**Confirmed workload.** Six support people spend 5 hours a week each drafting replies. 5 hours a week each at $80. Volume: unknown.
 
 **Target outcome.** An unsent reply draft, with internal references to approved sources, or a clear reason to route the case to a person.
 
@@ -73,6 +73,7 @@ Stop condition: Stop the assisted path if it can send or refund, can ingest paym
 
 - Start with the improved manual baseline and record the current plan, role, and sample timing.
 - Test Intercom first. Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.
+- Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.
 - Human approval checkpoint: a person reviews every draft and completes every consequential action.
 - If the incumbent path produces a reviewable draft and measured time falls: Continue a narrow pilot and buy nothing.
 - If the incumbent path fails: Stay with the improved manual process until a documented specialist path exists.
@@ -98,7 +99,7 @@ Stop condition: Stop the assisted path if it can send or refund, can ingest paym
 | Option | Fit or status | Why this rank |
 |---|---|---|
 | Intercom | promising conditional | Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies. |
-| Notion | promising conditional | Preferred starting path because Notion is already on the customer stack. |
+| Notion | promising conditional | Second incumbent path. Notion is already on the customer stack and is tested after the first path. |
 | Fin automatic customer replies | held later | Held because official Intercom pages document Fin answering customers and the profile forbids automatic send. |
 | Improved manual process | available | Fallback when a product, permission, plan, or commercial gate fails. It needs no new software. |
 
@@ -106,7 +107,7 @@ Stop condition: Stop the assisted path if it can send or refund, can ingest paym
 
 | Product | Applicability | Published plans or quote rule | Trial and billing | Source |
 |---|---|---|---|---|
-| Intercom | Incumbent published reference | Essential: $29 per month per seat. Promotional display $19 is not the regular seat price; Advanced: $85 per month per seat; Expert: $132 per month per seat. Test the existing account without a plan change. A promotional price is not the regular plan price. | Monthly. | [Official page](https://www.intercom.com/pricing) |
+| Intercom | Incumbent published reference | Essential: $29 per month per seat. Promotional display $19 is not the regular seat price; Advanced: $85 per month per seat; Expert: $132 per month per seat. Published add-ons, not the core plan price: Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.; Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page.. Test the existing account without a plan change. A promotional price is not the regular plan price. | 14-day trial. The retrieved page says the trial is cardless or needs no credit card. Pay annually display on the retrieved page | [Official page](https://www.intercom.com/pricing) |
 | Notion | Incumbent published reference | Free: $0 per month per seat; Plus: $10 per month per seat; Business: $20 per month per seat. Test the existing account without a plan change. A promotional price is not the regular plan price. | Monthly. | [Official page](https://www.notion.com/pricing) |
 
 - Intercom: The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown. Source: https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained

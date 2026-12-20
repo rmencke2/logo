@@ -53,7 +53,10 @@ function forbiddenLabel(value) {
 function workloadLine(record) {
   const workflow = (record.customer_facts?.workflows || [])[0];
   if (!workflow) return '';
-  return `**Confirmed workload.** ${workflow.statement} ${workflow.hours_per_week} hours a week at $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}.`;
+  const hours = workflow.hours_are_total
+    ? `${workflow.hours_per_week} hours a week in total`
+    : (workflow.people > 1 ? `${workflow.hours_per_week} hours a week each` : `${workflow.hours_per_week} hours a week`);
+  return `**Confirmed workload.** ${workflow.statement} ${hours} at $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}.`;
 }
 
 function money(value) {
@@ -288,6 +291,7 @@ function billingLabel(value) {
   return ({
     month: 'Monthly',
     year_billed_or_shown_monthly: 'Annual plan shown as a monthly amount',
+    pay_annually_display: 'Pay annually display on the retrieved page',
   })[value] || labelOf(value);
 }
 
@@ -420,7 +424,7 @@ function renderMarkdown(record) {
     '',
     '| Product | Applicability | Published plans or quote rule | Trial and billing | Source |',
     '|---|---|---|---|---|',
-    ...asArray(record.deliverable_completeness?.commercial_rows).map((item) => `| ${item.product} | ${applicabilityLabel(item.applicability)} | ${[(item.plans || []).map((plan) => String(plan).replace(/\.$/, '')).join('; '), (item.add_ons || []).length ? `Published add-ons, not the core practice price: ${(item.add_ons || []).join('; ')}` : '', item.note].filter(Boolean).join('. ')} | ${[String(item.trial || '').replace(/\.$/, ''), billingLabel(item.billing_period)].filter(Boolean).map((part, index) => (index === 0 && part && !/[.!?]$/.test(part) ? `${part}.` : part)).join(' ')} | ${item.source_url ? `[Official page](${item.source_url})` : ''} |`),
+    ...asArray(record.deliverable_completeness?.commercial_rows).map((item) => `| ${item.product} | ${applicabilityLabel(item.applicability)} | ${[(item.plans || []).map((plan) => String(plan).replace(/\.$/, '')).join('; '), (item.add_ons || []).length ? `${/dext/i.test(item.product) ? 'Published add-ons, not the core practice price' : 'Published add-ons, not the core plan price'}: ${(item.add_ons || []).join('; ')}` : '', item.note].filter(Boolean).join('. ')} | ${[String(item.trial || '').replace(/\.$/, ''), billingLabel(item.billing_period)].filter(Boolean).map((part, index) => (index === 0 && part && !/[.!?]$/.test(part) ? `${part}.` : part)).join(' ')} | ${item.source_url ? `[Official page](${item.source_url})` : ''} |`),
     '',
     list(record.commercial_information?.canonical_narrative, (item) => item),
     '',

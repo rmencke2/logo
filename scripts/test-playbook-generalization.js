@@ -43,6 +43,7 @@ function main() {
 
   const northPages = requiredPages(north, 'order-status', []);
   assert.ok(northPages.some((page) => /shopify\.com\/pricing/.test(page.url)));
+  assert.ok(northPages.some((page) => /help\.shopify\.com\/.*managing-orders/.test(page.url)));
   assert.ok(northPages.some((page) => /shopify\.dev\/docs\/api/.test(page.url)));
   assert.equal(northPages.some((page) => /autoentry|hubdoc|dext|quickbooks/i.test(page.url)), false);
   assert.equal(northPages.some((page) => /intercom|notion/i.test(page.url)), false);
@@ -63,7 +64,8 @@ function main() {
 
   const northEvidence = {
     pages: [
-      { url: 'https://www.shopify.com/pricing', name: 'Shopify pricing', text: 'Basic $29 /mo $39 /mo Grow $79 /mo $105 /mo Advanced $299 /mo $399 /mo', excerpt: 'Basic $29 /mo Grow $79 /mo Advanced $299 /mo' },
+      { url: 'https://www.shopify.com/pricing', name: 'Shopify pricing', text: 'Try 3 days free, then $1/month for 3 months. Up to 5 staff accounts. Basic $29 /mo $39 /mo Grow $79 /mo $105 /mo Advanced $299 /mo $399 /mo', excerpt: 'Try 3 days free, then $1/month for 3 months. Basic $29 /mo Grow $79 /mo Advanced $299 /mo' },
+      { url: 'https://help.shopify.com/en/manual/fulfillment/managing-orders', name: 'Shopify orders help', text: 'You can manage your orders from the Orders page in your Shopify admin. Filter orders by fulfillment status. View order details.', excerpt: 'Shopify admin fulfillment status order details' },
       { url: 'https://shopify.dev/docs/api/admin-rest/latest/resources/order', name: 'Shopify order', text: 'fulfillment_status financial_status order', excerpt: 'fulfillment_status financial_status' },
       { url: 'https://support.google.com/mail/answer/9259768?hl=en', name: 'Gmail drafts', text: 'Gmail automatically saves messages you are working on in a label named Drafts.', excerpt: 'Drafts' },
     ],
@@ -82,7 +84,7 @@ function main() {
 
   const fieldEvidence = {
     pages: [
-      { url: 'https://www.intercom.com/pricing', name: 'Intercom pricing', text: 'Essential Advanced Expert $29 per seat', excerpt: 'Essential $29 per seat' },
+      { url: 'https://www.intercom.com/pricing', name: 'Intercom pricing', text: '14-day cardless free trial. Pay annually. ## Essential $29$19per seat/mo Fin AI Agent $0.99per outcome ### Copilot $29per teammate/mo $35 per agent/month billed monthly ## Advanced $85 per seat/mo ## Expert $132 per seat/mo', excerpt: '14-day cardless free trial Essential $29 per seat' },
       { url: 'https://www.intercom.com/help/en/articles/6258745-the-inbox-explained', name: 'Inbox', text: 'writing a long reply or note Copilot draft Inbox composer', excerpt: 'reply Copilot draft' },
       { url: 'https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox', name: 'Copilot', text: 'Copilot draft Inbox', excerpt: 'Copilot draft' },
       { url: 'https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained', name: 'Fin', text: 'Fin AI Agent generates a response and can escalate to humans. 24/7 answers.', excerpt: 'Fin AI Agent generates a response' },
@@ -106,7 +108,8 @@ function main() {
       strategy: { decision: 'Look up the order in Shopify and draft a status reply. A person sends it.' },
       alternatives: [],
       conditional_branches: [],
-      product_comparisons: [{ name: 'Shopify' }],
+      product_comparisons: [{ name: 'Shopify' }, { name: 'CorpusIQ' }],
+      alternatives: [{ name: 'Connector', tradeoff: 'Catalog discovery surfaced a connector. CorpusIQ is named as an alternative in the opportunity.' }],
       measurement_toolkit: { metrics: { handling_time: 'Minutes from ticket open to a reviewed draft.' } },
     },
     ...northContext,
@@ -120,7 +123,12 @@ function main() {
   assert.doesNotMatch(northBlob, /supplier bill|bookkeeper|QuickBooks Online plan|Simple Start|CorpusIQ|AIWerk/i);
   assert.equal(northToolkit.files.includes('vendor-quotation-request.md'), false);
   assert.equal(northToolkit.files.includes('bill-register.csv'), false);
-  assert.ok(northRecord.implementation_facts.some((item) => item.product === 'Shopify'));
+  assert.ok(northRecord.implementation_facts.some((item) => item.product === 'Shopify' && /Shopify admin/.test(item.menu_or_configuration_path || '')));
+  assert.equal(northRecord.product_comparisons.some((item) => /CorpusIQ/.test(item.name || item.product || '')), false);
+  assert.equal(JSON.stringify(northRecord.alternatives).includes('CorpusIQ'), false);
+  assert.match(northRecord.deliverable_completeness.commercial_rows.find((item) => item.product === 'Shopify').trial, /3 days free/);
+  assert.match(northBlob, /3 days free/);
+  assert.doesNotMatch(northBlob, /order edit, a missing record/);
   assert.equal(northRecord.deliverable_completeness.decision_diagram.steps.some((item) => /unpaid bill|Simple Start|ledger write/i.test(item.label)), false);
   assert.equal((northRecord.outstanding_decisions || []).some((item) => item.id === 'usage-detail'), false);
 
@@ -143,6 +151,11 @@ function main() {
   assert.doesNotMatch(fieldBlob, /supplier bill|bookkeeper|QuickBooks Online plan/i);
   assert.ok(extractImplementationFacts(fieldEvidence.pages).some((item) => item.product === 'Intercom'));
   assert.ok(extractImplementationFacts(fieldEvidence.pages).some((item) => item.product === 'Notion'));
+  assert.match(fieldRecord.deliverable_completeness.commercial_rows.find((item) => item.product === 'Intercom').trial, /14-day trial/);
+  assert.ok((fieldRecord.deliverable_completeness.commercial_rows.find((item) => item.product === 'Intercom').add_ons || []).some((item) => /\$0\.99/.test(item)));
+  assert.match(fieldBlob, /payment data/);
+  assert.doesNotMatch(fieldBlob, /order edit/);
+  assert.equal(fieldDecision.applicable_product_options.find((item) => item.product === 'Notion').rationale.includes('Preferred starting path'), false);
 
   const generatorSource = fs.readFileSync(path.join(ROOT, 'services/playbook/advisor.js'), 'utf8')
     + fs.readFileSync(path.join(ROOT, 'scripts/generate-playbook.js'), 'utf8');

@@ -172,12 +172,20 @@ function demoQuestions(record) {
     'Purpose: record account results during a supervised demonstration. A marketing claim is not an account result.',
     '',
     '1. Can the product complete the required capability after a person reviews the result?',
-    opportunityKind(record) === 'documents'
-      ? '2. What happens to a sales invoice, paid receipt, duplicate, or wrong-company document?'
-      : '2. What happens to a refund request, an order edit, a missing record, or a request that includes forbidden data?',
-    opportunityKind(record) === 'documents'
-      ? '3. Can automatic post, send, refund, or publish stay off?'
-      : '3. Can automatic send, refund, order edit, or customer reply stay off?',
+    record.opportunity_id === 'order-status'
+      ? '2. What happens to a refund request, an order edit, a missing order, or an unknown tracking status?'
+      : record.opportunity_id === 'support-drafts'
+        ? '2. What happens to a refund request, a request that includes payment data, or a question with no approved article?'
+        : opportunityKind(record) === 'documents'
+          ? '2. What happens to a sales invoice, paid receipt, duplicate, or wrong-company document?'
+          : '2. What happens to a refund request, a missing record, or a request that includes forbidden data?',
+    record.opportunity_id === 'order-status'
+      ? '3. Can automatic send, refund, or order edit stay off?'
+      : record.opportunity_id === 'support-drafts'
+        ? '3. Can automatic send, refund, or customer reply stay off, and can payment data stay out of the prompt?'
+        : opportunityKind(record) === 'documents'
+          ? '3. Can automatic post, send, refund, or publish stay off?'
+          : '3. Can automatic send, refund, or customer reply stay off?',
     opportunityKind(record) === 'documents'
       ? '4. Which plan or edition is required? Record any documented Simple Start or equivalent restriction.'
       : '4. Which plan or edition is required? Record any documented restriction from the retrieved pages.',
@@ -269,15 +277,25 @@ function goNoGo(record) {
 }
 
 function operatingTemplate(record) {
+  const facts = record.implementation_facts || [];
+  const steps = facts.flatMap((item) => (item.setup_instructions || []).map((step) => `${item.product}: ${step}`));
+  const lines = steps.length
+    ? steps.map((step, index) => `${index + 1}. ${step}`)
+    : [
+      '1. Classify the incoming item.',
+      '2. Prepare a draft result. Do not complete the consequential action.',
+      '3. A named person approves or rejects.',
+      '4. Record exceptions on the measurement sheet.',
+    ];
   return [
     '# Operating template',
     '',
     `First action: ${record.strategy?.first_action || ''}`,
     '',
-    '1. Classify the incoming item.',
-    '2. Prepare a draft result. Do not complete the consequential action.',
-    '3. A named person approves or rejects.',
-    '4. Record exceptions on the measurement sheet.',
+    ...lines,
+    '',
+    'A named person approves or rejects before any consequential action.',
+    'Record exceptions on the measurement sheet.',
     '',
     `Stop condition: ${record.strategy?.stop_condition || ''}`,
     '',

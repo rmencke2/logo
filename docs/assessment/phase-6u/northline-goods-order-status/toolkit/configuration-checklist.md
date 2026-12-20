@@ -22,11 +22,11 @@ Use a non-production account named by the owner. Keep consequential actions behi
   - [ ] A person reviews the draft against the source record.
   - [ ] A person sends the message. Do not enable an automatic send.
 - [ ] Confirm expected result: A saved draft. No customer message leaves until a person sends it.
-- [ ] Shopify: Read order and fulfillment status. Do not edit the order.
-  - [ ] Look up the order in the current Shopify store. The official order resource documents fulfillment_status and financial_status.
+- [ ] Shopify: Shopify admin → Orders → search the order → view order details and fulfillment status
+  - [ ] Open Orders in the Shopify admin. Search for the order by order number, customer name, or product details, then view the order details and fulfillment status.
   - [ ] Copy only the status fields needed for the reply.
   - [ ] Do not refund, edit, or cancel the order from this workflow.
-  - [ ] If the Shopify admin click path was not retrieved, record the path during the account check. Do not invent it.
+  - [ ] Confirm the intended support role can open Orders and see status. Documentation is not account proof.
 - [ ] Confirm expected result: A status answer drafted from the order record. No order change.
 
 ## Restrictions

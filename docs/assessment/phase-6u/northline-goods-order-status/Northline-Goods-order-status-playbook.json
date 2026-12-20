@@ -115,7 +115,7 @@
     {
       "path": "Specialist or connector-assisted lookup",
       "disposition": "Defer; not an applicable ranked option in the commercial decision record.",
-      "tradeoff": "Catalog discovery surfaced a Shopify connector described as read/write, which does not establish a safe read-only deployment. CorpusIQ is named as an alternative in the opportunity, but no supplied official page establishes its fit, EU handling, or price.",
+      "tradeoff": "Catalog discovery surfaced a Shopify connector described as read/write, which does not establish a safe read-only deployment.",
       "use": ""
     }
   ],
@@ -183,18 +183,6 @@
       "status": "not_in_pilot",
       "role": "Existing stack only; leave it out of the pilot.",
       "not_verified": "No supplied official evidence page establishes order lookup, this approval workflow, or an applicable incremental price."
-    },
-    {
-      "product": "AIWerk Shopify connector",
-      "status": "discovery_only",
-      "role": "Possible future integration to evaluate only if the manual pilot leaves a measured lookup bottleneck.",
-      "not_verified": "The catalog describes read and write functions. No supplied official page proves enforceable read-only access, capability availability, EU processing, or price. Do not connect it."
-    },
-    {
-      "product": "CorpusIQ",
-      "status": "unverified_specialist",
-      "role": "Named alternative only.",
-      "not_verified": "No supplied official evidence establishes Shopify order lookup, human approval, EU handling, or commercial terms."
     }
   ],
   "commercial_information": {
@@ -284,14 +272,14 @@
           "source_url": "https://www.shopify.com/pricing",
           "model": "subscription",
           "currency": "USD",
-          "geography": "EU",
+          "geography": "USD published page; EU account region is not established by the pricing page",
           "plans": [
             {
               "name": "Basic",
               "monthly_amount": 39,
               "yearly_monthly_equivalent": 29,
               "currency": "USD",
-              "geography": "EU",
+              "geography": "USD published page; EU account region is not established by the pricing page",
               "billing_period": "month",
               "status": "published_page_reference_not_a_contract"
             },
@@ -300,7 +288,7 @@
               "monthly_amount": 105,
               "yearly_monthly_equivalent": 79,
               "currency": "USD",
-              "geography": "EU",
+              "geography": "USD published page; EU account region is not established by the pricing page",
               "billing_period": "month",
               "status": "published_page_reference_not_a_contract"
             },
@@ -309,7 +297,7 @@
               "monthly_amount": 399,
               "yearly_monthly_equivalent": 299,
               "currency": "USD",
-              "geography": "EU",
+              "geography": "USD published page; EU account region is not established by the pricing page",
               "billing_period": "month",
               "status": "published_page_reference_not_a_contract"
             }
@@ -334,8 +322,8 @@
         "rank_class": "incumbent",
         "incumbent_order": 1,
         "status": "promising_conditional",
-        "reason": "Current Gmail path. Test the existing account before any new software.",
-        "rationale": "Preferred starting path because Gmail is already on the customer stack."
+        "reason": "Current Gmail path. Test it after the first incumbent path.",
+        "rationale": "Second incumbent path. Gmail is already on the customer stack and is tested after the first path."
       },
       {
         "product": "Improved manual process",
@@ -524,9 +512,9 @@
     "data_handling": "Use synthetic data until the residency review passes. Keep customer details in approved tools and out of pilot logs and any new workspace. Record aggregate timings or non-identifying test references; do not copy addresses, email text, order IDs, or tracking numbers into a measurement sheet.",
     "future_connector": "Keep disconnected. Do not assume a tool named get_order is available. If revisited, require official documentation, account-specific EU evidence, and a test showing that only approved order reads are possible. Refund, order edit, inventory update, and send actions must not be available to the software.",
     "documented_path": {
-      "product": "Gmail",
-      "path": "Gmail saves a draft. A person reviews the draft and sends it.",
-      "source_url": "https://support.google.com/mail/answer/9259768?hl=en",
+      "product": "Shopify",
+      "path": "Shopify admin → Orders → search the order → view order details and fulfillment status. Do not edit the order.",
+      "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
       "verification_status": "documentation_retrieved"
     }
   },
@@ -757,20 +745,27 @@
     },
     {
       "id": "E3",
+      "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+      "claim": "Shopify admin Orders page and order status",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E4",
       "url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
       "claim": "Shopify order resource and fulfillment status fields",
       "role": "supporting",
       "verification_status": "documentation_retrieved"
     },
     {
-      "id": "E4",
+      "id": "E5",
       "url": "https://support.google.com/mail/answer/9259768?hl=en",
       "claim": "Gmail draft saving before send",
       "role": "supporting",
       "verification_status": "documentation_retrieved"
     },
     {
-      "id": "E5",
+      "id": "E6",
       "url": "https://support.google.com/mail/answer/2819488?hl=en",
       "claim": "Gmail send and undo send",
       "role": "supporting",
@@ -778,11 +773,6 @@
     }
   ],
   "outstanding_decisions": [
-    {
-      "id": "shopify-help-path",
-      "owner": "account admin",
-      "validation": "Open a non-production record under the intended support role and document the actual navigation, available status fields, and access outcome. No Shopify Help Center navigation was supplied."
-    },
     {
       "id": "account-plan",
       "owner": "customer_account",
@@ -878,7 +868,7 @@
   "omitted_sections": [],
   "commercial_release_approved": false,
   "customer_deliverable": false,
-  "generated_at": "2026-12-20T13:18:37.651Z",
+  "generated_at": "2026-12-20T13:31:33.925Z",
   "evidence_reused_pages": 0,
   "commercial_decision_record": {
     "schema_version": "commercial-decision-1",
@@ -899,8 +889,8 @@
         "rank_class": "incumbent",
         "incumbent_order": 1,
         "status": "promising_conditional",
-        "reason": "Current Gmail path. Test the existing account before any new software.",
-        "rationale": "Preferred starting path because Gmail is already on the customer stack."
+        "reason": "Current Gmail path. Test it after the first incumbent path.",
+        "rationale": "Second incumbent path. Gmail is already on the customer stack and is tested after the first path."
       },
       {
         "product": "Improved manual process",
@@ -918,14 +908,14 @@
           "source_url": "https://www.shopify.com/pricing",
           "model": "subscription",
           "currency": "USD",
-          "geography": "EU",
+          "geography": "USD published page; EU account region is not established by the pricing page",
           "plans": [
             {
               "name": "Basic",
               "monthly_amount": 39,
               "yearly_monthly_equivalent": 29,
               "currency": "USD",
-              "geography": "EU",
+              "geography": "USD published page; EU account region is not established by the pricing page",
               "billing_period": "month",
               "status": "published_page_reference_not_a_contract"
             },
@@ -934,7 +924,7 @@
               "monthly_amount": 105,
               "yearly_monthly_equivalent": 79,
               "currency": "USD",
-              "geography": "EU",
+              "geography": "USD published page; EU account region is not established by the pricing page",
               "billing_period": "month",
               "status": "published_page_reference_not_a_contract"
             },
@@ -943,7 +933,7 @@
               "monthly_amount": 399,
               "yearly_monthly_equivalent": 299,
               "currency": "USD",
-              "geography": "EU",
+              "geography": "USD published page; EU account region is not established by the pricing page",
               "billing_period": "month",
               "status": "published_page_reference_not_a_contract"
             }
@@ -969,6 +959,11 @@
       {
         "url": "https://www.shopify.com/orders",
         "claim": "Shopify order management overview",
+        "role": "supporting"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+        "claim": "Shopify admin Orders page and order status",
         "role": "supporting"
       },
       {
@@ -998,6 +993,7 @@
         "source_evidence": [
           "https://www.shopify.com/pricing",
           "https://www.shopify.com/orders",
+          "https://help.shopify.com/en/manual/fulfillment/managing-orders",
           "https://shopify.dev/docs/api/admin-rest/latest/resources/order"
         ],
         "verification_status": "documentation_supported_account_untested",
@@ -1008,6 +1004,10 @@
           },
           {
             "url": "https://www.shopify.com/orders",
+            "claim": "Shopify supporting evidence"
+          },
+          {
+            "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
             "claim": "Shopify supporting evidence"
           },
           {
@@ -1029,6 +1029,7 @@
         "source_evidence": [
           "https://www.shopify.com/pricing",
           "https://www.shopify.com/orders",
+          "https://help.shopify.com/en/manual/fulfillment/managing-orders",
           "https://shopify.dev/docs/api/admin-rest/latest/resources/order"
         ],
         "verification_status": "documentation_supported_account_untested",
@@ -1039,6 +1040,10 @@
           },
           {
             "url": "https://www.shopify.com/orders",
+            "claim": "Shopify supporting evidence"
+          },
+          {
+            "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
             "claim": "Shopify supporting evidence"
           },
           {
@@ -1078,9 +1083,9 @@
       }
     ],
     "documented_implementation_path": {
-      "product": "Gmail",
-      "path": "Gmail saves a draft. A person reviews the draft and sends it.",
-      "source_url": "https://support.google.com/mail/answer/9259768?hl=en",
+      "product": "Shopify",
+      "path": "Shopify admin → Orders → search the order → view order details and fulfillment status. Do not edit the order.",
+      "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
       "verification_status": "documentation_retrieved"
     },
     "finance": {
@@ -1101,7 +1106,7 @@
       {
         "product": "Gmail",
         "status": "promising_conditional",
-        "rationale": "Preferred starting path because Gmail is already on the customer stack."
+        "rationale": "Second incumbent path. Gmail is already on the customer stack and is tested after the first path."
       },
       {
         "product": "Improved manual process",
@@ -1120,10 +1125,11 @@
         ],
         "usage": "Current plan is unknown. These are published prices, not a recommendation to change plan.",
         "sizing": [],
-        "trial": null,
+        "trial": "Try 3 days free, then $1/month for 3 months.",
         "billing_period": "month",
+        "add_ons": [],
         "source_url": "https://www.shopify.com/pricing",
-        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price."
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. The pricing page states up to 5 staff accounts. The retrieved text does not isolate which plan that limit belongs to. Confirm the account edition. Price geography: USD published page; EU account region is not established by the pricing page."
       }
     ],
     "restrictions": [],
@@ -1159,29 +1165,29 @@
         "product": "Shopify",
         "feature": "Order status lookup",
         "supported_operation": "Read order and fulfillment status. Do not edit the order.",
-        "menu_or_configuration_path": null,
+        "menu_or_configuration_path": "Shopify admin → Orders → search the order → view order details and fulfillment status",
         "prerequisites": [
           "Read-only order access",
           "Refunds and order edits stay with a person"
         ],
         "required_permissions": "A person reviews and completes the consequential action.",
         "setup_instructions": [
-          "Look up the order in the current Shopify store. The official order resource documents fulfillment_status and financial_status.",
+          "Open Orders in the Shopify admin. Search for the order by order number, customer name, or product details, then view the order details and fulfillment status.",
           "Copy only the status fields needed for the reply.",
           "Do not refund, edit, or cancel the order from this workflow.",
-          "If the Shopify admin click path was not retrieved, record the path during the account check. Do not invent it."
+          "Confirm the intended support role can open Orders and see status. Documentation is not account proof."
         ],
         "expected_result": "A status answer drafted from the order record. No order change.",
         "limitations": [
-          "Shopify Help Center pages returned no retrieved admin path in this run.",
-          "Developer field names are not a support-person click path."
+          "The Help Center page documents the Orders page, search, and order details. It does not prove this store role can see those fields.",
+          "The same page also documents order edits. This workflow does not use that edit path."
         ],
         "human_approval": "A person reviews the status reply and handles any refund or order edit.",
         "validation": [
           "Confirm the reply matches the order status",
           "Confirm no refund or order edit occurred"
         ],
-        "source_url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
+        "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
         "verification_status": "documentation_retrieved"
       }
     ],
@@ -1220,20 +1226,27 @@
       },
       {
         "id": "E3",
+        "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+        "claim": "Shopify admin Orders page and order status",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E4",
         "url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
         "claim": "Shopify order resource and fulfillment status fields",
         "role": "supporting",
         "verification_status": "documentation_retrieved"
       },
       {
-        "id": "E4",
+        "id": "E5",
         "url": "https://support.google.com/mail/answer/9259768?hl=en",
         "claim": "Gmail draft saving before send",
         "role": "supporting",
         "verification_status": "documentation_retrieved"
       },
       {
-        "id": "E5",
+        "id": "E6",
         "url": "https://support.google.com/mail/answer/2819488?hl=en",
         "claim": "Gmail send and undo send",
         "role": "supporting",
@@ -1243,6 +1256,7 @@
     "research_archive_urls": [
       "https://www.shopify.com/pricing",
       "https://www.shopify.com/orders",
+      "https://help.shopify.com/en/manual/fulfillment/managing-orders",
       "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
       "https://support.google.com/mail/answer/9259768?hl=en",
       "https://support.google.com/mail/answer/2819488?hl=en",
@@ -1259,6 +1273,11 @@
         {
           "id": "incumbent",
           "label": "Test Shopify first. Preferred starting path because Shopify is already on the customer stack and official pages document order records and fulfillment status.",
+          "kind": "path"
+        },
+        {
+          "id": "incumbent-next",
+          "label": "Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.",
           "kind": "path"
         },
         {
@@ -1301,6 +1320,11 @@
         {
           "id": "incumbent",
           "label": "Test Shopify first. Preferred starting path because Shopify is already on the customer stack and official pages document order records and fulfillment status.",
+          "kind": "path"
+        },
+        {
+          "id": "incumbent-next",
+          "label": "Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.",
           "kind": "path"
         },
         {
@@ -1376,29 +1400,29 @@
       "product": "Shopify",
       "feature": "Order status lookup",
       "supported_operation": "Read order and fulfillment status. Do not edit the order.",
-      "menu_or_configuration_path": null,
+      "menu_or_configuration_path": "Shopify admin → Orders → search the order → view order details and fulfillment status",
       "prerequisites": [
         "Read-only order access",
         "Refunds and order edits stay with a person"
       ],
       "required_permissions": "A person reviews and completes the consequential action.",
       "setup_instructions": [
-        "Look up the order in the current Shopify store. The official order resource documents fulfillment_status and financial_status.",
+        "Open Orders in the Shopify admin. Search for the order by order number, customer name, or product details, then view the order details and fulfillment status.",
         "Copy only the status fields needed for the reply.",
         "Do not refund, edit, or cancel the order from this workflow.",
-        "If the Shopify admin click path was not retrieved, record the path during the account check. Do not invent it."
+        "Confirm the intended support role can open Orders and see status. Documentation is not account proof."
       ],
       "expected_result": "A status answer drafted from the order record. No order change.",
       "limitations": [
-        "Shopify Help Center pages returned no retrieved admin path in this run.",
-        "Developer field names are not a support-person click path."
+        "The Help Center page documents the Orders page, search, and order details. It does not prove this store role can see those fields.",
+        "The same page also documents order edits. This workflow does not use that edit path."
       ],
       "human_approval": "A person reviews the status reply and handles any refund or order edit.",
       "validation": [
         "Confirm the reply matches the order status",
         "Confirm no refund or order edit occurred"
       ],
-      "source_url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
+      "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
       "verification_status": "documentation_retrieved"
     }
   ],
@@ -1413,6 +1437,11 @@
       {
         "id": "incumbent",
         "label": "Test Shopify first. Preferred starting path because Shopify is already on the customer stack and official pages document order records and fulfillment status.",
+        "kind": "path"
+      },
+      {
+        "id": "incumbent-next",
+        "label": "Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.",
         "kind": "path"
       },
       {
@@ -1455,6 +1484,11 @@
       {
         "id": "incumbent",
         "label": "Test Shopify first. Preferred starting path because Shopify is already on the customer stack and official pages document order records and fulfillment status.",
+        "kind": "path"
+      },
+      {
+        "id": "incumbent-next",
+        "label": "Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.",
         "kind": "path"
       },
       {
@@ -1501,6 +1535,7 @@
     "urls": [
       "https://www.shopify.com/pricing",
       "https://www.shopify.com/orders",
+      "https://help.shopify.com/en/manual/fulfillment/managing-orders",
       "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
       "https://support.google.com/mail/answer/9259768?hl=en",
       "https://support.google.com/mail/answer/2819488?hl=en",

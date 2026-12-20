@@ -8,7 +8,7 @@ This playbook does not configure a live account, negotiate a vendor contract, or
 
 **Opportunity.** Answer order-status questions from the store — A support person reads the order in Shopify, writes a status-only reply in Gmail, and checks it before sending. Refunds and order edits are separate requests handled by authorized people outside the pilot.
 
-**Confirmed workload.** Four support people spend 12 hours a week on order-status tickets. 12 hours a week at $28. Volume: about 400 tickets a month.
+**Confirmed workload.** Four support people spend 12 hours a week on order-status tickets. 12 hours a week in total at $28. Volume: about 400 tickets a month.
 
 **Target outcome.** An approved factual status reply sent by a person, or an exception routed to the right person without an unsupported status claim.
 
@@ -70,6 +70,7 @@ Stop condition: Do not move to live use if the intended role cannot reliably mat
 
 - Start with the improved manual baseline and record the current plan, role, and sample timing.
 - Test Shopify first. Preferred starting path because Shopify is already on the customer stack and official pages document order records and fulfillment status.
+- Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.
 - Human approval checkpoint: a person reviews every draft and completes every consequential action.
 - If the incumbent path produces a reviewable draft and measured time falls: Continue a narrow pilot and buy nothing.
 - If the incumbent path fails: Stay with the improved manual process until a documented specialist path exists.
@@ -81,7 +82,7 @@ Stop condition: Do not move to live use if the intended role cannot reliably mat
 
 - Existing Shopify plus Gmail: Uses existing tools and separates order lookup from email, but agents still switch tools and account behavior is untested.
 - Improved manual process: Use a lookup checklist, approved response text, and separate exception routes. If the assigned agent lacks approved access, ask an authorized colleague to verify the status in the existing process. If nobody can verify it, do not provide a status. Handoffs may add time, so measure them.
-- Specialist or connector-assisted lookup: Catalog discovery surfaced a Shopify connector described as read/write, which does not establish a safe read-only deployment. CorpusIQ is named as an alternative in the opportunity, but no supplied official page establishes its fit, EU handling, or price.
+- Specialist or connector-assisted lookup: Catalog discovery surfaced a Shopify connector described as read/write, which does not establish a safe read-only deployment.
 
 ## 5. Capability requirements and product comparison
 
@@ -92,22 +93,20 @@ Stop condition: Do not move to live use if the intended role cannot reliably mat
 | Option | Fit or status | Why this rank |
 |---|---|---|
 | Shopify | promising conditional | Preferred starting path because Shopify is already on the customer stack and official pages document order records and fulfillment status. |
-| Gmail | promising conditional | Preferred starting path because Gmail is already on the customer stack. |
+| Gmail | promising conditional | Second incumbent path. Gmail is already on the customer stack and is tested after the first path. |
 | Improved manual process | available | Fallback when a product, permission, plan, or commercial gate fails. It needs no new software. |
 
 ## 6. Commercial information
 
 | Product | Applicability | Published plans or quote rule | Trial and billing | Source |
 |---|---|---|---|---|
-| Shopify | Incumbent published reference | Basic: $39 per month, or $29 per month on the yearly view; Grow: $105 per month, or $79 per month on the yearly view; Advanced: $399 per month, or $299 per month on the yearly view. Test the existing account without a plan change. A promotional price is not the regular plan price. | Monthly. | [Official page](https://www.shopify.com/pricing) |
+| Shopify | Incumbent published reference | Basic: $39 per month, or $29 per month on the yearly view; Grow: $105 per month, or $79 per month on the yearly view; Advanced: $399 per month, or $299 per month on the yearly view. Test the existing account without a plan change. A promotional price is not the regular plan price. The pricing page states up to 5 staff accounts. The retrieved text does not isolate which plan that limit belongs to. Confirm the account edition. Price geography: USD published page; EU account region is not established by the pricing page. | Try 3 days free, then $1/month for 3 months. Monthly | [Official page](https://www.shopify.com/pricing) |
 
 - Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.
 - Account behavior is untested. Documentation is not account proof.
 - Stated volume about 400 tickets a month is used as a planning figure, not a measured count.
 - Published prices are page references, not customer quotes.
 - Account behavior remains untested.
-
-Documented path: Gmail saves a draft. A person reviews the draft and sends it. Source: https://support.google.com/mail/answer/9259768?hl=en
 
 ## 7. Current and proposed workflow
 
@@ -134,15 +133,15 @@ Four support people spend a stated total of 12 hours per week on order-status ti
   - A person sends the message. Do not enable an automatic send.
   - Expected result: A saved draft. No customer message leaves until a person sends it.
   - Source: https://support.google.com/mail/answer/9259768?hl=en
-- Shopify — Order status lookup: No documented menu path.
-  - Look up the order in the current Shopify store. The official order resource documents fulfillment_status and financial_status.
+- Shopify — Order status lookup: Shopify admin → Orders → search the order → view order details and fulfillment status.
+  - Open Orders in the Shopify admin. Search for the order by order number, customer name, or product details, then view the order details and fulfillment status.
   - Copy only the status fields needed for the reply.
   - Do not refund, edit, or cancel the order from this workflow.
-  - If the Shopify admin click path was not retrieved, record the path during the account check. Do not invent it.
+  - Confirm the intended support role can open Orders and see status. Documentation is not account proof.
   - Expected result: A status answer drafted from the order record. No order change.
-  - Source: https://shopify.dev/docs/api/admin-rest/latest/resources/order
+  - Source: https://help.shopify.com/en/manual/fulfillment/managing-orders
 
-- Documented path: Gmail saves a draft. A person reviews the draft and sends it. Source: https://support.google.com/mail/answer/9259768?hl=en
+- Documented path: Shopify admin → Orders → search the order → view order details and fulfillment status. Do not edit the order. Source: https://help.shopify.com/en/manual/fulfillment/managing-orders
 
 - status_send: A designated agent or reviewer checks the correct order, recipient list, current fulfillment state, and draft wording. A person sends; no approval is inferred from a saved draft.; refunds: Assign a person authorized to review refund requests. Do not issue refunds or promise a refund in a status reply.; order_edits: Route address changes and other edits to the authorized human order team. Do not use an edit as part of a lookup.; mixed_intent: Keep the refund or edit in a separate human queue. Any status-only response still needs normal verification and human send approval.; unknown_order_or_status: Do not guess, disclose order details, or promise delivery. Hold or let a person approve a minimal clarification.; incident_response: Pause the pilot, report the issue to the support lead and relevant account or data owner, retain only approved incident evidence, and rerun the failing safety test before resumption.
 
@@ -219,11 +218,11 @@ Capacity is not cash. Realizable cash savings are unknown.
 
 - E1 Shopify published plans (pricing): https://www.shopify.com/pricing
 - E2 Shopify order management overview (supporting): https://www.shopify.com/orders
-- E3 Shopify order resource and fulfillment status fields (supporting): https://shopify.dev/docs/api/admin-rest/latest/resources/order
-- E4 Gmail draft saving before send (supporting): https://support.google.com/mail/answer/9259768?hl=en
-- E5 Gmail send and undo send (supporting): https://support.google.com/mail/answer/2819488?hl=en
+- E3 Shopify admin Orders page and order status (supporting): https://help.shopify.com/en/manual/fulfillment/managing-orders
+- E4 Shopify order resource and fulfillment status fields (supporting): https://shopify.dev/docs/api/admin-rest/latest/resources/order
+- E5 Gmail draft saving before send (supporting): https://support.google.com/mail/answer/9259768?hl=en
+- E6 Gmail send and undo send (supporting): https://support.google.com/mail/answer/2819488?hl=en
 
-- Shopify help path. Owner: account admin. Open a non-production record under the intended support role and document the actual navigation, available status fields, and access outcome. No Shopify Help Center navigation was supplied.
 - Account plan. Owner: customer account. Record the actual editions from account or billing records, then test order lookup and draft behavior. Do not infer an upgrade from the pricing table.
 - Current spend. Owner: owner authorization. Use current invoices and subscriptions to document spend. Leave available budget, payback, and cash savings unknown until supported.
 - Residency. Owner: customer account. Have the data owner compare account settings and vendor-issued terms or written confirmation for EU storage and processing, including relevant backups, logs, and subprocessors. A customer report or screenshot is useful context but not vendor verification.

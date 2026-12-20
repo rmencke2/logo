@@ -205,7 +205,56 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       .replace(/the record's/gi, 'the');
     return use === item.use ? item : { ...item, use };
   });
+  const evidenceBlob = (evidence.pages || []).map((page) => `${page.url || ''} ${page.name || ''} ${page.text || ''} ${page.excerpt || ''}`).join('\n').toLowerCase();
+  const supportedName = (name) => {
+    const value = String(name || '').trim();
+    if (!value) return true;
+    const lower = value.toLowerCase();
+    if ((profile.stack || []).some((item) => String(item.name || '').toLowerCase() === lower)) return true;
+    if ((decision?.applicable_product_options || []).some((item) => String(item.product || '').toLowerCase() === lower)) return true;
+    return (evidence.pages || []).some((page) => String(page.name || '').toLowerCase().includes(lower) || String(page.question || '').toLowerCase().includes(lower));
+  };
+  const unsupportedNamedProduct = (name) => {
+    const value = String(name || '').trim();
+    if (!value || supportedName(value)) return false;
+    if (/\b(current|improved|manual|capture|process|ledger|inbox|draft|native)\b/i.test(value)) return false;
+    return true;
+  };
+  const unsupportedNames = asList(record.product_comparisons)
+    .map((item) => item?.name || item?.product)
+    .filter((name) => unsupportedNamedProduct(name));
+  record.product_comparisons = asList(record.product_comparisons).filter((item) => !unsupportedNamedProduct(item?.name || item?.product));
+  const stripUnsupported = (value) => {
+    let text = String(value || '');
+    for (const name of unsupportedNames) {
+      const pattern = new RegExp(`[^.]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^.]*\\.?`, 'gi');
+      text = text.replace(pattern, '').replace(/\s+/g, ' ').trim();
+    }
+    return text.replace(/named as an alternative in the opportunity/gi, 'not established by the customer profile or retrieved pages');
+  };
+  record.alternatives = asList(record.alternatives).map((item) => {
+    if (!item || typeof item !== 'object') return item;
+    const next = { ...item };
+    for (const key of ['use', 'tradeoff', 'role', 'disposition']) {
+      if (next[key]) next[key] = stripUnsupported(next[key]);
+    }
+    return next;
+  });
+  const pathReady = (record.implementation_facts || []).some((item) => item.product === 'Shopify' && item.menu_or_configuration_path);
+  if (pathReady) {
+    record.outstanding_decisions = asList(record.outstanding_decisions).filter((item) => item?.id !== 'shopify-help-path' && !/no shopify help center navigation was supplied/i.test(`${item?.decision || ''} ${item?.validation || ''}`));
+  }
+  const trials = (record.deliverable_completeness?.commercial_rows || []).filter((item) => item.trial);
+  if (Array.isArray(record.customer_effort_eliminated)) {
+    record.customer_effort_eliminated = record.customer_effort_eliminated.map((item) => {
+      const text = String(item);
+      if (!/trial terms/i.test(text)) return text;
+      if (trials.length) return text;
+      return text.replace(/ and visible trial terms are extracted/gi, ' are extracted. The retrieved pricing pages did not state trial terms');
+    });
+  }
   for (const item of evidence.unresolved || []) {
+    if (pathReady && item.id === 'shopify-help-path') continue;
     if (!record.outstanding_decisions.some((decision) => decision.id === item.id)) {
       record.outstanding_decisions.push({
         id: item.id,

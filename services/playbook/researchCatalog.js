@@ -39,11 +39,12 @@ const CATALOG = Object.freeze([
   },
   {
     product: 'Shopify',
-    hosts: ['shopify.com', 'shopify.dev'],
+    hosts: ['shopify.com', 'help.shopify.com', 'shopify.dev'],
     opportunities: ['order-status'],
     pages: [
       { url: 'https://www.shopify.com/pricing', role: 'pricing', question: 'Shopify published plans' },
       { url: 'https://www.shopify.com/orders', role: 'supporting', question: 'Shopify order management overview' },
+      { url: 'https://help.shopify.com/en/manual/fulfillment/managing-orders', role: 'supporting', question: 'Shopify admin Orders page and order status' },
       { url: 'https://shopify.dev/docs/api/admin-rest/latest/resources/order', role: 'supporting', question: 'Shopify order resource and fulfillment status fields' },
     ],
   },

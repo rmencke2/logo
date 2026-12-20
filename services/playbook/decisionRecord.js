@@ -11,6 +11,14 @@ function workflowVolume(profile, opportunityId) {
 function documentedPath(pages) {
   for (const page of pages || []) {
     const text = String(page.text || page.excerpt || '');
+    if (/help\.shopify\.com/i.test(page.url || '') && /shopify admin/i.test(text) && /orders/i.test(text) && /fulfillment status/i.test(text) && /order details/i.test(text)) {
+      return {
+        product: 'Shopify',
+        path: 'Shopify admin → Orders → search the order → view order details and fulfillment status. Do not edit the order.',
+        source_url: page.url,
+        verification_status: 'documentation_retrieved',
+      };
+    }
     if (/all apps/i.test(text) && /upload/i.test(text) && /quickbooks|intuit/i.test(page.url || '')) {
       return {
         product: 'QuickBooks Online',
@@ -57,7 +65,8 @@ function productOwnsCapability(product, capability) {
   return true;
 }
 
-function incumbentReason(product, opportunityId) {
+function incumbentReason(product, opportunityId, index) {
+  const preferred = index === 0;
   if (product === 'QuickBooks Online') {
     return {
       reason: 'Current ledger. Native capture stays the first account test.',
@@ -74,6 +83,12 @@ function incumbentReason(product, opportunityId) {
     return {
       reason: 'Current support inbox. Draft in the existing conversation and keep a person on send.',
       rationale: 'Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.',
+    };
+  }
+  if (!preferred) {
+    return {
+      reason: `Current ${product} path. Test it after the first incumbent path.`,
+      rationale: `Second incumbent path. ${product} is already on the customer stack and is tested after the first path.`,
     };
   }
   return {
@@ -94,7 +109,10 @@ function rankOptions(options) {
 function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
   const pages = evidence?.pages || [];
   const restrictions = extractRestrictions(pages);
-  const commercialProducts = plansFromEvidence(pages, { geography: profile.region === 'US' ? 'US' : profile.region, currency: 'USD' });
+  const commercialProducts = plansFromEvidence(pages, {
+    geography: profile.region === 'US' ? 'US' : `USD published page; ${profile.region} account region is not established by the pricing page`,
+    currency: 'USD',
+  });
   const volume = workflowVolume(profile, opportunity.id);
   const creditProduct = commercialProducts.find((item) => item.model === 'credits');
   const scenarios = creditProduct
@@ -119,7 +137,7 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
   if (opportunity.id === 'support-drafts' && stackHas(profile, 'Notion')) incumbentNames.push('Notion');
   if (stackHas(profile, 'Gmail') && ['order-status', 'support-drafts'].includes(opportunity.id)) incumbentNames.push('Gmail');
   for (const [index, name] of incumbentNames.entries()) {
-    const copy = incumbentReason(name, opportunity.id);
+    const copy = incumbentReason(name, opportunity.id, index);
     options.push({
       product: name,
       rank_class: 'incumbent',
