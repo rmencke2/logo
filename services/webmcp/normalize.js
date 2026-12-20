@@ -130,6 +130,20 @@ function normalizeTool(raw, host) {
     page_url: page ? String(page) : null,
     source_frame_url: normalizeSourceFrameUrl(raw?.source_frame_url || raw?.sourceFrameUrl || raw?.frameUrl),
     registration_surface: isKnownSurface(surface) ? surface : null,
+    registration_surfaces: Array.isArray(raw?.registration_surfaces)
+      ? raw.registration_surfaces.filter((item) => isKnownSurface(item))
+      : isKnownSurface(surface)
+        ? [surface]
+        : [],
+    discovery_method: raw?.discovery_method || raw?.registration_method || null,
+    discovery_methods: Array.isArray(raw?.discovery_methods)
+      ? raw.discovery_methods
+      : raw?.discovery_method
+        ? [raw.discovery_method]
+        : [],
+    execution_method: raw?.execution_method || 'unknown',
+    execution_result_shape: raw?.execution_result_shape || null,
+    execution_error_shape: raw?.execution_error_shape || null,
     input_schema: inputSchema,
     output_schema: raw?.outputSchema || raw?.output_schema || null,
     annotations: raw?.annotations && typeof raw.annotations === 'object' && !Array.isArray(raw.annotations)

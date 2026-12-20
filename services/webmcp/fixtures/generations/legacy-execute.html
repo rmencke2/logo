@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Legacy executeTool</title></head>
+  <body>
+    <script>
+      const tools = [];
+      function install(ctx) {
+        ctx.registerTool = function (def) { tools.push(def); return 'legacy-kept'; };
+        ctx.getTools = function () { return tools.slice(); };
+        ctx.executeTool = async function (tool, input) {
+          if (!tool || tool.name !== 'legacy_exec') throw new Error('missing tool');
+          return tool.execute(input);
+        };
+      }
+      install(navigator.modelContext);
+      install(document.modelContext);
+      navigator.modelContext.registerTool({
+        name: 'legacy_exec',
+        description: 'Legacy navigator tool',
+        inputSchema: { type: 'object' },
+        execute: async function () { return 'legacy-nav'; }
+      });
+      document.modelContext.registerTool({
+        name: 'document_exec',
+        description: 'Legacy document tool',
+        inputSchema: { type: 'object' },
+        execute: async function () { return 'legacy-doc'; }
+      });
+      Promise.resolve(navigator.modelContext.executeTool(tools[0], {})).then(function (result) {
+        document.documentElement.dataset.legacyResult = String(result);
+        document.documentElement.dataset.webmcpReady = '1';
+      });
+    </script>
+  </body>
+</html>

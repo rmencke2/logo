@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Child frame</title></head>
+  <body>
+    <script>
+      window.toolManager = {
+        registerTool: function (def) { window.__childTool = def; return def.name; },
+        getTools: function () { return window.__childTool ? [window.__childTool] : []; }
+      };
+      window.toolManager.registerTool({
+        name: 'shared_name',
+        description: 'Child frame tool',
+        inputSchema: { type: 'object' },
+        execute: function () { return { frame: 'child' }; }
+      });
+    </script>
+  </body>
+</html>

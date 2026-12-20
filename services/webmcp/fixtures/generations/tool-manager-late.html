@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+  <head><title>toolManager assigned late</title></head>
+  <body>
+    <script>
+      window.__toolExecuted = false;
+      setTimeout(function () {
+        const registered = [];
+        window.toolManager = {
+          registerTool: function (def) { registered.push(def); return 'late-kept'; },
+          getTools: function () {
+            return registered.map(function (def) {
+              return {
+                name: def.name,
+                description: def.description,
+                inputSchema: def.inputSchema,
+                execute: def.execute
+              };
+            });
+          }
+        };
+        window.toolManager.registerTool({
+          name: 'late_tool',
+          description: 'Assigned after scripts start',
+          inputSchema: { type: 'object' },
+          execute: function () { window.__toolExecuted = true; return { late: true }; }
+        });
+        document.documentElement.dataset.webmcpReady = '1';
+      }, 40);
+    </script>
+  </body>
+</html>

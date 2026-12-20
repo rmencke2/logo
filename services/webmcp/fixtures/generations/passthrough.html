@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Wrapper passthrough</title></head>
+  <body>
+    <script>
+      const failure = new Error('original failure');
+      failure.name = 'CustomToolFailure';
+      window.toolManager = {
+        registerTool: function (def) {
+          document.documentElement.dataset.registerThis = this === window.toolManager ? 'manager' : 'other';
+          return { kept: true, name: def.name };
+        },
+        getTools: function () {
+          return [{
+            name: 'passthrough_tool',
+            description: 'Passthrough',
+            inputSchema: { type: 'object' },
+            execute: async function () { throw failure; }
+          }];
+        }
+      };
+      const registered = window.toolManager.registerTool({
+        name: 'passthrough_tool',
+        description: 'Passthrough',
+        inputSchema: { type: 'object' },
+        execute: async function () { throw failure; }
+      });
+      document.documentElement.dataset.registerKept = registered && registered.kept ? '1' : '0';
+      Promise.resolve(window.toolManager.getTools()).then(function (tools) {
+        return tools[0].execute({}).then(
+          function () { document.documentElement.dataset.executeCaught = '0'; },
+          function (err) {
+            document.documentElement.dataset.executeCaught = err === failure ? '1' : '0';
+            document.documentElement.dataset.errorName = err && err.name ? err.name : '';
+            document.documentElement.dataset.webmcpReady = '1';
+          }
+        );
+      });
+    </script>
+  </body>
+</html>
