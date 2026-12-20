@@ -305,9 +305,28 @@ function factFailures(markdown, research, extraPages, profile, unresolved) {
   return failures;
 }
 
-function parityFailures(markdown, recommendations) {
+function affirmativePurchase(text) {
+  return String(text || '').split('\n').some((line) => (
+    (
+      /\b(buy|purchase|connect)\s+(AutoEntry|Dext|QuickBooks(?: Online)?)\b/i.test(line)
+      || /\b(buy|purchase|connect)\b.{0,40}\b(AutoEntry|Dext)\b.{0,20}\b(now|this week)\b/i.test(line)
+    )
+    && !/\b(do not|don't|not an unconditional)\b/i.test(line)
+  ));
+}
+
+function claimedStatus(text) {
+  const match = String(text || '').match(/Status:\s*(verified_ready|promising_conditional|unsupported|confirmed_incompatible|insufficient_evidence)/i);
+  return match ? match[1].toLowerCase() : null;
+}
+
+function parityFailures(markdown, recommendations, advisorMarkdown) {
   const failures = [];
   const text = String(markdown || '');
+  const advisorText = String(advisorMarkdown || '');
+  if (affirmativePurchase(advisorText) || affirmativePurchase(text)) {
+    failures.push('markdown issued a purchase or connect instruction');
+  }
   for (const record of recommendations || []) {
     const product = record.new_software?.[0]?.name;
     if (product && !new RegExp(`\\b${product.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text)) {
@@ -324,14 +343,40 @@ function parityFailures(markdown, recommendations) {
     if (product && mentioned.length && mentioned[0].name.toLowerCase() !== product.toLowerCase()) {
       failures.push(`markdown first candidate ${mentioned[0].name} disagrees with canonical ${product} for ${record.opportunity_id}`);
     }
-    if (/\b(buy|purchase|connect)\b.{0,40}\b(AutoEntry|Dext)\b.{0,20}\b(now|this week)\b/i.test(text)
-      && !/do not (buy|purchase|connect)/i.test(text)) {
-      failures.push(`markdown issued a purchase or connect instruction for ${record.opportunity_id}`);
+    const advisorStatus = claimedStatus(advisorText);
+    if (advisorStatus && advisorStatus !== record.recommendation_status) {
+      failures.push(`markdown status ${advisorStatus} disagrees with canonical ${record.recommendation_status} for ${record.opportunity_id}`);
+    }
+    if (record.conditional === true && /Status:\s*verified_ready/i.test(advisorText)) {
+      failures.push(`markdown claimed verified_ready while ${record.opportunity_id} remains conditional`);
     }
     if ((record.mandatory_gaps || []).some((gap) => gap && gap !== 'human_approval')
       && /next action: configure the current software/i.test(record.next_action || '')) {
       failures.push(`unconditional configure path for ${record.opportunity_id}`);
     }
+  }
+  return failures;
+}
+
+function formatParityFailures(report, html) {
+  const failures = [];
+  const rendered = String(html || '');
+  for (const record of report.recommendations || []) {
+    const product = record.new_software?.[0]?.name;
+    const names = uniqueCandidates(record.specialist_candidates).map((item) => item.name);
+    const mentioned = names
+      .map((name) => ({ name, index: rendered.search(new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')) }))
+      .filter((item) => item.index >= 0)
+      .sort((left, right) => left.index - right.index);
+    if (product && mentioned.length && mentioned[0].name.toLowerCase() !== product.toLowerCase()) {
+      failures.push(`html first candidate ${mentioned[0].name} disagrees with canonical ${product} for ${record.opportunity_id}`);
+    }
+    if (record.recommendation_status && rendered.includes('Status:') && !rendered.includes(record.recommendation_status)) {
+      failures.push(`html omitted canonical status ${record.recommendation_status} for ${record.opportunity_id}`);
+    }
+  }
+  if (affirmativePurchase(rendered.replace(/<[^>]+>/g, ' '))) {
+    failures.push('html issued a purchase or connect instruction');
   }
   return failures;
 }
@@ -526,19 +571,22 @@ function canonicalizeRecommendations(base, research, payload) {
     const promising = promisingSpecialists(pages, retain);
     if (promising.length) record.specialist_candidates = promising;
     else record.specialist_candidates = uniqueCandidates(record.specialist_candidates);
-    const order = advisorOrder(payload, item.opportunity_id);
-    const chosen = order.map((label) => matchCandidate(record.specialist_candidates, label)).filter(Boolean);
+    const order = [...new Set(advisorOrder(payload, item.opportunity_id).map((label) => label))];
+    const chosen = uniqueCandidates(order.map((label) => matchCandidate(record.specialist_candidates, label)).filter(Boolean));
     record.advisor_path = proposal.path || null;
-    if (proposal.path === 'mcp_agent' || proposal.path === 'custom') {
-      record.unresolved = record.unresolved || [];
-      record.unresolved.push('An agent connection or custom build stays incompatible with this team until scopes and an owner review exist.');
-    } else if (chosen.length) {
-      record.path = 'specialized_app';
+    if (chosen.length) {
       record.new_software = chosen.slice(0, 2).map((candidate) => ({
         name: candidate.name,
         url: candidate.url,
         published_price: candidate.published_price || null,
       }));
+    }
+    if (proposal.path === 'mcp_agent' || proposal.path === 'custom') {
+      record.unresolved = record.unresolved || [];
+      record.unresolved.push('An agent connection or custom build stays incompatible with this team until scopes and an owner review exist.');
+      if (chosen.length) explainRecommendation(record, base.profile);
+    } else if (chosen.length) {
+      record.path = 'specialized_app';
       if ((record.mandatory_gaps || []).some((gap) => gap && gap !== 'human_approval')) record.conditional = true;
       explainRecommendation(record, base.profile);
     } else if (order.length) {
@@ -547,6 +595,7 @@ function canonicalizeRecommendations(base, research, payload) {
       record.unresolved.push(`${order[0]} was not supported by an official page. No other product was substituted for the advisor's named candidate.`);
       explainRecommendation(record, base.profile);
     }
+    record.new_software = uniqueCandidates(record.new_software);
     record.recommendation_status = recommendationStatus(record);
     if (!STATUSES.includes(record.recommendation_status)) record.recommendation_status = 'insufficient_evidence';
     item.canonical = record;
@@ -629,7 +678,10 @@ function applyAdvisorOutput(base, fixture, payload, options = {}) {
   report.advisor_markdown = advisorMarkdown || null;
   report.markdown = alignAdvisorMarkdown(advisorMarkdown, report);
   const facts = factFailures(report.markdown, research, options.enrichment_pages, { ...base.profile, finance }, options.enrichment_unresolved);
-  const parity = parityFailures(report.markdown, recommendations);
+  const parity = parityFailures(report.markdown, recommendations, advisorMarkdown);
+  const { renderHtml } = require('./html');
+  const html = renderHtml(report);
+  const formats = formatParityFailures(report, html);
   const quality = checkReport(report);
   return {
     report,
@@ -637,6 +689,7 @@ function applyAdvisorOutput(base, fixture, payload, options = {}) {
     failures: [
       ...facts,
       ...parity,
+      ...formats,
       ...(workflows.ok ? [] : workflows.failures),
       ...(plans.ok ? [] : plans.failures),
       ...quality.failures.map((item) => `${item.code}: ${item.detail}`),
@@ -655,6 +708,7 @@ module.exports = {
   promisingSpecialists,
   recommendationStatus,
   parityFailures,
+  formatParityFailures,
   factFailures,
   safetyWorkflow,
   implementationPlan,

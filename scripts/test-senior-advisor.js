@@ -139,6 +139,8 @@ function main() {
   const dextBills = dextFirst.report.recommendations.find((item) => item.opportunity_id === 'supplier-bills');
   assert.equal(dextFirst.failures.length, 0, dextFirst.failures.join('; '));
   assert.equal(dextBills.new_software[0].name, 'Dext');
+  assert.equal(new Set(dextBills.new_software.map((item) => item.name)).size, dextBills.new_software.length);
+  assert.equal(new Set(bills.new_software.map((item) => item.name)).size, bills.new_software.length);
   assert.ok(dextBills.specialist_candidates.some((item) => item.name === 'Dext'));
   assert.ok(dextBills.specialist_candidates.some((item) => item.name === 'AutoEntry'));
   assert.match(dextFirst.report.markdown, /Recommended candidate: Dext/);
@@ -173,13 +175,33 @@ function main() {
   assert.doesNotMatch(deniedBills.next_action, /No official page shows a specialist/);
 
   const incompatible = applyAdvisorOutput(base, FIXTURE, {
-    ...advisorPayload(),
-    recommendations: [{ opportunity_id: 'supplier-bills', path: 'mcp_agent', retain: ['QuickBooks Online'], consider: ['AutoEntry'] }],
+    ...advisorPayload('Dext', 'AutoEntry'),
+    recommendations: [{ opportunity_id: 'supplier-bills', path: 'mcp_agent', retain: ['QuickBooks Online'], consider: ['Dext', 'AutoEntry'], recommended: 'Dext' }],
   }, { live: true });
   const agentBills = incompatible.report.recommendations.find((item) => item.opportunity_id === 'supplier-bills');
   assert.notEqual(agentBills.path, 'mcp_agent');
   assert.equal(agentBills.recommendation_status, 'confirmed_incompatible');
   assert.equal(agentBills.conditional, true);
+  assert.equal(agentBills.new_software[0].name, 'Dext');
+
+  const customPath = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload('Dext', 'AutoEntry'),
+    recommendations: [{ opportunity_id: 'supplier-bills', path: 'custom', retain: ['QuickBooks Online'], consider: ['Dext', 'AutoEntry'], recommended: 'Dext' }],
+  }, { live: true });
+  assert.equal(customPath.report.recommendations.find((item) => item.opportunity_id === 'supplier-bills').new_software[0].name, 'Dext');
+
+  const purchase = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload(),
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nBuy AutoEntry this week.`,
+  }, { live: true });
+  assert.ok(purchase.failures.some((item) => /purchase or connect/.test(item)));
+
+  const statusClash = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload(),
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nStatus: verified_ready`,
+  }, { live: true });
+  assert.ok(statusClash.failures.some((item) => /verified_ready|status/.test(item)));
+  assert.equal(statusClash.report.recommendations.find((item) => item.opportunity_id === 'supplier-bills').recommendation_status, 'promising_conditional');
 
   assert.equal(recommendationStatus({ path: 'specialized_app', new_software: [{ name: 'AutoEntry' }], mandatory_gaps: [], conditional: false }), 'verified_ready');
   assert.equal(recommendationStatus({ path: 'specialized_app', new_software: [{ name: 'AutoEntry' }], specialist_candidates: [{ name: 'AutoEntry' }], mandatory_gaps: ['extract_document_data'], conditional: true }), 'promising_conditional');
