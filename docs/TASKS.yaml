@@ -1,6 +1,35 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6T.1 owner-review stop. Commercial release is not approved.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6T.2 owner-review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-6T2
+    title: Compose complete customer playbooks from saved commercial evidence
+    depends_on: [PHASE-6T1]
+    owner: lead
+    status: review
+    acceptance:
+      - The commercial decision engine, finance calculations, and human approval rules stay unchanged in substance
+      - Customer-facing tables, prices, trial terms, restrictions, and evidence are composed from canonical records
+      - The decision diagram is rendered from the canonical decision record
+      - Toolkit assets are usable customer materials with an explicit purpose
+      - The saved Harbor packet is recomposed without a new advisor call
+      - Independent commercial review, model calls avoided, and actual spend are recorded
+      - Northline and Fieldnote generalization is recommended only if quality is materially comparable to the reference
+      - The 85/100 gate, $49 price, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_6T2_EXPERIMENT_BUDGET.md
+      - docs/assessment/phase-6t2/harbor-ledger-supplier-bills/Harbor-Ledger-supplier-bills-playbook.json
+      - docs/assessment/phase-6t2/harbor-ledger-supplier-bills/commercial-decision-record.json
+      - docs/assessment/PHASE_6T2_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6T2_RESULTS.md
+      - docs/assessment/PHASE_6T2_COMPARISON.md
+    blockers:
+      - Owner review of the recomposed Harbor playbook and the Phase 6U recommendation
+    notes: >
+      Independent review scored the recomposed packet 84/100. Remaining differences from the frozen reference
+      were judged minor and not material to commercial usefulness. Northline and Fieldnote generalization is
+      recommended and was not started. Commercial release is not approved. The $49 price is unchanged.
+      Do not deploy or enable live billing.
+
   - id: PHASE-6T1
     title: Make automated playbook commercial decisions deterministic
     depends_on: [PHASE-6T]
