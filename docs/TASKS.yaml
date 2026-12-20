@@ -1,6 +1,31 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7A preflight. Commercial release is not approved.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7A Fieldnote blueprint. Commercial release is not approved.
 tasks:
+  - id: PHASE-7A
+    title: Assemble one complete Fieldnote AI Business Blueprint
+    depends_on: [PHASE-7A-PREFLIGHT]
+    owner: lead
+    status: review
+    acceptance:
+      - One synthetic business is selected and the selection is explained
+      - The blueprint budget is declared before the live model call
+      - The packet contains the nine required customer sections, combined finance, and a toolkit
+      - Capacity stays distinct from cash, and labor is not double-counted
+      - Independent commercial review uses the complete-assessment rubric
+      - The 85/100 gate, $49 price, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7A_EXPERIMENT_BUDGET.md
+      - docs/assessment/PHASE_7A_BLUEPRINT_CONTRACT.md
+      - docs/assessment/phase-7a/fieldnote-blueprint/Fieldnote-blueprint.json
+      - docs/assessment/PHASE_7A_COMMERCIAL_REVIEW_PASS1.md
+      - docs/assessment/PHASE_7A_CUSTOMER_VALIDATION.md
+    blockers:
+      - Independent review of the repaired Fieldnote blueprint packet
+      - Owner review
+    notes: >
+      Fieldnote was selected. Assembly cost $0.009 under the $3 ceiling. Pass-1 independent review of commit 5a3e967 scored 78/100 and failed the 85 gate.
+      Commercial release is not approved. Do not deploy or enable live billing.
+
   - id: PHASE-7A-PREFLIGHT
     title: Correct Phase 6U consistency defects before the complete blueprint
     depends_on: [PHASE-6U]
@@ -18,7 +43,7 @@ tasks:
       - docs/assessment/PHASE_7A_PREFLIGHT.md
       - docs/assessment/phase-6u/cost-ledger.json
     blockers:
-      - Independent review of the Phase 7A blueprint has not started
+      - Owner review of the preflight corrections
     notes: >
       Preflight used saved packets and deterministic recomposition. No playbook was regenerated with a model.
       Commercial release is not approved.
