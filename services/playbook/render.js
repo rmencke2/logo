@@ -35,6 +35,7 @@ function textOf(value) {
 function humanGate(value) {
   if (value === 'ledger_post') return 'a person posts the ledger';
   if (value === 'no_refund_no_order_edit') return 'a person handles refunds and order edits';
+  if (value === 'person_sends') return 'a person sends every reply';
   return value || 'a person approves the consequential action';
 }
 
@@ -44,6 +45,7 @@ function forbiddenLabel(value) {
     auto_send: 'automatic send',
     auto_refund: 'automatic refund',
     auto_order_edit: 'automatic order edit',
+    payment_data: 'payment data in prompts',
   })[value] || value;
 }
 
@@ -162,7 +164,7 @@ function configurationLines(value) {
   if (typeof value !== 'object') return [String(value)];
   const lines = [];
   if (Array.isArray(value.native)) {
-    lines.push('Native QuickBooks Online path:');
+    lines.push(value.native_label || 'Native QuickBooks Online path:');
     lines.push(...value.native);
   }
   if (Array.isArray(value.field_map)) {

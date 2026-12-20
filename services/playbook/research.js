@@ -58,8 +58,8 @@ function excerpt(text, url = '') {
   const blob = String(text || '').replace(/\s+/g, ' ').trim();
   const pricing = /pricing|plans/i.test(url);
   const needles = pricing
-    ? ['bronze', 'silver', 'gold', 'platinum', 'per month', 'credit', 'per client', '$']
-    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically'];
+    ? ['bronze', 'silver', 'gold', 'platinum', 'per month', 'credit', 'per client', 'per seat', 'basic', 'grow', 'essential', '$']
+    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically', 'order', 'fulfillment', 'draft', 'article', 'search', 'reply', 'send', 'copilot', 'permission'];
   const lower = blob.toLowerCase();
   const windows = [];
   for (const needle of needles) {
@@ -126,10 +126,23 @@ async function refreshPages(pages, options = {}) {
   for (const link of follow) {
     if (followed >= MAX_FOLLOW || refreshed.length >= limit) break;
     if (!link.url || seen.has(link.url)) continue;
-    if (!/pricing|publish|trial|quickbooks|bill|invoice|plan/i.test(`${link.url} ${link.title || ''}`)) continue;
+    const accountingFollow = pages.some((page) => /quickbooks|autoentry|dext\.com|hubdoc/i.test(page.url || ''));
+    if (accountingFollow) {
+      if (!/pricing|publish|trial|quickbooks|bill|invoice|plan/i.test(`${link.url} ${link.title || ''}`)) continue;
+    } else {
+      const seedHosts = new Set(pages.map((page) => {
+        try { return new URL(page.url).hostname.replace(/^www\./, ''); } catch { return ''; }
+      }).filter(Boolean));
+      let host = '';
+      try { host = new URL(link.url).hostname.replace(/^www\./, ''); } catch { host = ''; }
+      if (![...seedHosts].some((seed) => host === seed || host.endsWith(`.${seed}`) || seed.endsWith(`.${host}`))) continue;
+      if (/community|\/pos\/|edit-orders|\/collections\/|\/signup/i.test(link.url)) continue;
+      if (!/pricing|trial|plan|order|draft|article|permission|inbox|search|fulfillment/i.test(`${link.url} ${link.title || ''}`)) continue;
+    }
     seen.add(link.url);
     try {
       const fetched = await fetchDocumentation(link.url, { timeoutMs: options.timeoutMs || 12000 });
+      if (/community|\/pos\/|edit-orders|\/collections\/|\/signup/i.test(fetched.url || '')) continue;
       refreshed.push({
         opportunity_id: pages[0]?.opportunity_id || null,
         question: link.title || link.url,
@@ -166,9 +179,21 @@ async function collectEvidence(profile, opportunityId, options = {}) {
     ...options,
     maxPages: options.maxPages == null ? 28 : options.maxPages,
   });
+  const unresolved = [...stored.unresolved];
+  if (opportunityId === 'order-status' && (profile.stack || []).some((item) => /shopify/i.test(item.name || ''))) {
+    const helpFetched = refreshed.pages.some((page) => /help\.shopify\.com/i.test(page.url || '') && !page.refresh_failed);
+    if (!helpFetched) {
+      unresolved.push({
+        id: 'shopify-help-path',
+        question: 'Which Shopify admin path shows order status to a support person?',
+        reason: 'Shopify Help Center pages were not retrieved. Official order fields may still be documented on Shopify developer pages. An admin click path stays unknown until a help page or account check confirms it.',
+        validation: 'Open a non-production order and record the status fields a support person can see. Do not invent a menu path.',
+      });
+    }
+  }
   return {
     pages: refreshed.pages,
-    unresolved: stored.unresolved,
+    unresolved,
     failures: refreshed.failures,
     latency_ms: refreshed.latency_ms,
     retrieval_cost_usd: 0,

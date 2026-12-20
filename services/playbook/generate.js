@@ -116,8 +116,9 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
     spent += result.cost_usd || 0;
     calls.push({ stage: 'senior-advisor', cost_usd: result.cost_usd || 0, model: result.model, request_id: result.request_id, latency_ms: result.latency_ms || null });
     authored = result.json || {};
-    fs.mkdirSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t'), { recursive: true });
-    fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t', 'last-advisor-output.json'), JSON.stringify({
+    const advisorDir = opportunityId === 'supplier-bills' ? 'phase-6t' : 'phase-6u';
+    fs.mkdirSync(path.join(ROOT, 'docs', 'assessment', advisorDir), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', advisorDir, 'last-advisor-output.json'), JSON.stringify({
       authored,
       cost_usd: result.cost_usd || 0,
       model: result.model,
@@ -136,7 +137,7 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
       spent += repaired.cost_usd || 0;
       calls.push({ stage: 'repair', cost_usd: repaired.cost_usd || 0, model: repaired.model, request_id: repaired.request_id });
       authored = repaired.json || {};
-      fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t', 'last-advisor-output.json'), JSON.stringify({
+      fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', advisorDir, 'last-advisor-output.json'), JSON.stringify({
         authored,
         cost_usd: repaired.cost_usd || 0,
         model: repaired.model,

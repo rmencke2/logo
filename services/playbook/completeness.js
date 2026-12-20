@@ -2,7 +2,7 @@
 
 const { extractImplementationFacts } = require('./implementation');
 
-const IRRELEVANT_URL = /\/community\/|\/experts\/|quickbooks-desktop|enter-bills-inventory|\/all-topics\/|transfer-billing-accountant|create-multiple-bills/i;
+const IRRELEVANT_URL = /\/community\/|\/experts\/|quickbooks-desktop|enter-bills-inventory|\/all-topics\/|transfer-billing-accountant|create-multiple-bills|\/pos\/pricing|edit-orders/i;
 
 function pageText(page) {
   return String(page?.text || page?.excerpt || '')
@@ -72,7 +72,7 @@ function customerEvidence(pages, decision) {
   for (const page of pages || []) {
     if (!page.url || IRRELEVANT_URL.test(page.url)) continue;
     const material = cited.has(page.url)
-      || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial/i.test(page.url);
+      || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial|shopify\.com|shopify\.dev|intercom\.com|notion\.com|support\.google\.com\/mail/i.test(page.url);
     if (!material) continue;
     kept.push({
       url: page.url,
@@ -190,6 +190,30 @@ function applicableCommercialRows(decision, pages, commercial) {
       note: 'Public reference only. Not a purchase candidate until a hold setting is shown.',
     });
   }
+  const known = new Set(rows.map((row) => row.product));
+  for (const product of decision?.calculated_commercial_scenarios?.other_products || []) {
+    const url = product.source_url || '';
+    const name = /shopify\.com\/pricing/i.test(url) ? 'Shopify'
+      : /intercom\.com\/pricing/i.test(url) ? 'Intercom'
+        : /notion\.com\/pricing/i.test(url) ? 'Notion'
+          : null;
+    if (!name || known.has(name) || !(product.plans || []).length) continue;
+    rows.push({
+      product: name,
+      applicability: 'incumbent_published_reference',
+      plans: (product.plans || []).map((plan) => {
+        const yearly = plan.yearly_monthly_equivalent != null ? `, or $${plan.yearly_monthly_equivalent} per month on the yearly view` : '';
+        const promo = plan.promotional_monthly_amount != null ? `. Promotional display $${plan.promotional_monthly_amount} is not the regular seat price` : '';
+        return `${plan.name}: $${plan.monthly_amount} per ${plan.billing_period || 'month'}${plan.seats ? ' per seat' : ''}${yearly}${promo}`;
+      }),
+      usage: 'Current plan is unknown. These are published prices, not a recommendation to change plan.',
+      sizing: [],
+      trial: trialFromPages(pages, new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'))?.text || null,
+      billing_period: product.plans[0]?.billing_period || 'month',
+      source_url: url,
+      note: 'Test the existing account without a plan change. A promotional price is not the regular plan price.',
+    });
+  }
   return rows;
 }
 
@@ -256,25 +280,34 @@ function decisionDiagram(decision, record, later) {
   const held = options.filter((item) => item.rank_class === 'held_later' || item.status === 'held_later');
   const manual = options.find((item) => item.rank_class === 'manual');
   const ceiling = later?.hubdoc_ceiling;
+  const billWorkflow = (decision?.mandatory_compatibility_constraints || []).some((item) => item.required_subscription_plan === 'Simple Start')
+    || /quickbooks/i.test(incumbent?.product || '');
+  const approval = billWorkflow
+    ? 'Human approval checkpoint: a person reviews every draft and completes every ledger write.'
+    : 'Human approval checkpoint: a person reviews every draft and completes every consequential action.';
   const branches = [
     { id: 'start', label: 'Start with the improved manual baseline and record the current plan, role, and sample timing.', kind: 'start' },
     { id: 'incumbent', label: incumbent ? `Test ${incumbent.product} first. ${incumbent.rationale || incumbent.reason}` : 'Test the current software path first.', kind: 'path' },
-    { id: 'approval', label: 'Human approval checkpoint: a person reviews every draft and completes every ledger write.', kind: 'approval' },
+    { id: 'approval', label: approval, kind: 'approval' },
     {
       id: 'native-success',
-      when: 'If the incumbent path creates a reviewable unpaid bill and measured time falls',
+      when: billWorkflow
+        ? 'If the incumbent path creates a reviewable unpaid bill and measured time falls'
+        : 'If the incumbent path produces a reviewable draft and measured time falls',
       label: 'Continue a narrow pilot and buy nothing.',
       kind: 'condition',
     },
-    {
+    ...(billWorkflow ? [{
       id: 'plan-block',
       when: 'If the plan is Simple Start',
       label: 'Do not use a specialist whose official page blocks unpaid-bill publish.',
       kind: 'restriction',
-    },
+    }] : []),
     {
       id: 'specialist-branch',
-      when: 'If the incumbent path fails and the plan permits unpaid-bill publish',
+      when: billWorkflow
+        ? 'If the incumbent path fails and the plan permits unpaid-bill publish'
+        : 'If the incumbent path fails',
       label: specialists.length
         ? 'Evaluate the specialists in the comparison order.'
         : 'Stay with the improved manual process until a documented specialist path exists.',

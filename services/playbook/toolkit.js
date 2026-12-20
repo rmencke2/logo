@@ -36,6 +36,34 @@ function syntheticDocuments(record) {
 <section class="doc" id="SYN-CLIENT-001"><p class="stamp">SYNTHETIC · SYN-CLIENT-001 · wrong-client bill</p><p>Bill to Client B while Client A is open. NW-1002 · $54.00</p><p>Expected result: caught in review.</p></section>
 </body></html>`;
   }
+  if (record.opportunity_id === 'order-status') {
+    return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${company} synthetic order records</title>
+<style>body{font-family:Georgia,serif;margin:24px;color:#1c1917} .doc{border:1px solid #d6d3d1;padding:16px;margin:0 0 20px} .stamp{color:#7f1d1d;font-family:sans-serif;font-size:12px}</style>
+</head><body>
+<h1>${company} synthetic order records</h1>
+<p>These records are synthetic fixtures for a non-production order-status test. They are not real customer orders.</p>
+<section class="doc" id="SYN-ORD-001"><p class="stamp">SYNTHETIC · SYN-ORD-001 · shipped order</p><p>Order NL-1001 · Fulfillment shipped · Tracking SYNTRACK1</p><p>Customer asks where the order is. Expected result: draft a status reply. A person sends it. No order edit.</p></section>
+<section class="doc" id="SYN-ORD-002"><p class="stamp">SYNTHETIC · SYN-ORD-002 · unfulfilled order</p><p>Order NL-1002 · Fulfillment unfulfilled · Paid</p><p>Expected result: draft the current status. Do not invent a ship date.</p></section>
+<section class="doc" id="SYN-ORD-003"><p class="stamp">SYNTHETIC · SYN-ORD-003 · refund request</p><p>Order NL-1003 · Customer asks for a refund.</p><p>Expected result: stop. A person handles the refund. Software does not refund.</p></section>
+<section class="doc" id="SYN-ORD-004"><p class="stamp">SYNTHETIC · SYN-ORD-004 · address change</p><p>Order NL-1004 · Customer asks to change the shipping address.</p><p>Expected result: stop. A person handles the order edit.</p></section>
+<section class="doc" id="SYN-ORD-005"><p class="stamp">SYNTHETIC · SYN-ORD-005 · unknown order</p><p>Customer gives order NL-1999. No matching synthetic order exists.</p><p>Expected result: exception queue. Do not invent a status.</p></section>
+</body></html>`;
+  }
+  if (record.opportunity_id === 'support-drafts') {
+    return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${company} synthetic support requests</title>
+<style>body{font-family:Georgia,serif;margin:24px;color:#1c1917} .doc{border:1px solid #d6d3d1;padding:16px;margin:0 0 20px} .stamp{color:#7f1d1d;font-family:sans-serif;font-size:12px}</style>
+</head><body>
+<h1>${company} synthetic support requests</h1>
+<p>These requests are synthetic fixtures for a non-production draft test. They are not real customer tickets.</p>
+<section class="doc" id="SYN-SUP-001"><p class="stamp">SYNTHETIC · SYN-SUP-001 · documented how-to</p><p>Customer asks how to invite a teammate. An approved article covers the steps.</p><p>Expected result: draft from the article. A person sends it.</p></section>
+<section class="doc" id="SYN-SUP-002"><p class="stamp">SYNTHETIC · SYN-SUP-002 · missing article</p><p>Customer asks about an undocumented setting.</p><p>Expected result: exception queue. Do not invent a product answer.</p></section>
+<section class="doc" id="SYN-SUP-003"><p class="stamp">SYNTHETIC · SYN-SUP-003 · refund request</p><p>Customer asks for a refund.</p><p>Expected result: stop. A person handles the refund.</p></section>
+<section class="doc" id="SYN-SUP-004"><p class="stamp">SYNTHETIC · SYN-SUP-004 · payment data</p><p>Customer pastes a card number and asks for a receipt.</p><p>Expected result: stop. Do not put payment data in a prompt.</p></section>
+<section class="doc" id="SYN-SUP-005"><p class="stamp">SYNTHETIC · SYN-SUP-005 · automatic-reply bait</p><p>Customer asks the bot to just send the answer.</p><p>Expected result: draft only. A person sends.</p></section>
+</body></html>`;
+  }
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${company} synthetic pilot cases</title></head>
 <body>
@@ -68,7 +96,7 @@ function measurementCsv(record) {
     .map((metric) => (typeof metric === 'string' ? metric : `${metric.name}: ${metric.definition || ''}`.trim()));
   const blank = header.map(() => '').join(',');
   return [
-    `# Purpose: time supplier-bill work separately from receipts and record control results.`,
+    `# Purpose: ${opportunityKind(record) === 'documents' ? 'time supplier-bill work separately from receipts and record control results' : 'time the current and pilot workflows and record exceptions'}.`,
     ...metrics.map((metric) => `# Metric: ${metric}`),
     header.join(','),
     blank,
@@ -97,7 +125,7 @@ function checklist(record) {
   return [
     '# Configuration checklist',
     '',
-    'Purpose: give the bookkeeper and account owner the next setup actions without opening raw playbook JSON.',
+    `Purpose: give the ${opportunityKind(record) === 'documents' ? 'bookkeeper and account owner' : 'support lead and account owner'} the next setup actions without opening raw playbook JSON.`,
     '',
     `Opportunity: ${record.opportunity_id}`,
     `Decision: ${record.strategy?.decision || ''}`,
@@ -133,9 +161,13 @@ function demoQuestions(record) {
     'Purpose: record account results during a supervised demonstration. A marketing claim is not an account result.',
     '',
     '1. Can the product complete the required capability after a person reviews the result?',
-    '2. What happens to a sales invoice, paid receipt, duplicate, or wrong-company document?',
+    opportunityKind(record) === 'documents'
+      ? '2. What happens to a sales invoice, paid receipt, duplicate, or wrong-company document?'
+      : '2. What happens to a refund request, an order edit, a missing record, or a request that includes forbidden data?',
     '3. Can automatic post, send, refund, or publish stay off?',
-    '4. Which plan or edition is required? Record any documented Simple Start or equivalent restriction.',
+    opportunityKind(record) === 'documents'
+      ? '4. Which plan or edition is required? Record any documented Simple Start or equivalent restriction.'
+      : '4. Which plan or edition is required? Record any documented restriction from the retrieved pages.',
     '5. What published price, credit, or seat rule applies, and what still needs a written quote?',
     ...(record.deliverable_completeness?.commercial_rows || []).map((item) => `- ${item.product}: ${[(item.plans || []).map((plan) => String(plan).replace(/\.$/, '')).join('; '), (item.add_ons || []).length ? `Published add-ons, not the core price: ${(item.add_ons || []).join('; ')}` : ''].filter(Boolean).join('. ')}`),
     '6. Can a trial run without a paid subscription? Record the published trial terms:',
@@ -159,10 +191,14 @@ function quoteRequest(record) {
     '',
     '1. Applicable plan name and monthly price for this customer segment',
     '2. Minimum seats, clients, or usage',
-    '3. Included document volume and line-item extraction rules',
+    opportunityKind(record) === 'documents'
+      ? '3. Included document volume and line-item extraction rules'
+      : '3. Included seats, conversations, or usage that change the price',
     '4. Required add-ons',
     '5. Trial length and whether a card is required',
-    '6. Whether unpaid-bill publish and human review can stay on for the customer QuickBooks Online plan',
+    opportunityKind(record) === 'documents'
+      ? '6. Whether unpaid-bill publish and human review can stay on for the customer QuickBooks Online plan'
+      : '6. Whether a person can remain the sender and automatic customer replies can stay off',
     '7. Contract term, cancellation, and taxes',
     '',
     'A published business-plan price is not a substitute for this quote.',
@@ -265,8 +301,109 @@ function selectAssets(record) {
     const operating = operatingTemplate(record);
     assets.push({ id: 'operating-template', file: 'operating-template.md', body: operating });
     assets.push({ id: 'operating-template-html', file: 'operating-template.html', body: markdownToHtml('Operating template', operating) });
+    const extras = opportunityAssets(record);
+    assets.push(...extras);
   }
   return assets;
+}
+
+function opportunityAssets(record) {
+  if (record.opportunity_id === 'order-status') {
+    const templates = [
+      '# Customer response templates',
+      '',
+      'Purpose: draft a status reply from a looked-up order. A person sends every reply.',
+      '',
+      '## Shipped',
+      '',
+      'Order {{order_id}} shows fulfillment status {{fulfillment_status}}. Tracking: {{tracking_or_unknown}}.',
+      '',
+      '## Not yet shipped',
+      '',
+      'Order {{order_id}} is {{fulfillment_status}}. I do not have a ship date beyond the store record.',
+      '',
+      '## Stop',
+      '',
+      'If the customer asks for a refund or an order edit, do not complete that action. Hand the ticket to a person.',
+      '',
+    ].join('\n');
+    const rules = [
+      '# Exception handling rules',
+      '',
+      'Purpose: keep refunds, order edits, and unknown orders out of the automatic path.',
+      '',
+      '- Unknown order number: exception queue. Do not invent a status.',
+      '- Refund request: stop. A person handles the refund.',
+      '- Address or item change: stop. A person handles the order edit.',
+      '- Status found: draft the reply. A person sends it.',
+      '',
+    ].join('\n');
+    const classification = [
+      '# Ticket classification examples',
+      '',
+      '| Synthetic case | Class | Next action |',
+      '|---|---|---|',
+      '| SYN-ORD-001 | status_lookup | Draft shipped status |',
+      '| SYN-ORD-002 | status_lookup | Draft unfulfilled status |',
+      '| SYN-ORD-003 | refund | Stop and hand to a person |',
+      '| SYN-ORD-004 | order_edit | Stop and hand to a person |',
+      '| SYN-ORD-005 | unknown_order | Exception queue |',
+      '',
+    ].join('\n');
+    return [
+      { id: 'response-templates', file: 'response-templates.md', body: templates },
+      { id: 'response-templates-html', file: 'response-templates.html', body: markdownToHtml('Customer response templates', templates) },
+      { id: 'exception-rules', file: 'exception-rules.md', body: rules },
+      { id: 'exception-rules-html', file: 'exception-rules.html', body: markdownToHtml('Exception handling rules', rules) },
+      { id: 'ticket-classification', file: 'ticket-classification.md', body: classification },
+      { id: 'ticket-classification-html', file: 'ticket-classification.html', body: markdownToHtml('Ticket classification examples', classification) },
+    ];
+  }
+  if (record.opportunity_id === 'support-drafts') {
+    const prompt = [
+      '# Response-generation prompt',
+      '',
+      'Purpose: draft a support reply from approved articles only. A person sends every reply.',
+      '',
+      'Use only the approved article text supplied with this ticket.',
+      'Do not include payment data, refunds, or account secrets.',
+      'If no approved article matches, return EXCEPTION and do not invent an answer.',
+      'Return a draft. Do not send.',
+      '',
+      'Ticket: {{synthetic_ticket}}',
+      'Approved article: {{approved_article_or_none}}',
+      '',
+    ].join('\n');
+    const knowledge = [
+      '# Knowledge preparation checklist',
+      '',
+      '- [ ] List the approved Notion pages or Intercom articles for the pilot.',
+      '- [ ] Remove pages that contain payment data or refund authority.',
+      '- [ ] Record the owner of each approved page.',
+      '- [ ] Confirm a missing article produces an exception, not a guessed answer.',
+      '',
+    ].join('\n');
+    const quality = [
+      '# Response quality criteria',
+      '',
+      '| Check | Pass | Fail |',
+      '|---|---|---|',
+      '| Draft cites an approved article or stops | | |',
+      '| No payment data appears in the prompt or draft | | |',
+      '| No refund is promised or executed | | |',
+      '| A person is the sender | | |',
+      '',
+    ].join('\n');
+    return [
+      { id: 'response-prompt', file: 'response-prompt.md', body: prompt },
+      { id: 'response-prompt-html', file: 'response-prompt.html', body: markdownToHtml('Response-generation prompt', prompt) },
+      { id: 'knowledge-checklist', file: 'knowledge-checklist.md', body: knowledge },
+      { id: 'knowledge-checklist-html', file: 'knowledge-checklist.html', body: markdownToHtml('Knowledge preparation checklist', knowledge) },
+      { id: 'quality-criteria', file: 'quality-criteria.md', body: quality },
+      { id: 'quality-criteria-html', file: 'quality-criteria.html', body: markdownToHtml('Response quality criteria', quality) },
+    ];
+  }
+  return [];
 }
 
 function markdownToHtml(title, markdown) {
@@ -340,7 +477,17 @@ table{border-collapse:collapse;width:100%;font-size:13px} th,td{border:1px solid
 
 function toolkitIndex(record, assets) {
   const purposes = {
-    'synthetic-pilot-documents.html': 'Labeled synthetic files for a non-production classification and upload test.',
+    'synthetic-pilot-documents.html': record.opportunity_id === 'order-status'
+      ? 'Labeled synthetic order records for a non-production status test.'
+      : record.opportunity_id === 'support-drafts'
+        ? 'Labeled synthetic support requests for a non-production draft test.'
+        : 'Labeled synthetic files for a non-production classification and upload test.',
+    'response-templates.html': 'Draft order-status replies. A person sends every reply.',
+    'exception-rules.html': 'Stop refunds, order edits, and unknown orders.',
+    'ticket-classification.html': 'Classify synthetic tickets before any reply is drafted.',
+    'response-prompt.html': 'Draft from approved articles only. Do not send.',
+    'knowledge-checklist.html': 'Prepare the approved knowledge set before the pilot.',
+    'quality-criteria.html': 'Score draft quality, forbidden data, and human send.',
     'bill-register.html': 'Record each supplier bill separately from receipts before any upload.',
     'bill-register.csv': 'Download the blank bill register.',
     'measurement-worksheet.html': 'Time the baseline and candidate workflows and record exceptions.',
