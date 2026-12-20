@@ -1,10 +1,12 @@
 # Project status
 
-Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`. Phase 6T.1 results: `docs/assessment/PHASE_6T1_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
+Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`. Phase 6T.1 results: `docs/assessment/PHASE_6T1_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`.
 
 ## Current milestone
 
-Phase 6T.2 recomposed the saved Harbor playbook from the Phase 6T.1 canonical record and research archive. Independent review scored the current packet 84/100. Earlier Phase 6T.2 passes scored 81/100 and 83/100. The previous automated packet remains 78/100. The rejected packet remains 67/100. The frozen reference remains 84/100. The 84 score is a playbook quality score and is not comparable to the 85/100 complete-assessment gate. Commercial release is not approved. Northline Goods and Fieldnote generalization is recommended and has not started. Complete assessments must not be regenerated.
+Phase 6U generated Northline Goods and Fieldnote playbooks from the existing synthetic profiles. Pass-3 independent reviews scored Northline 80/100 and Fieldnote 83/100. Both passed automatic-failure checks. Neither was judged fully comparable to the Harbor 84 benchmark. The Harbor automated packet remains 84/100. These are playbook scores and are not comparable to the 85/100 complete-assessment gate. Commercial release is not approved. Complete assessments must not be regenerated.
+
+Phase 6T.2 recomposed the saved Harbor playbook from the Phase 6T.1 canonical record and research archive. Independent review scored the current packet 84/100. Earlier Phase 6T.2 passes scored 81/100 and 83/100. The previous automated packet remains 78/100. The rejected packet remains 67/100. The frozen reference remains 84/100.
 
 Phase 6R Checkpoint D generated one improved Harbor Ledger assessment with the senior-advisor architecture. The new packet scored 73/100, failed the unchanged 85/100 gate, and was independently judged not worth $49. Previous Experiment D remains the preferred architecture at 80/100 and is still rejected. Northline Goods and Fieldnote were not regenerated. Commercial readiness is not declared. Phase 5A, Phase 5B, Phase 5C, Phase 6, and Phase 6R are in review, not done.
 
@@ -12,6 +14,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 6U generalization branch: `cursor/phase-6u-generalization-2ae6`
 - Phase 6T.2 deliverable-completeness branch: `cursor/phase-6t2-deliverable-completeness-2ae6`
 - Phase 6T.1 commercial-reliability branch: `cursor/phase-6t1-commercial-reliability-2ae6`
 - Phase 6T playbook branch: `cursor/phase-6t-playbooks-2ae6`
@@ -28,19 +31,19 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Last verified environment
 
-Local Linux, Node v22.24.0, 20 Dec 2026.
+Local Linux, Node v22.24.0, 20 Dec 2026, about 14:45 Europe/Rome.
 
 - `bash scripts/verify-native.sh` exited 0.
+- `node scripts/test-playbook-generalization.js` exited 0.
 - `node scripts/test-playbook.js` exited 0.
 - `node scripts/test-playbook-commercial.js` exited 0.
 - `node scripts/test-playbook-completeness.js` exited 0.
-- `node scripts/recompose-playbook.js` exited 0. Cost `$0`. Model calls avoided `1`. Pages fetched on the current recompose: `0`.
+- `node scripts/recompose-playbook.js --from docs/assessment/phase-6t2/harbor-ledger-supplier-bills --out /tmp/harbor-6u-regression` exited 0. Cost `$0`. Model calls `0`. The recomposed markdown matched the saved Phase 6T.2 markdown. The saved Harbor packet was not overwritten.
 - `node scripts/verify-assessment-harness.js` exited 0.
 - `node scripts/verify-assessment-release.js` exited 1.
 - `scripts/generate-playbook.js` exited 2 when `ASSESSMENT_ALLOW_MODEL_SPEND` was unset. No model call was made.
-- `scripts/run-live-assessment.js` exited 2 when live model settings were unset. No model call was made.
-- `scripts/run-phase-6r-experiment.js --arm d` exited 2 when live model settings were unset. No model call was made.
-- The revised automated Harbor playbook was generated with explicit spend authorization. Cost `$0.4748`. Latency `258472` ms. The previous Phase 6T generation cost `$0.3036` and latency `253615` ms.
+- The Phase 6T.1 Harbor generation cost `$0.4748` and latency `258472` ms. The previous Phase 6T generation cost `$0.3036` and latency `253615` ms.
+- Phase 6U Fieldnote generation recorded `$0.3273` and latency `205439` ms. Northline repair cost `$0.1459` is recorded. The Northline first-call cost was not written because that run failed before the manifest.
 
 `ASSESSMENT_MODEL_API_KEY` was present in the environment and was not printed. Production credentials were not read.
 

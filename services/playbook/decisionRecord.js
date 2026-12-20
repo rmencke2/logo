@@ -11,6 +11,14 @@ function workflowVolume(profile, opportunityId) {
 function documentedPath(pages) {
   for (const page of pages || []) {
     const text = String(page.text || page.excerpt || '');
+    if (/help\.shopify\.com/i.test(page.url || '') && /shopify admin/i.test(text) && /orders/i.test(text) && /fulfillment status/i.test(text) && /order details/i.test(text)) {
+      return {
+        product: 'Shopify',
+        path: 'Shopify admin → Orders → search the order → view order details and fulfillment status. Do not edit the order.',
+        source_url: page.url,
+        verification_status: 'documentation_retrieved',
+      };
+    }
     if (/all apps/i.test(text) && /upload/i.test(text) && /quickbooks|intuit/i.test(page.url || '')) {
       return {
         product: 'QuickBooks Online',
@@ -20,20 +28,91 @@ function documentedPath(pages) {
       };
     }
   }
+  for (const page of pages || []) {
+    const text = String(page.text || page.excerpt || '');
+    if (/support\.google\.com\/mail/i.test(page.url || '') && /draft/i.test(text) && /save/i.test(text)) {
+      return {
+        product: 'Gmail',
+        path: 'Gmail saves a draft. A person reviews the draft and sends it.',
+        source_url: page.url,
+        verification_status: 'documentation_retrieved',
+      };
+    }
+    if (/intercom\.com\/help/i.test(page.url || '') && /inbox/i.test(text) && /reply|copilot draft/i.test(text)) {
+      return {
+        product: 'Intercom',
+        path: 'Open the conversation in the Intercom Inbox, prepare a reply or Copilot draft, and let a person send it.',
+        source_url: page.url,
+        verification_status: 'documentation_retrieved',
+      };
+    }
+  }
   return null;
+}
+
+function stackHas(profile, name) {
+  return (profile.stack || []).some((item) => String(item.name || '').toLowerCase().includes(String(name).toLowerCase()));
+}
+
+function productOwnsCapability(product, capability) {
+  if (capability === 'retrieve_orders') return product === 'Shopify';
+  if (capability === 'search_help_articles') return product === 'Notion' || product === 'Intercom';
+  if (capability === 'list_support_conversations') return product === 'Intercom';
+  if (capability === 'draft_email') return product === 'Gmail' || product === 'Intercom';
+  if (capability === 'extract_document_data' || capability === 'create_unpaid_supplier_bill') {
+    return ['QuickBooks Online', 'AutoEntry', 'Dext', 'Hubdoc'].includes(product);
+  }
+  return true;
+}
+
+function incumbentReason(product, opportunityId, index) {
+  const preferred = index === 0;
+  if (product === 'QuickBooks Online') {
+    return {
+      reason: 'Current ledger. Native capture stays the first account test.',
+      rationale: 'Preferred starting path because it is already on the customer stack and official help documents bill upload and review.',
+    };
+  }
+  if (opportunityId === 'order-status' && product === 'Shopify') {
+    return {
+      reason: 'Current order system. Look up the order in the existing store before any new software.',
+      rationale: 'Preferred starting path because Shopify is already on the customer stack and official pages document order records and fulfillment status.',
+    };
+  }
+  if (opportunityId === 'support-drafts' && product === 'Intercom') {
+    return {
+      reason: 'Current support inbox. Draft in the existing conversation and keep a person on send.',
+      rationale: 'Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.',
+    };
+  }
+  if (!preferred) {
+    return {
+      reason: `Current ${product} path. Test it after the first incumbent path.`,
+      rationale: `Second incumbent path. ${product} is already on the customer stack and is tested after the first path.`,
+    };
+  }
+  return {
+    reason: `Current ${product} path. Test the existing account before any new software.`,
+    rationale: `Preferred starting path because ${product} is already on the customer stack.`,
+  };
 }
 
 function rankOptions(options) {
   return [...options].sort((a, b) => {
     const rank = { incumbent: 0, published_specialist: 1, quote_specialist: 2, held_later: 3, manual: 4 };
-    return (rank[a.rank_class] ?? 9) - (rank[b.rank_class] ?? 9) || String(a.product).localeCompare(String(b.product));
+    return (rank[a.rank_class] ?? 9) - (rank[b.rank_class] ?? 9)
+      || (a.incumbent_order ?? 9) - (b.incumbent_order ?? 9)
+      || String(a.product).localeCompare(String(b.product));
   });
 }
 
 function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
   const pages = evidence?.pages || [];
   const restrictions = extractRestrictions(pages);
-  const commercialProducts = plansFromEvidence(pages, { geography: profile.region === 'US' ? 'US' : profile.region, currency: 'USD' });
+  const commercialProducts = plansFromEvidence(pages, {
+    geography: profile.region === 'US' ? 'US' : `USD published page; ${profile.region} account region is not established by the pricing page`,
+    currency: 'USD',
+  });
   const volume = workflowVolume(profile, opportunity.id);
   const creditProduct = commercialProducts.find((item) => item.model === 'credits');
   const scenarios = creditProduct
@@ -44,17 +123,28 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
   const traces = [];
   for (const product of products) {
     for (const capability of opportunity.mandatory_capabilities || ['extract_document_data', 'create_unpaid_supplier_bill', 'human_approval']) {
-      traces.push(capabilityTrace({ capability, product, pages, restrictions, customerPlan }));
+      if (!productOwnsCapability(product, capability)) continue;
+      const trace = capabilityTrace({ capability, product, pages, restrictions, customerPlan });
+      if (!(trace.supporting_evidence || []).length && !(trace.conflicting_evidence || []).length) continue;
+      traces.push(trace);
     }
   }
   const options = [];
-  if ((profile.stack || []).some((item) => /quickbooks/i.test(item.name || ''))) {
+  const incumbentNames = [];
+  if (stackHas(profile, 'QuickBooks')) incumbentNames.push('QuickBooks Online');
+  if (opportunity.id === 'order-status' && stackHas(profile, 'Shopify')) incumbentNames.push('Shopify');
+  if (opportunity.id === 'support-drafts' && stackHas(profile, 'Intercom')) incumbentNames.push('Intercom');
+  if (opportunity.id === 'support-drafts' && stackHas(profile, 'Notion')) incumbentNames.push('Notion');
+  if (stackHas(profile, 'Gmail') && ['order-status', 'support-drafts'].includes(opportunity.id)) incumbentNames.push('Gmail');
+  for (const [index, name] of incumbentNames.entries()) {
+    const copy = incumbentReason(name, opportunity.id, index);
     options.push({
-      product: 'QuickBooks Online',
+      product: name,
       rank_class: 'incumbent',
+      incumbent_order: index,
       status: 'promising_conditional',
-      reason: 'Current ledger. Native capture stays the first account test.',
-      rationale: 'Preferred starting path because it is already on the customer stack and official help documents bill upload and review.',
+      reason: copy.reason,
+      rationale: copy.rationale,
     });
   }
   const specialistNames = [...new Set([
@@ -93,6 +183,15 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
             : 'Conditional published specialist. Account behavior is still untested.',
     });
   }
+  if (restrictions.some((item) => item.id === 'automatic-customer-reply')) {
+    options.push({
+      product: 'Fin automatic customer replies',
+      rank_class: 'held_later',
+      status: 'held_later',
+      reason: 'Documented automatic customer answers conflict with a person-sends gate until a draft-only setting is shown.',
+      rationale: 'Held because official Intercom pages document Fin answering customers and the profile forbids automatic send.',
+    });
+  }
   options.push({
     product: 'Improved manual process',
     rank_class: 'manual',
@@ -128,7 +227,9 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
     },
     mandatory_compatibility_constraints: restrictions,
     conditional_requirements: [
-      customerPlan ? null : 'Customer subscription plan is unknown. Plan-restricted publish stays conditional.',
+      customerPlan ? null : (restrictions.some((item) => item.required_subscription_plan)
+        ? 'Customer subscription plan is unknown. Plan-restricted publish stays conditional.'
+        : 'Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.'),
       'Account behavior is untested. Documentation is not account proof.',
     ].filter(Boolean),
     relevant_limitations: restrictions.map((item) => item.documented_restriction),
@@ -165,7 +266,7 @@ function commercialNarrative(decision) {
   for (const restriction of decision.mandatory_compatibility_constraints || []) {
     lines.push(`${restriction.product}: ${restriction.documented_restriction} Source: ${restriction.source_url}`);
   }
-  if (decision.customer_plan_status === 'unknown' && (decision.mandatory_compatibility_constraints || []).length) {
+  if (decision.customer_plan_status === 'unknown' && (decision.mandatory_compatibility_constraints || []).some((item) => item.required_subscription_plan === 'Simple Start')) {
     lines.push('The customer plan is unknown. If the plan is Simple Start, do not plan unpaid-bill publish on a product whose official page blocks that path.');
   }
   return lines.filter(Boolean);

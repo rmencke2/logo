@@ -25,15 +25,19 @@ async function main() {
     process.exit(2);
   }
   const profile = PROFILES[arg('--profile', 'harbor')];
-  const opportunityId = arg('--opportunity', 'supplier-bills');
   if (!profile) {
     process.stderr.write('Unknown profile\n');
     process.exit(2);
   }
-  const outDir = arg('--out', path.join(__dirname, '..', 'docs', 'assessment', 'phase-6t', `${profile.id}-${opportunityId}`));
+  const opportunityId = arg('--opportunity', profile.id === 'northline-goods' ? 'order-status' : profile.id === 'fieldnote' ? 'support-drafts' : 'supplier-bills');
+  const defaultPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : 'phase-6u';
+  const outDir = arg('--out', path.join(__dirname, '..', 'docs', 'assessment', defaultPhase, `${profile.id}-${opportunityId}`));
   let authored;
   if (reuse) {
-    const saved = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'docs', 'assessment', 'phase-6t', 'last-advisor-output.json'), 'utf8'));
+    const advisorPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : 'phase-6u';
+    const specific = path.join(__dirname, '..', 'docs', 'assessment', advisorPhase, `last-advisor-output-${opportunityId}.json`);
+    const fallback = path.join(__dirname, '..', 'docs', 'assessment', advisorPhase, 'last-advisor-output.json');
+    const saved = JSON.parse(require('fs').readFileSync(require('fs').existsSync(specific) ? specific : fallback, 'utf8'));
     authored = saved.authored;
   }
   let evidence;

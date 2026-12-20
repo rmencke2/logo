@@ -76,6 +76,7 @@ echo "== implementation playbooks =="
 node scripts/test-playbook.js
 node scripts/test-playbook-commercial.js
 node scripts/test-playbook-completeness.js
+node scripts/test-playbook-generalization.js
 
 echo "== commercial advisory =="
 node scripts/test-commercial-advisory.js

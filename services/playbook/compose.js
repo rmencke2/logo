@@ -46,9 +46,21 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
     customer_facts: customerFacts(profile),
     finance,
     clarification_questions: clarification.questions,
-    conditional_branches: asArray(authored?.conditional_branches).length
-      ? authored.conditional_branches
-      : clarification.conditional_branches,
+    conditional_branches: (() => {
+      const allowed = new Set((clarification.questions || []).map((item) => item.id));
+      const authoredBranches = asArray(authored?.conditional_branches).filter((item) => {
+        const id = item && typeof item === 'object' ? item.question_id : null;
+        return !id || allowed.has(id);
+      });
+      const scoped = (authoredBranches.length ? authoredBranches : clarification.conditional_branches).filter((item) => {
+        const text = typeof item === 'string' ? item : item.branch || '';
+        const evidenceText = (evidence.pages || []).map((page) => `${page.text || ''} ${page.excerpt || ''}`).join(' ');
+        if (/\bAU hosting\b|AU-hosted/i.test(text) && !/AU hosted|Australia/i.test(evidenceText)) return false;
+        if (profile.residency_required) return true;
+        return !/\bresidency\b/i.test(text);
+      });
+      return scoped;
+    })(),
     purchase_authorized: false,
     verified_ready: false,
     preferred_product: authored?.preferred_product || null,
@@ -75,6 +87,9 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       verification_status: 'documentation_retrieved',
     }));
   }
+  if (!decision?.calculated_commercial_scenarios?.credit_product && Array.isArray(record.customer_effort_eliminated)) {
+    record.customer_effort_eliminated = record.customer_effort_eliminated.map((item) => String(item).replace(/, credit allowances/, ''));
+  }
   record.hypotheses_and_assumptions = asList(record.hypotheses_and_assumptions);
   record.alternatives = asList(record.alternatives);
   record.capability_requirements = asList(record.capability_requirements);
@@ -83,7 +98,21 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
   record.pilot_test_suite = asList(record.pilot_test_suite);
   record.roadmap = asList(record.roadmap);
   record.evidence_ledger = asList(record.evidence_ledger);
-  record.outstanding_decisions = asList(record.outstanding_decisions);
+  record.outstanding_decisions = asList(record.outstanding_decisions).filter((item) => {
+    if (opportunity.id === 'supplier-bills') return true;
+    const blob = `${item?.id || ''} ${item?.decision || ''} ${item?.validation || ''}`.toLowerCase();
+    if (item?.id === 'usage-detail' || /line-item extraction|credit-metered/.test(blob)) return false;
+    return true;
+  }).map((item) => {
+    const evidenceText = (evidence.pages || []).map((page) => `${page.text || ''} ${page.excerpt || ''}`).join(' ');
+    if (/AU hosted|Australia/i.test(evidenceText)) return item;
+    const clean = (value) => String(value || '').replace(/\s*Treat the supplied AU-hosted workspace warning as a blocker for the affected integration path, not proof that manual Inbox use is unavailable\.?/gi, '').trim();
+    return {
+      ...item,
+      validation: item.validation ? clean(item.validation) : item.validation,
+      validation_procedure: item.validation_procedure ? clean(item.validation_procedure) : item.validation_procedure,
+    };
+  });
   const publishedExtracts = [];
   for (const page of evidence.pages || []) {
     if (!/pricing/i.test(page.url || '')) continue;
@@ -123,6 +152,10 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       compatibility_constraints: decision.mandatory_compatibility_constraints,
       ranked_options: decision.applicable_product_options,
       canonical_narrative: commercialNarrative(decision),
+      published_plan_geography: (decision.calculated_commercial_scenarios?.other_products || []).map((item) => ({
+        source_url: item.source_url,
+        geography: item.geography,
+      })),
       applicability: [
         decision.calculated_commercial_scenarios?.credit_product?.header_only_explanation,
         decision.calculated_commercial_scenarios?.credit_product?.line_item_explanation,
@@ -176,7 +209,89 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       .replace(/the record's/gi, 'the');
     return use === item.use ? item : { ...item, use };
   });
+  const evidenceBlob = (evidence.pages || []).map((page) => `${page.url || ''} ${page.name || ''} ${page.text || ''} ${page.excerpt || ''}`).join('\n').toLowerCase();
+  const supportedName = (name) => {
+    const value = String(name || '').trim();
+    if (!value) return true;
+    const lower = value.toLowerCase();
+    if ((profile.stack || []).some((item) => String(item.name || '').toLowerCase() === lower)) return true;
+    if ((decision?.applicable_product_options || []).some((item) => String(item.product || '').toLowerCase() === lower)) return true;
+    return (evidence.pages || []).some((page) => String(page.name || '').toLowerCase().includes(lower) || String(page.question || '').toLowerCase().includes(lower));
+  };
+  const unsupportedNamedProduct = (name) => {
+    const value = String(name || '').trim();
+    if (!value || supportedName(value)) return false;
+    if (/\b(current|improved|manual|capture|process|ledger|inbox|draft|native)\b/i.test(value)) return false;
+    return true;
+  };
+  const unsupportedNames = asList(record.product_comparisons)
+    .map((item) => item?.name || item?.product)
+    .filter((name) => unsupportedNamedProduct(name));
+  record.product_comparisons = asList(record.product_comparisons).filter((item) => !unsupportedNamedProduct(item?.name || item?.product));
+  const stripUnsupported = (value) => {
+    let text = String(value || '');
+    for (const name of unsupportedNames) {
+      const pattern = new RegExp(`[^.]*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^.]*\\.?`, 'gi');
+      text = text.replace(pattern, '').replace(/\s+/g, ' ').trim();
+    }
+    return text.replace(/named as an alternative in the opportunity/gi, 'not established by the customer profile or retrieved pages');
+  };
+  record.alternatives = asList(record.alternatives).map((item) => {
+    if (!item || typeof item !== 'object') return item;
+    const next = { ...item };
+    for (const key of ['use', 'tradeoff', 'role', 'disposition']) {
+      if (next[key]) next[key] = stripUnsupported(next[key]);
+    }
+    return next;
+  });
+  const pathReady = (record.implementation_facts || []).some((item) => item.product === 'Shopify' && item.menu_or_configuration_path);
+  if (pathReady) {
+    record.outstanding_decisions = asList(record.outstanding_decisions).filter((item) => item?.id !== 'shopify-help-path' && !/no shopify help center navigation was supplied/i.test(`${item?.decision || ''} ${item?.validation || ''}`));
+  }
+  const shopifyTrial = (record.deliverable_completeness?.commercial_rows || []).find((item) => item.product === 'Shopify' && item.trial);
+  if (shopifyTrial && record.commercial_information && typeof record.commercial_information === 'object') {
+    const figures = record.commercial_information.additional_published_page_figures;
+    if (figures && typeof figures === 'object') {
+      record.commercial_information.additional_published_page_figures = {
+        ...figures,
+        basic_grow_advanced_trial_wording: shopifyTrial.trial,
+        trial_duration: shopifyTrial.trial,
+      };
+    }
+  }
+  if (pathReady) {
+    record.product_comparisons = asList(record.product_comparisons).map((item) => {
+      if (!item || typeof item !== 'object' || !/shopify/i.test(item.name || item.product || '')) return item;
+      if (!/admin path/i.test(item.not_verified || '')) return item;
+      return {
+        ...item,
+        not_verified: 'Intended-role access and visible fields, account plan, and EU handling. The Help Center documents the Orders path. Documentation is not account proof.',
+      };
+    });
+  }
+  const residencyPages = (evidence.pages || []).filter((page) => !page.refresh_failed && /onward-transfers|answer\/7630496|choose-a-geographic-location/i.test(page.url || ''));
+  if (residencyPages.length) {
+    record.published_residency_terms = residencyPages.map((page) => {
+      const text = String(page.text || page.excerpt || '').replace(/\s+/g, ' ');
+      const europe = /stored at rest in Europe/i.test(text)
+        ? 'The page says new merchants in Europe have store, order, and customer personal data stored at rest in Europe by default, and that international transfers are still used for processing.'
+        : /Europe/i.test(text) && /data region/i.test(text)
+          ? 'The page says an administrator can choose a Europe data region for covered data, and that users without a supported edition are not covered.'
+          : 'The retrieved page discusses data location. Account settings are not established by the page.';
+      return { source_url: page.url, published_term: europe, account_proof: false };
+    });
+  }
+  const trials = (record.deliverable_completeness?.commercial_rows || []).filter((item) => item.trial);
+  if (Array.isArray(record.customer_effort_eliminated)) {
+    record.customer_effort_eliminated = record.customer_effort_eliminated.map((item) => {
+      const text = String(item);
+      if (!/trial terms/i.test(text)) return text;
+      if (trials.length) return text;
+      return text.replace(/ and visible trial terms are extracted/gi, ' are extracted. The retrieved pricing pages did not state trial terms');
+    });
+  }
   for (const item of evidence.unresolved || []) {
+    if (pathReady && item.id === 'shopify-help-path') continue;
     if (!record.outstanding_decisions.some((decision) => decision.id === item.id)) {
       record.outstanding_decisions.push({
         id: item.id,

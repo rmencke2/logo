@@ -116,13 +116,17 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
     spent += result.cost_usd || 0;
     calls.push({ stage: 'senior-advisor', cost_usd: result.cost_usd || 0, model: result.model, request_id: result.request_id, latency_ms: result.latency_ms || null });
     authored = result.json || {};
-    fs.mkdirSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t'), { recursive: true });
-    fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t', 'last-advisor-output.json'), JSON.stringify({
+    const advisorDir = opportunityId === 'supplier-bills' ? 'phase-6t' : 'phase-6u';
+    fs.mkdirSync(path.join(ROOT, 'docs', 'assessment', advisorDir), { recursive: true });
+    const advisorPayload = {
       authored,
       cost_usd: result.cost_usd || 0,
       model: result.model,
       request_id: result.request_id,
-    }, null, 2));
+      opportunity_id: opportunityId,
+    };
+    fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', advisorDir, 'last-advisor-output.json'), JSON.stringify(advisorPayload, null, 2));
+    fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', advisorDir, `last-advisor-output-${opportunityId}.json`), JSON.stringify(advisorPayload, null, 2));
     let record = composePlaybook({ authored, ...context, clarification, evidence, decision });
     if (record.workflows?.proposed) record.workflows.proposed.id = opportunityId;
     record.toolkit = { files: ['index.html'], delivery: 'pending' };
@@ -136,13 +140,16 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
       spent += repaired.cost_usd || 0;
       calls.push({ stage: 'repair', cost_usd: repaired.cost_usd || 0, model: repaired.model, request_id: repaired.request_id });
       authored = repaired.json || {};
-      fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t', 'last-advisor-output.json'), JSON.stringify({
+      const repairedPayload = {
         authored,
         cost_usd: repaired.cost_usd || 0,
         model: repaired.model,
         request_id: repaired.request_id,
         stage: 'repair',
-      }, null, 2));
+        opportunity_id: opportunityId,
+      };
+      fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', advisorDir, 'last-advisor-output.json'), JSON.stringify(repairedPayload, null, 2));
+      fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', advisorDir, `last-advisor-output-${opportunityId}.json`), JSON.stringify(repairedPayload, null, 2));
       record = composePlaybook({ authored, ...context, clarification, evidence, decision });
       if (record.workflows?.proposed) record.workflows.proposed.id = opportunityId;
       record.toolkit = { files: ['index.html'], delivery: 'pending' };
@@ -202,7 +209,12 @@ function finish(record, failures, meta) {
 }
 
 function writePlaybook(outDir, result) {
-  fs.mkdirSync(path.join(outDir, 'toolkit'), { recursive: true });
+  const toolkitDir = path.join(outDir, 'toolkit');
+  fs.mkdirSync(toolkitDir, { recursive: true });
+  const keep = new Set(['index.html', ...(result.toolkit.assets || []).map((asset) => asset.file)]);
+  for (const name of fs.readdirSync(toolkitDir)) {
+    if (!keep.has(name)) fs.unlinkSync(path.join(toolkitDir, name));
+  }
   const stem = `${result.record.company_name.replace(/\s+/g, '-')}-${result.record.opportunity_id}-playbook`;
   fs.writeFileSync(path.join(outDir, `${stem}.json`), JSON.stringify(result.record, null, 2));
   fs.writeFileSync(path.join(outDir, `${stem}.md`), result.markdown);

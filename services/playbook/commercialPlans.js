@@ -68,6 +68,72 @@ function parsePublishedMonthlyAmount(text) {
   return match ? money(match[1]) : null;
 }
 
+function publishedAddOns(text, url) {
+  const blob = String(text || '').replace(/\s+/g, ' ');
+  const addOns = [];
+  if (/intercom\.com\/pricing/i.test(url)) {
+    const fin = blob.match(/\$\s*0\.99\s*per outcome/i);
+    if (fin) addOns.push('Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.');
+    const copilotAnnual = blob.match(/Copilot[\s\S]{0,280}?\$\s*([0-9]+(?:\.[0-9]+)?)\s*per teammate\/mo/i);
+    const copilotMonthly = blob.match(/\$\s*([0-9]+(?:\.[0-9]+)?)\s*per agent\/month billed monthly/i);
+    if (copilotAnnual) {
+      const monthly = copilotMonthly ? `, or $${copilotMonthly[1]} per agent/month billed monthly` : '';
+      addOns.push(`Copilot unlimited usage: $${copilotAnnual[1]} per teammate/month on the retrieved display${monthly}. Free included usage is stated separately on the same page.`);
+    }
+  }
+  return addOns;
+}
+
+function parsePublishedSeatPlans(text, options = {}) {
+  const blob = String(text || '');
+  const plans = [];
+  const shopify = [...blob.matchAll(/(Basic|Grow|Advanced)\s+\$\s*([0-9]+(?:\.[0-9]+)?)\s*\/mo\s+\$\s*([0-9]+(?:\.[0-9]+)?)\s*\/mo/gi)];
+  if (shopify.length) {
+    const plans = [];
+    for (const match of shopify) {
+      if (plans.some((plan) => plan.name.toLowerCase() === match[1].toLowerCase())) continue;
+      plans.push({
+        name: match[1],
+        monthly_amount: money(match[3]),
+        yearly_monthly_equivalent: money(match[2]),
+        currency: options.currency || 'USD',
+        geography: options.geography || 'unspecified',
+        billing_period: 'month',
+        status: 'published_page_reference_not_a_contract',
+      });
+    }
+    return plans;
+  }
+  const intercom = [...blob.matchAll(/##\s*(Essential|Advanced|Expert)[\s\S]{0,240}?\$\s*([0-9]+(?:\.[0-9]+)?)(?:\$\s*([0-9]+(?:\.[0-9]+)?))?per seat\/mo/gi)];
+  if (intercom.length) {
+    return intercom.map((match) => ({
+      name: match[1],
+      monthly_amount: money(match[2]),
+      promotional_monthly_amount: match[3] ? money(match[3]) : null,
+      currency: options.currency || 'USD',
+      geography: options.geography || 'unspecified',
+      billing_period: /pay annually/i.test(blob) ? 'pay_annually_display' : 'month',
+      seats: 1,
+      status: 'published_page_reference_not_a_contract',
+    }));
+  }
+  const pattern = /(Plus|Business|Free)\s+\$\s*([0-9]+(?:\.[0-9]+)?)\s*per seat\s*\/\s*month/gi;
+  for (const match of blob.matchAll(pattern)) {
+    const name = match[1];
+    if (plans.some((plan) => plan.name.toLowerCase() === name.toLowerCase())) continue;
+    plans.push({
+      name,
+      monthly_amount: money(match[2]),
+      currency: options.currency || 'USD',
+      geography: options.geography || 'unspecified',
+      billing_period: 'month',
+      seats: 1,
+      status: 'published_page_reference_not_a_contract',
+    });
+  }
+  return plans;
+}
+
 function parseSeatOrDocumentPlans(text, options = {}) {
   const blob = String(text || '');
   const plans = [];
@@ -231,6 +297,21 @@ function plansFromEvidence(pages, options = {}) {
       });
       continue;
     }
+    const seatPlans = /shopify\.com\/pricing|intercom\.com\/pricing|notion\.com\/pricing/i.test(url)
+      ? parsePublishedSeatPlans(text, { currency, geography })
+      : [];
+    if (seatPlans.length) {
+      products.push({
+        product: page.name || url,
+        source_url: url,
+        model: 'subscription',
+        currency,
+        geography,
+        plans: seatPlans,
+        additional_costs: publishedAddOns(text, url),
+      });
+      continue;
+    }
     const other = parseSeatOrDocumentPlans(text, {
       name: page.name || 'published plan',
       currency,
@@ -267,6 +348,7 @@ module.exports = {
   parseVolume,
   parseCreditPlans,
   parseSeatOrDocumentPlans,
+  parsePublishedSeatPlans,
   parsePublishedMonthlyAmount,
   creditsRequired,
   selectLowestEligibleTier,

@@ -15,6 +15,13 @@ const RESTRICTION_PATTERNS = [
     test: (text) => /to quickbooks online,\s*automatically|publish(?:es)?\s+automatically\s+to/i.test(text),
     restriction: 'The page documents automatic publish. A person must still hold every ledger write.',
   },
+  {
+    id: 'automatic-customer-reply',
+    plan: null,
+    capability: 'human_approval',
+    test: (text, page) => /fin-ai-agent/i.test(page?.url || '') && /fin ai agent/i.test(text) && /(answers|generates a response|24\/7|handover)/i.test(text),
+    restriction: 'The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.',
+  },
 ];
 
 function pageText(page) {
@@ -27,13 +34,23 @@ function productFromPage(page) {
   if (url.includes('dext.com') || url.includes('help.dext.com')) return 'Dext';
   if (url.includes('hubdoc')) return 'Hubdoc';
   if (url.includes('quickbooks') || url.includes('intuit.com')) return 'QuickBooks Online';
+  if (url.includes('shopify.com') || url.includes('shopify.dev')) return 'Shopify';
+  if (url.includes('support.google.com/mail') || url.includes('mail.google.com')) return 'Gmail';
+  if (url.includes('intercom.com')) return 'Intercom';
+  if (url.includes('notion.com') || url.includes('notion.so')) return 'Notion';
   return page?.name || 'unknown product';
+}
+
+function integrationFor(product) {
+  if (product === 'QuickBooks Online') return 'native';
+  if (['AutoEntry', 'Dext', 'Hubdoc'].includes(product)) return 'QuickBooks Online';
+  return 'native';
 }
 
 function officialRestrictionSource(page) {
   const url = String(page?.url || '');
   if (/\/community\/|\/blog\/|\/experts\//i.test(url)) return false;
-  return /^https:\/\/(help\.|support\.|www\.)?(autoentry\.com|dext\.com|hubdoc\.com|quickbooks\.intuit\.com|intuit\.com)/i.test(url);
+  return /^https:\/\/(help\.|support\.|www\.)?(autoentry\.com|dext\.com|hubdoc\.com|quickbooks\.intuit\.com|intuit\.com|shopify\.com|shopify\.dev|intercom\.com|notion\.com|notion\.so|google\.com)/i.test(url);
 }
 
 function extractRestrictions(pages) {
@@ -45,14 +62,16 @@ function extractRestrictions(pages) {
       if (rule.plan === 'Simple Start') {
         const near = new RegExp(`simple start[\\s\\S]{0,180}(cannot|can't|unable|must be marked as paid|hides bill|not available)|(cannot|can't|unable|must be marked as paid|hides bill|not available)[\\s\\S]{0,180}simple start`, 'i');
         if (!near.test(text)) continue;
-      } else if (!rule.test(text)) continue;
+      } else if (!rule.test(text, page)) continue;
       found.push({
         id: rule.id,
         product: productFromPage(page),
-        integration: productFromPage(page) === 'QuickBooks Online' ? 'native' : 'QuickBooks Online',
+        integration: integrationFor(productFromPage(page)),
         required_subscription_plan: rule.plan,
         documented_restriction: rule.restriction,
-        required_permissions: 'A person reviews and completes the ledger write.',
+        required_permissions: rule.id === 'automatic-customer-reply'
+          ? 'A person reviews and sends every customer reply.'
+          : 'A person reviews and completes the ledger write.',
         source_url: page.url,
         excerpt: String(page.excerpt || page.text || '').slice(0, 400),
         verification_status: 'documentation_retrieved',
@@ -75,7 +94,19 @@ function capabilityTrace({ capability, product, pages, restrictions, customerPla
     if (capability === 'extract_document_data' && /(extract|capture|upload|ocr)/.test(text)) {
       supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
     }
-    if (capability === 'human_approval' && /(review|approv)/.test(text)) {
+    if (capability === 'retrieve_orders' && /(\borders\b|fulfillment)/.test(text)) {
+      supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
+    }
+    if (capability === 'search_help_articles' && /(article|help center|search|knowledge)/.test(text)) {
+      supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
+    }
+    if (capability === 'draft_email' && /(draft|compose)/.test(text)) {
+      supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
+    }
+    if (capability === 'list_support_conversations' && /(inbox|conversation|reply)/.test(text)) {
+      supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
+    }
+    if (capability === 'human_approval' && /(review|approv|send|draft)/.test(text)) {
       supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
     }
   }
@@ -95,7 +126,9 @@ function capabilityTrace({ capability, product, pages, restrictions, customerPla
   else if (supporting.length) verification_status = 'documentation_supported_account_untested';
   return {
     applicable_product: product,
-    integration: product === 'QuickBooks Online' ? 'native' : 'QuickBooks Online',
+    integration: product === 'QuickBooks Online' || ['AutoEntry', 'Dext', 'Hubdoc'].includes(product)
+      ? (product === 'QuickBooks Online' ? 'native' : 'QuickBooks Online')
+      : 'native',
     capability,
     required_subscription_plan: conflicting.find((item) => item.required_subscription_plan)?.required_subscription_plan || null,
     documented_restrictions: conflicting.map((item) => item.documented_restriction),
@@ -128,4 +161,5 @@ module.exports = {
   capabilityTrace,
   applyRestrictionsToMatch,
   productFromPage,
+  integrationFor,
 };

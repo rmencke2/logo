@@ -35,6 +35,8 @@ function textOf(value) {
 function humanGate(value) {
   if (value === 'ledger_post') return 'a person posts the ledger';
   if (value === 'no_refund_no_order_edit') return 'a person handles refunds and order edits';
+  if (value === 'person_sends') return 'a person sends every reply';
+  if (value === 'seller_saves') return 'a person saves the note';
   return value || 'a person approves the consequential action';
 }
 
@@ -44,13 +46,17 @@ function forbiddenLabel(value) {
     auto_send: 'automatic send',
     auto_refund: 'automatic refund',
     auto_order_edit: 'automatic order edit',
+    payment_data: 'payment data in prompts',
   })[value] || value;
 }
 
 function workloadLine(record) {
   const workflow = (record.customer_facts?.workflows || [])[0];
   if (!workflow) return '';
-  return `**Confirmed workload.** ${workflow.statement} ${workflow.hours_per_week} hours a week at $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}.`;
+  const hours = workflow.hours_are_total
+    ? `${workflow.hours_per_week} hours a week in total`
+    : (workflow.people > 1 ? `${workflow.hours_per_week} hours a week each` : `${workflow.hours_per_week} hours a week`);
+  return `**Confirmed workload.** ${workflow.statement} ${hours} at $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}.`;
 }
 
 function money(value) {
@@ -153,7 +159,9 @@ function capabilityLines(value) {
 function workflowCurrent(value) {
   if (value == null) return '';
   if (typeof value === 'string') return value;
-  return value.description || value.label || textOf(value);
+  if (value.description || value.label) return value.description || value.label;
+  const bits = [value.confirmed, value.not_observed].filter(Boolean);
+  return bits.length ? bits.join(' ') : textOf(value);
 }
 
 function configurationLines(value) {
@@ -162,7 +170,7 @@ function configurationLines(value) {
   if (typeof value !== 'object') return [String(value)];
   const lines = [];
   if (Array.isArray(value.native)) {
-    lines.push('Native QuickBooks Online path:');
+    lines.push(value.native_label || 'Native QuickBooks Online path:');
     lines.push(...value.native);
   }
   if (Array.isArray(value.field_map)) {
@@ -200,6 +208,11 @@ function approvalLines(value) {
   }
   if (value.forbidden_actions) lines.push(`Forbidden actions: ${value.forbidden_actions}`);
   if (Array.isArray(value.rules)) lines.push(...value.rules.map((item) => textOf(item)));
+  if (value.responsible_sender) lines.push(`Responsible sender: ${value.responsible_sender}`);
+  if (Array.isArray(value.restricted_case_handling)) {
+    lines.push('Restricted cases:');
+    lines.push(...value.restricted_case_handling.map((item) => textOf(item)));
+  }
   return lines.length ? lines : [textOf(value)];
 }
 
@@ -207,10 +220,16 @@ function measurementLines(value) {
   if (value == null) return [];
   if (typeof value === 'string') return [value];
   const lines = [];
-  if (value.comparison_design) lines.push(value.comparison_design);
-  for (const metric of value.metrics || []) {
+  if (value.comparison_design || value.design) lines.push(value.comparison_design || value.design);
+  const rawMetrics = value.metrics;
+  const metricList = Array.isArray(rawMetrics)
+    ? rawMetrics
+    : rawMetrics && typeof rawMetrics === 'object'
+      ? Object.entries(rawMetrics).map(([name, definition]) => ({ name, definition }))
+      : [];
+  for (const metric of metricList) {
     if (typeof metric === 'string') lines.push(metric);
-    else lines.push(`${metric.name}: ${metric.definition || ''}`.trim());
+    else lines.push(`${metric.name}: ${metric.definition || metric.method || ''}`.trim());
   }
   return lines.length ? lines : [humanHypothesis(value)];
 }
@@ -225,6 +244,10 @@ function goNoGoLines(value) {
     go_to_continue: 'Go to continue',
     no_go: 'No-go',
     purchase_gate: 'Purchase gate',
+    now: 'Now',
+    live_pilot_gate: 'Live pilot gate',
+    expansion_gate: 'Expansion gate',
+    fallback: 'Fallback',
   };
   const lines = [];
   for (const [key, label] of Object.entries(labels)) {
@@ -238,7 +261,7 @@ function outstandingLine(item) {
   const rawTitle = item.decision || labelOf(item.id).replace(/-/g, ' ');
   const title = rawTitle ? rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1) : rawTitle;
   const owner = item.owner ? ` Owner: ${labelOf(item.owner)}.` : '';
-  const validation = item.validation ? ` ${item.validation}` : '';
+  const validation = item.validation || item.validation_procedure ? ` ${item.validation || item.validation_procedure}` : '';
   return `${title}.${owner}${validation}`.replace(/\.\./g, '.');
 }
 
@@ -268,6 +291,7 @@ function billingLabel(value) {
   return ({
     month: 'Monthly',
     year_billed_or_shown_monthly: 'Annual plan shown as a monthly amount',
+    pay_annually_display: 'Pay annually display on the retrieved page',
   })[value] || labelOf(value);
 }
 
@@ -295,9 +319,10 @@ function implementationMarkdown(facts) {
 function checklistLine(item) {
   if (typeof item === 'string') return item;
   const owner = item.owner ? `${item.owner}: ` : '';
-  const task = item.task || item.step || item.action || '';
+  const task = item.task || item.step || item.action || item.instruction || '';
+  const area = item.area ? `${item.area}: ` : '';
   const done = item.done_when ? ` Done when: ${item.done_when}` : '';
-  return `${owner}${task}${done}`.trim();
+  return `${owner}${area}${task}${done}`.trim();
 }
 
 function testLine(item) {
@@ -333,7 +358,7 @@ function renderMarkdown(record) {
     '',
     `**Status.** ${statusLabel(record.recommendation_status)}. ${record.implementation_ready ? 'The next action can start.' : ''} Purchase authorized: no.`.replace(/\s+/g, ' '),
     '',
-    base ? `**Planning value.** Using a labeled ${percent(base.eligible_share)} eligible-workload assumption and a labeled ${percent(base.recovery_share)} recovery assumption, base recoverable bill capacity is ${money(base.monthly_usd)} a month. That figure is capacity, not cash savings.` : '',
+    base ? `**Planning value.** Using a labeled ${percent(base.eligible_share)} eligible-workload assumption and a labeled ${percent(base.recovery_share)} recovery assumption, base recoverable ${record.opportunity_id === 'supplier-bills' ? 'bill ' : ''}capacity is ${money(base.monthly_usd)} a month. That figure is capacity, not cash savings.` : '',
     '',
     '## 2. Clarification questions',
     '',
@@ -349,7 +374,10 @@ function renderMarkdown(record) {
     '',
     '### Confirmed facts',
     '',
-    list((record.customer_facts?.workflows || []).map((workflow) => `${workflow.statement} Hours: ${workflow.hours_per_week}. Rate: $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}. Human gate: ${humanGate(workflow.human_gate)}.`)),
+    list((record.customer_facts?.workflows || []).map((workflow) => {
+      const scope = workflow.id && workflow.id !== record.opportunity_id ? ' Outside this playbook.' : '';
+      return `${workflow.statement} Hours: ${workflow.hours_per_week}. Rate: $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}. Human gate: ${humanGate(workflow.human_gate)}.${scope}`;
+    })),
     list([
       `Company: ${record.customer_facts?.company_name}`,
       record.customer_facts?.industry ? `Industry: ${record.customer_facts.industry}.` : '',
@@ -378,7 +406,11 @@ function renderMarkdown(record) {
     '',
     '### Alternatives',
     '',
-    list(record.alternatives, (item) => (item.option || item.name ? `${item.option || item.name}: ${item.use || item.role || ''}` : textOf(item))),
+    list(record.alternatives, (item) => {
+      const name = item.option || item.name || item.path;
+      const detail = item.use || item.role || item.tradeoff || item.disposition || '';
+      return name ? `${name}: ${detail}` : textOf(item);
+    }),
     '',
     '## 5. Capability requirements and product comparison',
     '',
@@ -392,11 +424,13 @@ function renderMarkdown(record) {
     '',
     '| Product | Applicability | Published plans or quote rule | Trial and billing | Source |',
     '|---|---|---|---|---|',
-    ...asArray(record.deliverable_completeness?.commercial_rows).map((item) => `| ${item.product} | ${applicabilityLabel(item.applicability)} | ${[(item.plans || []).map((plan) => String(plan).replace(/\.$/, '')).join('; '), (item.add_ons || []).length ? `Published add-ons, not the core practice price: ${(item.add_ons || []).join('; ')}` : '', item.note].filter(Boolean).join('. ')} | ${[String(item.trial || '').replace(/\.$/, ''), billingLabel(item.billing_period)].filter(Boolean).map((part, index) => (index === 0 && part && !/[.!?]$/.test(part) ? `${part}.` : part)).join(' ')} | ${item.source_url ? `[Official page](${item.source_url})` : ''} |`),
+    ...asArray(record.deliverable_completeness?.commercial_rows).map((item) => `| ${item.product} | ${applicabilityLabel(item.applicability)} | ${[(item.plans || []).map((plan) => String(plan).replace(/\.$/, '')).join('; '), (item.add_ons || []).length ? `${/dext/i.test(item.product) ? 'Published add-ons, not the core practice price' : 'Published add-ons, not the core plan price'}: ${(item.add_ons || []).join('; ')}` : '', item.note].filter(Boolean).join('. ')} | ${[String(item.trial || '').replace(/\.$/, ''), billingLabel(item.billing_period)].filter(Boolean).map((part, index) => (index === 0 && part && !/[.!?]$/.test(part) ? `${part}.` : part)).join(' ')} | ${item.source_url ? `[Official page](${item.source_url})` : ''} |`),
     '',
     list(record.commercial_information?.canonical_narrative, (item) => item),
     '',
-    asArray(record.commercial_information?.canonical_narrative).some((item) => /Simple Start cannot publish|automatic publish/i.test(item))
+    list(record.published_residency_terms, (item) => `${item.published_term} Source: ${item.source_url}. This is documentation, not account proof.`),
+    '',
+    asArray(record.commercial_information?.canonical_narrative).some((item) => /Simple Start cannot publish|automatic publish|Fin answering/i.test(item))
       ? ''
       : list(record.deliverable_completeness?.restrictions, (item) => `${item.product}: ${item.documented_restriction} Required plan: ${item.required_subscription_plan || 'none stated'}. Source: ${item.source_url}`),
     '',
@@ -461,7 +495,7 @@ function renderMarkdown(record) {
     '',
     list(goNoGoLines(record.go_no_go)),
     '',
-    list(record.roadmap, (item) => (item.days ? `Days ${item.days}: ${item.deliverable || textOf(item)}` : textOf(item))),
+    list(record.roadmap, (item) => (item.days ? `Days ${item.days}: ${item.deliverable || item.focus || item.milestone || textOf(item)}` : textOf(item))),
     '',
     '## 12. Evidence ledger and outstanding decisions',
     '',
@@ -587,6 +621,7 @@ function diagramKind(kind) {
   return ({
     start: 'Start',
     path: 'Starting path',
+    next_path: 'Next path',
     approval: 'Human approval',
     condition: 'Condition',
     restriction: 'Restriction',

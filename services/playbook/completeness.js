@@ -2,7 +2,7 @@
 
 const { extractImplementationFacts } = require('./implementation');
 
-const IRRELEVANT_URL = /\/community\/|\/experts\/|quickbooks-desktop|enter-bills-inventory|\/all-topics\/|transfer-billing-accountant|create-multiple-bills/i;
+const IRRELEVANT_URL = /\/community\/|\/experts\/|quickbooks-desktop|enter-bills-inventory|\/all-topics\/|transfer-billing-accountant|create-multiple-bills|\/pos\/pricing|edit-orders|answer\/11930385/i;
 
 function pageText(page) {
   return String(page?.text || page?.excerpt || '')
@@ -13,6 +13,21 @@ function pageText(page) {
 function money(value) {
   if (value == null || Number.isNaN(Number(value))) return null;
   return Number(value);
+}
+
+function staffLimitNote(pages, url) {
+  const page = (pages || []).find((item) => item.url === url);
+  const text = pageText(page);
+  const limits = [];
+  if (/Grow[\s\S]{0,280}Up to 5 staff accounts/i.test(text)) limits.push('Grow: up to 5 staff accounts');
+  if (/Advanced[\s\S]{0,280}Up to 15 staff accounts/i.test(text)) limits.push('Advanced: up to 15 staff accounts');
+  if (/Plus[\s\S]{0,280}Unlimited staff accounts/i.test(text)) limits.push('Plus: unlimited staff accounts');
+  if (limits.length) {
+    return `Published staff-account limits on the pricing page: ${limits.join('; ')}. The Basic staff-account limit was not isolated in the retrieved text. Current plan is unknown. Confirm the account edition and whether the published limit covers the people who need access.`;
+  }
+  const match = text.match(/up to\s+(\d+)\s+staff accounts/i);
+  if (!match) return '';
+  return `The pricing page states up to ${match[1]} staff accounts. The retrieved text does not isolate which plan that limit belongs to. Confirm the account edition.`;
 }
 
 function trialFromPages(pages, pattern) {
@@ -28,6 +43,12 @@ function trialFromPages(pages, pattern) {
     return { text: ['Trial includes 25 free credits.', ...extras].join(' '), source_url: page.url };
   }
   if (/14[- ]day/i.test(text) && /no card/i.test(text)) return { text: '14-day trial, no card required.', source_url: page.url };
+  if (/14[- ]day/i.test(text) && /no credit card|cardless/i.test(text)) {
+    return { text: '14-day trial. The retrieved page says the trial is cardless or needs no credit card.', source_url: page.url };
+  }
+  if (/try 3 days free/i.test(text) && /\$1\/month for 3 months/i.test(text)) {
+    return { text: 'Try 3 days free, then $1/month for 3 months.', source_url: page.url };
+  }
   if (/30[- ]day trial/i.test(text)) return { text: '30-day trial, no credit card required.', source_url: page.url };
   return null;
 }
@@ -48,7 +69,7 @@ function claimFor(page, decision) {
 
 function filterDecisionEvidence(decision) {
   if (!decision) return decision;
-  const keepUrl = (url) => url && !IRRELEVANT_URL.test(url);
+  const keepUrl = (url) => url && !IRRELEVANT_URL.test(String(url).replace(/&amp;/g, '&'));
   const traces = (decision.capability_traces || []).map((trace) => ({
     ...trace,
     source_evidence: (trace.source_evidence || []).filter(keepUrl),
@@ -70,9 +91,9 @@ function customerEvidence(pages, decision) {
   ].filter(Boolean));
   const kept = [];
   for (const page of pages || []) {
-    if (!page.url || IRRELEVANT_URL.test(page.url)) continue;
+    if (!page.url || page.refresh_failed || IRRELEVANT_URL.test(page.url)) continue;
     const material = cited.has(page.url)
-      || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial/i.test(page.url);
+      || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial|shopify\.com|shopify\.dev|intercom\.com|notion\.com|support\.google\.com\/mail|support\.google\.com\/a\/|knowledge\.workspace\.google\.com|onward-transfers/i.test(page.url);
     if (!material) continue;
     kept.push({
       url: page.url,
@@ -190,6 +211,36 @@ function applicableCommercialRows(decision, pages, commercial) {
       note: 'Public reference only. Not a purchase candidate until a hold setting is shown.',
     });
   }
+  const known = new Set(rows.map((row) => row.product));
+  for (const product of decision?.calculated_commercial_scenarios?.other_products || []) {
+    const url = product.source_url || '';
+    const name = /shopify\.com\/pricing/i.test(url) ? 'Shopify'
+      : /intercom\.com\/pricing/i.test(url) ? 'Intercom'
+        : /notion\.com\/pricing/i.test(url) ? 'Notion'
+          : null;
+    if (!name || known.has(name) || !(product.plans || []).length) continue;
+    rows.push({
+      product: name,
+      applicability: 'incumbent_published_reference',
+      plans: (product.plans || []).map((plan) => {
+        const yearly = plan.yearly_monthly_equivalent != null ? `, or $${plan.yearly_monthly_equivalent} per month on the yearly view` : '';
+        const promo = plan.promotional_monthly_amount != null ? `. Promotional display $${plan.promotional_monthly_amount} is not the regular seat price` : '';
+        const period = plan.billing_period === 'pay_annually_display' ? 'month' : (plan.billing_period || 'month');
+        return `${plan.name}: $${plan.monthly_amount} per ${period}${plan.seats ? ' per seat' : ''}${yearly}${promo}`;
+      }),
+      usage: 'Current plan is unknown. These are published prices, not a recommendation to change plan.',
+      sizing: [],
+      trial: trialFromPages(pages, new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'))?.text || null,
+      billing_period: product.plans[0]?.billing_period || 'month',
+      add_ons: product.additional_costs || [],
+      source_url: url,
+      note: [
+        'Test the existing account without a plan change. A promotional price is not the regular plan price.',
+        staffLimitNote(pages, url),
+        product.geography && !/^US$/i.test(product.geography) ? `Price geography: ${product.geography}.` : '',
+      ].filter(Boolean).join(' '),
+    });
+  }
   return rows;
 }
 
@@ -251,30 +302,41 @@ function laterComparison(record, decision, commercialRows) {
 
 function decisionDiagram(decision, record, later) {
   const options = decision?.applicable_product_options || [];
-  const incumbent = options.find((item) => item.rank_class === 'incumbent');
+  const incumbents = options.filter((item) => item.rank_class === 'incumbent');
+  const incumbent = incumbents[0];
   const specialists = options.filter((item) => item.rank_class === 'published_specialist' || item.rank_class === 'quote_specialist');
   const held = options.filter((item) => item.rank_class === 'held_later' || item.status === 'held_later');
   const manual = options.find((item) => item.rank_class === 'manual');
   const ceiling = later?.hubdoc_ceiling;
+  const billWorkflow = (decision?.mandatory_compatibility_constraints || []).some((item) => item.required_subscription_plan === 'Simple Start')
+    || /quickbooks/i.test(incumbent?.product || '');
+  const approval = billWorkflow
+    ? 'Human approval checkpoint: a person reviews every draft and completes every ledger write.'
+    : 'Human approval checkpoint: a person reviews every draft and completes every consequential action.';
   const branches = [
     { id: 'start', label: 'Start with the improved manual baseline and record the current plan, role, and sample timing.', kind: 'start' },
     { id: 'incumbent', label: incumbent ? `Test ${incumbent.product} first. ${incumbent.rationale || incumbent.reason}` : 'Test the current software path first.', kind: 'path' },
-    { id: 'approval', label: 'Human approval checkpoint: a person reviews every draft and completes every ledger write.', kind: 'approval' },
+    ...(incumbents[1] ? [{ id: 'incumbent-next', label: `Then test ${incumbents[1].product}. ${incumbents[1].rationale || incumbents[1].reason}`, kind: 'next_path' }] : []),
+    { id: 'approval', label: approval, kind: 'approval' },
     {
       id: 'native-success',
-      when: 'If the incumbent path creates a reviewable unpaid bill and measured time falls',
+      when: billWorkflow
+        ? 'If the incumbent path creates a reviewable unpaid bill and measured time falls'
+        : 'If the incumbent path produces a reviewable draft and measured time falls',
       label: 'Continue a narrow pilot and buy nothing.',
       kind: 'condition',
     },
-    {
+    ...(billWorkflow ? [{
       id: 'plan-block',
       when: 'If the plan is Simple Start',
       label: 'Do not use a specialist whose official page blocks unpaid-bill publish.',
       kind: 'restriction',
-    },
+    }] : []),
     {
       id: 'specialist-branch',
-      when: 'If the incumbent path fails and the plan permits unpaid-bill publish',
+      when: billWorkflow
+        ? 'If the incumbent path fails and the plan permits unpaid-bill publish'
+        : 'If the incumbent path fails',
       label: specialists.length
         ? 'Evaluate the specialists in the comparison order.'
         : 'Stay with the improved manual process until a documented specialist path exists.',

@@ -126,6 +126,118 @@ function extractImplementationFacts(pages) {
     }));
   }
 
+  const gmail = findPage(pages, /support\.google\.com\/mail\/answer\/9259768/i);
+  const gmailText = pageText(gmail);
+  if (gmail && /draft/i.test(gmailText) && /save/i.test(gmailText)) {
+    facts.push(procedure({
+      product: 'Gmail',
+      feature: 'Draft before send',
+      supported_operation: 'Save a reply draft for a person to send',
+      menu_or_configuration_path: 'Gmail Drafts. A person opens the draft and sends it.',
+      prerequisites: ['A person remains the sender', 'No automatic send'],
+      setup_instructions: [
+        'Write the reply in Gmail and leave it in Drafts. Official help says Gmail automatically saves messages being worked on in Drafts.',
+        'A person reviews the draft against the source record.',
+        'A person sends the message. Do not enable an automatic send.',
+      ],
+      expected_result: 'A saved draft. No customer message leaves until a person sends it.',
+      limitations: ['Documentation is not proof of this customer mailbox.'],
+      human_approval: 'A person reviews the draft and sends the reply.',
+      validation: ['Confirm the message stays in Drafts before send', 'Confirm a person is the sender'],
+      source_url: gmail.url,
+    }));
+  }
+
+  const inbox = findPage(pages, /intercom\.com\/help\/.*inbox-explained/i)
+    || findPage(pages, /intercom\.com\/help\/.*6258745/i);
+  const inboxText = pageText(inbox);
+  const copilot = findPage(pages, /intercom\.com\/help\/.*ai-features-available-in-the-inbox/i)
+    || findPage(pages, /intercom\.com\/help\/.*6955446/i);
+  const copilotText = pageText(copilot);
+  if (inbox && /reply/i.test(inboxText)) {
+    const steps = [
+      'Open the conversation in the Intercom Inbox.',
+      'Prepare the reply in the Inbox composer. Do not send it yet.',
+    ];
+    if (copilot && /copilot/i.test(copilotText) && /draft/i.test(copilotText)) {
+      steps.push('Leave Copilot off for the first dry run. Validate Copilot separately, and only then review a Copilot draft against the source article before any send.');
+    }
+    steps.push('A person sends the reply. Leave automatic customer answers off.');
+    facts.push(procedure({
+      product: 'Intercom',
+      feature: 'Inbox reply draft',
+      supported_operation: 'Draft a support reply for a person to send',
+      menu_or_configuration_path: 'Intercom Inbox → open the conversation → composer → person sends',
+      prerequisites: ['A named sender', 'Automatic customer replies left off'],
+      setup_instructions: steps,
+      expected_result: 'A reviewable draft in the Inbox. No customer reply is sent until a person acts.',
+      limitations: ['The Inbox page documents replies and Copilot drafts. It does not prove this workspace setting.'],
+      human_approval: 'A person reviews the draft and sends the reply.',
+      validation: ['Confirm no send before approval', 'Confirm refund or payment-data requests stay in the exception queue'],
+      source_url: inbox.url,
+    }));
+  }
+
+  const notionSearch = findPage(pages, /notion\.com\/help\/search/i);
+  const notionText = pageText(notionSearch);
+  if (notionSearch && /search/i.test(notionText)) {
+    facts.push(procedure({
+      product: 'Notion',
+      feature: 'Workspace search',
+      supported_operation: 'Search existing pages for the approved answer',
+      menu_or_configuration_path: 'Notion search for pages and content',
+      prerequisites: ['An allowlisted workspace or page set', 'No payment data in the search prompt'],
+      setup_instructions: [
+        'Search the approved Notion pages for the customer question.',
+        'Copy only the matching approved passage into the draft.',
+        'If no approved page matches, stop and send the ticket to a person.',
+      ],
+      expected_result: 'A cited internal page, or an exception if no approved page matches.',
+      limitations: ['Search documentation is not proof of this workspace content.'],
+      human_approval: 'A person confirms the cited page before the reply is sent.',
+      validation: ['Confirm the draft cites an approved page', 'Confirm payment data is absent from the prompt'],
+      source_url: notionSearch.url,
+    }));
+  }
+
+  const shopifyHelp = findPage(pages, /help\.shopify\.com\/.*(?:managing-orders|manage-orders)/i);
+  const shopifyHelpText = pageText(shopifyHelp);
+  const shopifyOrder = findPage(pages, /shopify\.dev\/docs\/api\/.*order/i);
+  const shopifyText = pageText(shopifyOrder);
+  const shopifyPathDocumented = Boolean(shopifyHelp
+    && /shopify admin/i.test(shopifyHelpText)
+    && /orders/i.test(shopifyHelpText)
+    && /fulfillment status/i.test(shopifyHelpText)
+    && /order details/i.test(shopifyHelpText));
+  if ((shopifyOrder && /fulfillment_status/i.test(shopifyText)) || shopifyPathDocumented) {
+    facts.push(procedure({
+      product: 'Shopify',
+      feature: 'Order status lookup',
+      supported_operation: 'Read order and fulfillment status. Do not edit the order.',
+      menu_or_configuration_path: shopifyPathDocumented
+        ? 'Shopify admin → Orders → search the order → view order details and fulfillment status'
+        : null,
+      prerequisites: ['Read-only order access', 'Refunds and order edits stay with a person'],
+      setup_instructions: [
+        shopifyPathDocumented
+          ? 'Open Orders in the Shopify admin. Search for the order by order number, customer name, or product details, then view the order details and fulfillment status.'
+          : 'Look up the order in the current Shopify store. The official order resource documents fulfillment_status and financial_status.',
+        'Copy only the status fields needed for the reply.',
+        'Do not refund, edit, or cancel the order from this workflow.',
+        shopifyPathDocumented
+          ? 'Confirm the intended support role can open Orders and see status. Documentation is not account proof.'
+          : 'If the Shopify admin path was not retrieved, record the path during the account check. Do not invent it.',
+      ],
+      expected_result: 'A status answer drafted from the order record. No order change.',
+      limitations: shopifyPathDocumented
+        ? ['The Help Center page documents the Orders page, search, and order details. It does not prove this store role can see those fields.', 'The same page also documents order edits. This workflow does not use that edit path.']
+        : ['Shopify Help Center pages returned no retrieved admin path in this run.', 'Developer field names are not a support-person click path.'],
+      human_approval: 'A person reviews the status reply and handles any refund or order edit.',
+      validation: ['Confirm the reply matches the order status', 'Confirm no refund or order edit occurred'],
+      source_url: shopifyPathDocumented ? shopifyHelp.url : shopifyOrder.url,
+    }));
+  }
+
   const hubdoc = findPage(pages, /hubdoc\.com\/quickbooks/i);
   const hubdocText = pageText(hubdoc);
   if (hubdoc && /automatically/i.test(hubdocText)) {

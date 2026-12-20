@@ -1,6 +1,33 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6T.2 owner-review stop. Commercial release is not approved.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6U owner-review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-6U
+    title: Test playbook generalization on Northline Goods and Fieldnote
+    depends_on: [PHASE-6T2]
+    owner: lead
+    status: review
+    acceptance:
+      - The Harbor engineering baseline stays frozen except for reusable defects exposed by generalization
+      - Northline order-status and Fieldnote support-drafts playbooks are generated from the existing synthetic profiles
+      - Recommendations stay inside confirmed profile facts and do not hardcode customer-specific answers
+      - Independent reviews use the unchanged single-opportunity rubric
+      - Harbor regression reuses the saved Phase 6T.2 packet
+      - The 85/100 gate, $49 price, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_6U_EXPERIMENT_BUDGET.md
+      - docs/assessment/phase-6u/northline-goods-order-status/Northline-Goods-order-status-playbook.json
+      - docs/assessment/phase-6u/fieldnote-support-drafts/Fieldnote-support-drafts-playbook.json
+      - docs/assessment/PHASE_6U_NORTHLINE_COMMERCIAL_REVIEW_PASS3.md
+      - docs/assessment/PHASE_6U_FIELDNOTE_COMMERCIAL_REVIEW_PASS3.md
+      - docs/assessment/PHASE_6U_RESULTS.md
+      - docs/assessment/PHASE_6U_COMPARISON.md
+    blockers:
+      - Owner review of the Northline and Fieldnote generalization packets
+    notes: >
+      Pass-3 independent reviews scored Northline 80/100 and Fieldnote 83/100. Both passed automatic-failure checks.
+      Neither was judged fully comparable to the Harbor 84 benchmark. Commercial release is not approved.
+      Do not generate complete assessments, deploy, or enable live billing.
+
   - id: PHASE-6T2
     title: Compose complete customer playbooks from saved commercial evidence
     depends_on: [PHASE-6T1]

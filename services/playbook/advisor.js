@@ -24,6 +24,8 @@ const SYSTEM = [
   'Write labeled conditional branches for unavailable answers.',
   'The proposed workflow needs trigger, action, decision, approval, exception, and outcome nodes joined by edges.',
   'If the opportunity is supplier bills, keep supplier bills, sales invoices, and paid expenses distinct.',
+  'If the opportunity is order status, keep status lookup, refunds, and order edits distinct. Do not invent an admin click path that the supplied pages do not document.',
+  'If the opportunity is support drafts, keep article search, draft preparation, and sending distinct. Automatic customer replies stay off unless a supplied page documents a draft-only setting.',
   'Configuration guidance, checklist, pilot tests, measurement, go/no-go, and roadmap must be specific to this opportunity.',
   'Cite only supplied official URLs in the evidence ledger.',
   'Set implementation_ready true only if the customer can start the documented next action from this plan.',

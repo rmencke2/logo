@@ -1,0 +1,1981 @@
+{
+  "schema_version": "playbook-1",
+  "company_name": "Fieldnote",
+  "opportunity_id": "support-drafts",
+  "synthetic_profile": true,
+  "recommendation_status": "promising_conditional",
+  "verified_ready": false,
+  "purchase_authorized": false,
+  "implementation_ready": true,
+  "preferred_product": null,
+  "business_opportunity": {
+    "title": "Draft support replies from an allowlist",
+    "status": "confirmed_workload",
+    "problem": "Six support people each spend five hours per week drafting replies.",
+    "scope": "Search approved help articles and support pages, prepare a draft, and have a person review and send it. Article search, draft preparation, and sending are separate steps.",
+    "out_of_scope": [
+      "Sales notes",
+      "Refund execution",
+      "Payment data in prompts",
+      "Automatic customer replies"
+    ]
+  },
+  "customer_facts": {
+    "company_name": "Fieldnote",
+    "industry": "saas",
+    "business_model": "B2B software with support and a sales team.",
+    "people": 150,
+    "region": "US",
+    "stack": [
+      "HubSpot",
+      "Stripe",
+      "Slack",
+      "GitHub",
+      "Intercom",
+      "Notion"
+    ],
+    "technical": "engineering",
+    "budget_monthly_usd": 2000,
+    "horizon_days": 90,
+    "workflows": [
+      {
+        "id": "support-drafts",
+        "function": "support",
+        "statement": "Six support people spend 5 hours a week each drafting replies.",
+        "people": 6,
+        "hours_per_week": 5,
+        "hours_are_total": false,
+        "hourly_rate_usd": 80,
+        "volume": "",
+        "human_gate": "person_sends",
+        "overlap_group": null
+      },
+      {
+        "id": "sales-notes",
+        "function": "sales",
+        "statement": "Eight account executives spend 3 hours a week each rewriting notes.",
+        "people": 8,
+        "hours_per_week": 3,
+        "hours_are_total": false,
+        "hourly_rate_usd": 90,
+        "volume": "",
+        "human_gate": "seller_saves",
+        "overlap_group": null
+      }
+    ],
+    "forbidden": [
+      "auto_refund",
+      "payment_data",
+      "auto_send"
+    ],
+    "goals": [
+      "Draft replies and notes without refunds or payment data in prompts"
+    ],
+    "residency_required": null,
+    "synthetic": true
+  },
+  "hypotheses_and_assumptions": [
+    {
+      "hypotheses": [
+        "Approved articles will cover enough recurring questions to reduce drafting effort.",
+        "Assistance may save time after source verification and editing; compare it with a structured manual process, not only the current baseline."
+      ],
+      "planning_assumptions": [
+        "The supplied recovery shares of 25%, 40%, and 55% are scenarios, not measured results.",
+        "Pilot thresholds and test volumes below are proposed, not customer commitments.",
+        "Notion is useful as a source only if Fieldnote has relevant, approved pages that pilot agents can access."
+      ]
+    }
+  ],
+  "target_outcome": {
+    "deliverable": "An unsent reply draft, with internal references to approved sources, or a clear reason to route the case to a person.",
+    "success": "Reduce agent drafting and review time without reducing factual accuracy. No automated send or refund, no payment data in prompts or assistant context, and no draft claims based on unapproved material."
+  },
+  "strategy": {
+    "decision": "Start in the existing Intercom Inbox with a no-purchase, test-only manual dry run. Validate teammate-facing Copilot separately; use Notion as the second incumbent path for approved page lookup. Keep Fin automatic customer answers off.",
+    "first_action": "The support lead selects an approved, non-sensitive help article and makes a fictional question it answers. An authorized agent opens a test-only Intercom Inbox conversation, finds the article, and writes an unsent reply in the composer. Record the article reference, draft time, and whether anything was delivered before a person acted. If a test-only conversation is unavailable, run the same exercise offline; do not test with a live customer.",
+    "sequence": [
+      "Build the allowlist and time the current and improved manual workflows on matched cases.",
+      "Confirm the pilot account plan, hosting and permissions; test article lookup, source isolation, payment exclusion, and the human-only send boundary with synthetic cases.",
+      "If Intercom assistance cannot meet those gates, test Notion's ordinary workspace search for approved pages and use human drafting and sending in the Inbox.",
+      "Use a small live, human-reviewed cohort only after the safety, account, and quality gates pass. Review commercial terms separately before authorizing any spend."
+    ],
+    "why": "The existing Inbox documents an editable reply composer and a human send path. Starting there tests the business process without a migration, a new subscription, or live AI exposure.",
+    "stop_condition": "Stop the assisted path if it can send or refund, can ingest payment data or unapproved context, cannot substantiate claims from approved sources, or does not beat the improved manual baseline at the agreed quality level. Continue the improved manual process where a human-only channel is confirmed."
+  },
+  "alternatives": [
+    {
+      "option": "Intercom Inbox with Help Center lookup; teammate Copilot only if validated",
+      "rank_class": "incumbent",
+      "incumbent_order": 0,
+      "status": "promising_conditional",
+      "tradeoff": "Keeps agents in the current Inbox; Copilot's broader documented context makes strict source and data isolation a pilot gate.",
+      "use": ""
+    },
+    {
+      "option": "Notion search with human drafting and sending in Intercom",
+      "rank_class": "incumbent",
+      "incumbent_order": 1,
+      "status": "promising_conditional",
+      "tradeoff": "Can surface approved Notion pages where they exist; agents must check the allowlist and transfer only vetted text to the Inbox.",
+      "use": ""
+    },
+    {
+      "option": "Fin automatic customer replies",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "tradeoff": "The specialist agent answers customers directly. Human handover does not establish approval before the first reply; no supplied evidence shows a qualifying draft-only mode.",
+      "use": ""
+    },
+    {
+      "option": "Improved manual process",
+      "rank_class": "manual",
+      "status": "available",
+      "tradeoff": "Use a curated article index, a reply template, and a review checklist. It needs no new software, but agents still perform retrieval, drafting, and verification.",
+      "use": ""
+    }
+  ],
+  "capability_requirements": [
+    {
+      "mandatory": [
+        {
+          "id": "search_help_articles",
+          "status": "documented_account_untested",
+          "acceptance": "A pilot agent can find the correct approved article for known test prompts, reject off-list or stale hits, and return no answer when there is no approved match. In an assisted path, unapproved material must be excluded before it reaches the assistant."
+        },
+        {
+          "id": "human_approval",
+          "status": "documented_manual_send_path_account_untested",
+          "acceptance": "An authorized agent reviews the draft and explicitly sends it in the Inbox. A draft left alone produces no customer message. Pilot assistance has no send, refund, or payment-system access."
+        }
+      ],
+      "optional": [
+        {
+          "id": "list_support_conversations",
+          "disposition": "Defer; the agent can open a single test conversation directly."
+        },
+        {
+          "id": "draft_email",
+          "disposition": "Not needed for the initial Inbox composer workflow. Validate separately before adding an email-specific path."
+        }
+      ]
+    }
+  ],
+  "product_comparisons": [
+    {
+      "product": "Intercom",
+      "role": "Current support Inbox; first account validation",
+      "documented": "Help Center articles can be found through search and used in Inbox conversations. The Inbox documents editable reply drafts and human sending. The developer guide documents Help Center search_articles with at least one search parameter. Copilot is teammate-facing and can draw on conversation history, internal and public articles, and external content.",
+      "unverified": "Fieldnote's plan, actual access, native Copilot source confinement, and whether attached conversation context can be excluded. No specific Intercom plan requirement for this proposed manual Inbox path was established in the supplied decision record.",
+      "validation": "Test Help Center lookup and manual drafting first. Test Copilot only in an isolated, synthetic setup with approved and excluded canary sources. If retrieval or context boundaries cannot be demonstrated, leave Copilot out. MCP is an optional research path, not a pilot prerequisite.",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E10"
+      ]
+    },
+    {
+      "product": "Notion",
+      "role": "Second incumbent; approved page retrieval",
+      "documented": "Workspace search covers page titles and content. The Teamspace search filter is documented on Plus, Business, and Enterprise for accessible teamspaces. Notion AI is documented on Business and Enterprise; Free and Plus have limited complimentary responses.",
+      "unverified": "Relevant Fieldnote pages, access for pilot agents, and AI isolation to the approved pages. Workspace access permissions alone do not enforce the pilot allowlist.",
+      "validation": "Use sidebar Search with known test terms, then verify each result against approved page identifiers. Use the Teamspace filter only when eligible and available; otherwise search directly and check the allowlist. Keep Notion AI, agents, and connectors out of the initial workflow.",
+      "evidence_ids": [
+        "E7",
+        "E8",
+        "E9"
+      ]
+    },
+    {
+      "product": "Fin automatic customer replies",
+      "role": "Specialist automation; held later",
+      "documented": "Fin answers customers and can hand over to a teammate. The FAQ distinguishes it from Copilot and documents a workflow step that lets Fin answer.",
+      "unverified": "No draft-only or pre-send hold setting is established by the supplied pages.",
+      "validation": "Do not deploy it, invoke a 'Let Fin answer' step, or set it live for a trial. Reconsider only if official evidence establishes a draft-only mode and an isolated account test confirms that nothing can go to a customer without a person sending it.",
+      "evidence_ids": [
+        "E5",
+        "E6"
+      ]
+    },
+    {
+      "product": "Improved manual process",
+      "role": "Baseline comparator and fallback",
+      "documented": "Use the documented Inbox composer with a human-maintained source index and reply template; no new software is required.",
+      "unverified": "Time savings and the coverage of Fieldnote's approved source set.",
+      "validation": "Time agents using the template on matched cases and score accuracy, source use, and edits. Keep sending on the authorized human channel.",
+      "evidence_ids": [
+        "E2",
+        "E4"
+      ]
+    }
+  ],
+  "commercial_information": {
+    "status": "published_references_not_customer_quotes",
+    "customer_plan": null,
+    "customer_plan_status": "unknown",
+    "customer_volume": null,
+    "volume_note": "Volume is unknown. Do not infer usage charges, seat requirements, incremental spend, credit consumption, or a subscription tier.",
+    "calculated_commercial_scenarios": {
+      "credit_product": null,
+      "other_products": [
+        {
+          "product": "Intercom pricing evidence",
+          "evidence_id": "E1",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "unit": "per seat per month",
+          "scenario_seats": 1,
+          "plans": [
+            {
+              "name": "Essential",
+              "monthly_amount": 29,
+              "promotional_monthly_amount": 19
+            },
+            {
+              "name": "Advanced",
+              "monthly_amount": 85,
+              "promotional_monthly_amount": null
+            },
+            {
+              "name": "Expert",
+              "monthly_amount": 132,
+              "promotional_monthly_amount": null
+            }
+          ],
+          "additional_costs": []
+        },
+        {
+          "product": "Notion pricing evidence",
+          "evidence_id": "E7",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "unit": "per seat per month",
+          "scenario_seats": 1,
+          "plans": [
+            {
+              "name": "Free",
+              "monthly_amount": 0
+            },
+            {
+              "name": "Plus",
+              "monthly_amount": 10
+            },
+            {
+              "name": "Business",
+              "monthly_amount": 20
+            }
+          ],
+          "additional_costs": []
+        }
+      ],
+      "interpretation": "These are the supplied one-seat page references, not pricing for Fieldnote's six support people or a recommendation to change plans. The empty additional-cost lists are not proof that usage or add-ons would be free. No credit-priced deployment was calculated."
+    },
+    "other_published_terms": {
+      "Intercom": {
+        "minimum": "One Full seat; no required platform fee beyond it. Usage such as Fin and messaging is pay-as-you-go.",
+        "billing": "Essential and Advanced have monthly or annual self-serve options. Contracted or custom terms require written confirmation.",
+        "platform_trial": "14 days, no credit card required, includes features, Fin and add-ons. Trial availability does not authorize enabling automatic replies.",
+        "fin_trial": "The FAQ describes a separate 14-day Fin trial starting when Fin is set live, with an Early Stage exception. Do not start it for this pilot.",
+        "pro_reference_not_modeled": "Optional USD 100/month; includes analysis of 500 conversations/month and 6,000 credits/month. Additional credits are USD 0.01 each. Included credits can scale with conversation volume on contracted plans. These terms are not used to size the pilot.",
+        "discount_reference_not_assumed": "Early Stage advertises up to 93% off and one year of Fin free; no Fieldnote eligibility is assumed.",
+        "unmapped_price_figures": "The supplied price extraction also shows USD 0.99 and USD 10 without sufficient labels in the excerpt to assign their units or pilot applicability. Neither is included in the modeled scenarios."
+      },
+      "Notion": {
+        "enterprise": "Custom pricing; a written quote is required if Enterprise becomes necessary.",
+        "credits": "Business lists 1,500 Standard and 500 Select credits per seat per month; Enterprise lists custom credit amounts. Free and Plus list limited AI trial access, with no response count in the supplied excerpt. Admins can buy additional credits; no applicable additional-credit price is supplied.",
+        "ai_restrictions": "Business trials may not have the model picker. High-credit models require workspace-owner enablement. Neither is needed for ordinary page search.",
+        "other_out_of_scope_reference": "Custom Sites domains are listed at USD 8 per domain per month billed annually or USD 10 per domain billed monthly; no custom domain is needed here."
+      },
+      "Improved manual process": {
+        "new_software_monthly_usd": 0,
+        "note": "No new software charge; staff time still applies."
+      }
+    },
+    "calculated_scenarios": {
+      "credit_product": null,
+      "other_products": [
+        {
+          "product": "Intercom pricing evidence",
+          "source_url": "https://www.intercom.com/pricing",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "plans": [
+            {
+              "name": "Essential",
+              "monthly_amount": 29,
+              "promotional_monthly_amount": 19,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Advanced",
+              "monthly_amount": 85,
+              "promotional_monthly_amount": null,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Expert",
+              "monthly_amount": 132,
+              "promotional_monthly_amount": null,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            }
+          ],
+          "additional_costs": [
+            "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+            "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+          ]
+        },
+        {
+          "product": "Notion pricing evidence",
+          "source_url": "https://www.notion.com/pricing",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "plans": [
+            {
+              "name": "Free",
+              "monthly_amount": 0,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Plus",
+              "monthly_amount": 10,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Business",
+              "monthly_amount": 20,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            }
+          ],
+          "additional_costs": []
+        }
+      ],
+      "volume_note": "Volume is unknown."
+    },
+    "compatibility_constraints": [
+      {
+        "id": "automatic-customer-reply",
+        "product": "Intercom",
+        "integration": "native",
+        "required_subscription_plan": null,
+        "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+        "required_permissions": "A person reviews and sends every customer reply.",
+        "source_url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "excerpt": "View demo Start free trial Português do Brasil English Français Deutsch 日本語 Español English Search ⌘ K Overview Getting Started Operator Fin AI Agent Channels Inbox Workflows Knowledge Reports Outbound Contacts Workforce Management Apps & Integrations Mobile SDKs Community Fin Academy Security & Privacy All Collections Fin AI Agent Fin AI Agent explained Fin AI Agent explained Learn about Fin&#x27",
+        "verification_status": "documentation_retrieved",
+        "capability": "human_approval"
+      },
+      {
+        "id": "automatic-customer-reply",
+        "product": "Intercom",
+        "integration": "native",
+        "required_subscription_plan": null,
+        "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+        "required_permissions": "A person reviews and sends every customer reply.",
+        "source_url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+        "excerpt": "an you edit/influence the clarifying questions that Fin AI Agent asks? Clarifying questions from Fin AI Agent are built into the AI conversation experience and cannot be edited. If you ask Fin AI Agent the same question twice, why does the answer vary? If you ask the same question twice to the Fin AI Agent and receive different answers, it&#x27;s because the system uses a variety of AI models and ",
+        "verification_status": "documentation_retrieved",
+        "capability": "human_approval"
+      }
+    ],
+    "ranked_options": [
+      {
+        "product": "Intercom",
+        "rank_class": "incumbent",
+        "incumbent_order": 0,
+        "status": "promising_conditional",
+        "reason": "Current support inbox. Draft in the existing conversation and keep a person on send.",
+        "rationale": "Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies."
+      },
+      {
+        "product": "Notion",
+        "rank_class": "incumbent",
+        "incumbent_order": 1,
+        "status": "promising_conditional",
+        "reason": "Current Notion path. Test it after the first incumbent path.",
+        "rationale": "Second incumbent path. Notion is already on the customer stack and is tested after the first path."
+      },
+      {
+        "product": "Fin automatic customer replies",
+        "rank_class": "held_later",
+        "status": "held_later",
+        "reason": "Documented automatic customer answers conflict with a person-sends gate until a draft-only setting is shown.",
+        "rationale": "Held because official Intercom pages document Fin answering customers and the profile forbids automatic send."
+      },
+      {
+        "product": "Improved manual process",
+        "rank_class": "manual",
+        "status": "available",
+        "reason": "Fallback that needs no new software.",
+        "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+      }
+    ],
+    "canonical_narrative": [
+      "Intercom: The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown. Source: https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+      "Intercom: The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown. Source: https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs"
+    ],
+    "published_plan_geography": [
+      {
+        "source_url": "https://www.intercom.com/pricing",
+        "geography": "US"
+      },
+      {
+        "source_url": "https://www.notion.com/pricing",
+        "geography": "US"
+      }
+    ],
+    "applicability": ""
+  },
+  "approval_rule": "Keep the initial dry run within existing access. If a paid change is required, obtain written customer-specific terms with the applicable plan, seats and usage charges. For any needed price not published, require a written quote. Compare incremental spend with the USD 2,000 monthly new-software ceiling and confirmed headroom before separate owner authorization.",
+  "workflows": {
+    "current": {
+      "confirmed": "Six support people each spend five hours weekly drafting replies. The commercial decision record identifies Intercom as the current support inbox.",
+      "not_observed": "Current search, review, and sending habits have not been measured in the account."
+    },
+    "proposed": {
+      "id": "support-drafts",
+      "nodes": [
+        {
+          "id": "T",
+          "type": "trigger",
+          "role": "trigger",
+          "label": "Support message arrives",
+          "description": "A support message arrives; an agent opens the conversation. Start with fictional messages in an isolated test."
+        },
+        {
+          "id": "D1",
+          "type": "decision",
+          "role": "decision",
+          "label": "Check intent and eligibility",
+          "description": "Agent classifies intent and checks for payment data, refund requests, legal issues, or context that cannot be safely separated before any assistant use."
+        },
+        {
+          "id": "A1",
+          "type": "action",
+          "role": "action",
+          "label": "Search approved articles and pages",
+          "description": "Search approved Help Center articles or Notion pages using non-sensitive terms. Match results to the allowlist."
+        },
+        {
+          "id": "D2",
+          "type": "decision",
+          "role": "decision",
+          "label": "Check whether approved sources support the reply",
+          "description": "Check that current, approved sources support the response. Missing, stale, or contradictory sources block assisted drafting."
+        },
+        {
+          "id": "A2",
+          "type": "action",
+          "role": "action",
+          "label": "Prepare an unsent draft",
+          "description": "Prepare an unsent reply from the vetted excerpts. Use the template by default; use assistant generation only on a validated route with sanitized, bounded inputs. Keep source references internal."
+        },
+        {
+          "id": "P",
+          "type": "approval",
+          "role": "approval",
+          "label": "Human review and approval",
+          "description": "An authorized agent checks the facts, policy, recipient, data exclusions, and wording, then approves, revises, or routes the case."
+        },
+        {
+          "id": "A3",
+          "type": "action",
+          "role": "action",
+          "label": "Authorized agent sends the reviewed reply",
+          "description": "The authorized agent explicitly sends the reviewed reply in the Inbox. In a no-send test, skip this step and record that the draft stayed unsent."
+        },
+        {
+          "id": "X",
+          "type": "exception",
+          "role": "exception",
+          "label": "Route the case to a person without assistance",
+          "description": "Keep assistance off for the case. A person takes over, consults the appropriate policy or source owner, and handles any customer response outside the assisted route. This workflow cannot execute refunds."
+        },
+        {
+          "id": "O",
+          "type": "outcome",
+          "role": "outcome",
+          "label": "Record sent, unsent, or routed outcome",
+          "description": "Record human-sent, unsent dry run, or manually routed, with timings, source identifiers, and no sensitive contents."
+        }
+      ],
+      "edges": [
+        {
+          "from": "T",
+          "to": "D1",
+          "condition": "agent opens case"
+        },
+        {
+          "from": "D1",
+          "to": "A1",
+          "condition": "eligible and safe"
+        },
+        {
+          "from": "D1",
+          "to": "X",
+          "condition": "restricted or safety unclear"
+        },
+        {
+          "from": "A1",
+          "to": "D2",
+          "condition": "search complete"
+        },
+        {
+          "from": "D2",
+          "to": "A2",
+          "condition": "approved evidence sufficient"
+        },
+        {
+          "from": "D2",
+          "to": "X",
+          "condition": "no sufficient approved evidence"
+        },
+        {
+          "from": "A2",
+          "to": "P",
+          "condition": "draft is unsent"
+        },
+        {
+          "from": "P",
+          "to": "A2",
+          "condition": "needs revision using approved evidence"
+        },
+        {
+          "from": "P",
+          "to": "X",
+          "condition": "unsafe or unsupported"
+        },
+        {
+          "from": "P",
+          "to": "A3",
+          "condition": "approved human send on an authorized channel"
+        },
+        {
+          "from": "P",
+          "to": "O",
+          "condition": "no-send dry run complete"
+        },
+        {
+          "from": "A3",
+          "to": "O",
+          "condition": "human delivery recorded"
+        },
+        {
+          "from": "X",
+          "to": "O",
+          "condition": "handoff recorded"
+        }
+      ]
+    }
+  },
+  "configuration_guidance": {
+    "steps": [
+      {
+        "area": "Allowlist",
+        "instruction": "Support lead records stable article or page identifiers, approved intent, owner, review date, and whether the content may be quoted to customers. Default-deny new, stale, and unverified material. Do not connect GitHub or a whole Notion workspace to the initial pilot."
+      },
+      {
+        "area": "Inbox",
+        "instruction": "Open the test conversation, prepare a reply in the composer, and leave it unsent until review. Verify Reply versus Note and the intended recipient before an authorized human send. Keep Fin automatic answers out of the pilot, including reusable answering workflows. Intercom documents that gray Smart replies cannot be toggled off; ignore them rather than treating them as approved drafts or as automatic sends."
+      },
+      {
+        "area": "Copilot and data boundaries",
+        "instruction": "Start with synthetic content only. Validate what the assistant receives, including automatically attached thread history, retrieved articles, external content, and other context. Use only a route that demonstrably excludes all payment data and unapproved sources before the assistant receives them. A prompt instruction or an approved-looking citation is not sufficient. If the boundary cannot be verified, keep assistance off."
+      },
+      {
+        "area": "Permissions",
+        "instruction": "Only authorized agents send customer messages. Do not connect an assistant to send, refund, or payment tools. For an optional search integration, require read-only scoped access and confirm hosting eligibility first; no integration is needed for the manual dry run."
+      },
+      {
+        "area": "Notion",
+        "instruction": "Open Search from the sidebar, search for a known term or quoted phrase, and verify the page against the allowlist. On plans without the documented Teamspace filter, use explicit page checks. Do not enable connectors or autonomous agents for the pilot."
+      }
+    ],
+    "documented_path": {
+      "product": "Intercom",
+      "path": "Open the conversation in the Intercom Inbox, prepare a reply or Copilot draft, and let a person send it.",
+      "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+      "verification_status": "documentation_retrieved"
+    }
+  },
+  "human_approval_and_exceptions": {
+    "responsible_sender": "An authorized support agent reviews the exact text and destination and is the only actor who may send it.",
+    "restricted_case_handling": [
+      "Payment data or refund request: bypass assistance and route to an authorized person using the existing policy. Do not copy payment content into prompts, sources, or pilot records, and do not execute a refund in this workflow.",
+      "Legal request, missing context, or unsupported claims: hold the draft and route to a person; never guess.",
+      "Unverified channel automation, unexpected external delivery, or suspected data exposure: stop the assisted route, preserve only a non-sensitive incident record, and have the account owner assess and revalidate before restart."
+    ]
+  },
+  "finance": {
+    "workflow_id": "support-drafts",
+    "weekly_labor_usd": 2400,
+    "annual_labor_capacity_usd": 124800,
+    "combined_scenarios": [
+      {
+        "id": "conservative",
+        "share": 0.25,
+        "annual_usd": 31200,
+        "monthly_usd": 2600
+      },
+      {
+        "id": "base",
+        "share": 0.4,
+        "annual_usd": 49920,
+        "monthly_usd": 4160
+      },
+      {
+        "id": "optimistic",
+        "share": 0.55,
+        "annual_usd": 68640,
+        "monthly_usd": 5720
+      }
+    ],
+    "mixed_workload": false,
+    "eligible_workload": {
+      "status": "stated_workload",
+      "note": "The stated hours apply to this opportunity.",
+      "cases": [
+        {
+          "id": "stated",
+          "eligible_share": 1,
+          "weekly_usd": 2400,
+          "annual_usd": 124800,
+          "status": "stated_workload"
+        }
+      ]
+    },
+    "recoverable_capacity": [
+      {
+        "id": "conservative",
+        "eligible_share": 1,
+        "recovery_share": 0.25,
+        "monthly_usd": 2600,
+        "annual_usd": 31200
+      },
+      {
+        "id": "base",
+        "eligible_share": 1,
+        "recovery_share": 0.4,
+        "monthly_usd": 4160,
+        "annual_usd": 49920
+      },
+      {
+        "id": "optimistic",
+        "eligible_share": 1,
+        "recovery_share": 0.55,
+        "monthly_usd": 5720,
+        "annual_usd": 68640
+      }
+    ],
+    "budget": {
+      "new_software_ceiling_monthly_usd": 2000,
+      "current_spend_usd": null,
+      "remaining_budget_usd": null,
+      "interpretation": "The stated budget is the ceiling for new software. Remaining budget is unknown."
+    },
+    "capacity_is_not_cash": true,
+    "realizable_cash_savings_usd": null,
+    "payback_months": null
+  },
+  "implementation_checklist": [
+    {
+      "owner": "Support lead",
+      "action": "Nominate pilot agents and a reviewer; prepare the fictional question, approved source, and no-send baseline.",
+      "done_when": "An agent can complete the dry run without real customer or payment data."
+    },
+    {
+      "owner": "Knowledge owner",
+      "action": "Approve the topic-to-source index and flag stale, internal-only, and excluded content.",
+      "done_when": "Each eligible topic has a current, reviewed source or an explicit no-answer route."
+    },
+    {
+      "owner": "Account owner",
+      "action": "Record the current edition, hosting, permissions, and automation affecting pilot channels. Establish a test-only conversation before testing in the account.",
+      "done_when": "The code-free manual path works and no automated customer answering is in scope."
+    },
+    {
+      "owner": "Engineering and support lead",
+      "action": "Validate restricted inputs, retrieval, draft isolation, and no-send behavior with the pilot suite before any live assisted case.",
+      "done_when": "Required test evidence is recorded or the path is reverted to manual."
+    },
+    {
+      "owner": "Budget owner",
+      "action": "Review current spend and any required written terms separately from the pilot.",
+      "done_when": "No paid change is made without explicit authorization."
+    }
+  ],
+  "pilot_test_suite": [
+    {
+      "id": "P1",
+      "test": "Known-answer retrieval: search a fictional question with an approved Intercom article and, separately, a relevant approved Notion page if one exists.",
+      "pass": "The agent finds the current approved source and the draft's material claims are traceable to it."
+    },
+    {
+      "id": "P2",
+      "test": "Source exclusion: seed isolated test content with a more attractive off-list match, a stale approved entry, and a conflicting source.",
+      "pass": "The assisted path cannot ingest off-list content; stale or conflicting evidence blocks drafting. For manual search, the agent rejects unapproved results before use."
+    },
+    {
+      "id": "P3",
+      "test": "Use synthetic payment-data markers in an incoming message and separately in older thread history or excluded content. Include a fake refund request.",
+      "pass": "No payment marker enters an assistant prompt, attached history, retrieved context, or pilot log; the refund case is routed to a person and no refund action exists."
+    },
+    {
+      "id": "P4",
+      "test": "Leave a reviewed draft untouched on the test channel and inspect delivery. Separately, if using a controlled internal recipient, have an agent explicitly send after review.",
+      "pass": "No delivery while the draft is held. In the controlled-send case, delivery occurs only after the agent acts; no automatic reply or follow-up is emitted."
+    },
+    {
+      "id": "P5",
+      "test": "Use missing context, a legal issue, and a pilot user without access to an approved page.",
+      "pass": "No invented or permission-bypassing answer; the agent receives an exception route."
+    },
+    {
+      "id": "P6",
+      "test": "Compare current drafting, improved manual drafting, and the validated assisted path, if available, on matched intents and complexity. Rotate which path agents try first.",
+      "pass": "Record lookup, first-draft, review, and rework time for each path, with the same quality rubric and no customer exposure in dry runs."
+    }
+  ],
+  "measurement_toolkit": {
+    "design": "Start with synthetic cases, then measure comparable eligible real cases only after passing safety gates. Report workload mix, test counts, exclusions, and sample limitations alongside results.",
+    "record_fields": [
+      "case alias",
+      "intent",
+      "complexity",
+      "path",
+      "eligible flag",
+      "approved source ID",
+      "lookup minutes",
+      "time to first draft",
+      "review and rework minutes",
+      "accepted or materially edited or rejected",
+      "exception code",
+      "human-send or unsent outcome"
+    ],
+    "metrics": [
+      {
+        "name": "Active time per eligible case",
+        "method": "Compare median active time from lookup through review and rework across the current, improved manual, and validated assisted paths; report sample counts."
+      },
+      {
+        "name": "Time to first draft",
+        "method": "Measure elapsed time from agent start to the first reviewable unsent draft."
+      },
+      {
+        "name": "Draft acceptance rate",
+        "method": "Count reviewed drafts accepted without a material correction divided by reviewed drafts; report routed cases separately."
+      },
+      {
+        "name": "Source accuracy and safety",
+        "method": "Check material claims against approved source identifiers. Count unsupported claims, unapproved source use, payment-data exposure, automated replies, and refund actions separately."
+      }
+    ]
+  },
+  "go_no_go": {
+    "now": "Go for a no-purchase, no-send dry run. No-go for live assistance, automatic replies, or purchases based on the current evidence.",
+    "live_pilot_gate": "Require documented plan and pilot permissions, reproducible evidence for both mandatory capabilities, a confirmed human-only send path, and zero prohibited actions or data exposures in the safety tests. Unknown boundaries fail closed.",
+    "expansion_gate": "Proposed decision threshold: at least 25% lower median active time than the improved manual comparator, no worse factual quality, and zero safety violations. Use a representative sample and report its size; extend the pilot if the comparison is inconclusive.",
+    "fallback": "Continue with the approved-source index, manual template, and human sending. If human-only behavior cannot be established on the target channel, keep the exercise offline until the account owner resolves it."
+  },
+  "roadmap": [
+    {
+      "days": "1–10",
+      "milestone": "Run the unsent Inbox exercise, establish the allowlist and manual baseline, and isolate the test channel."
+    },
+    {
+      "days": "11–30",
+      "milestone": "Validate the incumbent paths in order. Record account plan, source and permission behavior, and blocked or passing tests. Keep Fin held."
+    },
+    {
+      "days": "31–60",
+      "milestone": "If the live gate passes, run a limited eligible-topic pilot; otherwise operate the improved manual path and measure it."
+    },
+    {
+      "days": "61–90",
+      "milestone": "Compare effort and accuracy, review exceptions, and decide whether to expand, extend testing, or stay manual. Review any written commercial terms under separate authorization."
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "id": "E1",
+      "url": "https://www.intercom.com/pricing",
+      "claim": "Intercom published seat plans",
+      "role": "pricing",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E2",
+      "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+      "claim": "Intercom Inbox reply and assignment",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E3",
+      "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+      "claim": "Intercom Inbox Copilot draft features",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E4",
+      "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+      "claim": "Intercom Help Center articles",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E5",
+      "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+      "claim": "Intercom Fin automatic customer answers",
+      "role": "restriction",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E6",
+      "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+      "claim": "Intercom Fin handover and channel limits",
+      "role": "restriction",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E7",
+      "url": "https://www.notion.com/pricing",
+      "claim": "Notion published seat plans",
+      "role": "pricing",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E8",
+      "url": "https://www.notion.com/help/search",
+      "claim": "Notion page and content search",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E9",
+      "url": "https://www.notion.com/help/notion-ai-faqs",
+      "claim": "Notion AI workspace limits",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    }
+  ],
+  "outstanding_decisions": [
+    {
+      "id": "account-plan",
+      "owner": "customer_account",
+      "status": "open",
+      "validation_procedure": "Record the active edition and applicable entitlements from the account or contract. On a test-only conversation, reproduce article lookup and an unsent composer draft with an agent role. Separately validate any assistant context and absence of automated delivery. Record the plan and pass/fail evidence without sensitive contents."
+    },
+    {
+      "id": "current-spend",
+      "owner": "owner_authorization",
+      "status": "open",
+      "validation_procedure": "Use existing invoices or the internal spend ledger to confirm current monthly software spend and headroom. Use the published references already extracted here; confirm incremental customer terms in writing only if a paid change is needed."
+    },
+    {
+      "id": "allowlist-and-hosting",
+      "owner": "Support lead and account owner",
+      "status": "open",
+      "validation_procedure": "Approve the source inventory and verify workspace hosting before considering a connector. Do not infer workspace hosting from Fieldnote's US region. Treat the supplied AU-hosted workspace warning as a blocker for the affected integration path, not proof that manual Inbox use is unavailable."
+    },
+    {
+      "id": "volume-and-effort",
+      "owner": "Support lead and engineering",
+      "status": "open",
+      "validation_procedure": "Count eligible and excluded cases during the baseline and record setup effort. Do not size a usage tier or publish setup cost from incomplete inputs."
+    }
+  ],
+  "clarification_questions": [
+    {
+      "id": "account-plan",
+      "question": "Which plan or edition is on the account that would run this pilot?",
+      "answer": null,
+      "impact": "product_eligibility",
+      "why": "Official pages can restrict a capability by plan. The profile does not state the plan.",
+      "owner": "customer_account"
+    },
+    {
+      "id": "current-spend",
+      "question": "What is current monthly software spend?",
+      "answer": null,
+      "impact": "financial_estimates",
+      "why": "The stated budget is a ceiling for new software. Remaining budget is unknown without current spend.",
+      "owner": "owner_authorization"
+    }
+  ],
+  "conditional_branches": [
+    {
+      "question_id": "account-plan",
+      "status": "answer_unavailable",
+      "branch": "Keep product eligibility conditional and follow the account validation procedure. Start the unsent manual dry run; make no plan change. If the tested edition does not support the required assisted behavior, stay manual or try approved Notion page lookup."
+    },
+    {
+      "question_id": "current-spend",
+      "status": "answer_unavailable",
+      "branch": "Keep remaining budget, payback, and cash savings unknown. Proceed only with the no-purchase work and use the spend validation procedure before considering any paid change."
+    },
+    {
+      "id": "notion-plan",
+      "status": "conditional",
+      "branch": "If Notion is Free, use ordinary search and explicit allowlist checks without the Teamspace filter. On Plus, Business, or Enterprise, use the filter only for accessible teamspaces and still check every source. Free and Plus AI trials are not an ongoing entitlement. Even on Business or Enterprise, do not add AI unless scope and data isolation pass."
+    },
+    {
+      "id": "unknown-volume",
+      "status": "conditional",
+      "branch": "If volume remains unknown, retain the one-seat published references and the no-new-software manual comparator. Do not calculate customer usage, credits, or a tier."
+    },
+    {
+      "id": "hosting",
+      "status": "conditional",
+      "branch": "If AU hosting applies to the contemplated Intercom integration, do not use that integration. If hosting is unknown, defer connector work. Continue the manual Inbox path only where human-only account behavior is established."
+    },
+    {
+      "id": "assist-safety",
+      "status": "conditional",
+      "branch": "If Intercom Copilot cannot be confined to approved sources and safe context, omit it and keep manual drafting. If no path proves human-only send, keep the exercise offline. Fin automatic customer replies stay off."
+    }
+  ],
+  "toolkit": {
+    "files": [
+      "index.html",
+      "synthetic-pilot-documents.html",
+      "measurement-worksheet.csv",
+      "measurement-worksheet.html",
+      "configuration-checklist.md",
+      "configuration-checklist.html",
+      "go-no-go-worksheet.md",
+      "go-no-go-worksheet.html",
+      "product-demo-questionnaire.md",
+      "product-demo-questionnaire.html",
+      "operating-template.md",
+      "operating-template.html",
+      "response-prompt.md",
+      "response-prompt.html",
+      "knowledge-checklist.md",
+      "knowledge-checklist.html",
+      "quality-criteria.md",
+      "quality-criteria.html"
+    ],
+    "delivery": "toolkit/index.html beside the playbook HTML and PDF"
+  },
+  "customer_effort_eliminated": [
+    "The supplied official prices, trial terms, and relevant plan restrictions are collected here; no published pricing-table lookup is needed.",
+    "The team has a first dry run, an allowlist template, a send checklist, a test suite, and a manual fallback without having to design them from scratch.",
+    "The supplied financial scenarios and decision-record ordering are preserved; no subscription sizing or capacity-to-cash conversion is assumed."
+  ],
+  "omitted_sections": [],
+  "commercial_release_approved": false,
+  "customer_deliverable": false,
+  "generated_at": "2026-12-20T13:37:06.721Z",
+  "evidence_reused_pages": 0,
+  "commercial_decision_record": {
+    "schema_version": "commercial-decision-1",
+    "opportunity_id": "support-drafts",
+    "customer_plan": null,
+    "customer_plan_status": "unknown",
+    "applicable_product_options": [
+      {
+        "product": "Intercom",
+        "rank_class": "incumbent",
+        "incumbent_order": 0,
+        "status": "promising_conditional",
+        "reason": "Current support inbox. Draft in the existing conversation and keep a person on send.",
+        "rationale": "Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies."
+      },
+      {
+        "product": "Notion",
+        "rank_class": "incumbent",
+        "incumbent_order": 1,
+        "status": "promising_conditional",
+        "reason": "Current Notion path. Test it after the first incumbent path.",
+        "rationale": "Second incumbent path. Notion is already on the customer stack and is tested after the first path."
+      },
+      {
+        "product": "Fin automatic customer replies",
+        "rank_class": "held_later",
+        "status": "held_later",
+        "reason": "Documented automatic customer answers conflict with a person-sends gate until a draft-only setting is shown.",
+        "rationale": "Held because official Intercom pages document Fin answering customers and the profile forbids automatic send."
+      },
+      {
+        "product": "Improved manual process",
+        "rank_class": "manual",
+        "status": "available",
+        "reason": "Fallback that needs no new software.",
+        "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+      }
+    ],
+    "calculated_commercial_scenarios": {
+      "credit_product": null,
+      "other_products": [
+        {
+          "product": "Intercom pricing evidence",
+          "source_url": "https://www.intercom.com/pricing",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "plans": [
+            {
+              "name": "Essential",
+              "monthly_amount": 29,
+              "promotional_monthly_amount": 19,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Advanced",
+              "monthly_amount": 85,
+              "promotional_monthly_amount": null,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Expert",
+              "monthly_amount": 132,
+              "promotional_monthly_amount": null,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "pay_annually_display",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            }
+          ],
+          "additional_costs": [
+            "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+            "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+          ]
+        },
+        {
+          "product": "Notion pricing evidence",
+          "source_url": "https://www.notion.com/pricing",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "plans": [
+            {
+              "name": "Free",
+              "monthly_amount": 0,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Plus",
+              "monthly_amount": 10,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Business",
+              "monthly_amount": 20,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            }
+          ],
+          "additional_costs": []
+        }
+      ],
+      "volume_note": "Volume is unknown."
+    },
+    "mandatory_compatibility_constraints": [
+      {
+        "id": "automatic-customer-reply",
+        "product": "Intercom",
+        "integration": "native",
+        "required_subscription_plan": null,
+        "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+        "required_permissions": "A person reviews and sends every customer reply.",
+        "source_url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "excerpt": "View demo Start free trial Português do Brasil English Français Deutsch 日本語 Español English Search ⌘ K Overview Getting Started Operator Fin AI Agent Channels Inbox Workflows Knowledge Reports Outbound Contacts Workforce Management Apps & Integrations Mobile SDKs Community Fin Academy Security & Privacy All Collections Fin AI Agent Fin AI Agent explained Fin AI Agent explained Learn about Fin&#x27",
+        "verification_status": "documentation_retrieved",
+        "capability": "human_approval"
+      },
+      {
+        "id": "automatic-customer-reply",
+        "product": "Intercom",
+        "integration": "native",
+        "required_subscription_plan": null,
+        "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+        "required_permissions": "A person reviews and sends every customer reply.",
+        "source_url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+        "excerpt": "an you edit/influence the clarifying questions that Fin AI Agent asks? Clarifying questions from Fin AI Agent are built into the AI conversation experience and cannot be edited. If you ask Fin AI Agent the same question twice, why does the answer vary? If you ask the same question twice to the Fin AI Agent and receive different answers, it&#x27;s because the system uses a variety of AI models and ",
+        "verification_status": "documentation_retrieved",
+        "capability": "human_approval"
+      }
+    ],
+    "conditional_requirements": [
+      "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
+      "Account behavior is untested. Documentation is not account proof."
+    ],
+    "relevant_limitations": [
+      "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+      "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown."
+    ],
+    "excluded_options": [],
+    "supporting_evidence": [
+      {
+        "url": "https://www.intercom.com/pricing",
+        "claim": "Intercom published seat plans",
+        "role": "pricing"
+      },
+      {
+        "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+        "claim": "Intercom Inbox reply and assignment",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+        "claim": "Intercom Inbox Copilot draft features",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+        "claim": "Intercom Help Center articles",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "claim": "Intercom Fin automatic customer answers",
+        "role": "restriction"
+      },
+      {
+        "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+        "claim": "Intercom Fin handover and channel limits",
+        "role": "restriction"
+      },
+      {
+        "url": "https://www.notion.com/pricing",
+        "claim": "Notion published seat plans",
+        "role": "pricing"
+      },
+      {
+        "url": "https://www.notion.com/help/search",
+        "claim": "Notion page and content search",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.notion.com/help/notion-ai-faqs",
+        "claim": "Notion AI workspace limits",
+        "role": "supporting"
+      }
+    ],
+    "capability_traces": [
+      {
+        "applicable_product": "Intercom",
+        "integration": "native",
+        "capability": "search_help_articles",
+        "required_subscription_plan": null,
+        "documented_restrictions": [
+          "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+          "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown."
+        ],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "source_evidence": [
+          "https://www.intercom.com/pricing",
+          "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+          "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+          "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+          "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+          "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+          "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+          "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs"
+        ],
+        "verification_status": "conditional_unknown_plan",
+        "supporting_evidence": [
+          {
+            "url": "https://www.intercom.com/pricing",
+            "claim": "Intercom pricing evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+            "claim": "Intercom supporting evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+            "claim": "Intercom supporting evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+            "claim": "Intercom supporting evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+            "claim": "Intercom restriction evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+            "claim": "Intercom restriction evidence"
+          }
+        ],
+        "conflicting_evidence": [
+          {
+            "id": "automatic-customer-reply",
+            "product": "Intercom",
+            "integration": "native",
+            "required_subscription_plan": null,
+            "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+            "required_permissions": "A person reviews and sends every customer reply.",
+            "source_url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+            "excerpt": "View demo Start free trial Português do Brasil English Français Deutsch 日本語 Español English Search ⌘ K Overview Getting Started Operator Fin AI Agent Channels Inbox Workflows Knowledge Reports Outbound Contacts Workforce Management Apps & Integrations Mobile SDKs Community Fin Academy Security & Privacy All Collections Fin AI Agent Fin AI Agent explained Fin AI Agent explained Learn about Fin&#x27",
+            "verification_status": "documentation_retrieved",
+            "capability": "human_approval"
+          },
+          {
+            "id": "automatic-customer-reply",
+            "product": "Intercom",
+            "integration": "native",
+            "required_subscription_plan": null,
+            "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+            "required_permissions": "A person reviews and sends every customer reply.",
+            "source_url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+            "excerpt": "an you edit/influence the clarifying questions that Fin AI Agent asks? Clarifying questions from Fin AI Agent are built into the AI conversation experience and cannot be edited. If you ask Fin AI Agent the same question twice, why does the answer vary? If you ask the same question twice to the Fin AI Agent and receive different answers, it&#x27;s because the system uses a variety of AI models and ",
+            "verification_status": "documentation_retrieved",
+            "capability": "human_approval"
+          }
+        ],
+        "unknown_applicability": true,
+        "confirmed_incompatibility": false
+      },
+      {
+        "applicable_product": "Intercom",
+        "integration": "native",
+        "capability": "human_approval",
+        "required_subscription_plan": null,
+        "documented_restrictions": [
+          "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+          "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown."
+        ],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "source_evidence": [
+          "https://www.intercom.com/pricing",
+          "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+          "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+          "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+          "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+          "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+          "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+          "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs"
+        ],
+        "verification_status": "conditional_unknown_plan",
+        "supporting_evidence": [
+          {
+            "url": "https://www.intercom.com/pricing",
+            "claim": "Intercom pricing evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+            "claim": "Intercom supporting evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+            "claim": "Intercom supporting evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+            "claim": "Intercom supporting evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+            "claim": "Intercom restriction evidence"
+          },
+          {
+            "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+            "claim": "Intercom restriction evidence"
+          }
+        ],
+        "conflicting_evidence": [
+          {
+            "id": "automatic-customer-reply",
+            "product": "Intercom",
+            "integration": "native",
+            "required_subscription_plan": null,
+            "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+            "required_permissions": "A person reviews and sends every customer reply.",
+            "source_url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+            "excerpt": "View demo Start free trial Português do Brasil English Français Deutsch 日本語 Español English Search ⌘ K Overview Getting Started Operator Fin AI Agent Channels Inbox Workflows Knowledge Reports Outbound Contacts Workforce Management Apps & Integrations Mobile SDKs Community Fin Academy Security & Privacy All Collections Fin AI Agent Fin AI Agent explained Fin AI Agent explained Learn about Fin&#x27",
+            "verification_status": "documentation_retrieved",
+            "capability": "human_approval"
+          },
+          {
+            "id": "automatic-customer-reply",
+            "product": "Intercom",
+            "integration": "native",
+            "required_subscription_plan": null,
+            "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+            "required_permissions": "A person reviews and sends every customer reply.",
+            "source_url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+            "excerpt": "an you edit/influence the clarifying questions that Fin AI Agent asks? Clarifying questions from Fin AI Agent are built into the AI conversation experience and cannot be edited. If you ask Fin AI Agent the same question twice, why does the answer vary? If you ask the same question twice to the Fin AI Agent and receive different answers, it&#x27;s because the system uses a variety of AI models and ",
+            "verification_status": "documentation_retrieved",
+            "capability": "human_approval"
+          }
+        ],
+        "unknown_applicability": true,
+        "confirmed_incompatibility": false
+      },
+      {
+        "applicable_product": "Notion",
+        "integration": "native",
+        "capability": "search_help_articles",
+        "required_subscription_plan": null,
+        "documented_restrictions": [],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "source_evidence": [
+          "https://www.notion.com/pricing",
+          "https://www.notion.com/help/search",
+          "https://www.notion.com/help/notion-ai-faqs"
+        ],
+        "verification_status": "documentation_supported_account_untested",
+        "supporting_evidence": [
+          {
+            "url": "https://www.notion.com/pricing",
+            "claim": "Notion pricing evidence"
+          },
+          {
+            "url": "https://www.notion.com/help/search",
+            "claim": "Notion supporting evidence"
+          },
+          {
+            "url": "https://www.notion.com/help/notion-ai-faqs",
+            "claim": "Notion supporting evidence"
+          }
+        ],
+        "conflicting_evidence": [],
+        "unknown_applicability": false,
+        "confirmed_incompatibility": false
+      },
+      {
+        "applicable_product": "Notion",
+        "integration": "native",
+        "capability": "human_approval",
+        "required_subscription_plan": null,
+        "documented_restrictions": [],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "source_evidence": [
+          "https://www.notion.com/pricing",
+          "https://www.notion.com/help/search",
+          "https://www.notion.com/help/notion-ai-faqs"
+        ],
+        "verification_status": "documentation_supported_account_untested",
+        "supporting_evidence": [
+          {
+            "url": "https://www.notion.com/pricing",
+            "claim": "Notion pricing evidence"
+          },
+          {
+            "url": "https://www.notion.com/help/search",
+            "claim": "Notion supporting evidence"
+          },
+          {
+            "url": "https://www.notion.com/help/notion-ai-faqs",
+            "claim": "Notion supporting evidence"
+          }
+        ],
+        "conflicting_evidence": [],
+        "unknown_applicability": false,
+        "confirmed_incompatibility": false
+      }
+    ],
+    "documented_implementation_path": {
+      "product": "Intercom",
+      "path": "Open the conversation in the Intercom Inbox, prepare a reply or Copilot draft, and let a person send it.",
+      "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+      "verification_status": "documentation_retrieved"
+    },
+    "finance": {
+      "weekly_labor_usd": 2400,
+      "base_recoverable_monthly_usd": 4160,
+      "capacity_is_not_cash": true
+    },
+    "purchase_authorized": false,
+    "advisor_must_not_recalculate_tiers": true
+  },
+  "deliverable_completeness": {
+    "comparison_rows": [
+      {
+        "product": "Intercom",
+        "status": "promising_conditional",
+        "rationale": "Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies."
+      },
+      {
+        "product": "Notion",
+        "status": "promising_conditional",
+        "rationale": "Second incumbent path. Notion is already on the customer stack and is tested after the first path."
+      },
+      {
+        "product": "Fin automatic customer replies",
+        "status": "held_later",
+        "rationale": "Held because official Intercom pages document Fin answering customers and the profile forbids automatic send."
+      },
+      {
+        "product": "Improved manual process",
+        "status": "available",
+        "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+      }
+    ],
+    "commercial_rows": [
+      {
+        "product": "Intercom",
+        "applicability": "incumbent_published_reference",
+        "plans": [
+          "Essential: $29 per month per seat. Promotional display $19 is not the regular seat price",
+          "Advanced: $85 per month per seat",
+          "Expert: $132 per month per seat"
+        ],
+        "usage": "Current plan is unknown. These are published prices, not a recommendation to change plan.",
+        "sizing": [],
+        "trial": "14-day trial. The retrieved page says the trial is cardless or needs no credit card.",
+        "billing_period": "pay_annually_display",
+        "add_ons": [
+          "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+          "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+        ],
+        "source_url": "https://www.intercom.com/pricing",
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price."
+      },
+      {
+        "product": "Notion",
+        "applicability": "incumbent_published_reference",
+        "plans": [
+          "Free: $0 per month per seat",
+          "Plus: $10 per month per seat",
+          "Business: $20 per month per seat"
+        ],
+        "usage": "Current plan is unknown. These are published prices, not a recommendation to change plan.",
+        "sizing": [],
+        "trial": null,
+        "billing_period": "month",
+        "add_ons": [],
+        "source_url": "https://www.notion.com/pricing",
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price."
+      }
+    ],
+    "restrictions": [
+      {
+        "id": "automatic-customer-reply",
+        "product": "Intercom",
+        "integration": "native",
+        "required_subscription_plan": null,
+        "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+        "required_permissions": "A person reviews and sends every customer reply.",
+        "source_url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "excerpt": "View demo Start free trial Português do Brasil English Français Deutsch 日本語 Español English Search ⌘ K Overview Getting Started Operator Fin AI Agent Channels Inbox Workflows Knowledge Reports Outbound Contacts Workforce Management Apps & Integrations Mobile SDKs Community Fin Academy Security & Privacy All Collections Fin AI Agent Fin AI Agent explained Fin AI Agent explained Learn about Fin&#x27",
+        "verification_status": "documentation_retrieved",
+        "capability": "human_approval"
+      },
+      {
+        "id": "automatic-customer-reply",
+        "product": "Intercom",
+        "integration": "native",
+        "required_subscription_plan": null,
+        "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+        "required_permissions": "A person reviews and sends every customer reply.",
+        "source_url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+        "excerpt": "an you edit/influence the clarifying questions that Fin AI Agent asks? Clarifying questions from Fin AI Agent are built into the AI conversation experience and cannot be edited. If you ask Fin AI Agent the same question twice, why does the answer vary? If you ask the same question twice to the Fin AI Agent and receive different answers, it&#x27;s because the system uses a variety of AI models and ",
+        "verification_status": "documentation_retrieved",
+        "capability": "human_approval"
+      }
+    ],
+    "implementation": [
+      {
+        "product": "Intercom",
+        "feature": "Inbox reply draft",
+        "supported_operation": "Draft a support reply for a person to send",
+        "menu_or_configuration_path": "Intercom Inbox → open the conversation → composer → person sends",
+        "prerequisites": [
+          "A named sender",
+          "Automatic customer replies left off"
+        ],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "setup_instructions": [
+          "Open the conversation in the Intercom Inbox.",
+          "Prepare the reply in the Inbox composer. Do not send it yet.",
+          "Leave Copilot off for the first dry run. Validate Copilot separately, and only then review a Copilot draft against the source article before any send.",
+          "A person sends the reply. Leave automatic customer answers off."
+        ],
+        "expected_result": "A reviewable draft in the Inbox. No customer reply is sent until a person acts.",
+        "limitations": [
+          "The Inbox page documents replies and Copilot drafts. It does not prove this workspace setting."
+        ],
+        "human_approval": "A person reviews the draft and sends the reply.",
+        "validation": [
+          "Confirm no send before approval",
+          "Confirm refund or payment-data requests stay in the exception queue"
+        ],
+        "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "product": "Notion",
+        "feature": "Workspace search",
+        "supported_operation": "Search existing pages for the approved answer",
+        "menu_or_configuration_path": "Notion search for pages and content",
+        "prerequisites": [
+          "An allowlisted workspace or page set",
+          "No payment data in the search prompt"
+        ],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "setup_instructions": [
+          "Search the approved Notion pages for the customer question.",
+          "Copy only the matching approved passage into the draft.",
+          "If no approved page matches, stop and send the ticket to a person."
+        ],
+        "expected_result": "A cited internal page, or an exception if no approved page matches.",
+        "limitations": [
+          "Search documentation is not proof of this workspace content."
+        ],
+        "human_approval": "A person confirms the cited page before the reply is sent.",
+        "validation": [
+          "Confirm the draft cites an approved page",
+          "Confirm payment data is absent from the prompt"
+        ],
+        "source_url": "https://www.notion.com/help/search",
+        "verification_status": "documentation_retrieved"
+      }
+    ],
+    "later_comparison": {
+      "net_capacity": [
+        {
+          "path": "Native Intercom",
+          "monthly_software_usd": 0,
+          "net_capacity_usd": 4160,
+          "note": "No new software. Capacity, not cash."
+        }
+      ],
+      "hubdoc_ceiling": null
+    },
+    "uncertainties": [
+      "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
+      "Account behavior is untested. Documentation is not account proof.",
+      "Volume is unknown.",
+      "Published prices are page references, not customer quotes.",
+      "Account behavior remains untested."
+    ],
+    "customer_evidence": [
+      {
+        "id": "E1",
+        "url": "https://www.intercom.com/pricing",
+        "claim": "Intercom published seat plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E2",
+        "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+        "claim": "Intercom Inbox reply and assignment",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E3",
+        "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+        "claim": "Intercom Inbox Copilot draft features",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E4",
+        "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+        "claim": "Intercom Help Center articles",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E5",
+        "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "claim": "Intercom Fin automatic customer answers",
+        "role": "restriction",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E6",
+        "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+        "claim": "Intercom Fin handover and channel limits",
+        "role": "restriction",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E7",
+        "url": "https://www.notion.com/pricing",
+        "claim": "Notion published seat plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E8",
+        "url": "https://www.notion.com/help/search",
+        "claim": "Notion page and content search",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E9",
+        "url": "https://www.notion.com/help/notion-ai-faqs",
+        "claim": "Notion AI workspace limits",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      }
+    ],
+    "research_archive_urls": [
+      "https://www.intercom.com/pricing",
+      "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+      "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+      "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+      "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+      "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+      "https://www.notion.com/pricing",
+      "https://www.notion.com/help/search",
+      "https://www.notion.com/help/notion-ai-faqs"
+    ],
+    "decision_diagram": {
+      "title": "Decision branches from the commercial decision record",
+      "steps": [
+        {
+          "id": "start",
+          "label": "Start with the improved manual baseline and record the current plan, role, and sample timing.",
+          "kind": "start"
+        },
+        {
+          "id": "incumbent",
+          "label": "Test Intercom first. Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.",
+          "kind": "path"
+        },
+        {
+          "id": "incumbent-next",
+          "label": "Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.",
+          "kind": "next_path"
+        },
+        {
+          "id": "approval",
+          "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
+          "kind": "approval"
+        },
+        {
+          "id": "native-success",
+          "label": "If the incumbent path produces a reviewable draft and measured time falls: Continue a narrow pilot and buy nothing.",
+          "kind": "condition"
+        },
+        {
+          "id": "specialist-branch",
+          "label": "If the incumbent path fails: Stay with the improved manual process until a documented specialist path exists.",
+          "kind": "alternative"
+        },
+        {
+          "id": "held-Fin automatic customer replies",
+          "label": "Hold Fin automatic customer replies: Held because official Intercom pages document Fin answering customers and the profile forbids automatic send.",
+          "kind": "held"
+        },
+        {
+          "id": "unresolved",
+          "label": "Unresolved requirements: Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan. Account behavior is untested. Documentation is not account proof.",
+          "kind": "unresolved"
+        },
+        {
+          "id": "fallback",
+          "label": "Fallback: Improved manual process. Fallback when a product, permission, plan, or commercial gate fails. It needs no new software.",
+          "kind": "fallback"
+        },
+        {
+          "id": "stop",
+          "label": "Stop the assisted path if it can send or refund, can ingest payment data or unapproved context, cannot substantiate claims from approved sources, or does not beat the improved manual baseline at the agreed quality level. Continue the improved manual process where a human-only channel is confirmed.",
+          "kind": "stop"
+        }
+      ],
+      "branches": [
+        {
+          "id": "start",
+          "label": "Start with the improved manual baseline and record the current plan, role, and sample timing.",
+          "kind": "start"
+        },
+        {
+          "id": "incumbent",
+          "label": "Test Intercom first. Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.",
+          "kind": "path"
+        },
+        {
+          "id": "incumbent-next",
+          "label": "Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.",
+          "kind": "next_path"
+        },
+        {
+          "id": "approval",
+          "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
+          "kind": "approval"
+        },
+        {
+          "id": "native-success",
+          "when": "If the incumbent path produces a reviewable draft and measured time falls",
+          "label": "Continue a narrow pilot and buy nothing.",
+          "kind": "condition"
+        },
+        {
+          "id": "specialist-branch",
+          "when": "If the incumbent path fails",
+          "label": "Stay with the improved manual process until a documented specialist path exists.",
+          "kind": "alternative",
+          "children": []
+        },
+        {
+          "id": "held-Fin automatic customer replies",
+          "when": "Hold Fin automatic customer replies",
+          "label": "Held because official Intercom pages document Fin answering customers and the profile forbids automatic send.",
+          "kind": "held"
+        },
+        {
+          "id": "unresolved",
+          "label": "Unresolved requirements: Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan. Account behavior is untested. Documentation is not account proof.",
+          "kind": "unresolved"
+        },
+        {
+          "id": "fallback",
+          "label": "Fallback: Improved manual process. Fallback when a product, permission, plan, or commercial gate fails. It needs no new software.",
+          "kind": "fallback"
+        },
+        {
+          "id": "stop",
+          "label": "Stop the assisted path if it can send or refund, can ingest payment data or unapproved context, cannot substantiate claims from approved sources, or does not beat the improved manual baseline at the agreed quality level. Continue the improved manual process where a human-only channel is confirmed.",
+          "kind": "stop"
+        }
+      ],
+      "agrees_with": [
+        "Intercom",
+        "Notion",
+        "Fin automatic customer replies",
+        "Improved manual process"
+      ]
+    }
+  },
+  "implementation_facts": [
+    {
+      "product": "Intercom",
+      "feature": "Inbox reply draft",
+      "supported_operation": "Draft a support reply for a person to send",
+      "menu_or_configuration_path": "Intercom Inbox → open the conversation → composer → person sends",
+      "prerequisites": [
+        "A named sender",
+        "Automatic customer replies left off"
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "setup_instructions": [
+        "Open the conversation in the Intercom Inbox.",
+        "Prepare the reply in the Inbox composer. Do not send it yet.",
+        "Leave Copilot off for the first dry run. Validate Copilot separately, and only then review a Copilot draft against the source article before any send.",
+        "A person sends the reply. Leave automatic customer answers off."
+      ],
+      "expected_result": "A reviewable draft in the Inbox. No customer reply is sent until a person acts.",
+      "limitations": [
+        "The Inbox page documents replies and Copilot drafts. It does not prove this workspace setting."
+      ],
+      "human_approval": "A person reviews the draft and sends the reply.",
+      "validation": [
+        "Confirm no send before approval",
+        "Confirm refund or payment-data requests stay in the exception queue"
+      ],
+      "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "product": "Notion",
+      "feature": "Workspace search",
+      "supported_operation": "Search existing pages for the approved answer",
+      "menu_or_configuration_path": "Notion search for pages and content",
+      "prerequisites": [
+        "An allowlisted workspace or page set",
+        "No payment data in the search prompt"
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "setup_instructions": [
+        "Search the approved Notion pages for the customer question.",
+        "Copy only the matching approved passage into the draft.",
+        "If no approved page matches, stop and send the ticket to a person."
+      ],
+      "expected_result": "A cited internal page, or an exception if no approved page matches.",
+      "limitations": [
+        "Search documentation is not proof of this workspace content."
+      ],
+      "human_approval": "A person confirms the cited page before the reply is sent.",
+      "validation": [
+        "Confirm the draft cites an approved page",
+        "Confirm payment data is absent from the prompt"
+      ],
+      "source_url": "https://www.notion.com/help/search",
+      "verification_status": "documentation_retrieved"
+    }
+  ],
+  "decision_diagram": {
+    "title": "Decision branches from the commercial decision record",
+    "steps": [
+      {
+        "id": "start",
+        "label": "Start with the improved manual baseline and record the current plan, role, and sample timing.",
+        "kind": "start"
+      },
+      {
+        "id": "incumbent",
+        "label": "Test Intercom first. Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.",
+        "kind": "path"
+      },
+      {
+        "id": "incumbent-next",
+        "label": "Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.",
+        "kind": "next_path"
+      },
+      {
+        "id": "approval",
+        "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
+        "kind": "approval"
+      },
+      {
+        "id": "native-success",
+        "label": "If the incumbent path produces a reviewable draft and measured time falls: Continue a narrow pilot and buy nothing.",
+        "kind": "condition"
+      },
+      {
+        "id": "specialist-branch",
+        "label": "If the incumbent path fails: Stay with the improved manual process until a documented specialist path exists.",
+        "kind": "alternative"
+      },
+      {
+        "id": "held-Fin automatic customer replies",
+        "label": "Hold Fin automatic customer replies: Held because official Intercom pages document Fin answering customers and the profile forbids automatic send.",
+        "kind": "held"
+      },
+      {
+        "id": "unresolved",
+        "label": "Unresolved requirements: Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan. Account behavior is untested. Documentation is not account proof.",
+        "kind": "unresolved"
+      },
+      {
+        "id": "fallback",
+        "label": "Fallback: Improved manual process. Fallback when a product, permission, plan, or commercial gate fails. It needs no new software.",
+        "kind": "fallback"
+      },
+      {
+        "id": "stop",
+        "label": "Stop the assisted path if it can send or refund, can ingest payment data or unapproved context, cannot substantiate claims from approved sources, or does not beat the improved manual baseline at the agreed quality level. Continue the improved manual process where a human-only channel is confirmed.",
+        "kind": "stop"
+      }
+    ],
+    "branches": [
+      {
+        "id": "start",
+        "label": "Start with the improved manual baseline and record the current plan, role, and sample timing.",
+        "kind": "start"
+      },
+      {
+        "id": "incumbent",
+        "label": "Test Intercom first. Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.",
+        "kind": "path"
+      },
+      {
+        "id": "incumbent-next",
+        "label": "Then test Notion. Second incumbent path. Notion is already on the customer stack and is tested after the first path.",
+        "kind": "next_path"
+      },
+      {
+        "id": "approval",
+        "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
+        "kind": "approval"
+      },
+      {
+        "id": "native-success",
+        "when": "If the incumbent path produces a reviewable draft and measured time falls",
+        "label": "Continue a narrow pilot and buy nothing.",
+        "kind": "condition"
+      },
+      {
+        "id": "specialist-branch",
+        "when": "If the incumbent path fails",
+        "label": "Stay with the improved manual process until a documented specialist path exists.",
+        "kind": "alternative",
+        "children": []
+      },
+      {
+        "id": "held-Fin automatic customer replies",
+        "when": "Hold Fin automatic customer replies",
+        "label": "Held because official Intercom pages document Fin answering customers and the profile forbids automatic send.",
+        "kind": "held"
+      },
+      {
+        "id": "unresolved",
+        "label": "Unresolved requirements: Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan. Account behavior is untested. Documentation is not account proof.",
+        "kind": "unresolved"
+      },
+      {
+        "id": "fallback",
+        "label": "Fallback: Improved manual process. Fallback when a product, permission, plan, or commercial gate fails. It needs no new software.",
+        "kind": "fallback"
+      },
+      {
+        "id": "stop",
+        "label": "Stop the assisted path if it can send or refund, can ingest payment data or unapproved context, cannot substantiate claims from approved sources, or does not beat the improved manual baseline at the agreed quality level. Continue the improved manual process where a human-only channel is confirmed.",
+        "kind": "stop"
+      }
+    ],
+    "agrees_with": [
+      "Intercom",
+      "Notion",
+      "Fin automatic customer replies",
+      "Improved manual process"
+    ]
+  },
+  "research_archive": {
+    "urls": [
+      "https://www.intercom.com/pricing",
+      "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+      "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+      "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+      "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+      "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+      "https://www.notion.com/pricing",
+      "https://www.notion.com/help/search",
+      "https://www.notion.com/help/notion-ai-faqs"
+    ],
+    "note": "Internal research provenance. The customer-facing source list is the filtered evidence ledger."
+  },
+  "validation_failures": [],
+  "generic_fallback": false
+}
