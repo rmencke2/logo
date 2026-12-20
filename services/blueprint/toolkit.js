@@ -126,6 +126,12 @@ Sales-note expansion stays behind the saved playbook gate: seller-verified saves
     );
     files['support-measurement-worksheet.csv'] = `# Instructions: replace the synthetic example rows with live pilot rows. Keep one row per case.\n${files['support-measurement-worksheet.csv']}`;
   }
+  for (const name of ['portfolio-worksheet.md', 'combined-measurement.md', 'sales-note-validation.md', 'technology-decision-log.md', 'go-no-go.md']) {
+    const htmlName = name.replace(/\.md$/, '.html');
+    files[htmlName] = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${name}</title>
+<style>body{font-family:Georgia,serif;max-width:860px;margin:24px auto;padding:0 16px;line-height:1.45}pre{white-space:pre-wrap}</style>
+</head><body><p><a href="index.html">Back to the toolkit</a></p><pre>${String(files[name] || '').replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[char]))}</pre></body></html>`;
+  }
   const purposes = {
     'portfolio-worksheet.md': 'Record the first decision for each opportunity.',
     'combined-measurement.csv': 'Time support drafts and sales notes against the baseline.',
@@ -133,6 +139,11 @@ Sales-note expansion stays behind the saved playbook gate: seller-verified saves
     'sales-note-validation.md': 'Check HubSpot plan, permissions, and seller save.',
     'technology-decision-log.md': 'Record current plans and keep the first pilots on the existing stack.',
     'go-no-go.md': 'Record the portfolio go, no-go, and hold decisions.',
+    'portfolio-worksheet.html': 'Record the first decision for each opportunity.',
+    'combined-measurement.html': 'Instructions for the combined measurement log.',
+    'sales-note-validation.html': 'Check HubSpot plan, permissions, and seller save.',
+    'technology-decision-log.html': 'Record current plans and keep the first pilots on the existing stack.',
+    'go-no-go.html': 'Record the portfolio go, no-go, and hold decisions.',
   };
   const groups = [
     ['Portfolio', Object.keys(files).filter((name) => !name.startsWith('support-') && !name.startsWith('sales-'))],
@@ -146,7 +157,7 @@ Sales-note expansion stays behind the saved playbook gate: seller-verified saves
 <h1>${record.company_name} blueprint toolkit</h1>
 <p>These files belong to the complete Fieldnote blueprint. Synthetic documents are labeled synthetic. Purchase authorized: no.</p>
 <p><a href="../Fieldnote-blueprint.html">Back to the blueprint</a></p>
-${groups.map(([title, names]) => `<h2>${title}</h2><ul>${names.map((name) => `<li><a href="${name}">${name}</a>${purposes[name] ? ` — ${purposes[name]}` : name.startsWith('support-') ? ' — Support-drafts implementation material.' : ' — Sales-note implementation material.'}</li>`).join('')}</ul>`).join('')}
+${groups.map(([title, names]) => `<h2>${title}</h2><ul>${names.map((name) => `<li><a href="${name}">${name}</a>${purposes[name] ? ` — ${purposes[name]}` : name.startsWith('support-') ? ' — Support-drafts implementation material.' : name.startsWith('sales-') ? ' — Sales-note implementation material.' : ' — Portfolio implementation material.'}</li>`).join('')}</ul>`).join('')}
 </main></body></html>`;
   return { files, index };
 }

@@ -16,7 +16,8 @@ Use a non-production account named by the owner. Keep consequential actions behi
 
 ## Documented product steps
 
-- [ ] No documented menu path was retrieved. Do not invent one.
+- [ ] HubSpot: Open the HubSpot record, click the Note icon, review and correct the prepared note, and have the seller click Save note. The saved note appears on the record timeline.
+  - [ ] Source: https://knowledge.hubspot.com/records/manually-log-activities-on-records
 
 ## Restrictions
 

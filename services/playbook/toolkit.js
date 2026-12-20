@@ -149,11 +149,16 @@ function checklistLine(item) {
 function checklist(record) {
   const rawSteps = record.implementation_checklist || record.configuration_guidance?.steps || [];
   const steps = (Array.isArray(rawSteps) ? rawSteps : []).map((item) => `- [ ] ${checklistLine(item)}`);
+  const documented = record.configuration_guidance?.documented_path || record.commercial_decision_record?.documented_implementation_path;
   const procedures = (record.implementation_facts || []).flatMap((item) => [
     `- [ ] ${item.product}: ${item.menu_or_configuration_path || item.supported_operation}`,
     ...(item.setup_instructions || []).map((step) => `  - [ ] ${step}`),
     `- [ ] Confirm expected result: ${item.expected_result}`,
   ]);
+  if (!procedures.length && documented?.path) {
+    procedures.push(`- [ ] ${documented.product || 'Documented path'}: ${documented.path}`);
+    if (documented.source_url) procedures.push(`  - [ ] Source: ${documented.source_url}`);
+  }
   return [
     '# Configuration checklist',
     '',

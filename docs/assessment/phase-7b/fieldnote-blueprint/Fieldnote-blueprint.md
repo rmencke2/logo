@@ -105,6 +105,7 @@ Improved manual baseline:
 3. A person reviews and sends. Record minutes and whether anything was delivered early.
 
 AI-assisted target workflow:
+Success path:
 1. Support message arrives
 2. Check intent and eligibility
 3. Search approved articles and pages
@@ -112,8 +113,10 @@ AI-assisted target workflow:
 5. Prepare an unsent draft
 6. Human review and approval
 7. Authorized agent sends the reviewed reply
-8. Route the case to a person without assistance
-9. Record sent, unsent, or routed outcome
+8. Record sent, unsent, or routed outcome
+Exception branch:
+- Route the case to a person without assistance
+- Record sent, unsent, or routed outcome
 
 ### Sales notes
 
@@ -126,6 +129,7 @@ Improved manual baseline:
 4. Seller verifies the timeline and records active minutes and review results.
 
 AI-assisted target workflow:
+Success path:
 1. Seller starts a note after an eligible conversation
 2. Capture permitted conversation details
 3. Is the source eligible for drafting?
@@ -135,8 +139,9 @@ AI-assisted target workflow:
 7. Seller reviews, corrects, and approves or rejects the draft
 8. Seller personally clicks Save note
 9. One correct note verified on the timeline
-10. Hold the case for human resolution
-11. No automated action; seller resolves, discards, or goes manual
+Exception branch:
+- Hold the case for human resolution
+- No automated action; seller resolves, discards, or goes manual
 
 ## 5. Detailed implementation playbooks
 
@@ -161,7 +166,7 @@ First action: The support lead selects an approved, non-sensitive help article a
 
 | Option | Status | What is documented | What remains unverified |
 | --- | --- | --- | --- |
-| Intercom | Current support Inbox; first account validation | Help Center articles can be found through search and used in Inbox conversations. The Inbox documents editable reply drafts and human sending. Copilot is teammate-facing and can draw on conversation history, internal and public articles, and external content. | Fieldnote's plan, actual access, native Copilot source confinement, and whether attached conversation context can be excluded. No specific Intercom plan requirement for this proposed manual Inbox path was established in the supplied comparison. |
+| Intercom | Current support Inbox; first account validation | Help Center articles can be found through search and used in Inbox conversations. The Inbox documents editable reply drafts and human sending. Copilot is teammate-facing and can draw on conversation history, internal and public articles, and external content. | Fieldnote's plan, actual access, native Copilot source confinement, and whether attached conversation context can be excluded. No specific Intercom plan requirement for this proposed manual Inbox path was established in the supplied decision record. |
 | Notion | Second incumbent; approved page retrieval | Workspace search covers page titles and content. The Teamspace search filter is documented on Plus, Business, and Enterprise for accessible teamspaces. Notion AI is documented on Business and Enterprise; Free and Plus have limited complimentary responses. | Relevant Fieldnote pages, access for pilot agents, and AI isolation to the approved pages. Workspace access permissions alone do not enforce the pilot allowlist. |
 | Fin automatic customer replies | Specialist automation; held later | Fin answers customers and can hand over to a teammate. The FAQ distinguishes it from Copilot and documents a workflow step that lets Fin answer. | No draft-only or pre-send hold setting is established by the supplied pages. |
 | Improved manual process | Baseline comparator and fallback | Use the documented Inbox composer with a human-maintained source index and reply template; no new software is required. | Time savings and the coverage of Fieldnote's approved source set. |
@@ -251,7 +256,7 @@ First action: Have one seller take the synthetic conversation example in the too
 | Option | Status | What is documented | What remains unverified |
 | --- | --- | --- | --- |
 | HubSpot | Promising, conditional | Records support manual note logging and timeline review. Breeze Assistant documents record references, summarization, and source review. Remote MCP documents CRM lookups and access to activities including notes, but also exposes writes. The Notes API documents write operations as well as reads. | This is not evidence of a native unsaved AI note, a verified draft-only mode, or a safe read configuration in Fieldnote. Test a restricted lookup and separate text draft rather than enabling an approval-gated write. |
-| Fireflies | Held for later | Pricing evidence describes meeting transcription, AI summaries, and app and CRM integrations on premium tiers. | The page does not prove that Fieldnote can limit capture and use the CRM connection without writes or sharing. the comparison human-approval trace does not verify the seller-save gate. |
+| Fireflies | Held for later | Pricing evidence describes meeting transcription, AI summaries, and app and CRM integrations on premium tiers. | The page does not prove that Fieldnote can limit capture and use the CRM connection without writes or sharing. The decision record's human-approval trace does not verify the seller-save gate. |
 | Gong | Held for later | Pricing page describes per-user licenses and a platform fee, and says existing-stack integrations are free. | The pricing page does not establish either mandatory capability for the proposed seller-saved workflow. A written proposal would be required if reconsidered. |
 | Otter | Held for later | The pricing page identifies Otter as an AI notetaker and publishes price references. | The supplied evidence does not establish safe CRM lookup, draft handoff, or seller-only saving. Do not infer plan eligibility from the price figures. |
 | Improved manual process | Available | Seller selects the record, fills the template, checks it, and uses HubSpot's manual note action. | Requires an authorized record and seller permissions for the CRM save; can be rehearsed offline. It does not validate automated lookup or drafting. |
@@ -270,7 +275,10 @@ First action: Have one seller take the synthetic conversation example in the too
 
 #### Setup
 
-
+- HubSpot Documented save path: Open the HubSpot record, click the Note icon, review and correct the prepared note, and have the seller click Save note. The saved note appears on the record timeline.
+  - Open the HubSpot record, click the Note icon, review and correct the prepared note, and have the seller click Save note. The saved note appears on the record timeline.
+  - Expected result: The seller reviews, corrects, and saves every note.
+  - Source: https://knowledge.hubspot.com/records/manually-log-activities-on-records
 
 - Sales pilot lead: Use one shared note template and a seller-selected record. Start with synthetic summaries; before any live test, approve specific conversation sources and data handling. Do not enable automatic recording, transcription, sharing, or follow-up sending.
 - HubSpot account owner: Confirm the actual edition and test CRM view and manual note creation as the intended seller, not only an admin. Use the documented record, Note icon, Save note, and timeline path. Do not treat the permissions guide as proof the role has access.
@@ -280,12 +288,12 @@ First action: Have one seller take the synthetic conversation example in the too
 
 #### Checklist
 
-- Sales pilot lead: undefined Done when: undefined
-- HubSpot account owner: undefined Done when: undefined
-- Account owner and engineering: undefined Done when: undefined
-- Engineering: undefined Done when: undefined
-- Sales pilot lead: undefined Done when: undefined
-- Budget owner: undefined Done when: undefined
+- Sales pilot lead: Assign a pilot seller, hand over the example and template, and record baseline preparation, review, and save times.
+- HubSpot account owner: Designate an authorized test record; run the manual note save as the seller and record the timeline result.
+- Account owner and engineering: Record the plan and inspect the intended user's accessible sources and tools. Test allowed and denied lookups before creating any live connection.
+- Engineering: Prove that the draft component receives only sanitized fields and has no CRM write, messaging, or refund tools. Run the negative tests and document the disable procedure.
+- Sales pilot lead: Run paired or comparable manual and assisted cases, including failures and rejected drafts. Review timing, accuracy, and seller-save evidence.
+- Budget owner: Confirm actual spend and any required written quote before considering a paid change. Keep the manual path available regardless of the purchase decision.
 
 #### Tests
 
@@ -318,10 +326,12 @@ Confirmed current labor: $4,560 a week. Support is 6 × 5 × $80 = $2,400. Sales
 
 The stated support and sales hours apply to those opportunities. Eligible share is 100% of the stated workload. Volume is unknown.
 
+Recovery shares are planning assumptions: conservative 25%, base 40%, optimistic 55%. Monthly capacity is weekly recoverable capacity × 52 / 12.
+
 | Opportunity | Weekly labor | Eligible workload | Base monthly capacity | Incremental software | Implementation cost | Cash savings | Payback |
 | --- | ---: | --- | ---: | ---: | --- | --- | --- |
-| Support drafts | $2,400 | stated_workload | $4,160 | $0 | unknown; measure during the dry run | unknown | not calculated |
-| Sales notes | $2,160 | stated_workload | $3,744 | $0 | unknown; measure during the dry run | unknown | not calculated |
+| Support drafts | $2,400 | stated workload, 100% eligible | $4,160 | $0 | unknown; measure during the dry run | unknown | not calculated |
+| Sales notes | $2,160 | stated workload, 100% eligible | $3,744 | $0 | unknown; measure during the dry run | unknown | not calculated |
 
 | Scenario | Monthly capacity | Annual capacity | Incremental software | Cash savings | Payback |
 | --- | ---: | ---: | ---: | --- | --- |

@@ -24,10 +24,20 @@ function statusLabel(value) {
 }
 
 function customerText(value) {
-  return String(value || '')
-    .replace(/the decision record's/gi, 'the comparison')
-    .replace(/decision record/gi, 'comparison')
-    .replace(/commercial decision record/gi, 'comparison');
+  return String(value || '');
+}
+
+function checklistLine(item) {
+  if (typeof item === 'string') return item;
+  const task = item.task || item.action || item.step || '';
+  const done = item.done_when ? ` Done when: ${item.done_when}` : '';
+  return `${item.owner ? `${item.owner}: ` : ''}${task}${done}`.trim();
+}
+
+function eligibleLabel(status) {
+  if (status === 'stated_workload') return 'stated workload, 100% eligible';
+  if (status === 'planning_assumption_not_a_measurement') return 'planning assumption, not a measurement';
+  return status || 'stated';
 }
 
 function workflowTitle(id) {
@@ -48,6 +58,21 @@ function list(items) {
   return (items || []).map((item) => `- ${textOf(item)}`).join('\n');
 }
 
+function workflowBranches(graph) {
+  const nodes = graph.proposed?.nodes || [];
+  const exceptionIndex = nodes.findIndex((node) => node.role === 'exception');
+  if (exceptionIndex < 0) return { success: nodes, exception: [] };
+  const successPath = nodes.filter((node, index) => index < exceptionIndex && node.role !== 'exception');
+  const laterOutcomes = nodes.slice(exceptionIndex + 1).filter((node) => node.role === 'outcome');
+  const sharedOutcome = successPath.some((node) => node.role === 'outcome')
+    ? []
+    : nodes.filter((node) => node.role === 'outcome').slice(0, 1);
+  return {
+    success: successPath.concat(sharedOutcome),
+    exception: [nodes[exceptionIndex], ...laterOutcomes],
+  };
+}
+
 function workflowSteps(graph) {
   const current = customerText(typeof graph.current === 'string'
     ? graph.current
@@ -55,8 +80,13 @@ function workflowSteps(graph) {
   const manual = graph.improved_manual
     ? (graph.improved_manual.steps || []).map((step, index) => `${index + 1}. ${step}`).join('\n')
     : 'Use the documented manual path and keep a person on the consequential action.';
-  const proposed = (graph.proposed?.nodes || []).map((node, index) => `${index + 1}. ${node.label}`).join('\n');
-  return { current, manual, proposed };
+  const branches = workflowBranches(graph);
+  const proposed = [
+    'Success path:',
+    ...branches.success.map((node, index) => `${index + 1}. ${node.label}`),
+    ...(branches.exception.length ? ['Exception branch:', ...branches.exception.map((node) => `- ${node.label}`)] : []),
+  ].join('\n');
+  return { current, manual, proposed, branches };
 }
 
 function comparisonTable(rows) {
@@ -121,7 +151,7 @@ ${(chapter.configuration_guidance || []).map((item) => `- ${item.owner || item.a
 
 #### Checklist
 
-${(chapter.checklist || []).map((item) => `- ${item.owner}: ${item.action} Done when: ${item.done_when}`).join('\n')}
+${(chapter.checklist || []).map((item) => `- ${checklistLine(item)}`).join('\n')}
 
 #### Tests
 
@@ -229,11 +259,13 @@ Confirmed current labor: $${money(finance.confirmed_current_labor_weekly_usd || 
 
 ${finance.eligible_workload_note}
 
+Recovery shares are planning assumptions: conservative 25%, base 40%, optimistic 55%. Monthly capacity is weekly recoverable capacity × 52 / 12.
+
 | Opportunity | Weekly labor | Eligible workload | Base monthly capacity | Incremental software | Implementation cost | Cash savings | Payback |
 | --- | ---: | --- | ---: | ---: | --- | --- | --- |
 ${finance.pools.map((pool) => {
         const baseRow = (pool.recoverable_capacity || []).find((row) => row.id === 'base');
-        return `| ${workflowTitle(pool.opportunity_id)} | $${money(pool.confirmed_current_labor?.weekly_usd || pool.weekly_labor_usd)} | ${pool.eligible_workload?.status || 'stated'} | $${money(baseRow?.monthly_usd)} | $${money(pool.incremental_software_monthly_usd)} | unknown; measure during the dry run | unknown | not calculated |`;
+        return `| ${workflowTitle(pool.opportunity_id)} | $${money(pool.confirmed_current_labor?.weekly_usd || pool.weekly_labor_usd)} | ${eligibleLabel(pool.eligible_workload?.status)} | $${money(baseRow?.monthly_usd)} | $${money(pool.incremental_software_monthly_usd)} | unknown; measure during the dry run | unknown | not calculated |`;
       }).join('\n')}
 
 | Scenario | Monthly capacity | Annual capacity | Incremental software | Cash savings | Payback |
@@ -312,14 +344,15 @@ function htmlTable(headers, rows) {
 
 function workflowHtml(graph) {
   const steps = workflowSteps(graph);
-  const proposed = (graph.proposed?.nodes || []).map((node, index) => `<div class="flow-step"><span>${index + 1}. ${escapeHtml(node.role || 'step')}</span><p>${escapeHtml(node.label)}</p></div>`).join('');
+  const success = (steps.branches.success || []).map((node, index) => `<div class="flow-step"><span>${index + 1}. ${escapeHtml(node.role || 'step')}</span><p>${escapeHtml(node.label)}</p></div>`).join('');
+  const exception = (steps.branches.exception || []).map((node) => `<div class="flow-step"><span>${escapeHtml(node.role || 'step')}</span><p>${escapeHtml(node.label)}</p></div>`).join('');
   return `<section class="workflow">
     <h3>${escapeHtml(workflowTitle(graph.id))}</h3>
     <div class="workflow-grid">
       <article><h4>Current workflow</h4><p>${escapeHtml(steps.current)}</p></article>
       <article><h4>Improved manual baseline</h4><p>${escapeHtml(steps.manual).replace(/\n/g, '<br>')}</p></article>
     </div>
-    <article class="workflow-target"><h4>AI-assisted target</h4><div class="flow">${proposed}</div></article>
+    <article class="workflow-target"><h4>AI-assisted target</h4><p>Success path</p><div class="flow">${success}</div>${exception ? `<p>Exception branch</p><div class="flow">${exception}</div>` : ''}</article>
   </section>`;
 }
 
@@ -339,8 +372,11 @@ function chapterHtml(title, chapter) {
     </div>
     <p><strong>Documented path.</strong> ${escapeHtml(chapter.documented_path?.path || chapter.documented_path || '')}</p>
     <p><strong>Human gate.</strong> ${escapeHtml(chapter.human_gate)}</p>
+    <p><strong>First action.</strong> ${escapeHtml(chapter.first_action || '')}</p>
     <h4>Technology comparison</h4>
     ${htmlTable(['Option', 'Status', 'Documented', 'Unverified'], (chapter.comparison_rows || []).map((row) => [row.product || row.option || row.path || '', statusLabel(row.status || row.rank_class) || row.role || '', customerText(row.documented || row.tradeoff || ''), customerText(row.gap || row.unverified || row.validation || '')]))}
+    <h4>Alternatives</h4>
+    ${htmlList((chapter.alternatives || []).map((item) => `${item.option || item.path}: ${item.tradeoff || item.use || ''}`))}
     <h4>Published commercial references</h4>
     ${htmlTable(['Product', 'Published reference', 'Source'], (chapter.commercial_rows || []).map((row) => [row.product, (row.plans || []).join('; '), row.source_url || '']))}
     <h4>Setup</h4>
@@ -348,12 +384,15 @@ function chapterHtml(title, chapter) {
       ...(chapter.configuration_steps || []).map((item) => `${item.product} ${item.feature}: ${item.menu_or_configuration_path}`),
       ...(chapter.configuration_guidance || []).map((item) => `${item.owner || item.area}: ${item.instruction}`),
     ])}
+    <h4>Checklist</h4>
+    ${htmlList((chapter.checklist || []).map(checklistLine))}
     <h4>Tests</h4>
     ${htmlList((chapter.pilot_tests || []).map((item) => `${item.id}: ${item.test}${item.pass ? ` Pass: ${item.pass}` : ''}`))}
     <h4>Go / no-go</h4>
     ${htmlList([
       `Now: ${chapter.go_no_go?.now || chapter.go_no_go?.go_now || ''}`,
       `Limited pilot: ${chapter.go_no_go?.live_pilot_gate || chapter.go_no_go?.go_to_limited_assisted_pilot || ''}`,
+      `Expansion: ${chapter.go_no_go?.expansion_gate || chapter.go_no_go?.go_to_expansion || ''}`,
       `Fallback: ${chapter.go_no_go?.fallback || chapter.go_no_go?.no_go || ''}`,
     ])}`;
 }
@@ -406,12 +445,12 @@ function renderHtml(record) {
     <h3>Billing lookup</h3>
     ${htmlList(record.playbooks.billing_lookup.guidance)}
     <h2>6. Combined financial business case</h2>
-    <p>Confirmed current labor is $${money(finance.weekly_labor_usd)} a week. Support is 6 × 5 × $80 = $2,400. Sales is 8 × 3 × $90 = $2,160. Capacity is not cash.</p>
+    <p>Confirmed current labor is $${money(finance.weekly_labor_usd)} a week. Support is 6 × 5 × $80 = $2,400. Sales is 8 × 3 × $90 = $2,160. Eligible share is 100% of the stated workload. Recovery shares are planning assumptions: conservative 25%, base 40%, optimistic 55%. Monthly capacity is weekly recoverable capacity × 52 / 12. Capacity is not cash. These figures apply to the proposed AI-assisted target workflows, not to the improved manual baselines.</p>
     ${htmlTable(
-      ['Opportunity', 'Weekly labor', 'Base monthly capacity', 'Software', 'Implementation', 'Cash', 'Payback'],
+      ['Opportunity', 'Weekly labor', 'Eligible workload', 'Base monthly capacity', 'Software', 'Implementation', 'Cash', 'Payback'],
       finance.pools.map((pool) => {
         const baseRow = (pool.recoverable_capacity || []).find((row) => row.id === 'base');
-        return [workflowTitle(pool.opportunity_id), `$${money(pool.weekly_labor_usd)}`, `$${money(baseRow?.monthly_usd)}`, '$0', 'Measure; hours not invented', 'Unknown', 'Not calculated'];
+        return [workflowTitle(pool.opportunity_id), `$${money(pool.weekly_labor_usd)}`, eligibleLabel(pool.eligible_workload?.status), `$${money(baseRow?.monthly_usd)}`, '$0', 'Measure; hours not invented', 'Unknown', 'Not calculated'];
       }),
     )}
     ${htmlTable(
@@ -423,14 +462,21 @@ function renderHtml(record) {
       ${[['Immediate', record.roadmap.immediate], ['Days 1-30', record.roadmap.days_1_30], ['Days 31-60', record.roadmap.days_31_60], ['Days 61-90', record.roadmap.days_61_90]].map(([label, items]) => `<article><h3>${escapeHtml(label)}</h3>${htmlList(items)}</article>`).join('')}
     </div>
     ${htmlList(record.roadmap.dependencies)}
+    <h3>Roles</h3>
+    ${htmlList(record.roadmap.roles)}
+    <h3>Go / no-go</h3>
+    ${htmlList(record.roadmap.go_no_go)}
+    <p>${escapeHtml(record.roadmap.effort)}</p>
+    <h3>Success criteria</h3>
+    ${htmlList(record.roadmap.success_criteria)}
     <h2>8. Downloadable toolkit</h2>
-    <p><a href="toolkit/index.html">Open the implementation toolkit</a>. <a href="Fieldnote-blueprint-toolkit.zip">Download the offline toolkit bundle</a>.</p>
+    <p><a href="toolkit/index.html">Open the implementation toolkit</a> at <code>toolkit/index.html</code>. <a href="Fieldnote-blueprint-toolkit.zip">Download the offline toolkit bundle</a> at <code>Fieldnote-blueprint-toolkit.zip</code>.</p>
     <h2>9. Relevant evidence and unresolved questions</h2>
-    ${htmlList((record.evidence_and_unresolved.support_sources || []).map((item) => `${item.id} ${item.claim}: ${item.url}`))}
-    ${htmlList((record.evidence_and_unresolved.sales_sources || []).map((item) => `${item.id || ''} ${item.claim || item.question}: ${item.url}`))}
+    <ul>${(record.evidence_and_unresolved.support_sources || []).map((item) => `<li>${escapeHtml(item.id)} ${escapeHtml(item.claim)}: <a href="${escapeHtml(item.url)}">${escapeHtml(item.url)}</a> retrieved ${escapeHtml(item.retrieved_at || 'unknown')} (${escapeHtml(item.verification_status || 'documentation_retrieved')})</li>`).join('')}</ul>
+    <ul>${(record.evidence_and_unresolved.sales_sources || []).map((item) => `<li>${escapeHtml(item.id || '')} ${escapeHtml(item.claim || item.question)}: <a href="${escapeHtml(item.url)}">${escapeHtml(item.url)}</a> retrieved ${escapeHtml(item.retrieved_at || 'unknown')} (${escapeHtml(item.verification_status || item.evidence_status || 'documentation_retrieved')})</li>`).join('')}</ul>
     ${htmlList(record.evidence_and_unresolved.unresolved)}
     <h2>Security and privacy</h2>
-    <p>A person sends every customer reply and saves every sales note. Automatic refunds stay off. Payment data stays out of prompts. Automatic customer answers stay off. Leave Copilot off for the first dry run.</p>
+    <p>A person sends every customer reply and saves every sales note. Automatic refunds stay off. Payment data stays out of prompts. Automatic customer answers stay off. Leave Copilot off for the first dry run. Do not connect GitHub or a whole Notion workspace. If Intercom hosting or HubSpot permissions cannot be established, keep the exercise offline or stay with the current manual process. Stop if an unapproved source, a payment detail, or an automatic reply appears.</p>
     <p class="footer">Internal release marking: owner-review candidate. Not a customer-approved deliverable. Not approved for purchase.</p>
   `;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(record.company_name)} AI Business Blueprint</title>
@@ -455,7 +501,7 @@ th,td{border:1px solid #d6d3d1;padding:6px 8px;vertical-align:top;text-align:lef
 th{background:#f5efe6}
 a{color:#1d4ed8}
 @media (max-width:800px){.metrics,.cards,.workflow-grid,.roadmap{grid-template-columns:1fr}}
-@media print{.metrics,.cards,.workflow-grid,.roadmap,.flow{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff}main{background:#fff;padding:0}.metrics,.cards,.workflow-grid,.roadmap,.flow{grid-template-columns:1fr 1fr}}
 </style></head><body><main>${body}</main></body></html>`;
 }
 

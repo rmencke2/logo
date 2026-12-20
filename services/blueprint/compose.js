@@ -76,7 +76,18 @@ function playbookChapter(playbook, extras) {
     implementation_path: extras.implementation_path,
     expected_outcome: extras.expected_outcome,
     checklist: playbook.implementation_checklist || [],
-    configuration_steps: playbook.implementation_facts || [],
+    configuration_steps: (playbook.implementation_facts || []).length
+      ? playbook.implementation_facts
+      : (playbook.configuration_guidance?.documented_path
+        ? [{
+          product: playbook.configuration_guidance.documented_path.product,
+          feature: 'Documented save path',
+          menu_or_configuration_path: playbook.configuration_guidance.documented_path.path,
+          setup_instructions: [playbook.configuration_guidance.documented_path.path],
+          expected_result: extras.human_gate,
+          source_url: playbook.configuration_guidance.documented_path.source_url,
+        }]
+        : []),
     configuration_guidance: playbook.configuration_guidance?.steps || [],
     comparison_rows: playbook.product_comparisons || playbook.deliverable_completeness?.comparison_rows || [],
     commercial_rows: playbook.deliverable_completeness?.commercial_rows || [],
