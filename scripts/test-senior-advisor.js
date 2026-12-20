@@ -196,12 +196,34 @@ function main() {
   }, { live: true });
   assert.ok(purchase.failures.some((item) => /purchase or connect/.test(item)));
 
+  const sameLinePurchase = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload(),
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nBuy AutoEntry this week. Do not buy until verified.`,
+  }, { live: true });
+  assert.ok(sameLinePurchase.failures.some((item) => /purchase or connect/.test(item)));
+
   const statusClash = applyAdvisorOutput(base, FIXTURE, {
     ...advisorPayload(),
-    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nStatus: verified_ready`,
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nsupplier-bills Status: verified_ready`,
   }, { live: true });
   assert.ok(statusClash.failures.some((item) => /verified_ready|status/.test(item)));
   assert.equal(statusClash.report.recommendations.find((item) => item.opportunity_id === 'supplier-bills').recommendation_status, 'promising_conditional');
+
+  const unlabeledReady = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload(),
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nSupplier bills are verified_ready.`,
+  }, { live: true });
+  assert.ok(unlabeledReady.failures.some((item) => /verified_ready/.test(item)));
+
+  const perOpportunity = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload(),
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\n### supplier-bills\nStatus: promising_conditional\n### client-email-draft\nStatus: insufficient_evidence\n### document-filing\nStatus: insufficient_evidence`,
+  }, { live: true });
+  assert.equal(perOpportunity.failures.filter((item) => /status/.test(item)).length, 0, perOpportunity.failures.join('; '));
+
+  const { formatParityFailures } = require('../services/assessmentEngine/seniorAdvisor');
+  const disagreedHtml = renderHtml(applied.report).replace(/Recommended candidate: AutoEntry/g, 'Recommended candidate: Dext').replace(/\bAutoEntry\b/g, 'Dext');
+  assert.ok(formatParityFailures(applied.report, disagreedHtml).some((item) => /html first candidate|purchase|status/.test(item)));
 
   assert.equal(recommendationStatus({ path: 'specialized_app', new_software: [{ name: 'AutoEntry' }], mandatory_gaps: [], conditional: false }), 'verified_ready');
   assert.equal(recommendationStatus({ path: 'specialized_app', new_software: [{ name: 'AutoEntry' }], specialist_candidates: [{ name: 'AutoEntry' }], mandatory_gaps: ['extract_document_data'], conditional: true }), 'promising_conditional');

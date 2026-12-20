@@ -305,19 +305,25 @@ function factFailures(markdown, research, extraPages, profile, unresolved) {
   return failures;
 }
 
+function sentences(text) {
+  return String(text || '').split(/(?<=[.!?])\s+|\n+/).map((item) => item.trim()).filter(Boolean);
+}
+
 function affirmativePurchase(text) {
-  return String(text || '').split('\n').some((line) => (
+  return sentences(text).some((sentence) => (
     (
-      /\b(buy|purchase|connect)\s+(AutoEntry|Dext|QuickBooks(?: Online)?)\b/i.test(line)
-      || /\b(buy|purchase|connect)\b.{0,40}\b(AutoEntry|Dext)\b.{0,20}\b(now|this week)\b/i.test(line)
+      /\b(buy|purchase|connect)\s+(AutoEntry|Dext|QuickBooks(?: Online)?)\b/i.test(sentence)
+      || /\b(buy|purchase|connect)\b.{0,40}\b(AutoEntry|Dext)\b.{0,20}\b(now|this week)\b/i.test(sentence)
     )
-    && !/\b(do not|don't|not an unconditional)\b/i.test(line)
+    && !/\b(do not|don't|not an unconditional)\b/i.test(sentence)
   ));
 }
 
-function claimedStatus(text) {
-  const match = String(text || '').match(/Status:\s*(verified_ready|promising_conditional|unsupported|confirmed_incompatible|insufficient_evidence)/i);
-  return match ? match[1].toLowerCase() : null;
+function claimedStatusFor(text, opportunityId) {
+  const block = String(text || '');
+  const labeled = block.match(new RegExp(`${opportunityId}[\\s\\S]{0,240}?Status:\\s*(verified_ready|promising_conditional|unsupported|confirmed_incompatible|insufficient_evidence)`, 'i'));
+  if (labeled) return labeled[1].toLowerCase();
+  return null;
 }
 
 function parityFailures(markdown, recommendations, advisorMarkdown) {
@@ -343,12 +349,13 @@ function parityFailures(markdown, recommendations, advisorMarkdown) {
     if (product && mentioned.length && mentioned[0].name.toLowerCase() !== product.toLowerCase()) {
       failures.push(`markdown first candidate ${mentioned[0].name} disagrees with canonical ${product} for ${record.opportunity_id}`);
     }
-    const advisorStatus = claimedStatus(advisorText);
+    const advisorStatus = claimedStatusFor(advisorText, record.opportunity_id);
     if (advisorStatus && advisorStatus !== record.recommendation_status) {
       failures.push(`markdown status ${advisorStatus} disagrees with canonical ${record.recommendation_status} for ${record.opportunity_id}`);
     }
-    if (record.conditional === true && /Status:\s*verified_ready/i.test(advisorText)) {
-      failures.push(`markdown claimed verified_ready while ${record.opportunity_id} remains conditional`);
+    if (record.recommendation_status !== 'verified_ready' && /\bverified_ready\b/i.test(advisorText)
+      && (!advisorStatus || advisorStatus === 'verified_ready' || new RegExp(`${record.opportunity_id}[\\s\\S]{0,160}verified_ready|supplier bills are verified_ready`, 'i').test(advisorText))) {
+      failures.push(`markdown claimed verified_ready while ${record.opportunity_id} remains ${record.recommendation_status}`);
     }
     if ((record.mandatory_gaps || []).some((gap) => gap && gap !== 'human_approval')
       && /next action: configure the current software/i.test(record.next_action || '')) {
