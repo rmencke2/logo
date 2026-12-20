@@ -135,7 +135,7 @@ Catalog refresh always re-injects the Influzer showcase from `data/influzer-webm
 `/webmcp/submit` runs a live Chromium scan:
 
 1. Capture email (+ newsletter opt-in, default on) via `subscribeToNewsletter(..., 'webmcp-submit')`
-2. Headless Chrome (`puppeteer-core`) loads up to 6 pages (starting at the submitted path), installs an early preload shim (`evaluateOnNewDocument`, the puppeteer equivalent of `addInitScript`) for `navigator.modelContext`, `document.modelContext`, and `window.toolManager`, and reads declarative `toolname` forms after idle. Each site stores `webmcp_api_versions`, `primary_api_version`, `registration_mode`, `detection_timestamp`, and `detection_method`.
+2. Headless Chrome (`puppeteer-core`) loads up to 6 pages (starting at the submitted path), installs an early preload shim (`evaluateOnNewDocument`, the puppeteer equivalent of `addInitScript`) for `navigator.modelContext`, `document.modelContext`, and `window.toolManager`, and reads declarative `toolname` forms after idle. The shim records `registerTool`, `getTools()`, `Tool.execute()`, and legacy `executeTool()` without invoking tools for discovery. Each site stores `webmcp_api_versions`, `primary_api_version`, `registration_mode`, `detection_timestamp`, and `detection_method`. Each tool stores `registration_surface`, `discovery_method`, `execution_method`, and `source_frame_url`.
 3. Influzer scorecard + suggested journeys
 4. Auto-publish when ≥1 tool is found (`verification_status: verified`, provenance `influzer-scan`)
 

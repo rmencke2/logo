@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Same tool on more than one surface</title></head>
+  <body>
+    <script>
+      const shared = {
+        name: 'shared_search',
+        description: 'Shared search tool',
+        inputSchema: { type: 'object', properties: { q: { type: 'string' } } },
+        annotations: { readOnlyHint: true },
+        execute: function () { return { shared: true }; }
+      };
+      navigator.modelContext.registerTool(shared);
+      document.modelContext.registerTool(shared);
+      const registered = [shared];
+      window.toolManager = {
+        registerTool: function (def) { registered.push(def); return def.name; },
+        getTools: function () { return registered.slice(); }
+      };
+      window.toolManager.registerTool(shared);
+      window.toolManager.getTools();
+      document.documentElement.dataset.webmcpReady = '1';
+    </script>
+  </body>
+</html>

@@ -100,8 +100,14 @@ async function readFrameSnapshot(frame) {
     const scan = window.__INFLUZER_WEBMCP_SCAN__ || {
       tools: [],
       calls: [],
+      executions: [],
       native: {},
     };
+    try {
+      if (typeof scan.reinstall === 'function') scan.reinstall();
+    } catch {
+      /* wrappers are best-effort */
+    }
     let declarative = [];
     try {
       if (typeof scan.extractDeclarative === 'function') {
@@ -127,6 +133,8 @@ async function readFrameSnapshot(frame) {
                 surface,
                 frameUrl: location.href,
                 method: 'getTools',
+                discovery_method: 'getTools',
+                execution_method: 'unknown',
               });
             }
           }
@@ -155,6 +163,7 @@ async function readFrameSnapshot(frame) {
     return {
       tools: scan.tools || [],
       calls: scan.calls || [],
+      executions: scan.executions || [],
       fromApi,
       declarative,
       native: scan.native || {},
@@ -234,6 +243,12 @@ function toCatalogTool(tool, pagePath) {
     source_frame_url: tool.source_frame_url || null,
     registration_surface: surface,
     registration_method: tool.registration_method || null,
+    registration_surfaces: tool.registration_surfaces || (surface ? [surface] : []),
+    discovery_method: tool.discovery_method || tool.registration_method || null,
+    discovery_methods: tool.discovery_methods || (tool.discovery_method ? [tool.discovery_method] : []),
+    execution_method: tool.execution_method || 'unknown',
+    execution_result_shape: tool.execution_result_shape || null,
+    execution_error_shape: tool.execution_error_shape || null,
     input_schema: tool.inputSchema || { type: 'object' },
     output_schema: tool.outputSchema || null,
     annotations: tool.annotations || null,
@@ -392,8 +407,16 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
         }
         for (const frame of pageResult.frames || []) frames.push(frame);
         for (const tool of pageResult.tools || []) {
-          const key = `${tool.name}::${tool.registration_surface || ''}`;
+          const key = `${tool.name}::${tool.source_frame_url || ''}`;
           if (!toolsByKey.has(key)) toolsByKey.set(key, toCatalogTool(tool, pagePath));
+          else {
+            const existing = toolsByKey.get(key);
+            const methods = new Set([...(existing.discovery_methods || []), ...(tool.discovery_methods || [])]);
+            existing.discovery_methods = [...methods];
+            if ((!existing.execution_method || existing.execution_method === 'unknown') && tool.execution_method) {
+              existing.execution_method = tool.execution_method;
+            }
+          }
         }
 
         for (const href of pageResult.anchors || []) {

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Duplicate tool names across frames</title></head>
+  <body>
+    <script>
+      window.toolManager = {
+        registerTool: function (def) { window.__mainTool = def; return def.name; },
+        getTools: function () { return window.__mainTool ? [window.__mainTool] : []; }
+      };
+      window.toolManager.registerTool({
+        name: 'shared_name',
+        description: 'Main frame tool',
+        inputSchema: { type: 'object' },
+        execute: function () { return { frame: 'main' }; }
+      });
+    </script>
+    <iframe src="/frames-child.html" title="child"></iframe>
+    <script>
+      const frame = document.querySelector('iframe');
+      frame.addEventListener('load', function () {
+        document.documentElement.dataset.webmcpReady = '1';
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Tool.execute string result</title></head>
+  <body>
+    <script>
+      const registered = [];
+      window.toolManager = {
+        registerTool: function (def) { registered.push(def); return def.name; },
+        getTools: function () {
+          return registered.map(function (def) {
+            return {
+              name: def.name,
+              description: def.description,
+              inputSchema: def.inputSchema,
+              annotations: def.annotations,
+              execute: def.execute
+            };
+          });
+        }
+      };
+      window.toolManager.registerTool({
+        name: 'echo_text',
+        description: 'Echo text',
+        inputSchema: { type: 'object', properties: { text: { type: 'string' } } },
+        annotations: { readOnlyHint: true },
+        execute: async function (input) { return JSON.stringify({ echoed: input && input.text }); }
+      });
+      Promise.resolve(window.toolManager.getTools()).then(function (tools) {
+        return tools[0].execute({ text: 'hello' });
+      }).then(function (result) {
+        document.documentElement.dataset.executeResult = String(result);
+        document.documentElement.dataset.webmcpReady = '1';
+      });
+    </script>
+  </body>
+</html>

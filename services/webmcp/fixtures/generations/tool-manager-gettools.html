@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+  <head><title>toolManager getTools</title></head>
+  <body>
+    <script>
+      const registered = [];
+      window.toolManager = {
+        tools: registered,
+        registerTool: function (def) {
+          registered.push(def);
+          document.documentElement.dataset.registerReturn = def && def.name ? def.name : '';
+          return 'registered:' + def.name;
+        },
+        getTools: function () {
+          return registered.map(function (def) {
+            return {
+              name: def.name,
+              description: def.naturalLanguageProperties && def.naturalLanguageProperties.description,
+              inputSchema: def.naturalLanguageProperties && def.naturalLanguageProperties.inputSchema,
+              annotations: def.naturalLanguageProperties && def.naturalLanguageProperties.annotations,
+              execute: def.execute
+            };
+          });
+        }
+      };
+      window.toolManager.registerTool({
+        name: 'lookup_item',
+        execute: function () { window.__toolExecuted = true; return { ok: true }; },
+        naturalLanguageProperties: {
+          description: 'Lookup an item',
+          inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+          annotations: { readOnlyHint: true }
+        }
+      });
+      window.toolManager.getTools();
+      document.documentElement.dataset.webmcpReady = '1';
+    </script>
+  </body>
+</html>

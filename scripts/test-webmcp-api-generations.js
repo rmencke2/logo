@@ -346,6 +346,302 @@ async function register(target, def) {
   assert.strictEqual(still.crawled_at, '2026-12-18T02:00:00.000Z');
   assert.strictEqual(still.last_seen_at, '2026-12-18T03:00:00.000Z');
 
+  const managerPage = bootShim('https://manager.fixture/');
+  const registered = [];
+  managerPage.toolManager = {
+    registerTool(def) {
+      registered.push(def);
+      return `registered:${def.name}`;
+    },
+    getTools() {
+      return registered.map((def) => ({
+        name: def.name,
+        description: def.naturalLanguageProperties.description,
+        inputSchema: def.naturalLanguageProperties.inputSchema,
+        annotations: def.naturalLanguageProperties.annotations,
+        execute: def.execute,
+      }));
+    },
+  };
+  const keptRegister = managerPage.toolManager.registerTool({
+    name: 'lookup_item',
+    execute() {
+      return { ok: true };
+    },
+    naturalLanguageProperties: {
+      description: 'Lookup an item',
+      inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+      annotations: { readOnlyHint: true },
+    },
+  });
+  assert.strictEqual(keptRegister, 'registered:lookup_item');
+  const discovered = managerPage.toolManager.getTools();
+  assert.strictEqual(discovered.length, 1);
+  const managerSummary = summarizeDetection(managerPage.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://manager.fixture/',
+  });
+  assert.strictEqual(managerSummary.tools.length, 1);
+  assert.strictEqual(managerSummary.tools[0].name, 'lookup_item');
+  assert.ok(managerSummary.tools[0].discovery_methods.includes('registerTool'));
+  assert.ok(managerSummary.tools[0].discovery_methods.includes('getTools'));
+  assert.strictEqual(managerSummary.tools[0].execution_method, 'unknown');
+  assert.strictEqual(managerSummary.primary_api_version, SURFACES.TOOL_MANAGER);
+
+  const stringExec = await discovered[0].execute({ id: 'a1' });
+  assert.deepStrictEqual(stringExec, { ok: true });
+  const executedSummary = summarizeDetection(managerPage.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://manager.fixture/',
+  });
+  assert.strictEqual(executedSummary.tools[0].execution_method, 'Tool.execute');
+  assert.strictEqual(executedSummary.tools[0].execution_result_shape.type, 'object');
+
+  const jsonPage = bootShim('https://json.fixture/');
+  jsonPage.toolManager = {
+    registerTool(def) { this.tool = def; return def; },
+    getTools() {
+      return [{
+        name: 'json_tool',
+        description: 'JSON or string',
+        inputSchema: { type: 'object' },
+        execute: this.tool.execute,
+      }];
+    },
+  };
+  jsonPage.toolManager.registerTool({
+    name: 'json_tool',
+    description: 'JSON or string',
+    inputSchema: { type: 'object' },
+    execute: async (input) => (input && input.asString ? '{"ok":true}' : { ok: true }),
+  });
+  const jsonTools = jsonPage.toolManager.getTools();
+  const jsonValue = await jsonTools[0].execute({});
+  assert.deepStrictEqual(jsonValue, { ok: true });
+  const stringValue = await jsonTools[0].execute({ asString: true });
+  assert.strictEqual(stringValue, '{"ok":true}');
+  const jsonSummary = summarizeDetection(jsonPage.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://json.fixture/',
+  });
+  assert.strictEqual(jsonSummary.tools[0].execution_method, 'Tool.execute');
+  assert.ok(['object', 'string'].includes(jsonSummary.tools[0].execution_result_shape.type));
+
+  const legacyExec = bootShim('https://legacy-exec.fixture/');
+  const legacyTools = [];
+  legacyExec.navigator.modelContext = {
+    registerTool(def) {
+      legacyTools.push(def);
+      return 'legacy-kept';
+    },
+    executeTool: async function executeTool(tool) {
+      return tool.execute();
+    },
+  };
+  const legacyKept = legacyExec.navigator.modelContext.registerTool({
+    name: 'legacy_exec',
+    description: 'Legacy execute',
+    inputSchema: { type: 'object' },
+    execute: async () => 'legacy-result',
+  });
+  assert.strictEqual(legacyKept, 'legacy-kept');
+  const legacyResult = await legacyExec.navigator.modelContext.executeTool(legacyTools[0], {});
+  assert.strictEqual(legacyResult, 'legacy-result');
+  const legacyExecSummary = summarizeDetection(legacyExec.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://legacy-exec.fixture/',
+  });
+  assert.ok(legacyExecSummary.webmcp_api_versions.includes(SURFACES.NAVIGATOR));
+  assert.strictEqual(legacyExecSummary.tools[0].execution_method, 'executeTool');
+
+  const late = bootShim('https://late.fixture/');
+  late.toolManager = {
+    registerTool(def) { this.def = def; return 'late-kept'; },
+    getTools() { return this.def ? [this.def] : []; },
+  };
+  assert.strictEqual(late.toolManager.registerTool({
+    name: 'late_tool',
+    description: 'Assigned later',
+    inputSchema: { type: 'object' },
+    execute() { return { late: true }; },
+  }), 'late-kept');
+  const lateSummary = summarizeDetection(late.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://late.fixture/',
+  });
+  assert.strictEqual(lateSummary.tools[0].name, 'late_tool');
+  assert.strictEqual(lateSummary.primary_api_version, SURFACES.TOOL_MANAGER);
+
+  const delayed = bootShim('https://delayed.fixture/');
+  const delayedTools = [];
+  delayed.toolManager = {
+    registerTool(def) { delayedTools.push(def); return def.name; },
+    getTools() { return delayedTools.slice(); },
+  };
+  delayed.toolManager.registerTool({
+    name: 'early_tool',
+    description: 'Early',
+    inputSchema: { type: 'object' },
+  });
+  delayed.toolManager.registerTool({
+    name: 'after_load_tool',
+    description: 'After load',
+    inputSchema: { type: 'object' },
+  });
+  const delayedSummary = summarizeDetection(delayed.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://delayed.fixture/',
+  });
+  assert.strictEqual(delayedSummary.tools.length, 2);
+  assert.ok(delayedSummary.tools.some((tool) => tool.name === 'after_load_tool'));
+
+  const multi = bootShim('https://multi.fixture/');
+  const shared = {
+    name: 'shared_search',
+    description: 'Shared search tool',
+    inputSchema: { type: 'object' },
+    annotations: { readOnlyHint: true },
+    execute() { return { shared: true }; },
+  };
+  await multi.navigator.modelContext.registerTool(shared);
+  multi.document.modelContext = {
+    registerTool(def) { return def.name; },
+    getTools() { return [shared]; },
+  };
+  multi.document.modelContext.registerTool(shared);
+  multi.document.modelContext.getTools();
+  const multiSummary = summarizeDetection(multi.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://multi.fixture/',
+  });
+  assert.strictEqual(multiSummary.tools.length, 1);
+  assert.strictEqual(multiSummary.tools[0].name, 'shared_search');
+  assert.ok(multiSummary.webmcp_api_versions.includes(SURFACES.NAVIGATOR));
+  assert.ok(multiSummary.webmcp_api_versions.includes(SURFACES.DOCUMENT));
+  assert.ok(multiSummary.tools[0].discovery_methods.includes('registerTool'));
+  assert.ok(multiSummary.tools[0].discovery_methods.includes('getTools'));
+
+  const frameA = summarizeDetection({
+    tools: [{
+      name: 'shared_name',
+      description: 'Main frame tool',
+      surface: SURFACES.TOOL_MANAGER,
+      method: 'registerTool',
+      frameUrl: 'https://frames.fixture/',
+    }],
+    calls: [{ surface: SURFACES.TOOL_MANAGER, method: 'registerTool' }],
+  }, { frameUrl: 'https://frames.fixture/' });
+  const frameB = summarizeDetection({
+    tools: [{
+      name: 'shared_name',
+      description: 'Child frame tool',
+      surface: SURFACES.TOOL_MANAGER,
+      method: 'registerTool',
+      frameUrl: 'https://frames.fixture/child',
+    }],
+    calls: [{ surface: SURFACES.TOOL_MANAGER, method: 'registerTool' }],
+  }, { frameUrl: 'https://frames.fixture/child' });
+  const framed = mergeDetections([frameA, frameB]);
+  assert.strictEqual(framed.tools.length, 2);
+  assert.deepStrictEqual(framed.tools.map((tool) => tool.source_frame_url).sort(), [
+    'https://frames.fixture/',
+    'https://frames.fixture/child',
+  ]);
+
+  const stub = bootShim('https://stub.fixture/');
+  await stub.document.modelContext.registerTool({
+    name: 'first',
+    description: 'First stub tool',
+    inputSchema: { type: 'object' },
+    execute() { stub.__executed = true; return { first: true }; },
+  });
+  const stubTools = await stub.document.modelContext.getTools();
+  assert.strictEqual(stubTools.length, 1);
+  assert.strictEqual(stubTools[0].name, 'first');
+  assert.strictEqual(stub.__executed, undefined);
+  await stub.document.modelContext.registerTool({
+    name: 'second',
+    description: 'Second stub tool',
+    inputSchema: { type: 'object' },
+    execute() { return { second: true }; },
+  });
+  const stubSummary = summarizeDetection(stub.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://stub.fixture/',
+  });
+  assert.deepStrictEqual(stubSummary.tools.map((tool) => tool.name).sort(), ['first', 'second']);
+  assert.ok(stubSummary.tools.every((tool) => tool.discovery_methods.includes('registerTool')));
+
+  const none = bootShim('https://none.fixture/');
+  const noneSummary = summarizeDetection(none.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://none.fixture/',
+  });
+  assert.deepStrictEqual(noneSummary.webmcp_api_versions, []);
+  assert.strictEqual(noneSummary.tools.length, 0);
+
+  const proto = bootShim('https://proto.fixture/');
+  function Manager() {}
+  Manager.prototype.registerTool = function registerTool(def) {
+    this.def = def;
+    return 'proto-kept';
+  };
+  Manager.prototype.getTools = function getTools() {
+    return this.def ? [this.def] : [];
+  };
+  proto.toolManager = new Manager();
+  assert.strictEqual(proto.toolManager.registerTool({
+    name: 'proto_tool',
+    description: 'Prototype methods',
+    inputSchema: { type: 'object' },
+    execute() { return 1; },
+  }), 'proto-kept');
+  assert.strictEqual(proto.toolManager.getTools()[0].name, 'proto_tool');
+  const protoSummary = summarizeDetection(proto.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://proto.fixture/',
+  });
+  assert.strictEqual(protoSummary.tools[0].name, 'proto_tool');
+  assert.ok(protoSummary.tools[0].discovery_methods.includes('getTools'));
+
+  const pass = bootShim('https://pass.fixture/');
+  const failure = new Error('original failure');
+  failure.name = 'CustomToolFailure';
+  pass.toolManager = {
+    registerTool(def) { return { kept: true, name: def.name }; },
+    getTools() {
+      return [{
+        name: 'passthrough_tool',
+        description: 'Passthrough',
+        inputSchema: { type: 'object' },
+        execute: async () => { throw failure; },
+      }];
+    },
+  };
+  const passKept = pass.toolManager.registerTool({
+    name: 'passthrough_tool',
+    description: 'Passthrough',
+    inputSchema: { type: 'object' },
+    execute: async () => { throw failure; },
+  });
+  assert.deepStrictEqual(passKept, { kept: true, name: 'passthrough_tool' });
+  const passTools = pass.toolManager.getTools();
+  await assert.rejects(() => passTools[0].execute({}), (err) => err === failure);
+  const passSummary = summarizeDetection(pass.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://pass.fixture/',
+  });
+  assert.strictEqual(passSummary.tools[0].execution_method, 'Tool.execute');
+  assert.strictEqual(passSummary.tools[0].execution_error_shape.name, 'CustomToolFailure');
+
+  const discoverOnly = bootShim('https://discover.fixture/');
+  let invoked = false;
+  discoverOnly.toolManager = {
+    registerTool(def) { this.def = def; return def.name; },
+    getTools() { return this.def ? [this.def] : []; },
+  };
+  discoverOnly.toolManager.registerTool({
+    name: 'buy_item',
+    description: 'Purchase an item',
+    inputSchema: { type: 'object' },
+    execute() { invoked = true; return { bought: true }; },
+  });
+  discoverOnly.toolManager.getTools();
+  assert.strictEqual(invoked, false);
+  const discoverSummary = summarizeDetection(discoverOnly.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://discover.fixture/',
+  });
+  assert.strictEqual(discoverSummary.tools[0].execution_method, 'unknown');
+
   console.log('webmcp api generation tests OK');
   console.log(`  surfaces ${poly.webmcp_api_versions.join(', ')}`);
   console.log(`  queue sample enqueued ${first.enqueued_new}, indexed skipped ${first.already_indexed}`);

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Tool.execute JSON value result</title></head>
+  <body>
+    <script>
+      const registered = [];
+      window.toolManager = {
+        registerTool: function (def) { registered.push(def); return def.name; },
+        getTools: function () {
+          return registered.map(function (def) {
+            return {
+              name: def.name,
+              description: def.description,
+              inputSchema: def.inputSchema,
+              annotations: def.annotations,
+              execute: def.execute
+            };
+          });
+        }
+      };
+      window.toolManager.registerTool({
+        name: 'lookup_json',
+        description: 'Return a JSON value',
+        inputSchema: { type: 'object', properties: { id: { type: 'number' } } },
+        execute: async function () { return { id: 7, ok: true }; }
+      });
+      Promise.resolve(window.toolManager.getTools()).then(function (tools) {
+        return tools[0].execute({ id: 7 });
+      }).then(function (result) {
+        document.documentElement.dataset.executeType = typeof result;
+        document.documentElement.dataset.webmcpReady = '1';
+      });
+    </script>
+  </body>
+</html>

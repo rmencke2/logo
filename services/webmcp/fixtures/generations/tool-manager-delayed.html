@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Tools registered after load</title></head>
+  <body>
+    <script>
+      const registered = [];
+      window.toolManager = {
+        registerTool: function (def) { registered.push(def); return def.name; },
+        getTools: function () { return registered.slice(); }
+      };
+      window.toolManager.registerTool({
+        name: 'early_tool',
+        description: 'Registered during load',
+        inputSchema: { type: 'object' },
+        execute: function () { return { early: true }; }
+      });
+      document.documentElement.dataset.webmcpReady = '1';
+      setTimeout(function () {
+        window.toolManager.registerTool({
+          name: 'after_load_tool',
+          description: 'Registered after load',
+          inputSchema: { type: 'object' },
+          execute: function () { return { later: true }; }
+        });
+        document.documentElement.dataset.lateRegistered = '1';
+      }, 80);
+    </script>
+  </body>
+</html>

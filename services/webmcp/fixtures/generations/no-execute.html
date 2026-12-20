@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Discovery without execution</title></head>
+  <body>
+    <script>
+      window.__toolExecuted = false;
+      const registered = [];
+      window.toolManager = {
+        registerTool: function (def) { registered.push(def); return def.name; },
+        getTools: function () { return registered.slice(); }
+      };
+      window.toolManager.registerTool({
+        name: 'buy_item',
+        description: 'Purchase an item',
+        inputSchema: { type: 'object' },
+        execute: function () { window.__toolExecuted = true; return { bought: true }; }
+      });
+      document.documentElement.dataset.webmcpReady = '1';
+    </script>
+  </body>
+</html>
