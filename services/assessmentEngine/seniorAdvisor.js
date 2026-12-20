@@ -3,7 +3,7 @@
 const { commercialTerms } = require('./finance');
 const { validateWorkflows, validatePlans } = require('./schemas');
 const { checkReport } = require('./quality');
-const { reconcileRecommendation, productNameFromPage } = require('./recommendation');
+const { reconcileRecommendation, productNameFromPage, explainRecommendation } = require('./recommendation');
 const { applyMatchConstraints, buildIntelligencePacket, assetsFor, patternFor } = require('./intelligenceIntegration');
 const { loadResearchFixture } = require('./researchFixture');
 
@@ -54,7 +54,9 @@ function inferNamesFromMarkdown(markdown, candidates) {
 }
 
 function recommendationStatus(record) {
-  if (record.path === 'mcp_agent' || record.path === 'custom') return 'confirmed_incompatible';
+  if (record.advisor_path === 'mcp_agent' || record.advisor_path === 'custom' || record.path === 'mcp_agent' || record.path === 'custom') {
+    return 'confirmed_incompatible';
+  }
   const gaps = (record.mandatory_gaps || []).filter((gap) => gap && gap !== 'human_approval');
   if ((record.new_software || []).length && !gaps.length && record.conditional !== true) return 'verified_ready';
   if ((record.new_software || []).length || (record.specialist_candidates || []).length) return 'promising_conditional';
@@ -63,14 +65,79 @@ function recommendationStatus(record) {
   return 'unsupported';
 }
 
+function uniqueCandidates(candidates) {
+  const seen = new Set();
+  return (candidates || []).filter((item) => {
+    const key = String(item?.name || '').toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function publishedPriceForName(pages, name) {
+  const needle = String(name || '').toLowerCase();
+  const page = (pages || []).find((item) => /\/pricing/i.test(item.url || '') && `${item.name || ''} ${item.url || ''}`.toLowerCase().includes(needle) && item.published_price);
+  return page?.published_price || null;
+}
+
+function promisingSpecialists(pages, retain) {
+  const kept = retain.map((item) => item.toLowerCase());
+  const found = [];
+  for (const page of pages || []) {
+    if (page?.suitable_for_recommendation !== true || page?.evidence_status !== 'fetched_page' || !page.url) continue;
+    if (/\/pricing(?:\/|$|\?)/i.test(page.url)) continue;
+    const name = productNameFromPage(page);
+    if (!name) continue;
+    const lower = name.toLowerCase();
+    if (kept.some((item) => item.includes(lower) || lower.includes(item.split(/\s+/)[0]))) continue;
+    const text = `${page.name || ''} ${page.excerpt || ''}`.toLowerCase();
+    if (!/bill|receipt|invoice|publish|review|capture|extract|accounting software|document/.test(text)) continue;
+    found.push({
+      name,
+      url: page.url,
+      published_price: publishedPriceForName(pages, name),
+    });
+  }
+  return uniqueCandidates(found);
+}
+
+function advisorOrder(payload, opportunityId) {
+  const record = (payload.recommendations || []).find((item) => item.opportunity_id === opportunityId) || {};
+  return names([
+    record.recommended,
+    record.product,
+    ...(record.consider || []),
+    ...(record.new_software || []),
+    ...(record.alternatives || []),
+  ]);
+}
+
+function matchCandidate(candidates, label) {
+  const needle = String(label || '').toLowerCase();
+  return (candidates || []).find((item) => item.name.toLowerCase() === needle || needle.includes(item.name.toLowerCase()) || item.name.toLowerCase().includes(needle));
+}
+
+function referenceOnlyPrice(price, productName) {
+  const blob = `${productName || ''} ${price?.quote || ''} ${price?.unit || ''}`.toLowerCase();
+  return /autoentry|dext/.test(blob) || /credit/.test(blob);
+}
+
 function attachCommercial(finance, recommendations, profile) {
   for (const item of finance || []) {
     const annual = item.pools?.[0]?.scenarios?.find((scenario) => scenario.id === 'base')?.annual_usd ?? null;
     const record = (recommendations || []).find((entry) => entry.opportunity_id === item.opportunity_id);
     const price = record?.new_software?.[0]?.published_price;
+    const productName = record?.new_software?.[0]?.name;
     let monthly = null;
     let status = 'unknown';
-    if (price?.status === 'published_on_page' && price.unit === 'month') {
+    let priceNote = null;
+    if (price?.status === 'published_on_page' && referenceOnlyPrice(price, productName)) {
+      status = 'published_page_reference_not_a_harbor_quote';
+      priceNote = /dext/i.test(productName || '')
+        ? `${productName} ${price.quote || `$${price.amount}`} is a business-plan page reference, not a Harbor Ledger practice quote.`
+        : `${productName || 'The named product'} ${price.quote || `$${price.amount}`} is a published page reference, not Harbor Ledger monthly software cost. AutoEntry Bronze is 50 credits per month.`;
+    } else if (price?.status === 'published_on_page' && price.unit === 'month') {
       monthly = price.amount;
       status = 'published_on_page';
     } else if (price?.status === 'published_on_page' && price.unit === 'year') {
@@ -84,6 +151,7 @@ function attachCommercial(finance, recommendations, profile) {
       priceStatus: status,
     });
     item.commercial.internal_effort = 'not estimated';
+    if (priceNote) item.commercial.price_note = priceNote;
     if (monthly == null && annual != null && profile?.budget_monthly_usd != null) {
       item.commercial_at_budget = commercialTerms({
         annualCapacity: annual,
@@ -248,6 +316,18 @@ function parityFailures(markdown, recommendations) {
     if (product && /no official (page|specialist page)/i.test(record.next_action || '')) {
       failures.push(`canonical record denied specialist evidence for ${record.opportunity_id}`);
     }
+    const candidates = uniqueCandidates(record.specialist_candidates).map((item) => item.name);
+    const mentioned = candidates
+      .map((name) => ({ name, index: text.search(new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')) }))
+      .filter((item) => item.index >= 0)
+      .sort((left, right) => left.index - right.index);
+    if (product && mentioned.length && mentioned[0].name.toLowerCase() !== product.toLowerCase()) {
+      failures.push(`markdown first candidate ${mentioned[0].name} disagrees with canonical ${product} for ${record.opportunity_id}`);
+    }
+    if (/\b(buy|purchase|connect)\b.{0,40}\b(AutoEntry|Dext)\b.{0,20}\b(now|this week)\b/i.test(text)
+      && !/do not (buy|purchase|connect)/i.test(text)) {
+      failures.push(`markdown issued a purchase or connect instruction for ${record.opportunity_id}`);
+    }
     if ((record.mandatory_gaps || []).some((gap) => gap && gap !== 'human_approval')
       && /next action: configure the current software/i.test(record.next_action || '')) {
       failures.push(`unconditional configure path for ${record.opportunity_id}`);
@@ -268,7 +348,10 @@ function canonicalDecisionBlock(report) {
     lines.push(`Status: ${record.recommendation_status}. Path: ${record.path}.`);
     if (product) lines.push(`Recommended candidate: ${product}. This is not an unconditional purchase.`);
     if ((record.specialist_candidates || []).length) {
-      lines.push(`Promising candidates: ${record.specialist_candidates.map((item) => item.name).join(', ')}.`);
+      lines.push(`Promising candidates: ${uniqueCandidates(record.specialist_candidates).map((item) => item.name).join(', ')}.`);
+    }
+    if (record.opportunity_id === 'supplier-bills') {
+      lines.push('Native QuickBooks Online capture, AutoEntry, and Dext stay comparable. Retrieved help pages are not proof of Harbor Ledger account behavior. Whether a captured document becomes an unpaid supplier bill remains a validation procedure.');
     }
     lines.push(record.next_action || '');
     if ((record.mandatory_gaps || []).filter((gap) => gap && gap !== 'human_approval').length) {
@@ -440,6 +523,30 @@ function canonicalizeRecommendations(base, research, payload) {
     }
     const record = reconcileRecommendation(item, proposal, { pages }, retain, base.profile);
     applyMatchConstraints(record, packet.rows.find((row) => row.opportunity_id === item.opportunity_id), base.profile);
+    const promising = promisingSpecialists(pages, retain);
+    if (promising.length) record.specialist_candidates = promising;
+    else record.specialist_candidates = uniqueCandidates(record.specialist_candidates);
+    const order = advisorOrder(payload, item.opportunity_id);
+    const chosen = order.map((label) => matchCandidate(record.specialist_candidates, label)).filter(Boolean);
+    record.advisor_path = proposal.path || null;
+    if (proposal.path === 'mcp_agent' || proposal.path === 'custom') {
+      record.unresolved = record.unresolved || [];
+      record.unresolved.push('An agent connection or custom build stays incompatible with this team until scopes and an owner review exist.');
+    } else if (chosen.length) {
+      record.path = 'specialized_app';
+      record.new_software = chosen.slice(0, 2).map((candidate) => ({
+        name: candidate.name,
+        url: candidate.url,
+        published_price: candidate.published_price || null,
+      }));
+      if ((record.mandatory_gaps || []).some((gap) => gap && gap !== 'human_approval')) record.conditional = true;
+      explainRecommendation(record, base.profile);
+    } else if (order.length) {
+      record.new_software = [];
+      record.unresolved = record.unresolved || [];
+      record.unresolved.push(`${order[0]} was not supported by an official page. No other product was substituted for the advisor's named candidate.`);
+      explainRecommendation(record, base.profile);
+    }
     record.recommendation_status = recommendationStatus(record);
     if (!STATUSES.includes(record.recommendation_status)) record.recommendation_status = 'insufficient_evidence';
     item.canonical = record;
@@ -545,6 +652,7 @@ module.exports = {
   composeMarkdown,
   alignAdvisorMarkdown,
   officialCandidateNames,
+  promisingSpecialists,
   recommendationStatus,
   parityFailures,
   factFailures,

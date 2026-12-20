@@ -149,7 +149,8 @@ function financeTable(report) {
     const cash = terms.realizable_cash_savings_usd == null ? 'Not established' : String(terms.realizable_cash_savings_usd);
     const budget = item.commercial_at_budget;
     const budgetCell = budget ? `$${budget.incremental_monthly_software_usd} budget assumption` : '';
-    return `<tr><td>${escapeHtml(title)}</td><td>${escapeHtml(weekly)}</td><td>${escapeHtml(gross)}</td><td>${escapeHtml(monthly)}</td><td>${escapeHtml(setup)}</td><td>${escapeHtml(firstYear)}</td><td>${escapeHtml(recurring)}</td><td>${escapeHtml(yearBreak)}</td><td>${escapeHtml(cash)}</td><td>${escapeHtml(terms.price_status || 'unknown')}${budgetCell ? `; ${escapeHtml(budgetCell)}` : ''}</td></tr>`;
+    const priceNote = terms.price_note ? `; ${terms.price_note}` : '';
+    return `<tr><td>${escapeHtml(title)}</td><td>${escapeHtml(weekly)}</td><td>${escapeHtml(gross)}</td><td>${escapeHtml(monthly)}</td><td>${escapeHtml(setup)}</td><td>${escapeHtml(firstYear)}</td><td>${escapeHtml(recurring)}</td><td>${escapeHtml(yearBreak)}</td><td>${escapeHtml(cash)}</td><td>${escapeHtml(terms.price_status || 'unknown')}${budgetCell ? `; ${escapeHtml(budgetCell)}` : ''}${escapeHtml(priceNote)}</td></tr>`;
   }).join('');
   if (!rows) return '';
   return `<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Gross monthly productivity</th><th>Monthly software</th><th>Setup</th><th>First year</th><th>Recurring break-even</th><th>First-year break-even</th><th>Cash savings</th><th>Price status</th></tr></thead><tbody>${rows}</tbody></table><p>Gross monthly productivity is capacity. Recurring break-even ignores setup. First-year break-even is lower once setup is known. Neither figure is guaranteed cash savings. A budget row is a planning assumption.</p>`;
