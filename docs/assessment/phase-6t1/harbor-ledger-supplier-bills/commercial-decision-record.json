@@ -1,0 +1,1496 @@
+{
+  "schema_version": "commercial-decision-1",
+  "opportunity_id": "supplier-bills",
+  "customer_plan": null,
+  "customer_plan_status": "unknown",
+  "applicable_product_options": [
+    {
+      "product": "QuickBooks Online",
+      "rank_class": "incumbent",
+      "status": "promising_conditional",
+      "reason": "Current ledger. Native capture stays the first account test."
+    },
+    {
+      "product": "AutoEntry",
+      "rank_class": "published_specialist",
+      "status": "promising_conditional",
+      "reason": "Published credit plans can be sized from documented rules.",
+      "unpublished_core_price": false
+    },
+    {
+      "product": "Dext",
+      "rank_class": "quote_specialist",
+      "status": "promising_conditional",
+      "reason": "Applicable practice price is unpublished or segment-specific. A written quote is required.",
+      "unpublished_core_price": true
+    },
+    {
+      "product": "Hubdoc",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "reason": "Documented automatic publish conflicts with the human ledger gate until a hold setting is shown.",
+      "unpublished_core_price": true
+    },
+    {
+      "product": "Improved manual process",
+      "rank_class": "manual",
+      "status": "available",
+      "reason": "Fallback that needs no new software."
+    }
+  ],
+  "calculated_commercial_scenarios": {
+    "credit_product": {
+      "product": "AutoEntry",
+      "source_url": "https://www.autoentry.com/pricing",
+      "plans": [
+        {
+          "name": "Bronze",
+          "credits": 50,
+          "monthly_amount": 13,
+          "currency": "USD",
+          "geography": "US",
+          "billing_period": "month",
+          "unit": "credits",
+          "status": "published_page_reference_not_a_contract"
+        },
+        {
+          "name": "Silver",
+          "credits": 100,
+          "monthly_amount": 24,
+          "currency": "USD",
+          "geography": "US",
+          "billing_period": "month",
+          "unit": "credits",
+          "status": "published_page_reference_not_a_contract"
+        },
+        {
+          "name": "Gold",
+          "credits": 200,
+          "monthly_amount": 46,
+          "currency": "USD",
+          "geography": "US",
+          "billing_period": "month",
+          "unit": "credits",
+          "status": "published_page_reference_not_a_contract"
+        },
+        {
+          "name": "Platinum",
+          "credits": 500,
+          "monthly_amount": 103,
+          "currency": "USD",
+          "geography": "US",
+          "billing_period": "month",
+          "unit": "credits",
+          "status": "published_page_reference_not_a_contract"
+        },
+        {
+          "name": "Diamond",
+          "credits": 1500,
+          "monthly_amount": 298,
+          "currency": "USD",
+          "geography": "US",
+          "billing_period": "month",
+          "unit": "credits",
+          "status": "published_page_reference_not_a_contract"
+        },
+        {
+          "name": "Sapphire",
+          "credits": 2500,
+          "monthly_amount": 469,
+          "currency": "USD",
+          "geography": "US",
+          "billing_period": "month",
+          "unit": "credits",
+          "status": "published_page_reference_not_a_contract"
+        }
+      ],
+      "scenarios": {
+        "documents": 80,
+        "unknown_usage": {
+          "status": "unknown_usage",
+          "header_only": {
+            "consumption": {
+              "status": "calculated",
+              "credits": 80,
+              "header_only_documents": 80,
+              "line_item_documents": 0,
+              "credits_per_document": 1,
+              "credits_per_line_item_document": 2
+            },
+            "tier": {
+              "status": "selected",
+              "selected": {
+                "name": "Silver",
+                "credits": 100,
+                "monthly_amount": 24,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              "eligible": [
+                {
+                  "name": "Silver",
+                  "credits": 100,
+                  "monthly_amount": 24,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                },
+                {
+                  "name": "Gold",
+                  "credits": 200,
+                  "monthly_amount": 46,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                },
+                {
+                  "name": "Platinum",
+                  "credits": 500,
+                  "monthly_amount": 103,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                },
+                {
+                  "name": "Diamond",
+                  "credits": 1500,
+                  "monthly_amount": 298,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                },
+                {
+                  "name": "Sapphire",
+                  "credits": 2500,
+                  "monthly_amount": 469,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                }
+              ],
+              "insufficient": [
+                {
+                  "name": "Bronze",
+                  "credits": 50,
+                  "monthly_amount": 13,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                }
+              ],
+              "required_credits": 80
+            }
+          },
+          "all_line_items": {
+            "consumption": {
+              "status": "calculated",
+              "credits": 160,
+              "header_only_documents": 0,
+              "line_item_documents": 80,
+              "credits_per_document": 1,
+              "credits_per_line_item_document": 2
+            },
+            "tier": {
+              "status": "selected",
+              "selected": {
+                "name": "Gold",
+                "credits": 200,
+                "monthly_amount": 46,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              "eligible": [
+                {
+                  "name": "Gold",
+                  "credits": 200,
+                  "monthly_amount": 46,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                },
+                {
+                  "name": "Platinum",
+                  "credits": 500,
+                  "monthly_amount": 103,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                },
+                {
+                  "name": "Diamond",
+                  "credits": 1500,
+                  "monthly_amount": 298,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                },
+                {
+                  "name": "Sapphire",
+                  "credits": 2500,
+                  "monthly_amount": 469,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                }
+              ],
+              "insufficient": [
+                {
+                  "name": "Bronze",
+                  "credits": 50,
+                  "monthly_amount": 13,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                },
+                {
+                  "name": "Silver",
+                  "credits": 100,
+                  "monthly_amount": 24,
+                  "currency": "USD",
+                  "geography": "US",
+                  "billing_period": "month",
+                  "unit": "credits",
+                  "status": "published_page_reference_not_a_contract"
+                }
+              ],
+              "required_credits": 160
+            }
+          },
+          "note": "Line-item need is unknown. Both published consumption cases are calculated. Neither is treated as the customer fact."
+        },
+        "header_only": {
+          "consumption": {
+            "status": "calculated",
+            "credits": 80,
+            "header_only_documents": 80,
+            "line_item_documents": 0,
+            "credits_per_document": 1,
+            "credits_per_line_item_document": 2
+          },
+          "tier": {
+            "status": "selected",
+            "selected": {
+              "name": "Silver",
+              "credits": 100,
+              "monthly_amount": 24,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "unit": "credits",
+              "status": "published_page_reference_not_a_contract"
+            },
+            "eligible": [
+              {
+                "name": "Silver",
+                "credits": 100,
+                "monthly_amount": 24,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              {
+                "name": "Gold",
+                "credits": 200,
+                "monthly_amount": 46,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              {
+                "name": "Platinum",
+                "credits": 500,
+                "monthly_amount": 103,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              {
+                "name": "Diamond",
+                "credits": 1500,
+                "monthly_amount": 298,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              {
+                "name": "Sapphire",
+                "credits": 2500,
+                "monthly_amount": 469,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              }
+            ],
+            "insufficient": [
+              {
+                "name": "Bronze",
+                "credits": 50,
+                "monthly_amount": 13,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              }
+            ],
+            "required_credits": 80
+          }
+        },
+        "all_line_items": {
+          "consumption": {
+            "status": "calculated",
+            "credits": 160,
+            "header_only_documents": 0,
+            "line_item_documents": 80,
+            "credits_per_document": 1,
+            "credits_per_line_item_document": 2
+          },
+          "tier": {
+            "status": "selected",
+            "selected": {
+              "name": "Gold",
+              "credits": 200,
+              "monthly_amount": 46,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "unit": "credits",
+              "status": "published_page_reference_not_a_contract"
+            },
+            "eligible": [
+              {
+                "name": "Gold",
+                "credits": 200,
+                "monthly_amount": 46,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              {
+                "name": "Platinum",
+                "credits": 500,
+                "monthly_amount": 103,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              {
+                "name": "Diamond",
+                "credits": 1500,
+                "monthly_amount": 298,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              {
+                "name": "Sapphire",
+                "credits": 2500,
+                "monthly_amount": 469,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              }
+            ],
+            "insufficient": [
+              {
+                "name": "Bronze",
+                "credits": 50,
+                "monthly_amount": 13,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              },
+              {
+                "name": "Silver",
+                "credits": 100,
+                "monthly_amount": 24,
+                "currency": "USD",
+                "geography": "US",
+                "billing_period": "month",
+                "unit": "credits",
+                "status": "published_page_reference_not_a_contract"
+              }
+            ],
+            "required_credits": 160
+          }
+        },
+        "mixed": {
+          "status": "unknown_usage",
+          "note": "Mixed consumption stays unknown until the line-item share is known."
+        }
+      },
+      "header_only_explanation": "Silver is the lowest published tier that covers 80 credits: 100 credits for 24 USD per month. This is a published page reference, not a customer quote.",
+      "line_item_explanation": "Gold is the lowest published tier that covers 160 credits: 200 credits for 46 USD per month. This is a published page reference, not a customer quote."
+    },
+    "other_products": [
+      {
+        "product": "Dext practice pricing and client minimums",
+        "source_url": "https://dext.com/us/partner/pricing",
+        "model": "per_client",
+        "currency": "USD",
+        "geography": "US",
+        "plans": [
+          {
+            "name": "Dext practice pricing and client minimums",
+            "monthly_amount": null,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "year_billed_or_shown_monthly",
+            "minimum_clients": 10,
+            "segment": "practice",
+            "quote_required": true,
+            "status": "core_price_unpublished"
+          }
+        ],
+        "additional_costs": []
+      },
+      {
+        "product": "Dext Pricing | Plans, Costs and Add-ons | Dext",
+        "source_url": "https://dext.com/us/business/pricing",
+        "model": "subscription",
+        "currency": "USD",
+        "geography": "US",
+        "plans": [
+          {
+            "name": "Dext Pricing | Plans, Costs and Add-ons | Dext",
+            "monthly_amount": 25.21,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "year_billed_or_shown_monthly",
+            "documents_per_month": 250,
+            "seats": 5,
+            "segment": "business",
+            "status": "published_page_reference_not_a_contract"
+          }
+        ],
+        "additional_costs": []
+      },
+      {
+        "product": "QuickBooks Online pricing evidence",
+        "source_url": "https://quickbooks.intuit.com/pricing/",
+        "model": "subscription",
+        "currency": "USD",
+        "geography": "US",
+        "plans": [
+          {
+            "name": "Simple Start",
+            "monthly_amount": 38,
+            "currency": "USD",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "geography": "US",
+            "documents_per_month": null,
+            "seats": 3,
+            "minimum_clients": null,
+            "segment": "business"
+          },
+          {
+            "name": "Essentials",
+            "monthly_amount": 85,
+            "currency": "USD",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "geography": "US",
+            "documents_per_month": null,
+            "seats": 3,
+            "minimum_clients": null,
+            "segment": "business"
+          },
+          {
+            "name": "Plus",
+            "monthly_amount": 140,
+            "currency": "USD",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "geography": "US",
+            "documents_per_month": null,
+            "seats": 3,
+            "minimum_clients": null,
+            "segment": "business"
+          },
+          {
+            "name": "Advanced",
+            "monthly_amount": 340,
+            "currency": "USD",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "geography": "US",
+            "documents_per_month": null,
+            "seats": 3,
+            "minimum_clients": null,
+            "segment": "business"
+          }
+        ],
+        "additional_costs": []
+      },
+      {
+        "product": "Plans & Pricing",
+        "source_url": "https://quickbooks.intuit.com/pricing/?cid=CSSDR229-OHH-US-QBO-GEN-NA-GNS-EDU-NA-FY26RedesignLaunchOHEADERUKNNavLink",
+        "model": "subscription",
+        "currency": "USD",
+        "geography": "US",
+        "plans": [
+          {
+            "name": "Simple Start",
+            "monthly_amount": 38,
+            "currency": "USD",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "geography": "US",
+            "documents_per_month": null,
+            "seats": 3,
+            "minimum_clients": null,
+            "segment": "business"
+          },
+          {
+            "name": "Essentials",
+            "monthly_amount": 85,
+            "currency": "USD",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "geography": "US",
+            "documents_per_month": null,
+            "seats": 3,
+            "minimum_clients": null,
+            "segment": "business"
+          },
+          {
+            "name": "Plus",
+            "monthly_amount": 140,
+            "currency": "USD",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "geography": "US",
+            "documents_per_month": null,
+            "seats": 3,
+            "minimum_clients": null,
+            "segment": "business"
+          },
+          {
+            "name": "Advanced",
+            "monthly_amount": 340,
+            "currency": "USD",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "geography": "US",
+            "documents_per_month": null,
+            "seats": 3,
+            "minimum_clients": null,
+            "segment": "business"
+          }
+        ],
+        "additional_costs": []
+      }
+    ],
+    "volume_note": "Stated volume about 80 bills a month is used as a planning figure, not a measured count."
+  },
+  "mandatory_compatibility_constraints": [
+    {
+      "id": "simple-start-unpaid-publish",
+      "product": "AutoEntry",
+      "integration": "QuickBooks Online",
+      "required_subscription_plan": "Simple Start",
+      "documented_restriction": "Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill.",
+      "required_permissions": "A person reviews and completes the ledger write.",
+      "source_url": "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+      "excerpt": "A full integration is available with these versions. Global versions supported: Ireland United Kingdom USA Canada Australia South Africa Mauritius Singapore ​ Simple Start Some regions use a different name, however this is essentially the basic version of QuickBooks Online. While AutoEntry can connect to Simple Start, we cannot publish invoices to Simple Start unless invoices are both marked as pa",
+      "verification_status": "documentation_retrieved",
+      "capability": "create_unpaid_supplier_bill"
+    },
+    {
+      "id": "simple-start-unpaid-publish",
+      "product": "Dext",
+      "integration": "QuickBooks Online",
+      "required_subscription_plan": "Simple Start",
+      "documented_restriction": "Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill.",
+      "required_permissions": "A person reviews and completes the ledger write.",
+      "source_url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+      "excerpt": "Books Online. Why is \"Bill\" not available in the Publish to field? If you don&#x27;t see Bill in the Publish to field, your QuickBooks Online account is on the Simple Start (Easy Start) subscription. This subscription only allows publishing as: Cash Check Credit card To publish items as bills, upgrade your QuickBooks Online subscription. After upgrading, reconnect the integration in Dext. Use supp",
+      "verification_status": "documentation_retrieved",
+      "capability": "create_unpaid_supplier_bill"
+    },
+    {
+      "id": "automatic-publish",
+      "product": "Hubdoc",
+      "integration": "QuickBooks Online",
+      "required_subscription_plan": null,
+      "documented_restriction": "The page documents automatic publish. A person must still hold every ledger write.",
+      "required_permissions": "A person reviews and completes the ledger write.",
+      "source_url": "https://www.hubdoc.com/quickbooks",
+      "excerpt": "Try Hubdoc for FREE Audit-proofing a business has never been so effortless. Hubdoc seamlessly creates transactions in QuickBooks Online with the doc attached. Publish receipts & bills, and their data, to QuickBooks Online, automatically. Take control of how your docs are coded into QuickBooks Online with Supplier Rules. Hubdoc imports your Chart of Accounts and Vendors from QuickBooks Online. Hubd",
+      "verification_status": "documentation_retrieved",
+      "capability": "human_approval"
+    }
+  ],
+  "conditional_requirements": [
+    "Customer subscription plan is unknown. Plan-restricted publish stays conditional.",
+    "Account behavior is untested. Documentation is not account proof."
+  ],
+  "relevant_limitations": [
+    "Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill.",
+    "Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill.",
+    "The page documents automatic publish. A person must still hold every ledger write."
+  ],
+  "excluded_options": [],
+  "supporting_evidence": [
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+      "claim": "Native QuickBooks Online supplier bill entry and document capture",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+      "claim": "Native QuickBooks Online receipt and bill upload with review",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+      "claim": "Native QuickBooks Online email capture for receipts and bills",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/accountants/intuit-accountant-suite/",
+      "claim": "QuickBooks accountant multi-client applicability",
+      "role": "supporting"
+    },
+    {
+      "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+      "claim": "AutoEntry review before publishing to accounting software",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.autoentry.com/pricing",
+      "claim": "AutoEntry published pricing and credit limits",
+      "role": "supporting"
+    },
+    {
+      "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+      "claim": "Dext accounting integration and review before publishing",
+      "role": "supporting"
+    },
+    {
+      "url": "https://dext.com/us/partner/pricing",
+      "claim": "Dext practice pricing and client minimums",
+      "role": "supporting"
+    },
+    {
+      "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+      "claim": "autoentry-upload",
+      "role": "supporting"
+    },
+    {
+      "url": "https://dext.com/us/business/pricing",
+      "claim": "dext-business-pricing",
+      "role": "supporting"
+    },
+    {
+      "url": "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+      "claim": "AutoEntry QuickBooks plan restrictions",
+      "role": "restriction"
+    },
+    {
+      "url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+      "claim": "Dext Publish to Bill and Simple Start",
+      "role": "restriction"
+    },
+    {
+      "url": "https://www.hubdoc.com/pricing",
+      "claim": "Hubdoc published price",
+      "role": "pricing"
+    },
+    {
+      "url": "https://www.hubdoc.com/partnerpromotion",
+      "claim": "Hubdoc advisor client price",
+      "role": "pricing"
+    },
+    {
+      "url": "https://www.hubdoc.com/quickbooks",
+      "claim": "Hubdoc QuickBooks publish behavior",
+      "role": "restriction"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/pricing/",
+      "claim": "QuickBooks Online published plans",
+      "role": "pricing"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/pricing/?cid=CSSDR229-OHH-US-QBO-GEN-NA-GNS-EDU-NA-FY26RedesignLaunchOHEADERUKNNavLink",
+      "claim": "Plans & Pricing",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/community/",
+      "claim": "Get help signing in",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/quickbooks-online/all-topics/",
+      "claim": "View all help",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/experts/?cid=VIDEO-CS-US-QBL-NA-NA-XSLL-EDU_PROD-OICMS-SDR_Video_zkeu",
+      "claim": "Get personalized help",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/item-receipts/enter-bills-inventory/L6UVSttVp_US_en_US",
+      "claim": "Enter bills against inventory",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/pay-bills-online-quickbooks-desktop/L6WGM9bGo_US_en_US",
+      "claim": "Pay bills online from QuickBooks Desktop",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/intuit-subscriptions/transfer-billing-accountant/L7Na4N6A4_US_en_US",
+      "claim": "Transfer billing from accountant to you in QuickBooks Online",
+      "role": "supporting"
+    },
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/create-multiple-bills-expenses-quickbooks-online/L9zalLLbI_US_en_US",
+      "claim": "Create multiple bills or expenses",
+      "role": "supporting"
+    }
+  ],
+  "capability_traces": [
+    {
+      "applicable_product": "QuickBooks Online",
+      "integration": "native",
+      "capability": "extract_document_data",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+        "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+        "https://www.autoentry.com/pricing",
+        "https://dext.com/us/business/product/integrate-with-accounting-software",
+        "https://dext.com/us/partner/pricing",
+        "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+        "https://dext.com/us/business/pricing",
+        "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+        "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+        "https://www.hubdoc.com/pricing",
+        "https://www.hubdoc.com/partnerpromotion",
+        "https://quickbooks.intuit.com/community/",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/pay-bills-online-quickbooks-desktop/L6WGM9bGo_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/intuit-subscriptions/transfer-billing-accountant/L7Na4N6A4_US_en_US"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+          "claim": "Native QuickBooks Online supplier bill entry and document capture"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+          "claim": "Native QuickBooks Online receipt and bill upload with review"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+          "claim": "Native QuickBooks Online email capture for receipts and bills"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+          "claim": "AutoEntry review before publishing to accounting software"
+        },
+        {
+          "url": "https://www.autoentry.com/pricing",
+          "claim": "AutoEntry published pricing and credit limits"
+        },
+        {
+          "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+          "claim": "Dext accounting integration and review before publishing"
+        },
+        {
+          "url": "https://dext.com/us/partner/pricing",
+          "claim": "Dext practice pricing and client minimums"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+          "claim": "Upload invoices to AutoEntry | AutoEntry Help Center"
+        },
+        {
+          "url": "https://dext.com/us/business/pricing",
+          "claim": "Dext Pricing | Plans, Costs and Add-ons | Dext"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+          "claim": "AutoEntry restriction evidence"
+        },
+        {
+          "url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+          "claim": "Dext restriction evidence"
+        },
+        {
+          "url": "https://www.hubdoc.com/pricing",
+          "claim": "Hubdoc pricing evidence"
+        },
+        {
+          "url": "https://www.hubdoc.com/partnerpromotion",
+          "claim": "Hubdoc pricing evidence"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/community/",
+          "claim": "Get help signing in"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/pay-bills-online-quickbooks-desktop/L6WGM9bGo_US_en_US",
+          "claim": "Pay bills online from QuickBooks Desktop"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/intuit-subscriptions/transfer-billing-accountant/L7Na4N6A4_US_en_US",
+          "claim": "Transfer billing from accountant to you in QuickBooks Online"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "QuickBooks Online",
+      "integration": "native",
+      "capability": "create_unpaid_supplier_bill",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+        "https://quickbooks.intuit.com/accountants/intuit-accountant-suite/",
+        "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+        "https://www.autoentry.com/pricing",
+        "https://dext.com/us/business/product/integrate-with-accounting-software",
+        "https://dext.com/us/partner/pricing",
+        "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+        "https://dext.com/us/business/pricing",
+        "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+        "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+        "https://www.hubdoc.com/pricing",
+        "https://www.hubdoc.com/partnerpromotion",
+        "https://www.hubdoc.com/quickbooks",
+        "https://quickbooks.intuit.com/pricing/",
+        "https://quickbooks.intuit.com/pricing/?cid=CSSDR229-OHH-US-QBO-GEN-NA-GNS-EDU-NA-FY26RedesignLaunchOHEADERUKNNavLink",
+        "https://quickbooks.intuit.com/community/",
+        "https://quickbooks.intuit.com/learn-support/en-us/quickbooks-online/all-topics/",
+        "https://quickbooks.intuit.com/experts/?cid=VIDEO-CS-US-QBL-NA-NA-XSLL-EDU_PROD-OICMS-SDR_Video_zkeu",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/item-receipts/enter-bills-inventory/L6UVSttVp_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/pay-bills-online-quickbooks-desktop/L6WGM9bGo_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/intuit-subscriptions/transfer-billing-accountant/L7Na4N6A4_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/create-multiple-bills-expenses-quickbooks-online/L9zalLLbI_US_en_US"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+          "claim": "Native QuickBooks Online supplier bill entry and document capture"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+          "claim": "Native QuickBooks Online receipt and bill upload with review"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+          "claim": "Native QuickBooks Online email capture for receipts and bills"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/accountants/intuit-accountant-suite/",
+          "claim": "QuickBooks accountant multi-client applicability"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+          "claim": "AutoEntry review before publishing to accounting software"
+        },
+        {
+          "url": "https://www.autoentry.com/pricing",
+          "claim": "AutoEntry published pricing and credit limits"
+        },
+        {
+          "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+          "claim": "Dext accounting integration and review before publishing"
+        },
+        {
+          "url": "https://dext.com/us/partner/pricing",
+          "claim": "Dext practice pricing and client minimums"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+          "claim": "Upload invoices to AutoEntry | AutoEntry Help Center"
+        },
+        {
+          "url": "https://dext.com/us/business/pricing",
+          "claim": "Dext Pricing | Plans, Costs and Add-ons | Dext"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+          "claim": "AutoEntry restriction evidence"
+        },
+        {
+          "url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+          "claim": "Dext restriction evidence"
+        },
+        {
+          "url": "https://www.hubdoc.com/pricing",
+          "claim": "Hubdoc pricing evidence"
+        },
+        {
+          "url": "https://www.hubdoc.com/partnerpromotion",
+          "claim": "Hubdoc pricing evidence"
+        },
+        {
+          "url": "https://www.hubdoc.com/quickbooks",
+          "claim": "Hubdoc restriction evidence"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/pricing/",
+          "claim": "QuickBooks Online pricing evidence"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/pricing/?cid=CSSDR229-OHH-US-QBO-GEN-NA-GNS-EDU-NA-FY26RedesignLaunchOHEADERUKNNavLink",
+          "claim": "Plans & Pricing"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/community/",
+          "claim": "Get help signing in"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/quickbooks-online/all-topics/",
+          "claim": "View all help"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/experts/?cid=VIDEO-CS-US-QBL-NA-NA-XSLL-EDU_PROD-OICMS-SDR_Video_zkeu",
+          "claim": "Get personalized help"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/item-receipts/enter-bills-inventory/L6UVSttVp_US_en_US",
+          "claim": "Enter bills against inventory"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/pay-bills-online-quickbooks-desktop/L6WGM9bGo_US_en_US",
+          "claim": "Pay bills online from QuickBooks Desktop"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/intuit-subscriptions/transfer-billing-accountant/L7Na4N6A4_US_en_US",
+          "claim": "Transfer billing from accountant to you in QuickBooks Online"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/create-multiple-bills-expenses-quickbooks-online/L9zalLLbI_US_en_US",
+          "claim": "Create multiple bills or expenses"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "QuickBooks Online",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+        "https://quickbooks.intuit.com/accountants/intuit-accountant-suite/",
+        "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+        "https://dext.com/us/business/product/integrate-with-accounting-software",
+        "https://dext.com/us/partner/pricing",
+        "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+        "https://dext.com/us/business/pricing",
+        "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+        "https://quickbooks.intuit.com/pricing/",
+        "https://quickbooks.intuit.com/pricing/?cid=CSSDR229-OHH-US-QBO-GEN-NA-GNS-EDU-NA-FY26RedesignLaunchOHEADERUKNNavLink",
+        "https://quickbooks.intuit.com/experts/?cid=VIDEO-CS-US-QBL-NA-NA-XSLL-EDU_PROD-OICMS-SDR_Video_zkeu",
+        "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/pay-bills-online-quickbooks-desktop/L6WGM9bGo_US_en_US"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+          "claim": "Native QuickBooks Online supplier bill entry and document capture"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+          "claim": "Native QuickBooks Online receipt and bill upload with review"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+          "claim": "Native QuickBooks Online email capture for receipts and bills"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/accountants/intuit-accountant-suite/",
+          "claim": "QuickBooks accountant multi-client applicability"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+          "claim": "AutoEntry review before publishing to accounting software"
+        },
+        {
+          "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+          "claim": "Dext accounting integration and review before publishing"
+        },
+        {
+          "url": "https://dext.com/us/partner/pricing",
+          "claim": "Dext practice pricing and client minimums"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+          "claim": "Upload invoices to AutoEntry | AutoEntry Help Center"
+        },
+        {
+          "url": "https://dext.com/us/business/pricing",
+          "claim": "Dext Pricing | Plans, Costs and Add-ons | Dext"
+        },
+        {
+          "url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+          "claim": "Dext restriction evidence"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/pricing/",
+          "claim": "QuickBooks Online pricing evidence"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/pricing/?cid=CSSDR229-OHH-US-QBO-GEN-NA-GNS-EDU-NA-FY26RedesignLaunchOHEADERUKNNavLink",
+          "claim": "Plans & Pricing"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/experts/?cid=VIDEO-CS-US-QBL-NA-NA-XSLL-EDU_PROD-OICMS-SDR_Video_zkeu",
+          "claim": "Get personalized help"
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/pay-bills-online-quickbooks-desktop/L6WGM9bGo_US_en_US",
+          "claim": "Pay bills online from QuickBooks Desktop"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "AutoEntry",
+      "integration": "QuickBooks Online",
+      "capability": "extract_document_data",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+        "https://www.autoentry.com/pricing",
+        "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+        "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+          "claim": "AutoEntry review before publishing to accounting software"
+        },
+        {
+          "url": "https://www.autoentry.com/pricing",
+          "claim": "AutoEntry published pricing and credit limits"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+          "claim": "Upload invoices to AutoEntry | AutoEntry Help Center"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+          "claim": "AutoEntry restriction evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "AutoEntry",
+      "integration": "QuickBooks Online",
+      "capability": "create_unpaid_supplier_bill",
+      "required_subscription_plan": "Simple Start",
+      "documented_restrictions": [
+        "Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill."
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+        "https://www.autoentry.com/pricing",
+        "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+        "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+        "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with"
+      ],
+      "verification_status": "conditional_unknown_plan",
+      "supporting_evidence": [
+        {
+          "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+          "claim": "AutoEntry review before publishing to accounting software"
+        },
+        {
+          "url": "https://www.autoentry.com/pricing",
+          "claim": "AutoEntry published pricing and credit limits"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+          "claim": "Upload invoices to AutoEntry | AutoEntry Help Center"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+          "claim": "AutoEntry restriction evidence"
+        }
+      ],
+      "conflicting_evidence": [
+        {
+          "id": "simple-start-unpaid-publish",
+          "product": "AutoEntry",
+          "integration": "QuickBooks Online",
+          "required_subscription_plan": "Simple Start",
+          "documented_restriction": "Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill.",
+          "required_permissions": "A person reviews and completes the ledger write.",
+          "source_url": "https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with",
+          "excerpt": "A full integration is available with these versions. Global versions supported: Ireland United Kingdom USA Canada Australia South Africa Mauritius Singapore ​ Simple Start Some regions use a different name, however this is essentially the basic version of QuickBooks Online. While AutoEntry can connect to Simple Start, we cannot publish invoices to Simple Start unless invoices are both marked as pa",
+          "verification_status": "documentation_retrieved",
+          "capability": "create_unpaid_supplier_bill"
+        }
+      ],
+      "unknown_applicability": true,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "AutoEntry",
+      "integration": "QuickBooks Online",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+        "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+          "claim": "AutoEntry review before publishing to accounting software"
+        },
+        {
+          "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+          "claim": "Upload invoices to AutoEntry | AutoEntry Help Center"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Dext",
+      "integration": "QuickBooks Online",
+      "capability": "extract_document_data",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://dext.com/us/business/product/integrate-with-accounting-software",
+        "https://dext.com/us/partner/pricing",
+        "https://dext.com/us/business/pricing",
+        "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+          "claim": "Dext accounting integration and review before publishing"
+        },
+        {
+          "url": "https://dext.com/us/partner/pricing",
+          "claim": "Dext practice pricing and client minimums"
+        },
+        {
+          "url": "https://dext.com/us/business/pricing",
+          "claim": "Dext Pricing | Plans, Costs and Add-ons | Dext"
+        },
+        {
+          "url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+          "claim": "Dext restriction evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Dext",
+      "integration": "QuickBooks Online",
+      "capability": "create_unpaid_supplier_bill",
+      "required_subscription_plan": "Simple Start",
+      "documented_restrictions": [
+        "Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill."
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://dext.com/us/business/product/integrate-with-accounting-software",
+        "https://dext.com/us/partner/pricing",
+        "https://dext.com/us/business/pricing",
+        "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+        "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online"
+      ],
+      "verification_status": "conditional_unknown_plan",
+      "supporting_evidence": [
+        {
+          "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+          "claim": "Dext accounting integration and review before publishing"
+        },
+        {
+          "url": "https://dext.com/us/partner/pricing",
+          "claim": "Dext practice pricing and client minimums"
+        },
+        {
+          "url": "https://dext.com/us/business/pricing",
+          "claim": "Dext Pricing | Plans, Costs and Add-ons | Dext"
+        },
+        {
+          "url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+          "claim": "Dext restriction evidence"
+        }
+      ],
+      "conflicting_evidence": [
+        {
+          "id": "simple-start-unpaid-publish",
+          "product": "Dext",
+          "integration": "QuickBooks Online",
+          "required_subscription_plan": "Simple Start",
+          "documented_restriction": "Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill.",
+          "required_permissions": "A person reviews and completes the ledger write.",
+          "source_url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+          "excerpt": "Books Online. Why is \"Bill\" not available in the Publish to field? If you don&#x27;t see Bill in the Publish to field, your QuickBooks Online account is on the Simple Start (Easy Start) subscription. This subscription only allows publishing as: Cash Check Credit card To publish items as bills, upgrade your QuickBooks Online subscription. After upgrading, reconnect the integration in Dext. Use supp",
+          "verification_status": "documentation_retrieved",
+          "capability": "create_unpaid_supplier_bill"
+        }
+      ],
+      "unknown_applicability": true,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Dext",
+      "integration": "QuickBooks Online",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://dext.com/us/business/product/integrate-with-accounting-software",
+        "https://dext.com/us/partner/pricing",
+        "https://dext.com/us/business/pricing",
+        "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+          "claim": "Dext accounting integration and review before publishing"
+        },
+        {
+          "url": "https://dext.com/us/partner/pricing",
+          "claim": "Dext practice pricing and client minimums"
+        },
+        {
+          "url": "https://dext.com/us/business/pricing",
+          "claim": "Dext Pricing | Plans, Costs and Add-ons | Dext"
+        },
+        {
+          "url": "https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online",
+          "claim": "Dext restriction evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Hubdoc",
+      "integration": "QuickBooks Online",
+      "capability": "extract_document_data",
+      "required_subscription_plan": null,
+      "documented_restrictions": [
+        "The page documents automatic publish. A person must still hold every ledger write."
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.hubdoc.com/pricing",
+        "https://www.hubdoc.com/partnerpromotion",
+        "https://www.hubdoc.com/quickbooks"
+      ],
+      "verification_status": "conditional_unknown_plan",
+      "supporting_evidence": [
+        {
+          "url": "https://www.hubdoc.com/pricing",
+          "claim": "Hubdoc pricing evidence"
+        },
+        {
+          "url": "https://www.hubdoc.com/partnerpromotion",
+          "claim": "Hubdoc pricing evidence"
+        }
+      ],
+      "conflicting_evidence": [
+        {
+          "id": "automatic-publish",
+          "product": "Hubdoc",
+          "integration": "QuickBooks Online",
+          "required_subscription_plan": null,
+          "documented_restriction": "The page documents automatic publish. A person must still hold every ledger write.",
+          "required_permissions": "A person reviews and completes the ledger write.",
+          "source_url": "https://www.hubdoc.com/quickbooks",
+          "excerpt": "Try Hubdoc for FREE Audit-proofing a business has never been so effortless. Hubdoc seamlessly creates transactions in QuickBooks Online with the doc attached. Publish receipts & bills, and their data, to QuickBooks Online, automatically. Take control of how your docs are coded into QuickBooks Online with Supplier Rules. Hubdoc imports your Chart of Accounts and Vendors from QuickBooks Online. Hubd",
+          "verification_status": "documentation_retrieved",
+          "capability": "human_approval"
+        }
+      ],
+      "unknown_applicability": true,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Hubdoc",
+      "integration": "QuickBooks Online",
+      "capability": "create_unpaid_supplier_bill",
+      "required_subscription_plan": null,
+      "documented_restrictions": [
+        "The page documents automatic publish. A person must still hold every ledger write."
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.hubdoc.com/pricing",
+        "https://www.hubdoc.com/partnerpromotion",
+        "https://www.hubdoc.com/quickbooks",
+        "https://www.hubdoc.com/quickbooks"
+      ],
+      "verification_status": "conditional_unknown_plan",
+      "supporting_evidence": [
+        {
+          "url": "https://www.hubdoc.com/pricing",
+          "claim": "Hubdoc pricing evidence"
+        },
+        {
+          "url": "https://www.hubdoc.com/partnerpromotion",
+          "claim": "Hubdoc pricing evidence"
+        },
+        {
+          "url": "https://www.hubdoc.com/quickbooks",
+          "claim": "Hubdoc restriction evidence"
+        }
+      ],
+      "conflicting_evidence": [
+        {
+          "id": "automatic-publish",
+          "product": "Hubdoc",
+          "integration": "QuickBooks Online",
+          "required_subscription_plan": null,
+          "documented_restriction": "The page documents automatic publish. A person must still hold every ledger write.",
+          "required_permissions": "A person reviews and completes the ledger write.",
+          "source_url": "https://www.hubdoc.com/quickbooks",
+          "excerpt": "Try Hubdoc for FREE Audit-proofing a business has never been so effortless. Hubdoc seamlessly creates transactions in QuickBooks Online with the doc attached. Publish receipts & bills, and their data, to QuickBooks Online, automatically. Take control of how your docs are coded into QuickBooks Online with Supplier Rules. Hubdoc imports your Chart of Accounts and Vendors from QuickBooks Online. Hubd",
+          "verification_status": "documentation_retrieved",
+          "capability": "human_approval"
+        }
+      ],
+      "unknown_applicability": true,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Hubdoc",
+      "integration": "QuickBooks Online",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [
+        "The page documents automatic publish. A person must still hold every ledger write."
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.hubdoc.com/quickbooks"
+      ],
+      "verification_status": "conditional_unknown_plan",
+      "supporting_evidence": [],
+      "conflicting_evidence": [
+        {
+          "id": "automatic-publish",
+          "product": "Hubdoc",
+          "integration": "QuickBooks Online",
+          "required_subscription_plan": null,
+          "documented_restriction": "The page documents automatic publish. A person must still hold every ledger write.",
+          "required_permissions": "A person reviews and completes the ledger write.",
+          "source_url": "https://www.hubdoc.com/quickbooks",
+          "excerpt": "Try Hubdoc for FREE Audit-proofing a business has never been so effortless. Hubdoc seamlessly creates transactions in QuickBooks Online with the doc attached. Publish receipts & bills, and their data, to QuickBooks Online, automatically. Take control of how your docs are coded into QuickBooks Online with Supplier Rules. Hubdoc imports your Chart of Accounts and Vendors from QuickBooks Online. Hubd",
+          "verification_status": "documentation_retrieved",
+          "capability": "human_approval"
+        }
+      ],
+      "unknown_applicability": true,
+      "confirmed_incompatibility": false
+    }
+  ],
+  "documented_implementation_path": {
+    "product": "QuickBooks Online",
+    "path": "All apps → Expenses & Bills → Bills, then upload and review before a person saves the bill.",
+    "source_url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+    "verification_status": "documentation_retrieved"
+  },
+  "finance": {
+    "weekly_labor_usd": 270,
+    "base_recoverable_monthly_usd": 280.8,
+    "capacity_is_not_cash": true
+  },
+  "purchase_authorized": false,
+  "advisor_must_not_recalculate_tiers": true
+}
