@@ -33,6 +33,16 @@ Keep QuickBooks Online. Keep a person on every ledger write. Test native bill up
 
 The $270 weekly pool still covers bills and receipts together. Supplier-bill value now uses labeled eligible-workload assumptions of 40%, 60%, and 80%. Base recoverable bill capacity is $280.80 a month. Cash savings remain unknown.
 
+## Independent review
+
+Review: `docs/assessment/PHASE_6S_REVISION_COMMERCIAL_REVIEW.md`
+
+Reviewed commit: `5e18c7a`
+
+Playbook quality score: 84/100. This is not a complete-assessment 85/100 score.
+
+The review found no automatic commercial failures. Willingness to pay remains unknown. This is independent model review.
+
 ## Stop
 
-Independent review of this revision follows. Automation waits for owner review of the substantive improvements.
+Automation waits for owner review of the substantive improvements. Commercial release is not approved.
