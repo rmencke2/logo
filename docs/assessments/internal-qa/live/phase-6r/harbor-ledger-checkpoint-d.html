@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Harbor Ledger — Influzer</title>
+<style>
+@page { size: A4; margin: 18mm 14mm 16mm;
+  @top-left { content: "Influzer assessment"; font-size: 9px; color: #78716c; }
+  @top-right { content: "Harbor Ledger"; font-size: 9px; color: #78716c; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 9px; color: #78716c; }
+}
+body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
+.brand { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.brand svg { width: 28px; height: 28px; }
+.brand span { color: #C65D3B; }
+h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
+h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
+h3 { break-after: avoid; }
+table, svg, pre { break-inside: avoid; max-width: 100%; }
+svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
+.edge-note { font-size: 10pt; margin: 2px 0; }
+ul { margin: 6px 0 12px 18px; padding: 0; }
+li { margin: 0 0 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }
+th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
+.banner { background: #fff4ef; border: 1px solid #C65D3B; padding: 8px 10px; }
+</style></head><body>
+<header class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Influzer">
+  <!-- Brand: terracotta field, paper-white mark — "I" + influence ripples -->
+  <rect width="32" height="32" rx="8" fill="#C65D3B"/>
+  <g fill="#FFFDF9">
+    <circle cx="13.5" cy="9.5" r="3"/>
+    <rect x="10.75" y="13.5" width="5.5" height="13" rx="2.75"/>
+  </g>
+  <g fill="none" stroke="#FFFDF9" stroke-linecap="round">
+    <path stroke-width="2.4" d="M17.5 9.5c3.5 0 6.5 2.8 6.5 6.5"/>
+    <path stroke-width="2.4" opacity="0.55" d="M17.5 9.5c5.5 0 9.5 3.8 9.5 8.5"/>
+  </g>
+</svg>
+<div>influzer<span>.ai</span></div></header>
+<p class="banner">Internal QA. This live model output was rejected by the quality harness. Not publishable.</p>
+<h1>Harbor Ledger</h1>
+<h2>Executive</h2>
+<p>Keep manual posting in QuickBooks Online. First, have the bookkeeper run a non-production test with one unpaid supplier bill, one sales invoice, and one paid receipt. Compare native capture, AutoEntry, and Dext using the same test; testing the native route first establishes a baseline, not a preferred vendor.</p>
+
+<h2>Readiness</h2>
+<p>The firm has no engineer. Use only supported staff-operated setup, not an agent connection. Supplier-bill capture is <strong>promising but conditional</strong>: official pages describe relevant features, but none verifies the actual Harbor Ledger account behavior. Verify the current plan, roles, and client-file access. Do not rely on multi-file tabs described as coming soon.</p>
+
+<h2>Opportunities</h2>
+<ul><li><strong>Confirmed:</strong> Reduce retyping of supplier bills while a person posts every ledger entry.</li>
+<li><strong>Hypothesis, not a confirmed customer fact:</strong> Repetitive client status messages might benefit from manual Gmail drafting.</li>
+<li><strong>Hypothesis, not a confirmed customer fact:</strong> A consistent Drive folder convention might reduce source-document retrieval time.</li>
+<li><strong>Hypothesis, not a confirmed customer fact:</strong> A manual monthly completeness checklist might identify missing items before close.</li>
+</ul>
+<h2>Recommendations</h2>
+<p>Native QuickBooks Online documents bill entry and document extraction for review, but the combined capture-to-unpaid-bill path must be tested. AutoEntry documents purchase-invoice intake, extraction, review, and publishing; verify the exact QuickBooks result and size the credit allowance. Dext describes extraction and QuickBooks integration and claims review before publishing; verify that a person controls each final write and obtain practice pricing. Keep manual entry if no candidate passes. Defer secondary pilots until staff confirm a material problem.</p>
+
+<h2>Workflow</h2>
+<h3>supplier-bills</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="supplier-bills" viewBox="0 0 760 600"><defs><marker id="arrow-supplier-bills" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">received</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">read</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">yes</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-supplier-bills)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">approved</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Harbor Ledger receives a supplier bill</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Read the supplier bill. Do not create a sales invoice.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Is this a supplier bill, a sales invoice, or a paid expense?</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">A person at Harbor Ledger approves before any write</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">The supplier bill is posted by a person</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">A paid expense is filed and not posted as a bill</text></svg><p class="edge-note">decision → exception: no</p>
+<h3>client-email-draft</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="client-email-draft" viewBox="0 0 760 600"><defs><marker id="arrow-client-email-draft" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">received</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">read</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">yes</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">approved</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Harbor Ledger receives a client email that may need a status reply</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Draft a reply and leave it unsent</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Is this a routine status reply the mailbox owner can send?</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">A person at Harbor Ledger approves before any write</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">The mailbox owner sends the approved reply</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Hold the draft unsent for a person</text></svg><p class="edge-note">decision → exception: no</p>
+<h3>document-filing</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="document-filing" viewBox="0 0 760 600"><defs><marker id="arrow-document-filing" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">received</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">read</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">yes</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-document-filing)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">approved</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Harbor Ledger receives a source document to file</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Propose a folder and file name. Do not move the original yet.</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Is the client, period, and destination folder clear?</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">A person at Harbor Ledger approves before any write</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">An authorized person files the approved copy</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Leave the file unmoved and ask the folder owner</text></svg><p class="edge-note">decision → exception: no</p>
+<p>Identify the client and document type before capture. Route an outgoing sales invoice to the sales/accounts-receivable process and a paid receipt to expense review or matching. Hold the extracted unpaid bill for an authorized person to correct and explicitly save or publish. Confirm that it is one open payable in the correct file. Unreadable, duplicate, ambiguous, or misrouted documents stay unposted while investigated.</p>
+
+<h2>Financial</h2>
+<p>The stated labor pool is <strong>$270 per week</strong> and includes both bills and receipts. The 25%, 40%, and 55% shares are planning assumptions, not measurements. The 40% base case represents <strong>$468 per month in conditional labor capacity</strong>, not a software price or cash savings. Measure bill-only time before assigning a benefit. The published AutoEntry Bronze example is $13 per month for 50 credits, not a quote or proof of volume fit. Dext&#39;s $25.21 monthly equivalent is a business example billed annually, not a practice price; the practice page lists a 10-client minimum without a dollar amount in the supplied excerpt. Confirm current spend, setup cost, written terms, and what portion of the $200 monthly budget is available. No payback is established.</p>
+
+<h2>Roadmap</h2>
+<p>Days 1–7: run the native account test, identify the poster and client-file permissions, and baseline manual time. Days 8–14: run comparable specialist tests and obtain written terms. Days 15–30: pilot only paths that pass the control tests, measure end-to-end time per bill and exceptions, and decide whether to proceed or retain manual entry.</p>
+
+<h2>Playbook</h2>
+<p>Use the same sample set to test each path. Include an item deliberately left unapproved and recheck the ledger after any sync. Log client, document type, review result, human poster, final bill reference, and exceptions. Stop if an unapproved item posts, the wrong transaction type or client file is used, or the posting control fails. Do not roll out on unverified costs or without measured time improvement.</p>
+
+<h2>Security</h2>
+<p>Use approved test files in non-production, verify client separation and least-privilege access, and confirm acceptable retention, deletion, and data handling before using live documents. Require a person&#39;s explicit action for every ledger post. No agent connection, automatic send, refund, or payment is part of the pilot.</p>
+
+<h2>Sources</h2>
+<ul><li>Intuit: <a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US">Bill entry</a>, <a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US">upload and review</a>, <a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US">email capture</a>, <a href="https://quickbooks.intuit.com/accountants/intuit-accountant-suite/">Accountant Suite</a>.</li>
+<li>AutoEntry: <a href="https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry">Upload</a>, <a href="https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software">review and publish</a>, <a href="https://www.autoentry.com/pricing">pricing</a>.</li>
+<li>Dext: <a href="https://dext.com/us/business/product/integrate-with-accounting-software">Integration</a>, <a href="https://dext.com/us/business/pricing">business pricing</a>, <a href="https://dext.com/us/partner/pricing">practice pricing</a>.</li>
+<li>Google: <a href="https://support.google.com/mail/answer/9259768?hl=en">Gmail drafts</a>, <a href="https://support.google.com/mail/answer/2819488?hl=en">manual send</a>, <a href="https://support.google.com/drive/answer/2375091?hl=en">Drive organization</a>, <a href="https://support.google.com/drive/answer/2424384?hl=en">Drive search and upload</a>.</li>
+</ul>
+<ul><li><strong>Draft supplier bills and let a person post them:</strong> One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.</li>
+</ul>
+<ul><li><strong>Hypothesis, not a confirmed customer fact: Draft client email and leave Send off:</strong> Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.</li>
+</ul>
+<ul><li><strong>Hypothesis, not a confirmed customer fact: File source documents by client and month:</strong> Hypothesis, not a confirmed customer fact: Source files sit in Drive or email and take time to find.</li>
+</ul>
+<p>Keep QuickBooks Online, Gmail, Google Drive.</p>
+
+<h2>Implementation playbook</h2>
+
+<p>Workflow diagram: supplier-bills. It is shown once, in the workflow section.</p>
+<ul><li>Keep the current system of record and write the human approval rule for supplier-bills.</li>
+<li>Time one normal week of the current process before any software change.</li>
+<li>Evaluate AutoEntry as a conditional candidate. Do not buy or connect it yet.</li>
+<li>Verify extract_document_data, create_unpaid_supplier_bill on an official product page, including human review and the posting or send boundary.</li>
+<li>Record any published price, unit, usage limit, and retrieval date before a trial.</li>
+<li>Test one real item, including an unreadable, duplicate, or incomplete case, and keep unresolved items off the ledger.</li>
+<li>Measure handling time, corrections, and exceptions against the baseline. Keep the change only if the firm accepts the cost and the control still holds.</li>
+<li>Stop and restore the manual process if a required control, capability, or budget check fails.</li>
+</ul><p>Template: document-extraction-approval process checklist</p>
+<ul><li>Read access to the inbox or file store</li>
+<li>No automatic ledger post</li>
+<li>A person accepts or corrects every extracted record before posting.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Template: Acceptance tests</p>
+<ul><li>A consequential post cannot run without an approval node</li>
+<li>Unknown vendor stays in exceptions</li>
+</ul><p>Template: Exception handling</p>
+<ul><li>Unreadable scan</li>
+<li>Duplicate bill</li>
+<li>Unknown vendor</li>
+</ul><p>Template: Drafting prompt</p>
+<p>Help with: Extract fields from incoming documents and stop for a person before any ledger write. Stop for a person: A person accepts or corrects every extracted record before posting. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_post_ledger Forbidden: auto_send Forbidden: auto_refund</p>
+
+<p>Workflow diagram: client-email-draft. It is shown once, in the workflow section.</p>
+<ul><li>Keep the current system of record and write the human approval rule for client-email-draft.</li>
+<li>Time one normal week of the current process before any software change.</li>
+<li>Do not configure or connect software until an official page verifies the unresolved capabilities.</li>
+<li>Verify search_email on an official product page, including human review and the posting or send boundary.</li>
+<li>Record any published price, unit, usage limit, and retrieval date before a trial.</li>
+<li>Test one real item, including an unreadable, duplicate, or incomplete case, and keep unresolved items off the ledger.</li>
+<li>Measure handling time, corrections, and exceptions against the baseline. Keep the change only if the firm accepts the cost and the control still holds.</li>
+<li>Stop and restore the manual process if a required control, capability, or budget check fails.</li>
+</ul><p>Template: email-classify-draft process checklist</p>
+<ul><li>Mailbox read</li>
+<li>Draft create</li>
+<li>Send remains a person</li>
+<li>A person sends every email.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Template: Acceptance tests</p>
+<ul><li>Send is not an automated step</li>
+</ul><p>Template: Exception handling</p>
+<ul><li>Legal or payment request</li>
+<li>Missing context</li>
+</ul><p>Template: Drafting prompt</p>
+<p>Help with: Classify inbound email and draft a reply without sending it. Stop for a person: A person sends every email. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_post_ledger Forbidden: auto_send Forbidden: auto_refund</p>
+<p>Template: Unsent draft template</p>
+<p>Subject: [person completes]</p>
+
+<p>Hello,</p>
+
+<p>[Draft only. A person reviews and sends.]</p>
+
+<p>Thank you</p>
+
+<p>Workflow diagram: document-filing. It is shown once, in the workflow section.</p>
+<ul><li>Keep the current system of record and write the human approval rule for document-filing.</li>
+<li>Time one normal week of the current process before any software change.</li>
+<li>Do not configure or connect software until an official page verifies the unresolved capabilities.</li>
+<li>Verify list_files on an official product page, including human review and the posting or send boundary.</li>
+<li>Record any published price, unit, usage limit, and retrieval date before a trial.</li>
+<li>Test one real item, including an unreadable, duplicate, or incomplete case, and keep unresolved items off the ledger.</li>
+<li>Measure handling time, corrections, and exceptions against the baseline. Keep the change only if the firm accepts the cost and the control still holds.</li>
+<li>Stop and restore the manual process if a required control, capability, or budget check fails.</li>
+</ul><p>Template: client-document-collection process checklist</p>
+<ul><li>File list access</li>
+<li>Draft email</li>
+<li>A person sends every reminder.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Template: Acceptance tests</p>
+<ul><li>No reminder is sent automatically</li>
+</ul><p>Template: Exception handling</p>
+<ul><li>Client dispute</li>
+<li>Wrong recipient</li>
+</ul><p>Template: Drafting prompt</p>
+<p>Help with: Track missing client documents and prepare reminders. Stop for a person: A person sends every reminder. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_post_ledger Forbidden: auto_send Forbidden: auto_refund</p>
+<p>Template: Unsent draft template</p>
+<p>Subject: [person completes]</p>
+
+<p>Hello,</p>
+
+<p>[Draft only. A person reviews and sends.]</p>
+
+<p>Thank you</p>
+
+
+<h2>Canonical recommendations</h2>
+
+<p>Workflow diagram: supplier-bills. It is shown once, in the workflow section.</p>
+<p>Status: promising_conditional. Path: specialized_app.</p>
+<p>Recommended candidate: AutoEntry. This is not an unconditional purchase.</p>
+<p>Promising candidates: AutoEntry, Dext.</p>
+<p>Native QuickBooks Online capture, AutoEntry, and Dext stay comparable. Retrieved help pages are not proof of Harbor Ledger account behavior. Whether a captured document becomes an unpaid supplier bill remains a validation procedure.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: a conditional pilot of AutoEntry is allowed only after an official page verifies the unresolved mandatory capabilities. Do not buy, connect, or treat this as an unconditional implementation. A person still approves every result. Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill. Verify each one on an official product page before any purchase or connection. Why not the other paths: A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill.</p>
+
+<p>Workflow diagram: client-email-draft. It is shown once, in the workflow section.</p>
+<p>Status: insufficient_evidence. Path: conditional_verify.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: search_email. Why not the other paths: No official specialist page in the supplied evidence describes this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>Unresolved mandatory capabilities: search_email.</p>
+
+<p>Workflow diagram: document-filing. It is shown once, in the workflow section.</p>
+<p>Status: insufficient_evidence. Path: conditional_verify.</p>
+<p>Keep QuickBooks Online, Gmail, Google Drive. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: list_files. Why not the other paths: No official specialist page in the supplied evidence describes this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.</p>
+<p>Unresolved mandatory capabilities: list_files.</p>
+
+
+<h2>Sources</h2>
+
+<ul><li>Upload invoices to AutoEntry | AutoEntry Help Center: https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry (2026-12-19T07:44:38.090Z).</li>
+<li>Publish an invoice to accounting software | AutoEntry Help Center: https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software (2026-12-19T07:44:38.272Z).</li>
+<li>Pricing - Data Entry Automation Software | AutoEntry: https://www.autoentry.com/pricing (2026-12-19T07:44:38.333Z).</li>
+<li>Accounting Integrations | Xero, QuickBooks, Sage | Dext: https://dext.com/us/business/product/integrate-with-accounting-software (2026-12-19T07:44:38.365Z).</li>
+<li>Dext Pricing | Plans, Costs and Add-ons | Dext: https://dext.com/us/business/pricing (2026-12-19T07:44:38.375Z).</li>
+<li>Dext Partner Pricing | Plans for Accounting Practices | Dext: https://dext.com/us/partner/pricing (2026-12-19T07:44:38.387Z).</li>
+<li>Write &amp;amp; send email - Gmail Help: https://support.google.com/mail/answer/9259768?hl=en (2026-12-19T07:44:38.753Z).</li>
+<li>Send or unsend Gmail messages - Computer - Gmail Help: https://support.google.com/mail/answer/2819488?hl=en (2026-12-19T07:44:38.996Z).</li>
+<li>Send attachments with your Gmail message - Computer - Gmail Help: https://support.google.com/mail/answer/6584?hl=en (2026-12-19T07:44:39.237Z).</li>
+<li>Organize your files in Google Drive - Computer - Google Drive Help: https://support.google.com/drive/answer/2375091?hl=en (2026-12-19T07:44:39.501Z).</li>
+<li>How to use Google Drive - Computer - Google Drive Help: https://support.google.com/drive/answer/2424384?hl=en (2026-12-19T07:44:39.767Z).</li>
+<li>Native QuickBooks Online supplier bill entry and document capture: https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US (2026-12-20T08:17:57.851Z).</li>
+</ul><p>  accounts payable. We let you get bills through the QuickBooks Business Network, upload them from your computer, or add details manually. If you’ve already paid for a business expense, enter it as an expense instead of a bill. Get personalized help adding and paying bills with Qui</p>
+<ul><li>Native QuickBooks Online receipt and bill upload with review: https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US (2026-12-20T08:17:57.981Z).</li>
+</ul><p>  load your receipts to QuickBooks Online from your computer or mobile device. We extract info from it and create a transaction for you to review. Then, you can edit the receipt, add it to an account, or match it to an existing transaction in the Receipts tab. Tip : If you&#39;d like y</p>
+<ul><li>Native QuickBooks Online email capture for receipts and bills: https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US (2026-12-20T08:17:58.115Z).</li>
+</ul><p>  s Online. Forward images of your expense receipts and bills toQuickBooks. We’ll extract info like dates and amounts to populate the transaction. Then you can edit the receipt, add it to an account, or match it to an existing transaction in the Receipts ( Take me there ) menu. You</p>
+<ul><li>QuickBooks accountant multi-client applicability: https://quickbooks.intuit.com/accountants/intuit-accountant-suite/ (2026-12-20T08:17:58.310Z).</li>
+</ul><p>   alerts to speed up responses. COMING SOON Access multiple files at once Launch client files from one list and have each open in its own tab. Reconcile one, review another, jump between related entities. Your whole portfolio is in reach. Standardize month-end close at scale Close</p>
+<ul><li>AutoEntry review before publishing to accounting software: https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software (2026-12-20T08:17:58.577Z).</li>
+</ul><p>  he processed item folder after upload, it will move to the Inbox . You can then review the invoice and publish it to your integrated accounting software . 📌TIP: If you don&amp;#x27;t have any integration with accounting software, you’ll see the option to Approve instead of Publish .</p>
+<ul><li>AutoEntry published pricing and credit limits: https://www.autoentry.com/pricing (2026-12-20T08:17:58.668Z).</li>
+</ul><p>  n AutoEntry Pricing AutoEntry Pricing Every AutoEntry plan comes with a monthly credit allowance. Use our Credit Calculator below to see how many credits you&amp;#x27;ll need each month and we&amp;#x27;ll recommend a plan that suits you. Select your currency Change Currency Australian Do</p>
+<ul><li>Dext accounting integration and review before publishing: https://dext.com/us/business/product/integrate-with-accounting-software (2026-12-20T08:17:58.728Z).</li>
+</ul><p>  ing never reaches your books in the first place. Nothing publishes without your review. One connected picture. Updated as you go. Every document and transaction lands in the same place, so the numbers you check on a Tuesday are the numbers your accountant sees. Cash flow, month-e</p>
+<ul><li>Dext practice pricing and client minimums: https://dext.com/us/partner/pricing (2026-12-20T08:17:58.743Z).</li>
+</ul><p>   and manage bookkeeping accurately for business and self-employed clients. From Per client / Per Month Excludes Tax, Annual subscription, billed monthly total − clients + (10 clients minimum) Book a demo Start a 14-day trial Most Popular Advanced Advanced automation, insights, an</p>
+<ul><li>Unresolved: Dext practice per-client dollar amount. The retrieved practice page states a per-client unit and a 10-client minimum. The per-client dollar amount was not present in the excerpt. Validation: Ask Dext for a written practice quote covering Harbor Ledger client count, document volume, and QuickBooks Online publishing. Do not treat the business-plan price as the firm price.</li>
+<li>Unresolved: Whether Harbor Ledger can currently open multiple client files at once. The retrieved Intuit Accountant Suite page labels access to multiple client files at once as coming soon. Validation: Confirm in the firm’s current accountant account whether multi-file tabs are available today. Do not plan the pilot around a coming-soon feature.</li>
+<li>Unresolved: Whether Harbor Ledger QuickBooks Online capture creates an unpaid supplier bill rather than a paid expense. The retrieved help pages describe upload, email capture, extraction, and review. They do not prove Harbor Ledger account settings or that a captured document becomes an unpaid supplier bill. Validation: In a non-production QuickBooks Online company, upload one unpaid supplier bill, one sales invoice, and one paid receipt. Confirm the bookkeeper can review each item, that only an approved unpaid bill is saved as a bill, and that nothing posts without that person.</li></ul>
+<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Gross monthly productivity</th><th>Monthly software</th><th>Setup</th><th>First year</th><th>Recurring break-even</th><th>First-year break-even</th><th>Cash savings</th><th>Price status</th></tr></thead><tbody><tr><td>Draft supplier bills and let a person post them</td><td>270</td><td>468</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>468</td><td>Needs setup</td><td>Not established</td><td>published_page_reference_not_a_harbor_quote; $200 budget assumption; AutoEntry $ 13 per month is a published page reference, not Harbor Ledger monthly software cost. AutoEntry Bronze is 50 credits per month.</td></tr><tr><td>Hypothesis, not a confirmed customer fact: Draft client email and leave Send off</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr><tr><td>Hypothesis, not a confirmed customer fact: File source documents by client and month</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr></tbody></table><p>Gross monthly productivity is capacity. Recurring break-even ignores setup. First-year break-even is lower once setup is known. Neither figure is guaranteed cash savings. A budget row is a planning assumption.</p>
+<footer>influzer.ai · internal QA · not publishable · published page prices are not contracts</footer>
+</body></html>
