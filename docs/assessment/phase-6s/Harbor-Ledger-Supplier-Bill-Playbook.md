@@ -38,7 +38,7 @@ Harbor answers remain unknown. Do not invent them. These five questions would mo
 
 **If a client company is Advanced.** Confirm AutoEntry support separately. The retrieved AutoEntry version page names Essentials and Plus.
 
-**If fewer than 10 client companies would use capture.** Dext practice pricing may not fit the 10-client minimum. Prefer native capture, then AutoEntry if native fails.
+**If fewer than 10 client companies would use capture.** Still test native capture first. If native fails, do not assume Dext fits the 10-client practice minimum. Ask Dext whether a quote is available below that minimum. If it is not, evaluate AutoEntry next.
 
 **If 10 to 16 client companies would use capture.** Dext can be quoted. Hubdoc at $12 per client stays inside $200 if every client is billed: 16 × $12 = $192.
 
@@ -255,7 +255,7 @@ Official pages document a 30-day trial, QuickBooks sync, and publish of receipts
 
 ## 8. Implementation toolkit
 
-Use these assets. They are written so the bookkeeper does not have to design the pilot.
+Use these assets. They are delivered with this playbook so the bookkeeper does not have to design the pilot. The PDF lists them. The files themselves sit beside the playbook.
 
 | Asset | File | Work it removes |
 |---|---|---|

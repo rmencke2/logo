@@ -173,14 +173,19 @@ function renderWorkflowDiagram(graph) {
 }
 
 function renderDecisionTree() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="280" viewBox="0 0 760 280" role="img" aria-label="Decision sequence">
-    ${box(20, 20, 220, 70, '1', 'Test native QuickBooks bill upload')}
-    ${box(270, 20, 220, 70, '2', 'If native fails, evaluate Dext with a written quote')}
-    ${box(520, 20, 220, 70, '3', 'If Dext is unfit, evaluate AutoEntry')}
-    ${box(270, 160, 220, 70, 'fallback', 'If no option passes, keep improved manual processing')}
-    <line x1="240" y1="55" x2="270" y2="55" stroke="#C65D3B" stroke-width="1.6"/>
-    <line x1="490" y1="55" x2="520" y2="55" stroke="#C65D3B" stroke-width="1.6"/>
-    <line x1="380" y1="90" x2="380" y2="160" stroke="#C65D3B" stroke-width="1.6"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360" role="img" aria-label="Decision sequence">
+    ${box(20, 16, 230, 70, 'start', 'Classify, time, and record QuickBooks plans')}
+    ${box(270, 16, 230, 70, '1', 'Test native QuickBooks bill upload')}
+    ${box(520, 16, 220, 70, 'keep', 'If native creates a reviewable unpaid bill and time falls, keep native capture')}
+    ${box(20, 150, 230, 78, '2', 'If native fails, evaluate Dext with a written quote')}
+    ${box(270, 150, 230, 78, '3', 'If Dext is unfit, evaluate AutoEntry')}
+    ${box(520, 150, 220, 78, 'fallback', 'If no option passes, keep improved manual processing')}
+    <line x1="250" y1="51" x2="270" y2="51" stroke="#C65D3B" stroke-width="1.6"/>
+    <line x1="500" y1="51" x2="520" y2="51" stroke="#C65D3B" stroke-width="1.6"/>
+    <line x1="385" y1="86" x2="135" y2="150" stroke="#C65D3B" stroke-width="1.6"/>
+    <line x1="250" y1="189" x2="270" y2="189" stroke="#C65D3B" stroke-width="1.6"/>
+    <line x1="500" y1="189" x2="520" y2="189" stroke="#C65D3B" stroke-width="1.6"/>
+    <text x="300" y="120" font-size="11" font-family="sans-serif" fill="#44403c">native fails</text>
   </svg>`;
 }
 
