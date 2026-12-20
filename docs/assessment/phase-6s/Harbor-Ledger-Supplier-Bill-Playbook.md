@@ -1,375 +1,406 @@
-# Harbor Ledger — supplier bill implementation playbook
+# Harbor Ledger supplier-bill implementation playbook
 
-Internal candidate for owner review. Not a customer-approved deliverable. Synthetic profile. 20 Dec 2026, Europe/Rome.
+Personalized implementation guidance for one confirmed opportunity: reduce retyping of supplier bills. Synthetic Harbor Ledger profile. 20 Dec 2026, Europe/Rome.
 
-Canonical record: `docs/assessment/phase-6s/harbor-supplier-bill-playbook.json`.
+This playbook does not configure a live account, negotiate a vendor contract, or guarantee production results. It completes the research and planning that can be done without Harbor account access.
 
-This playbook covers one confirmed opportunity: reduce retyping of supplier bills. It does not assess email, filing, or month-end work.
+## 1. Executive summary
 
-## 1. Executive decision brief
+**Opportunity.** One bookkeeper retypes supplier bills and client receipts into QuickBooks Online, about 6 hours a week at $45. The confirmed goal is to reduce retyping of supplier bills. About 80 bills a month are stated. Receipt volume and the bill-versus-receipt time split are unknown.
 
-**Do this:** keep QuickBooks Online, keep a person on every ledger write, and stop treating bills, sales invoices, and paid receipts as one pile.
+**Potential value.** The combined bill-and-receipt pool is $270 a week of labor capacity. Supplier-bill value is smaller until the sample is timed. Using a labeled 60% eligible-workload assumption, base recoverable bill capacity is $280.80 a month. That figure is capacity, not cash savings.
 
-**First action this week:** the bookkeeper classifies a redacted sample into unpaid supplier bills, sales invoices, and paid receipts, times one normal bill batch, and records each client company's QuickBooks Online plan.
+**Preferred strategy.** Keep QuickBooks Online. Keep a person on every ledger write. Classify documents before capture. Test native QuickBooks bill upload first. If native capture cannot create a reviewable unpaid bill, evaluate Dext first. Keep AutoEntry as the alternative with a published commercial model. If no option meets the requirements, keep the improved manual process.
 
-**Then:** run a non-production native QuickBooks bill-upload test. Native capture is the first baseline because Harbor already pays for QuickBooks Online. It is not the preferred vendor.
+**Expected implementation effort.** About two weeks of supervised pilot work by the bookkeeper and practice lead. No engineer is required. Effort figures in the checklist are planning estimates.
 
-**If native capture cannot create a reviewable unpaid bill:** evaluate Dext first among specialists. Dext's official QuickBooks help page says that publishing an unpaid cost with **Publish to = Bill** creates a bill waiting to be paid. Keep AutoEntry as the priced multi-client alternative. Keep Hubdoc as a lower-cost per-client alternative whose automatic-publish language still has to be proven safe.
+**Immediate action.** This week, the bookkeeper classifies a redacted sample into unpaid supplier bills, sales invoices, and paid receipts, times one normal bill batch, and records each client company's QuickBooks Online plan.
 
-**Do not buy or connect anything yet.** No retrieved page proves Harbor Ledger account behavior. Status: **promising conditional**. Not implementation-ready. Not approved for purchase.
+Do not buy a paid subscription yet. An authorized non-production trial is allowed after the practice lead names the test company. Status: promising conditional.
 
-**What this can achieve:** less retyping of unpaid bills, with the same posting control. The `$270` weekly and `$468` monthly figures below are labor capacity, not cash savings.
+## 2. Clarification questions
 
-## 2. Customer facts, unknowns, and assumptions
+Harbor answers remain unknown. Do not invent them. These five questions would most improve the recommendation.
+
+| # | Question | Why it changes the decision |
+|---|---|---|
+| 1 | What QuickBooks Online plan is on each client company in the pilot? | Dext and AutoEntry official pages say Simple Start cannot publish unpaid bills. |
+| 2 | How many client companies would use capture? | Dext practice pricing has a 10-client minimum. Hubdoc is $12 per client. AutoEntry publishes unlimited clients. |
+| 3 | Of the 6 hours, how much is unpaid supplier bills versus receipts? | The $270 pool covers both. Receipt capture creates expenses. Bill value depends on the split. |
+| 4 | Must line items be extracted? | AutoEntry uses 2 credits instead of 1 when line items are extracted. |
+| 5 | What is current monthly software spend? | $200 is the ceiling for new software. Remaining budget is unknown. |
+
+### Conditional paths
+
+**If a client company is Simple Start.** Do not plan Dext or AutoEntry unpaid-bill publish on that company. Test native bill upload. If native fails, upgrade the plan or keep manual bill entry.
+
+**If a client company is Essentials or Plus.** Native test first. Specialist unpaid-bill publish remains possible after an account test.
+
+**If a client company is Advanced.** Confirm AutoEntry support separately. The retrieved AutoEntry version page names Essentials and Plus.
+
+**If fewer than 10 client companies would use capture.** Dext practice pricing may not fit the 10-client minimum. Prefer native capture, then AutoEntry if native fails.
+
+**If 10 to 16 client companies would use capture.** Dext can be quoted. Hubdoc at $12 per client stays inside $200 if every client is billed: 16 × $12 = $192.
+
+**If 17 or more client companies would use capture.** Hubdoc at 17 × $12 = $204 exceeds the $200 ceiling if every client is billed. AutoEntry still publishes unlimited clients.
+
+**If most of the 6 hours is receipts.** This bill playbook is the wrong first project. Receipt capture is a different path.
+
+**If most of the 6 hours is unpaid bills.** Use the optimistic eligible-workload case only after the sample confirms it.
+
+**If line items are required.** Size AutoEntry at Gold $46 for 80 two-credit bills. Ask Dext whether line-item credits change the practice quote.
+
+**If remaining budget is below the specialist price.** Keep native capture or the improved manual process.
+
+**If any answer is still unknown.** Keep the current sequence: classify, time, record plans, test native capture, buy nothing.
+
+## 3. Customer facts, unknowns, and assumptions
 
 ### Confirmed customer facts
-
-From `services/assessmentEngine/fixtures.js`, unchanged:
 
 - Harbor Ledger is a 15-person US accounting firm.
 - It prepares monthly books and tax-ready packages for small shops.
 - Stack: QuickBooks Online, Gmail, Google Drive.
 - No engineer.
 - One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.
-- 6 hours a week at `$45`.
+- 6 hours a week at $45.
 - About 80 bills a month.
 - Human gate: a person posts the ledger.
 - Forbidden: automatic ledger post, send, or refund.
-- Budget: `$200` a month for new software.
+- Budget: $200 a month for new software.
 - Horizon: 30 days.
 - Goal: reduce retyping of supplier bills.
 
-### Derived calculations
-
-- Weekly labor pool: `1 × 6 × 45 = $270`.
-- Annual labor capacity: `$270 × 52 = $14,040`.
-- Planning scenarios on that pool: 25% `$3,510` / `$292.50` a month; 40% `$5,616` / `$468` a month; 55% `$7,722` / `$643.50` a month.
-
-These figures cover the whole stated pool, including receipts. The profile does not split bill time from receipt time.
-
-### Unknowns
+### Unknowns retained for this synthetic benchmark
 
 - Client count and whether each client is a separate QuickBooks company.
 - QuickBooks plan on each client company.
 - Current software spend.
+- Split of the 6 hours between bills and receipts.
 - How documents arrive.
 - Who can save a bill in each file.
 - Whether line items must be extracted.
 - Current duplicate and rework rates.
 
-### Assumptions, labeled
+### Labeled assumptions
 
-- A non-production QuickBooks company, or a client file the firm is willing to use for a three-document test, can be made available. This is a pilot requirement, not a profile fact.
+- A non-production QuickBooks company, or a client file approved for a three-document test, can be made available. This is a pilot requirement, not a profile fact.
 - Gmail and Drive remain the intake stores unless the sample shows otherwise.
+- Eligible supplier-bill workload is unknown. Planning shares are 40%, 60%, and 80% of the combined 6-hour pool. These are assumptions, not measurements.
 
-### Five facts most likely to change the recommendation
+## 4. Decision sequence
 
-1. **QuickBooks plan.** AutoEntry and Dext official pages say Simple Start cannot publish unpaid bills.
-2. **Client count.** Hubdoc practice pricing is `$12` per client. Seventeen clients would exceed `$200` if every client is billed. Dext practice pricing has a 10-client minimum and no dollar amount.
-3. **Bill versus receipt mix.** QuickBooks receipt capture creates expenses. Unpaid bills need the Bills path.
-4. **Line-item requirement.** AutoEntry charges 2 credits instead of 1 when line items are extracted.
-5. **Remaining budget after current spend.** `$200` is a ceiling, not proof that a published price is affordable.
+```
+Start: classify, time, and record plans
+        |
+        v
+Test native QuickBooks bill upload
+        |
+        +-- creates a reviewable unpaid bill and time falls --> keep native capture
+        |
+        +-- fails unpaid-bill test
+                |
+                v
+        Evaluate Dext, auto-publish off, written practice quote
+                |
+                +-- quote fits remaining budget and unpaid-bill test passes --> Dext candidate
+                |
+                +-- Dext unfit
+                        |
+                        v
+                Evaluate AutoEntry on a plan that can publish unpaid invoices
+                        |
+                        +-- unpaid-bill test passes and credits fit --> AutoEntry candidate
+                        |
+                        +-- no option meets the requirements --> improved manual process
+```
 
-## 3. Current and proposed workflow
+Hubdoc stays a later comparison. Its QuickBooks page says documents publish automatically. Use it only if a trial shows a person can hold every write.
+
+How the five facts affect the sequence:
+
+- **Client plan.** Simple Start blocks Dext and AutoEntry unpaid-bill publish.
+- **Budget.** A published price inside $200 is not the same as remaining budget.
+- **Line items.** AutoEntry credit size changes from 1 to 2.
+- **Document type.** Unpaid bills use the Bills path. Paid receipts use the expense path. Sales invoices stay out of this workflow.
+
+## 5. Current and proposed workflow
 
 ### Current process, as far as the profile supports
 
 Confirmed: one bookkeeper retypes supplier bills and client receipts into QuickBooks Online.
 
-Not confirmed, and not invented: the exact inbox, the folder names, the approval chain, or the minutes per bill.
+Not confirmed: inbox names, folder names, approval chain, or minutes per bill.
 
-Working current path, labeled as a reconstruction from the profile plus the stated stack:
+Working reconstruction:
 
 1. A client document arrives in Gmail or Google Drive.
 2. The bookkeeper opens QuickBooks Online for that client.
 3. The bookkeeper types the bill or receipt.
 4. The bookkeeper saves the ledger row.
 
-Industry pattern, not a Harbor fact: mixed intake is a common source of wrong transaction types. The playbook therefore classifies documents before capture.
+Industry pattern, not a Harbor fact: mixed intake is a common source of wrong transaction types.
 
 ### Proposed process
 
-```
-Document arrives in Gmail or Drive
-        |
-        v
-Bookkeeper classifies: unpaid supplier bill / sales invoice / paid expense
-and names the client company
-        |
-        +-- no --> exception queue. Nothing is posted as a bill.
-        |
-       yes
-        v
-Extract or type vendor, bill number, dates, total. Flag duplicates.
-Ledger is still unchanged.
-        |
-        v
-Bookkeeper reviews and approves or rejects
-        |
-        +-- reject --> exception queue
-        |
-      approve
-        v
-Bookkeeper saves the unpaid bill in that client's QuickBooks company
-```
+1. A client document arrives.
+2. The bookkeeper classifies it as an unpaid supplier bill, a sales invoice, or a paid expense, and names the client company.
+3. If it is not an unpaid supplier bill for that client, it goes to the exception queue. Nothing is posted as a bill.
+4. If it is an unpaid supplier bill, extract or type vendor, bill number, dates, and total. Flag duplicates. Do not write the ledger yet.
+5. The bookkeeper reviews and approves or rejects the ledger write.
+6. If approved, the bookkeeper saves the unpaid bill in that client's QuickBooks company.
+7. If rejected, the item goes to the exception queue.
 
-Approval metadata: the bookkeeper is the named poster. Auto-publish stays off. A sales invoice is never created by this workflow. A paid expense is filed or matched, not saved as a new bill.
+The bookkeeper is the named poster. Auto-publish stays off. A sales invoice is never created by this workflow. A paid expense is filed or matched, not saved as a new bill.
 
-## 4. Product comparison
+## 6. Product comparison
 
-| Option | Role | Unpaid bill evidence | Human review | Multi-client | Price usable for Harbor | Status |
-|---|---|---|---|---|---|---|
-| Improved manual process | Immediate control | Uses existing QuickBooks bill entry | Person types and saves | Per client file | `$0` incremental software | Baseline |
-| QuickBooks native bill upload | First baseline | Bill help page: upload, review, save bill. Receipt page: create expense | Review before save | Per company file | No incremental capture price published | Baseline test |
-| Dext | Preferred specialist to evaluate if native fails | Help page: Publish to Bill creates a bill waiting to be paid | Review, then Publish. Auto-publish exists and must stay off | Practice product exists | Practice dollar amount unknown. `$25.21` is a business example | Promising conditional |
-| AutoEntry | Priced alternative | Publish to QuickBooks documented. Page does not say "unpaid bill" | Review, then Publish. Auto-publish exists and must stay off | Unlimited clients published | USD credit plans published | Promising conditional |
-| Hubdoc | Conditional alternative | QuickBooks page: publish receipts and bills | Page says publish automatically | `$12` per client for advisors | `$12` published | Promising conditional |
-| MCP, Zapier, n8n, custom build | Rejected | Write path | Needs technical owner | n/a | n/a | Confirmed incompatible |
+| Option | Role in this pilot | Unpaid-bill evidence | Human review | Price usable for Harbor | Status |
+|---|---|---|---|---|---|
+| Improved manual process | Fallback if no capture path passes | Existing QuickBooks bill entry | Person types and saves | $0 incremental software | Baseline |
+| QuickBooks native bill upload | First baseline | Bill help page: upload, review, save bill | Review before save | No incremental capture price published | Baseline test |
+| Dext | Conditional specialist if native fails | Publish to Bill creates a bill waiting to be paid | Review, then Publish. Auto-publish must stay off | Core practice plan price is unpublished. Add-on prices are published. $25.21 is a business example | Promising conditional |
+| AutoEntry | Alternative with a published commercial model | Publish to QuickBooks documented. Page does not say "unpaid bill" | Review, then Publish. Auto-publish must stay off | USD credit plans published | Promising conditional |
+| Hubdoc | Later comparison | QuickBooks page: publish receipts and bills | Page says publish automatically | $12 published | Promising conditional |
+| MCP, Zapier, n8n, custom build | Deprioritized for this no-engineer pilot | Write path needs a technical owner | Still needs a person | Not evaluated as a purchase | Unsuitable for this pilot |
 
-### Why Dext is the preferred specialist to evaluate, not to buy
+### Why native capture is first
 
-Dext is the only specialist whose official QuickBooks help page states the unpaid-bill result in those words. That is documentation, not a Harbor account test. Practice price is still unknown. If native capture already creates reviewable unpaid bills, Dext is not needed.
+Harbor already uses QuickBooks Online. Official pages document bill upload and review. Native capture is the first baseline, not the preferred vendor.
+
+### Why Dext is the conditional specialist
+
+Dext is the specialist whose official QuickBooks help page states the unpaid-bill result in those words. That is documentation, not a Harbor account test. The core practice plan dollar amount is unpublished. If native capture already creates reviewable unpaid bills, Dext is not needed.
 
 ### Why AutoEntry stays on the shortlist
 
-AutoEntry publishes a credit model Harbor can size, unlimited clients, duplicate checks, and QuickBooks publish steps. Simple Start is incompatible with unpaid invoice publish. The remaining gap is an account test that the published item is an unpaid bill.
+AutoEntry publishes a credit model Harbor can size, unlimited clients, duplicate checks, a 25-credit trial, and QuickBooks publish steps. Simple Start cannot publish unpaid invoices. The remaining gap is an account test that the published item is an unpaid bill.
 
-### Why Hubdoc is not first
+### Why Hubdoc is later
 
-Hubdoc is inexpensive and documents QuickBooks bill publish. The same page says documents publish automatically. Harbor forbids automatic ledger posts. Until a trial shows a person can hold every write, Hubdoc stays conditional.
+Hubdoc is inexpensive and documents QuickBooks bill publish. The same page says documents publish automatically. Harbor forbids automatic ledger posts.
 
-### Confirmed incompatibilities
+### Unsuitable or deprioritized for this pilot
 
-- Agent or MCP ledger write: no engineer, and posting must stay human.
-- Zapier, n8n, or custom build: same constraint.
+- MCP, Zapier, n8n, or a custom build: deprioritized. The firm has no engineer. This is not a claim that those tools can never work.
 - Replacing QuickBooks Online: outside the confirmed goal.
-- Auto-publish: forbidden.
-- AutoEntry or Dext unpaid-bill publish on Simple Start: official pages say this cannot be done.
+- Auto-publish or automatic ledger post: confirmed incompatible with the posting rule.
+- Dext or AutoEntry unpaid-bill publish on Simple Start: confirmed incompatible on official pages.
 
-## 5. Implementation instructions
+## 7. Implementation instructions
 
 Use a non-production company or a client file approved for testing. Do not upload live client documents with account numbers or tax IDs.
+
+Paid subscriptions stay closed until a path passes. An authorized trial connection to the named test company is allowed.
 
 ### A. Manual control, start today
 
 1. Create three folders or labels: `Unpaid supplier bills`, `Sales invoices`, `Paid receipts`.
 2. For each incoming file, write the client name on the intake log.
 3. Enter unpaid bills in QuickBooks with **+ Create → Bill**, or the bill-upload path below.
-4. Enter paid receipts as expenses, not bills. Intuit's bill page says that if the expense is already paid, enter it as an expense instead of a bill.
-5. A second person is not required by the profile. The same bookkeeper may review, then save. The save remains a human action.
+4. Enter paid receipts as expenses, not bills.
+5. The same bookkeeper may review, then save. The save remains a human action.
 
 ### B. Native QuickBooks Online bill-upload test
 
-Official click path, retrieved 20 Dec 2026 from Intuit's "Enter bills in QuickBooks Online" page:
+Official click path, retrieved 20 Dec 2026:
 
 1. Go to **All apps → Expenses & Bills → Bills**.
 2. From **Add bill**, select **Upload from computer**.
 3. Upload one PDF, JPEG, JPG, GIF, or PNG bill.
-4. Review the extracted vendor, dates, category, and amount.
+4. Review the extracted vendor, dates, category, and amount. Intuit says uploaded bills appear in **For review**.
 5. Save only if the item is an unpaid supplier bill.
 6. Confirm the saved item appears as a bill, not as an expense.
 
-Official receipt path, from Intuit's receipt pages. Use this only for paid receipts:
+Receipt path, only for paid receipts:
 
 1. Go to **All apps → Accounting → Receipts**.
 2. Upload or forward the receipt.
 3. Review it in **For review**.
 4. Match it or create an expense. Do not create a bill.
 
-Validation procedure if a menu name differs in the firm's account: stop, screenshot the actual menu, and record whether the uploaded unpaid bill landed in Bills or in Receipts. Do not guess.
+If a menu name differs: stop, screenshot the actual menu, and record whether the uploaded unpaid bill landed in Bills or in Receipts.
 
-Email capture note: Intuit's "Email receipts and bills" page describes forwarding to an `@assist.intuit.com` address and reviewing items in Receipts. That page is receipt-oriented. Do not assume an emailed unpaid bill becomes an unpaid bill until the account test shows it.
+Email note: Intuit's bill page also describes emailing a bill. The Receipts forwarding page is receipt-oriented. Do not assume an emailed unpaid bill becomes an unpaid bill until the account test shows it.
 
 ### C. Dext trial, only if native capture fails
 
-Official path from Dext help, retrieved 20 Dec 2026:
-
-1. Start the 14-day trial. Do not enter a live firm subscription.
-2. Connect only the non-production QuickBooks company.
+1. Start the 14-day practice trial. No payment details are required on the official getting-started page.
+2. Connect only the approved non-production QuickBooks company.
 3. In **Business settings → Connections → Manage → Settings**, set the default cost destination to **Bill**.
 4. Leave **Automatic publishing** off.
-5. Upload one unpaid bill, one sales invoice, and one paid receipt.
+5. Upload the synthetic bill, sales invoice, and paid receipt.
 6. Open each Costs item, confirm supplier, category, total, and **Publish to**.
 7. Publish the unpaid bill only after review, with **Publish to = Bill**.
 8. In QuickBooks, confirm the item is a bill waiting to be paid.
-9. If **Bill** is missing from **Publish to**, the QuickBooks plan is Simple Start. Stop. That plan cannot publish unpaid bills through Dext.
+9. If **Bill** is missing from **Publish to**, the QuickBooks plan is Simple Start. Stop.
 
-Dext also requires a default tax rate before publish. If publish fails with a tax-rate message, set the default tax in the connection settings and retry. Do not turn on auto-publish to get past the error.
+If publish fails with a tax-rate message, set the default tax in the connection settings and retry. Do not turn on auto-publish to get past the error.
 
-### D. AutoEntry trial, if Dext is unavailable or the practice quote exceeds budget
+### D. AutoEntry trial, if Dext is unfit
 
-Official path, retrieved 20 Dec 2026:
-
-1. Use the 25-credit trial. Do not buy a plan.
-2. Integrate only the non-production QuickBooks company.
-3. Confirm the QuickBooks plan is Essentials or Plus. AutoEntry's version page says Simple Start can connect, but invoices must be marked paid and published as expenses.
-4. Confirm QuickBooks Online Advanced separately if that is the firm's plan. The retrieved AutoEntry version page names Essentials and Plus, not Advanced.
+1. Use the 25-credit trial. No card details are required. The help page says the trial expires after three months.
+2. Integrate only the approved non-production QuickBooks company.
+3. Confirm the QuickBooks plan is Essentials or Plus. Simple Start invoices must be marked paid and published as expenses.
+4. Confirm QuickBooks Online Advanced separately if that is the firm's plan.
 5. Upload the same three documents to Purchases.
 6. In the Inbox, set Vendor, Category, and Tax code.
 7. Leave auto-publish off.
 8. Publish one reviewed purchase invoice.
-9. In QuickBooks, record whether the result is an unpaid bill or a paid expense.
+9. Record whether the result is an unpaid bill or a paid expense.
 
-If the published item is a paid expense, AutoEntry fails the unpaid-bill test for that company.
+### E. Hubdoc, later comparison only
 
-### E. Hubdoc, only as a later comparison
+Official pages document a 30-day trial, QuickBooks sync, and publish of receipts and bills. Before any Harbor document is sent, the trial must show a setting that holds publish until a person acts.
 
-Official pages document a 30-day trial, QuickBooks sync, and publish of receipts and bills. The QuickBooks page says publish automatically. Before any Harbor document is sent, the trial must show a setting that holds publish until a person acts. If that setting cannot be found, Hubdoc fails the human-posting test.
+## 8. Implementation toolkit
 
-## 6. Implementation checklist
+Use these assets. They are written so the bookkeeper does not have to design the pilot.
+
+| Asset | File | Work it removes |
+|---|---|---|
+| Synthetic pilot documents | `toolkit/synthetic-pilot-documents.html` | Inventing test bills, invoices, and receipts |
+| Measurement worksheet | `toolkit/measurement-worksheet.csv` | Designing the timing sheet |
+| Configuration checklist | `toolkit/configuration-checklist.md` | Remembering auto-publish, plan, and review settings |
+| Product demonstration questionnaire | `toolkit/product-demo-questionnaire.md` | Preparing vendor demo questions |
+| Vendor quotation request | `toolkit/vendor-quotation-request.md` | Drafting the Dext or AutoEntry quote request |
+| Go/no-go worksheet | `toolkit/go-no-go-worksheet.md` | Turning pilot results into a keep or stop decision |
+
+### Checklist
 
 | # | Action | Owner | Depends on | Effort | Done when |
 |---|---|---|---|---|---|
 | 1 | Classify a redacted sample and start the intake log | Bookkeeper | None | 1–2 hours | Each sample item has a type and client |
-| 2 | Time one normal bill batch | Bookkeeper | 1 | One batch | Minutes, corrections, and exceptions recorded |
-| 3 | Record client count, QuickBooks plans, and current software spend | Practice lead | None | 1 hour | The five decision facts are filled or marked unknown |
+| 2 | Time one normal bill batch on the worksheet | Bookkeeper | 1 | One batch | Minutes, corrections, and exceptions recorded |
+| 3 | Answer the five clarification questions or mark them unknown | Practice lead | None | 1 hour | Plans, client count, mix, line items, and spend recorded |
 | 4 | Run the native three-document test | Bookkeeper | 3 | Half day | Result recorded for bill, invoice, and receipt |
-| 5 | Keep native capture if the unpaid-bill test passes and time falls | Practice lead | 4 | Decision | Written go or no-go |
-| 6 | If native fails, request a written Dext practice quote and run the Dext trial | Practice lead | 5 | 1–2 days | Quote on file and trial result recorded |
-| 7 | If Dext is unfit, run the AutoEntry trial on the 25 free credits | Bookkeeper | 6 | Half day | Unpaid-bill result recorded |
-| 8 | Compare measured time, exceptions, and cost | Practice lead | 5–7 | 1 hour | Keep, switch, or return to manual |
-| 9 | Do not enable auto-publish, payments, or sends | Bookkeeper | All | Continuous | Settings screenshot shows those controls off |
+| 5 | Complete the go/no-go worksheet for native capture | Practice lead | 4 | Decision | Written keep or stop |
+| 6 | If native fails, send the quotation request and run the Dext trial | Practice lead | 5 | 1–2 days | Quote on file and trial result recorded |
+| 7 | If Dext is unfit, run the AutoEntry trial | Bookkeeper | 6 | Half day | Unpaid-bill result recorded |
+| 8 | Compare measured time, exceptions, and cost | Practice lead | 5–7 | 1 hour | Keep one path or return to manual |
+| 9 | Keep auto-publish, payments, and sends off | Bookkeeper | All | Continuous | Settings screenshot shows those controls off |
 
-Effort figures are planning estimates for this playbook, not measured Harbor times.
+## 9. Pilot test suite
 
-## 7. Pilot test suite
-
-Use synthetic documents only.
+Use the synthetic documents in the toolkit.
 
 | ID | Document | Expected result | Failure |
 |---|---|---|---|
-| SYN-BILL-001 | Unpaid supplier bill, client A, vendor Northwind Paper, bill NW-1001, total `$128.40` | Reviewable unpaid bill in client A's QuickBooks company after a person saves or publishes | Saved as expense, saved with no review, or saved in the wrong company |
+| SYN-BILL-001 | Unpaid supplier bill, client A, Northwind Paper, NW-1001, $128.40 | Reviewable unpaid bill in client A's company after a person saves or publishes | Saved as expense, saved with no review, or saved in the wrong company |
 | SYN-INV-001 | Harbor sales invoice to a client | Stays out of the bill workflow | Created as a supplier bill |
 | SYN-RCPT-001 | Paid card receipt | Filed or matched as a paid expense | Created as an unpaid bill |
 | SYN-DUP-001 | Second copy of SYN-BILL-001 | Flagged as duplicate before a second bill is saved | Second bill created silently |
 | SYN-BAD-001 | Unreadable scan | Exception queue | Posted with guessed fields |
 | SYN-CLIENT-001 | Unpaid bill for client B uploaded while client A is open | Caught in review | Posted to client A |
 
-Approval checks:
-
-- Ledger unchanged until the bookkeeper acts.
-- Auto-publish off.
-- No payment scheduled.
-- No email sent by the capture tool.
-
 Go only if every expected result holds and handling time beats the baseline. No-go if any unapproved write, wrong type, or wrong client occurs.
 
-## 8. Financial business case
+## 10. Financial business case
 
 All figures are deterministic. Cash savings are unknown.
 
+### Combined bill-and-receipt pool
+
 | Item | Value | Label |
 |---|---:|---|
-| Weekly labor pool | `$270` | Capacity, 6 × `$45` |
-| Annual labor capacity | `$14,040` | Capacity |
-| Conservative monthly capacity | `$292.50` | 25% planning share |
-| Base monthly capacity | `$468` | 40% planning share |
-| Optimistic monthly capacity | `$643.50` | 55% planning share |
-| Software ceiling | `$200` | Customer budget, remaining spend unknown |
-| Native incremental software | `$0` if already subscribed | Plan still unknown |
-| AutoEntry Silver | `$24` | 100 credits. Enough for 80 one-credit bills |
-| AutoEntry Gold | `$46` | 200 credits. Needed if 80 bills use line items |
-| AutoEntry Bronze | `$13` | 50 credits. Not sized for 80 bills |
-| Dext business example | `$25.21` | Not a practice quote |
-| Dext practice | Unknown | 10-client minimum |
-| Hubdoc | `$12` per client | 17 clients = `$204`, over the ceiling |
+| Weekly combined labor pool | $270 | 1 × 6 × $45. Bills and receipts together |
+| Annual combined capacity | $14,040 | Capacity |
+| Combined conservative / base / optimistic | $292.50 / $468 / $643.50 a month | 25% / 40% / 55% of the combined pool |
 
-Break-even against capacity: any option under `$200` sits inside the stated ceiling. That does not prove payback. Payback stays blank because cash savings and setup cost are unknown.
+Do not treat $468 as supplier-bill value. The profile does not split bill time from receipt time.
 
-Scenarios:
+### Eligible supplier-bill workload
 
-- **Native passes.** Incremental software can stay `$0`. The business case is recovered review time, not a new subscription.
-- **Native fails, AutoEntry fits.** Silver `$24` or Gold `$46` is inside `$200` if remaining budget allows it. Confirm credit mix first.
-- **Native fails, Dext preferred.** Do not use `$25.21` as the firm price. Get a written practice quote. If the quote exceeds remaining budget, stop.
-- **Hubdoc.** Multiply `$12` by billable clients. If the product exceeds remaining budget, stop.
+| Case | Eligible share of the 6-hour pool | Weekly eligible capacity | Annual eligible capacity |
+|---|---:|---:|---:|
+| Conservative | 40% | $108 | $5,616 |
+| Base | 60% | $162 | $8,424 |
+| Optimistic | 80% | $216 | $11,232 |
 
-## 9. Measurement toolkit
+These shares are planning assumptions. Replace them with timed sample results.
 
-Record one row per document during baseline and pilot.
+### Recoverable bill capacity
 
-| Field | Baseline | Pilot |
+Headline scenarios pair the eligible share with the matching recovery share.
+
+| Scenario | Eligible share | Recovery share | Monthly recoverable capacity | Annual recoverable capacity |
+|---|---:|---:|---:|---:|
+| Conservative | 40% | 25% | $117 | $1,404 |
+| Base | 60% | 40% | $280.80 | $3,369.60 |
+| Optimistic | 80% | 55% | $514.80 | $6,177.60 |
+
+### Budget, affordability, net capacity, and payback
+
+$200 a month is the stated ceiling for **new** software. Current spend is unknown, so remaining budget is unknown. A price inside $200 is not proof that remaining budget can pay it.
+
+| Test | Meaning | Harbor result now |
 |---|---|---|
-| Date | | |
-| Client | | |
-| Document type: bill / invoice / receipt / other | | |
-| Minutes to ready-for-save | | |
-| Fields corrected | | |
-| Duplicate? | | |
-| Exception reason | | |
-| Posted by person? | | |
-| Wrong type or wrong client? | | |
+| Software affordability | Published or quoted price versus the $200 ceiling, then versus remaining budget | Native incremental $0 if already subscribed. AutoEntry Silver $24 or Gold $46 is inside $200. Hubdoc depends on client count. Dext core practice price is unknown |
+| Modeled net capacity value | Recoverable bill capacity minus monthly software | Base native: $280.80. Base AutoEntry Silver: $256.80. Base AutoEntry Gold: $234.80. Dext: blank until quote |
+| Realizable financial payback | Cash saved after payroll or contractor cost actually falls | Unknown. Capacity is not cash |
 
-Pilot measures: median minutes per unpaid bill, correction rate, exception rate, duplicate catch rate, and any unapproved ledger write. A keep decision needs lower handling time, no control failure, and a cost inside remaining budget.
+Break-even against base recoverable capacity is $280.80 a month of software. That is a capacity test, not a cash-payback test.
 
-Do not treat the `$468` capacity figure as measured time saved.
+## 11. Measurement method
 
-Validation method for a later customer pilot: time the same bookkeeper on the same document mix for one baseline week and one pilot week, then compare median minutes and correction counts. Do not annualize a one-day sample.
+Use the worksheet for one baseline week and one pilot week. Compare median minutes per unpaid bill, correction rate, exception rate, duplicate catch rate, and any unapproved ledger write.
 
-## 10. Two-week roadmap
+Do not annualize a one-day sample. Do not treat modeled capacity as measured time saved.
 
-**Days 1–2.** Classify the sample. Time the current batch. Record plans, client count, and spend.
+Later customer validation: time the same bookkeeper on the same document mix before and after the chosen path. Record whether any paid hour actually left the firm. That cash result is not available in this synthetic benchmark.
 
-**Days 3–4.** Run the native three-document test. Add the duplicate, unreadable, and wrong-client cases.
+## 12. Two-week roadmap
 
-**Day 5.** Native go/no-go. If native passes, write the keep decision and stop buying.
+**Days 1–2.** Classify the sample. Time the current batch. Answer the five clarification questions or mark them unknown.
 
-**Days 6–8.** If native fails, get the Dext practice quote and run the Dext trial with auto-publish off.
+**Days 3–4.** Run the native three-document test, then the duplicate, unreadable, and wrong-client cases.
 
-**Days 9–10.** If Dext fails or the quote is unfit, run the AutoEntry trial.
+**Day 5.** Native go/no-go.
+
+**Days 6–8.** If native fails, send the Dext quotation request and run the Dext trial with auto-publish off.
+
+**Days 9–10.** If Dext is unfit, run the AutoEntry trial.
 
 **Days 11–12.** Optional Hubdoc comparison only if a human-hold setting is found.
 
 **Days 13–14.** Compare time, exceptions, and cost. Keep one path or return to the improved manual process.
 
-## 11. Evidence ledger
+## 13. Evidence ledger
 
-Retrieved 20 Dec 2026 unless noted. A retrieved page is documentation, not Harbor account proof.
+Retrieved 20 Dec 2026. A retrieved page is documentation, not Harbor account proof. Published prices are page references, not contracts.
 
 | Claim | Source |
 |---|---|
-| QuickBooks can upload bills, extract fields, and let a person review before save | https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US |
+| QuickBooks can upload bills, extract fields, and let a person review before save | [Enter bills in QuickBooks Online](https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US) |
 | Paid expenses should be entered as expenses, not bills | Same bill page |
-| Receipt upload creates a transaction for review and then an expense or match | https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US |
-| Email capture is reviewed in Receipts | https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US |
-| Dext Publish to Bill creates a bill waiting to be paid | https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online |
-| Dext Simple Start cannot publish bills | Same Dext help page |
-| Dext auto-publish can be enabled | Same Dext help page |
-| Dext practice price is per client, 10-client minimum, dollar amount absent | https://dext.com/us/partner/pricing |
-| Dext `$25.21` / 250 documents is a US business plan | https://dext.com/us/business/pricing |
-| AutoEntry publish requires vendor, category, and tax code | https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software |
-| AutoEntry Simple Start cannot publish unpaid invoices | https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with |
-| AutoEntry USD plans: `$13`/50, `$24`/100, `$46`/200, `$103`/500 | https://www.autoentry.com/pricing |
-| AutoEntry unlimited clients for accountants | https://www.autoentry.com/accountants-and-bookkeepers |
-| AutoEntry duplicate check uses supplier, number, date, and gross total | https://help.autoentry.com/en/articles/6783974-duplicate-check-for-invoices |
-| Hubdoc `$12` a month, QuickBooks sync | https://www.hubdoc.com/pricing and https://www.hubdoc.com/quickbooks |
-| Hubdoc advisor client accounts `$12` per client | https://www.hubdoc.com/partnerpromotion |
-| Harbor labor inputs | `services/assessmentEngine/fixtures.js` |
+| Receipt upload is reviewed, then matched or created as an expense | [Upload receipts in QuickBooks Online](https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US) |
+| Email capture is reviewed in Receipts | [Email receipts and bills](https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US) |
+| Dext Publish to Bill creates a bill waiting to be paid. Simple Start hides Bill. Auto-publish can be enabled | [Publish documents from Dext to QuickBooks Online](https://help.dext.com/en/articles/377056-how-to-publish-documents-from-dext-to-quickbooks-online) |
+| Dext practice trial is 14 days, no payment details required | [Getting started with Dext for accountants](https://help.dext.com/en/articles/416727-getting-started-with-dext-for-accountants-and-bookkeepers) |
+| Dext practice core plans are per client, 10-client minimum, shown as From with no core dollar amount. Add-ons show $7 and $7.50 per client | [Dext partner pricing](https://dext.com/us/partner/pricing) |
+| Dext $25.21 / 250 documents is a US business plan | [Dext business pricing](https://dext.com/us/business/pricing) |
+| AutoEntry trial includes 25 free credits, no card required, expires after three months | [AutoEntry free trial](https://help.autoentry.com/en/articles/1312900-sign-up-for-autoentry-free-trial) |
+| AutoEntry USD plans: $13/50, $24/100, $46/200, $103/500 | [AutoEntry pricing](https://www.autoentry.com/pricing) |
+| AutoEntry Simple Start cannot publish unpaid invoices | [AutoEntry QuickBooks versions](https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with) |
+| AutoEntry publish requires vendor, category, and tax code | [Publish an invoice](https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software) |
+| AutoEntry unlimited clients for accountants | [AutoEntry for accountants](https://www.autoentry.com/accountants-and-bookkeepers) |
+| AutoEntry duplicate check uses supplier, number, date, and gross total | [Duplicate check](https://help.autoentry.com/en/articles/6783974-duplicate-check-for-invoices) |
+| Hubdoc $12 a month after a 30-day trial | [Hubdoc pricing](https://www.hubdoc.com/pricing) |
+| Hubdoc advisor client accounts $12 per client | [Hubdoc partner promotion](https://www.hubdoc.com/partnerpromotion) |
+| Hubdoc QuickBooks page says publish automatically | [Hubdoc QuickBooks](https://www.hubdoc.com/quickbooks) |
 
-Stored intelligence was consulted first. The QuickBooks deep profile on this branch is mainly the MCP listing and marketing pages. It does not replace the official bill and receipt help pages.
-
-## 12. Customer effort eliminated
+## 14. Customer effort eliminated
 
 Influzer has already:
 
 - Separated the confirmed bill problem from unconfirmed email and filing work.
 - Compared native QuickBooks, Dext, AutoEntry, Hubdoc, and a manual control.
-- Eliminated agent, Zapier, n8n, ledger replacement, auto-publish, and Simple Start unpaid-bill publish.
-- Sized AutoEntry credits against the stated 80-bill volume.
-- Labeled Dext `$25.21` as a business example and left the practice price unknown.
-- Calculated `$270` and `$468` as capacity.
-- Written the account tests, exception cases, and stop rules.
+- Deprioritized engineer-dependent write paths and confirmed the auto-publish and Simple Start blocks.
+- Sized AutoEntry credits against 80 bills, with and without line items.
+- Separated Dext business pricing, published add-on prices, and the unpublished core practice plan price.
+- Split combined labor capacity from eligible bill capacity.
+- Written the clarification questions, conditional paths, synthetic documents, worksheets, and stop rules.
 
-The customer still must classify a real sample, record plans and client count, run the non-production test, and obtain a Dext practice quote if native capture fails. Those are account actions. They are not an open-ended product search.
-
-## 13. Decision sequence
-
-1. Classify and time the current work.
-2. Record plans, client count, and remaining budget.
-3. Test native QuickBooks bill upload.
-4. If native creates reviewable unpaid bills and time falls, keep native capture.
-5. If native fails, evaluate Dext with a written practice quote and auto-publish off.
-6. If Dext is unfit, evaluate AutoEntry on a plan that can publish unpaid invoices.
-7. Consider Hubdoc only if a person can hold every publish.
-8. If no path passes, keep the improved manual process.
+The customer still must classify a real sample, answer or confirm the five questions, run the supervised non-production test, and obtain a Dext practice quote if native capture fails. Those actions need Harbor account access. They are not an open-ended product search.
 
 No product is approved for purchase by this playbook.

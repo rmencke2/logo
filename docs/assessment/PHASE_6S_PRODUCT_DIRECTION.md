@@ -6,11 +6,13 @@ Date: 20 Dec 2026, Europe/Rome. Status: owner direction for the next phase. Not 
 
 ## What Influzer sells
 
-Influzer is not selling an AI-generated PDF.
+Influzer sells personalized research, recommendations, and implementation guidance.
 
-Influzer is selling the result of the research, business analysis, technology comparison, financial modeling, and implementation planning that a business owner would otherwise need to perform.
+Influzer does not sell a completed consulting engagement, live account configuration, a negotiated vendor contract, or guaranteed production implementation.
 
-The customer should not need to conduct 50 separate AI conversations or spend hours researching products. The product must eliminate unnecessary customer research and help the customer take action.
+The customer pays to avoid dozens of AI conversations and hours of product research, technical analysis, and implementation planning. The product must eliminate unnecessary customer research and help the customer take action.
+
+A single-opportunity playbook is a quality benchmark and a component of the complete $49 blueprint. It is not required to independently justify the entire $49 price.
 
 ## Price
 
@@ -25,3 +27,5 @@ The next phase validates a single exceptional implementation playbook for Harbor
 The first deliverable is a reference playbook for owner approval. New architecture and complete assessment regeneration wait for that approval.
 
 A generic fallback playbook is not implementation-ready.
+
+Playbook quality is judged with `docs/assessment/PLAYBOOK_QUALITY_STANDARD.md`. The complete-assessment 85/100 gate stays unchanged. Commercial release of the current playbook is not approved.

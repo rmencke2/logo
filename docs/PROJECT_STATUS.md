@@ -4,7 +4,7 @@ Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_H
 
 ## Current milestone
 
-Phase 6S Checkpoints A–C are complete. A Harbor Ledger supplier-bill reference playbook is ready for owner approval. Independent commercial review judged it not worth $49. Automation has not started. Complete assessments must not be regenerated until the owner approves or rejects the playbook.
+Phase 6S owner decision approved the playbook direction subject to targeted revisions. The revised Harbor supplier-bill playbook and toolkit are ready for owner review. Commercial release is not approved. Automation has not started. Complete assessments must not be regenerated.
 
 Phase 6R Checkpoint D generated one improved Harbor Ledger assessment with the senior-advisor architecture. The new packet scored 73/100, failed the unchanged 85/100 gate, and was independently judged not worth $49. Previous Experiment D remains the preferred architecture at 80/100 and is still rejected. Northline Goods and Fieldnote were not regenerated. Commercial readiness is not declared. Phase 5A, Phase 5B, Phase 5C, Phase 6, and Phase 6R are in review, not done.
 
@@ -111,7 +111,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of the Phase 6S reference playbook in `docs/assessment/phase-6s/` and the Checkpoint C commercial review. Do not automate the playbook, implement a new architecture, or regenerate complete assessments until that review is approved or rejected in writing. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not merge PRs #258 through #263 without authorization.
+Owner review of the revised Phase 6S playbook in `docs/assessment/phase-6s/` and the revision commercial evaluation. Do not automate the playbook, implement a new architecture, or regenerate complete assessments until that review is approved or rejected in writing. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not merge PRs #258 through #263 without authorization.
 
 ## Checks
 
