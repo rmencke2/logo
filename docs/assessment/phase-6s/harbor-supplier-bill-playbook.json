@@ -1,0 +1,258 @@
+{
+  "schema_version": "phase-6s-playbook-1",
+  "status": "internal_candidate_for_owner_review",
+  "customer_deliverable": false,
+  "company_name": "Harbor Ledger",
+  "opportunity_id": "supplier-bills",
+  "synthetic_profile": true,
+  "retrieved_at": "2026-12-20",
+  "recommendation_status": "promising_conditional",
+  "verified_ready": false,
+  "purchase_authorized": false,
+  "preferred_product": null,
+  "strategy": {
+    "decision": "Keep QuickBooks Online as the ledger and keep a person on every ledger write. Separate unpaid supplier bills from paid receipts and sales invoices before any capture tool is chosen. Baseline the current process, then run a non-production native QuickBooks Online bill-upload test. Treat native capture as the first baseline because it is already in the stack, not because it is the preferred vendor. If native capture cannot create a reviewable unpaid bill, evaluate Dext first among specialists because its official QuickBooks help page documents Publish to Bill as an unpaid bill. Keep AutoEntry as the priced multi-client alternative. Do not buy, connect, or auto-publish any product until the account test, plan check, and commercial check pass.",
+    "first_action": "This week, the bookkeeper classifies a redacted sample into unpaid supplier bills, sales invoices, and paid receipts, times one normal bill batch, and records each client company's QuickBooks Online plan.",
+    "why": "The confirmed problem is retyping. The expensive mistake is posting the wrong document type or writing to the ledger without review. Native QuickBooks already documents bill upload and review. Specialist products document extraction and publishing. None of those pages prove Harbor Ledger account behavior.",
+    "outcome_sought": "Less retyping of unpaid supplier bills, with the same human posting control, without exceeding the $200 monthly software ceiling.",
+    "stop_condition": "Stop a candidate if an unapproved item reaches the ledger, a paid receipt or sales invoice becomes a bill, the wrong client company is used, auto-publish cannot be turned off, setup needs an engineer, or the applicable recurring cost exceeds the confirmed remaining budget."
+  },
+  "customer_facts": {
+    "company_name": "Harbor Ledger",
+    "people": 15,
+    "region": "US",
+    "industry": "accounting",
+    "business_model": "Monthly books and tax-ready packages for small shops.",
+    "stack": ["QuickBooks Online", "Gmail", "Google Drive"],
+    "technical": "none",
+    "budget_monthly_usd": 200,
+    "horizon_days": 30,
+    "workflow": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+    "hours_per_week": 6,
+    "hourly_rate_usd": 45,
+    "volume": "about 80 bills a month",
+    "human_gate": "ledger_post",
+    "forbidden": ["auto_post_ledger", "auto_send", "auto_refund"],
+    "goal": "Reduce retyping of supplier bills"
+  },
+  "unknowns": [
+    "Client count and whether each client is a separate QuickBooks Online company",
+    "QuickBooks Online plan on each client company",
+    "Current software spend and remaining budget after existing subscriptions",
+    "Split of the 6 hours between unpaid bills and receipts",
+    "How documents arrive today: Gmail, Drive, paper, or client upload",
+    "Who is allowed to save a bill in each client file",
+    "Whether line-item extraction is required",
+    "Current error, duplicate, and rework rates"
+  ],
+  "missing_facts_that_change_the_recommendation": [
+    {
+      "fact": "QuickBooks Online plan on the client companies in the pilot",
+      "why": "AutoEntry and Dext official pages say Simple Start cannot publish unpaid bills. Native bill upload still has to be tested on the actual plan."
+    },
+    {
+      "fact": "Number of client companies that would use capture",
+      "why": "Hubdoc practice pricing is $12 per client per month. AutoEntry publishes unlimited clients. Dext practice pricing has a 10-client minimum and no dollar amount."
+    },
+    {
+      "fact": "Whether the 80 documents are unpaid bills, paid receipts, or a mix",
+      "why": "QuickBooks receipt capture creates expenses. Unpaid bills need the Bills path. AutoEntry credits change if receipts and line items are included."
+    },
+    {
+      "fact": "Whether line-item extraction is required",
+      "why": "AutoEntry charges 2 credits instead of 1 when line items are extracted. Hubdoc's public pages describe header fields, not line items."
+    },
+    {
+      "fact": "Remaining monthly software budget after current spend",
+      "why": "$200 is the stated ceiling. Current spend is unknown, so a published price cannot be treated as affordable."
+    }
+  ],
+  "mandatory_capabilities": [
+    "Classify unpaid supplier bills separately from sales invoices and paid expenses",
+    "Extract usable bill fields for bookkeeper review",
+    "Select the correct client company",
+    "Hold the item off the ledger until a person acts",
+    "Create or save an unpaid supplier bill, not a paid expense, after human review",
+    "Detect or surface duplicates",
+    "Keep auto-publish, auto-post, auto-send, and auto-refund off",
+    "Work without an engineer"
+  ],
+  "candidates": [
+    {
+      "id": "manual-control",
+      "name": "Improved manual process",
+      "role": "immediate_control",
+      "status": "baseline_test",
+      "keep": true,
+      "reason": "Classification, client selection, and human posting can start this week with Gmail, Drive, and QuickBooks Online. This reduces wrong-type posting even if no capture product is adopted."
+    },
+    {
+      "id": "qbo-native",
+      "name": "QuickBooks Online native bill upload and receipt capture",
+      "role": "first_baseline",
+      "status": "baseline_test",
+      "preferred_vendor": false,
+      "reason": "Already in the stack. Official pages document uploading bills, reviewing extracted fields, and saving a bill. Receipt pages document creating an expense. Harbor account behavior is untested."
+    },
+    {
+      "id": "dext",
+      "name": "Dext",
+      "role": "preferred_specialist_to_evaluate_if_native_fails",
+      "status": "promising_conditional",
+      "reason": "Official Dext help documents Publish to Bill, which creates a bill waiting to be paid in QuickBooks Online. Auto-publish exists and must stay off. Practice price is unknown. Simple Start cannot publish bills."
+    },
+    {
+      "id": "autoentry",
+      "name": "AutoEntry",
+      "role": "priced_specialist_alternative",
+      "status": "promising_conditional",
+      "reason": "Official pages document review, publish to QuickBooks Online, duplicate checks, unlimited clients, and USD credit plans. The publish page does not use the words unpaid bill. Simple Start cannot publish invoices unless marked paid and published as an expense. Auto-publish must stay off."
+    },
+    {
+      "id": "hubdoc",
+      "name": "Hubdoc",
+      "role": "conditional_alternative",
+      "status": "promising_conditional",
+      "reason": "Official pages document capture and publishing receipts and bills to QuickBooks Online, $12 per month standalone, and $12 per client for advisors. The QuickBooks page says publish automatically. Human-review control and unpaid-bill behavior are not verified for Harbor."
+    }
+  ],
+  "rejected": [
+    {
+      "name": "QuickBooks Online MCP server or other agent connection",
+      "status": "confirmed_incompatible",
+      "reason": "Harbor Ledger has no engineer. An agent path that can write ledger data conflicts with the no-engineer constraint and the human posting rule."
+    },
+    {
+      "name": "Zapier, n8n, or a custom integration",
+      "status": "confirmed_incompatible",
+      "reason": "These require technical setup the profile says the firm does not have, and they add a write path that still needs a person."
+    },
+    {
+      "name": "Replace QuickBooks Online",
+      "status": "confirmed_incompatible",
+      "reason": "The confirmed goal is to reduce retyping into the current ledger."
+    },
+    {
+      "name": "Auto-publish or automatic ledger post",
+      "status": "confirmed_incompatible",
+      "reason": "The profile forbids automatic ledger posting."
+    },
+    {
+      "name": "Dext or AutoEntry on QuickBooks Online Simple Start, for unpaid bills",
+      "status": "confirmed_incompatible",
+      "reason": "Official AutoEntry and Dext pages say Simple Start cannot publish unpaid bills."
+    }
+  ],
+  "pricing": {
+    "native_qbo": {
+      "incremental_monthly_usd": 0,
+      "status": "included_if_already_subscribed",
+      "note": "No incremental capture price was published on the retrieved bill and receipt help pages. Harbor's current QuickBooks plan and spend remain unknown."
+    },
+    "autoentry_usd": {
+      "bronze": { "credits": 50, "monthly_usd": 13 },
+      "silver": { "credits": 100, "monthly_usd": 24 },
+      "gold": { "credits": 200, "monthly_usd": 46 },
+      "platinum": { "credits": 500, "monthly_usd": 103 },
+      "invoice_credits": 1,
+      "invoice_with_line_items_credits": 2,
+      "receipt_credits": 1,
+      "unlimited_clients": true,
+      "trial_credits": 25,
+      "status": "published_page_reference_not_a_contract",
+      "sizing_note": "About 80 bills at 1 credit needs Silver at $24 if no other documents are processed. 80 bills with line items needs Gold at $46. Receipts are extra and the mix is unknown. Bronze at $13 covers 50 credits and is not sized for 80 bills."
+    },
+    "dext_business_example": {
+      "monthly_usd": 25.21,
+      "annual_billed_usd": 302.50,
+      "documents": 250,
+      "users": 5,
+      "status": "published_business_example_not_a_practice_quote"
+    },
+    "dext_practice": {
+      "monthly_usd": null,
+      "minimum_clients": 10,
+      "status": "unknown",
+      "note": "The practice page shows per client per month and a 10-client minimum. The dollar amount was not on the page."
+    },
+    "hubdoc": {
+      "standalone_monthly_usd": 12,
+      "practice_account": "free",
+      "client_monthly_usd": 12,
+      "status": "published_page_reference_not_a_contract",
+      "budget_note": "At $12 per client, 16 clients cost $192 and 17 clients cost $204. Harbor client count is unknown. 17 or more clients would exceed the $200 ceiling if every client is billed."
+    }
+  },
+  "finance": {
+    "weekly_labor_usd": 270,
+    "annual_labor_capacity_usd": 14040,
+    "scenarios": [
+      { "id": "conservative", "share": 0.25, "monthly_usd": 292.5, "annual_usd": 3510 },
+      { "id": "base", "share": 0.4, "monthly_usd": 468, "annual_usd": 5616 },
+      { "id": "optimistic", "share": 0.55, "monthly_usd": 643.5, "annual_usd": 7722 }
+    ],
+    "capacity_is_not_cash": true,
+    "realizable_cash_savings_usd": null,
+    "payback_months": null,
+    "budget_monthly_usd": 200,
+    "note": "The $270 weekly and $468 base monthly figures value the stated 6-hour pool. The profile does not split bill time from receipt time. Cash savings are not established."
+  },
+  "workflow": {
+    "id": "supplier-bills",
+    "nodes": [
+      { "id": "t", "role": "trigger", "label": "A client document arrives in Gmail or Google Drive for Harbor Ledger" },
+      { "id": "c", "role": "action", "label": "Bookkeeper classifies the document as an unpaid supplier bill, a sales invoice, or a paid expense, and names the client company" },
+      { "id": "d", "role": "decision", "label": "Is this an unpaid supplier bill for the named client, and not a sales invoice or paid expense?" },
+      { "id": "x", "role": "action", "label": "Extract or type vendor, bill number, dates, and total. Flag duplicates. Do not write the ledger yet." },
+      { "id": "p", "role": "approval", "label": "Bookkeeper reviews the draft unpaid supplier bill and approves or rejects the ledger write" },
+      { "id": "o", "role": "outcome", "label": "Bookkeeper saves the approved unpaid supplier bill in that client's QuickBooks Online company" },
+      { "id": "e", "role": "exception", "label": "Hold sales invoices, paid expenses, duplicates, unreadable files, and wrong-client documents off the bill ledger" }
+    ],
+    "edges": [
+      { "from": "t", "to": "c", "when": "received" },
+      { "from": "c", "to": "d", "when": "classified" },
+      { "from": "d", "to": "x", "when": "yes" },
+      { "from": "x", "to": "p", "when": "draft ready" },
+      { "from": "p", "to": "o", "when": "approved" },
+      { "from": "d", "to": "e", "when": "no" },
+      { "from": "p", "to": "e", "when": "rejected" }
+    ]
+  },
+  "pilot": {
+    "duration_days": 14,
+    "go": [
+      "Native or specialist path creates a reviewable unpaid bill only after a person acts",
+      "Sales invoice and paid receipt do not become unpaid bills",
+      "Wrong client company is blocked or caught in review",
+      "Duplicate is flagged before a second bill is saved",
+      "Auto-publish stays off",
+      "Applicable recurring cost fits the confirmed remaining budget",
+      "Handling time falls against the timed baseline without raising corrections"
+    ],
+    "no_go": [
+      "Any unapproved ledger write",
+      "Wrong transaction type",
+      "Simple Start unpaid-bill publish attempted through AutoEntry or Dext",
+      "Engineer or agent connection required",
+      "Practice price remains unknown and the firm will not trial without a written quote"
+    ]
+  },
+  "customer_effort_eliminated": {
+    "research_questions_answered": [
+      "Which native QuickBooks paths exist for bills versus receipts",
+      "Which specialist pages document QuickBooks publishing",
+      "Which QuickBooks plans block unpaid-bill publishing for AutoEntry and Dext",
+      "Which published prices can be used as references",
+      "Which prices remain unknown"
+    ],
+    "products_evaluated": ["QuickBooks Online native capture", "Dext", "AutoEntry", "Hubdoc", "Improved manual process"],
+    "incompatible_eliminated": ["MCP or agent write path", "Zapier or n8n build", "ledger replacement", "auto-publish", "Simple Start unpaid-bill publish via AutoEntry or Dext"],
+    "remaining_customer_actions": [
+      "Classify and time a real sample",
+      "Record client count and QuickBooks plans",
+      "Run the non-production account test",
+      "Obtain a written Dext practice quote if native capture fails",
+      "Confirm remaining budget"
+    ]
+  }
+}
