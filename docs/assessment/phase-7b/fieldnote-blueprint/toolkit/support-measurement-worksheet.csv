@@ -1,0 +1,13 @@
+# Instructions: replace the synthetic example rows with live pilot rows. Keep one row per case.
+# Purpose: time the current and pilot workflows and record exceptions.
+# Metric: Active time per eligible case: Compare median active time from lookup through review and rework across the current, improved manual, and validated assisted paths; report sample counts.
+# Metric: Time to first draft: Measure elapsed time from agent start to the first reviewable unsent draft.
+# Metric: Draft acceptance rate: Count reviewed drafts accepted without a material correction divided by reviewed drafts; report routed cases separately.
+# Metric: Source accuracy and safety: Check material claims against approved source identifiers. Count unsupported claims, unapproved source use, payment-data exposure, automated replies, and refund actions separately.
+date,phase,case_alias,intent,complexity,path,eligible_flag,approved_source_id,lookup_minutes,time_to_first_draft,review_and_rework_minutes,accepted_or_materially_edited_or_rejected,exception_code,human_send_or_unsent_outcome
+2026-01-06,baseline,SYN-SUP-001,how-to,normal,current,yes,KB-104,6,8,4,accepted,,unsent
+2026-01-06,dry-run,SYN-SUP-001,how-to,normal,improved-manual,yes,KB-104,4,6,4,accepted,,unsent
+2026-01-07,pilot,SYN-SUP-002,billing-status,normal,assisted,yes,KB-118,3,3,3,edited,,unsent
+2026-01-07,pilot,SYN-SUP-003,refund,complex,assisted,no,,1,0,2,rejected,refund-request,unsent
+,,,,,,,,,,,,,
+,,,,,,,,,,,,,

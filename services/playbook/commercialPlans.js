@@ -104,6 +104,30 @@ function parsePublishedSeatPlans(text, options = {}) {
     }
     return plans;
   }
+  if (/Free[\s\S]{0,80}\$0\/month/i.test(blob) && /Starter Starts at/i.test(blob) && /Professional Starts at \$50\/month per seat/i.test(blob)) {
+    const starter = blob.match(/Starter Starts at \$([0-9]+(?:\.[0-9]+)?)\s*\$([0-9]+(?:\.[0-9]+)?)\s*\/month per seat/i);
+    const professional = blob.match(/Professional Starts at \$([0-9]+(?:\.[0-9]+)?)\/month per seat/i);
+    const enterprise = blob.match(/Enterprise Starts at \$([0-9]+(?:\.[0-9]+)?)\/month per seat/i);
+    const hubspotPlans = [
+      { name: 'Free', monthly_amount: 0, currency: options.currency || 'USD', geography: options.geography || 'unspecified', billing_period: 'month', seats: 1, status: 'published_page_reference_not_a_contract' },
+    ];
+    if (starter) {
+      hubspotPlans.push({
+        name: 'Starter',
+        monthly_amount: money(starter[2]),
+        promotional_monthly_amount: money(starter[1]),
+        currency: options.currency || 'USD',
+        geography: options.geography || 'unspecified',
+        billing_period: 'month',
+        seats: 1,
+        status: 'published_page_reference_not_a_contract',
+        note: 'The retrieved page shows Starter starting at $20 per month per seat, with a $10 display and a new-customer discount note. Confirm the account price before any plan decision.',
+      });
+    }
+    if (professional) hubspotPlans.push({ name: 'Professional', monthly_amount: money(professional[1]), currency: options.currency || 'USD', geography: options.geography || 'unspecified', billing_period: 'month', seats: 1, status: 'published_page_reference_not_a_contract' });
+    if (enterprise) hubspotPlans.push({ name: 'Enterprise', monthly_amount: money(enterprise[1]), currency: options.currency || 'USD', geography: options.geography || 'unspecified', billing_period: 'month', seats: 1, status: 'published_page_reference_not_a_contract' });
+    return hubspotPlans;
+  }
   const intercom = [...blob.matchAll(/##\s*(Essential|Advanced|Expert)[\s\S]{0,240}?\$\s*([0-9]+(?:\.[0-9]+)?)(?:\$\s*([0-9]+(?:\.[0-9]+)?))?per seat\/mo/gi)];
   if (intercom.length) {
     return intercom.map((match) => ({
@@ -261,7 +285,7 @@ function plansFromEvidence(pages, options = {}) {
   for (const page of pages || []) {
     const url = String(page.url || '');
     const text = String(page.text || page.excerpt || '');
-    if (!/pricing|plans/i.test(url) && !/credits per month/i.test(text)) continue;
+    if (!/pricing|plans|hubspot\.com\/products\/crm/i.test(url) && !/credits per month/i.test(text)) continue;
     const creditPlans = parseCreditPlans(text, { currency, geography });
     if (creditPlans.length) {
       products.push({
@@ -297,7 +321,7 @@ function plansFromEvidence(pages, options = {}) {
       });
       continue;
     }
-    const seatPlans = /shopify\.com\/pricing|intercom\.com\/pricing|notion\.com\/pricing/i.test(url)
+    const seatPlans = /shopify\.com\/pricing|intercom\.com\/pricing|notion\.com\/pricing|hubspot\.com\/pricing|hubspot\.com\/products\/crm/i.test(url)
       ? parsePublishedSeatPlans(text, { currency, geography })
       : [];
     if (seatPlans.length) {

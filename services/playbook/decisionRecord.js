@@ -46,6 +46,14 @@ function documentedPath(pages) {
         verification_status: 'documentation_retrieved',
       };
     }
+    if (/knowledge\.hubspot\.com\/records\/manually-log-activities-on-records/i.test(page.url || '') && /note icon/i.test(text) && /save note/i.test(text)) {
+      return {
+        product: 'HubSpot',
+        path: 'Open the HubSpot record, click the Note icon, review and correct the prepared note, and have the seller click Save note. The saved note appears on the record timeline.',
+        source_url: page.url,
+        verification_status: 'documentation_retrieved',
+      };
+    }
   }
   return null;
 }
@@ -83,6 +91,12 @@ function incumbentReason(product, opportunityId, index) {
     return {
       reason: 'Current support inbox. Draft in the existing conversation and keep a person on send.',
       rationale: 'Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies.',
+    };
+  }
+  if (opportunityId === 'sales-notes' && product === 'HubSpot') {
+    return {
+      reason: 'Current CRM. Draft the note for seller review and keep the seller on the save.',
+      rationale: 'Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities.',
     };
   }
   if (!preferred) {
@@ -135,6 +149,7 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
   if (opportunity.id === 'order-status' && stackHas(profile, 'Shopify')) incumbentNames.push('Shopify');
   if (opportunity.id === 'support-drafts' && stackHas(profile, 'Intercom')) incumbentNames.push('Intercom');
   if (opportunity.id === 'support-drafts' && stackHas(profile, 'Notion')) incumbentNames.push('Notion');
+  if (opportunity.id === 'sales-notes' && stackHas(profile, 'HubSpot')) incumbentNames.push('HubSpot');
   if (stackHas(profile, 'Gmail') && ['order-status', 'support-drafts'].includes(opportunity.id)) incumbentNames.push('Gmail');
   for (const [index, name] of incumbentNames.entries()) {
     const copy = incumbentReason(name, opportunity.id, index);
@@ -155,18 +170,23 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
             : null
     )),
     ...pages.map(productFromPage),
-  ].filter((name) => ['AutoEntry', 'Dext', 'Hubdoc'].includes(name)))];
+  ].filter((name) => ['AutoEntry', 'Dext', 'Hubdoc'].includes(name)).concat(
+    opportunity.id === 'sales-notes' ? ['Fireflies', 'Otter', 'Gong'].filter((name) => pages.some((page) => productFromPage(page) === name)) : [],
+  ))];
   for (const name of specialistNames) {
     const product = commercialProducts.find((item) => new RegExp(name, 'i').test(item.source_url));
     const autoPublish = restrictions.some((item) => item.product === name && item.id === 'automatic-publish');
     const publishedAmount = product?.plans?.find((plan) => plan.monthly_amount != null)?.monthly_amount ?? null;
     const unpublished = !product || product.model === 'per_client' || product.plans?.some((plan) => plan.quote_required) || publishedAmount == null;
-    const rankClass = autoPublish ? 'held_later' : product?.model === 'credits' ? 'published_specialist' : unpublished ? 'quote_specialist' : 'published_specialist';
+    const salesSpecialist = ['Fireflies', 'Otter', 'Gong'].includes(name);
+    const rankClass = salesSpecialist ? 'held_later' : autoPublish ? 'held_later' : product?.model === 'credits' ? 'published_specialist' : unpublished ? 'quote_specialist' : 'published_specialist';
     options.push({
       product: name,
       rank_class: rankClass,
-      status: autoPublish ? 'held_later' : 'promising_conditional',
-      reason: autoPublish
+      status: salesSpecialist || autoPublish ? 'held_later' : 'promising_conditional',
+      reason: salesSpecialist
+        ? 'Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.'
+        : autoPublish
         ? 'Documented automatic publish conflicts with the human ledger gate until a hold setting is shown.'
         : product?.model === 'credits'
           ? 'Published credit plans can be sized from documented rules.'
@@ -174,7 +194,9 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
             ? 'Applicable practice price is unpublished or segment-specific. A written quote is required.'
             : `Published monthly price ${publishedAmount} ${product.currency || 'USD'} is a page reference, not a customer quote.`,
       unpublished_core_price: unpublished,
-      rationale: autoPublish
+      rationale: salesSpecialist
+        ? 'Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.'
+        : autoPublish
         ? 'Held because the official page documents automatic publish and the customer requires a person on every ledger write.'
         : product?.model === 'credits'
           ? 'Preferred among specialists that can be evaluated now because published credit rules size the stated volume without a sales quote.'

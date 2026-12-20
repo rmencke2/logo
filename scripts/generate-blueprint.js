@@ -8,7 +8,7 @@ const { generateBlueprint, writeBlueprint } = require('../services/blueprint/gen
 async function main() {
   const outDir = process.argv.includes('--out')
     ? process.argv[process.argv.indexOf('--out') + 1]
-    : path.join(__dirname, '..', 'docs', 'assessment', 'phase-7a', 'fieldnote-blueprint');
+    : path.join(__dirname, '..', 'docs', 'assessment', 'phase-7b', 'fieldnote-blueprint');
   const reusePath = process.argv.includes('--reuse-narrative')
     ? process.argv[process.argv.indexOf('--reuse-narrative') + 1]
     : null;
@@ -18,7 +18,8 @@ async function main() {
     ? JSON.parse(require('fs').readFileSync(reuseManifestPath, 'utf8'))
     : null;
   const result = await generateBlueprint(fieldnote, {
-    fetch: !process.argv.includes('--no-fetch'),
+    fetch: process.argv.includes('--fetch'),
+    deterministic: !process.argv.includes('--assemble') && !reuseRecord,
     reuseNarrative: reuseRecord?.executive_decision_summary || null,
     reuseCostUsd: reuseManifest?.cost_usd || 0,
     reuseModel: reuseManifest?.calls?.[0]?.model || null,
@@ -26,7 +27,7 @@ async function main() {
     reuseLatencyMs: reuseManifest?.latency_ms || null,
   });
   const written = writeBlueprint(outDir, result);
-  process.stdout.write(`${JSON.stringify({ outDir, stem: written.stem, pdf: written.pdf, manifest: result.manifest }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ outDir, stem: written.stem, pdf: written.pdf, zip: written.zipPath, manifest: result.manifest }, null, 2)}\n`);
 }
 
 main().catch((error) => {

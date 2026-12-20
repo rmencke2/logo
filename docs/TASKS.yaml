@@ -1,6 +1,32 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7A Fieldnote blueprint. Commercial release is not approved.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7B Fieldnote blueprint. Commercial release is not approved.
 tasks:
+  - id: PHASE-7B
+    title: Improve Fieldnote buyer value, AI solution design, and blueprint completeness
+    depends_on: [PHASE-7A]
+    owner: lead
+    status: review
+    acceptance:
+      - Root-cause analysis records why the 7A packet was not a commercially acceptable product
+      - Sales notes receive a detailed playbook with researched HubSpot and comparison options
+      - The complete blueprint restores support comparison content and describes the AI-assisted targets
+      - Finance keeps capacity distinct from cash and does not invent implementation hours
+      - Independent commercial review uses the unchanged complete-assessment rubric
+      - The 85/100 gate, $49 price, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7B_EXPERIMENT_BUDGET.md
+      - docs/assessment/PHASE_7B_ROOT_CAUSE.md
+      - docs/assessment/phase-7b/fieldnote-sales-notes/Fieldnote-sales-notes-playbook.json
+      - docs/assessment/phase-7b/fieldnote-blueprint/Fieldnote-blueprint.json
+      - docs/assessment/PHASE_7B_COST_COMPARISON.md
+      - docs/assessment/PHASE_7B_BEFORE_AFTER.md
+    blockers:
+      - Independent commercial review
+      - Owner review
+    notes: >
+      Fieldnote remains the only full-blueprint benchmark. Sales-note generation cost $0.372 under the $3 ceiling.
+      Blueprint assembly used deterministic composition at $0. Commercial release is not approved.
+
   - id: PHASE-7A
     title: Assemble one complete Fieldnote AI Business Blueprint
     depends_on: [PHASE-7A-PREFLIGHT]
