@@ -17,6 +17,9 @@ const SYSTEM = [
   'If a supplied pricing page publishes plan amounts, credits, client minimums, or trial terms, extract those published figures into commercial_information. Do not ask the customer to rediscover a published price table.',
   'If supplied pages document a plan restriction such as Simple Start, write the conditional branch. Do not invent a restriction that the pages do not support.',
   'Use the supplied deterministic finance. Do not replace those figures. Capacity is not cash.',
+  'Use the supplied commercial decision record. Do not recalculate subscription tiers, credit consumption, or plan eligibility.',
+  'Do not contradict calculated tiers, documented restrictions, excluded options, or ranked product options in the decision record.',
+  'Explain the calculated commercial scenarios and compatibility constraints. If usage or plan is unknown, keep the labeled branches from the decision record.',
   'Ask only the supplied clarification questions. Leave every answer null.',
   'Write labeled conditional branches for unavailable answers.',
   'The proposed workflow needs trigger, action, decision, approval, exception, and outcome nodes joined by edges.',
@@ -31,7 +34,7 @@ const SYSTEM = [
   'workflows.proposed must include id, nodes, and edges.',
 ].join(' ');
 
-function advisorInput({ profile, opportunity, finance, clarification, intelligence, pattern, evidence }) {
+function advisorInput({ profile, opportunity, finance, clarification, intelligence, pattern, evidence, decision }) {
   return {
     profile,
     opportunity,
@@ -39,6 +42,7 @@ function advisorInput({ profile, opportunity, finance, clarification, intelligen
     clarification,
     intelligence,
     implementation_pattern: pattern,
+    commercial_decision_record: decision,
     evidence_pages: (evidence.pages || []).map((page) => ({
       name: page.name,
       url: page.url,

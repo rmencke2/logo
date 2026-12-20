@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { fetchDocumentation } = require('../intelligence/fetch');
+const { requiredPages } = require('./researchCatalog');
 
 const ROOT = path.join(__dirname, '..', '..');
 const MAX_PAGES = 20;
@@ -57,12 +58,27 @@ function excerpt(text, url = '') {
   const blob = String(text || '').replace(/\s+/g, ' ').trim();
   const pricing = /pricing|plans/i.test(url);
   const needles = pricing
-    ? ['bronze', 'silver', 'per month', 'credit', 'per client', '$']
-    : ['publish', 'bill', 'review', 'simple start', 'upload'];
+    ? ['bronze', 'silver', 'gold', 'platinum', 'per month', 'credit', 'per client', '$']
+    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'publish', 'bill', 'review', 'automatically'];
   const lower = blob.toLowerCase();
-  const hit = needles.map((needle) => lower.indexOf(needle)).find((index) => index >= 0);
-  const start = hit == null || hit < 0 ? 0 : Math.max(0, hit - 120);
-  return blob.slice(start, start + (pricing ? 8000 : 1400));
+  const windows = [];
+  for (const needle of needles) {
+    let from = 0;
+    while (from < lower.length) {
+      const hit = lower.indexOf(needle, from);
+      if (hit < 0) break;
+      windows.push(blob.slice(Math.max(0, hit - 160), hit + 420));
+      from = hit + needle.length;
+      if (windows.length >= 12) break;
+    }
+    if (windows.length >= 12) break;
+  }
+  const fallbackStart = needles.map((needle) => lower.indexOf(needle)).find((index) => index >= 0);
+  const start = fallbackStart == null || fallbackStart < 0 ? 0 : Math.max(0, fallbackStart - 120);
+  if (pricing) return blob.slice(start, start + 16000);
+  const focused = windows.join(' … ');
+  const fallback = blob.slice(start, start + 2400);
+  return `${focused} ${fallback}`.replace(/\s+/g, ' ').trim().slice(0, 4000);
 }
 
 function publishedPrices(text) {
@@ -93,6 +109,7 @@ async function refreshPages(pages, options = {}) {
         ...page,
         retrieved_at: fetched.retrieved_at,
         excerpt: excerpt(fetched.text, page.url) || page.excerpt,
+        text: fetched.text,
         evidence_status: 'fetched_page',
         published_prices: publishedPrices(fetched.text),
         reused: true,
@@ -120,6 +137,7 @@ async function refreshPages(pages, options = {}) {
         url: fetched.url,
         retrieved_at: fetched.retrieved_at,
         excerpt: excerpt(fetched.text, fetched.url),
+        text: fetched.text,
         published_prices: publishedPrices(fetched.text),
         evidence_status: 'fetched_page',
         suitable_for_recommendation: true,
@@ -143,7 +161,11 @@ async function refreshPages(pages, options = {}) {
 
 async function collectEvidence(profile, opportunityId, options = {}) {
   const stored = storedPages(profile, opportunityId);
-  const refreshed = await refreshPages(stored.pages, options);
+  const required = requiredPages(profile, opportunityId, stored.pages);
+  const refreshed = await refreshPages([...stored.pages, ...required], {
+    ...options,
+    maxPages: options.maxPages == null ? 28 : options.maxPages,
+  });
   return {
     pages: refreshed.pages,
     unresolved: stored.unresolved,
@@ -152,7 +174,8 @@ async function collectEvidence(profile, opportunityId, options = {}) {
     retrieval_cost_usd: 0,
     pages_fetched: refreshed.pages_fetched,
     reused_pages: stored.pages.length,
-    note: 'Stored official pages are reused first. A retrieved page is documentation, not proof of customer account behavior.',
+    required_pages: required.map((page) => page.url),
+    note: 'Stored official pages are reused first. Required supporting and restriction pages are retrieved before advice. A retrieved page is documentation, not proof of customer account behavior.',
   };
 }
 

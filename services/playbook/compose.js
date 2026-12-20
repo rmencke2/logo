@@ -1,11 +1,13 @@
 'use strict';
 
 const { SCHEMA_VERSION, asArray } = require('./contract');
+const { commercialNarrative } = require('./decisionRecord');
 
 function customerFacts(profile) {
   return {
     company_name: profile.company_name,
     industry: profile.industry,
+    business_model: profile.business_model || null,
     people: profile.people,
     region: profile.region,
     stack: (profile.stack || []).map((item) => item.name),
@@ -33,7 +35,7 @@ const STATUS_ALIASES = Object.freeze({
   promising: 'promising_conditional',
 });
 
-function composePlaybook({ authored, profile, opportunity, finance, clarification, evidence }) {
+function composePlaybook({ authored, profile, opportunity, finance, clarification, evidence, decision }) {
   const record = {
     ...(authored || {}),
     schema_version: SCHEMA_VERSION,
@@ -101,6 +103,61 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       ...(record.commercial_information && typeof record.commercial_information === 'object' ? record.commercial_information : { note: record.commercial_information }),
       published_plan_extracts: publishedExtracts,
     };
+  }
+  if (decision) {
+    record.commercial_decision_record = decision;
+    const prior = record.commercial_information && typeof record.commercial_information === 'object'
+      ? record.commercial_information
+      : { note: record.commercial_information };
+    record.commercial_information = {
+      ...prior,
+      calculated_scenarios: decision.calculated_commercial_scenarios,
+      compatibility_constraints: decision.mandatory_compatibility_constraints,
+      ranked_options: decision.applicable_product_options,
+      canonical_narrative: commercialNarrative(decision),
+      applicability: [
+        decision.calculated_commercial_scenarios?.credit_product?.header_only_explanation,
+        decision.calculated_commercial_scenarios?.credit_product?.line_item_explanation,
+        decision.calculated_commercial_scenarios?.credit_product?.scenarios?.unknown_usage?.note,
+      ].filter(Boolean).join(' '),
+    };
+    const rewrite = (value) => String(value || '')
+      .replace(/above both shown US tiers/gi, 'covered by the calculated published tier')
+      .replace(/obtain a written quote if the required tier[^.]*\./gi, 'Use the calculated published tier. Request a written quote only for unpublished practice or client terms.');
+    if (typeof record.commercial_information.note === 'string') record.commercial_information.note = rewrite(record.commercial_information.note);
+    for (const key of ['options', 'items', 'products']) {
+      if (!Array.isArray(record.commercial_information[key])) continue;
+      record.commercial_information[key] = record.commercial_information[key].map((item) => {
+        if (!item || typeof item !== 'object') return rewrite(item);
+        const next = { ...item };
+        if (next.applicability) next.applicability = rewrite(next.applicability);
+        return next;
+      });
+    }
+    const restrictionBranches = (decision.mandatory_compatibility_constraints || [])
+      .filter((item) => item.required_subscription_plan)
+      .map((item) => `If the plan is ${item.required_subscription_plan}, ${item.product}: ${item.documented_restriction}`);
+    if (restrictionBranches.length) {
+      record.conditional_branches = [
+        ...restrictionBranches,
+        ...asList(record.conditional_branches).filter((item) => !/do not establish a Simple Start exclusion/i.test(typeof item === 'string' ? item : item.branch || '')),
+      ];
+    }
+    if (decision.documented_implementation_path) {
+      record.configuration_guidance = {
+        ...(record.configuration_guidance && typeof record.configuration_guidance === 'object' && !Array.isArray(record.configuration_guidance)
+          ? record.configuration_guidance
+          : { steps: asList(record.configuration_guidance) }),
+        documented_path: decision.documented_implementation_path,
+      };
+    }
+    record.evidence_ledger = (decision.supporting_evidence || []).slice(0, 16).map((item, index) => ({
+      id: `E${index + 1}`,
+      url: item.url,
+      claim: item.claim,
+      role: item.role,
+      verification_status: 'documentation_retrieved',
+    }));
   }
   record.conditional_branches = asList(record.conditional_branches);
   for (const item of evidence.unresolved || []) {
