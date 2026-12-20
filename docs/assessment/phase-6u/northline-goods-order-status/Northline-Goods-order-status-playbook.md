@@ -100,7 +100,10 @@ Stop condition: Do not move to live use if the intended role cannot reliably mat
 
 | Product | Applicability | Published plans or quote rule | Trial and billing | Source |
 |---|---|---|---|---|
-| Shopify | Incumbent published reference | Basic: $39 per month, or $29 per month on the yearly view; Grow: $105 per month, or $79 per month on the yearly view; Advanced: $399 per month, or $299 per month on the yearly view. Test the existing account without a plan change. A promotional price is not the regular plan price. The pricing page states up to 5 staff accounts. The retrieved text does not isolate which plan that limit belongs to. Confirm the account edition. Price geography: USD published page; EU account region is not established by the pricing page. | Try 3 days free, then $1/month for 3 months. Monthly | [Official page](https://www.shopify.com/pricing) |
+| Shopify | Incumbent published reference | Basic: $39 per month, or $29 per month on the yearly view; Grow: $105 per month, or $79 per month on the yearly view; Advanced: $399 per month, or $299 per month on the yearly view. Test the existing account without a plan change. A promotional price is not the regular plan price. Published staff-account limits on the pricing page: Grow: up to 5 staff accounts; Advanced: up to 15 staff accounts; Plus: unlimited staff accounts. The Basic staff-account limit was not isolated in the retrieved text. Current plan is unknown. Confirm the account edition and whether the published limit covers the people who need access. Price geography: USD published page; EU account region is not established by the pricing page. | Try 3 days free, then $1/month for 3 months. Monthly | [Official page](https://www.shopify.com/pricing) |
+
+- The page says new merchants in Europe have store, order, and customer personal data stored at rest in Europe by default, and that international transfers are still used for processing. Source: https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers. This is documentation, not account proof.
+- The page says an administrator can choose a Europe data region for covered data, and that users without a supported edition are not covered. Source: https://support.google.com/a/answer/7630496?hl=en. This is documentation, not account proof.
 
 - Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.
 - Account behavior is untested. Documentation is not account proof.
@@ -222,6 +225,8 @@ Capacity is not cash. Realizable cash savings are unknown.
 - E4 Shopify order resource and fulfillment status fields (supporting): https://shopify.dev/docs/api/admin-rest/latest/resources/order
 - E5 Gmail draft saving before send (supporting): https://support.google.com/mail/answer/9259768?hl=en
 - E6 Gmail send and undo send (supporting): https://support.google.com/mail/answer/2819488?hl=en
+- E7 Shopify published data hosting and onward-transfer terms (supporting): https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers
+- E8 Google Workspace published data-region options (supporting): https://support.google.com/a/answer/7630496?hl=en
 
 - Account plan. Owner: customer account. Record the actual editions from account or billing records, then test order lookup and draft behavior. Do not infer an upgrade from the pricing table.
 - Current spend. Owner: owner authorization. Use current invoices and subscriptions to document spend. Leave available budget, payback, and cash savings unknown until supported.

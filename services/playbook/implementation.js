@@ -160,7 +160,7 @@ function extractImplementationFacts(pages) {
       'Prepare the reply in the Inbox composer. Do not send it yet.',
     ];
     if (copilot && /copilot/i.test(copilotText) && /draft/i.test(copilotText)) {
-      steps.push('If Copilot is available on the account, review the Copilot draft against the source article before any send.');
+      steps.push('Leave Copilot off for the first dry run. Validate Copilot separately, and only then review a Copilot draft against the source article before any send.');
     }
     steps.push('A person sends the reply. Leave automatic customer answers off.');
     facts.push(procedure({

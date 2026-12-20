@@ -150,7 +150,7 @@
       "status": "promising_conditional",
       "role": "Primary order lookup; not the pilot's reply sender.",
       "documented": "Native order management and an Order resource. The supplied REST reference is legacy and notes that new public apps must use the GraphQL Admin API.",
-      "not_verified": "The exact admin path, intended-role access and fields, account plan, and EU handling. The API reference is not an installation guide for this pilot.",
+      "not_verified": "Intended-role access and visible fields, account plan, and EU handling. The Help Center documents the Orders path. Documentation is not account proof.",
       "evidence_ids": [
         "shopify-orders",
         "shopify-order-api",
@@ -242,14 +242,15 @@
         "trial_duration": null,
         "applied_to_scenario": false
       },
-      "basic_grow_advanced_trial_wording": "Start for free; the supplied excerpt does not establish a duration or conversion terms.",
+      "basic_grow_advanced_trial_wording": "Try 3 days free, then $1/month for 3 months.",
       "other_published_figures_not_used_in_pilot": {
         "free_synced_marketplace_orders_per_month": 50,
         "above_allowance_marketplace_fee_percent": 1,
         "marketplace_fee_cap_monthly_usd": 99,
         "pos_pro_monthly_usd_per_location_basic_grow_advanced": 89
       },
-      "note": "These are page references, not offers for Northline Goods or recommendations to change plans. Marketplace orders and POS usage are not order-status tickets."
+      "note": "These are page references, not offers for Northline Goods or recommendations to change plans. Marketplace orders and POS usage are not order-status tickets.",
+      "trial_duration": "Try 3 days free, then $1/month for 3 months."
     },
     "scenario_interpretation": "The decision record supplies subscription references, not a usage tier for 400 tickets. It specifies no credit scenario, calculated add-on, or plan change. The improved manual path requires no new software subscription. Actual account spend and incremental costs are unknown.",
     "mandatory_compatibility_constraints": [],
@@ -334,6 +335,12 @@
       }
     ],
     "canonical_narrative": [],
+    "published_plan_geography": [
+      {
+        "source_url": "https://www.shopify.com/pricing",
+        "geography": "USD published page; EU account region is not established by the pricing page"
+      }
+    ],
     "applicability": ""
   },
   "workflows": {
@@ -770,6 +777,20 @@
       "claim": "Gmail send and undo send",
       "role": "supporting",
       "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E7",
+      "url": "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers",
+      "claim": "Shopify published data hosting and onward-transfer terms",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E8",
+      "url": "https://support.google.com/a/answer/7630496?hl=en",
+      "claim": "Google Workspace published data-region options",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
     }
   ],
   "outstanding_decisions": [
@@ -868,7 +889,7 @@
   "omitted_sections": [],
   "commercial_release_approved": false,
   "customer_deliverable": false,
-  "generated_at": "2026-12-20T13:31:33.925Z",
+  "generated_at": "2026-12-20T13:36:37.709Z",
   "evidence_reused_pages": 0,
   "commercial_decision_record": {
     "schema_version": "commercial-decision-1",
@@ -980,6 +1001,16 @@
         "url": "https://support.google.com/mail/answer/2819488?hl=en",
         "claim": "Gmail send and undo send",
         "role": "supporting"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers",
+        "claim": "Shopify published data hosting and onward-transfer terms",
+        "role": "supporting"
+      },
+      {
+        "url": "https://support.google.com/a/answer/7630496?hl=en",
+        "claim": "Google Workspace published data-region options",
+        "role": "supporting"
       }
     ],
     "capability_traces": [
@@ -1030,7 +1061,8 @@
           "https://www.shopify.com/pricing",
           "https://www.shopify.com/orders",
           "https://help.shopify.com/en/manual/fulfillment/managing-orders",
-          "https://shopify.dev/docs/api/admin-rest/latest/resources/order"
+          "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
+          "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers"
         ],
         "verification_status": "documentation_supported_account_untested",
         "supporting_evidence": [
@@ -1049,6 +1081,10 @@
           {
             "url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
             "claim": "Shopify supporting evidence"
+          },
+          {
+            "url": "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers",
+            "claim": "Shopify residency evidence"
           }
         ],
         "conflicting_evidence": [],
@@ -1075,6 +1111,27 @@
           {
             "url": "https://support.google.com/mail/answer/2819488?hl=en",
             "claim": "Gmail supporting evidence"
+          }
+        ],
+        "conflicting_evidence": [],
+        "unknown_applicability": false,
+        "confirmed_incompatibility": false
+      },
+      {
+        "applicable_product": "Gmail residency evidence",
+        "integration": "native",
+        "capability": "human_approval",
+        "required_subscription_plan": null,
+        "documented_restrictions": [],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "source_evidence": [
+          "https://support.google.com/a/answer/7630496?hl=en"
+        ],
+        "verification_status": "documentation_supported_account_untested",
+        "supporting_evidence": [
+          {
+            "url": "https://support.google.com/a/answer/7630496?hl=en",
+            "claim": "Gmail residency evidence"
           }
         ],
         "conflicting_evidence": [],
@@ -1129,7 +1186,7 @@
         "billing_period": "month",
         "add_ons": [],
         "source_url": "https://www.shopify.com/pricing",
-        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. The pricing page states up to 5 staff accounts. The retrieved text does not isolate which plan that limit belongs to. Confirm the account edition. Price geography: USD published page; EU account region is not established by the pricing page."
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Published staff-account limits on the pricing page: Grow: up to 5 staff accounts; Advanced: up to 15 staff accounts; Plus: unlimited staff accounts. The Basic staff-account limit was not isolated in the retrieved text. Current plan is unknown. Confirm the account edition and whether the published limit covers the people who need access. Price geography: USD published page; EU account region is not established by the pricing page."
       }
     ],
     "restrictions": [],
@@ -1251,6 +1308,20 @@
         "claim": "Gmail send and undo send",
         "role": "supporting",
         "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E7",
+        "url": "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers",
+        "claim": "Shopify published data hosting and onward-transfer terms",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E8",
+        "url": "https://support.google.com/a/answer/7630496?hl=en",
+        "claim": "Google Workspace published data-region options",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
       }
     ],
     "research_archive_urls": [
@@ -1260,6 +1331,8 @@
       "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
       "https://support.google.com/mail/answer/9259768?hl=en",
       "https://support.google.com/mail/answer/2819488?hl=en",
+      "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers",
+      "https://support.google.com/a/answer/7630496?hl=en",
       "https://support.google.com/mail/answer/11930385?hl=en&amp;ref_topic=3395756"
     ],
     "decision_diagram": {
@@ -1278,7 +1351,7 @@
         {
           "id": "incumbent-next",
           "label": "Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.",
-          "kind": "path"
+          "kind": "next_path"
         },
         {
           "id": "approval",
@@ -1325,7 +1398,7 @@
         {
           "id": "incumbent-next",
           "label": "Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.",
-          "kind": "path"
+          "kind": "next_path"
         },
         {
           "id": "approval",
@@ -1442,7 +1515,7 @@
       {
         "id": "incumbent-next",
         "label": "Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.",
-        "kind": "path"
+        "kind": "next_path"
       },
       {
         "id": "approval",
@@ -1489,7 +1562,7 @@
       {
         "id": "incumbent-next",
         "label": "Then test Gmail. Second incumbent path. Gmail is already on the customer stack and is tested after the first path.",
-        "kind": "path"
+        "kind": "next_path"
       },
       {
         "id": "approval",
@@ -1539,10 +1612,24 @@
       "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
       "https://support.google.com/mail/answer/9259768?hl=en",
       "https://support.google.com/mail/answer/2819488?hl=en",
+      "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers",
+      "https://support.google.com/a/answer/7630496?hl=en",
       "https://support.google.com/mail/answer/11930385?hl=en&amp;ref_topic=3395756"
     ],
     "note": "Internal research provenance. The customer-facing source list is the filtered evidence ledger."
   },
+  "published_residency_terms": [
+    {
+      "source_url": "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers",
+      "published_term": "The page says new merchants in Europe have store, order, and customer personal data stored at rest in Europe by default, and that international transfers are still used for processing.",
+      "account_proof": false
+    },
+    {
+      "source_url": "https://support.google.com/a/answer/7630496?hl=en",
+      "published_term": "The page says an administrator can choose a Europe data region for covered data, and that users without a supported edition are not covered.",
+      "account_proof": false
+    }
+  ],
   "validation_failures": [],
   "generic_fallback": false
 }

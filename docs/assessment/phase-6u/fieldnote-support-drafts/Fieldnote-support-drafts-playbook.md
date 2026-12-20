@@ -138,7 +138,7 @@ Six support people each spend five hours weekly drafting replies. The commercial
 - Intercom — Inbox reply draft: Intercom Inbox → open the conversation → composer → person sends.
   - Open the conversation in the Intercom Inbox.
   - Prepare the reply in the Inbox composer. Do not send it yet.
-  - If Copilot is available on the account, review the Copilot draft against the source article before any send.
+  - Leave Copilot off for the first dry run. Validate Copilot separately, and only then review a Copilot draft against the source article before any send.
   - A person sends the reply. Leave automatic customer answers off.
   - Expected result: A reviewable draft in the Inbox. No customer reply is sent until a person acts.
   - Source: https://www.intercom.com/help/en/articles/6258745-the-inbox-explained

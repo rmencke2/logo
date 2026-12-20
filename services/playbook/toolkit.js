@@ -236,10 +236,14 @@ function goRules(record) {
   if (Array.isArray(raw)) return raw.map((item) => String(item));
   if (raw && typeof raw === 'object') {
     const labeled = [
+      raw.now && `Now: ${raw.now}`,
       raw.go_for_controlled_pilot && `Go for a controlled pilot: ${raw.go_for_controlled_pilot}`,
       raw.go_to_continue && `Go to continue: ${raw.go_to_continue}`,
+      raw.live_pilot_gate && `Live pilot gate: ${raw.live_pilot_gate}`,
+      raw.expansion_gate && `Expansion gate: ${raw.expansion_gate}`,
       raw.no_go && `No-go: ${raw.no_go}`,
       raw.purchase_gate && `Purchase gate: ${raw.purchase_gate}`,
+      raw.fallback && `Fallback: ${raw.fallback}`,
     ].filter(Boolean);
     if (labeled.length) return labeled;
     const values = raw.go_for_limited_customer_approved_use_only_if || raw.rules || raw.proposed_expansion_thresholds;

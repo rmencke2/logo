@@ -152,6 +152,10 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       compatibility_constraints: decision.mandatory_compatibility_constraints,
       ranked_options: decision.applicable_product_options,
       canonical_narrative: commercialNarrative(decision),
+      published_plan_geography: (decision.calculated_commercial_scenarios?.other_products || []).map((item) => ({
+        source_url: item.source_url,
+        geography: item.geography,
+      })),
       applicability: [
         decision.calculated_commercial_scenarios?.credit_product?.header_only_explanation,
         decision.calculated_commercial_scenarios?.credit_product?.line_item_explanation,
@@ -243,6 +247,39 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
   const pathReady = (record.implementation_facts || []).some((item) => item.product === 'Shopify' && item.menu_or_configuration_path);
   if (pathReady) {
     record.outstanding_decisions = asList(record.outstanding_decisions).filter((item) => item?.id !== 'shopify-help-path' && !/no shopify help center navigation was supplied/i.test(`${item?.decision || ''} ${item?.validation || ''}`));
+  }
+  const shopifyTrial = (record.deliverable_completeness?.commercial_rows || []).find((item) => item.product === 'Shopify' && item.trial);
+  if (shopifyTrial && record.commercial_information && typeof record.commercial_information === 'object') {
+    const figures = record.commercial_information.additional_published_page_figures;
+    if (figures && typeof figures === 'object') {
+      record.commercial_information.additional_published_page_figures = {
+        ...figures,
+        basic_grow_advanced_trial_wording: shopifyTrial.trial,
+        trial_duration: shopifyTrial.trial,
+      };
+    }
+  }
+  if (pathReady) {
+    record.product_comparisons = asList(record.product_comparisons).map((item) => {
+      if (!item || typeof item !== 'object' || !/shopify/i.test(item.name || item.product || '')) return item;
+      if (!/admin path/i.test(item.not_verified || '')) return item;
+      return {
+        ...item,
+        not_verified: 'Intended-role access and visible fields, account plan, and EU handling. The Help Center documents the Orders path. Documentation is not account proof.',
+      };
+    });
+  }
+  const residencyPages = (evidence.pages || []).filter((page) => !page.refresh_failed && /onward-transfers|answer\/7630496|choose-a-geographic-location/i.test(page.url || ''));
+  if (residencyPages.length) {
+    record.published_residency_terms = residencyPages.map((page) => {
+      const text = String(page.text || page.excerpt || '').replace(/\s+/g, ' ');
+      const europe = /stored at rest in Europe/i.test(text)
+        ? 'The page says new merchants in Europe have store, order, and customer personal data stored at rest in Europe by default, and that international transfers are still used for processing.'
+        : /Europe/i.test(text) && /data region/i.test(text)
+          ? 'The page says an administrator can choose a Europe data region for covered data, and that users without a supported edition are not covered.'
+          : 'The retrieved page discusses data location. Account settings are not established by the page.';
+      return { source_url: page.url, published_term: europe, account_proof: false };
+    });
   }
   const trials = (record.deliverable_completeness?.commercial_rows || []).filter((item) => item.trial);
   if (Array.isArray(record.customer_effort_eliminated)) {

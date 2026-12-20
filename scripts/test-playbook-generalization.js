@@ -44,6 +44,8 @@ function main() {
   const northPages = requiredPages(north, 'order-status', []);
   assert.ok(northPages.some((page) => /shopify\.com\/pricing/.test(page.url)));
   assert.ok(northPages.some((page) => /help\.shopify\.com\/.*managing-orders/.test(page.url)));
+  assert.ok(northPages.some((page) => /onward-transfers/.test(page.url)));
+  assert.ok(northPages.some((page) => /answer\/7630496/.test(page.url)));
   assert.ok(northPages.some((page) => /shopify\.dev\/docs\/api/.test(page.url)));
   assert.equal(northPages.some((page) => /autoentry|hubdoc|dext|quickbooks/i.test(page.url)), false);
   assert.equal(northPages.some((page) => /intercom|notion/i.test(page.url)), false);

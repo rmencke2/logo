@@ -18,6 +18,13 @@ function money(value) {
 function staffLimitNote(pages, url) {
   const page = (pages || []).find((item) => item.url === url);
   const text = pageText(page);
+  const limits = [];
+  if (/Grow[\s\S]{0,280}Up to 5 staff accounts/i.test(text)) limits.push('Grow: up to 5 staff accounts');
+  if (/Advanced[\s\S]{0,280}Up to 15 staff accounts/i.test(text)) limits.push('Advanced: up to 15 staff accounts');
+  if (/Plus[\s\S]{0,280}Unlimited staff accounts/i.test(text)) limits.push('Plus: unlimited staff accounts');
+  if (limits.length) {
+    return `Published staff-account limits on the pricing page: ${limits.join('; ')}. The Basic staff-account limit was not isolated in the retrieved text. Current plan is unknown. Confirm the account edition and whether the published limit covers the people who need access.`;
+  }
   const match = text.match(/up to\s+(\d+)\s+staff accounts/i);
   if (!match) return '';
   return `The pricing page states up to ${match[1]} staff accounts. The retrieved text does not isolate which plan that limit belongs to. Confirm the account edition.`;
@@ -86,7 +93,7 @@ function customerEvidence(pages, decision) {
   for (const page of pages || []) {
     if (!page.url || page.refresh_failed || IRRELEVANT_URL.test(page.url)) continue;
     const material = cited.has(page.url)
-      || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial|shopify\.com|shopify\.dev|intercom\.com|notion\.com|support\.google\.com\/mail/i.test(page.url);
+      || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial|shopify\.com|shopify\.dev|intercom\.com|notion\.com|support\.google\.com\/mail|support\.google\.com\/a\/|knowledge\.workspace\.google\.com|onward-transfers/i.test(page.url);
     if (!material) continue;
     kept.push({
       url: page.url,
@@ -309,7 +316,7 @@ function decisionDiagram(decision, record, later) {
   const branches = [
     { id: 'start', label: 'Start with the improved manual baseline and record the current plan, role, and sample timing.', kind: 'start' },
     { id: 'incumbent', label: incumbent ? `Test ${incumbent.product} first. ${incumbent.rationale || incumbent.reason}` : 'Test the current software path first.', kind: 'path' },
-    ...(incumbents[1] ? [{ id: 'incumbent-next', label: `Then test ${incumbents[1].product}. ${incumbents[1].rationale || incumbents[1].reason}`, kind: 'path' }] : []),
+    ...(incumbents[1] ? [{ id: 'incumbent-next', label: `Then test ${incumbents[1].product}. ${incumbents[1].rationale || incumbents[1].reason}`, kind: 'next_path' }] : []),
     { id: 'approval', label: approval, kind: 'approval' },
     {
       id: 'native-success',

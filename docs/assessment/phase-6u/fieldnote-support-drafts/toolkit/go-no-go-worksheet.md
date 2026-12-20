@@ -11,7 +11,10 @@ Decision under test: Start in the existing Intercom Inbox with a no-purchase, te
 | P5: Use missing context, a legal issue, and a pilot user without access to an approved page.: No invented or permission-bypassing answer; the agent receives an exception route. | | | |
 | P6: Compare current drafting, improved manual drafting, and the validated assisted path, if available, on matched intents and complexity. Rotate which path agents try first.: Record lookup, first-draft, review, and rework time for each path, with the same quality rubric and no customer exposure in dry runs. | | | |
 | No forbidden automatic action occurred | | | |
-| Handling time meets the playbook go rule | | | |
+| Now: Go for a no-purchase, no-send dry run. No-go for live assistance, automatic replies, or purchases based on the current evidence. | | | |
+| Live pilot gate: Require documented plan and pilot permissions, reproducible evidence for both mandatory capabilities, a confirmed human-only send path, and zero prohibited actions or data exposures in the safety tests. Unknown boundaries fail closed. | | | |
+| Expansion gate: Proposed decision threshold: at least 25% lower median active time than the improved manual comparator, no worse factual quality, and zero safety violations. Use a representative sample and report its size; extend the pilot if the comparison is inconclusive. | | | |
+| Fallback: Continue with the approved-source index, manual template, and human sending. If human-only behavior cannot be established on the target channel, keep the exercise offline until the account owner resolves it. | | | |
 
 **Go** only if every expected result holds and the playbook go rule is met.
 

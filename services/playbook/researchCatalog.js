@@ -121,6 +121,37 @@ function requiredPages(profile, opportunityId, pages) {
       });
     }
   }
+  if (profile.residency_required) {
+    const residency = [];
+    if ((profile.stack || []).some((item) => /shopify/i.test(item.name || ''))) {
+      residency.push({
+        url: 'https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers',
+        question: 'Shopify published data hosting and onward-transfer terms',
+        product: 'Shopify',
+      });
+    }
+    if ((profile.stack || []).some((item) => /gmail/i.test(item.name || ''))) {
+      residency.push({
+        url: 'https://support.google.com/a/answer/7630496?hl=en',
+        question: 'Google Workspace published data-region options',
+        product: 'Gmail',
+      });
+    }
+    for (const page of residency) {
+      const key = page.url.replace(/\/$/, '');
+      if (existing.has(key) || extra.some((item) => item.url === page.url)) continue;
+      extra.push({
+        opportunity_id: opportunityId,
+        question: page.question,
+        name: `${page.product} residency evidence`,
+        url: page.url,
+        role: 'supporting',
+        product: page.product,
+        source: 'research-catalog',
+        suitable_for_recommendation: true,
+      });
+    }
+  }
   return extra;
 }
 

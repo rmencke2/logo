@@ -4,7 +4,7 @@ First action: The support lead selects an approved, non-sensitive help article a
 
 1. Intercom: Open the conversation in the Intercom Inbox.
 2. Intercom: Prepare the reply in the Inbox composer. Do not send it yet.
-3. Intercom: If Copilot is available on the account, review the Copilot draft against the source article before any send.
+3. Intercom: Leave Copilot off for the first dry run. Validate Copilot separately, and only then review a Copilot draft against the source article before any send.
 4. Intercom: A person sends the reply. Leave automatic customer answers off.
 5. Notion: Search the approved Notion pages for the customer question.
 6. Notion: Copy only the matching approved passage into the draft.

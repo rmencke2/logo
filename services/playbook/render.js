@@ -428,6 +428,8 @@ function renderMarkdown(record) {
     '',
     list(record.commercial_information?.canonical_narrative, (item) => item),
     '',
+    list(record.published_residency_terms, (item) => `${item.published_term} Source: ${item.source_url}. This is documentation, not account proof.`),
+    '',
     asArray(record.commercial_information?.canonical_narrative).some((item) => /Simple Start cannot publish|automatic publish|Fin answering/i.test(item))
       ? ''
       : list(record.deliverable_completeness?.restrictions, (item) => `${item.product}: ${item.documented_restriction} Required plan: ${item.required_subscription_plan || 'none stated'}. Source: ${item.source_url}`),
@@ -619,6 +621,7 @@ function diagramKind(kind) {
   return ({
     start: 'Start',
     path: 'Starting path',
+    next_path: 'Next path',
     approval: 'Human approval',
     condition: 'Condition',
     restriction: 'Restriction',
