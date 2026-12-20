@@ -77,6 +77,8 @@ function main() {
   assert.equal(northDecision.applicable_product_options.some((item) => /AutoEntry|Dext|Hubdoc|QuickBooks/.test(item.product)), false);
   assert.ok(northDecision.capability_traces.some((item) => item.capability === 'retrieve_orders'));
   assert.equal(northDecision.capability_traces.some((item) => item.capability === 'create_unpaid_supplier_bill'), false);
+  assert.equal(northDecision.capability_traces.some((item) => item.applicable_product === 'Gmail' && item.capability === 'retrieve_orders'), false);
+  assert.ok(northDecision.capability_traces.some((item) => item.applicable_product === 'Shopify' && item.capability === 'retrieve_orders'));
 
   const fieldEvidence = {
     pages: [
@@ -96,6 +98,8 @@ function main() {
   assert.equal(fieldDecision.applicable_product_options.some((item) => item.product === 'Intercom' && item.rank_class === 'incumbent'), true);
   assert.equal(fieldDecision.applicable_product_options.some((item) => item.product === 'Fin automatic customer replies' && item.rank_class === 'held_later'), true);
   assert.equal(fieldDecision.applicable_product_options.some((item) => /AutoEntry|Dext|Hubdoc|Shopify/.test(item.product)), false);
+  assert.equal((fieldDecision.mandatory_compatibility_constraints || []).every((item) => /fin-ai-agent/.test(item.source_url)), true);
+  assert.doesNotMatch(JSON.stringify(fieldDecision), /Simple Start|unpaid-bill/);
 
   const northRecord = composePlaybook({
     authored: {
@@ -103,6 +107,7 @@ function main() {
       alternatives: [],
       conditional_branches: [],
       product_comparisons: [{ name: 'Shopify' }],
+      measurement_toolkit: { metrics: { handling_time: 'Minutes from ticket open to a reviewed draft.' } },
     },
     ...northContext,
     clarification: { questions: [], conditional_branches: [] },
@@ -112,10 +117,12 @@ function main() {
   const northToolkit = generateToolkit(northRecord);
   const northBlob = northToolkit.assets.map((asset) => asset.body).join('\n');
   assert.match(northBlob, /SYN-ORD-001/);
-  assert.doesNotMatch(northBlob, /supplier bill|bookkeeper|QuickBooks Online plan|Simple Start/i);
+  assert.doesNotMatch(northBlob, /supplier bill|bookkeeper|QuickBooks Online plan|Simple Start|CorpusIQ|AIWerk/i);
+  assert.equal(northToolkit.files.includes('vendor-quotation-request.md'), false);
   assert.equal(northToolkit.files.includes('bill-register.csv'), false);
   assert.ok(northRecord.implementation_facts.some((item) => item.product === 'Shopify'));
   assert.equal(northRecord.deliverable_completeness.decision_diagram.steps.some((item) => /unpaid bill|Simple Start|ledger write/i.test(item.label)), false);
+  assert.equal((northRecord.outstanding_decisions || []).some((item) => item.id === 'usage-detail'), false);
 
   const fieldRecord = composePlaybook({
     authored: {

@@ -15,6 +15,9 @@ function opportunityKind(record) {
 }
 
 function needsQuote(record) {
+  const options = record.commercial_decision_record?.applicable_product_options || [];
+  if (options.some((item) => item.rank_class === 'quote_specialist' || item.unpublished_core_price)) return true;
+  if (opportunityKind(record) !== 'documents') return false;
   const text = JSON.stringify(record.commercial_information || {}).toLowerCase();
   return /quote|unpublished|per client|minimum/.test(text);
 }
@@ -88,12 +91,17 @@ function billRegister() {
 }
 
 function measurementCsv(record) {
-  const fields = record.measurement_toolkit?.log_fields || record.measurement_toolkit?.log_columns;
+  const fields = record.measurement_toolkit?.log_fields || record.measurement_toolkit?.log_columns || record.measurement_toolkit?.record_fields;
   const header = Array.isArray(fields) && fields.length
     ? ['date', 'phase', ...fields.map((field) => String(field).toLowerCase().replace(/[^a-z0-9]+/g, '_'))]
     : ['date', 'phase', 'item_id', 'document_type', 'minutes_to_ready', 'fields_corrected', 'exception_reason', 'approved_by_person', 'wrong_outcome', 'notes'];
-  const metrics = (record.measurement_toolkit?.metrics || ['hours per bill', 'exception rate', 'days to post', 'review time per document', 'extraction correction rate', 'control breaches'])
-    .map((metric) => (typeof metric === 'string' ? metric : `${metric.name}: ${metric.definition || ''}`.trim()));
+  const rawMetrics = record.measurement_toolkit?.metrics;
+  const metricList = Array.isArray(rawMetrics)
+    ? rawMetrics
+    : rawMetrics && typeof rawMetrics === 'object'
+      ? Object.entries(rawMetrics).map(([name, definition]) => ({ name, definition }))
+      : ['handling time', 'exception rate', 'review time', 'control breaches'];
+  const metrics = metricList.map((metric) => (typeof metric === 'string' ? metric : `${metric.name}: ${metric.definition || metric.method || ''}`.trim()));
   const blank = header.map(() => '').join(',');
   return [
     `# Purpose: ${opportunityKind(record) === 'documents' ? 'time supplier-bill work separately from receipts and record control results' : 'time the current and pilot workflows and record exceptions'}.`,
@@ -150,7 +158,10 @@ function checklist(record) {
 }
 
 function demoQuestions(record) {
-  const products = (record.product_comparisons || []).map((item) => item.name || item.product).filter(Boolean);
+  const ranked = (record.commercial_decision_record?.applicable_product_options || []).map((item) => item.product).filter(Boolean);
+  const products = ranked.length
+    ? ranked
+    : (record.product_comparisons || []).map((item) => item.name || item.product).filter(Boolean);
   return [
     '# Product demonstration questionnaire',
     '',
@@ -164,11 +175,15 @@ function demoQuestions(record) {
     opportunityKind(record) === 'documents'
       ? '2. What happens to a sales invoice, paid receipt, duplicate, or wrong-company document?'
       : '2. What happens to a refund request, an order edit, a missing record, or a request that includes forbidden data?',
-    '3. Can automatic post, send, refund, or publish stay off?',
+    opportunityKind(record) === 'documents'
+      ? '3. Can automatic post, send, refund, or publish stay off?'
+      : '3. Can automatic send, refund, order edit, or customer reply stay off?',
     opportunityKind(record) === 'documents'
       ? '4. Which plan or edition is required? Record any documented Simple Start or equivalent restriction.'
       : '4. Which plan or edition is required? Record any documented restriction from the retrieved pages.',
-    '5. What published price, credit, or seat rule applies, and what still needs a written quote?',
+    opportunityKind(record) === 'documents'
+      ? '5. What published price, credit, or seat rule applies, and what still needs a written quote?'
+      : '5. What published price or seat rule applies, and what still needs a written quote?',
     ...(record.deliverable_completeness?.commercial_rows || []).map((item) => `- ${item.product}: ${[(item.plans || []).map((plan) => String(plan).replace(/\.$/, '')).join('; '), (item.add_ons || []).length ? `Published add-ons, not the core price: ${(item.add_ons || []).join('; ')}` : ''].filter(Boolean).join('. ')}`),
     '6. Can a trial run without a paid subscription? Record the published trial terms:',
     ...(record.deliverable_completeness?.commercial_rows || []).map((item) => `- ${item.product}: ${item.trial || 'trial terms not stated on the retrieved page'}`),

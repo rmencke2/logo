@@ -46,9 +46,21 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
     customer_facts: customerFacts(profile),
     finance,
     clarification_questions: clarification.questions,
-    conditional_branches: asArray(authored?.conditional_branches).length
-      ? authored.conditional_branches
-      : clarification.conditional_branches,
+    conditional_branches: (() => {
+      const allowed = new Set((clarification.questions || []).map((item) => item.id));
+      const authoredBranches = asArray(authored?.conditional_branches).filter((item) => {
+        const id = item && typeof item === 'object' ? item.question_id : null;
+        return !id || allowed.has(id);
+      });
+      const scoped = (authoredBranches.length ? authoredBranches : clarification.conditional_branches).filter((item) => {
+        const text = typeof item === 'string' ? item : item.branch || '';
+        const evidenceText = (evidence.pages || []).map((page) => `${page.text || ''} ${page.excerpt || ''}`).join(' ');
+        if (/\bAU hosting\b|AU-hosted/i.test(text) && !/AU hosted|Australia/i.test(evidenceText)) return false;
+        if (profile.residency_required) return true;
+        return !/\bresidency\b/i.test(text);
+      });
+      return scoped;
+    })(),
     purchase_authorized: false,
     verified_ready: false,
     preferred_product: authored?.preferred_product || null,
@@ -75,6 +87,9 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       verification_status: 'documentation_retrieved',
     }));
   }
+  if (!decision?.calculated_commercial_scenarios?.credit_product && Array.isArray(record.customer_effort_eliminated)) {
+    record.customer_effort_eliminated = record.customer_effort_eliminated.map((item) => String(item).replace(/, credit allowances/, ''));
+  }
   record.hypotheses_and_assumptions = asList(record.hypotheses_and_assumptions);
   record.alternatives = asList(record.alternatives);
   record.capability_requirements = asList(record.capability_requirements);
@@ -83,7 +98,21 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
   record.pilot_test_suite = asList(record.pilot_test_suite);
   record.roadmap = asList(record.roadmap);
   record.evidence_ledger = asList(record.evidence_ledger);
-  record.outstanding_decisions = asList(record.outstanding_decisions);
+  record.outstanding_decisions = asList(record.outstanding_decisions).filter((item) => {
+    if (opportunity.id === 'supplier-bills') return true;
+    const blob = `${item?.id || ''} ${item?.decision || ''} ${item?.validation || ''}`.toLowerCase();
+    if (item?.id === 'usage-detail' || /line-item extraction|credit-metered/.test(blob)) return false;
+    return true;
+  }).map((item) => {
+    const evidenceText = (evidence.pages || []).map((page) => `${page.text || ''} ${page.excerpt || ''}`).join(' ');
+    if (/AU hosted|Australia/i.test(evidenceText)) return item;
+    const clean = (value) => String(value || '').replace(/\s*Treat the supplied AU-hosted workspace warning as a blocker for the affected integration path, not proof that manual Inbox use is unavailable\.?/gi, '').trim();
+    return {
+      ...item,
+      validation: item.validation ? clean(item.validation) : item.validation,
+      validation_procedure: item.validation_procedure ? clean(item.validation_procedure) : item.validation_procedure,
+    };
+  });
   const publishedExtracts = [];
   for (const page of evidence.pages || []) {
     if (!/pricing/i.test(page.url || '')) continue;

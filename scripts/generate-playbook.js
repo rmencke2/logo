@@ -35,7 +35,9 @@ async function main() {
   let authored;
   if (reuse) {
     const advisorPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : 'phase-6u';
-    const saved = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'docs', 'assessment', advisorPhase, 'last-advisor-output.json'), 'utf8'));
+    const specific = path.join(__dirname, '..', 'docs', 'assessment', advisorPhase, `last-advisor-output-${opportunityId}.json`);
+    const fallback = path.join(__dirname, '..', 'docs', 'assessment', advisorPhase, 'last-advisor-output.json');
+    const saved = JSON.parse(require('fs').readFileSync(require('fs').existsSync(specific) ? specific : fallback, 'utf8'));
     authored = saved.authored;
   }
   let evidence;

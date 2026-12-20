@@ -46,6 +46,17 @@ function stackHas(profile, name) {
   return (profile.stack || []).some((item) => String(item.name || '').toLowerCase().includes(String(name).toLowerCase()));
 }
 
+function productOwnsCapability(product, capability) {
+  if (capability === 'retrieve_orders') return product === 'Shopify';
+  if (capability === 'search_help_articles') return product === 'Notion' || product === 'Intercom';
+  if (capability === 'list_support_conversations') return product === 'Intercom';
+  if (capability === 'draft_email') return product === 'Gmail' || product === 'Intercom';
+  if (capability === 'extract_document_data' || capability === 'create_unpaid_supplier_bill') {
+    return ['QuickBooks Online', 'AutoEntry', 'Dext', 'Hubdoc'].includes(product);
+  }
+  return true;
+}
+
 function incumbentReason(product, opportunityId) {
   if (product === 'QuickBooks Online') {
     return {
@@ -94,7 +105,10 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
   const traces = [];
   for (const product of products) {
     for (const capability of opportunity.mandatory_capabilities || ['extract_document_data', 'create_unpaid_supplier_bill', 'human_approval']) {
-      traces.push(capabilityTrace({ capability, product, pages, restrictions, customerPlan }));
+      if (!productOwnsCapability(product, capability)) continue;
+      const trace = capabilityTrace({ capability, product, pages, restrictions, customerPlan });
+      if (!(trace.supporting_evidence || []).length && !(trace.conflicting_evidence || []).length) continue;
+      traces.push(trace);
     }
   }
   const options = [];
@@ -234,7 +248,7 @@ function commercialNarrative(decision) {
   for (const restriction of decision.mandatory_compatibility_constraints || []) {
     lines.push(`${restriction.product}: ${restriction.documented_restriction} Source: ${restriction.source_url}`);
   }
-  if (decision.customer_plan_status === 'unknown' && (decision.mandatory_compatibility_constraints || []).length) {
+  if (decision.customer_plan_status === 'unknown' && (decision.mandatory_compatibility_constraints || []).some((item) => item.required_subscription_plan === 'Simple Start')) {
     lines.push('The customer plan is unknown. If the plan is Simple Start, do not plan unpaid-bill publish on a product whose official page blocks that path.');
   }
   return lines.filter(Boolean);

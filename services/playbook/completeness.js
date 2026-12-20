@@ -2,7 +2,7 @@
 
 const { extractImplementationFacts } = require('./implementation');
 
-const IRRELEVANT_URL = /\/community\/|\/experts\/|quickbooks-desktop|enter-bills-inventory|\/all-topics\/|transfer-billing-accountant|create-multiple-bills|\/pos\/pricing|edit-orders/i;
+const IRRELEVANT_URL = /\/community\/|\/experts\/|quickbooks-desktop|enter-bills-inventory|\/all-topics\/|transfer-billing-accountant|create-multiple-bills|\/pos\/pricing|edit-orders|answer\/11930385/i;
 
 function pageText(page) {
   return String(page?.text || page?.excerpt || '')
@@ -48,7 +48,7 @@ function claimFor(page, decision) {
 
 function filterDecisionEvidence(decision) {
   if (!decision) return decision;
-  const keepUrl = (url) => url && !IRRELEVANT_URL.test(url);
+  const keepUrl = (url) => url && !IRRELEVANT_URL.test(String(url).replace(/&amp;/g, '&'));
   const traces = (decision.capability_traces || []).map((trace) => ({
     ...trace,
     source_evidence: (trace.source_evidence || []).filter(keepUrl),

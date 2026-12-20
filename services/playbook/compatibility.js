@@ -19,7 +19,7 @@ const RESTRICTION_PATTERNS = [
     id: 'automatic-customer-reply',
     plan: null,
     capability: 'human_approval',
-    test: (text) => /fin ai agent/i.test(text) && /(answers|generates a response|24\/7|handover)/i.test(text),
+    test: (text, page) => /fin-ai-agent/i.test(page?.url || '') && /fin ai agent/i.test(text) && /(answers|generates a response|24\/7|handover)/i.test(text),
     restriction: 'The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.',
   },
 ];
@@ -62,7 +62,7 @@ function extractRestrictions(pages) {
       if (rule.plan === 'Simple Start') {
         const near = new RegExp(`simple start[\\s\\S]{0,180}(cannot|can't|unable|must be marked as paid|hides bill|not available)|(cannot|can't|unable|must be marked as paid|hides bill|not available)[\\s\\S]{0,180}simple start`, 'i');
         if (!near.test(text)) continue;
-      } else if (!rule.test(text)) continue;
+      } else if (!rule.test(text, page)) continue;
       found.push({
         id: rule.id,
         product: productFromPage(page),
@@ -94,7 +94,7 @@ function capabilityTrace({ capability, product, pages, restrictions, customerPla
     if (capability === 'extract_document_data' && /(extract|capture|upload|ocr)/.test(text)) {
       supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
     }
-    if (capability === 'retrieve_orders' && /(order|fulfillment)/.test(text)) {
+    if (capability === 'retrieve_orders' && /(\borders\b|fulfillment)/.test(text)) {
       supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
     }
     if (capability === 'search_help_articles' && /(article|help center|search|knowledge)/.test(text)) {

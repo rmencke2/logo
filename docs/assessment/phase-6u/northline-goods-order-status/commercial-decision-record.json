@@ -1,0 +1,211 @@
+{
+  "schema_version": "commercial-decision-1",
+  "opportunity_id": "order-status",
+  "customer_plan": null,
+  "customer_plan_status": "unknown",
+  "applicable_product_options": [
+    {
+      "product": "Shopify",
+      "rank_class": "incumbent",
+      "incumbent_order": 0,
+      "status": "promising_conditional",
+      "reason": "Current order system. Look up the order in the existing store before any new software.",
+      "rationale": "Preferred starting path because Shopify is already on the customer stack and official pages document order records and fulfillment status."
+    },
+    {
+      "product": "Gmail",
+      "rank_class": "incumbent",
+      "incumbent_order": 1,
+      "status": "promising_conditional",
+      "reason": "Current Gmail path. Test the existing account before any new software.",
+      "rationale": "Preferred starting path because Gmail is already on the customer stack."
+    },
+    {
+      "product": "Improved manual process",
+      "rank_class": "manual",
+      "status": "available",
+      "reason": "Fallback that needs no new software.",
+      "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+    }
+  ],
+  "calculated_commercial_scenarios": {
+    "credit_product": null,
+    "other_products": [
+      {
+        "product": "Shopify pricing evidence",
+        "source_url": "https://www.shopify.com/pricing",
+        "model": "subscription",
+        "currency": "USD",
+        "geography": "EU",
+        "plans": [
+          {
+            "name": "Basic",
+            "monthly_amount": 39,
+            "yearly_monthly_equivalent": 29,
+            "currency": "USD",
+            "geography": "EU",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract"
+          },
+          {
+            "name": "Grow",
+            "monthly_amount": 105,
+            "yearly_monthly_equivalent": 79,
+            "currency": "USD",
+            "geography": "EU",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract"
+          },
+          {
+            "name": "Advanced",
+            "monthly_amount": 399,
+            "yearly_monthly_equivalent": 299,
+            "currency": "USD",
+            "geography": "EU",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract"
+          }
+        ],
+        "additional_costs": []
+      }
+    ],
+    "volume_note": "Stated volume about 400 tickets a month is used as a planning figure, not a measured count."
+  },
+  "mandatory_compatibility_constraints": [],
+  "conditional_requirements": [
+    "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
+    "Account behavior is untested. Documentation is not account proof."
+  ],
+  "relevant_limitations": [],
+  "excluded_options": [],
+  "supporting_evidence": [
+    {
+      "url": "https://www.shopify.com/pricing",
+      "claim": "Shopify published plans",
+      "role": "pricing"
+    },
+    {
+      "url": "https://www.shopify.com/orders",
+      "claim": "Shopify order management overview",
+      "role": "supporting"
+    },
+    {
+      "url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
+      "claim": "Shopify order resource and fulfillment status fields",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/9259768?hl=en",
+      "claim": "Gmail draft saving before send",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/2819488?hl=en",
+      "claim": "Gmail send and undo send",
+      "role": "supporting"
+    }
+  ],
+  "capability_traces": [
+    {
+      "applicable_product": "Shopify",
+      "integration": "native",
+      "capability": "retrieve_orders",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.shopify.com/pricing",
+        "https://www.shopify.com/orders",
+        "https://shopify.dev/docs/api/admin-rest/latest/resources/order"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://www.shopify.com/pricing",
+          "claim": "Shopify pricing evidence"
+        },
+        {
+          "url": "https://www.shopify.com/orders",
+          "claim": "Shopify supporting evidence"
+        },
+        {
+          "url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
+          "claim": "Shopify supporting evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Shopify",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.shopify.com/pricing",
+        "https://www.shopify.com/orders",
+        "https://shopify.dev/docs/api/admin-rest/latest/resources/order"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://www.shopify.com/pricing",
+          "claim": "Shopify pricing evidence"
+        },
+        {
+          "url": "https://www.shopify.com/orders",
+          "claim": "Shopify supporting evidence"
+        },
+        {
+          "url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
+          "claim": "Shopify supporting evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Gmail",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://support.google.com/mail/answer/9259768?hl=en",
+        "https://support.google.com/mail/answer/2819488?hl=en"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://support.google.com/mail/answer/9259768?hl=en",
+          "claim": "Gmail supporting evidence"
+        },
+        {
+          "url": "https://support.google.com/mail/answer/2819488?hl=en",
+          "claim": "Gmail supporting evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    }
+  ],
+  "documented_implementation_path": {
+    "product": "Gmail",
+    "path": "Gmail saves a draft. A person reviews the draft and sends it.",
+    "source_url": "https://support.google.com/mail/answer/9259768?hl=en",
+    "verification_status": "documentation_retrieved"
+  },
+  "finance": {
+    "weekly_labor_usd": 336,
+    "base_recoverable_monthly_usd": 582.4,
+    "capacity_is_not_cash": true
+  },
+  "purchase_authorized": false,
+  "advisor_must_not_recalculate_tiers": true
+}

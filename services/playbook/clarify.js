@@ -66,7 +66,7 @@ function clarificationFor(profile, opportunity, evidence = {}) {
     });
   }
 
-  if (/line item|line-item|credit/.test(blob)) {
+  if (opportunity?.id === 'supplier-bills' && /line item|line-item|credit/.test(blob)) {
     add(questions, {
       id: 'usage-detail',
       question: 'Does the pilot need line-item extraction or another usage detail that changes credits or document counts?',

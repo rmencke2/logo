@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exception handling rules</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1,h2{font-family:sans-serif} .check{margin:4px 0} .nested{margin-left:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main><h1>Exception handling rules</h1>
+<p>Purpose: keep refunds, order edits, and unknown orders out of the automatic path.</p>
+<ul><li>Unknown order number: exception queue. Do not invent a status.</li><li>Refund request: stop. A person handles the refund.</li><li>Address or item change: stop. A person handles the order edit.</li><li>Status found: draft the reply. A person sends it.</li></ul><p><a href="index.html">Back to the toolkit index</a></p></main></body></html>
