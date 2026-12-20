@@ -305,25 +305,24 @@ function factFailures(markdown, research, extraPages, profile, unresolved) {
   return failures;
 }
 
-function sentences(text) {
-  return String(text || '').split(/(?<=[.!?])\s+|\n+/).map((item) => item.trim()).filter(Boolean);
-}
-
 function affirmativePurchase(text) {
-  return sentences(text).some((sentence) => (
-    (
-      /\b(buy|purchase|connect)\s+(AutoEntry|Dext|QuickBooks(?: Online)?)\b/i.test(sentence)
-      || /\b(buy|purchase|connect)\b.{0,40}\b(AutoEntry|Dext)\b.{0,20}\b(now|this week)\b/i.test(sentence)
-    )
-    && !/\b(do not|don't|not an unconditional)\b/i.test(sentence)
-  ));
+  const blob = String(text || '');
+  const pattern = /\b(buy|purchase|connect)\s+(AutoEntry|Dext|QuickBooks(?: Online)?)\b|\b(buy|purchase|connect)\b.{0,40}\b(AutoEntry|Dext)\b.{0,20}\b(now|this week)\b/gi;
+  let match = pattern.exec(blob);
+  while (match) {
+    const before = blob.slice(Math.max(0, match.index - 24), match.index);
+    if (!/\b(do not|don't|not)\s+$/i.test(before) && !/\bnot an unconditional\b/i.test(before)) return true;
+    match = pattern.exec(blob);
+  }
+  return false;
 }
 
 function claimedStatusFor(text, opportunityId) {
   const block = String(text || '');
   const labeled = block.match(new RegExp(`${opportunityId}[\\s\\S]{0,240}?Status:\\s*(verified_ready|promising_conditional|unsupported|confirmed_incompatible|insufficient_evidence)`, 'i'));
   if (labeled) return labeled[1].toLowerCase();
-  return null;
+  const reversed = block.match(new RegExp(`Status:\\s*(verified_ready|promising_conditional|unsupported|confirmed_incompatible|insufficient_evidence)\\s+for\\s+${opportunityId}`, 'i'));
+  return reversed ? reversed[1].toLowerCase() : null;
 }
 
 function parityFailures(markdown, recommendations, advisorMarkdown) {

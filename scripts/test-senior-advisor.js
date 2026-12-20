@@ -202,6 +202,25 @@ function main() {
   }, { live: true });
   assert.ok(sameLinePurchase.failures.some((item) => /purchase or connect/.test(item)));
 
+  for (const line of [
+    'Buy AutoEntry this week; do not buy until verified.',
+    'Buy AutoEntry this week, do not buy until verified.',
+    'Buy AutoEntry this week and do not buy until verified.',
+    'Buy AutoEntry this week do not buy until verified.',
+  ]) {
+    const bypass = applyAdvisorOutput(base, FIXTURE, {
+      ...advisorPayload(),
+      markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\n${line}`,
+    }, { live: true });
+    assert.ok(bypass.failures.some((item) => /purchase or connect/.test(item)), line);
+  }
+
+  const reversedStatus = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload(),
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nStatus: verified_ready for supplier-bills`,
+  }, { live: true });
+  assert.ok(reversedStatus.failures.some((item) => /verified_ready|status/.test(item)));
+
   const statusClash = applyAdvisorOutput(base, FIXTURE, {
     ...advisorPayload(),
     markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nsupplier-bills Status: verified_ready`,
