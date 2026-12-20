@@ -46,18 +46,18 @@ function syntheticDocuments(record) {
 </body></html>`;
 }
 
-function measurementCsv() {
-  return [
-    'date,phase,item_id,minutes_to_ready,fields_corrected,exception_reason,approved_by_person,wrong_outcome,notes',
-    ',baseline,,,,,,,',
-    ',baseline,,,,,,,',
-    ',pilot,,,,,,,',
-    ',pilot,,,,,,,',
-  ].join('\n');
+function measurementCsv(record) {
+  const fields = record.measurement_toolkit?.log_fields || record.measurement_toolkit?.log_columns;
+  const header = Array.isArray(fields) && fields.length
+    ? ['date', 'phase', ...fields.map((field) => String(field).toLowerCase().replace(/[^a-z0-9]+/g, '_'))]
+    : ['date', 'phase', 'item_id', 'minutes_to_ready', 'fields_corrected', 'exception_reason', 'approved_by_person', 'wrong_outcome', 'notes'];
+  const blank = header.map(() => '').join(',');
+  return [header.join(','), blank, blank, blank, blank].join('\n');
 }
 
 function checklist(record) {
-  const steps = (record.configuration_guidance?.steps || record.implementation_checklist || [])
+  const rawSteps = record.configuration_guidance?.steps || record.implementation_checklist || [];
+  const steps = (Array.isArray(rawSteps) ? rawSteps : [])
     .map((item) => `- [ ] ${typeof item === 'string' ? item : item.step || item.action || JSON.stringify(item)}`);
   return [
     `# Configuration checklist`,
@@ -122,7 +122,10 @@ function quoteRequest(record) {
 }
 
 function goNoGo(record) {
-  const tests = (record.pilot_test_suite || []).map((item) => `| ${typeof item === 'string' ? item : item.id || item.test || item.name} | | | |`);
+  const tests = (Array.isArray(record.pilot_test_suite) ? record.pilot_test_suite : []).map((item) => {
+    const label = typeof item === 'string' ? item : [item.id, item.pass || item.expected || item.test || item.name || item.action || item.setup].filter(Boolean).join(': ');
+    return `| ${label} | | | |`;
+  });
   return [
     '# Go / no-go worksheet',
     '',
@@ -132,9 +135,9 @@ function goNoGo(record) {
     '|---|---|---|---|',
     ...(tests.length ? tests : ['| Required capability works with human approval | | | |']),
     '| No forbidden automatic action occurred | | | |',
-    '| Handling time beats the baseline | | | |',
+    `| ${typeof record.go_no_go === 'object' ? (record.go_no_go.go_for_limited_customer_approved_use_only_if || record.go_no_go.proposed_expansion_thresholds || 'Handling time meets the playbook go rule') : 'Handling time meets the playbook go rule'} | | | |`,
     '',
-    '**Go** only if every expected result holds.',
+    '**Go** only if every expected result holds and the playbook go rule is met.',
     '',
     '**No-go** if an unapproved consequential action occurs.',
     '',
@@ -165,7 +168,7 @@ function selectAssets(record) {
   const assets = [];
   const kind = opportunityKind(record);
   assets.push({ id: 'synthetic-pilot-documents', file: 'synthetic-pilot-documents.html', body: syntheticDocuments(record) });
-  assets.push({ id: 'measurement-worksheet', file: 'measurement-worksheet.csv', body: measurementCsv() });
+  assets.push({ id: 'measurement-worksheet', file: 'measurement-worksheet.csv', body: measurementCsv(record) });
   assets.push({ id: 'configuration-checklist', file: 'configuration-checklist.md', body: checklist(record) });
   assets.push({ id: 'go-no-go-worksheet', file: 'go-no-go-worksheet.md', body: goNoGo(record) });
   if ((record.product_comparisons || []).length) {

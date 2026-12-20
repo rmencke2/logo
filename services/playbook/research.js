@@ -5,8 +5,8 @@ const path = require('path');
 const { fetchDocumentation } = require('../intelligence/fetch');
 
 const ROOT = path.join(__dirname, '..', '..');
-const MAX_PAGES = 16;
-const MAX_FOLLOW = 6;
+const MAX_PAGES = 20;
+const MAX_FOLLOW = 8;
 
 function readJson(file) {
   if (!fs.existsSync(file)) return null;
@@ -53,8 +53,27 @@ function storedPages(profile, opportunityId) {
   };
 }
 
-function excerpt(text) {
-  return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 900);
+function excerpt(text, url = '') {
+  const blob = String(text || '').replace(/\s+/g, ' ').trim();
+  const pricing = /pricing|plans/i.test(url);
+  const needles = pricing
+    ? ['bronze', 'silver', 'per month', 'credit', 'per client', '$']
+    : ['publish', 'bill', 'review', 'simple start', 'upload'];
+  const lower = blob.toLowerCase();
+  const hit = needles.map((needle) => lower.indexOf(needle)).find((index) => index >= 0);
+  const start = hit == null || hit < 0 ? 0 : Math.max(0, hit - 120);
+  return blob.slice(start, start + (pricing ? 8000 : 1400));
+}
+
+function publishedPrices(text) {
+  const blob = String(text || '');
+  const matches = [...blob.matchAll(/\$\s*([0-9]+(?:\.[0-9]+)?)/g)].slice(0, 8);
+  return matches.map((match) => ({
+    amount: Number(match[1]),
+    quote: match[0],
+    status: 'published_on_page',
+    contractual: false,
+  }));
 }
 
 async function refreshPages(pages, options = {}) {
@@ -73,8 +92,9 @@ async function refreshPages(pages, options = {}) {
       refreshed.push({
         ...page,
         retrieved_at: fetched.retrieved_at,
-        excerpt: excerpt(fetched.text) || page.excerpt,
+        excerpt: excerpt(fetched.text, page.url) || page.excerpt,
         evidence_status: 'fetched_page',
+        published_prices: publishedPrices(fetched.text),
         reused: true,
         refreshed: true,
       });
@@ -99,7 +119,8 @@ async function refreshPages(pages, options = {}) {
         name: link.title || link.url,
         url: fetched.url,
         retrieved_at: fetched.retrieved_at,
-        excerpt: excerpt(fetched.text),
+        excerpt: excerpt(fetched.text, fetched.url),
+        published_prices: publishedPrices(fetched.text),
         evidence_status: 'fetched_page',
         suitable_for_recommendation: true,
         reused: false,

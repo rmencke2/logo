@@ -8,6 +8,30 @@ function escapeHtml(value) {
   }[char]));
 }
 
+function textOf(value) {
+  if (value == null) return '';
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (Array.isArray(value)) return value.map(textOf).filter(Boolean).join('; ');
+  const preferred = [
+    'title', 'decision', 'path', 'option', 'name', 'product', 'capability', 'id',
+    'action', 'step', 'question', 'claim', 'statement', 'summary', 'evaluation',
+    'fit', 'acceptance', 'expected', 'reason', 'note', 'why', 'validation',
+    'published_information', 'deliverable', 'scope',
+  ];
+  const bits = [];
+  for (const key of preferred) {
+    if (value[key] != null && value[key] !== '') bits.push(textOf(value[key]));
+  }
+  for (const key of ['published', 'applicability', 'fit', 'supports', 'documented', 'conditional', 'limits']) {
+    if (value[key] != null && value[key] !== '' && !preferred.includes(key)) bits.push(textOf(value[key]));
+  }
+  if (bits.length) return bits.join(' — ');
+  return Object.entries(value)
+    .filter(([, item]) => item != null && item !== '')
+    .map(([key, item]) => `${key}: ${textOf(item)}`)
+    .join('; ');
+}
+
 function money(value) {
   if (value == null || Number.isNaN(Number(value))) return 'unknown';
   return `$${Number(value).toFixed(2).replace(/\.00$/, '')}`;
@@ -29,9 +53,9 @@ function renderMarkdown(record) {
     '',
     '## 1. Executive summary',
     '',
-    `**Opportunity.** ${record.business_opportunity || ''}`,
+    `**Opportunity.** ${textOf(record.business_opportunity)}`,
     '',
-    `**Target outcome.** ${record.target_outcome || ''}`,
+    `**Target outcome.** ${textOf(record.target_outcome)}`,
     '',
     `**Preferred strategy.** ${record.strategy?.decision || ''}`,
     '',
@@ -55,11 +79,18 @@ function renderMarkdown(record) {
     '',
     '### Confirmed facts',
     '',
-    list(Object.entries(record.customer_facts || {}).map(([key, value]) => `${key}: ${Array.isArray(value) ? JSON.stringify(value) : value}`)),
+    list((record.customer_facts?.workflows || []).map((workflow) => `${workflow.statement} Hours: ${workflow.hours_per_week}. Rate: $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}. Human gate: ${workflow.human_gate}.`)),
+    list([
+      `Company: ${record.customer_facts?.company_name}`,
+      `Stack: ${(record.customer_facts?.stack || []).join(', ')}`,
+      `People: ${record.customer_facts?.people}. Region: ${record.customer_facts?.region}. Technical capacity: ${record.customer_facts?.technical}.`,
+      `Budget: $${record.customer_facts?.budget_monthly_usd} a month for new software. Horizon: ${record.customer_facts?.horizon_days} days.`,
+      `Forbidden: ${(record.customer_facts?.forbidden || []).join(', ')}`,
+    ]),
     '',
     '### Hypotheses and assumptions',
     '',
-    list(record.hypotheses_and_assumptions, (item) => (typeof item === 'string' ? item : item.statement || JSON.stringify(item))),
+    list(record.hypotheses_and_assumptions, (item) => textOf(item)),
     '',
     '## 4. Strategy and alternatives',
     '',
@@ -67,47 +98,69 @@ function renderMarkdown(record) {
     '',
     `Stop condition: ${record.strategy?.stop_condition || ''}`,
     '',
-    list(record.strategy?.sequence, (item) => (typeof item === 'string' ? item : item.step || JSON.stringify(item))),
+    list(record.strategy?.sequence, (item) => textOf(item)),
     '',
     '### Alternatives',
     '',
-    list(record.alternatives, (item) => `${item.name || item.product}: ${item.role || item.status || ''} ${item.reason || ''}`.trim()),
+    list(record.alternatives, (item) => textOf(item)),
     '',
     '## 5. Capability requirements and product comparison',
     '',
-    list(record.capability_requirements, (item) => `${item.capability || item.id}: ${item.status || ''} ${item.note || ''}`.trim()),
+    list(record.capability_requirements, (item) => textOf(item)),
     '',
-    '| Option | Status | Evidence | Commercial note |',
-    '|---|---|---|---|',
-    ...asArray(record.product_comparisons).map((item) => `| ${item.name || item.product} | ${item.status || ''} | ${item.evidence || item.note || ''} | ${item.commercial || ''} |`),
+    '| Option | Fit or status | Evidence |',
+    '|---|---|---|',
+    ...asArray(record.product_comparisons).map((item) => `| ${textOf(item.option || item.name || item.product)} | ${textOf(item.disposition || item.fit || item.status || item.applicability || '')} | ${textOf(item.documented || item.extract_document_data || item.evidence || item.note || item.supports || item.unverified || item)} |`),
     '',
     '## 6. Commercial information',
     '',
     typeof record.commercial_information === 'string'
       ? record.commercial_information
-      : list(Object.entries(record.commercial_information || {}).map(([key, value]) => `${key}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)),
+      : [
+        list(
+          Array.isArray(record.commercial_information?.items)
+            ? record.commercial_information.items
+            : Array.isArray(record.commercial_information?.products)
+              ? record.commercial_information.products
+              : Array.isArray(record.commercial_information?.options) && typeof record.commercial_information.options[0] === 'object'
+                ? record.commercial_information.options
+                : Object.entries(record.commercial_information || {}).filter(([key]) => key !== 'published_plan_extracts').map(([key, value]) => `${key}: ${textOf(value)}`),
+          (item) => textOf(item),
+        ),
+        list(
+          (record.commercial_information?.published_plan_extracts || []).filter((item) => /US Dollar|USD/i.test(item.plan)),
+          (item) => `${item.plan}: ${item.credits} credits, $${item.monthly_usd} per month. Published page reference, not a contract.`,
+        ),
+        (record.commercial_information?.published_plan_extracts || []).some((item) => /Gold/i.test(item.plan) && /US Dollar|USD/i.test(item.plan))
+          ? '- Published-plan reconciliation: if a sizing note stops at the first shown tiers, use the published US plan extracts above. A higher published tier is not an unpublished quote.'
+          : '',
+      ].filter(Boolean).join('\n'),
     '',
     '## 7. Current and proposed workflow',
     '',
-    record.workflows?.current || '',
+    textOf(record.workflows?.current),
     '',
     list(record.workflows?.proposed?.nodes, (node) => `${node.role}: ${node.label}`),
     '',
     '## 8. Configuration, approval, and exceptions',
     '',
-    list(record.configuration_guidance?.steps || record.configuration_guidance, (item) => (typeof item === 'string' ? item : item.step || JSON.stringify(item))),
+    Array.isArray(record.configuration_guidance?.steps || record.configuration_guidance)
+      ? list(record.configuration_guidance?.steps || record.configuration_guidance, (item) => textOf(item))
+      : textOf(record.configuration_guidance),
     '',
     typeof record.human_approval_and_exceptions === 'string'
       ? record.human_approval_and_exceptions
-      : list(record.human_approval_and_exceptions?.rules || record.human_approval_and_exceptions, (item) => (typeof item === 'string' ? item : JSON.stringify(item))),
+      : Array.isArray(record.human_approval_and_exceptions?.rules || record.human_approval_and_exceptions)
+        ? list(record.human_approval_and_exceptions?.rules || record.human_approval_and_exceptions, (item) => textOf(item))
+        : textOf(record.human_approval_and_exceptions),
     '',
     '## 9. Implementation checklist, pilot, and measurement',
     '',
-    list(record.implementation_checklist, (item) => (typeof item === 'string' ? item : item.step || JSON.stringify(item))),
+    list(record.implementation_checklist, (item) => textOf(item)),
     '',
-    list(record.pilot_test_suite, (item) => (typeof item === 'string' ? item : `${item.id || ''} ${item.expected || item.test || ''}`.trim())),
+    list(record.pilot_test_suite, (item) => (typeof item === 'string' ? item : [item.id, item.setup, item.pass || item.expected].filter(Boolean).join(' — '))),
     '',
-    typeof record.measurement_toolkit === 'string' ? record.measurement_toolkit : JSON.stringify(record.measurement_toolkit),
+    textOf(record.measurement_toolkit),
     '',
     '## 10. Financial business case',
     '',
@@ -125,15 +178,19 @@ function renderMarkdown(record) {
     '',
     '## 11. Go / no-go and roadmap',
     '',
-    typeof record.go_no_go === 'string' ? record.go_no_go : list(record.go_no_go?.rules || record.go_no_go, (item) => (typeof item === 'string' ? item : JSON.stringify(item))),
+    typeof record.go_no_go === 'string'
+      ? record.go_no_go
+      : Array.isArray(record.go_no_go?.rules || record.go_no_go)
+        ? list(record.go_no_go?.rules || record.go_no_go, (item) => textOf(item))
+        : textOf(record.go_no_go),
     '',
-    list(record.roadmap, (item) => (typeof item === 'string' ? item : `${item.when || ''} ${item.action || item.step || ''}`.trim())),
+    list(record.roadmap, (item) => textOf(item)),
     '',
     '## 12. Evidence ledger and outstanding decisions',
     '',
-    list(record.evidence_ledger, (item) => `${item.claim || item.id}: ${item.url || ''}`),
+    list(record.evidence_ledger, (item) => `${item.id || ''} ${item.claim || item.name || 'Official page'}: ${item.url || item.source_url || ''}`),
     '',
-    list(record.outstanding_decisions, (item) => `${item.decision || item.question}: ${item.validation || item.owner || ''}`),
+    list(record.outstanding_decisions, (item) => textOf(item)),
     '',
     '## 13. Toolkit and customer effort eliminated',
     '',
@@ -143,7 +200,7 @@ function renderMarkdown(record) {
     '',
     typeof record.customer_effort_eliminated === 'string'
       ? record.customer_effort_eliminated
-      : list(record.customer_effort_eliminated?.research_completed || record.customer_effort_eliminated, (item) => (typeof item === 'string' ? item : JSON.stringify(item))),
+      : list(record.customer_effort_eliminated?.research_completed || record.customer_effort_eliminated, (item) => textOf(item)),
     '',
   ];
   return lines.filter((line, index, all) => !(line === '' && all[index - 1] === '')).join('\n');

@@ -14,8 +14,17 @@ function blob(value) {
   return JSON.stringify(value || {}).toLowerCase();
 }
 
+function normalizeUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.origin}${parsed.pathname}`.replace(/\/$/, '');
+  } catch {
+    return String(url || '');
+  }
+}
+
 function allowedUrls(evidence) {
-  return new Set((evidence?.pages || []).map((page) => page.url).filter(Boolean));
+  return new Set((evidence?.pages || []).map((page) => normalizeUrl(page.url)).filter(Boolean));
 }
 
 function validatePlaybook(record, context = {}) {
@@ -59,7 +68,7 @@ function validatePlaybook(record, context = {}) {
 
   const urls = allowedUrls(evidence);
   for (const item of asArray(record.evidence_ledger)) {
-    if (item.url && urls.size && !urls.has(item.url)) {
+    if (item.url && urls.size && !urls.has(normalizeUrl(item.url))) {
       failures.push(`evidence url not in supplied pages: ${item.url}`);
     }
   }
@@ -67,6 +76,15 @@ function validatePlaybook(record, context = {}) {
   const rendered = `${record.strategy?.decision || ''} ${record.strategy?.first_action || ''} ${record.business_opportunity || ''}`;
   if (GENERIC.some((pattern) => pattern.test(rendered))) failures.push('generic fallback language');
   if (record.generic_fallback === true) failures.push('generic fallback flag is set');
+
+  const commercialText = JSON.stringify(record.commercial_information || {}).toLowerCase();
+  for (const page of evidence.pages || []) {
+    if (!/pricing/i.test(page.url || '')) continue;
+    const amounts = (page.published_prices || []).map((item) => String(item.amount));
+    if (amounts.length >= 3 && amounts.filter((amount) => commercialText.includes(amount)).length < 2) {
+      failures.push(`published prices from ${page.url} were not extracted into commercial information`);
+    }
+  }
 
   if (record.recommendation_status === 'promising_conditional' || record.recommendation_status === 'insufficient_evidence') {
     if (record.preferred_product) failures.push('conditional recommendation named a preferred purchase product');

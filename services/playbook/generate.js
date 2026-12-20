@@ -26,14 +26,16 @@ const ROOT = path.join(__dirname, '..', '..');
 function writePdf(htmlPath, pdfPath) {
   const chrome = spawnSync('google-chrome', ['--version']);
   if (chrome.error) return { written: false, reason: 'google-chrome is not installed' };
+  if (fs.existsSync(pdfPath)) fs.unlinkSync(pdfPath);
   const profileDir = fs.mkdtempSync(path.join('/tmp', 'influzer-playbook-pdf-'));
-  const printed = spawnSync('google-chrome', [
+  const printed = spawnSync('timeout', [
+    '25', 'google-chrome',
     '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--no-first-run',
-    `--user-data-dir=${profileDir}`, '--no-pdf-header-footer', '--timeout=60000',
+    `--user-data-dir=${profileDir}`, '--no-pdf-header-footer',
     `--print-to-pdf=${pdfPath}`,
-    `file://${htmlPath}`,
-  ], { timeout: 45000 });
-  if (fs.existsSync(pdfPath) && fs.statSync(pdfPath).size >= 8000) return { written: true };
+    `file://${path.resolve(htmlPath)}`,
+  ], { timeout: 30000 });
+  if (fs.existsSync(pdfPath) && fs.statSync(pdfPath).size >= 8000) return { written: true, chrome_status: printed.status };
   return { written: false, reason: printed.error ? printed.error.message : `chrome status ${printed.status}` };
 }
 
@@ -112,6 +114,13 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
     spent += result.cost_usd || 0;
     calls.push({ stage: 'senior-advisor', cost_usd: result.cost_usd || 0, model: result.model, request_id: result.request_id, latency_ms: result.latency_ms || null });
     authored = result.json || {};
+    fs.mkdirSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t', 'last-advisor-output.json'), JSON.stringify({
+      authored,
+      cost_usd: result.cost_usd || 0,
+      model: result.model,
+      request_id: result.request_id,
+    }, null, 2));
     let record = composePlaybook({ authored, ...context, clarification, evidence });
     if (record.workflows?.proposed) record.workflows.proposed.id = opportunityId;
     record.toolkit = { files: ['index.html'], delivery: 'pending' };
@@ -125,6 +134,13 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
       spent += repaired.cost_usd || 0;
       calls.push({ stage: 'repair', cost_usd: repaired.cost_usd || 0, model: repaired.model, request_id: repaired.request_id });
       authored = repaired.json || {};
+      fs.writeFileSync(path.join(ROOT, 'docs', 'assessment', 'phase-6t', 'last-advisor-output.json'), JSON.stringify({
+        authored,
+        cost_usd: repaired.cost_usd || 0,
+        model: repaired.model,
+        request_id: repaired.request_id,
+        stage: 'repair',
+      }, null, 2));
       record = composePlaybook({ authored, ...context, clarification, evidence });
       if (record.workflows?.proposed) record.workflows.proposed.id = opportunityId;
       record.toolkit = { files: ['index.html'], delivery: 'pending' };
@@ -148,7 +164,7 @@ function finish(record, failures, meta) {
   } else {
     record.validation_failures = [];
     record.generic_fallback = false;
-    if (record.implementation_ready !== false) record.implementation_ready = true;
+    record.implementation_ready = record.recommendation_status !== 'insufficient_evidence';
   }
   const toolkit = generateToolkit(record);
   record.toolkit = { files: toolkit.files, delivery: 'toolkit/index.html beside the playbook HTML and PDF' };

@@ -20,6 +20,19 @@ function customerFacts(profile) {
   };
 }
 
+function asList(value) {
+  if (Array.isArray(value)) return value;
+  if (value == null || value === '') return [];
+  if (typeof value === 'object') return [value];
+  return [value];
+}
+
+const STATUS_ALIASES = Object.freeze({
+  conditional: 'promising_conditional',
+  conditional_plan: 'promising_conditional',
+  promising: 'promising_conditional',
+});
+
 function composePlaybook({ authored, profile, opportunity, finance, clarification, evidence }) {
   const record = {
     ...(authored || {}),
@@ -41,6 +54,9 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
     generated_at: new Date().toISOString(),
     evidence_reused_pages: evidence.reused_pages || 0,
   };
+  if (STATUS_ALIASES[record.recommendation_status]) {
+    record.recommendation_status = STATUS_ALIASES[record.recommendation_status];
+  }
   if (record.recommendation_status === 'verified_ready') {
     record.recommendation_status = 'promising_conditional';
   }
@@ -56,7 +72,37 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       verification_status: 'documentation_retrieved',
     }));
   }
-  record.outstanding_decisions = asArray(record.outstanding_decisions);
+  record.hypotheses_and_assumptions = asList(record.hypotheses_and_assumptions);
+  record.alternatives = asList(record.alternatives);
+  record.capability_requirements = asList(record.capability_requirements);
+  record.product_comparisons = asList(record.product_comparisons);
+  record.implementation_checklist = asList(record.implementation_checklist);
+  record.pilot_test_suite = asList(record.pilot_test_suite);
+  record.roadmap = asList(record.roadmap);
+  record.evidence_ledger = asList(record.evidence_ledger);
+  record.outstanding_decisions = asList(record.outstanding_decisions);
+  const publishedExtracts = [];
+  for (const page of evidence.pages || []) {
+    if (!/pricing/i.test(page.url || '')) continue;
+    const text = String(page.excerpt || '');
+    const plans = [...text.matchAll(/([A-Za-z][A-Za-z ]{1,30})\s+(\d+)\s+credits per month[\s\S]{0,80}?\$\s*([0-9]+(?:\.[0-9]+)?)\s*per month/gi)];
+    for (const match of plans) {
+      publishedExtracts.push({
+        source_url: page.url,
+        plan: match[1].trim(),
+        credits: Number(match[2]),
+        monthly_usd: Number(match[3]),
+        status: 'published_page_reference_not_a_contract',
+      });
+    }
+  }
+  if (publishedExtracts.length) {
+    record.commercial_information = {
+      ...(record.commercial_information && typeof record.commercial_information === 'object' ? record.commercial_information : { note: record.commercial_information }),
+      published_plan_extracts: publishedExtracts,
+    };
+  }
+  record.conditional_branches = asList(record.conditional_branches);
   for (const item of evidence.unresolved || []) {
     if (!record.outstanding_decisions.some((decision) => decision.id === item.id)) {
       record.outstanding_decisions.push({
