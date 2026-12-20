@@ -128,15 +128,16 @@ Current work: support staff draft replies, and sellers rewrite notes. The propos
 - action: Prepare a HubSpot draft note from the conversation. Do not save it yet.
 - approval: The seller reviews the HubSpot draft and decides whether to save it.
 - exception: If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged.
-- outcome: The seller saves the approved HubSpot note, or the record stays unchanged.
+- outcome: The seller saves the approved HubSpot note.
+- outcome: The HubSpot record stays unchanged.
 
 - A seller finishes a customer conversation and needs a HubSpot note. → Does the HubSpot draft stay free of payment data and refund instructions?
 - Does the HubSpot draft stay free of payment data and refund instructions? → Prepare a HubSpot draft note from the conversation. Do not save it yet. (safe to draft)
 - Does the HubSpot draft stay free of payment data and refund instructions? → If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged. (unsafe content)
 - Prepare a HubSpot draft note from the conversation. Do not save it yet. → The seller reviews the HubSpot draft and decides whether to save it.
-- The seller reviews the HubSpot draft and decides whether to save it. → The seller saves the approved HubSpot note, or the record stays unchanged. (seller saves)
+- The seller reviews the HubSpot draft and decides whether to save it. → The seller saves the approved HubSpot note. (seller saves)
 - The seller reviews the HubSpot draft and decides whether to save it. → If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged. (seller rejects)
-- If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged. → The seller saves the approved HubSpot note, or the record stays unchanged. (record unchanged)
+- If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged. → The HubSpot record stays unchanged. (record unchanged)
 
 ## 5. Detailed implementation playbooks
 
@@ -213,7 +214,7 @@ Conditional branches:
 ### Sales notes
 
 - Eight account executives each spend 3 hours a week rewriting notes. The seller saves the note.
-- The HubSpot record page documents logging activities on the record. HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote's permissions. Prepare the note and let the seller save it.
+- HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote's permissions. Prepare the note and let the seller save it.
 - Use synthetic notes only. Do not write a live customer record during the first check.
 - If HubSpot permissions or the save step cannot be shown, stay with the current manual notes.
 - Validation: in a non-production HubSpot record, open the record, prepare a synthetic note, and confirm that the seller saves it. Record the plan, the permission, and whether payment data can be kept out of the draft. Do not invent a menu path if the account screen differs from the retrieved pages.
@@ -305,15 +306,17 @@ Support sources:
 - E9 Notion AI workspace limits: https://www.notion.com/help/notion-ai-faqs retrieved 2026-12-20T13:37:06.710Z (documentation_retrieved)
 
 Sales sources:
-- HubSpot notes activities: https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide retrieved 2026-12-20T14:59:16.083Z
-- HubSpot record work: https://knowledge.hubspot.com/records/work-with-records retrieved 2026-12-20T14:59:16.182Z
+- HubSpot notes activities: https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide retrieved 2026-12-20T15:14:52.914Z (documentation_retrieved)
+- HubSpot record work: https://knowledge.hubspot.com/records/work-with-records retrieved 2026-12-20T15:14:53.139Z (documentation_retrieved)
 
 
 Unresolved:
 - Current Intercom, Notion, and HubSpot plans are unknown.
 - Current software spend is unknown.
 - Support volume is unknown.
+- Sales-note volume is unknown.
 - Sales-note HubSpot path is not account-verified.
+- HubSpot published price was not established from a retrieved pricing page.
 - Hypothesis, not a confirmed customer fact: billing lookup is unconfirmed.
 
 ## Security and privacy

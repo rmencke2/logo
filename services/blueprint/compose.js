@@ -38,7 +38,8 @@ function workflows(supportPlaybook) {
       { id: 'a', role: 'action', label: 'Prepare a HubSpot draft note from the conversation. Do not save it yet.' },
       { id: 'p', role: 'approval', label: 'The seller reviews the HubSpot draft and decides whether to save it.' },
       { id: 'x', role: 'exception', label: 'If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged.' },
-      { id: 'o', role: 'outcome', label: 'The seller saves the approved HubSpot note, or the record stays unchanged.' },
+      { id: 'o', role: 'outcome', label: 'The seller saves the approved HubSpot note.' },
+      { id: 'u', role: 'outcome', label: 'The HubSpot record stays unchanged.' },
     ],
     edges: [
       { from: 't', to: 'd' },
@@ -47,7 +48,7 @@ function workflows(supportPlaybook) {
       { from: 'a', to: 'p' },
       { from: 'p', to: 'o', when: 'seller saves' },
       { from: 'p', to: 'x', when: 'seller rejects' },
-      { from: 'x', to: 'o', when: 'record unchanged' },
+      { from: 'x', to: 'u', when: 'record unchanged' },
     ],
   };
   return [support, sales].filter(Boolean);
@@ -86,6 +87,9 @@ function composeBlueprint({ profile: rawProfile, salesEvidence, narrative }) {
       region: profile.region,
       technical: profile.technical,
       budget_monthly_usd: profile.budget_monthly_usd,
+      horizon_days: rawProfile.horizon_days ?? profile.horizon_days ?? null,
+      goals: rawProfile.goals || profile.goals || [],
+      business_model: rawProfile.business_model || profile.business_model || null,
       stack: profile.stack.map((item) => item.name),
       forbidden: profile.forbidden,
       workflows: profile.workflows,
@@ -162,7 +166,9 @@ function composeBlueprint({ profile: rawProfile, salesEvidence, narrative }) {
         'Current Intercom, Notion, and HubSpot plans are unknown.',
         'Current software spend is unknown.',
         'Support volume is unknown.',
+        'Sales-note volume is unknown.',
         'Sales-note HubSpot path is not account-verified.',
+        'HubSpot published price was not established from a retrieved pricing page.',
         'Hypothesis, not a confirmed customer fact: billing lookup is unconfirmed.',
       ],
     },

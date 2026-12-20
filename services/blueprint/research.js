@@ -18,7 +18,7 @@ async function collectSalesEvidence(options = {}) {
         url: fetched.url,
         question: item.question,
         retrieved_at: fetched.retrieved_at,
-        excerpt: String(fetched.text || '').slice(0, 4000),
+        excerpt: focusedExcerpt(String(fetched.text || ''), item.question),
         evidence_status: 'documentation_retrieved',
       });
     } catch (error) {
@@ -31,6 +31,18 @@ async function collectSalesEvidence(options = {}) {
     retrieval_cost_usd: 0,
     pages_fetched: pages.length,
   };
+}
+
+function focusedExcerpt(text, question) {
+  const source = String(text || '').replace(/\s+/g, ' ');
+  const markers = /notes/i.test(question)
+    ? ['You can log notes on CRM records', 'Create a note']
+    : ['log activities', 'record page layout'];
+  for (const marker of markers) {
+    const index = source.toLowerCase().indexOf(marker.toLowerCase());
+    if (index >= 0) return source.slice(index, index + 500);
+  }
+  return source.slice(0, 500);
 }
 
 function salesPath(pages) {

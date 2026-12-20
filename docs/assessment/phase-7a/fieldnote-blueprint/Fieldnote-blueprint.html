@@ -114,16 +114,17 @@
 <li>action: Prepare a HubSpot draft note from the conversation. Do not save it yet.</li>
 <li>approval: The seller reviews the HubSpot draft and decides whether to save it.</li>
 <li>exception: If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged.</li>
-<li>outcome: The seller saves the approved HubSpot note, or the record stays unchanged.</li>
+<li>outcome: The seller saves the approved HubSpot note.</li>
+<li>outcome: The HubSpot record stays unchanged.</li>
 </ul>
 <ul>
 <li>A seller finishes a customer conversation and needs a HubSpot note. → Does the HubSpot draft stay free of payment data and refund instructions?</li>
 <li>Does the HubSpot draft stay free of payment data and refund instructions? → Prepare a HubSpot draft note from the conversation. Do not save it yet. (safe to draft)</li>
 <li>Does the HubSpot draft stay free of payment data and refund instructions? → If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged. (unsafe content)</li>
 <li>Prepare a HubSpot draft note from the conversation. Do not save it yet. → The seller reviews the HubSpot draft and decides whether to save it.</li>
-<li>The seller reviews the HubSpot draft and decides whether to save it. → The seller saves the approved HubSpot note, or the record stays unchanged. (seller saves)</li>
+<li>The seller reviews the HubSpot draft and decides whether to save it. → The seller saves the approved HubSpot note. (seller saves)</li>
 <li>The seller reviews the HubSpot draft and decides whether to save it. → If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged. (seller rejects)</li>
-<li>If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged. → The seller saves the approved HubSpot note, or the record stays unchanged. (record unchanged)</li>
+<li>If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged. → The HubSpot record stays unchanged. (record unchanged)</li>
 </ul>
 <h2>5. Detailed implementation playbooks</h2>
 <h3>Support drafts</h3>
@@ -202,7 +203,7 @@
 <h3>Sales notes</h3>
 <ul>
 <li>Eight account executives each spend 3 hours a week rewriting notes. The seller saves the note.</li>
-<li>The HubSpot record page documents logging activities on the record. HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote&#39;s permissions. Prepare the note and let the seller save it.</li>
+<li>HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote&#39;s permissions. Prepare the note and let the seller save it.</li>
 <li>Use synthetic notes only. Do not write a live customer record during the first check.</li>
 <li>If HubSpot permissions or the save step cannot be shown, stay with the current manual notes.</li>
 <li>Validation: in a non-production HubSpot record, open the record, prepare a synthetic note, and confirm that the seller saves it. Record the plan, the permission, and whether payment data can be kept out of the draft. Do not invent a menu path if the account screen differs from the retrieved pages.</li>
@@ -293,15 +294,17 @@
 </ul>
 <p>Sales sources:</p>
 <ul>
-<li>HubSpot notes activities: https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide retrieved 2026-12-20T14:59:16.083Z</li>
-<li>HubSpot record work: https://knowledge.hubspot.com/records/work-with-records retrieved 2026-12-20T14:59:16.182Z</li>
+<li>HubSpot notes activities: https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide retrieved 2026-12-20T15:14:52.914Z (documentation_retrieved)</li>
+<li>HubSpot record work: https://knowledge.hubspot.com/records/work-with-records retrieved 2026-12-20T15:14:53.139Z (documentation_retrieved)</li>
 </ul>
 <p>Unresolved:</p>
 <ul>
 <li>Current Intercom, Notion, and HubSpot plans are unknown.</li>
 <li>Current software spend is unknown.</li>
 <li>Support volume is unknown.</li>
+<li>Sales-note volume is unknown.</li>
 <li>Sales-note HubSpot path is not account-verified.</li>
+<li>HubSpot published price was not established from a retrieved pricing page.</li>
 <li>Hypothesis, not a confirmed customer fact: billing lookup is unconfirmed.</li>
 </ul>
 <h2>Security and privacy</h2>

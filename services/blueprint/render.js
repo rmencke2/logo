@@ -195,7 +195,7 @@ Support sources:
 ${(record.evidence_and_unresolved.support_sources || []).map((item) => `- ${item.id} ${item.claim}: ${item.url} retrieved ${item.retrieved_at || 'unknown'} (${item.verification_status || 'documentation_retrieved'})`).join('\n')}
 
 Sales sources:
-${(record.evidence_and_unresolved.sales_sources || []).map((item) => `- ${item.question}: ${item.url} retrieved ${item.retrieved_at}`).join('\n') || '- No sales page was retrieved.'}
+${(record.evidence_and_unresolved.sales_sources || []).map((item) => `- ${item.question}: ${item.url} retrieved ${item.retrieved_at} (${item.evidence_status || 'documentation_retrieved'})`).join('\n') || '- No sales page was retrieved.'}
 ${(record.evidence_and_unresolved.sales_retrieval_failures || []).map((item) => `- Retrieval failed for ${item.url}: ${item.reason}`).join('\n')}
 
 Unresolved:

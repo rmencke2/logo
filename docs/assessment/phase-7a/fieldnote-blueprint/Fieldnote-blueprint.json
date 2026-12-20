@@ -16,6 +16,11 @@
     "region": "US",
     "technical": "engineering",
     "budget_monthly_usd": 2000,
+    "horizon_days": 90,
+    "goals": [
+      "Draft replies and notes without refunds or payment data in prompts"
+    ],
+    "business_model": "B2B software with support and a sales team.",
     "stack": [
       "HubSpot",
       "Stripe",
@@ -498,14 +503,14 @@
       "status": "confirmed_workload_incomplete_implementation_evidence",
       "guidance": [
         "Eight account executives each spend 3 hours a week rewriting notes. The seller saves the note.",
-        "The HubSpot record page documents logging activities on the record. HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote's permissions. Prepare the note and let the seller save it.",
+        "HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote's permissions. Prepare the note and let the seller save it.",
         "Use synthetic notes only. Do not write a live customer record during the first check.",
         "If HubSpot permissions or the save step cannot be shown, stay with the current manual notes.",
         "Validation: in a non-production HubSpot record, open the record, prepare a synthetic note, and confirm that the seller saves it. Record the plan, the permission, and whether payment data can be kept out of the draft. Do not invent a menu path if the account screen differs from the retrieved pages."
       ],
       "documented_path": {
         "product": "HubSpot",
-        "path": "The HubSpot record page documents logging activities on the record. HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote's permissions. Prepare the note and let the seller save it.",
+        "path": "HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote's permissions. Prepare the note and let the seller save it.",
         "source_url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
         "verification_status": "documentation_retrieved"
       }
@@ -687,7 +692,12 @@
         {
           "id": "o",
           "role": "outcome",
-          "label": "The seller saves the approved HubSpot note, or the record stays unchanged."
+          "label": "The seller saves the approved HubSpot note."
+        },
+        {
+          "id": "u",
+          "role": "outcome",
+          "label": "The HubSpot record stays unchanged."
         }
       ],
       "edges": [
@@ -721,7 +731,7 @@
         },
         {
           "from": "x",
-          "to": "o",
+          "to": "u",
           "when": "record unchanged"
         }
       ]
@@ -981,15 +991,15 @@
       {
         "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
         "question": "HubSpot notes activities",
-        "retrieved_at": "2026-12-20T14:59:16.083Z",
-        "excerpt": "Activities | Notes - HubSpot docs Documentation Index Fetch the complete documentation index at: /docs/llms.txt Use this file to discover all available pages before exploring further. Skip to main content Assistant Responses are generated using AI and may contain mistakes. HubSpot docs home page Legacy Search... ⌘ K Ask Assistant ⌘ I Changelog Log In Sign up Sign up Search... Navigation Notes Activities | Notes Home Get Started Apps CMS APIs Developer Tooling Build with AI Overview Migration guide Account & Settings Account information Audit Logs Brands Settings App Management App Uninstalls Feature Flags Authentication API Guide OAuth tokens Automation Sequences Workflow actions Workflows CMS Blogs Content audit Domains HubDB Legacy modules Media Bridge Pages Site Search Source code URL mappings URL redirects v2 Communication preferences API Guide Migration guide New Generate preference page URLs Definitions Status v3 v1 Conversations API Guide Conversations Custom Channels Visitor identification CRM CRM embed Search the CRM Understanding the CRM Using object APIs Activities Calls Emails Meetings Notes API Guide POST Create GET Read GET List PATCH Update DEL Archive Batch Search Postal mail Tasks Engagements v1 Associations Exports Extensions Imports Limits Tracking Segments (Lists) Objects Owners Pipelines Properties Property Validations Events API Guide Define events Retrieve events Send event data Files API Guide Files Folders Marketing Campaigns Forms Marketing Emails Marketing Events Single Send Transactional Emails Reporting Email Analytics Event definitions Reports Scheduler API Guide Calendar Meetings Webhooks API Guide v3 Webhooks journal guide v4 Settings Subscriptions English close On this page Back to top Create a note Properties Associations Retrieve notes Update notes Associate existing notes with records Remove an association Pin a note on a record Delete notes Notes Activities | Notes Contact records store information about individuals. The contacts endpoints allow you to manage this data and sync it between HubSpot and other systems. Scope requirements You can log notes on CRM records to add information to the record timeline or associate an attachment with a record. For example, if you need to keep track of an offline conversation you had with a contact, you can add a note to their contact record with details and documents related to the conversation. Other users in the account will then be able to view and reference that note. You can manage notes either in HubSpot or through the notes API. Below, learn the basic methods of managing notes through the API. Create a note To create a note, make a POST request to /crm/v3/objects/notes . In the request body, add note details in a properties object. You can also add an associations object to associate your new note with an existing record (e.g., contacts, companies). Properties In the properties object, you can include the following fields: Field Description hs_timestamp Required. This field marks the note’s time of creation and determines where the note sits on the record timeline. You can use either a Unix timestamp in milliseconds or UTC format. hs_note_body The note’s text content, limited to 65,536 characters. hubspot_owner_id The ID of the owner associated with the note. This field determines the user listed as the note creator on the record timeline in HubSpot. hs_attachment_ids The IDs of the note’s attachments. Multiple attachment IDs are separated by a semi-colon. Associations To create and associate a note with existing records, include an associations object in your request. For example, to create a note and associate it with a company and deal, your request body might look similar to the following: { \"properties\" : { \"hs_timestamp\" : \"2021-11-12T15:48:22Z\" , \"hs_note_body\" : \"Spoke with decision maker Carla. Attached the proposal and draft of contract.\" , \"hubspot_owner_id\" : \"14240720\" , \"hs_attachment_ids\" : \"24332474034;24332474044\" }, \"associatio",
+        "retrieved_at": "2026-12-20T15:14:52.914Z",
+        "excerpt": "You can log notes on CRM records to add information to the record timeline or associate an attachment with a record. For example, if you need to keep track of an offline conversation you had with a contact, you can add a note to their contact record with details and documents related to the conversation. Other users in the account will then be able to view and reference that note. You can manage notes either in HubSpot or through the notes API. Below, learn the basic methods of managing notes th",
         "evidence_status": "documentation_retrieved"
       },
       {
         "url": "https://knowledge.hubspot.com/records/work-with-records",
         "question": "HubSpot record work",
-        "retrieved_at": "2026-12-20T14:59:16.182Z",
-        "excerpt": "Understand and use the record page layout Skip to content English : Select a language Español Deutsch 日本語 Português Français Nederlands Italiano Polski Svenska Suomi 中文 - 繁體 Dansk Norsk 한국어 ไทย 中文 - 简体 English Go to my account Get a demo Get started free Home Knowledge Base Menu Help Center Documentation Knowledge Base Setup, how-to, and troubleshooting guides Developer Documentation Reference for API & CMS development Training Academy Content Library A complete library of Academy’s free online video lessons and certification courses. Academy Certification Courses A collection of lessons and practical exercises leading to an industry-recognized certification in HubSpot’s tools or strategy. Classroom Training Schedule in-person training for a hands-on and personalized HubSpot training experience. Community CRM & Sales Hub Ask and answer questions about using HubSpot’s CRM and Sales Hub. Marketing Hub Discuss and learn HubSpot’s marketing tools and inbound strategy. Service Hub Learn about Service Hub and share your expertise. Meet the Experts Learn how to get the most out of HubSpot from those who know it best. Submit Ideas Search, vote for, and submit ideas to improve the HubSpot platform. HubSpot Developers Ask questions and connect with users building on HubSpot. HubSpot User Groups Meet regularly with your local community of HubSpot users. Blogs HubSpot Blog Marketing, sales, agency, and customer success blog content. Customer Blog Examples of how real customers use HubSpot for their business. Product Updates Blog Updates on the latest releases from HubSpot’s Product team. Knowledge Base CRM Records Understand and use the record page layout Understand and use the record page layout Last updated: September 9, 2026 Available with any of the following subscriptions , except where noted: All products and plans Seats required for certain features Additional subscriptions required for certain features The default views for contacts, companies, deals, and tickets use a layout that organizes information into tabs and sections. Depending on your subscription, the layout includes default tabs such as About , Activities , Catch-up , Intelligence , and Revenue . Each tab contains cards that display information (e.g., activity history, associated revenue data), depending on the object and your account setup. A record contains three main areas: the left sidebar, middle column, and right sidebar. This layout provides an overview of a record, with information organized by type into distinct sections. Each section contains default cards. You can also add custom cards to each area. Left sidebar Highlight section : displays the primary and secondary display properties in the upper left of the record (e.g., name , email ). You can also take actions on the record or log activities. Key information/Details/About this [object name] : displays properties relevant to the record (e.g., type , Lifecycle Stage ). You can customize the properties displayed and edit their values for the record. Use the left sidebar Subscription required A Professional or Enterprise subscription is required to use the View record access tool. Navigate to an object index page (e.g., In your HubSpot account, click More , then navigate to CRM &gt; Contacts . If More doesn't appear in your account, navigate to CRM &gt; Contacts directly.). Click the name of the record you want to work with. In the top right of the left sidebar, click Actions , then select from the following to take actions on the record: Follow/Unfollow: click to follow/unfollow the record. By default, you follow all records you own. By following a record, you'll receive notifications on updates to the record. View all properties: click to view a list of the record's properties. The list is grouped by the property configuration (e.g., Contact information , Email information ). View property history: click to view a table displaying the history of the record's property values. The table includes data such as ",
+        "retrieved_at": "2026-12-20T15:14:53.139Z",
+        "excerpt": "log activities. Key information/Details/About this [object name] : displays properties relevant to the record (e.g., type , Lifecycle Stage ). You can customize the properties displayed and edit their values for the record. Use the left sidebar Subscription required A Professional or Enterprise subscription is required to use the View record access tool. Navigate to an object index page (e.g., In your HubSpot account, click More , then navigate to CRM &gt; Contacts . If More doesn't appear in yo",
         "evidence_status": "documentation_retrieved"
       }
     ],
@@ -998,7 +1008,9 @@
       "Current Intercom, Notion, and HubSpot plans are unknown.",
       "Current software spend is unknown.",
       "Support volume is unknown.",
+      "Sales-note volume is unknown.",
       "Sales-note HubSpot path is not account-verified.",
+      "HubSpot published price was not established from a retrieved pricing page.",
       "Hypothesis, not a confirmed customer fact: billing lookup is unconfirmed."
     ]
   },

@@ -67,7 +67,12 @@ Support expansion stays behind the saved playbook gate: at least 25% lower media
   if (fs.existsSync(SUPPORT_TOOLKIT)) {
     for (const name of fs.readdirSync(SUPPORT_TOOLKIT)) {
       if (name === 'index.html') continue;
-      files[`support-${name}`] = fs.readFileSync(path.join(SUPPORT_TOOLKIT, name), 'utf8');
+      files[`support-${name}`] = fs.readFileSync(path.join(SUPPORT_TOOLKIT, name), 'utf8')
+        .replace(/href="measurement-worksheet\.csv"/g, 'href="support-measurement-worksheet.csv"')
+        .replace(/href="configuration-checklist\.(md|html)"/g, 'href="support-configuration-checklist.$1"')
+        .replace(/href="go-no-go-worksheet\.(md|html)"/g, 'href="support-go-no-go-worksheet.$1"')
+        .replace(/href="operating-template\.(md|html)"/g, 'href="support-operating-template.$1"')
+        .replace(/href="measurement-worksheet\.html"/g, 'href="support-measurement-worksheet.html"');
     }
   }
   const purposes = {

@@ -56,6 +56,8 @@ assert.match(markdown, /\$0\.99 per outcome/);
 assert.match(markdown, /HubSpot note/);
 assert.match(markdown, /Current and proposed workflows/);
 assert.doesNotMatch(markdown, /## Workflow/);
+assert.match(markdown, /Sales-note volume is unknown/);
+assert.match(markdown, /documentation_retrieved/);
 assert.doesNotMatch(markdown, /person keeps the system/);
 assert.equal(record.purchase_authorized, false);
 assert.equal(record.commercial_release_approved, false);
