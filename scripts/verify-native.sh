@@ -72,6 +72,9 @@ echo "== senior advisor composition =="
 node scripts/test-senior-advisor.js
 node scripts/check-phase-6r-d-render.js
 
+echo "== implementation playbooks =="
+node scripts/test-playbook.js
+
 echo "== commercial advisory =="
 node scripts/test-commercial-advisory.js
 
