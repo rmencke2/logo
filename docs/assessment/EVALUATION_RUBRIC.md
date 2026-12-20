@@ -21,3 +21,5 @@ The engine release score is the dimension table in `docs/assessment/COMMERCIAL_R
 Model-backed scoring runs inside `runPremiumAssessment` when a live provider is configured. It is not part of `scripts/verify-native.sh`. `node scripts/verify-assessment-release.js` still exits 1 without a configured live evaluation and an independent reviewer. The evaluator sets `independent` to false.
 
 The author of the report does not record the release score alone.
+
+Playbook scores in `docs/assessment/PLAYBOOK_QUALITY_STANDARD.md` are not this complete-assessment score. The Fieldnote Phase 7B complete blueprint scored 89/100 on the engine rubric. That numeric result is not commercial approval. `node scripts/verify-assessment-release.js` still exits 1.

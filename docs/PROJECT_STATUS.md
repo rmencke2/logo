@@ -1,10 +1,10 @@
 # Project status
 
-Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`. Phase 6T.1 results: `docs/assessment/PHASE_6T1_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 7A preflight: `docs/assessment/PHASE_7A_PREFLIGHT.md`. Phase 7A pass-1 review: `docs/assessment/PHASE_7A_COMMERCIAL_REVIEW_PASS1.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Current Phase 7A review: `docs/assessment/PHASE_7A_COMMERCIAL_REVIEW.md`. Phase 7B root cause: `docs/assessment/PHASE_7B_ROOT_CAUSE.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`.
+Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_7C_HANDOFF.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
 
 ## Current milestone
 
-The owner accepted Phase 7A as an engineering milestone and directed Phase 7B. The 7A Fieldnote blueprint scored 80/100 and failed the unchanged 85/100 gate. Phase 7B generated a detailed Fieldnote sales-note playbook and one complete Fieldnote blueprint at `docs/assessment/phase-7b/fieldnote-blueprint/`. Pass-1 independent review scored 83/100 and failed the gate. The repaired packet scored 89/100, met every dimension floor, and passed the numeric 85/100 gate. Commercial release is not approved. `node scripts/verify-assessment-release.js` still exits 1. The `$49` price and the 85/100 complete-assessment gate are unchanged. Owner review is required.
+The owner accepted Phase 7B as an internal quality milestone. The repaired Fieldnote complete blueprint scored 89/100, met every dimension floor, and passed the numeric 85/100 gate. This is the first passing complete blueprint. Commercial release is not approved. `node scripts/verify-assessment-release.js` still exits 1. The `$49` price and the 85/100 complete-assessment gate are unchanged. Phase 7C is not implemented. The next session starts from `docs/assessment/PHASE_7C_HANDOFF.md`.
 
 The owner accepted Phase 6U for engineering progression. Targeted preflight corrections are recorded in `docs/assessment/PHASE_7A_PREFLIGHT.md`. Phase 7A generated one Fieldnote complete blueprint at `docs/assessment/phase-7a/fieldnote-blueprint/`. Pass-1 independent review scored 78/100. The current 7A packet scored 80/100, met every dimension floor, and failed the 85/100 gate.
 
@@ -18,6 +18,10 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 7C handoff branch: `cursor/phase-7c-handoff-2ae6`
+- Accepted Phase 7B product branch: `cursor/phase-7b-blueprint-2ae6` at `9af328c8c62cd56afefd315b66b99b03511fc707`
+- Phase 7A branch: `cursor/phase-7a-blueprint-2ae6`
+- Phase 6U acceptance branch: `cursor/phase-6u-acceptance-2ae6`
 - Phase 6U generalization branch: `cursor/phase-6u-generalization-2ae6`
 - Phase 6T.2 deliverable-completeness branch: `cursor/phase-6t2-deliverable-completeness-2ae6`
 - Phase 6T.1 commercial-reliability branch: `cursor/phase-6t1-commercial-reliability-2ae6`
@@ -30,24 +34,20 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 - Phase 5C branch: `cursor/phase-5c-adaptive-intelligence-34b4`
 - Phase 5B branch: `cursor/phase-5b-deep-intelligence-34b4`
 - Phase 5A branch: `cursor/phase-5a-intelligence-34b4`
-- `origin/main` on 20 Dec 2026: `0902473`. The Phase 5A merge-base remains `3e389a6`. `main` contains the earlier assessment stack and does not contain the unmerged intelligence store.
-- Start Phase 6S from the handoff branch tip. Do not start from `main` or from rejected PR #261.
+- `origin/main` on 20 Dec 2026: `74f51aa73e10b07f0313e0afa16fe7d9c28e81b2`. The Phase 5A merge-base remains `3e389a67e36e5c07dc2cf22a9d2037ccb5dd464a`. `main` contains the earlier assessment stack and does not contain the unmerged intelligence store, playbook generator, or blueprint composer.
+- Start the next session from the Phase 7C handoff tip. Do not start from `main`, from Phase 6S, or from rejected PR #261.
 
 ## Last verified environment
 
-Local Linux, Node v22.24.0, 20 Dec 2026, about 14:45 Europe/Rome.
+Local Linux, Node v22.24.0, 20 Dec 2026, about 17:26 Europe/Rome. Tested commit `303e2d228cf07f7d23bcfa454d05e1647a455478`. Full command list: `docs/assessment/PHASE_7C_HANDOFF_VERIFICATION.md`.
 
 - `bash scripts/verify-native.sh` exited 0.
-- `node scripts/test-playbook-generalization.js` exited 0.
-- `node scripts/test-playbook.js` exited 0.
-- `node scripts/test-playbook-commercial.js` exited 0.
-- `node scripts/test-playbook-completeness.js` exited 0.
-- `node scripts/recompose-playbook.js --from docs/assessment/phase-6t2/harbor-ledger-supplier-bills --out /tmp/harbor-6u-regression` exited 0. Cost `$0`. Model calls `0`. The recomposed markdown matched the saved Phase 6T.2 markdown. The saved Harbor packet was not overwritten.
 - `node scripts/verify-assessment-harness.js` exited 0.
+- Playbook, commercial, completeness, generalization, blueprint, engine, and intelligence checks exited 0.
+- `node scripts/recompose-playbook.js --from docs/assessment/phase-6t2/harbor-ledger-supplier-bills --out /tmp/harbor-7c-handoff-regression-2` exited 0. Cost `$0`. Model calls `0`. The recomposed markdown matched the saved Phase 6T.2 markdown.
 - `node scripts/verify-assessment-release.js` exited 1.
-- `scripts/generate-playbook.js` exited 2 when `ASSESSMENT_ALLOW_MODEL_SPEND` was unset. No model call was made.
-- The Phase 6T.1 Harbor generation cost `$0.4748` and latency `258472` ms. The previous Phase 6T generation cost `$0.3036` and latency `253615` ms.
-- Phase 6U Fieldnote generation recorded `$0.3273` and latency `205439` ms. Northline repair cost `$0.1459` is recorded. The Northline first-call cost was not written because that run failed before the manifest.
+- Playbook and blueprint generation exited 2 when `ASSESSMENT_ALLOW_MODEL_SPEND` was unset. No model call was made.
+- The Phase 7B sales-note generation cost `$0.372` and latency `231549` ms. Blueprint assembly cost `$0` and latency `34` ms.
 
 `ASSESSMENT_MODEL_API_KEY` was present in the environment and was not printed. Production credentials were not read.
 
@@ -67,8 +67,10 @@ Local Linux, Node v22.24.0, 20 Dec 2026, about 14:45 Europe/Rome.
 | 6R C repaired pipeline | 66 | `docs/assessment/PHASE_6R_CHECKPOINT_C.md` |
 | 6R D senior advisor | 80 | same record |
 | 6R Checkpoint D Harbor | 73 | `docs/assessment/PHASE_6R_CHECKPOINT_D.md` |
+| 7A Fieldnote complete blueprint | 80 | `docs/assessment/PHASE_7A_COMMERCIAL_REVIEW.md` |
+| 7B Fieldnote complete blueprint | 89 | `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md` |
 
-All of these reports are rejected internal QA. `independent` is false.
+The earlier complete assessments remain rejected internal QA. The Phase 7B 89/100 score passed the numeric gate and is not commercial release approval. Playbook scores are recorded separately in the Phase 7C handoff and are not comparable to the 85 gate. `independent` is false.
 
 ## Implemented
 
@@ -108,11 +110,12 @@ All of these reports are rejected internal QA. `independent` is false.
 
 - Independent human review of the remaining deep claims.
 - Unrestricted catalog backfill.
-- A publishable Harbor, Northline Goods, or Fieldnote assessment.
+- A commercially released Harbor, Northline Goods, or Fieldnote assessment.
+- Phase 7C rendering repairs, stronger AI recommendations, Harbor and Northline complete blueprints, an unseen-business benchmark, and a controlled human-customer pilot.
 
 ## Decisions
 
-- `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0018-phase-6t-automated-playbooks.md`
+- `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0019-phase-7b-accepted-handoff.md`
 - Assessment prices in the spec are hypotheses. One-time fees are not MRR.
 - The golden Harbor pack is a quality reference. The generator must not import it.
 
@@ -126,7 +129,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of the Phase 7B Fieldnote blueprint in `docs/assessment/phase-7b/fieldnote-blueprint/`, the independent 89/100 review, and the remaining deficiencies. Do not regenerate Harbor or Northline complete blueprints. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release customer reports. Do not merge without owner approval.
+A new coding session starts Phase 7C from `docs/assessment/PHASE_7C_HANDOFF.md` and `docs/assessment/PHASE_7C_START_PROMPT.md`. This closeout does not implement Phase 7C. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release customer reports. Do not merge without owner approval.
 
 ## Checks
 

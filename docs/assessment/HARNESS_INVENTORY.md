@@ -1,6 +1,6 @@
 # Harness inventory
 
-Current assessment status is in `docs/assessment/PHASE_6S_HANDOFF.md`. `scripts/verify-native.sh` now also runs the intelligence, assessment-intelligence, senior-advisor, and Checkpoint D render checks. The rows below are the 18 Dec 2026 harness audit. Live Harbor reports have since been generated and rejected. The best rejected generated Harbor score is 80/100. Checkpoint D scored 73/100. A model key can be present while spend remains unauthorized, and `verify-assessment-release.js` still exits 1.
+Current assessment status is in `docs/assessment/PHASE_7C_HANDOFF.md`. Historical Phase 6S status remains in `docs/assessment/PHASE_6S_HANDOFF.md`. `scripts/verify-native.sh` now also runs the intelligence, assessment-intelligence, playbook, and blueprint checks. The rows below are the 18 Dec 2026 harness audit. Later playbook and blueprint scores are recorded in the Phase 7C handoff. The Fieldnote Phase 7B complete blueprint scored 89/100. Commercial release is not approved. A model key can be present while spend remains unauthorized, and `verify-assessment-release.js` still exits 1.
 
 Audit date: 18 Dec 2026 (Europe/Rome), on the assessment-harness branch. This compares the installed repository with `Influzer-AI-Engineering-Harness` and `Harbor-Ledger-Golden-Engineering-Pack`. Working checks were left in place.
 

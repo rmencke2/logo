@@ -15,3 +15,5 @@ How they relate:
 - Golden presentation maps onto engine presentation. The engine weight is smaller, so a readable report cannot carry a weak commercial or evidence score.
 
 A critical factual, financial, security, or mandatory-constraint failure still overrides the total. `independent` stays false until a person who did not author the run reviews it.
+
+Playbook scores use `docs/assessment/PLAYBOOK_QUALITY_STANDARD.md` and are not comparable to this complete-assessment score. The Fieldnote Phase 7B complete blueprint scored 89/100 on this rubric. Harbor 84, Northline 80, and Fieldnote support 83 are playbook scores. Do not change these weights, floors, or automatic-failure conditions to make a packet pass.
