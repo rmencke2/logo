@@ -32,4 +32,10 @@ Release verification remained blocked. Blockers included `model_evaluation_uncon
 
 Native verification rewrote `docs/assessments/internal-qa/harbor-mock*` files. Those files were restored and were not committed.
 
-A second run on the handoff documentation commit is recorded below after that commit exists.
+## Second run
+
+Tested commit: `303e2d228cf07f7d23bcfa454d05e1647a455478`. Started `2026-12-20T16:25:02Z` (17:25 Europe/Rome). Finished `2026-12-20T16:26:51Z` (17:26 Europe/Rome).
+
+The same commands produced the same exit codes: native, harness, playbook, commercial, completeness, generalization, blueprint, engine, and intelligence checks exited 0. Release verification exited 1. Spend checks exited 2. Harbor recompose exited 0, cost `$0`, and the markdown matched the saved packet. Native verification again rewrote the harbor-mock QA files. Those files were restored and were not committed.
+
+This verification record is itself a later documentation commit. The tested product and handoff content on `303e2d2` is the content that was checked.

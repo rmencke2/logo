@@ -39,19 +39,15 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Last verified environment
 
-Local Linux, Node v22.24.0, 20 Dec 2026, about 14:45 Europe/Rome.
+Local Linux, Node v22.24.0, 20 Dec 2026, about 17:26 Europe/Rome. Tested commit `303e2d228cf07f7d23bcfa454d05e1647a455478`. Full command list: `docs/assessment/PHASE_7C_HANDOFF_VERIFICATION.md`.
 
 - `bash scripts/verify-native.sh` exited 0.
-- `node scripts/test-playbook-generalization.js` exited 0.
-- `node scripts/test-playbook.js` exited 0.
-- `node scripts/test-playbook-commercial.js` exited 0.
-- `node scripts/test-playbook-completeness.js` exited 0.
-- `node scripts/recompose-playbook.js --from docs/assessment/phase-6t2/harbor-ledger-supplier-bills --out /tmp/harbor-6u-regression` exited 0. Cost `$0`. Model calls `0`. The recomposed markdown matched the saved Phase 6T.2 markdown. The saved Harbor packet was not overwritten.
 - `node scripts/verify-assessment-harness.js` exited 0.
+- Playbook, commercial, completeness, generalization, blueprint, engine, and intelligence checks exited 0.
+- `node scripts/recompose-playbook.js --from docs/assessment/phase-6t2/harbor-ledger-supplier-bills --out /tmp/harbor-7c-handoff-regression-2` exited 0. Cost `$0`. Model calls `0`. The recomposed markdown matched the saved Phase 6T.2 markdown.
 - `node scripts/verify-assessment-release.js` exited 1.
-- `scripts/generate-playbook.js` exited 2 when `ASSESSMENT_ALLOW_MODEL_SPEND` was unset. No model call was made.
-- The Phase 6T.1 Harbor generation cost `$0.4748` and latency `258472` ms. The previous Phase 6T generation cost `$0.3036` and latency `253615` ms.
-- Phase 6U Fieldnote generation recorded `$0.3273` and latency `205439` ms. Northline repair cost `$0.1459` is recorded. The Northline first-call cost was not written because that run failed before the manifest.
+- Playbook and blueprint generation exited 2 when `ASSESSMENT_ALLOW_MODEL_SPEND` was unset. No model call was made.
+- The Phase 7B sales-note generation cost `$0.372` and latency `231549` ms. Blueprint assembly cost `$0` and latency `34` ms.
 
 `ASSESSMENT_MODEL_API_KEY` was present in the environment and was not printed. Production credentials were not read.
 
