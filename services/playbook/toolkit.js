@@ -46,21 +46,58 @@ function syntheticDocuments(record) {
 </body></html>`;
 }
 
+function billRegister() {
+  const header = 'company,source_reference,vendor,bill_number,bill_date,amount,document_type,duplicate_check,approved_by,bill_id,notes';
+  const blank = header.split(',').map(() => '').join(',');
+  return [
+    '# Purpose: record each supplier bill separately from receipts before upload or typing.',
+    header,
+    blank,
+    blank,
+    blank,
+    blank,
+  ].join('\n');
+}
+
 function measurementCsv(record) {
   const fields = record.measurement_toolkit?.log_fields || record.measurement_toolkit?.log_columns;
   const header = Array.isArray(fields) && fields.length
     ? ['date', 'phase', ...fields.map((field) => String(field).toLowerCase().replace(/[^a-z0-9]+/g, '_'))]
-    : ['date', 'phase', 'item_id', 'minutes_to_ready', 'fields_corrected', 'exception_reason', 'approved_by_person', 'wrong_outcome', 'notes'];
+    : ['date', 'phase', 'item_id', 'document_type', 'minutes_to_ready', 'fields_corrected', 'exception_reason', 'approved_by_person', 'wrong_outcome', 'notes'];
+  const metrics = (record.measurement_toolkit?.metrics || ['hours per bill', 'exception rate', 'days to post', 'review time per document', 'extraction correction rate', 'control breaches'])
+    .map((metric) => (typeof metric === 'string' ? metric : `${metric.name}: ${metric.definition || ''}`.trim()));
   const blank = header.map(() => '').join(',');
-  return [header.join(','), blank, blank, blank, blank].join('\n');
+  return [
+    `# Purpose: time supplier-bill work separately from receipts and record control results.`,
+    ...metrics.map((metric) => `# Metric: ${metric}`),
+    header.join(','),
+    blank,
+    blank,
+    blank,
+    blank,
+  ].join('\n');
+}
+
+function checklistLine(item) {
+  if (typeof item === 'string') return item;
+  const owner = item.owner ? `${item.owner}: ` : '';
+  const task = item.task || item.step || item.action || '';
+  const done = item.done_when ? ` Done when: ${item.done_when}` : '';
+  return `${owner}${task}${done}`.trim();
 }
 
 function checklist(record) {
-  const rawSteps = record.configuration_guidance?.steps || record.implementation_checklist || [];
-  const steps = (Array.isArray(rawSteps) ? rawSteps : [])
-    .map((item) => `- [ ] ${typeof item === 'string' ? item : item.step || item.action || JSON.stringify(item)}`);
+  const rawSteps = record.implementation_checklist || record.configuration_guidance?.steps || [];
+  const steps = (Array.isArray(rawSteps) ? rawSteps : []).map((item) => `- [ ] ${checklistLine(item)}`);
+  const procedures = (record.implementation_facts || []).flatMap((item) => [
+    `- [ ] ${item.product}: ${item.menu_or_configuration_path || item.supported_operation}`,
+    ...(item.setup_instructions || []).map((step) => `  - [ ] ${step}`),
+    `- [ ] Confirm expected result: ${item.expected_result}`,
+  ]);
   return [
-    `# Configuration checklist`,
+    '# Configuration checklist',
+    '',
+    'Purpose: give the bookkeeper and account owner the next setup actions without opening raw playbook JSON.',
     '',
     `Opportunity: ${record.opportunity_id}`,
     `Decision: ${record.strategy?.decision || ''}`,
@@ -68,8 +105,14 @@ function checklist(record) {
     'Use a non-production account named by the owner. Keep consequential actions behind a person.',
     '',
     ...(steps.length ? steps : ['- [ ] Record the current plan and confirm the human approval step']),
-    record.configuration_guidance?.documented_path ? `- [ ] Follow the documented path: ${record.configuration_guidance.documented_path.path}` : '',
-    ...(record.commercial_decision_record?.mandatory_compatibility_constraints || []).map((item) => `- [ ] Check restriction: ${item.product} — ${item.documented_restriction}`),
+    '',
+    '## Documented product steps',
+    '',
+    ...(procedures.length ? procedures : ['- [ ] No documented menu path was retrieved. Do not invent one.']),
+    '',
+    '## Restrictions',
+    '',
+    ...(record.commercial_decision_record?.mandatory_compatibility_constraints || []).map((item) => `- [ ] ${item.product}: ${item.documented_restriction}`),
     '',
     '## Stop',
     '',
@@ -87,12 +130,16 @@ function demoQuestions(record) {
     '',
     `Products in this playbook: ${products.join(', ') || (record.commercial_decision_record?.applicable_product_options || []).map((item) => item.product).join(', ') || 'current software and named alternatives'}`,
     '',
+    'Purpose: record account results during a supervised demonstration. A marketing claim is not an account result.',
+    '',
     '1. Can the product complete the required capability after a person reviews the result?',
-    '2. What happens to the wrong document, ticket, or record type?',
+    '2. What happens to a sales invoice, paid receipt, duplicate, or wrong-company document?',
     '3. Can automatic post, send, refund, or publish stay off?',
     '4. Which plan or edition is required? Record any documented Simple Start or equivalent restriction.',
-    `5. What published price, credit, or seat rule applies, and what still needs a written quote? ${(record.commercial_information?.canonical_narrative || []).slice(0, 3).join(' ')}`,
-    '6. Can a trial run without a paid subscription?',
+    '5. What published price, credit, or seat rule applies, and what still needs a written quote?',
+    ...(record.deliverable_completeness?.commercial_rows || []).map((item) => `- ${item.product}: ${[(item.plans || []).map((plan) => String(plan).replace(/\.$/, '')).join('; '), (item.add_ons || []).length ? `Published add-ons, not the core price: ${(item.add_ons || []).join('; ')}` : ''].filter(Boolean).join('. ')}`),
+    '6. Can a trial run without a paid subscription? Record the published trial terms:',
+    ...(record.deliverable_completeness?.commercial_rows || []).map((item) => `- ${item.product}: ${item.trial || 'trial terms not stated on the retrieved page'}`),
     '7. What data leaves the business, and where is it stored?',
     '',
   ].join('\n');
@@ -104,21 +151,23 @@ function quoteRequest(record) {
     '',
     `Subject: Quote for ${record.company_name} — ${record.opportunity_id}`,
     '',
-    `We are evaluating ${record.opportunity_id}. A person must approve every consequential action.`,
+    'Purpose: request the unpublished practice or deployment price. Do not send this until the customer facts needed for a quote are known.',
+    '',
+    `We are evaluating ${record.opportunity_id} for ${record.company_name}. A person must approve every consequential action.`,
     '',
     'Please quote:',
     '',
-    '1. Plan name and monthly price',
+    '1. Applicable plan name and monthly price for this customer segment',
     '2. Minimum seats, clients, or usage',
-    '3. Included volume',
+    '3. Included document volume and line-item extraction rules',
     '4. Required add-ons',
     '5. Trial length and whether a card is required',
-    '6. Whether the required approval control can stay on',
+    '6. Whether unpaid-bill publish and human review can stay on for the customer QuickBooks Online plan',
     '7. Contract term, cancellation, and taxes',
     '',
     'A published business-plan price is not a substitute for this quote.',
     '',
-    `Unknown customer facts: ${(record.clarification_questions || []).map((item) => item.question).join(' | ')}`,
+    'Leave client count, plan, and volume blank until the customer confirms them. Do not invent those answers.',
     '',
   ].join('\n');
 }
@@ -127,6 +176,13 @@ function goRules(record) {
   const raw = record.go_no_go;
   if (Array.isArray(raw)) return raw.map((item) => String(item));
   if (raw && typeof raw === 'object') {
+    const labeled = [
+      raw.go_for_controlled_pilot && `Go for a controlled pilot: ${raw.go_for_controlled_pilot}`,
+      raw.go_to_continue && `Go to continue: ${raw.go_to_continue}`,
+      raw.no_go && `No-go: ${raw.no_go}`,
+      raw.purchase_gate && `Purchase gate: ${raw.purchase_gate}`,
+    ].filter(Boolean);
+    if (labeled.length) return labeled;
     const values = raw.go_for_limited_customer_approved_use_only_if || raw.rules || raw.proposed_expansion_thresholds;
     if (Array.isArray(values)) return values.map((item) => String(item));
     if (typeof values === 'string') return values.split(/;|\n/).map((item) => item.trim()).filter(Boolean);
@@ -136,7 +192,7 @@ function goRules(record) {
 
 function goNoGo(record) {
   const tests = (Array.isArray(record.pilot_test_suite) ? record.pilot_test_suite : []).map((item) => {
-    const label = typeof item === 'string' ? item : [item.id, item.pass || item.expected || item.test || item.name || item.action || item.setup].filter(Boolean).join(': ');
+    const label = typeof item === 'string' ? item : [item.id, item.test || item.setup, item.pass || item.expected].filter(Boolean).join(': ');
     return `| ${label} | | | |`;
   });
   return [
@@ -180,34 +236,143 @@ function operatingTemplate(record) {
 function selectAssets(record) {
   const assets = [];
   const kind = opportunityKind(record);
+  const csv = measurementCsv(record);
+  const checklistBody = checklist(record);
+  const goBody = goNoGo(record);
   assets.push({ id: 'synthetic-pilot-documents', file: 'synthetic-pilot-documents.html', body: syntheticDocuments(record) });
-  assets.push({ id: 'measurement-worksheet', file: 'measurement-worksheet.csv', body: measurementCsv(record) });
-  assets.push({ id: 'configuration-checklist', file: 'configuration-checklist.md', body: checklist(record) });
-  assets.push({ id: 'go-no-go-worksheet', file: 'go-no-go-worksheet.md', body: goNoGo(record) });
+  if (kind === 'documents') {
+    const register = billRegister();
+    assets.push({ id: 'bill-register', file: 'bill-register.csv', body: register });
+    assets.push({ id: 'bill-register-html', file: 'bill-register.html', body: csvToHtml('Bill register', register, 'bill-register.csv') });
+  }
+  assets.push({ id: 'measurement-worksheet', file: 'measurement-worksheet.csv', body: csv });
+  assets.push({ id: 'measurement-worksheet-html', file: 'measurement-worksheet.html', body: csvToHtml('Measurement worksheet', csv) });
+  assets.push({ id: 'configuration-checklist', file: 'configuration-checklist.md', body: checklistBody });
+  assets.push({ id: 'configuration-checklist-html', file: 'configuration-checklist.html', body: markdownToHtml('Configuration checklist', checklistBody) });
+  assets.push({ id: 'go-no-go-worksheet', file: 'go-no-go-worksheet.md', body: goBody });
+  assets.push({ id: 'go-no-go-worksheet-html', file: 'go-no-go-worksheet.html', body: markdownToHtml('Go / no-go worksheet', goBody) });
   if ((record.product_comparisons || []).length) {
-    assets.push({ id: 'product-demo-questionnaire', file: 'product-demo-questionnaire.md', body: demoQuestions(record) });
+    const demo = demoQuestions(record);
+    assets.push({ id: 'product-demo-questionnaire', file: 'product-demo-questionnaire.md', body: demo });
+    assets.push({ id: 'product-demo-questionnaire-html', file: 'product-demo-questionnaire.html', body: markdownToHtml('Product demonstration questionnaire', demo) });
   }
   if (needsQuote(record)) {
-    assets.push({ id: 'vendor-quotation-request', file: 'vendor-quotation-request.md', body: quoteRequest(record) });
+    const quote = quoteRequest(record);
+    assets.push({ id: 'vendor-quotation-request', file: 'vendor-quotation-request.md', body: quote });
+    assets.push({ id: 'vendor-quotation-request-html', file: 'vendor-quotation-request.html', body: markdownToHtml('Vendor quotation request', quote) });
   }
   if (kind === 'support' || kind === 'notes') {
-    assets.push({ id: 'operating-template', file: 'operating-template.md', body: operatingTemplate(record) });
+    const operating = operatingTemplate(record);
+    assets.push({ id: 'operating-template', file: 'operating-template.md', body: operating });
+    assets.push({ id: 'operating-template-html', file: 'operating-template.html', body: markdownToHtml('Operating template', operating) });
   }
   return assets;
 }
 
-function toolkitIndex(record, assets) {
-  const items = assets.map((asset) => `<li><a href="${asset.file}">${asset.file}</a></li>`).join('\n');
+function markdownToHtml(title, markdown) {
+  const lines = String(markdown || '').split('\n');
+  const parts = [];
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    if (/^\|/.test(line)) {
+      const table = [];
+      while (index < lines.length && /^\|/.test(lines[index])) {
+        table.push(lines[index]);
+        index += 1;
+      }
+      const rows = table.filter((row) => !/^\|\s*-/.test(row)).map((row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim()));
+      if (rows.length) {
+        const head = rows[0].map((cell) => `<th>${escapeHtml(cell)}</th>`).join('');
+        const bodyRows = rows.slice(1).map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+        parts.push(`<table><thead><tr>${head}</tr></thead><tbody>${bodyRows}</tbody></table>`);
+      }
+      continue;
+    }
+    if (/^# /.test(line)) parts.push(`<h1>${escapeHtml(line.slice(2))}</h1>`);
+    else if (/^## /.test(line)) parts.push(`<h2>${escapeHtml(line.slice(3))}</h2>`);
+    else if (/^- \[ \] /.test(line)) parts.push(`<p class="check"><label><input type="checkbox"> ${escapeHtml(line.slice(6))}</label></p>`);
+    else if (/^  - \[ \] /.test(line)) parts.push(`<p class="check nested"><label><input type="checkbox"> ${escapeHtml(line.slice(8))}</label></p>`);
+    else if (/^- /.test(line)) {
+      const items = [];
+      while (index < lines.length && /^- /.test(lines[index]) && !/^- \[ \] /.test(lines[index])) {
+        items.push(`<li>${escapeHtml(lines[index].slice(2))}</li>`);
+        index += 1;
+      }
+      parts.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+    else if (line.trim()) parts.push(`<p>${escapeHtml(line).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')}</p>`);
+    index += 1;
+  }
+  const body = parts.join('\n');
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(record.company_name)} implementation toolkit</title></head>
-<body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1,h2{font-family:sans-serif} .check{margin:4px 0} .nested{margin-left:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main>${body}<p><a href="index.html">Back to the toolkit index</a></p></main></body></html>`;
+}
+
+function csvToHtml(title, csv, downloadFile = 'measurement-worksheet.csv') {
+  const rows = String(csv || '').split('\n');
+  const comments = rows.filter((line) => line.startsWith('#')).map((line) => `<p>${escapeHtml(line.replace(/^#\s*/, ''))}</p>`).join('');
+  const tableRows = rows.filter((line) => line && !line.startsWith('#')).map((line, index) => {
+    const cells = line.split(',').map((cell) => `<${index === 0 ? 'th' : 'td'}>${escapeHtml(cell)}</${index === 0 ? 'th' : 'td'}>`).join('');
+    return `<tr>${cells}</tr>`;
+  }).join('');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:980px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;height:28px}
+</style></head>
+<body><main><h1>${escapeHtml(title)}</h1>${comments}<table>${tableRows}</table>
+<p><a href="${downloadFile}">Download the CSV worksheet</a></p>
+<p><a href="index.html">Back to the toolkit index</a></p></main></body></html>`;
+}
+
+function toolkitIndex(record, assets) {
+  const purposes = {
+    'synthetic-pilot-documents.html': 'Labeled synthetic files for a non-production classification and upload test.',
+    'bill-register.html': 'Record each supplier bill separately from receipts before any upload.',
+    'bill-register.csv': 'Download the blank bill register.',
+    'measurement-worksheet.html': 'Time the baseline and candidate workflows and record exceptions.',
+    'measurement-worksheet.csv': 'Download the blank measurement log.',
+    'configuration-checklist.html': 'Complete the documented setup and restriction checks.',
+    'configuration-checklist.md': 'Markdown copy of the setup and restriction checks.',
+    'go-no-go-worksheet.html': 'Record pass, fail, or hold against the pilot tests.',
+    'go-no-go-worksheet.md': 'Markdown copy of the go, no-go, and hold criteria.',
+    'product-demo-questionnaire.html': 'Capture account evidence during a product demonstration.',
+    'product-demo-questionnaire.md': 'Markdown copy of the demonstration questions.',
+    'vendor-quotation-request.html': 'Request an unpublished practice or deployment quote.',
+    'vendor-quotation-request.md': 'Markdown copy of the quotation request.',
+    'operating-template.html': 'Run the daily human-approval loop.',
+  };
+  const visible = assets.filter((asset) => purposes[asset.file]);
+  const items = visible.map((asset) => `<li><a href="${asset.file}">${asset.file}</a> — ${purposes[asset.file]}</li>`).join('\n');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(record.company_name)} implementation toolkit</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1{font-family:sans-serif} li{margin:0 0 8px}
+</style></head>
+<body><main>
 <h1>${escapeHtml(record.company_name)} implementation toolkit</h1>
 <p>These files belong to the ${escapeHtml(record.opportunity_id)} playbook. Synthetic documents are labeled synthetic.</p>
 <p>Decision: ${escapeHtml(record.strategy?.decision || '')}</p>
 <ul>
 ${items}
 </ul>
-</body></html>`;
+</main></body></html>`;
 }
 
 function generateToolkit(record) {

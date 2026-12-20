@@ -8,6 +8,7 @@ const CATALOG = Object.freeze([
       { url: 'https://www.autoentry.com/pricing', role: 'pricing', question: 'Published AutoEntry credit plans' },
       { url: 'https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software', role: 'supporting', question: 'AutoEntry review before publish' },
       { url: 'https://help.autoentry.com/en/articles/1635807-what-version-of-quickbooks-online-does-autoentry-work-with', role: 'restriction', question: 'AutoEntry QuickBooks plan restrictions' },
+      { url: 'https://help.autoentry.com/en/articles/1312900-sign-up-for-autoentry-free-trial', role: 'supporting', question: 'AutoEntry free trial terms' },
     ],
   },
   {

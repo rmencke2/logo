@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration checklist</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1,h2{font-family:sans-serif} .check{margin:4px 0} .nested{margin-left:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main><h1>Configuration checklist</h1>
+<p>Purpose: give the bookkeeper and account owner the next setup actions without opening raw playbook JSON.</p>
+<p>Opportunity: supplier-bills</p>
+<p>Decision: Start a no-purchase native QuickBooks Online validation and establish the improved manual process as the baseline and fallback. Keep all purchase recommendations conditional.</p>
+<p>Use a non-production account named by the owner. Keep consequential actions behind a person.</p>
+<p class="check"><label><input type="checkbox"> Bookkeeper: Create the restricted bill register from the toolkit and time actual intake, entry, review and rework separately for bills and receipts. Done when: A supplier-bill-only baseline can be separated from the mixed labor figure.</label></p>
+<p class="check"><label><input type="checkbox"> Account owner: Record the intended company, subscription and tested roles. Arrange an authorized non-production test location or stop at inspection. Done when: The route can be inspected without risking live accounting data.</label></p>
+<p class="check"><label><input type="checkbox"> Bookkeeper and authorized poster: Prepare an unpaid supplier bill, outgoing sales invoice, paid receipt, duplicate, unreadable scan and unknown-vendor case for controlled use. Done when: Each test item has an expected type and result before upload.</label></p>
+<p class="check"><label><input type="checkbox"> Authorized poster: Use the native Bills route, check for no posting before approval, then save one approved unpaid test Bill and reconcile it to the source. Done when: Before/after evidence and the Bill reference show the review hold and correct transaction type.</label></p>
+<p class="check"><label><input type="checkbox"> Account owner: If a specialist is needed, apply the plan branch, inspect settings, confirm a supported no-code setup and run the specialist tests without a live connection. Done when: The actual test plan, required permissions, hold behavior and correct destination are documented.</label></p>
+<p class="check"><label><input type="checkbox"> Account owner and bookkeeper: Review time, controls, exception results, scope and purchase constraints with the go/no-go criteria. Done when: The next documented decision is continue the incumbent pilot, evaluate the next eligible route, or stay manual.</label></p>
+<h2>Documented product steps</h2>
+<p class="check"><label><input type="checkbox"> QuickBooks Online: All apps → Expenses &amp; Bills → Bills → Add bill → Upload from computer</label></p>
+<p class="check nested"><label><input type="checkbox"> Open the intended QuickBooks Online company.</label></p>
+<p class="check nested"><label><input type="checkbox"> Go to All apps, then Expenses &amp; Bills, then Bills.</label></p>
+<p class="check nested"><label><input type="checkbox"> From the Add bill dropdown, select Upload from computer.</label></p>
+<p class="check nested"><label><input type="checkbox"> Upload one PDF, JPEG, JPG, GIF, or PNG bill.</label></p>
+<p class="check nested"><label><input type="checkbox"> Review and verify the suggested fields before a person saves the bill.</label></p>
+<p class="check nested"><label><input type="checkbox"> Open the For review tab for uploaded bills and confirm no bill is saved before approval.</label></p>
+<p class="check nested"><label><input type="checkbox"> After approval, the authorized person selects Save and Close.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: A reviewable unpaid bill draft. No accounts-payable row exists until a person saves it.</label></p>
+<p class="check"><label><input type="checkbox"> AutoEntry: AutoEntry Purchases folder → Inbox review → Publish</label></p>
+<p class="check nested"><label><input type="checkbox"> Visit the AutoEntry sign-up page and click Try for Free. The official help page says no credit card is required to start the trial.</label></p>
+<p class="check nested"><label><input type="checkbox"> Upload the purchase invoice to the AutoEntry Purchases folder, or use the company email-in address if that path is already approved.</label></p>
+<p class="check nested"><label><input type="checkbox"> If line items are required, enable Capture line items before upload.</label></p>
+<p class="check nested"><label><input type="checkbox"> Wait until the item appears for review. Do not publish from an unattended setting.</label></p>
+<p class="check nested"><label><input type="checkbox"> Review the extracted fields in the Inbox against the source document.</label></p>
+<p class="check nested"><label><input type="checkbox"> Code vendor, category, and tax.</label></p>
+<p class="check nested"><label><input type="checkbox"> A person selects Publish only after review. Leave auto-publish off.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: A reviewed purchase invoice published only after a person acts.</label></p>
+<p class="check"><label><input type="checkbox"> Dext: Costs inbox → open the item → Publish to = Bill → Publish</label></p>
+<p class="check nested"><label><input type="checkbox"> If a practice trial is needed, start the published 14-day trial from the Dext practice pricing page. Do not treat a trial as a purchase.</label></p>
+<p class="check nested"><label><input type="checkbox"> Open the item in the Costs inbox.</label></p>
+<p class="check nested"><label><input type="checkbox"> Set Publish to as Bill.</label></p>
+<p class="check nested"><label><input type="checkbox"> A person selects Publish only after review.</label></p>
+<p class="check nested"><label><input type="checkbox"> Confirm the item appears in QuickBooks Online as a bill waiting to be paid.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: One unpaid bill waiting to be paid, created only after a person publishes.</label></p>
+<p class="check"><label><input type="checkbox"> Hubdoc: Held later. Do not start a write-enabled trial until a hold setting is shown.</label></p>
+<p class="check nested"><label><input type="checkbox"> Do not connect Hubdoc for ledger writes while automatic publish remains the documented behavior.</label></p>
+<p class="check nested"><label><input type="checkbox"> If a hold setting is later shown, prove that a pending item causes no ledger change before any publish test.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: No Hubdoc ledger write during the current pilot.</label></p>
+<h2>Restrictions</h2>
+<p class="check"><label><input type="checkbox"> AutoEntry: Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill.</label></p>
+<p class="check"><label><input type="checkbox"> Dext: Simple Start cannot publish an unpaid bill. A paid-expense publish is not an unpaid supplier bill.</label></p>
+<p class="check"><label><input type="checkbox"> Hubdoc: The page documents automatic publish. A person must still hold every ledger write.</label></p>
+<h2>Stop</h2>
+<p class="check"><label><input type="checkbox"> Stop the affected path immediately on an unapproved ledger write, incorrect company, automatic send, refund or payment, or inability to confirm a hold before posting. Do not start a write-enabled specialist test without controlled access, and do not purchase or upgrade from this plan.</label></p><p><a href="index.html">Back to the toolkit index</a></p></main></body></html>
