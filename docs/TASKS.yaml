@@ -1,11 +1,51 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7B Fieldnote blueprint. Commercial release is not approved.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7C handoff. Phase 7C is not implemented. Commercial release is not approved.
 tasks:
+  - id: PHASE-7C-HANDOFF
+    title: Prepare the Phase 7C engineering handoff after Phase 7B acceptance
+    depends_on: [PHASE-7B]
+    owner: lead
+    status: review
+    acceptance:
+      - The handoff records the branch stack, accepted Phase 7B commit, and the start branch for the next session
+      - Frozen benchmarks, remaining deficiencies, costs, and approved Phase 7C direction are documented
+      - START_HERE.md points at docs/assessment/PHASE_7C_HANDOFF.md
+      - Phase 7C implementation is not started
+      - The $49 price, 85/100 gate, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7C_HANDOFF.md
+      - docs/assessment/PHASE_7C_START_PROMPT.md
+      - docs/assessment/PHASE_7C_HANDOFF_VERIFICATION.md
+    blockers:
+      - Owner review of the handoff
+    notes: >
+      Phase 7B is accepted as an internal quality milestone at 89/100. Commercial release is not approved.
+      Do not merge without owner approval. Do not deploy or enable live billing.
+
+  - id: PHASE-7C
+    title: Repair blueprint rendering, strengthen AI recommendations, and generalize complete blueprints
+    depends_on: [PHASE-7C-HANDOFF]
+    owner: lead
+    status: pending
+    acceptance:
+      - Common blueprint rendering and composition repairs are implemented without dropping playbook content
+      - AI solution recommendations are more specific without enabling unverified products
+      - Adaptive customer clarification keeps unknown facts unknown until the customer supplies them
+      - Complete Harbor and Northline blueprints and one unseen-business benchmark are generated
+      - Independent commercial evaluation uses the unchanged complete-assessment rubric
+      - The 85/100 gate, $49 price, and spend controls stay unchanged
+    evidence: []
+    blockers:
+      - Phase 7C has not started
+    notes: >
+      Approved default opportunity materiality threshold is 20% of confirmed modeled business value, with exceptions
+      for strategically important opportunities and inexpensive quick wins. The threshold does not authorize invented value.
+
   - id: PHASE-7B
     title: Improve Fieldnote buyer value, AI solution design, and blueprint completeness
     depends_on: [PHASE-7A]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Root-cause analysis records why the 7A packet was not a commercially acceptable product
       - Sales notes receive a detailed playbook with researched HubSpot and comparison options
@@ -22,12 +62,12 @@ tasks:
       - docs/assessment/PHASE_7B_BEFORE_AFTER.md
       - docs/assessment/PHASE_7B_RESULTS.md
       - docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md
-    blockers:
-      - Owner review
+    blockers: []
     notes: >
-      Fieldnote remains the only full-blueprint benchmark. Sales-note generation cost $0.372 under the $3 ceiling.
-      Blueprint assembly used deterministic composition at $0. Pass-1 independent review scored 83/100 and failed the gate.
-      Pass-2 independent review of the repaired packet scored 89/100 and passed the numeric gate. Commercial release is not approved.
+      Owner accepted Phase 7B as an internal quality milestone. Fieldnote remains the only full-blueprint benchmark.
+      Sales-note generation cost $0.372 under the $3 ceiling. Blueprint assembly used deterministic composition at $0.
+      Pass-1 independent review scored 83/100 and failed the gate. Pass-2 independent review of the repaired packet
+      scored 89/100 and passed the numeric gate. Commercial release is not approved.
 
   - id: PHASE-7A
     title: Assemble one complete Fieldnote AI Business Blueprint

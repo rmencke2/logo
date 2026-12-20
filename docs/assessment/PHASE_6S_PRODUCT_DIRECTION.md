@@ -1,6 +1,8 @@
 # Phase 6S product direction
 
-Date: 20 Dec 2026, Europe/Rome. Status: owner direction for the next phase. Not an implementation claim.
+Historical record. Current commercial direction is in `docs/assessment/PHASE_7C_HANDOFF.md`. This file is preserved so later agents can see the Phase 6S decision. Do not treat the Phase 6S next-validation section as the current task.
+
+Date: 20 Dec 2026, Europe/Rome. Status: historical owner direction. Not an implementation claim.
 
 `docs/PRODUCT_SPEC.md` remains the product spec for the directory, catalog, and commercial platform. `docs/assessment/MASTER_PRODUCT_SPEC.md` remains the assessment contract. This addendum records the current commercial direction. It does not weaken evidence, finance, human-approval, or release rules.
 

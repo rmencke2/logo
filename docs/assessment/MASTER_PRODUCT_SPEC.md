@@ -2,7 +2,7 @@
 
 This is the assessment contract agents must follow. `docs/PRODUCT_SPEC.md` remains the product spec for the rest of Influzer. Decisions `0008`, `0009`, and `0010` record how the current code got here. Where this file is stricter than `0009`, this file wins: a deterministic draft is not a premium assessment.
 
-Current commercial direction is in `docs/assessment/PHASE_6S_PRODUCT_DIRECTION.md`. Influzer sells the research and implementation result, not an AI-generated PDF. The `$49` price is a firm product target. Willingness to pay is not validated. Phase 6S validates one Harbor supplier-bill playbook before complete assessments resume.
+Current commercial direction is in `docs/assessment/PHASE_7C_HANDOFF.md`. Influzer sells a `$49` personalized AI Business Blueprint that eliminates hours of research, vendor comparison, experimentation, prompt engineering, and implementation preparation. It is not merely an AI-generated PDF. The `$49` price is a firm product target. Willingness to pay is not validated. Phase 7B produced the first passing complete Fieldnote blueprint at 89/100. That score is not commercial release approval. Historical Phase 6S direction remains in `docs/assessment/PHASE_6S_PRODUCT_DIRECTION.md`.
 
 ## What a premium assessment is
 

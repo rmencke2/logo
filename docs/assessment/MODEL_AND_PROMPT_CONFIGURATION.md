@@ -32,6 +32,8 @@ Cost uses the model id, not one blended rate. Standard short-context list prices
 
 For the first quality run, set `ASSESSMENT_MODEL_PROVIDER=openai`, `ASSESSMENT_MODEL_REASONING=gpt-6.3-astra`, and `ASSESSMENT_MODEL_EVALUATION=gpt-6.2-sol`. Those ids are OpenAI model ids. The live command sends `max_completion_tokens` and `reasoning_effort`. It does not send `max_tokens` or `temperature`, which these models reject.
 
+Accepted playbook and Phase 7B sales-note generations used `gpt-6.2-sol`. Higher effort did not consistently improve output. Do not treat the older `gpt-6.3-astra` suggestion as a requirement to regenerate accepted packets.
+
 Run `node scripts/run-live-assessment.js` only after `ASSESSMENT_ALLOW_MODEL_SPEND=1` and a key are present. The command exits 2 otherwise. It does not fall back to the deterministic provider. The unset cost ceiling for that command is $25, checked before each stage against that stage's full output budget. The default engine ceiling remains $3 for other callers. The live command raises the generation completion budget to 25,000 tokens and the evaluator budget to 12,000. The 180-second timeout is the client abort for one attempt.
 
 Anthropic's native API is not wired. An OpenAI-compatible gateway can be used through `ASSESSMENT_MODEL_BASE_URL`.

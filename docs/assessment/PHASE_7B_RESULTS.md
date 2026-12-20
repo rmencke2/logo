@@ -1,6 +1,6 @@
 # Phase 7B results — Fieldnote buyer value, AI solution design, and blueprint completeness
 
-Date: 20 Dec 2026, Europe/Rome. Status: owner review. Commercial release is not approved.
+Date: 20 Dec 2026, Europe/Rome. Status: owner accepted as an internal quality milestone. Commercial release is not approved. Current continuation state is `docs/assessment/PHASE_7C_HANDOFF.md`.
 
 The owner accepted Phase 7A as an engineering milestone and directed Phase 7B. The 7A Fieldnote blueprint scored 80/100 and failed the unchanged 85/100 gate. Phase 7B keeps the `$49` price, the rubric, and the safety rules unchanged. Nothing was deployed, billed, or merged. Harbor and Northline complete blueprints were not regenerated.
 
@@ -33,7 +33,7 @@ Portfolio:
 
 Combined weekly labor is `$4,560`. Base recoverable capacity is `$7,904` a month and `$94,848` a year. Recovery shares are planning assumptions: conservative 25%, base 40%, optimistic 55%. Capacity is not cash. Implementation hours are not invented. Payback is unknown. Recommended new software spend is `$0`.
 
-The proposed 20% materiality threshold remains pending owner approval. It is a research-prioritization rule. It does not invent value.
+The owner later approved the 20% materiality threshold as the Phase 7C default, with exceptions for strategically important opportunities and inexpensive quick wins. It is a research-prioritization rule. It does not invent value.
 
 ## Review
 

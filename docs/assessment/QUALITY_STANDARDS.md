@@ -24,3 +24,5 @@ Word count is recorded and is not the gate. A long generic report still fails. A
 A decision node in a workflow graph needs two outgoing edges, so a reject or exception path exists. That rule comes from the golden supplier-bill graph, which sends a "no" from approval to a manual exception queue, and it applies to every priority workflow.
 
 Do not publish a report the gate rejects. Do not weaken the gate to accept the V2 Harbor file.
+
+The Fieldnote Phase 7B complete blueprint scored 89/100 in an independent review and met every dimension floor. That numeric result is not commercial approval. `node scripts/verify-assessment-release.js` must still exit 0 before a premium assessment is approved. The assembled Phase 7B packet records `model_called: false` and `degraded_fallback: true` because composition reused saved playbooks. Those flags remain release-process facts. They do not authorize a customer release.

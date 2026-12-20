@@ -1,26 +1,31 @@
 # Start here
 
-Current assessment handoff: `docs/assessment/PHASE_6S_HANDOFF.md`.
+Current assessment handoff: `docs/assessment/PHASE_7C_HANDOFF.md`.
 
-That file is the entry point for a new coding session. It records the branch stack, exact baseline commit, pull requests #258 through #263, what is implemented, what is experimental or rejected, the Harbor score history, commercial failure causes, artifact paths, and the commands re-run on 20 Dec 2026 (Europe/Rome).
+That file is the entry point for a new coding session. It records the branch stack, exact baseline commit, pull requests, what is implemented, what is independently validated, frozen benchmarks, remaining deficiencies, approved Phase 7C direction, costs, and the commands re-run for this closeout.
+
+The executable start prompt is `docs/assessment/PHASE_7C_START_PROMPT.md`.
 
 ## Read before editing
 
 1. `AGENTS.md`
-2. `docs/assessment/PHASE_6S_HANDOFF.md`
-3. `docs/assessment/PHASE_6S_PRODUCT_DIRECTION.md`
+2. `docs/assessment/PHASE_7C_HANDOFF.md`
+3. `docs/assessment/PHASE_7C_START_PROMPT.md`
 4. `docs/PRODUCT_SPEC.md`
-5. `docs/ENGINEERING_HARNESS.md`
-6. `docs/TASKS.yaml`
-7. `docs/PROJECT_STATUS.md`
+5. `docs/assessment/MASTER_PRODUCT_SPEC.md`
+6. `docs/ENGINEERING_HARNESS.md`
+7. `docs/TASKS.yaml`
+8. `docs/PROJECT_STATUS.md`
+9. `docs/assessment/QUALITY_STANDARDS.md`
+10. `docs/assessment/COMMERCIAL_RUBRIC.md`
 
-Phase 6S has not been implemented. The next task is a Harbor Ledger supplier-bill reference playbook for owner approval. Do not regenerate complete assessments. Do not deploy. Do not enable `LIVE_BILLING`. Do not start a catalog-wide backfill.
+Phase 7B is accepted as an internal quality milestone. The Fieldnote complete blueprint scored 89/100 against the unchanged complete-assessment rubric. Commercial release is not approved. Phase 7C is not implemented. Do not deploy. Do not enable `LIVE_BILLING`. Do not start a catalog-wide backfill. Do not merge without owner approval.
 
 ## Current base
 
-Fetch `cursor/phase-6s-handoff-34b4` and start from its tip. That tip contains the Phase 6S handoff on top of product baseline `133f47962b613b73f1a12d25c1e8ad1976644cf2` from `cursor/phase-6r-senior-advisor-34b4`.
+Fetch `cursor/phase-7c-handoff-2ae6` and start from its tip. That tip contains this handoff on top of the accepted Phase 7B product commit `9af328c8c62cd56afefd315b66b99b03511fc707` from `cursor/phase-7b-blueprint-2ae6`.
 
-Do not start from `main`. `main` does not contain the unmerged intelligence and assessment stack. Do not start from rejected Phase 6 pull request #261.
+Do not start from `main`. `main` does not contain the unmerged intelligence, playbook, or blueprint stack. Do not start from Phase 6S, Phase 6T, Phase 6U, or Phase 7A. Those branches lack the accepted Phase 7B implementation. Do not start from rejected Phase 6 pull request #261.
 
 Historical handoffs remain available:
 
@@ -28,12 +33,13 @@ Historical handoffs remain available:
 - `docs/assessment/PHASE_5B_HANDOFF.md`
 - `docs/assessment/PHASE_5C_HANDOFF.md`
 - `docs/assessment/PHASE_6_HANDOFF.md`
+- `docs/assessment/PHASE_6S_HANDOFF.md`
 
 Those files describe earlier branch states. They are not the current starting point.
 
 ## Historical kickoff
 
-The harness was installed on 16 Dec 2026 (Europe/Rome). The original bootstrap tasks `BOOT-01` and `BOOT-02` are done. Their audit remains in `docs/CURRENT_STATE.md`. Later assessment phases are listed in the Phase 6S handoff. Do not treat the 16 Dec audit as the current assessment status.
+The harness was installed on 16 Dec 2026 (Europe/Rome). The original bootstrap tasks `BOOT-01` and `BOOT-02` are done. Their audit remains in `docs/CURRENT_STATE.md`. Later assessment phases are listed in the Phase 7C handoff. Do not treat the 16 Dec audit as the current assessment status.
 
 ## Owner inputs
 
