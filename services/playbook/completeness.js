@@ -102,11 +102,15 @@ function customerEvidence(pages, decision) {
     const material = cited.has(page.url)
       || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial|shopify\.com|shopify\.dev|intercom\.com|notion\.com|support\.google\.com\/mail|support\.google\.com\/a\/|knowledge\.workspace\.google\.com|onward-transfers/i.test(page.url);
     if (!material) continue;
+    if (/https:\/\/www\.hubspot\.com\/(products\/(marketing|sales|service|content|data|revenue)|pricing\/(marketing|smart-crm))\/?$/i.test(page.url)) continue;
+    const titleOnly = String(page.text || page.excerpt || '').trim().length < 40;
     kept.push({
       url: page.url,
-      claim: claimFor(page, decision),
+      claim: titleOnly && /hubspot\.com\/pricing/i.test(page.url)
+        ? 'HubSpot pricing page retrieval returned only a title and is not a price source'
+        : claimFor(page, decision),
       role: page.role || ((decision?.mandatory_compatibility_constraints || []).some((item) => item.source_url === page.url) ? 'restriction' : 'supporting'),
-      verification_status: 'documentation_retrieved',
+      verification_status: titleOnly ? 'retrieval_incomplete' : 'documentation_retrieved',
     });
   }
   const seen = new Set();
@@ -224,7 +228,8 @@ function applicableCommercialRows(decision, pages, commercial) {
     const name = /shopify\.com\/pricing/i.test(url) ? 'Shopify'
       : /intercom\.com\/pricing/i.test(url) ? 'Intercom'
         : /notion\.com\/pricing/i.test(url) ? 'Notion'
-          : null;
+          : /hubspot\.com\/products\/crm|hubspot\.com\/pricing/i.test(url) ? 'HubSpot'
+            : null;
     if (!name || known.has(name) || !(product.plans || []).length) continue;
     rows.push({
       product: name,
@@ -350,7 +355,9 @@ function decisionDiagram(decision, record, later) {
         : 'If the incumbent path fails',
       label: specialists.length
         ? 'Evaluate the specialists in the comparison order.'
-        : 'Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.',
+        : held.length
+          ? 'Stay with the improved manual process. Compared specialist options stay held unless the incumbent path fails and a later purchase review is authorized.'
+          : 'Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.',
       kind: 'alternative',
       children: specialists.map((item, index) => ({
         id: `specialist-${index + 1}`,

@@ -38,6 +38,10 @@ function productFromPage(page) {
   if (url.includes('support.google.com/mail') || url.includes('mail.google.com')) return 'Gmail';
   if (url.includes('intercom.com')) return 'Intercom';
   if (url.includes('notion.com') || url.includes('notion.so')) return 'Notion';
+  if (url.includes('hubspot.com')) return 'HubSpot';
+  if (url.includes('fireflies.ai')) return 'Fireflies';
+  if (url.includes('otter.ai')) return 'Otter';
+  if (url.includes('gong.io')) return 'Gong';
   return page?.name || 'unknown product';
 }
 
@@ -50,7 +54,7 @@ function integrationFor(product) {
 function officialRestrictionSource(page) {
   const url = String(page?.url || '');
   if (/\/community\/|\/blog\/|\/experts\//i.test(url)) return false;
-  return /^https:\/\/(help\.|support\.|www\.)?(autoentry\.com|dext\.com|hubdoc\.com|quickbooks\.intuit\.com|intuit\.com|shopify\.com|shopify\.dev|intercom\.com|notion\.com|notion\.so|google\.com)/i.test(url);
+  return /^https:\/\/(help\.|support\.|www\.|knowledge\.|developers\.)?(autoentry\.com|dext\.com|hubdoc\.com|quickbooks\.intuit\.com|intuit\.com|shopify\.com|shopify\.dev|intercom\.com|notion\.com|notion\.so|google\.com|hubspot\.com)/i.test(url);
 }
 
 function extractRestrictions(pages) {

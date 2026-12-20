@@ -116,7 +116,7 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
     spent += result.cost_usd || 0;
     calls.push({ stage: 'senior-advisor', cost_usd: result.cost_usd || 0, model: result.model, request_id: result.request_id, latency_ms: result.latency_ms || null });
     authored = result.json || {};
-    const advisorDir = opportunityId === 'supplier-bills' ? 'phase-6t' : 'phase-6u';
+    const advisorDir = opportunityId === 'supplier-bills' ? 'phase-6t' : opportunityId === 'sales-notes' ? 'phase-7b' : 'phase-6u';
     fs.mkdirSync(path.join(ROOT, 'docs', 'assessment', advisorDir), { recursive: true });
     const advisorPayload = {
       authored,

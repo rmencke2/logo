@@ -352,10 +352,13 @@ function reconcilePublishedPrices(record) {
 }
 
 function rewriteFallbackCopy(record) {
-  const rewrite = (value) => String(value || '').replace(
-    /Stay with the improved manual process until a documented specialist path exists\./g,
-    'Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.',
-  );
+  const researched = (record.commercial_decision_record?.applicable_product_options || [])
+    .some((item) => ['held_later', 'published_specialist', 'quote_specialist'].includes(item.rank_class) && item.product !== 'Improved manual process');
+  const heldCopy = 'Stay with the improved manual process. Compared specialist options stay held unless the incumbent path fails and a later purchase review is authorized.';
+  const unresearchedCopy = 'Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.';
+  const rewrite = (value) => String(value || '')
+    .replace(/Stay with the improved manual process until a documented specialist path exists\./g, researched ? heldCopy : unresearchedCopy)
+    .replace(/Stay with the improved manual process\. No specialist capability has been researched for this opportunity, so none is recommended\./g, researched ? heldCopy : unresearchedCopy);
   const walk = (value) => {
     if (typeof value === 'string') return rewrite(value);
     if (Array.isArray(value)) return value.map(walk);

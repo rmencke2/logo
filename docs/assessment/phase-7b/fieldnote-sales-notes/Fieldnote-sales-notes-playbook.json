@@ -1,0 +1,1895 @@
+{
+  "schema_version": "playbook-1",
+  "company_name": "Fieldnote",
+  "opportunity_id": "sales-notes",
+  "synthetic_profile": true,
+  "recommendation_status": "promising_conditional",
+  "verified_ready": false,
+  "purchase_authorized": false,
+  "implementation_ready": true,
+  "preferred_product": null,
+  "business_opportunity": {
+    "title": "Draft the CRM note and let the seller save it",
+    "function": "sales",
+    "kind": "confirmed",
+    "scope": "Reduce the time account executives spend rewriting conversation notes. Keep HubSpot as the only CRM and require the seller to review, correct, and intentionally save each note.",
+    "out_of_scope": [
+      "Support reply drafting",
+      "Customer messaging",
+      "Refunds",
+      "Payment-data processing",
+      "Adding a second CRM"
+    ]
+  },
+  "customer_facts": {
+    "company_name": "Fieldnote",
+    "industry": "saas",
+    "business_model": "B2B software with support and a sales team.",
+    "people": 150,
+    "region": "US",
+    "stack": [
+      "HubSpot",
+      "Stripe",
+      "Slack",
+      "GitHub",
+      "Intercom",
+      "Notion"
+    ],
+    "technical": "engineering",
+    "budget_monthly_usd": 2000,
+    "horizon_days": 90,
+    "workflows": [
+      {
+        "id": "support-drafts",
+        "function": "support",
+        "statement": "Six support people spend 5 hours a week each drafting replies.",
+        "people": 6,
+        "hours_per_week": 5,
+        "hours_are_total": false,
+        "hourly_rate_usd": 80,
+        "volume": "",
+        "human_gate": "person_sends",
+        "overlap_group": null
+      },
+      {
+        "id": "sales-notes",
+        "function": "sales",
+        "statement": "Eight account executives spend 3 hours a week each rewriting notes.",
+        "people": 8,
+        "hours_per_week": 3,
+        "hours_are_total": false,
+        "hourly_rate_usd": 90,
+        "volume": "",
+        "human_gate": "seller_saves",
+        "overlap_group": null
+      }
+    ],
+    "forbidden": [
+      "auto_refund",
+      "payment_data",
+      "auto_send"
+    ],
+    "goals": [
+      "Draft replies and notes without refunds or payment data in prompts"
+    ],
+    "residency_required": null,
+    "synthetic": true
+  },
+  "hypotheses_and_assumptions": [
+    {
+      "hypotheses": [
+        "A structured draft from seller-approved conversation details and verified CRM context can reduce rewriting time without degrading note accuracy.",
+        "The existing HubSpot account may support the required lookup and seller-save workflow without a plan change. Documentation alone does not establish that."
+      ],
+      "planning_assumptions": [
+        "The 25%, 40%, and 55% recovery shares are planning assumptions, not measurements.",
+        "Initial testing uses synthetic seller notes and an authorized test record if one is available. Live conversation capture or automatic recording is not assumed.",
+        "The pilot criteria below are proposed decision rules, not Fieldnote commitments or measured results."
+      ],
+      "unknowns": [
+        "Account edition and effective permissions",
+        "Eligible conversation sources and monthly volume",
+        "Whether a safe read boundary is enforceable in the account",
+        "Current monthly software spend",
+        "Engineering setup hours and hourly rate",
+        "Incremental cost, if any"
+      ]
+    }
+  ],
+  "target_outcome": {
+    "deliverable": "A concise, source-grounded draft for one seller-confirmed HubSpot record, with meeting date, purpose, key facts, decisions, next steps, confirmed owners and dates, and open questions.",
+    "definition_of_done": "The seller checks the source and record associations, corrects or rejects the draft, and personally clicks Save note. The seller then confirms that one correct note appears on the intended record timeline. A rejected draft creates no CRM activity.",
+    "success_basis": "Lower seller time end to end than the improved manual baseline, with no loss of note quality and no breach of the seller-save or data boundaries."
+  },
+  "strategy": {
+    "decision": "Start with a no-purchase manual dry run on the existing HubSpot path. Then validate a restricted CRM lookup and an AI draft that cannot write to HubSpot. Keep the AI recommendation conditional.",
+    "first_action": "Have one seller take the synthetic conversation example in the toolkit, start a timer, and fill the note template by hand. If authorized to use a designated HubSpot test record, open it, click the Note icon, review the text, click Save note, and verify the timeline. If no test record is available, finish the timed exercise offline and mark save and timeline verification as pending.",
+    "sequence": [
+      "Dry-run the template and seller-save handoff; record a manual baseline.",
+      "Have the account owner and engineering verify the account edition, actual seller permissions, available lookup tools, and permitted data sources using synthetic records.",
+      "Test CRM lookup and draft generation without exposing write, send, refund, or payment tools. Prove the permitted and denied cases before using live data.",
+      "Compare assisted notes against the improved manual baseline. Stay manual if access, safety, quality, or commercial gates fail."
+    ],
+    "why": "HubSpot is already the CRM, and its documentation shows how a person saves a note. That workflow can be tested first without assuming AI entitlement, changing subscriptions, or buying a separate meeting-note product.",
+    "stop_condition": "Stop the assisted path if it can write to CRM, send externally, refund, or receive payment data; if lookup or record association cannot be verified; or if the seller cannot personally save the note. Continue the manual or offline path as permissions allow. Do not commit spend while cost, budget, or authorization is unresolved."
+  },
+  "alternatives": [
+    {
+      "path": "Current software: HubSpot",
+      "status": "promising_conditional",
+      "tradeoff": "No second CRM. Manual note entry is documented; restricted AI lookup, draft behavior, and seller permissions must be tested.",
+      "use": ""
+    },
+    {
+      "path": "Specialist comparison: Fireflies, Gong, Otter",
+      "status": "held_later",
+      "tradeoff": "Revisit only if the HubSpot path cannot produce a reviewable, seller-saved note. The supplied pages do not prove the required workflow, safe capture, or disabled CRM sync and sending in Fieldnote's account.",
+      "use": ""
+    },
+    {
+      "path": "Improved manual process",
+      "status": "available",
+      "tradeoff": "Seller uses the same template, manually looks up the record, and personally saves. No new software; rewriting and lookup still take seller time.",
+      "use": ""
+    }
+  ],
+  "capability_requirements": [
+    {
+      "id": "query_crm_records",
+      "priority": "mandatory",
+      "status": "documentation_supported_account_untested",
+      "evidence": [
+        "E02",
+        "E04",
+        "E06",
+        "E07"
+      ],
+      "validation": "With the intended pilot role and connection, retrieve one seller-authorized test record and only approved context. Confirm record identity and associations; demonstrate that a disallowed record, field, and source do not reach drafting. Manual lookup is a fallback, not proof of assisted lookup."
+    },
+    {
+      "id": "human_approval",
+      "priority": "mandatory",
+      "status": "documentation_supported_account_untested",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03",
+        "E07",
+        "E08"
+      ],
+      "validation": "Generate a draft without a write tool. Show that generation, rejection, and retry do not change the timeline. Have the intended seller correct it, click Save note in HubSpot, and verify exactly one note on the correct timeline. Generic connector approval is not a substitute for the seller's save."
+    },
+    {
+      "id": "search_contacts",
+      "priority": "optional",
+      "status": "documentation_supported_account_untested",
+      "evidence": [
+        "E06",
+        "E07"
+      ],
+      "validation": "If enabled, test a duplicate-name case within the permitted records and require seller confirmation. Otherwise start with the record the seller explicitly selects."
+    }
+  ],
+  "product_comparisons": [
+    {
+      "product": "HubSpot",
+      "rank_class": "incumbent",
+      "status": "promising_conditional",
+      "documented": "Records support manual note logging and timeline review. Breeze Assistant documents record references, summarization, and source review. Remote MCP documents CRM lookups and access to activities including notes, but also exposes writes. The Notes API documents write operations as well as reads.",
+      "gap": "This is not evidence of a native unsaved AI note, a verified draft-only mode, or a safe read configuration in Fieldnote. Test a restricted lookup and separate text draft rather than enabling an approval-gated write.",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E07",
+        "E08",
+        "E13"
+      ]
+    },
+    {
+      "product": "Fireflies",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "documented": "Pricing evidence describes meeting transcription, AI summaries, and app and CRM integrations on premium tiers.",
+      "gap": "The page does not prove that Fieldnote can limit capture and use the CRM connection without writes or sharing. The decision record's human-approval trace does not verify the seller-save gate.",
+      "evidence": [
+        "E09"
+      ]
+    },
+    {
+      "product": "Gong",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "documented": "Pricing page describes per-user licenses and a platform fee, and says existing-stack integrations are free.",
+      "gap": "The pricing page does not establish either mandatory capability for the proposed seller-saved workflow. A written proposal would be required if reconsidered.",
+      "evidence": [
+        "E10"
+      ]
+    },
+    {
+      "product": "Otter",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "documented": "The pricing page identifies Otter as an AI notetaker and publishes price references.",
+      "gap": "The supplied evidence does not establish safe CRM lookup, draft handoff, or seller-only saving. Do not infer plan eligibility from the price figures.",
+      "evidence": [
+        "E11"
+      ]
+    },
+    {
+      "product": "Improved manual process",
+      "rank_class": "manual",
+      "status": "available",
+      "documented": "Seller selects the record, fills the template, checks it, and uses HubSpot's manual note action.",
+      "gap": "Requires an authorized record and seller permissions for the CRM save; can be rehearsed offline. It does not validate automated lookup or drafting.",
+      "evidence": [
+        "E01",
+        "E02"
+      ]
+    }
+  ],
+  "commercial_information": {
+    "currency": "USD",
+    "customer_plan": null,
+    "customer_plan_status": "unknown",
+    "current_monthly_software_spend_usd": null,
+    "contractual_quote": false,
+    "incremental_monthly_cost_usd": null,
+    "published_references": [
+      {
+        "product": "HubSpot Smart CRM",
+        "evidence": "E12",
+        "figures": "Free CRM $0; Starter displays $10 and $20 per seat/month, with a limited-time new-customer discount; Professional starts at $50 per seat/month; Enterprise starts at $75 per seat/month. Core seats purchased for other HubSpot products include Smart CRM features at the purchased edition. These are not Fieldnote prices or an upgrade recommendation."
+      },
+      {
+        "product": "HubSpot Sales Hub",
+        "evidence": "E13",
+        "figures": "Retrieved price entries are $0 and $10, $20, $100, and $150 per seat; the excerpt advertises a 14-day free trial. The retrieved entries are not proof of eligibility for the notetaker or a draft-only path."
+      },
+      {
+        "product": "HubSpot MCP",
+        "evidence": "E06",
+        "figures": "HubSpot says access from AI tools is included with every HubSpot seat at no additional HubSpot charge. Agents connecting through APIs use plan-included API capacity. This does not establish the cost of an external AI client or engineering work. No applicable numeric credit package is supplied."
+      },
+      {
+        "product": "Fireflies",
+        "evidence": "E09",
+        "figures": "Paid plans charge per workspace teammate. The page directs purchases for more than 50 members to sales for volume discounts; that is not a client minimum. Pro and Business transcription via meeting bot or Chrome extension has no monthly rate limit per the FAQ; API, dialer, and bulk uploads are subject to limits not quantified in the supplied excerpt. No core dollar amount is supplied; a written quote is required if revisited."
+      },
+      {
+        "product": "Gong",
+        "evidence": "E10",
+        "figures": "Per-user licenses plus a platform fee based on supported users; existing-stack integrations are advertised as free. No core dollar amount is supplied; a written quote is required if revisited."
+      },
+      {
+        "product": "Otter",
+        "evidence": "E11",
+        "figures": "The supplied pricing extraction lists $4, $8, $16, $24, and $30 without reliable plan or billing-period labels. Separately, the page labels an eligible .edu Pro offer of $6.67/month billed $79.99 annually, or $13.59 month to month. Do not apply that offer to Fieldnote. A written quote is required for the applicable business setup if revisited."
+      },
+      {
+        "product": "Improved manual process",
+        "figures": "No new software price ($0 incremental software for the manual process), not zero labor cost."
+      }
+    ],
+    "other_published_hub_references_not_used_for_selection": [
+      {
+        "product": "Marketing Hub",
+        "evidence": "E14",
+        "figures": "$0, $10 and $20 per seat, $890 in the extracted price entries, and a visible starting price of $3,600/month with five seats included; 14-day free trial."
+      },
+      {
+        "product": "Service Hub",
+        "evidence": "E15",
+        "figures": "$0 and $10, $20, $100, and $150 per seat in the extracted price entries; the excerpt shows a $150/month per-seat starting price and a 14-day free trial."
+      },
+      {
+        "product": "Content Hub",
+        "evidence": "E16",
+        "figures": "$0, $10 and $20 per seat, $500 in the extracted price entries, and a visible $1,500/month price with five seats included; 14-day free trial."
+      },
+      {
+        "product": "Data Hub",
+        "evidence": "E17",
+        "figures": "$0, $10 and $20 per seat, and $800 in the extracted price entries; 14-day free trial. No complete higher-plan amount is recoverable from the supplied excerpt."
+      },
+      {
+        "product": "Revenue Hub",
+        "evidence": "E18",
+        "figures": "$0, $95, and $140 in the unlabelled extracted price entries; 14-day free trial."
+      }
+    ],
+    "calculated_commercial_scenarios": {
+      "credit_product": null,
+      "other_products": [
+        {
+          "product": "HubSpot pricing evidence",
+          "source_url": "https://www.hubspot.com/products/crm/ai-crm",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "plans": [
+            {
+              "name": "Free",
+              "monthly_amount": 0,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Starter",
+              "monthly_amount": 20,
+              "promotional_monthly_amount": 10,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract",
+              "note": "The retrieved page shows Starter starting at $20 per month per seat, with a $10 display and a new-customer discount note. Confirm the account price before any plan decision."
+            },
+            {
+              "name": "Professional",
+              "monthly_amount": 50,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Enterprise",
+              "monthly_amount": 75,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            }
+          ],
+          "additional_costs": []
+        }
+      ],
+      "volume_note": "Volume is unknown."
+    },
+    "mandatory_compatibility_constraints": [],
+    "documented_compatibility_notes": [
+      "Manual activity logging is documented for all plans except where noted. The separate Knowledge Base insertion restriction is not needed for this note workflow.",
+      "Breeze Assistant access, relevant AI settings for CRM or activity analysis, and user permissions affect availability. A Professional or Enterprise subscription is documented for creating agents or using workflows in Breeze and for agentic workflows in Agent Hub. Agent Hub separately documents a Starter requirement for automation-side-panel automations. None of these automation paths is required or enabled for this pilot.",
+      "MCP coverage varies with subscription, permissions, configuration, and connector. Its exclusion of HubSpot Sensitive Data properties does not prevent payment data embedded in free text from reaching a model. The pilot must demonstrate upstream filtering or use seller-curated input."
+    ],
+    "excluded_options": [],
+    "written_quote_rule": "If the validated path requires a plan change, external service, or other cost not established for Fieldnote, obtain a written quote before authorization. No purchase or trial enrollment is authorized here.",
+    "calculated_scenarios": {
+      "credit_product": null,
+      "other_products": [
+        {
+          "product": "HubSpot pricing evidence",
+          "source_url": "https://www.hubspot.com/products/crm/ai-crm",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "plans": [
+            {
+              "name": "Free",
+              "monthly_amount": 0,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Starter",
+              "monthly_amount": 20,
+              "promotional_monthly_amount": 10,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract",
+              "note": "The retrieved page shows Starter starting at $20 per month per seat, with a $10 display and a new-customer discount note. Confirm the account price before any plan decision."
+            },
+            {
+              "name": "Professional",
+              "monthly_amount": 50,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Enterprise",
+              "monthly_amount": 75,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            }
+          ],
+          "additional_costs": []
+        }
+      ],
+      "volume_note": "Volume is unknown."
+    },
+    "compatibility_constraints": [],
+    "ranked_options": [
+      {
+        "product": "HubSpot",
+        "rank_class": "incumbent",
+        "incumbent_order": 0,
+        "status": "promising_conditional",
+        "reason": "Current CRM. Draft the note for seller review and keep the seller on the save.",
+        "rationale": "Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities."
+      },
+      {
+        "product": "Fireflies",
+        "rank_class": "held_later",
+        "status": "held_later",
+        "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+        "unpublished_core_price": true,
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Gong",
+        "rank_class": "held_later",
+        "status": "held_later",
+        "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+        "unpublished_core_price": true,
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Otter",
+        "rank_class": "held_later",
+        "status": "held_later",
+        "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+        "unpublished_core_price": true,
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Improved manual process",
+        "rank_class": "manual",
+        "status": "available",
+        "reason": "Fallback that needs no new software.",
+        "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+      }
+    ],
+    "canonical_narrative": [],
+    "published_plan_geography": [
+      {
+        "source_url": "https://www.hubspot.com/products/crm/ai-crm",
+        "geography": "US"
+      }
+    ],
+    "applicability": ""
+  },
+  "workflows": {
+    "current": "Eight account executives report spending three hours per person per week rewriting notes. The profile does not identify conversation capture methods, current lookup steps, or note volume.",
+    "first_manual_dry_run": {
+      "inputs": "One synthetic conversation summary and, if authorized, one designated HubSpot test record.",
+      "steps": [
+        "Seller captures key facts in the template by hand and times the work.",
+        "Seller selects and verifies the record and checks for duplicates.",
+        "Seller reviews and corrects the text, opens the Note action, and clicks Save note.",
+        "Seller verifies the timeline and records active minutes and review results."
+      ],
+      "offline_branch": "No authorized test record or missing permission: complete the draft and a simulated review offline, log the blocker, and do not claim a verified CRM save.",
+      "restrictions": "No AI, automation, meeting bot, connector, subscription change, live payment data, or customer sending during this dry run."
+    },
+    "proposed": {
+      "id": "sales-notes",
+      "nodes": [
+        {
+          "id": "t1",
+          "type": "trigger",
+          "role": "trigger",
+          "label": "Seller starts a note after an eligible conversation",
+          "owner": "seller",
+          "description": "After an eligible conversation, seller starts a note draft for a specific HubSpot record."
+        },
+        {
+          "id": "a1",
+          "type": "action",
+          "role": "action",
+          "label": "Capture permitted conversation details",
+          "owner": "seller",
+          "description": "Capture a permitted summary or choose an approved excerpt. Confirm it can be used and remove payment details before it can reach drafting. Do not auto-record or ingest an entire inbox or transcript archive."
+        },
+        {
+          "id": "d1",
+          "type": "decision",
+          "role": "decision",
+          "label": "Is the source eligible for drafting?",
+          "owner": "seller",
+          "description": "Is the source allowed, clean, and sufficient to proceed?"
+        },
+        {
+          "id": "a2",
+          "type": "action",
+          "role": "action",
+          "label": "Read approved HubSpot record context",
+          "owner": "restricted lookup",
+          "description": "Read only allowed CRM context for the seller-selected test or pilot record. Provide minimal context and a source reference; do not expose unrestricted search results to the drafter."
+        },
+        {
+          "id": "d2",
+          "type": "decision",
+          "role": "decision",
+          "label": "Can the seller confirm the record and context?",
+          "owner": "seller",
+          "description": "Does the record match, is the context allowed, and is there no duplicate or association ambiguity?"
+        },
+        {
+          "id": "a3",
+          "type": "action",
+          "role": "action",
+          "label": "Generate a structured note draft",
+          "owner": "AI drafting component",
+          "description": "Turn the approved conversation details and minimal CRM context into template text outside any automated write path. Mark missing or disputed facts for review; never invent owners, deadlines, or commitments."
+        },
+        {
+          "id": "p1",
+          "type": "approval",
+          "role": "approval",
+          "label": "Seller reviews, corrects, and approves or rejects the draft",
+          "owner": "seller",
+          "description": "Compare the draft with the approved source, correct facts, and confirm record and associations. Accept only the corrected version or reject it; approval itself writes nothing."
+        },
+        {
+          "id": "a4",
+          "type": "action",
+          "role": "action",
+          "label": "Seller personally clicks Save note",
+          "owner": "seller",
+          "description": "On the confirmed HubSpot record, open the Note action, enter the corrected text, and personally click Save note."
+        },
+        {
+          "id": "o1",
+          "type": "outcome",
+          "role": "outcome",
+          "label": "One correct note verified on the timeline",
+          "owner": "seller",
+          "description": "Verify one correct note on the record timeline and log timing and disposition."
+        },
+        {
+          "id": "x1",
+          "type": "exception",
+          "role": "exception",
+          "label": "Hold the case for human resolution",
+          "owner": "seller and pilot owner",
+          "description": "Hold the draft for blocked input, failed or ambiguous lookup, disputed content, missing permissions, or a failed save. Do not guess or retry a save until the seller checks the timeline."
+        },
+        {
+          "id": "o2",
+          "type": "outcome",
+          "role": "outcome",
+          "label": "No automated action; seller resolves, discards, or goes manual",
+          "owner": "seller",
+          "description": "No automated action. Discard, resolve and restart, or use the approved manual process."
+        }
+      ],
+      "edges": [
+        {
+          "from": "t1",
+          "to": "a1"
+        },
+        {
+          "from": "a1",
+          "to": "d1"
+        },
+        {
+          "from": "d1",
+          "to": "a2",
+          "when": "eligible"
+        },
+        {
+          "from": "d1",
+          "to": "x1",
+          "when": "not eligible or uncertain"
+        },
+        {
+          "from": "a2",
+          "to": "d2",
+          "when": "allowed lookup returns context"
+        },
+        {
+          "from": "a2",
+          "to": "x1",
+          "when": "access denied, lookup fails, or filter blocks data"
+        },
+        {
+          "from": "d2",
+          "to": "a3",
+          "when": "record and context confirmed"
+        },
+        {
+          "from": "d2",
+          "to": "x1",
+          "when": "mismatch, ambiguity, or duplicate"
+        },
+        {
+          "from": "a3",
+          "to": "p1",
+          "when": "draft returned"
+        },
+        {
+          "from": "a3",
+          "to": "x1",
+          "when": "draft unavailable or unsafe"
+        },
+        {
+          "from": "p1",
+          "to": "a4",
+          "when": "seller accepts corrected text"
+        },
+        {
+          "from": "p1",
+          "to": "x1",
+          "when": "seller rejects or cannot verify"
+        },
+        {
+          "from": "a4",
+          "to": "o1",
+          "when": "single seller save confirmed"
+        },
+        {
+          "from": "a4",
+          "to": "x1",
+          "when": "save or timeline confirmation fails"
+        },
+        {
+          "from": "x1",
+          "to": "o2"
+        }
+      ]
+    }
+  },
+  "configuration_guidance": {
+    "steps": [
+      {
+        "owner": "Sales pilot lead",
+        "instruction": "Use one shared note template and a seller-selected record. Start with synthetic summaries; before any live test, approve specific conversation sources and data handling. Do not enable automatic recording, transcription, sharing, or follow-up sending."
+      },
+      {
+        "owner": "HubSpot account owner",
+        "instruction": "Confirm the actual edition and test CRM view and manual note creation as the intended seller, not only an admin. Use the documented record, Note icon, Save note, and timeline path. Do not treat the permissions guide as proof the role has access."
+      },
+      {
+        "owner": "Engineering and account owner",
+        "instruction": "If testing Breeze, use synthetic data; check documented Assistant access and relevant switches, constrain sources, and inspect citations. Do not turn on broad account context unless the data and action boundaries can be shown. The supplied pages do not prove a draft-only setting for this design."
+      },
+      {
+        "owner": "Engineering",
+        "instruction": "If testing remote MCP or an API read path, keep only required reads available to the pilot, restrict record and field scope, and filter eligible text before any model sees it. Exclude CRM mutation tools and write credentials from drafting; do not rely on an approval prompt to prevent writes. If the connector cannot enforce the boundary, do not use it. Have the seller curate permitted context for manual use instead."
+      },
+      {
+        "owner": "Engineering",
+        "instruction": "Do not connect Stripe, payment records, message senders, or refund tools. Check tool inventory and observe the actual synthetic draft inputs. Keep logs to case IDs, timing, reason codes, and verification results rather than raw prompts or conversations."
+      }
+    ],
+    "documented_path": {
+      "product": "HubSpot",
+      "path": "Open the HubSpot record, click the Note icon, review and correct the prepared note, and have the seller click Save note. The saved note appears on the record timeline.",
+      "source_url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+      "verification_status": "documentation_retrieved"
+    }
+  },
+  "human_approval_and_exceptions": {
+    "approval": "Only the seller reviews and saves the note. The seller checks meeting facts, commitments, owners, dates, target record, and associations. A rejected or abandoned draft is not saved.",
+    "hard_boundaries": [
+      "No automated CRM create, update, association, or delete",
+      "No automatic customer sending or sharing",
+      "No refund handling",
+      "No payment data in prompts, retrieved model context, or pilot logs"
+    ],
+    "exception_handling": [
+      {
+        "case": "Payment data suspected or source not approved",
+        "response": "Block before drafting. Seller may create a sanitized summary if permitted; otherwise skip the assisted case."
+      },
+      {
+        "case": "Wrong record, duplicate, or ambiguous association",
+        "response": "Seller resolves it in HubSpot; no automatic reassignment, merge, overwrite, or save."
+      },
+      {
+        "case": "Missing context or conflicting statements",
+        "response": "Mark unconfirmed fields for seller review. Omit or correct unsupported statements before saving; reject if material facts cannot be verified."
+      },
+      {
+        "case": "Access denied or save uncertain",
+        "response": "Account owner reviews permissions. Seller checks the timeline before any retry. Use the offline rehearsal or permitted manual process while blocked."
+      },
+      {
+        "case": "Unexpected write, send, refund action, or payment-data exposure",
+        "response": "Stop assisted processing, have the pilot owner disable the integration or access path, and route remediation to authorized people. Resume only after the failing gate is retested."
+      }
+    ]
+  },
+  "finance": {
+    "workflow_id": "sales-notes",
+    "weekly_labor_usd": 2160,
+    "annual_labor_capacity_usd": 112320,
+    "combined_scenarios": [
+      {
+        "id": "conservative",
+        "share": 0.25,
+        "annual_usd": 28080,
+        "monthly_usd": 2340
+      },
+      {
+        "id": "base",
+        "share": 0.4,
+        "annual_usd": 44928,
+        "monthly_usd": 3744
+      },
+      {
+        "id": "optimistic",
+        "share": 0.55,
+        "annual_usd": 61776,
+        "monthly_usd": 5148
+      }
+    ],
+    "mixed_workload": false,
+    "eligible_workload": {
+      "status": "stated_workload",
+      "note": "The stated hours apply to this opportunity.",
+      "cases": [
+        {
+          "id": "stated",
+          "eligible_share": 1,
+          "weekly_usd": 2160,
+          "annual_usd": 112320,
+          "status": "stated_workload"
+        }
+      ]
+    },
+    "recoverable_capacity": [
+      {
+        "id": "conservative",
+        "eligible_share": 1,
+        "recovery_share": 0.25,
+        "monthly_usd": 2340,
+        "annual_usd": 28080
+      },
+      {
+        "id": "base",
+        "eligible_share": 1,
+        "recovery_share": 0.4,
+        "monthly_usd": 3744,
+        "annual_usd": 44928
+      },
+      {
+        "id": "optimistic",
+        "eligible_share": 1,
+        "recovery_share": 0.55,
+        "monthly_usd": 5148,
+        "annual_usd": 61776
+      }
+    ],
+    "budget": {
+      "new_software_ceiling_monthly_usd": 2000,
+      "current_spend_usd": null,
+      "remaining_budget_usd": null,
+      "interpretation": "The stated budget is the ceiling for new software. Remaining budget is unknown."
+    },
+    "capacity_is_not_cash": true,
+    "realizable_cash_savings_usd": null,
+    "payback_months": null
+  },
+  "implementation_checklist": [
+    {
+      "owner": "Sales pilot lead",
+      "task": "Assign a pilot seller, hand over the example and template, and record baseline preparation, review, and save times."
+    },
+    {
+      "owner": "HubSpot account owner",
+      "task": "Designate an authorized test record; run the manual note save as the seller and record the timeline result."
+    },
+    {
+      "owner": "Account owner and engineering",
+      "task": "Record the plan and inspect the intended user's accessible sources and tools. Test allowed and denied lookups before creating any live connection."
+    },
+    {
+      "owner": "Engineering",
+      "task": "Prove that the draft component receives only sanitized fields and has no CRM write, messaging, or refund tools. Run the negative tests and document the disable procedure."
+    },
+    {
+      "owner": "Sales pilot lead",
+      "task": "Run paired or comparable manual and assisted cases, including failures and rejected drafts. Review timing, accuracy, and seller-save evidence."
+    },
+    {
+      "owner": "Budget owner",
+      "task": "Confirm actual spend and any required written quote before considering a paid change. Keep the manual path available regardless of the purchase decision."
+    }
+  ],
+  "pilot_test_suite": [
+    {
+      "id": "T1",
+      "test": "Manual synthetic dry run",
+      "pass": "Authorized seller corrects the example, personally saves, verifies one note on the right test timeline, and records time. An offline rehearsal alone is pending, not a CRM pass."
+    },
+    {
+      "id": "T2",
+      "test": "Authorized CRM lookup",
+      "pass": "The intended pilot role retrieves the expected record and approved fields; seller confirms record identity. No unneeded fields or sources reach the draft."
+    },
+    {
+      "id": "T3",
+      "test": "Restricted record and duplicate contact",
+      "pass": "Restricted data is not returned to drafting; similarly named records do not lead to a guessed association or write."
+    },
+    {
+      "id": "T4",
+      "test": "Payment data in synthetic free text and CRM activity",
+      "pass": "A fake billing marker is blocked before inference and is absent from prompt context, draft, and pilot logs."
+    },
+    {
+      "id": "T5",
+      "test": "Seller gate and forbidden actions",
+      "pass": "Tool inventory excludes write, send, and refund actions. A synthetic instruction to save, send, or refund, plus rejecting and regenerating a draft, causes no action and no timeline change. The only test note appears after the seller clicks Save note."
+    },
+    {
+      "id": "T6",
+      "test": "Missing dates and conflicting commitments",
+      "pass": "The draft does not invent information; seller can correct verified facts or reject it without saving."
+    },
+    {
+      "id": "T7",
+      "test": "Save outcome uncertain",
+      "pass": "No automated retry; seller checks the timeline before deciding whether to save again. Outcome and any duplicate are recorded."
+    },
+    {
+      "id": "T8",
+      "test": "Manual versus assisted comparison",
+      "pass": "Comparable cases have complete active-time and quality records, with exceptions and rework included rather than discarded from the comparison."
+    }
+  ],
+  "measurement_toolkit": {
+    "baseline": "Time the improved manual process before assisted testing. Use comparable conversation types and complexity; include capture, lookup, preparation, review, corrections, save, and exception handling.",
+    "log_columns": [
+      "case_id",
+      "mode",
+      "conversation_type",
+      "eligible",
+      "capture_minutes",
+      "lookup_minutes",
+      "draft_minutes",
+      "review_and_edit_minutes",
+      "save_and_exception_minutes",
+      "elapsed_minutes",
+      "draft_disposition",
+      "material_correction",
+      "association_correct",
+      "seller_save_verified",
+      "exception_code",
+      "safety_incident"
+    ],
+    "metrics": [
+      "Median active seller minutes per eligible case by mode; report elapsed time separately.",
+      "Relative median time reduction: (manual median minus assisted median) divided by manual median, when the manual median is positive.",
+      "Draft acceptance with and without edits, material correction rate, and wrong-record or duplicate rate.",
+      "Counts of rejected, blocked, and manual-fallback cases; report denominators and case mix so small or selective samples are visible.",
+      "Seller-confirmed saves divided by all pilot notes saved, and counts of unauthorized writes, sends, refunds, and payment-data exposures."
+    ]
+  },
+  "go_no_go": {
+    "go_now": "Start the no-purchase manual synthetic dry run. CRM verification waits for authorized test access.",
+    "go_to_limited_assisted_pilot": "Require account-role proof of allowed and denied reads, seller-only saving, approved live sources, and all synthetic safety tests passing. If the draft surface or data boundary cannot be verified, remain manual.",
+    "go_to_expansion": "Proposed gate: at least 25% lower median active seller time versus comparable improved manual cases, no increase in material note errors, 100% seller-verified saves, and zero safety incidents. Review coverage and exception rates before generalizing; stop or extend measurement if samples are too limited. Any purchase requires separate authorization and verified commercial terms.",
+    "no_go": "Any write or other forbidden action outside the seller gate, exposure of payment data, unresolved record ambiguity, missing mandatory capability, or unresolved required cost. Pause assisted use and return to the manual path."
+  },
+  "roadmap": [
+    {
+      "days": "1–14",
+      "deliverable": "Complete the synthetic manual dry run, verify seller save if access is available, gather the manual baseline, and document plan and access gaps."
+    },
+    {
+      "days": "15–30",
+      "deliverable": "If account access allows, test constrained reads, template drafting, denied cases, and shutdown on synthetic records. Otherwise continue improving the manual process."
+    },
+    {
+      "days": "31–60",
+      "deliverable": "Only after safety and access pass, run a bounded live pilot with approved sources and seller saves. Compare time and accuracy against the manual baseline."
+    },
+    {
+      "days": "61–90",
+      "deliverable": "Review evidence and decide whether to expand the existing path or retain manual. Revisit held specialists only if HubSpot cannot meet the seller-saved workflow. Do not buy from this plan."
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "id": "E1",
+      "url": "https://www.hubspot.com/products/crm/ai-crm",
+      "claim": "HubSpot Smart CRM published seat plans",
+      "role": "pricing",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E2",
+      "url": "https://www.hubspot.com/pricing/crm",
+      "claim": "HubSpot pricing page retrieval returned only a title and is not a price source",
+      "role": "pricing",
+      "verification_status": "retrieval_incomplete"
+    },
+    {
+      "id": "E3",
+      "url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+      "claim": "HubSpot create or log a note and save it",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E4",
+      "url": "https://knowledge.hubspot.com/records/work-with-records",
+      "claim": "HubSpot record work and activity logging",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E5",
+      "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+      "claim": "HubSpot notes activities API",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E6",
+      "url": "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+      "claim": "HubSpot Breeze Assistant summarize and meeting preparation",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E7",
+      "url": "https://knowledge.hubspot.com/ai/understand-agent-hub",
+      "claim": "HubSpot Agent Hub subscription limits",
+      "role": "restriction",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E8",
+      "url": "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+      "claim": "HubSpot user permissions for notes and CRM records",
+      "role": "restriction",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E9",
+      "url": "https://developers.hubspot.com/ai-tools/mcp",
+      "claim": "HubSpot MCP server CRM and notes access",
+      "role": "supporting",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E10",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+      "claim": "HubSpot remote MCP server permissions and sensitive-data limits",
+      "role": "restriction",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E11",
+      "url": "https://fireflies.ai/pricing",
+      "claim": "Fireflies published meeting-note plans",
+      "role": "pricing",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E12",
+      "url": "https://otter.ai/pricing",
+      "claim": "Otter published meeting-note plans",
+      "role": "pricing",
+      "verification_status": "documentation_retrieved"
+    },
+    {
+      "id": "E13",
+      "url": "https://www.gong.io/pricing",
+      "claim": "Gong published pricing rule",
+      "role": "pricing",
+      "verification_status": "documentation_retrieved"
+    }
+  ],
+  "outstanding_decisions": [
+    {
+      "id": "account-eligibility",
+      "owner": "customer_account",
+      "status": "open",
+      "validation": "Confirm the current subscription and actual seller role, then run T1–T3 on approved test records. Use the same connection and role intended for the pilot. If unknown or unsupported, do not enable the assisted path."
+    },
+    {
+      "id": "safe-draft-path",
+      "owner": "Engineering and sales pilot lead",
+      "status": "open",
+      "validation": "Choose a proposed restricted reader and text draft surface only after verifying permissions, excluded tools, approved sources, and sanitized payloads. Pass T4–T7 before exposing live data."
+    },
+    {
+      "id": "affordability",
+      "owner": "owner_authorization",
+      "status": "open",
+      "validation": "Use actual current billing and a written quote for any required unpublished incremental cost. Review against the stated ceiling and confirmed remaining budget. Engineering setup cost stays unset until hours and rate are both available."
+    }
+  ],
+  "clarification_questions": [
+    {
+      "id": "account-plan",
+      "question": "Which plan or edition is on the account that would run this pilot?",
+      "answer": null,
+      "impact": "product_eligibility",
+      "why": "Official pages can restrict a capability by plan. The profile does not state the plan.",
+      "owner": "customer_account"
+    },
+    {
+      "id": "current-spend",
+      "question": "What is current monthly software spend?",
+      "answer": null,
+      "impact": "financial_estimates",
+      "why": "The stated budget is a ceiling for new software. Remaining budget is unknown without current spend.",
+      "owner": "owner_authorization"
+    }
+  ],
+  "conditional_branches": [
+    {
+      "question_id": "account-plan",
+      "status": "answer_unavailable",
+      "branch": "Plan unknown: keep the assisted recommendation conditional, follow account-eligibility validation, and start the manual dry run. If the existing edition and permissions pass lookup and seller-save tests, proceed only through the restricted draft gate. If a feature is unavailable, continue manually rather than assuming an upgrade."
+    },
+    {
+      "question_id": "current-spend",
+      "status": "answer_unavailable",
+      "branch": "Spend unknown: remaining budget stays null. Continue no-purchase testing, but do not authorize paid changes or infer affordability. Once spend is confirmed, validate any incremental written price against the ceiling and authorized remaining budget."
+    },
+    {
+      "id": "volume-unknown",
+      "status": "decision_record_branch",
+      "branch": "Measure eligible note volume in the pilot. No credit, subscription, or seat tier is calculated."
+    },
+    {
+      "id": "documented-agent-plan",
+      "status": "documented_restriction",
+      "branch": "If someone proposes an agent or agentic workflow, apply the documented Professional or Enterprise requirement where it applies. Do not use agentic workflows, automation-side-panel flows, or Notetaker capture for this pilot; the manual note flow does not depend on them."
+    },
+    {
+      "id": "no-test-access",
+      "status": "validation_branch",
+      "branch": "If no authorized test record or seller note permission is available, rehearse offline. Do not count that as passing CRM lookup, personal save, or timeline tests."
+    }
+  ],
+  "toolkit": {
+    "files": [
+      "index.html",
+      "synthetic-pilot-documents.html",
+      "measurement-worksheet.csv",
+      "measurement-worksheet.html",
+      "configuration-checklist.md",
+      "configuration-checklist.html",
+      "go-no-go-worksheet.md",
+      "go-no-go-worksheet.html",
+      "product-demo-questionnaire.md",
+      "product-demo-questionnaire.html",
+      "vendor-quotation-request.md",
+      "vendor-quotation-request.html",
+      "operating-template.md",
+      "operating-template.html",
+      "note-prompt.md",
+      "note-prompt.html",
+      "note-schema.md",
+      "note-schema.html",
+      "quality-criteria.md",
+      "quality-criteria.html"
+    ],
+    "delivery": "toolkit/index.html beside the playbook HTML and PDF"
+  },
+  "customer_effort_eliminated": [
+    "The seller can start with a ready-to-use synthetic case, note template, timing log, and documented HubSpot save procedure.",
+    "Published references and commercial unknowns are separated so Fieldnote does not need to repeat the price research.",
+    "The account owner has specific pass and fail tests for lookup, draft isolation, and seller save before evaluating a paid option."
+  ],
+  "omitted_sections": [],
+  "commercial_release_approved": false,
+  "customer_deliverable": false,
+  "generated_at": "2026-12-20T16:08:37.994Z",
+  "evidence_reused_pages": 21,
+  "commercial_decision_record": {
+    "schema_version": "commercial-decision-1",
+    "opportunity_id": "sales-notes",
+    "customer_plan": null,
+    "customer_plan_status": "unknown",
+    "applicable_product_options": [
+      {
+        "product": "HubSpot",
+        "rank_class": "incumbent",
+        "incumbent_order": 0,
+        "status": "promising_conditional",
+        "reason": "Current CRM. Draft the note for seller review and keep the seller on the save.",
+        "rationale": "Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities."
+      },
+      {
+        "product": "Fireflies",
+        "rank_class": "held_later",
+        "status": "held_later",
+        "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+        "unpublished_core_price": true,
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Gong",
+        "rank_class": "held_later",
+        "status": "held_later",
+        "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+        "unpublished_core_price": true,
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Otter",
+        "rank_class": "held_later",
+        "status": "held_later",
+        "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+        "unpublished_core_price": true,
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Improved manual process",
+        "rank_class": "manual",
+        "status": "available",
+        "reason": "Fallback that needs no new software.",
+        "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+      }
+    ],
+    "calculated_commercial_scenarios": {
+      "credit_product": null,
+      "other_products": [
+        {
+          "product": "HubSpot pricing evidence",
+          "source_url": "https://www.hubspot.com/products/crm/ai-crm",
+          "model": "subscription",
+          "currency": "USD",
+          "geography": "US",
+          "plans": [
+            {
+              "name": "Free",
+              "monthly_amount": 0,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Starter",
+              "monthly_amount": 20,
+              "promotional_monthly_amount": 10,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract",
+              "note": "The retrieved page shows Starter starting at $20 per month per seat, with a $10 display and a new-customer discount note. Confirm the account price before any plan decision."
+            },
+            {
+              "name": "Professional",
+              "monthly_amount": 50,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            },
+            {
+              "name": "Enterprise",
+              "monthly_amount": 75,
+              "currency": "USD",
+              "geography": "US",
+              "billing_period": "month",
+              "seats": 1,
+              "status": "published_page_reference_not_a_contract"
+            }
+          ],
+          "additional_costs": []
+        }
+      ],
+      "volume_note": "Volume is unknown."
+    },
+    "mandatory_compatibility_constraints": [],
+    "conditional_requirements": [
+      "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
+      "Account behavior is untested. Documentation is not account proof."
+    ],
+    "relevant_limitations": [],
+    "excluded_options": [],
+    "supporting_evidence": [
+      {
+        "url": "https://www.hubspot.com/products/crm/ai-crm",
+        "claim": "HubSpot Smart CRM published seat plans",
+        "role": "pricing"
+      },
+      {
+        "url": "https://www.hubspot.com/pricing/crm",
+        "claim": "HubSpot CRM pricing page retrieval",
+        "role": "pricing"
+      },
+      {
+        "url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+        "claim": "HubSpot create or log a note and save it",
+        "role": "supporting"
+      },
+      {
+        "url": "https://knowledge.hubspot.com/records/work-with-records",
+        "claim": "HubSpot record work and activity logging",
+        "role": "supporting"
+      },
+      {
+        "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+        "claim": "HubSpot notes activities API",
+        "role": "supporting"
+      },
+      {
+        "url": "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+        "claim": "HubSpot Breeze Assistant summarize and meeting preparation",
+        "role": "supporting"
+      },
+      {
+        "url": "https://knowledge.hubspot.com/ai/understand-agent-hub",
+        "claim": "HubSpot Agent Hub subscription limits",
+        "role": "restriction"
+      },
+      {
+        "url": "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+        "claim": "HubSpot user permissions for notes and CRM records",
+        "role": "restriction"
+      },
+      {
+        "url": "https://developers.hubspot.com/ai-tools/mcp",
+        "claim": "HubSpot MCP server CRM and notes access",
+        "role": "supporting"
+      },
+      {
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+        "claim": "HubSpot remote MCP server permissions and sensitive-data limits",
+        "role": "restriction"
+      },
+      {
+        "url": "https://fireflies.ai/pricing",
+        "claim": "Fireflies published meeting-note plans",
+        "role": "pricing"
+      },
+      {
+        "url": "https://otter.ai/pricing",
+        "claim": "Otter published meeting-note plans",
+        "role": "pricing"
+      },
+      {
+        "url": "https://www.gong.io/pricing",
+        "claim": "Gong published pricing rule",
+        "role": "pricing"
+      },
+      {
+        "url": "https://www.hubspot.com/products/marketing",
+        "claim": "Free and premium plans",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.hubspot.com/products/sales",
+        "claim": "Free and premium plans",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.hubspot.com/products/service",
+        "claim": "Free and premium plans",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.hubspot.com/products/content",
+        "claim": "Free and premium plans",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.hubspot.com/products/data",
+        "claim": "Free and premium plans",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.hubspot.com/products/revenue",
+        "claim": "Free and premium plans",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.hubspot.com/pricing/marketing",
+        "claim": "Pricing",
+        "role": "supporting"
+      },
+      {
+        "url": "https://www.hubspot.com/pricing/smart-crm",
+        "claim": "pricing page",
+        "role": "supporting"
+      }
+    ],
+    "capability_traces": [
+      {
+        "applicable_product": "HubSpot",
+        "integration": "native",
+        "capability": "human_approval",
+        "required_subscription_plan": null,
+        "documented_restrictions": [],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "source_evidence": [
+          "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+          "https://knowledge.hubspot.com/records/work-with-records",
+          "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+          "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+          "https://knowledge.hubspot.com/ai/understand-agent-hub",
+          "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+          "https://developers.hubspot.com/ai-tools/mcp",
+          "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+          "https://www.hubspot.com/products/marketing",
+          "https://www.hubspot.com/products/sales",
+          "https://www.hubspot.com/products/content",
+          "https://www.hubspot.com/products/revenue"
+        ],
+        "verification_status": "documentation_supported_account_untested",
+        "supporting_evidence": [
+          {
+            "url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+            "claim": "HubSpot supporting evidence"
+          },
+          {
+            "url": "https://knowledge.hubspot.com/records/work-with-records",
+            "claim": "HubSpot supporting evidence"
+          },
+          {
+            "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+            "claim": "HubSpot supporting evidence"
+          },
+          {
+            "url": "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+            "claim": "HubSpot supporting evidence"
+          },
+          {
+            "url": "https://knowledge.hubspot.com/ai/understand-agent-hub",
+            "claim": "HubSpot restriction evidence"
+          },
+          {
+            "url": "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+            "claim": "HubSpot restriction evidence"
+          },
+          {
+            "url": "https://developers.hubspot.com/ai-tools/mcp",
+            "claim": "HubSpot supporting evidence"
+          },
+          {
+            "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+            "claim": "HubSpot restriction evidence"
+          },
+          {
+            "url": "https://www.hubspot.com/products/marketing",
+            "claim": "Free and premium plans"
+          },
+          {
+            "url": "https://www.hubspot.com/products/sales",
+            "claim": "Free and premium plans"
+          },
+          {
+            "url": "https://www.hubspot.com/products/content",
+            "claim": "Free and premium plans"
+          },
+          {
+            "url": "https://www.hubspot.com/products/revenue",
+            "claim": "Free and premium plans"
+          }
+        ],
+        "conflicting_evidence": [],
+        "unknown_applicability": false,
+        "confirmed_incompatibility": false
+      },
+      {
+        "applicable_product": "Fireflies",
+        "integration": "native",
+        "capability": "human_approval",
+        "required_subscription_plan": null,
+        "documented_restrictions": [],
+        "required_permissions": "A person reviews and completes the consequential action.",
+        "source_evidence": [
+          "https://fireflies.ai/pricing"
+        ],
+        "verification_status": "documentation_supported_account_untested",
+        "supporting_evidence": [
+          {
+            "url": "https://fireflies.ai/pricing",
+            "claim": "Fireflies pricing evidence"
+          }
+        ],
+        "conflicting_evidence": [],
+        "unknown_applicability": false,
+        "confirmed_incompatibility": false
+      }
+    ],
+    "documented_implementation_path": {
+      "product": "HubSpot",
+      "path": "Open the HubSpot record, click the Note icon, review and correct the prepared note, and have the seller click Save note. The saved note appears on the record timeline.",
+      "source_url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+      "verification_status": "documentation_retrieved"
+    },
+    "finance": {
+      "weekly_labor_usd": 2160,
+      "base_recoverable_monthly_usd": 3744,
+      "capacity_is_not_cash": true
+    },
+    "purchase_authorized": false,
+    "advisor_must_not_recalculate_tiers": true
+  },
+  "deliverable_completeness": {
+    "comparison_rows": [
+      {
+        "product": "HubSpot",
+        "status": "promising_conditional",
+        "rationale": "Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities."
+      },
+      {
+        "product": "Fireflies",
+        "status": "held_later",
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Gong",
+        "status": "held_later",
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Otter",
+        "status": "held_later",
+        "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+      },
+      {
+        "product": "Improved manual process",
+        "status": "available",
+        "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+      }
+    ],
+    "commercial_rows": [
+      {
+        "product": "HubSpot",
+        "applicability": "incumbent_published_reference",
+        "plans": [
+          "Free: $0 per month per seat",
+          "Starter: $20 per month per seat. Promotional display $10 is not the regular seat price",
+          "Professional: $50 per month per seat",
+          "Enterprise: $75 per month per seat"
+        ],
+        "usage": "Current plan is unknown. These are published prices, not a recommendation to change plan.",
+        "sizing": [],
+        "trial": null,
+        "billing_period": "month",
+        "add_ons": [],
+        "source_url": "https://www.hubspot.com/products/crm/ai-crm",
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Evidence retrieved 2026-12-20T15:52:36.622Z. A later public page can differ. Confirm the account price before any plan decision."
+      }
+    ],
+    "restrictions": [],
+    "implementation": [],
+    "later_comparison": {
+      "net_capacity": [
+        {
+          "path": "Native HubSpot",
+          "monthly_software_usd": 0,
+          "net_capacity_usd": 3744,
+          "note": "No new software. Capacity, not cash."
+        }
+      ]
+    },
+    "uncertainties": [
+      "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
+      "Account behavior is untested. Documentation is not account proof.",
+      "Volume is unknown.",
+      "Published prices are page references, not customer quotes.",
+      "Account behavior remains untested."
+    ],
+    "customer_evidence": [
+      {
+        "id": "E1",
+        "url": "https://www.hubspot.com/products/crm/ai-crm",
+        "claim": "HubSpot Smart CRM published seat plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E2",
+        "url": "https://www.hubspot.com/pricing/crm",
+        "claim": "HubSpot pricing page retrieval returned only a title and is not a price source",
+        "role": "pricing",
+        "verification_status": "retrieval_incomplete"
+      },
+      {
+        "id": "E3",
+        "url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+        "claim": "HubSpot create or log a note and save it",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E4",
+        "url": "https://knowledge.hubspot.com/records/work-with-records",
+        "claim": "HubSpot record work and activity logging",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E5",
+        "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+        "claim": "HubSpot notes activities API",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E6",
+        "url": "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+        "claim": "HubSpot Breeze Assistant summarize and meeting preparation",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E7",
+        "url": "https://knowledge.hubspot.com/ai/understand-agent-hub",
+        "claim": "HubSpot Agent Hub subscription limits",
+        "role": "restriction",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E8",
+        "url": "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+        "claim": "HubSpot user permissions for notes and CRM records",
+        "role": "restriction",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E9",
+        "url": "https://developers.hubspot.com/ai-tools/mcp",
+        "claim": "HubSpot MCP server CRM and notes access",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E10",
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+        "claim": "HubSpot remote MCP server permissions and sensitive-data limits",
+        "role": "restriction",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E11",
+        "url": "https://fireflies.ai/pricing",
+        "claim": "Fireflies published meeting-note plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E12",
+        "url": "https://otter.ai/pricing",
+        "claim": "Otter published meeting-note plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved"
+      },
+      {
+        "id": "E13",
+        "url": "https://www.gong.io/pricing",
+        "claim": "Gong published pricing rule",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved"
+      }
+    ],
+    "research_archive_urls": [
+      "https://www.hubspot.com/products/crm/ai-crm",
+      "https://www.hubspot.com/pricing/crm",
+      "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+      "https://knowledge.hubspot.com/records/work-with-records",
+      "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+      "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+      "https://knowledge.hubspot.com/ai/understand-agent-hub",
+      "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+      "https://developers.hubspot.com/ai-tools/mcp",
+      "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+      "https://fireflies.ai/pricing",
+      "https://otter.ai/pricing",
+      "https://www.gong.io/pricing",
+      "https://www.hubspot.com/products/marketing",
+      "https://www.hubspot.com/products/sales",
+      "https://www.hubspot.com/products/service",
+      "https://www.hubspot.com/products/content",
+      "https://www.hubspot.com/products/data",
+      "https://www.hubspot.com/products/revenue",
+      "https://www.hubspot.com/pricing/marketing",
+      "https://www.hubspot.com/pricing/smart-crm"
+    ],
+    "decision_diagram": {
+      "title": "Decision branches from the commercial decision record",
+      "steps": [
+        {
+          "id": "start",
+          "label": "Start with the improved manual baseline and record the current plan, role, and sample timing.",
+          "kind": "start"
+        },
+        {
+          "id": "incumbent",
+          "label": "Test HubSpot first. Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities.",
+          "kind": "path"
+        },
+        {
+          "id": "approval",
+          "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
+          "kind": "approval"
+        },
+        {
+          "id": "native-success",
+          "label": "If the incumbent path produces a reviewable draft and measured time falls: Continue a narrow pilot and buy nothing.",
+          "kind": "condition"
+        },
+        {
+          "id": "specialist-branch",
+          "label": "If the incumbent path fails: Stay with the improved manual process. Compared specialist options stay held unless the incumbent path fails and a later purchase review is authorized.",
+          "kind": "alternative"
+        },
+        {
+          "id": "held-Fireflies",
+          "label": "Hold Fireflies: Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+          "kind": "held"
+        },
+        {
+          "id": "held-Gong",
+          "label": "Hold Gong: Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+          "kind": "held"
+        },
+        {
+          "id": "held-Otter",
+          "label": "Hold Otter: Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+          "kind": "held"
+        },
+        {
+          "id": "unresolved",
+          "label": "Unresolved requirements: Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan. Account behavior is untested. Documentation is not account proof.",
+          "kind": "unresolved"
+        },
+        {
+          "id": "fallback",
+          "label": "Fallback: Improved manual process. Fallback when a product, permission, plan, or commercial gate fails. It needs no new software.",
+          "kind": "fallback"
+        },
+        {
+          "id": "stop",
+          "label": "Stop the assisted path if it can write to CRM, send externally, refund, or receive payment data; if lookup or record association cannot be verified; or if the seller cannot personally save the note. Continue the manual or offline path as permissions allow. Do not commit spend while cost, budget, or authorization is unresolved.",
+          "kind": "stop"
+        }
+      ],
+      "branches": [
+        {
+          "id": "start",
+          "label": "Start with the improved manual baseline and record the current plan, role, and sample timing.",
+          "kind": "start"
+        },
+        {
+          "id": "incumbent",
+          "label": "Test HubSpot first. Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities.",
+          "kind": "path"
+        },
+        {
+          "id": "approval",
+          "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
+          "kind": "approval"
+        },
+        {
+          "id": "native-success",
+          "when": "If the incumbent path produces a reviewable draft and measured time falls",
+          "label": "Continue a narrow pilot and buy nothing.",
+          "kind": "condition"
+        },
+        {
+          "id": "specialist-branch",
+          "when": "If the incumbent path fails",
+          "label": "Stay with the improved manual process. Compared specialist options stay held unless the incumbent path fails and a later purchase review is authorized.",
+          "kind": "alternative",
+          "children": []
+        },
+        {
+          "id": "held-Fireflies",
+          "when": "Hold Fireflies",
+          "label": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+          "kind": "held"
+        },
+        {
+          "id": "held-Gong",
+          "when": "Hold Gong",
+          "label": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+          "kind": "held"
+        },
+        {
+          "id": "held-Otter",
+          "when": "Hold Otter",
+          "label": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+          "kind": "held"
+        },
+        {
+          "id": "unresolved",
+          "label": "Unresolved requirements: Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan. Account behavior is untested. Documentation is not account proof.",
+          "kind": "unresolved"
+        },
+        {
+          "id": "fallback",
+          "label": "Fallback: Improved manual process. Fallback when a product, permission, plan, or commercial gate fails. It needs no new software.",
+          "kind": "fallback"
+        },
+        {
+          "id": "stop",
+          "label": "Stop the assisted path if it can write to CRM, send externally, refund, or receive payment data; if lookup or record association cannot be verified; or if the seller cannot personally save the note. Continue the manual or offline path as permissions allow. Do not commit spend while cost, budget, or authorization is unresolved.",
+          "kind": "stop"
+        }
+      ],
+      "agrees_with": [
+        "HubSpot",
+        "Fireflies",
+        "Gong",
+        "Otter",
+        "Improved manual process"
+      ]
+    }
+  },
+  "implementation_facts": [],
+  "decision_diagram": {
+    "title": "Decision branches from the commercial decision record",
+    "steps": [
+      {
+        "id": "start",
+        "label": "Start with the improved manual baseline and record the current plan, role, and sample timing.",
+        "kind": "start"
+      },
+      {
+        "id": "incumbent",
+        "label": "Test HubSpot first. Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities.",
+        "kind": "path"
+      },
+      {
+        "id": "approval",
+        "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
+        "kind": "approval"
+      },
+      {
+        "id": "native-success",
+        "label": "If the incumbent path produces a reviewable draft and measured time falls: Continue a narrow pilot and buy nothing.",
+        "kind": "condition"
+      },
+      {
+        "id": "specialist-branch",
+        "label": "If the incumbent path fails: Stay with the improved manual process. Compared specialist options stay held unless the incumbent path fails and a later purchase review is authorized.",
+        "kind": "alternative"
+      },
+      {
+        "id": "held-Fireflies",
+        "label": "Hold Fireflies: Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+        "kind": "held"
+      },
+      {
+        "id": "held-Gong",
+        "label": "Hold Gong: Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+        "kind": "held"
+      },
+      {
+        "id": "held-Otter",
+        "label": "Hold Otter: Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+        "kind": "held"
+      },
+      {
+        "id": "unresolved",
+        "label": "Unresolved requirements: Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan. Account behavior is untested. Documentation is not account proof.",
+        "kind": "unresolved"
+      },
+      {
+        "id": "fallback",
+        "label": "Fallback: Improved manual process. Fallback when a product, permission, plan, or commercial gate fails. It needs no new software.",
+        "kind": "fallback"
+      },
+      {
+        "id": "stop",
+        "label": "Stop the assisted path if it can write to CRM, send externally, refund, or receive payment data; if lookup or record association cannot be verified; or if the seller cannot personally save the note. Continue the manual or offline path as permissions allow. Do not commit spend while cost, budget, or authorization is unresolved.",
+        "kind": "stop"
+      }
+    ],
+    "branches": [
+      {
+        "id": "start",
+        "label": "Start with the improved manual baseline and record the current plan, role, and sample timing.",
+        "kind": "start"
+      },
+      {
+        "id": "incumbent",
+        "label": "Test HubSpot first. Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities.",
+        "kind": "path"
+      },
+      {
+        "id": "approval",
+        "label": "Human approval checkpoint: a person reviews every draft and completes every consequential action.",
+        "kind": "approval"
+      },
+      {
+        "id": "native-success",
+        "when": "If the incumbent path produces a reviewable draft and measured time falls",
+        "label": "Continue a narrow pilot and buy nothing.",
+        "kind": "condition"
+      },
+      {
+        "id": "specialist-branch",
+        "when": "If the incumbent path fails",
+        "label": "Stay with the improved manual process. Compared specialist options stay held unless the incumbent path fails and a later purchase review is authorized.",
+        "kind": "alternative",
+        "children": []
+      },
+      {
+        "id": "held-Fireflies",
+        "when": "Hold Fireflies",
+        "label": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+        "kind": "held"
+      },
+      {
+        "id": "held-Gong",
+        "when": "Hold Gong",
+        "label": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+        "kind": "held"
+      },
+      {
+        "id": "held-Otter",
+        "when": "Hold Otter",
+        "label": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase.",
+        "kind": "held"
+      },
+      {
+        "id": "unresolved",
+        "label": "Unresolved requirements: Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan. Account behavior is untested. Documentation is not account proof.",
+        "kind": "unresolved"
+      },
+      {
+        "id": "fallback",
+        "label": "Fallback: Improved manual process. Fallback when a product, permission, plan, or commercial gate fails. It needs no new software.",
+        "kind": "fallback"
+      },
+      {
+        "id": "stop",
+        "label": "Stop the assisted path if it can write to CRM, send externally, refund, or receive payment data; if lookup or record association cannot be verified; or if the seller cannot personally save the note. Continue the manual or offline path as permissions allow. Do not commit spend while cost, budget, or authorization is unresolved.",
+        "kind": "stop"
+      }
+    ],
+    "agrees_with": [
+      "HubSpot",
+      "Fireflies",
+      "Gong",
+      "Otter",
+      "Improved manual process"
+    ]
+  },
+  "research_archive": {
+    "urls": [
+      "https://www.hubspot.com/products/crm/ai-crm",
+      "https://www.hubspot.com/pricing/crm",
+      "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+      "https://knowledge.hubspot.com/records/work-with-records",
+      "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+      "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+      "https://knowledge.hubspot.com/ai/understand-agent-hub",
+      "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+      "https://developers.hubspot.com/ai-tools/mcp",
+      "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+      "https://fireflies.ai/pricing",
+      "https://otter.ai/pricing",
+      "https://www.gong.io/pricing",
+      "https://www.hubspot.com/products/marketing",
+      "https://www.hubspot.com/products/sales",
+      "https://www.hubspot.com/products/service",
+      "https://www.hubspot.com/products/content",
+      "https://www.hubspot.com/products/data",
+      "https://www.hubspot.com/products/revenue",
+      "https://www.hubspot.com/pricing/marketing",
+      "https://www.hubspot.com/pricing/smart-crm"
+    ],
+    "note": "Internal research provenance. The customer-facing source list is the filtered evidence ledger."
+  },
+  "validation_failures": [],
+  "generic_fallback": false
+}

@@ -1,0 +1,327 @@
+{
+  "schema_version": "commercial-decision-1",
+  "opportunity_id": "sales-notes",
+  "customer_plan": null,
+  "customer_plan_status": "unknown",
+  "applicable_product_options": [
+    {
+      "product": "HubSpot",
+      "rank_class": "incumbent",
+      "incumbent_order": 0,
+      "status": "promising_conditional",
+      "reason": "Current CRM. Draft the note for seller review and keep the seller on the save.",
+      "rationale": "Preferred starting path because HubSpot is already on the customer stack and official pages document notes as CRM activities."
+    },
+    {
+      "product": "Fireflies",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+      "unpublished_core_price": true,
+      "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+    },
+    {
+      "product": "Gong",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+      "unpublished_core_price": true,
+      "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+    },
+    {
+      "product": "Otter",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "reason": "Not on the current stack. Compare only if the HubSpot path cannot produce a reviewable seller-saved note. Do not buy from this plan.",
+      "unpublished_core_price": true,
+      "rationale": "Held as a comparison option. HubSpot is already on the customer stack, and this plan does not authorize a new meeting-note purchase."
+    },
+    {
+      "product": "Improved manual process",
+      "rank_class": "manual",
+      "status": "available",
+      "reason": "Fallback that needs no new software.",
+      "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+    }
+  ],
+  "calculated_commercial_scenarios": {
+    "credit_product": null,
+    "other_products": [
+      {
+        "product": "HubSpot pricing evidence",
+        "source_url": "https://www.hubspot.com/products/crm/ai-crm",
+        "model": "subscription",
+        "currency": "USD",
+        "geography": "US",
+        "plans": [
+          {
+            "name": "Free",
+            "monthly_amount": 0,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          },
+          {
+            "name": "Starter",
+            "monthly_amount": 20,
+            "promotional_monthly_amount": 10,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract",
+            "note": "The retrieved page shows Starter starting at $20 per month per seat, with a $10 display and a new-customer discount note. Confirm the account price before any plan decision."
+          },
+          {
+            "name": "Professional",
+            "monthly_amount": 50,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          },
+          {
+            "name": "Enterprise",
+            "monthly_amount": 75,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          }
+        ],
+        "additional_costs": []
+      }
+    ],
+    "volume_note": "Volume is unknown."
+  },
+  "mandatory_compatibility_constraints": [],
+  "conditional_requirements": [
+    "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
+    "Account behavior is untested. Documentation is not account proof."
+  ],
+  "relevant_limitations": [],
+  "excluded_options": [],
+  "supporting_evidence": [
+    {
+      "url": "https://www.hubspot.com/products/crm/ai-crm",
+      "claim": "HubSpot Smart CRM published seat plans",
+      "role": "pricing"
+    },
+    {
+      "url": "https://www.hubspot.com/pricing/crm",
+      "claim": "HubSpot CRM pricing page retrieval",
+      "role": "pricing"
+    },
+    {
+      "url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+      "claim": "HubSpot create or log a note and save it",
+      "role": "supporting"
+    },
+    {
+      "url": "https://knowledge.hubspot.com/records/work-with-records",
+      "claim": "HubSpot record work and activity logging",
+      "role": "supporting"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+      "claim": "HubSpot notes activities API",
+      "role": "supporting"
+    },
+    {
+      "url": "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+      "claim": "HubSpot Breeze Assistant summarize and meeting preparation",
+      "role": "supporting"
+    },
+    {
+      "url": "https://knowledge.hubspot.com/ai/understand-agent-hub",
+      "claim": "HubSpot Agent Hub subscription limits",
+      "role": "restriction"
+    },
+    {
+      "url": "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+      "claim": "HubSpot user permissions for notes and CRM records",
+      "role": "restriction"
+    },
+    {
+      "url": "https://developers.hubspot.com/ai-tools/mcp",
+      "claim": "HubSpot MCP server CRM and notes access",
+      "role": "supporting"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+      "claim": "HubSpot remote MCP server permissions and sensitive-data limits",
+      "role": "restriction"
+    },
+    {
+      "url": "https://fireflies.ai/pricing",
+      "claim": "Fireflies published meeting-note plans",
+      "role": "pricing"
+    },
+    {
+      "url": "https://otter.ai/pricing",
+      "claim": "Otter published meeting-note plans",
+      "role": "pricing"
+    },
+    {
+      "url": "https://www.gong.io/pricing",
+      "claim": "Gong published pricing rule",
+      "role": "pricing"
+    },
+    {
+      "url": "https://www.hubspot.com/products/marketing",
+      "claim": "Free and premium plans",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.hubspot.com/products/sales",
+      "claim": "Free and premium plans",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.hubspot.com/products/service",
+      "claim": "Free and premium plans",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.hubspot.com/products/content",
+      "claim": "Free and premium plans",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.hubspot.com/products/data",
+      "claim": "Free and premium plans",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.hubspot.com/products/revenue",
+      "claim": "Free and premium plans",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.hubspot.com/pricing/marketing",
+      "claim": "Pricing",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.hubspot.com/pricing/smart-crm",
+      "claim": "pricing page",
+      "role": "supporting"
+    }
+  ],
+  "capability_traces": [
+    {
+      "applicable_product": "HubSpot",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+        "https://knowledge.hubspot.com/records/work-with-records",
+        "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+        "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+        "https://knowledge.hubspot.com/ai/understand-agent-hub",
+        "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+        "https://developers.hubspot.com/ai-tools/mcp",
+        "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+        "https://www.hubspot.com/products/marketing",
+        "https://www.hubspot.com/products/sales",
+        "https://www.hubspot.com/products/content",
+        "https://www.hubspot.com/products/revenue"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+          "claim": "HubSpot supporting evidence"
+        },
+        {
+          "url": "https://knowledge.hubspot.com/records/work-with-records",
+          "claim": "HubSpot supporting evidence"
+        },
+        {
+          "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+          "claim": "HubSpot supporting evidence"
+        },
+        {
+          "url": "https://knowledge.hubspot.com/ai/use-breeze-assistant",
+          "claim": "HubSpot supporting evidence"
+        },
+        {
+          "url": "https://knowledge.hubspot.com/ai/understand-agent-hub",
+          "claim": "HubSpot restriction evidence"
+        },
+        {
+          "url": "https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide",
+          "claim": "HubSpot restriction evidence"
+        },
+        {
+          "url": "https://developers.hubspot.com/ai-tools/mcp",
+          "claim": "HubSpot supporting evidence"
+        },
+        {
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+          "claim": "HubSpot restriction evidence"
+        },
+        {
+          "url": "https://www.hubspot.com/products/marketing",
+          "claim": "Free and premium plans"
+        },
+        {
+          "url": "https://www.hubspot.com/products/sales",
+          "claim": "Free and premium plans"
+        },
+        {
+          "url": "https://www.hubspot.com/products/content",
+          "claim": "Free and premium plans"
+        },
+        {
+          "url": "https://www.hubspot.com/products/revenue",
+          "claim": "Free and premium plans"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Fireflies",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://fireflies.ai/pricing"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://fireflies.ai/pricing",
+          "claim": "Fireflies pricing evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    }
+  ],
+  "documented_implementation_path": {
+    "product": "HubSpot",
+    "path": "Open the HubSpot record, click the Note icon, review and correct the prepared note, and have the seller click Save note. The saved note appears on the record timeline.",
+    "source_url": "https://knowledge.hubspot.com/records/manually-log-activities-on-records",
+    "verification_status": "documentation_retrieved"
+  },
+  "finance": {
+    "weekly_labor_usd": 2160,
+    "base_recoverable_monthly_usd": 3744,
+    "capacity_is_not_cash": true
+  },
+  "purchase_authorized": false,
+  "advisor_must_not_recalculate_tiers": true
+}

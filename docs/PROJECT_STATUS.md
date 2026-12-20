@@ -1,10 +1,12 @@
 # Project status
 
-Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`. Phase 6T.1 results: `docs/assessment/PHASE_6T1_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 7A preflight: `docs/assessment/PHASE_7A_PREFLIGHT.md`. Phase 7A pass-1 review: `docs/assessment/PHASE_7A_COMMERCIAL_REVIEW_PASS1.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Current Phase 7A review: `docs/assessment/PHASE_7A_COMMERCIAL_REVIEW.md`.
+Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`. Phase 6T.1 results: `docs/assessment/PHASE_6T1_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 7A preflight: `docs/assessment/PHASE_7A_PREFLIGHT.md`. Phase 7A pass-1 review: `docs/assessment/PHASE_7A_COMMERCIAL_REVIEW_PASS1.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Current Phase 7A review: `docs/assessment/PHASE_7A_COMMERCIAL_REVIEW.md`. Phase 7B root cause: `docs/assessment/PHASE_7B_ROOT_CAUSE.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`.
 
 ## Current milestone
 
-The owner accepted Phase 6U for engineering progression. Targeted preflight corrections are recorded in `docs/assessment/PHASE_7A_PREFLIGHT.md`. Phase 7A generated one Fieldnote complete blueprint at `docs/assessment/phase-7a/fieldnote-blueprint/`. Pass-1 independent review scored 78/100. The current packet scored 80/100, met every dimension floor, and failed the 85/100 gate. The independent review judged that the packet does not yet appear worth `$49` as a complete blueprint. Commercial release is not approved. The `$49` price and the 85/100 complete-assessment gate are unchanged. Owner review is required.
+The owner accepted Phase 7A as an engineering milestone and directed Phase 7B. The 7A Fieldnote blueprint scored 80/100 and failed the unchanged 85/100 gate. Phase 7B generated a detailed Fieldnote sales-note playbook and one complete Fieldnote blueprint at `docs/assessment/phase-7b/fieldnote-blueprint/`. Pass-1 independent review scored 83/100 and failed the gate. The repaired packet scored 89/100, met every dimension floor, and passed the numeric 85/100 gate. Commercial release is not approved. `node scripts/verify-assessment-release.js` still exits 1. The `$49` price and the 85/100 complete-assessment gate are unchanged. Owner review is required.
+
+The owner accepted Phase 6U for engineering progression. Targeted preflight corrections are recorded in `docs/assessment/PHASE_7A_PREFLIGHT.md`. Phase 7A generated one Fieldnote complete blueprint at `docs/assessment/phase-7a/fieldnote-blueprint/`. Pass-1 independent review scored 78/100. The current 7A packet scored 80/100, met every dimension floor, and failed the 85/100 gate.
 
 Phase 6U generated Northline Goods and Fieldnote playbooks from the existing synthetic profiles. Pass-3 independent reviews scored Northline 80/100 and Fieldnote 83/100. Both passed automatic-failure checks. Neither was judged fully comparable to the Harbor 84 benchmark. The Harbor automated packet remains 84/100. These are playbook scores and are not comparable to the 85/100 complete-assessment gate.
 
@@ -124,7 +126,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of the recomposed Phase 6T.2 Harbor playbook in `docs/assessment/phase-6t2/harbor-ledger-supplier-bills/`, the independent 84/100 review, and the recommendation to start Phase 6U. Do not generate Northline or Fieldnote playbooks until the owner accepts that recommendation. Do not generate complete assessments. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not merge PRs #258 through #263 without authorization.
+Owner review of the Phase 7B Fieldnote blueprint in `docs/assessment/phase-7b/fieldnote-blueprint/`, the independent 89/100 review, and the remaining deficiencies. Do not regenerate Harbor or Northline complete blueprints. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release customer reports. Do not merge without owner approval.
 
 ## Checks
 

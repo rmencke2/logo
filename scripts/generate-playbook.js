@@ -30,7 +30,7 @@ async function main() {
     process.exit(2);
   }
   const opportunityId = arg('--opportunity', profile.id === 'northline-goods' ? 'order-status' : profile.id === 'fieldnote' ? 'support-drafts' : 'supplier-bills');
-  const defaultPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : 'phase-6u';
+  const defaultPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : opportunityId === 'sales-notes' ? 'phase-7b' : 'phase-6u';
   const outDir = arg('--out', path.join(__dirname, '..', 'docs', 'assessment', defaultPhase, `${profile.id}-${opportunityId}`));
   let authored;
   if (reuse) {

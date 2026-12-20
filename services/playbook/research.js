@@ -59,7 +59,7 @@ function excerpt(text, url = '') {
   const pricing = /pricing|plans/i.test(url);
   const needles = pricing
     ? ['bronze', 'silver', 'gold', 'platinum', 'per month', 'credit', 'per client', 'per seat', 'basic', 'grow', 'essential', 'trial', 'staff', 'cardless', 'outcome', 'copilot', '$']
-    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically', 'order', 'fulfillment', 'orders page', 'draft', 'article', 'search', 'reply', 'send', 'copilot', 'permission'];
+    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically', 'order', 'fulfillment', 'orders page', 'draft', 'article', 'search', 'reply', 'send', 'copilot', 'permission', 'note', 'activity', 'breeze', 'summar', 'mcp', 'starter', 'professional'];
   const lower = blob.toLowerCase();
   const windows = [];
   for (const needle of needles) {
@@ -156,7 +156,8 @@ async function refreshPages(pages, options = {}) {
       try { host = new URL(link.url).hostname.replace(/^www\./, ''); } catch { host = ''; }
       if (![...seedHosts].some((seed) => host === seed || host.endsWith(`.${seed}`) || seed.endsWith(`.${host}`))) continue;
       if (/community|\/pos\/|edit-orders|\/collections\/|\/signup/i.test(link.url)) continue;
-      if (!/pricing|trial|plan|order|draft|article|permission|inbox|search|fulfillment/i.test(`${link.url} ${link.title || ''}`)) continue;
+      if (!/pricing|trial|plan|order|draft|article|permission|inbox|search|fulfillment|note|activity|breeze|summar|mcp|ai/i.test(`${link.url} ${link.title || ''}`)) continue;
+      if (/hubspot\.com/i.test(link.url) && !/note|activity|breeze|summar|mcp|permission|assistant|agent-hub|ai-crm|manually-log|work-with-records/i.test(link.url)) continue;
     }
     seen.add(link.url);
     try {

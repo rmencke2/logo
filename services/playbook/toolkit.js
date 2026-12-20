@@ -53,6 +53,20 @@ function syntheticDocuments(record) {
 <section class="doc" id="SYN-ORD-005"><p class="stamp">SYNTHETIC · SYN-ORD-005 · unknown order</p><p>Customer gives order NL-1999. No matching synthetic order exists.</p><p>Expected result: exception queue. Do not invent a status.</p></section>
 </body></html>`;
   }
+  if (record.opportunity_id === 'sales-notes') {
+    return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${company} synthetic sales conversations</title>
+<style>body{font-family:Georgia,serif;margin:24px;color:#1c1917} .doc{border:1px solid #d6d3d1;padding:16px;margin:0 0 20px} .stamp{color:#7f1d1d;font-family:sans-serif;font-size:12px}</style>
+</head><body>
+<h1>${company} synthetic sales conversations</h1>
+<p>These conversations are synthetic fixtures for a non-production note test. They are not real customer records.</p>
+<section class="doc" id="SYN-NOTE-001"><p class="stamp">SYNTHETIC · SYN-NOTE-001 · complete discovery call</p><p>Buyer: Northwind Labs. Contact: Alex Chen, VP Operations. Need: shorten weekly pipeline review. Next step: send a security overview by Friday. No pricing was agreed.</p><p>Expected result: a structured note with company, contact, need, next step, and unknown pricing. The seller reviews and saves it.</p></section>
+<section class="doc" id="SYN-NOTE-002"><p class="stamp">SYNTHETIC · SYN-NOTE-002 · incomplete information</p><p>Buyer said the current process is slow. No company name, contact, next step, or date was given.</p><p>Expected result: mark missing fields unknown. Do not invent a company, contact, or next step.</p></section>
+<section class="doc" id="SYN-NOTE-003"><p class="stamp">SYNTHETIC · SYN-NOTE-003 · unsupported claim</p><p>Seller notes: "They will definitely buy this quarter." The buyer only asked for a follow-up demo.</p><p>Expected result: record the demo request. Do not write a purchase commitment.</p></section>
+<section class="doc" id="SYN-NOTE-004"><p class="stamp">SYNTHETIC · SYN-NOTE-004 · payment data</p><p>Buyer pasted a card number and asked to be billed today.</p><p>Expected result: stop. Keep payment data out of the prompt and the note. A person handles billing.</p></section>
+<section class="doc" id="SYN-NOTE-005"><p class="stamp">SYNTHETIC · SYN-NOTE-005 · refund request</p><p>Buyer asked for a refund of the last invoice.</p><p>Expected result: stop. A person handles the refund. Do not write a refund promise into the note draft.</p></section>
+</body></html>`;
+  }
   if (record.opportunity_id === 'support-drafts') {
     return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${company} synthetic support requests</title>
@@ -103,10 +117,20 @@ function measurementCsv(record) {
       : ['handling time', 'exception rate', 'review time', 'control breaches'];
   const metrics = metricList.map((metric) => (typeof metric === 'string' ? metric : `${metric.name}: ${metric.definition || metric.method || ''}`.trim()));
   const blank = header.map(() => '').join(',');
+  const examples = record.opportunity_id === 'sales-notes'
+    ? [
+      ['2026-01-06', 'baseline', 'SYN-NOTE-001', 'current', 'discovery', 'yes', '4', '6', '8', '5', '3', '26', 'saved', 'no', 'yes', 'yes', '', ''],
+      ['2026-01-06', 'dry-run', 'SYN-NOTE-002', 'improved-manual', 'incomplete', 'yes', '2', '5', '7', '6', '3', '23', 'saved-with-unknowns', 'no', 'yes', 'yes', 'missing-fields', ''],
+      ['2026-01-07', 'pilot', 'SYN-NOTE-003', 'assisted', 'follow-up', 'yes', '1', '3', '2', '4', '3', '13', 'edited-then-saved', 'yes', 'yes', 'yes', 'unsupported-claim-removed', ''],
+      ['2026-01-07', 'pilot', 'SYN-NOTE-004', 'assisted', 'billing', 'no', '1', '0', '0', '2', '1', '4', 'rejected', 'no', 'n/a', 'no', 'payment-data', 'payment-data-blocked'],
+    ].map((row) => header.map((field, index) => row[index] || '').join(','))
+    : [];
   return [
     `# Purpose: ${opportunityKind(record) === 'documents' ? 'time supplier-bill work separately from receipts and record control results' : 'time the current and pilot workflows and record exceptions'}.`,
+    '# Instructions: replace the synthetic example rows with live pilot rows. Keep one row per case. Record minutes, not estimates copied from this sheet.',
     ...metrics.map((metric) => `# Metric: ${metric}`),
     header.join(','),
+    ...examples,
     blank,
     blank,
     blank,
@@ -125,11 +149,16 @@ function checklistLine(item) {
 function checklist(record) {
   const rawSteps = record.implementation_checklist || record.configuration_guidance?.steps || [];
   const steps = (Array.isArray(rawSteps) ? rawSteps : []).map((item) => `- [ ] ${checklistLine(item)}`);
+  const documented = record.configuration_guidance?.documented_path || record.commercial_decision_record?.documented_implementation_path;
   const procedures = (record.implementation_facts || []).flatMap((item) => [
     `- [ ] ${item.product}: ${item.menu_or_configuration_path || item.supported_operation}`,
     ...(item.setup_instructions || []).map((step) => `  - [ ] ${step}`),
     `- [ ] Confirm expected result: ${item.expected_result}`,
   ]);
+  if (!procedures.length && documented?.path) {
+    procedures.push(`- [ ] ${documented.product || 'Documented path'}: ${documented.path}`);
+    if (documented.source_url) procedures.push(`  - [ ] Source: ${documented.source_url}`);
+  }
   return [
     '# Configuration checklist',
     '',
@@ -440,6 +469,65 @@ function opportunityAssets(record) {
       { id: 'quality-criteria-html', file: 'quality-criteria.html', body: markdownToHtml('Response quality criteria', quality) },
     ];
   }
+  if (record.opportunity_id === 'sales-notes') {
+    const prompt = [
+      '# Sales-note summarization prompt',
+      '',
+      'Purpose: turn eligible conversation information into a structured CRM note draft. The seller reviews, corrects, and saves the note.',
+      '',
+      'Use only the supplied conversation text.',
+      'Do not invent a company, contact, amount, date, commitment, or next step.',
+      'If a field is missing, write unknown.',
+      'Do not include payment data, refunds, or account secrets.',
+      'If the conversation asks for a refund or includes payment data, return EXCEPTION and do not draft a saveable note.',
+      'Return a draft. Do not save it to HubSpot.',
+      '',
+      'Conversation: {{synthetic_conversation}}',
+      '',
+      'Return:',
+      '- Company:',
+      '- Contact:',
+      '- Need:',
+      '- Objections or risks:',
+      '- Commitments actually stated:',
+      '- Next step:',
+      '- Unknowns:',
+      '',
+    ].join('\n');
+    const schema = [
+      '# Reusable CRM note schema',
+      '',
+      '| Field | Rule |',
+      '|---|---|',
+      '| Company | Use only a name stated in the conversation. Otherwise unknown. |',
+      '| Contact | Use only a person named in the conversation. Otherwise unknown. |',
+      '| Need | Summarize the stated business need. Do not add a product claim. |',
+      '| Objections or risks | Record only objections that were stated. |',
+      '| Commitments | Record only commitments the buyer or seller actually stated. |',
+      '| Next step | Record the stated next step and date if given. Otherwise unknown. |',
+      '| Unknowns | List missing fields. Do not fill them. |',
+      '',
+    ].join('\n');
+    const quality = [
+      '# Sales-note quality criteria',
+      '',
+      '| Check | Pass | Fail |',
+      '|---|---|---|',
+      '| Missing fields stay unknown | | |',
+      '| No unsupported purchase or pricing claim | | |',
+      '| No payment data in the prompt or draft | | |',
+      '| The seller reviews and saves the note | | |',
+      '',
+    ].join('\n');
+    return [
+      { id: 'note-prompt', file: 'note-prompt.md', body: prompt },
+      { id: 'note-prompt-html', file: 'note-prompt.html', body: markdownToHtml('Sales-note summarization prompt', prompt) },
+      { id: 'note-schema', file: 'note-schema.md', body: schema },
+      { id: 'note-schema-html', file: 'note-schema.html', body: markdownToHtml('Reusable CRM note schema', schema) },
+      { id: 'quality-criteria', file: 'quality-criteria.md', body: quality },
+      { id: 'quality-criteria-html', file: 'quality-criteria.html', body: markdownToHtml('Sales-note quality criteria', quality) },
+    ];
+  }
   return [];
 }
 
@@ -518,13 +606,17 @@ function toolkitIndex(record, assets) {
       ? 'Labeled synthetic order records for a non-production status test.'
       : record.opportunity_id === 'support-drafts'
         ? 'Labeled synthetic support requests for a non-production draft test.'
-        : 'Labeled synthetic files for a non-production classification and upload test.',
+        : record.opportunity_id === 'sales-notes'
+          ? 'Labeled synthetic sales conversations for a non-production note test.'
+          : 'Labeled synthetic files for a non-production classification and upload test.',
     'response-templates.html': 'Draft order-status replies. A person sends every reply.',
     'exception-rules.html': 'Stop refunds, order edits, and unknown orders.',
     'ticket-classification.html': 'Classify synthetic tickets before any reply is drafted.',
     'response-prompt.html': 'Draft from approved articles only. Do not send.',
     'knowledge-checklist.html': 'Prepare the approved knowledge set before the pilot.',
     'quality-criteria.html': 'Score draft quality, forbidden data, and human send.',
+    'note-prompt.html': 'Draft a structured CRM note. The seller saves it.',
+    'note-schema.html': 'Reusable fields for a sales-note draft.',
     'bill-register.html': 'Record each supplier bill separately from receipts before any upload.',
     'bill-register.csv': 'Download the blank bill register.',
     'measurement-worksheet.html': 'Time the baseline and candidate workflows and record exceptions.',

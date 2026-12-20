@@ -80,6 +80,50 @@ const CATALOG = Object.freeze([
       { url: 'https://www.notion.com/help/notion-ai-faqs', role: 'supporting', question: 'Notion AI workspace limits' },
     ],
   },
+  {
+    product: 'HubSpot',
+    hosts: ['hubspot.com', 'knowledge.hubspot.com', 'developers.hubspot.com'],
+    opportunities: ['sales-notes'],
+    pages: [
+      { url: 'https://www.hubspot.com/products/crm/ai-crm', role: 'pricing', question: 'HubSpot Smart CRM published seat plans' },
+      { url: 'https://www.hubspot.com/pricing/crm', role: 'pricing', question: 'HubSpot CRM pricing page retrieval' },
+      { url: 'https://knowledge.hubspot.com/records/manually-log-activities-on-records', role: 'supporting', question: 'HubSpot create or log a note and save it' },
+      { url: 'https://knowledge.hubspot.com/records/work-with-records', role: 'supporting', question: 'HubSpot record work and activity logging' },
+      { url: 'https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide', role: 'supporting', question: 'HubSpot notes activities API' },
+      { url: 'https://knowledge.hubspot.com/ai/use-breeze-assistant', role: 'supporting', question: 'HubSpot Breeze Assistant summarize and meeting preparation' },
+      { url: 'https://knowledge.hubspot.com/ai/understand-agent-hub', role: 'restriction', question: 'HubSpot Agent Hub subscription limits' },
+      { url: 'https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide', role: 'restriction', question: 'HubSpot user permissions for notes and CRM records' },
+      { url: 'https://developers.hubspot.com/ai-tools/mcp', role: 'supporting', question: 'HubSpot MCP server CRM and notes access' },
+      { url: 'https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server', role: 'restriction', question: 'HubSpot remote MCP server permissions and sensitive-data limits' },
+    ],
+  },
+  {
+    product: 'Fireflies',
+    hosts: ['fireflies.ai'],
+    opportunities: ['sales-notes'],
+    comparisonOnly: true,
+    pages: [
+      { url: 'https://fireflies.ai/pricing', role: 'pricing', question: 'Fireflies published meeting-note plans' },
+    ],
+  },
+  {
+    product: 'Otter',
+    hosts: ['otter.ai'],
+    opportunities: ['sales-notes'],
+    comparisonOnly: true,
+    pages: [
+      { url: 'https://otter.ai/pricing', role: 'pricing', question: 'Otter published meeting-note plans' },
+    ],
+  },
+  {
+    product: 'Gong',
+    hosts: ['gong.io'],
+    opportunities: ['sales-notes'],
+    comparisonOnly: true,
+    pages: [
+      { url: 'https://www.gong.io/pricing', role: 'pricing', question: 'Gong published pricing rule' },
+    ],
+  },
 ]);
 
 function hostOf(url) {
@@ -94,8 +138,9 @@ function relevantProducts(profile, opportunityId, pages) {
     const inStack = [...names].some((name) => name.includes(entry.product.toLowerCase()) || entry.product.toLowerCase().includes(name));
     const inEvidence = entry.hosts.some((host) => [...hosts].some((item) => item.includes(host)));
     const accountingCapture = opportunityId === 'supplier-bills' && (profile.stack || []).some((item) => /quickbooks/i.test(item.name || ''));
+    const salesComparison = opportunityId === 'sales-notes' && entry.comparisonOnly === true;
     const opportunityMatch = !entry.opportunities || entry.opportunities.includes(opportunityId);
-    if ((inStack && opportunityMatch) || inEvidence || (accountingCapture && ['AutoEntry', 'Dext', 'Hubdoc', 'QuickBooks Online'].includes(entry.product))) {
+    if ((inStack && opportunityMatch) || inEvidence || salesComparison || (accountingCapture && ['AutoEntry', 'Dext', 'Hubdoc', 'QuickBooks Online'].includes(entry.product))) {
       products.push(entry);
     }
   }

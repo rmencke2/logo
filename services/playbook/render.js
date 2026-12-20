@@ -51,7 +51,8 @@ function forbiddenLabel(value) {
 }
 
 function workloadLine(record) {
-  const workflow = (record.customer_facts?.workflows || [])[0];
+  const workflows = record.customer_facts?.workflows || [];
+  const workflow = workflows.find((item) => item.id === record.opportunity_id) || workflows[0];
   if (!workflow) return '';
   const hours = workflow.hours_are_total
     ? `${workflow.hours_per_week} hours a week in total`

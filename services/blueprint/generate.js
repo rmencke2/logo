@@ -6,7 +6,7 @@ const { loadConfig } = require('../assessmentEngine/config');
 const { createProvider } = require('../assessmentEngine/providers/openaiCompatible');
 const { writePdf } = require('../playbook/generate');
 const { collectSalesEvidence } = require('./research');
-const { composeBlueprint } = require('./compose');
+const { composeBlueprint, SALES_PACKET } = require('./compose');
 const { renderMarkdown, renderHtml } = require('./render');
 const { toolkit } = require('./toolkit');
 
@@ -64,7 +64,10 @@ async function assembleNarrative(packet, options = {}) {
 
 async function generateBlueprint(profile, options = {}) {
   const started = Date.now();
-  const salesEvidence = options.salesEvidence || await collectSalesEvidence({ fetch: options.fetch !== false });
+  const savedArchive = path.join(path.dirname(SALES_PACKET), 'research-archive.json');
+  const salesEvidence = options.salesEvidence || (options.fetch === false && fs.existsSync(savedArchive)
+    ? { ...JSON.parse(fs.readFileSync(savedArchive, 'utf8')), pages_fetched: 0, retrieval_cost_usd: 0 }
+    : await collectSalesEvidence({ fetch: options.fetch !== false }));
   const draft = composeBlueprint({ profile, salesEvidence });
   const narrative = options.narrative || (options.reuseNarrative
     ? {
@@ -75,10 +78,17 @@ async function generateBlueprint(profile, options = {}) {
       request_id: options.reuseRequestId || null,
       reused: true,
     }
-    : await assembleNarrative(draft, options));
+    : options.deterministic
+      ? {
+        executive_decision_summary: draft.executive_decision_summary,
+        model_called: false,
+        cost_usd: 0,
+      }
+      : await assembleNarrative(draft, options));
   const record = composeBlueprint({ profile, salesEvidence, narrative });
+  record.toolkit_files = Object.keys(toolkit(record).files);
   const markdown = renderMarkdown(record);
-  const html = renderHtml(record, markdown);
+  const html = renderHtml(record);
   const assets = toolkit(record);
   return {
     record,
@@ -112,12 +122,23 @@ function writeBlueprint(outDir, result) {
   fs.writeFileSync(htmlPath, result.html);
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(result.manifest, null, 2));
   fs.writeFileSync(path.join(outDir, 'sales-evidence.json'), JSON.stringify(result.salesEvidence, null, 2));
+  fs.writeFileSync(path.join(outDir, 'evidence-ledger.json'), JSON.stringify({
+    support: result.record.evidence_and_unresolved.support_sources,
+    sales_notes: result.record.evidence_and_unresolved.sales_sources,
+    unresolved: result.record.evidence_and_unresolved.unresolved,
+  }, null, 2));
   fs.writeFileSync(path.join(outDir, 'toolkit', 'index.html'), result.toolkit.index);
   for (const [name, body] of Object.entries(result.toolkit.files)) {
     fs.writeFileSync(path.join(outDir, 'toolkit', name), body);
   }
+  const zipPath = path.join(outDir, `${stem}-toolkit.zip`);
+  if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
+  require('child_process').spawnSync('zip', ['-qr', path.basename(zipPath), 'toolkit'], { cwd: outDir });
+  if (!fs.existsSync(zipPath)) {
+    require('child_process').spawnSync('python3', ['-c', 'import os,zipfile,sys\nzip_path=sys.argv[1]\narchive=zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED)\n[archive.write(os.path.join("toolkit", name), os.path.join("toolkit", name)) for name in sorted(os.listdir("toolkit"))]\narchive.close()', path.basename(zipPath)], { cwd: outDir });
+  }
   const pdf = writePdf(htmlPath, path.join(outDir, `${stem}.pdf`));
-  return { stem, pdf, htmlPath };
+  return { stem, pdf, htmlPath, zipPath };
 }
 
 module.exports = { generateBlueprint, writeBlueprint, spendAllowed, assembleNarrative };

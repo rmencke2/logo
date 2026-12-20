@@ -82,9 +82,20 @@ async function main() {
     evidence,
     fetch: false,
   });
-  const ledgerPath = path.join(__dirname, '..', 'docs', 'assessment', 'phase-6u', 'cost-ledger.json');
-  const ledger = fs.existsSync(ledgerPath) ? JSON.parse(fs.readFileSync(ledgerPath, 'utf8')) : null;
-  const cost = ledger?.[profile.id] || null;
+  const ledgerCandidates = [
+    path.join(__dirname, '..', 'docs', 'assessment', 'phase-7b', 'cost-ledger.json'),
+    path.join(__dirname, '..', 'docs', 'assessment', 'phase-6u', 'cost-ledger.json'),
+  ];
+  const ledgerKey = opportunityId === 'sales-notes' ? 'fieldnote_sales_notes' : profile.id;
+  let cost = null;
+  for (const ledgerPath of ledgerCandidates) {
+    if (!fs.existsSync(ledgerPath)) continue;
+    const ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
+    if (ledger?.[ledgerKey]) {
+      cost = ledger[ledgerKey];
+      break;
+    }
+  }
   result.manifest.cost_usd = 0;
   result.manifest.recompose_cost_usd = 0;
   result.manifest.generation_cost_usd = cost?.recorded_generation_cost_usd ?? null;
