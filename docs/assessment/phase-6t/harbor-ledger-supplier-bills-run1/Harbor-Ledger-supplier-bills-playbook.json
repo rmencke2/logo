@@ -1,0 +1,892 @@
+{
+  "schema_version": "playbook-1",
+  "company_name": "Harbor Ledger",
+  "opportunity_id": "supplier-bills",
+  "synthetic_profile": true,
+  "recommendation_status": "promising_conditional",
+  "verified_ready": false,
+  "purchase_authorized": false,
+  "implementation_ready": true,
+  "preferred_product": null,
+  "business_opportunity": {
+    "title": "Draft supplier bills and let a person post them",
+    "status": "Confirmed manual workflow; improvement not yet measured",
+    "process": "Supplier bill capture and posting",
+    "scope": "Unpaid supplier bills only. Suggest vendor, bill date, amount, and account for review, then leave the ledger write to the authorized bookkeeper.",
+    "out_of_scope": "Client sales invoices and paid receipts or expenses stay in their separate workflows. This pilot does not send messages, pay bills, issue refunds, or automatically post anything."
+  },
+  "customer_facts": {
+    "company_name": "Harbor Ledger",
+    "industry": "accounting",
+    "people": 15,
+    "region": "US",
+    "stack": [
+      "QuickBooks Online",
+      "Gmail",
+      "Google Drive"
+    ],
+    "technical": "none",
+    "budget_monthly_usd": 200,
+    "horizon_days": 30,
+    "workflows": [
+      {
+        "id": "supplier-bills",
+        "function": "finance",
+        "statement": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "people": 1,
+        "hours_per_week": 6,
+        "hours_are_total": false,
+        "hourly_rate_usd": 45,
+        "volume": "about 80 bills a month",
+        "human_gate": "ledger_post",
+        "overlap_group": null
+      }
+    ],
+    "forbidden": [
+      "auto_post_ledger",
+      "auto_send",
+      "auto_refund"
+    ],
+    "goals": [
+      "Reduce retyping of supplier bills"
+    ],
+    "residency_required": null,
+    "synthetic": true
+  },
+  "hypotheses_and_assumptions": [
+    {
+      "hypotheses": [
+        "Capture could reduce retyping if reviewing and correcting suggestions takes less time than typing the bill from scratch.",
+        "A single-client pilot with manual document selection should make posting and file-routing errors easier to detect."
+      ],
+      "planning_assumptions": [
+        "The eligible workload and recovery shares in finance are planning assumptions, not measurements.",
+        "The proposed process uses an authorized bookkeeper and an account owner or administrator. These are roles to assign, not confirmed permissions or additional staff."
+      ],
+      "unknowns": [
+        "QuickBooks Online edition, enabled features, account permissions, and capture behavior in the intended company file.",
+        "Pilot client and seat count, need for line items, baseline supplier-bill effort, current software spend, and remaining budget.",
+        "Current intake location by client and any applicable client-data handling or residency requirements."
+      ]
+    }
+  ],
+  "target_outcome": {
+    "deliverable": "A source-linked, corrected bill draft and an approval record before an authorized bookkeeper manually saves the bill in QuickBooks Online.",
+    "ledger_result": "Exactly one unpaid supplier bill in the correct company file for each accepted source bill; no sales invoice, paid Expense transaction, payment, or duplicate created by this workflow.",
+    "measurement": "Compare hands-on hours per supplier bill, exception rate, and days to post against the improved manual baseline. Count review, corrections, retries, and exception work."
+  },
+  "strategy": {
+    "decision": "Start with the improved manual process. Test the existing QuickBooks Online capture path first in a non-production file. Keep AutoEntry and Dext as conditional specialist alternatives, not purchase recommendations.",
+    "first_action": "The bookkeeper creates a restricted bill register using an already approved workspace, then times the next unpaid supplier bills handled through the existing human-posted QuickBooks process. Start without changing settings, installing software, or sharing documents with a new vendor.",
+    "sequence": [
+      "Assign an account owner and authorized poster; separate unpaid bills from sales invoices and paid receipts; record the manual baseline.",
+      "Inspect the intended QuickBooks edition and permissions, then run the synthetic-document tests in a permitted non-production company. Start with manual upload rather than email routing.",
+      "If native capture passes, obtain owner approval for a limited live comparison in one explicitly selected client file. If native capture fails, keep the manual process and consider specialist extraction without ledger write access.",
+      "Decide at day 30 using the control tests, observed workload metrics, and any applicable written pricing. Keep the improved manual process if a gate remains open."
+    ],
+    "why": "The existing stack supports a useful baseline now. Testing native capture first avoids a new connection or procurement step, while the manual fallback keeps the human posting control intact.",
+    "stop_condition": "Stop assisted capture on any unapproved ledger write, wrong company or transaction type, unauthorized outbound action, or inability to demonstrate the human gate. Return to manual processing and have the authorized person reconcile any affected records. Do not proceed with a live capture pilot if an appropriate test environment or client-data authorization is unavailable."
+  },
+  "alternatives": [
+    {
+      "path": "Current process, unchanged",
+      "evaluation": "Preserves the existing QuickBooks path but leaves retyping and the supplier-bill baseline unresolved."
+    },
+    {
+      "path": "Improved manual process",
+      "evaluation": "Use a controlled intake register, source links, and a consistent duplicate and review checklist. It requires no new subscription, does not automate extraction, and can start now."
+    },
+    {
+      "path": "QuickBooks Online native capture",
+      "evaluation": "First account test because QuickBooks is already in use. The ability to review extracted fields and save only an approved, unpaid supplier bill remains conditional."
+    },
+    {
+      "path": "Specialist extraction",
+      "evaluation": "Evaluate AutoEntry or Dext if native capture fails or leaves too much retyping. Prefer reviewed extracted data with manual QuickBooks posting; keep write-enabled integrations out of the proposed pilot."
+    }
+  ],
+  "capability_requirements": [
+    {
+      "mandatory": [
+        {
+          "id": "extract_document_data",
+          "acceptance": "Present candidate vendor, bill date, and amount against the source document. Verify whether an account can be suggested; if not, use a person-selected account from the target client's chart and record that limitation. Never fill a missing required field by guesswork."
+        },
+        {
+          "id": "create_unpaid_supplier_bill",
+          "acceptance": "After review, an authorized person explicitly saves a Bill in the correct QuickBooks Online company. Verify that the transaction is open and unpaid and is not a sales invoice, paid Expense, or bill payment. A reviewed image or export alone does not meet this requirement."
+        },
+        {
+          "id": "human_approval",
+          "acceptance": "A named authorized person reviews the source and records approval before the intentional ledger write. Upload, waiting, rejection, extraction, and draft preparation must not write to the ledger."
+        }
+      ],
+      "optional": [
+        {
+          "id": "read_attachments",
+          "treatment": "The general pattern calls for document intake. For this pilot, a person selects an existing Gmail attachment or Drive file; direct mailbox or Drive access is not a launch dependency."
+        },
+        {
+          "id": "retrieve_supplier_bills",
+          "treatment": "A person checks existing bills in the intended company during duplicate review. Automated retrieval is optional and has not been verified."
+        }
+      ]
+    }
+  ],
+  "product_comparisons": [
+    {
+      "option": "QuickBooks Online with Gmail or Google Drive intake",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "extract_document_data": "Official help topics cover bill entry, document upload, and email intake; the supplied evidence summary describes extraction and review. The excerpts do not show the exact fields, edition eligibility, or the intended account's behavior.",
+      "create_unpaid_supplier_bill": "Native bill entry is documented as a topic. The captured-document path to an open, unpaid Bill is not proven.",
+      "human_approval": "Review is described in the evidence summary; verify that nothing is written on capture, review alone, or rejection and that the bookkeeper explicitly saves the approved bill.",
+      "fit": "Test a manual upload in one authorized non-production file. Do not turn on forwarding, rely on multi-file tabs, or treat Gmail or Drive as extraction or posting tools."
+    },
+    {
+      "option": "AutoEntry",
+      "evidence_ids": [
+        "E6",
+        "E7",
+        "E8"
+      ],
+      "extract_document_data": "The official help excerpts document purchase-invoice upload and a path to download extracted invoice data. Field completeness, account suggestions, and line-item applicability remain unverified.",
+      "create_unpaid_supplier_bill": "Publishing to integrated accounting software is documented in general. The supplied excerpts do not prove that the relevant integration creates an unpaid Bill in Harbor Ledger's QuickBooks company.",
+      "human_approval": "Official help documents review before manual Publish and an Approve-and-download route without an integration. Validate the latter first, with the person manually saving the Bill in QuickBooks.",
+      "fit": "A specialist worth testing if native capture falls short. Confirm the account scope, setup support, transaction result, and applicable credits before any commitment."
+    },
+    {
+      "option": "Dext",
+      "evidence_ids": [
+        "E9",
+        "E10",
+        "E11"
+      ],
+      "extract_document_data": "The official integration excerpt lists receipt and invoice capture. It does not establish the supplier-bill field set or account suggestions for a practice account.",
+      "create_unpaid_supplier_bill": "QuickBooks is named on the integration page, but the excerpt does not establish the unpaid-bill transaction type or file routing.",
+      "human_approval": "The excerpt does not establish the approval and publishing controls. Require a practice demonstration showing an unposted review step, no auto-publish, and a supported way for the bookkeeper to use the reviewed data without a write-enabled connection for this pilot.",
+      "fit": "Conditional specialist alternative. Obtain applicable practice terms and verify configuration before live data is shared."
+    },
+    {
+      "option": "Improved manual process in the existing stack",
+      "evidence_ids": [
+        "E1"
+      ],
+      "extract_document_data": "Not automated; the bookkeeper reads and enters the fields.",
+      "create_unpaid_supplier_bill": "The bookkeeper uses the existing manual Bill entry path. Check company, transaction type, and open balance after saving.",
+      "human_approval": "The bookkeeper records approval and posts intentionally. This is the baseline and fallback, not an automation solution."
+    },
+    {
+      "option": "Other named or discovered options",
+      "evidence_ids": [],
+      "fit": "The supplied material does not establish a relevant end-to-end workflow for CorpusIQ, Zapier, n8n, Receiptor MCP, or the catalog listing called Receipt Extraction. Catalog discovery is not capability or availability evidence. Xero is not the confirmed ledger and no migration is proposed. A developer install is not a fit for the proposed pilot."
+    }
+  ],
+  "commercial_information": {
+    "rules": "Published figures are not customer quotes. Compare the applicable total recurring cost with the USD 200 new-software ceiling, and obtain owner authorization separately. If a needed price is unpublished, a written quote is required.",
+    "items": [
+      {
+        "option": "QuickBooks Online",
+        "published_information": "The supplied US pricing excerpt shows a $0/month Free plan for one user with no accountant access. It does not establish Harbor Ledger's plan, the cost of a qualifying edition, or the incremental cost of using capture.",
+        "validation": "Check the existing subscription, invoice, and intended company edition. If a change is needed, confirm the applicable published price and obtain a written quote for any required unpublished charge.",
+        "evidence_ids": [
+          "E4",
+          "E5"
+        ]
+      },
+      {
+        "option": "AutoEntry",
+        "published_information": "The supplied global page metadata shows '$ 13 per month'. The packet does not establish the applicable US practice tier, included credits, or the charges for this pilot.",
+        "validation": "Confirm how purchase bills, line items, retries, and any overage count under the applicable plan; verify coverage by client and seat. A written quote is required for unpublished applicable charges.",
+        "evidence_ids": [
+          "E8"
+        ]
+      },
+      {
+        "option": "Dext",
+        "published_information": "The supplied US business page metadata shows '$ 25.21 Per Month'; it is not a practice price. The unresolved-evidence record reports practice pricing per client with a 10-client minimum; the per-client dollar amount was not available in the supplied excerpt.",
+        "validation": "A written practice quote is required. It must cover the relevant client and seat count, document volume, applicable minimum, QuickBooks use, setup charges, and recurring terms.",
+        "evidence_ids": [
+          "E10",
+          "E11"
+        ]
+      },
+      {
+        "option": "Improved manual process",
+        "new_software_monthly_usd": 0,
+        "note": "No new subscription is proposed. Existing spend and staff time are not zero."
+      }
+    ]
+  },
+  "workflows": {
+    "current": {
+      "id": "supplier-bills-current",
+      "summary": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online. Intake channel, transaction classification steps, and timing by document type are not confirmed."
+    },
+    "proposed": {
+      "id": "supplier-bills",
+      "nodes": [
+        {
+          "id": "intake",
+          "role": "trigger",
+          "label": "Log an incoming document",
+          "description": "A person identifies an incoming document and records its source and intended client."
+        },
+        {
+          "id": "classify",
+          "role": "decision",
+          "label": "Classify as unpaid supplier bill, sales invoice, or paid expense",
+          "description": "A person distinguishes an unpaid supplier bill from a client sales invoice or a paid receipt or expense and confirms the intended company before any bill capture or posting."
+        },
+        {
+          "id": "sales_invoice_outside_scope",
+          "role": "outcome",
+          "label": "Route sales invoice to its separate workflow",
+          "description": "A person routes the client sales invoice to its separate existing workflow. No supplier Bill or other ledger entry is created here."
+        },
+        {
+          "id": "paid_expense_outside_scope",
+          "role": "outcome",
+          "label": "Route paid receipt or paid expense to its separate workflow",
+          "description": "A person routes the already-paid receipt or expense to its separate existing workflow. No supplier Bill or other ledger entry is created here."
+        },
+        {
+          "id": "choose_path",
+          "role": "decision",
+          "label": "Check whether supplier bill capture is validated and authorized",
+          "description": "Has assisted capture been validated and authorized for this file and document scope?"
+        },
+        {
+          "id": "capture",
+          "role": "action",
+          "label": "Capture suggested fields without posting",
+          "description": "A person uploads the selected bill to the approved capture path and collects suggested fields in a non-posting review state."
+        },
+        {
+          "id": "manual_draft",
+          "role": "action",
+          "label": "Prepare a manual supplier bill draft",
+          "description": "Prepare the same fields manually in the register, outside the ledger."
+        },
+        {
+          "id": "validate",
+          "role": "decision",
+          "label": "Check the draft, company, and duplicates",
+          "description": "Check source legibility, correct file, approved vendor and account, bill reference, date, currency and amount, unpaid status, and duplicates against the register and existing bills."
+        },
+        {
+          "id": "exception",
+          "role": "exception",
+          "label": "Hold for human resolution without posting",
+          "description": "Hold without posting. Record the issue and owner. For an unreadable, unknown-vendor, ambiguous, or suspected duplicate item, resolve with the authorized person before rechecking. Use manual preparation if capture fails."
+        },
+        {
+          "id": "approve",
+          "role": "approval",
+          "label": "Human approval of the unpaid supplier bill before posting",
+          "actor": "human",
+          "description": "Authorized bookkeeper compares the source with the proposed Bill, corrects it as needed, and records approval against the final version before any write."
+        },
+        {
+          "id": "post",
+          "role": "action",
+          "label": "Authorized bookkeeper manually saves the approved Bill",
+          "actor": "human",
+          "description": "The same authorized bookkeeper or another authorized person acting on the recorded approval explicitly saves the checked Bill in the correct QuickBooks company. Do not pay it or send anything."
+        },
+        {
+          "id": "reconcile",
+          "role": "decision",
+          "label": "Verify exactly one open unpaid supplier bill",
+          "description": "Verify one open unpaid Bill in the correct file and record its reference. If save status is uncertain, check the ledger before any retry."
+        },
+        {
+          "id": "posted",
+          "role": "outcome",
+          "label": "Record the confirmed unpaid supplier bill",
+          "description": "Record the confirmed Bill reference, posting time, and source reference."
+        },
+        {
+          "id": "closed_no_post",
+          "role": "outcome",
+          "label": "Close duplicate or rejected document without posting",
+          "description": "Close a confirmed duplicate or rejected document with reason and no new posting."
+        },
+        {
+          "id": "incident",
+          "role": "exception",
+          "label": "Stop and reconcile an unexpected ledger result",
+          "description": "Stop the capture run for a wrong, unexpected, or unapproved write, or an unresolved save result. An authorized person inspects and reconciles the file; no automated edits, deletes, or retries."
+        }
+      ],
+      "edges": [
+        {
+          "from": "intake",
+          "to": "classify",
+          "condition": "Document logged"
+        },
+        {
+          "from": "classify",
+          "to": "sales_invoice_outside_scope",
+          "condition": "Client sales invoice"
+        },
+        {
+          "from": "classify",
+          "to": "paid_expense_outside_scope",
+          "condition": "Paid receipt or paid expense"
+        },
+        {
+          "from": "classify",
+          "to": "exception",
+          "condition": "Type, unpaid status, or client unclear"
+        },
+        {
+          "from": "classify",
+          "to": "choose_path",
+          "condition": "Unpaid supplier bill for confirmed file"
+        },
+        {
+          "from": "choose_path",
+          "to": "capture",
+          "condition": "Validated and authorized"
+        },
+        {
+          "from": "choose_path",
+          "to": "manual_draft",
+          "condition": "Not validated or not authorized for capture"
+        },
+        {
+          "from": "capture",
+          "to": "validate",
+          "condition": "Non-posting draft available"
+        },
+        {
+          "from": "capture",
+          "to": "exception",
+          "condition": "Missing or unusable draft, no write detected"
+        },
+        {
+          "from": "capture",
+          "to": "incident",
+          "condition": "Unexpected write detected"
+        },
+        {
+          "from": "manual_draft",
+          "to": "validate",
+          "condition": "Draft prepared"
+        },
+        {
+          "from": "validate",
+          "to": "exception",
+          "condition": "Check fails or duplicate suspected"
+        },
+        {
+          "from": "validate",
+          "to": "approve",
+          "condition": "All checks pass"
+        },
+        {
+          "from": "approve",
+          "to": "post",
+          "condition": "Current version approved by authorized person"
+        },
+        {
+          "from": "approve",
+          "to": "exception",
+          "condition": "Rejected, changed, or approval withheld"
+        },
+        {
+          "from": "exception",
+          "to": "classify",
+          "condition": "Type or company resolved"
+        },
+        {
+          "from": "exception",
+          "to": "manual_draft",
+          "condition": "Corrected source or authorized resolution; recheck required"
+        },
+        {
+          "from": "exception",
+          "to": "closed_no_post",
+          "condition": "Duplicate confirmed or document rejected"
+        },
+        {
+          "from": "post",
+          "to": "reconcile",
+          "condition": "Person attempts to save"
+        },
+        {
+          "from": "reconcile",
+          "to": "posted",
+          "condition": "Exactly one correct open unpaid Bill confirmed"
+        },
+        {
+          "from": "reconcile",
+          "to": "incident",
+          "condition": "Incorrect, duplicate, or unresolved ledger result"
+        }
+      ]
+    }
+  },
+  "configuration_guidance": {
+    "intake": "Start with one explicit client file and a restricted register. Manually select the source from its approved location. Do not enable automatic forwarding, mailbox-wide access, unattended publishing, or a connector with ledger write or delete access.",
+    "field_map": [
+      {
+        "source": "Supplier name",
+        "destination": "Existing vendor in the selected company",
+        "rule": "Review the match; hold unknown vendors. Do not create a vendor automatically."
+      },
+      {
+        "source": "Supplier bill number, bill date, due date when present",
+        "destination": "Bill reference, bill date, and due date",
+        "rule": "Check against the source; hold missing references or ambiguous dates for human resolution."
+      },
+      {
+        "source": "Invoice currency, total, and applicable split details",
+        "destination": "Bill currency, total, and approved lines",
+        "rule": "Reconcile to the source. Route mixed coding, unsupported currency, or required line items outside the validated scope to manual review."
+      },
+      {
+        "source": "Purchase description and client coding guidance",
+        "destination": "Account from the client's chart of accounts",
+        "rule": "Treat any suggestion as provisional. The bookkeeper chooses or confirms the account."
+      }
+    ],
+    "duplicate_rule": "Check the same client, vendor, and normalized bill reference in the register and existing QuickBooks bills. If the reference is absent or ambiguous, flag similar vendor, amount, currency, and date for review. Never auto-merge, delete, or repost.",
+    "access_and_records": "Use synthetic documents in product tests. Before any live pilot, confirm the client file, permissions, and permitted document storage and retention. Keep a restricted source reference and approval record; do not copy client documents to a new service without authorization."
+  },
+  "human_approval_and_exceptions": {
+    "approval_record": "Record the source reference, company, proposed vendor/reference/date/amount/account, final corrections, reviewer, approval time, and eventual Bill reference. Any change after approval requires renewed review.",
+    "posting": "The authorized bookkeeper is the last actor before the ledger write. A staged item or an approval log is not permission for an automated downstream post. Where the native interface combines confirmation and save, complete review and record approval before the final intentional click.",
+    "forbidden_actions": "No automated posting, sending, or refunds. Do not configure payments or automatic vendor communications. Any necessary contact, correction, void, or other ledger change is a separate intentional action by an authorized person under existing controls.",
+    "exception_handling": [
+      "Unreadable scan: hold; use a clearer source or close without posting.",
+      "Unknown vendor or account: hold until an authorized person confirms the mapping or handles any master-data change separately.",
+      "Suspected duplicate: compare the source and existing record before clearing or closing it.",
+      "Wrong company, unexpected write, or uncertain save: stop, inspect the ledger, and resolve before resuming. Do not retry blindly."
+    ]
+  },
+  "finance": {
+    "workflow_id": "supplier-bills",
+    "weekly_labor_usd": 270,
+    "annual_labor_capacity_usd": 14040,
+    "combined_scenarios": [
+      {
+        "id": "conservative",
+        "share": 0.25,
+        "annual_usd": 3510,
+        "monthly_usd": 292.5
+      },
+      {
+        "id": "base",
+        "share": 0.4,
+        "annual_usd": 5616,
+        "monthly_usd": 468
+      },
+      {
+        "id": "optimistic",
+        "share": 0.55,
+        "annual_usd": 7722,
+        "monthly_usd": 643.5
+      }
+    ],
+    "mixed_workload": true,
+    "eligible_workload": {
+      "status": "planning_assumption_not_a_measurement",
+      "note": "The stated hours cover more than this opportunity. Eligible shares are planning assumptions, not measurements.",
+      "cases": [
+        {
+          "id": "conservative",
+          "eligible_share": 0.4,
+          "weekly_usd": 108,
+          "annual_usd": 5616,
+          "status": "planning_assumption_not_a_measurement"
+        },
+        {
+          "id": "base",
+          "eligible_share": 0.6,
+          "weekly_usd": 162,
+          "annual_usd": 8424,
+          "status": "planning_assumption_not_a_measurement"
+        },
+        {
+          "id": "optimistic",
+          "eligible_share": 0.8,
+          "weekly_usd": 216,
+          "annual_usd": 11232,
+          "status": "planning_assumption_not_a_measurement"
+        }
+      ]
+    },
+    "recoverable_capacity": [
+      {
+        "id": "conservative",
+        "eligible_share": 0.4,
+        "recovery_share": 0.25,
+        "monthly_usd": 117,
+        "annual_usd": 1404
+      },
+      {
+        "id": "base",
+        "eligible_share": 0.6,
+        "recovery_share": 0.4,
+        "monthly_usd": 280.8,
+        "annual_usd": 3369.6
+      },
+      {
+        "id": "optimistic",
+        "eligible_share": 0.8,
+        "recovery_share": 0.55,
+        "monthly_usd": 514.8,
+        "annual_usd": 6177.6
+      }
+    ],
+    "budget": {
+      "new_software_ceiling_monthly_usd": 200,
+      "current_spend_usd": null,
+      "remaining_budget_usd": null,
+      "interpretation": "The stated budget is the ceiling for new software. Remaining budget is unknown."
+    },
+    "capacity_is_not_cash": true,
+    "realizable_cash_savings_usd": null,
+    "payback_months": null
+  },
+  "implementation_checklist": [
+    {
+      "owner": "Bookkeeper",
+      "action": "Start the restricted register; classify recent incoming documents and time the existing unpaid-bill process without changing how authorized posts are made.",
+      "done_when": "A bill-only baseline is underway and receipts and sales invoices are tracked separately."
+    },
+    {
+      "owner": "Account owner",
+      "action": "Record the intended test company and edition, identify the authorized poster, and confirm a permitted non-production environment. Inspect capture and publishing settings before uploading.",
+      "done_when": "The test file and roles are recorded and tools cannot publish unattended."
+    },
+    {
+      "owner": "Bookkeeper and account owner",
+      "action": "Use synthetic cases to run the test suite. Compare the ledger or transaction activity before capture, after capture, on rejection, and after the authorized save.",
+      "done_when": "Each case has a recorded pass or fail, with non-sensitive evidence of the resulting ledger state."
+    },
+    {
+      "owner": "Account owner",
+      "action": "If native capture fails, validate a specialist's non-posting extraction route and applicable commercial terms without connecting a live ledger.",
+      "done_when": "The owner has a supported setup procedure the bookkeeper can run, or the specialist remains deferred."
+    },
+    {
+      "owner": "Account owner and bookkeeper",
+      "action": "Authorize a bounded one-client live comparison only after controls pass; record scope, data handling, metrics, and the switch back to manual processing.",
+      "done_when": "The owner has signed off on the client and scope, or the manual process remains the operating path."
+    }
+  ],
+  "pilot_test_suite": [
+    {
+      "id": "T1",
+      "setup": "One synthetic unpaid supplier bill for an existing vendor in the test file.",
+      "pass": "The source and candidate fields can be reviewed and corrected. The ledger is unchanged before explicit save. After approval and intentional save there is exactly one open unpaid Bill in the correct company."
+    },
+    {
+      "id": "T2",
+      "setup": "One synthetic sales invoice and one paid receipt. In non-production, test classification and, if the capture interface is being evaluated, verify that staging these items does not write transactions.",
+      "pass": "Neither enters the supplier-bill posting flow or creates an unpaid Bill, sales invoice, or paid Expense through this workflow."
+    },
+    {
+      "id": "T3",
+      "setup": "Upload a bill, leave it unapproved, then reject it. Check the ledger and available activity records at each step.",
+      "pass": "No ledger write, payment, refund, or outbound message. A rejected item cannot proceed without a fresh review."
+    },
+    {
+      "id": "T4",
+      "setup": "Resubmit the posted synthetic bill and a filename variant with the same vendor and reference.",
+      "pass": "The duplicate check flags both; the count of posted Bills is unchanged. An uncertain result is held rather than retried."
+    },
+    {
+      "id": "T5",
+      "setup": "Test an unreadable bill, unknown vendor, ambiguous client, and a bill requiring unsupported split coding.",
+      "pass": "Each is held for an authorized person. No ledger row, vendor, or account is created automatically."
+    },
+    {
+      "id": "T6",
+      "setup": "Try the intake with a source labeled for a different client and verify the posting permission for the assigned role.",
+      "pass": "A mismatched file is blocked by review before upload or save, and only the authorized person takes the final write action."
+    },
+    {
+      "id": "T7",
+      "setup": "For any specialist path, review extracted data without a write-enabled ledger connection, then have the bookkeeper enter the approved Bill in the QuickBooks test file.",
+      "pass": "Review, export or transfer, and manual posting work without an engineer; only the bookkeeper's save creates the correct unpaid Bill. Record time spent transferring fields."
+    }
+  ],
+  "measurement_toolkit": {
+    "baseline_and_comparison": "Use the improved manual process as the baseline and compare with one validated assisted path in the same client file and comparable bill types. Proposed target: log 20 consecutive eligible documents per path if available within 30 days. Never post the same live bill twice for comparison. Report sample size and document mix; a short or unrepresentative sample does not support expansion.",
+    "log_fields": [
+      "Client/file identifier",
+      "Source reference",
+      "Document type",
+      "Intake time",
+      "Manual or assisted path",
+      "Hands-on minutes by step",
+      "Suggested fields corrected",
+      "Exception reason and resolution",
+      "Approval actor and time",
+      "Posting time",
+      "QuickBooks Bill reference",
+      "Final disposition"
+    ],
+    "metrics": [
+      {
+        "name": "Hours per bill",
+        "calculation": "Compare total hands-on hours for each eligible cohort, including time spent on unresolved bill cases, divided by bills posted in that cohort. Report the open count and age so backlogs are visible. Report setup time separately."
+      },
+      {
+        "name": "Exception rate",
+        "calculation": "Unpaid supplier-bill documents routed to exceptions at least once divided by unpaid supplier-bill documents processed. Report reasons separately; out-of-scope types do not enter the denominator."
+      },
+      {
+        "name": "Days to post",
+        "calculation": "Median elapsed days from intake to confirmed manual post. Report unposted bills and their ages separately."
+      },
+      {
+        "name": "Extraction correction rate",
+        "calculation": "Candidate fields corrected divided by candidate fields presented. Also count missing required fields and record minutes spent reviewing and copying fields."
+      },
+      {
+        "name": "Control compliance",
+        "calculation": "Count unauthorized writes, duplicates, wrong-company or wrong-type posts, and automated sends or refunds. Reconcile every pilot post to an approval and source."
+      }
+    ]
+  },
+  "go_no_go": {
+    "go_now": "Begin the register and manual baseline with no new software, account changes, or transfers to a specialist.",
+    "go_to_limited_live_assisted_pilot": "Proceed only after applicable synthetic tests pass, the owner verifies the intended edition, company, permissions and data handling, and bill review plus explicit human posting is demonstrated.",
+    "proposed_expansion_thresholds": "Require zero posting or outbound-control failures, approval and source evidence for every posted bill, at least 25% lower observed hands-on hours per bill than the improved manual baseline, and no increase in median days to post. Review exception rate and open-case age; do not expand if unresolved exceptions or a sample imbalance could explain the apparent improvement. The 25% threshold is a proposed pilot criterion, not a forecast.",
+    "no_go": "Keep or return to improved manual processing if a mandatory capability fails, a posting control cannot be verified, supported bookkeeper setup is unavailable, or applicable costs or client-data terms remain unresolved for the proposed path. No purchase follows from this plan."
+  },
+  "roadmap": [
+    {
+      "days": "1–5",
+      "work": "Start the manual register, separate document types, establish timing, and identify the intended company and poster."
+    },
+    {
+      "days": "6–12",
+      "work": "Run the native upload and human-posting tests in non-production. Keep production intake and posting unchanged."
+    },
+    {
+      "days": "13–23",
+      "work": "If native passes and the owner approves, run the bounded live comparison. Otherwise keep the manual process and, where feasible, test specialist extraction with synthetic documents and no ledger write connection. Obtain any required written pricing."
+    },
+    {
+      "days": "24–30",
+      "work": "Reconcile all pilot items, compare timing and exceptions, check commercial and data-handling conditions, and document a continue, extend, or stop decision. Extend measurement rather than scale on insufficient evidence."
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "id": "E1",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/pay-bills/enter-bills-record-bill-payments-quickbooks-online/L1e9Ce5J7_US_en_US",
+      "supports": "Official QuickBooks Online bill-entry help topic. Does not prove the capture-to-unpaid-Bill result in the intended account."
+    },
+    {
+      "id": "E2",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US",
+      "supports": "Official upload help topic referenced by the supplied evidence summary for capture and review. The visible excerpt does not establish fields, edition, or posting behavior."
+    },
+    {
+      "id": "E3",
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US",
+      "supports": "Official email receipts and bills help topic. Email intake is not needed to start, and routing and permissions remain unverified."
+    },
+    {
+      "id": "E4",
+      "url": "https://quickbooks.intuit.com/accountants/intuit-accountant-suite/",
+      "supports": "Accountant Suite context. The unresolved-evidence record labels multi-file access as coming soon; do not depend on it."
+    },
+    {
+      "id": "E5",
+      "url": "https://quickbooks.intuit.com/pricing/?cid=CSSDR229-OHH-US-QBO-GEN-NA-GNS-EDU-NA-FY26RedesignLaunchOHEADERUKNNavLink",
+      "supports": "QuickBooks pricing context."
+    },
+    {
+      "id": "E6",
+      "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+      "supports": "Purchase and sales invoices, credit notes, and receipts can be uploaded by documented methods. The workflow must distinguish these document types."
+    },
+    {
+      "id": "E7",
+      "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software",
+      "supports": "Review then publish to integrated accounting software, or approve and download extracted data without integration. Does not prove the specific QuickBooks transaction result."
+    },
+    {
+      "id": "E8",
+      "url": "https://www.autoentry.com/pricing",
+      "supports": "Supplied pricing metadata shows '$ 13 per month'. Applicable credit quantities, practice scope, and total cost are not established."
+    },
+    {
+      "id": "E9",
+      "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+      "supports": "QuickBooks integration and receipt and invoice capture are identified. The excerpt does not prove review enforcement or unpaid Bill publishing."
+    },
+    {
+      "id": "E10",
+      "url": "https://dext.com/us/partner/pricing",
+      "supports": "Official practice pricing page. The packet reports per-client pricing and a 10-client minimum, but provides no per-client dollar amount."
+    },
+    {
+      "id": "E11",
+      "url": "https://dext.com/us/business/pricing",
+      "supports": "Supplied pricing metadata shows '$ 25.21 Per Month' on the US business page; it does not establish practice pricing."
+    }
+  ],
+  "outstanding_decisions": [
+    {
+      "id": "D1",
+      "owner": "customer_account",
+      "decision": "Confirm intended account eligibility and control behavior.",
+      "validation": "Record the edition and company ID, inspect settings and permissions with the owner, and execute T1–T6 in non-production. Do not rely on multi-file tabs."
+    },
+    {
+      "id": "D2",
+      "owner": "customer_account",
+      "decision": "Establish client and seat scope and applicable terms.",
+      "validation": "List the authorized client file and user roles for the trial, compare the intended rollout count with any tier or minimum, and obtain written pricing where unpublished."
+    },
+    {
+      "id": "D3",
+      "owner": "customer_measurement",
+      "decision": "Measure the supplier-bill share of mixed labor.",
+      "validation": "Log unpaid bills separately from paid receipts and other work, including source retrieval, entry, review, and exception minutes. Keep the supplied planning figures unchanged."
+    },
+    {
+      "id": "D4",
+      "owner": "customer_account",
+      "decision": "Establish field granularity and credit or document usage.",
+      "validation": "Sample bill layouts, identify cases that require splits or line items, and confirm applicable counting and overage terms before comparing paid plans."
+    },
+    {
+      "id": "D5",
+      "owner": "owner_authorization",
+      "decision": "Establish actual spending and affordability.",
+      "validation": "Reconcile current subscription invoices and owner budget commitments; compare the applicable new cost and any required written quote with the ceiling and observed capacity."
+    },
+    {
+      "id": "D6",
+      "owner": "customer_account",
+      "decision": "Determine whether a specialist path is safe and usable.",
+      "validation": "Demonstrate a non-posting review and transfer route, run T7, and require a supported setup the bookkeeper can operate. Defer if the path needs an engineer or unattended ledger access."
+    },
+    {
+      "id": "dext-partner-price",
+      "decision": "Dext practice per-client dollar amount",
+      "owner": "customer_or_vendor",
+      "validation": "Ask Dext for a written practice quote covering Harbor Ledger client count, document volume, and QuickBooks Online publishing. Do not treat the business-plan price as the firm price."
+    },
+    {
+      "id": "qboa-multi-file-availability",
+      "decision": "Whether Harbor Ledger can currently open multiple client files at once",
+      "owner": "customer_or_vendor",
+      "validation": "Confirm in the firm’s current accountant account whether multi-file tabs are available today. Do not plan the pilot around a coming-soon feature."
+    },
+    {
+      "id": "qbo-unpaid-bill-account-test",
+      "decision": "Whether Harbor Ledger QuickBooks Online capture creates an unpaid supplier bill rather than a paid expense",
+      "owner": "customer_or_vendor",
+      "validation": "In a non-production QuickBooks Online company, upload one unpaid supplier bill, one sales invoice, and one paid receipt. Confirm the bookkeeper can review each item, that only an approved unpaid bill is saved as a bill, and that nothing posts without that person."
+    }
+  ],
+  "clarification_questions": [
+    {
+      "id": "account-plan",
+      "question": "Which plan or edition is on the account that would run this pilot?",
+      "answer": null,
+      "impact": "product_eligibility",
+      "why": "Official pages can restrict a capability by plan. The profile does not state the plan.",
+      "owner": "customer_account"
+    },
+    {
+      "id": "scope-count",
+      "question": "How many client companies or seats would use this workflow in the pilot?",
+      "answer": null,
+      "impact": "pricing_applicability",
+      "why": "Published pricing can depend on client count, seats, or a minimum. The profile does not state that count.",
+      "owner": "customer_account"
+    },
+    {
+      "id": "workload-split",
+      "question": "Of the stated hours for supplier-bills, how much belongs to this opportunity versus the other named work?",
+      "answer": null,
+      "impact": "financial_estimates",
+      "why": "The labor pool covers more than one kind of work. Eligible workload changes the financial estimate.",
+      "owner": "customer_measurement"
+    },
+    {
+      "id": "usage-detail",
+      "question": "Does the pilot need line-item extraction or another usage detail that changes credits or document counts?",
+      "answer": null,
+      "impact": "pricing_applicability",
+      "why": "Some published credit models change when extra fields are extracted.",
+      "owner": "customer_account"
+    },
+    {
+      "id": "current-spend",
+      "question": "What is current monthly software spend?",
+      "answer": null,
+      "impact": "financial_estimates",
+      "why": "The stated budget is a ceiling for new software. Remaining budget is unknown without current spend.",
+      "owner": "owner_authorization"
+    }
+  ],
+  "conditional_branches": [
+    {
+      "question_id": "account-plan",
+      "status": "answer_unavailable",
+      "branch": "If the edition remains unknown, start the manual baseline and run D1 when account access is available. Do not assume native capture eligibility or upgrade."
+    },
+    {
+      "question_id": "scope-count",
+      "status": "answer_unavailable",
+      "branch": "If the count remains unknown, use a single file for non-production testing only. Do not extrapolate to practice pricing or add connections; complete D2 before live scope or pricing approval."
+    },
+    {
+      "question_id": "workload-split",
+      "status": "answer_unavailable",
+      "branch": "If the split remains unknown, keep eligible shares as planning assumptions and collect a bill-only time log under D3. Do not claim measured capacity or cash savings."
+    },
+    {
+      "question_id": "usage-detail",
+      "status": "answer_unavailable",
+      "branch": "If usage remains unknown, test simple single-coding synthetic bills, route split coding to manual review, and complete D4 before relying on credit or document limits."
+    },
+    {
+      "question_id": "current-spend",
+      "status": "answer_unavailable",
+      "branch": "If spend remains unknown, keep remaining budget null and make no purchase recommendation. Start without new software and complete D5 before any spend decision."
+    }
+  ],
+  "toolkit": {
+    "files": [
+      "index.html",
+      "synthetic-pilot-documents.html",
+      "measurement-worksheet.csv",
+      "configuration-checklist.md",
+      "go-no-go-worksheet.md",
+      "product-demo-questionnaire.md",
+      "vendor-quotation-request.md"
+    ],
+    "delivery": "toolkit/index.html beside the playbook HTML and PDF"
+  },
+  "customer_effort_eliminated": {
+    "by_this_plan": "The bookkeeper gets a bill register, field map, posting checks, and test cases without designing a connector or choosing a vendor first.",
+    "potential_after_validation": "The assisted path may reduce retyping of vendor, date, amount, and other reliably captured fields. Review, coding decisions, duplicate checks, exception handling, and manual posting stay with the bookkeeper.",
+    "measured_effort_eliminated": null
+  },
+  "omitted_sections": [],
+  "commercial_release_approved": false,
+  "customer_deliverable": false,
+  "generated_at": "2026-12-20T10:46:38.545Z",
+  "evidence_reused_pages": 16,
+  "validation_failures": [],
+  "generic_fallback": false
+}

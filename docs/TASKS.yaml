@@ -1,5 +1,5 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6S handoff. Phase 6S is not implemented.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6T owner-review stop. Commercial release is not approved.
 tasks:
   - id: PHASE-6S
     title: Validate one Harbor supplier-bill implementation playbook
@@ -27,8 +27,32 @@ tasks:
       - Owner review of the revised Harbor supplier-bill reference playbook
     notes: >
       Owner approved the playbook direction subject to targeted revisions. Commercial release is not approved.
-      Automation has not started. Do not deploy, enable live billing, merge PRs #258 through #263,
+      The revised reference was later frozen for Phase 6T. Do not deploy, enable live billing, merge PRs #258 through #263,
       or release rejected assessments.
+
+  - id: PHASE-6T
+    title: Automate single-opportunity implementation playbooks
+    depends_on: [PHASE-6S]
+    owner: lead
+    status: review
+    acceptance:
+      - The Harbor reference is frozen and versioned
+      - A reusable playbook contract and automated generator exist
+      - An automated Harbor playbook, toolkit, HTML, and PDF are delivered without copying the reference into the advisor
+      - Independent review, cost, latency, and regression results are recorded
+      - Northline Goods and Fieldnote generalization cases are proposed and not generated
+      - The 85/100 gate, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PLAYBOOK_CONTRACT.md
+      - docs/assessment/reference/harbor-supplier-bill-v1/MANIFEST.json
+      - docs/assessment/phase-6t/harbor-ledger-supplier-bills/Harbor-Ledger-supplier-bills-playbook.json
+      - docs/assessment/PHASE_6T_COMPARISON.md
+      - docs/assessment/PHASE_6T_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6T_GENERALIZATION.md
+    blockers:
+      - Owner review of the automated Harbor playbook and the proposed generalization cases
+    notes: >
+      Commercial release is not approved. The $49 price is unchanged. Do not deploy or enable live billing.
 
   - id: BOOT-01
     title: Audit existing application and baseline tests
