@@ -4,7 +4,7 @@ Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_H
 
 ## Current milestone
 
-Phase 6S handoff is prepared. Phase 6S is not implemented. The next deliverable is a Harbor Ledger supplier-bill reference playbook for owner approval. Complete assessments must not be regenerated until that playbook is approved.
+Phase 6S owner decision approved the playbook direction subject to targeted revisions. The revised Harbor supplier-bill playbook and toolkit are ready for owner review. Commercial release is not approved. Automation has not started. Complete assessments must not be regenerated.
 
 Phase 6R Checkpoint D generated one improved Harbor Ledger assessment with the senior-advisor architecture. The new packet scored 73/100, failed the unchanged 85/100 gate, and was independently judged not worth $49. Previous Experiment D remains the preferred architecture at 80/100 and is still rejected. Northline Goods and Fieldnote were not regenerated. Commercial readiness is not declared. Phase 5A, Phase 5B, Phase 5C, Phase 6, and Phase 6R are in review, not done.
 
@@ -12,6 +12,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 6S playbook branch: `cursor/phase-6s-playbook-2ae6`
 - Phase 6S handoff branch: `cursor/phase-6s-handoff-34b4`
 - Phase 6R Checkpoint D branch: `cursor/phase-6r-senior-advisor-34b4` at `133f47962b613b73f1a12d25c1e8ad1976644cf2`
 - Phase 6R branch: `cursor/phase-6r-quality-recovery-34b4`
@@ -110,7 +111,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of `docs/assessment/PHASE_6S_HANDOFF.md`. After that review, Phase 6S may draft one Harbor Ledger supplier-bill reference playbook for owner approval. Do not implement a new architecture or regenerate complete assessments first. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not merge PRs #258 through #263 without authorization.
+Owner review of the revised Phase 6S playbook in `docs/assessment/phase-6s/` and the revision commercial evaluation. Do not automate the playbook, implement a new architecture, or regenerate complete assessments until that review is approved or rejected in writing. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not merge PRs #258 through #263 without authorization.
 
 ## Checks
 
