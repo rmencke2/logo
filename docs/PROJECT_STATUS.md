@@ -1,10 +1,10 @@
 # Project status
 
-Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`.
+Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`. Phase 6T.1 results: `docs/assessment/PHASE_6T1_RESULTS.md`.
 
 ## Current milestone
 
-Phase 6T froze the revised Harbor supplier-bill playbook as engineering reference `harbor-supplier-bill-v1` and generated an automated Harbor playbook. Independent review scored the current automated packet 67/100 and rejected it. That score is not comparable to the 85/100 complete-assessment gate. Commercial release is not approved. Northline Goods and Fieldnote generalization cases are proposed and were not generated. Complete assessments must not be regenerated.
+Phase 6T.1 repaired deterministic commercial calculations, compatibility restrictions, and evidence retrieval, then generated one revised automated Harbor playbook. Independent review scored that packet 78/100. The previous automated packet remains 67/100 and rejected. The frozen reference remains 84/100. The 78 score is a playbook quality score and is not comparable to the 85/100 complete-assessment gate. Commercial release is not approved. Northline Goods and Fieldnote generalization is not recommended. Complete assessments must not be regenerated.
 
 Phase 6R Checkpoint D generated one improved Harbor Ledger assessment with the senior-advisor architecture. The new packet scored 73/100, failed the unchanged 85/100 gate, and was independently judged not worth $49. Previous Experiment D remains the preferred architecture at 80/100 and is still rejected. Northline Goods and Fieldnote were not regenerated. Commercial readiness is not declared. Phase 5A, Phase 5B, Phase 5C, Phase 6, and Phase 6R are in review, not done.
 
@@ -12,6 +12,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 6T.1 commercial-reliability branch: `cursor/phase-6t1-commercial-reliability-2ae6`
 - Phase 6T playbook branch: `cursor/phase-6t-playbooks-2ae6`
 - Phase 6S playbook branch: `cursor/phase-6s-playbook-2ae6`
 - Phase 6S handoff branch: `cursor/phase-6s-handoff-34b4`
@@ -30,12 +31,13 @@ Local Linux, Node v22.24.0, 20 Dec 2026.
 
 - `bash scripts/verify-native.sh` exited 0.
 - `node scripts/test-playbook.js` exited 0.
+- `node scripts/test-playbook-commercial.js` exited 0.
 - `node scripts/verify-assessment-harness.js` exited 0.
 - `node scripts/verify-assessment-release.js` exited 1.
 - `scripts/generate-playbook.js` exited 2 when `ASSESSMENT_ALLOW_MODEL_SPEND` was unset. No model call was made.
 - `scripts/run-live-assessment.js` exited 2 when live model settings were unset. No model call was made.
 - `scripts/run-phase-6r-experiment.js --arm d` exited 2 when live model settings were unset. No model call was made.
-- The current automated Harbor playbook was generated earlier in this phase with explicit spend authorization. Cost `$0.3036`. Latency `253615` ms.
+- The revised automated Harbor playbook was generated with explicit spend authorization. Cost `$0.4748`. Latency `258472` ms. The previous Phase 6T generation cost `$0.3036` and latency `253615` ms.
 
 `ASSESSMENT_MODEL_API_KEY` was present in the environment and was not printed. Production credentials were not read.
 
@@ -114,7 +116,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of the automated Phase 6T Harbor playbook in `docs/assessment/phase-6t/harbor-ledger-supplier-bills/`, the independent 67/100 rejection, and the Northline Goods and Fieldnote generalization proposal. Do not generate those generalization playbooks or complete assessments until that review is approved or rejected in writing. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not merge PRs #258 through #263 without authorization.
+Owner review of the revised Phase 6T.1 Harbor playbook in `docs/assessment/phase-6t1/harbor-ledger-supplier-bills/`, the independent 78/100 review, and the remaining gap to the 84/100 reference. Do not generate Northline or Fieldnote playbooks or complete assessments. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not merge PRs #258 through #263 without authorization.
 
 ## Checks
 

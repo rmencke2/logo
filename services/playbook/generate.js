@@ -17,6 +17,7 @@ const { clarificationFor } = require('./clarify');
 const { collectEvidence } = require('./research');
 const { SYSTEM, advisorInput } = require('./advisor');
 const { composePlaybook } = require('./compose');
+const { buildDecisionRecord } = require('./decisionRecord');
 const { validatePlaybook } = require('./validate');
 const { generateToolkit } = require('./toolkit');
 const { renderMarkdown, renderHtml, assertParity } = require('./render');
@@ -92,7 +93,8 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
     timeoutMs: options.timeoutMs,
   });
   const clarification = clarificationFor(context.profile, context.opportunity, evidence);
-  const input = advisorInput({ ...context, clarification, evidence });
+  const decision = buildDecisionRecord({ ...context, evidence });
+  const input = advisorInput({ ...context, clarification, evidence, decision });
 
   if (!options.authored && !spendAllowed(env) && !options.provider) {
     const error = new Error('Live playbook generation needs ASSESSMENT_ALLOW_MODEL_SPEND=1, a provider, a reasoning model, and a credential');
@@ -121,10 +123,10 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
       model: result.model,
       request_id: result.request_id,
     }, null, 2));
-    let record = composePlaybook({ authored, ...context, clarification, evidence });
+    let record = composePlaybook({ authored, ...context, clarification, evidence, decision });
     if (record.workflows?.proposed) record.workflows.proposed.id = opportunityId;
     record.toolkit = { files: ['index.html'], delivery: 'pending' };
-    let failures = validatePlaybook(record, { ...context, evidence });
+    let failures = validatePlaybook(record, { ...context, evidence, decision });
     if (failures.length) {
       const repaired = await callAdvisor(provider, config, `${SYSTEM} Repair the previous JSON. Fix only the listed failures. Do not add unsupported facts.`, {
         previous: authored,
@@ -141,19 +143,19 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
         request_id: repaired.request_id,
         stage: 'repair',
       }, null, 2));
-      record = composePlaybook({ authored, ...context, clarification, evidence });
+      record = composePlaybook({ authored, ...context, clarification, evidence, decision });
       if (record.workflows?.proposed) record.workflows.proposed.id = opportunityId;
       record.toolkit = { files: ['index.html'], delivery: 'pending' };
-      failures = validatePlaybook(record, { ...context, evidence });
+      failures = validatePlaybook(record, { ...context, evidence, decision });
     }
     return finish(record, failures, { context, evidence, clarification, calls, spent, started, ceiling });
   }
 
-  const record = composePlaybook({ authored, ...context, clarification, evidence });
+  const record = composePlaybook({ authored, ...context, clarification, evidence, decision });
   if (record.workflows?.proposed) record.workflows.proposed.id = opportunityId;
   record.toolkit = { files: ['index.html'], delivery: 'pending' };
-  const failures = validatePlaybook(record, { ...context, evidence });
-  return finish(record, failures, { context, evidence, clarification, calls, spent, started, ceiling });
+  const failures = validatePlaybook(record, { ...context, evidence, decision });
+  return finish(record, failures, { context, evidence, clarification, decision, calls, spent, started, ceiling });
 }
 
 function finish(record, failures, meta) {
@@ -210,8 +212,12 @@ function writePlaybook(outDir, result) {
     pages: result.evidence.pages,
     unresolved: result.evidence.unresolved,
     failures: result.evidence.failures,
+    required_pages: result.evidence.required_pages || [],
     note: result.evidence.note,
   }, null, 2));
+  if (result.record.commercial_decision_record) {
+    fs.writeFileSync(path.join(outDir, 'commercial-decision-record.json'), JSON.stringify(result.record.commercial_decision_record, null, 2));
+  }
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(result.manifest, null, 2));
   fs.writeFileSync(path.join(outDir, 'toolkit', 'index.html'), result.toolkit.index);
   for (const asset of result.toolkit.assets) {

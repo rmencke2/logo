@@ -74,6 +74,7 @@ node scripts/check-phase-6r-d-render.js
 
 echo "== implementation playbooks =="
 node scripts/test-playbook.js
+node scripts/test-playbook-commercial.js
 
 echo "== commercial advisory =="
 node scripts/test-commercial-advisory.js

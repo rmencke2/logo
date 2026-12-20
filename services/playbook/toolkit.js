@@ -68,6 +68,8 @@ function checklist(record) {
     'Use a non-production account named by the owner. Keep consequential actions behind a person.',
     '',
     ...(steps.length ? steps : ['- [ ] Record the current plan and confirm the human approval step']),
+    record.configuration_guidance?.documented_path ? `- [ ] Follow the documented path: ${record.configuration_guidance.documented_path.path}` : '',
+    ...(record.commercial_decision_record?.mandatory_compatibility_constraints || []).map((item) => `- [ ] Check restriction: ${item.product} — ${item.documented_restriction}`),
     '',
     '## Stop',
     '',
@@ -83,13 +85,13 @@ function demoQuestions(record) {
     '',
     'Record the answer and a screenshot. A marketing claim is not an account result.',
     '',
-    `Products in this playbook: ${products.join(', ') || 'current software and named alternatives'}`,
+    `Products in this playbook: ${products.join(', ') || (record.commercial_decision_record?.applicable_product_options || []).map((item) => item.product).join(', ') || 'current software and named alternatives'}`,
     '',
     '1. Can the product complete the required capability after a person reviews the result?',
     '2. What happens to the wrong document, ticket, or record type?',
     '3. Can automatic post, send, refund, or publish stay off?',
-    '4. Which plan or edition is required?',
-    '5. What published price, credit, or seat rule applies, and what still needs a written quote?',
+    '4. Which plan or edition is required? Record any documented Simple Start or equivalent restriction.',
+    `5. What published price, credit, or seat rule applies, and what still needs a written quote? ${(record.commercial_information?.canonical_narrative || []).slice(0, 3).join(' ')}`,
     '6. Can a trial run without a paid subscription?',
     '7. What data leaves the business, and where is it stored?',
     '',
@@ -121,6 +123,17 @@ function quoteRequest(record) {
   ].join('\n');
 }
 
+function goRules(record) {
+  const raw = record.go_no_go;
+  if (Array.isArray(raw)) return raw.map((item) => String(item));
+  if (raw && typeof raw === 'object') {
+    const values = raw.go_for_limited_customer_approved_use_only_if || raw.rules || raw.proposed_expansion_thresholds;
+    if (Array.isArray(values)) return values.map((item) => String(item));
+    if (typeof values === 'string') return values.split(/;|\n/).map((item) => item.trim()).filter(Boolean);
+  }
+  return ['Handling time meets the playbook go rule'];
+}
+
 function goNoGo(record) {
   const tests = (Array.isArray(record.pilot_test_suite) ? record.pilot_test_suite : []).map((item) => {
     const label = typeof item === 'string' ? item : [item.id, item.pass || item.expected || item.test || item.name || item.action || item.setup].filter(Boolean).join(': ');
@@ -135,7 +148,7 @@ function goNoGo(record) {
     '|---|---|---|---|',
     ...(tests.length ? tests : ['| Required capability works with human approval | | | |']),
     '| No forbidden automatic action occurred | | | |',
-    `| ${typeof record.go_no_go === 'object' ? (record.go_no_go.go_for_limited_customer_approved_use_only_if || record.go_no_go.proposed_expansion_thresholds || 'Handling time meets the playbook go rule') : 'Handling time meets the playbook go rule'} | | | |`,
+    ...goRules(record).map((rule) => `| ${rule} | | | |`),
     '',
     '**Go** only if every expected result holds and the playbook go rule is met.',
     '',

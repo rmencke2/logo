@@ -90,6 +90,27 @@ function validatePlaybook(record, context = {}) {
     if (record.preferred_product) failures.push('conditional recommendation named a preferred purchase product');
   }
 
+  const decision = context.decision || record.commercial_decision_record;
+  const narrative = `${JSON.stringify(record.commercial_information || {})} ${JSON.stringify(record.conditional_branches || [])}`.toLowerCase();
+  const credit = decision?.calculated_commercial_scenarios?.credit_product;
+  if (credit?.scenarios?.all_line_items?.tier?.selected) {
+    const selected = credit.scenarios.all_line_items.tier.selected.name.toLowerCase();
+    if (/above both shown/.test(narrative) || (/unpublished/.test(narrative) && /required tier/.test(narrative) && !narrative.includes(selected))) {
+      failures.push('commercial narrative contradicts the calculated eligible tier');
+    }
+  }
+  if ((decision?.mandatory_compatibility_constraints || []).some((item) => item.required_subscription_plan)) {
+    if (/do not establish a simple start exclusion|excerpts do not establish/.test(narrative)) {
+      failures.push('documented plan restriction was omitted or denied');
+    }
+    if (!/simple start/.test(narrative) && !JSON.stringify(record.conditional_branches || []).toLowerCase().includes('simple start')) {
+      failures.push('documented Simple Start restriction is missing from the playbook');
+    }
+  }
+  if (record.recommendation_status === 'verified_ready' && (decision?.capability_traces || []).some((item) => item.confirmed_incompatibility)) {
+    failures.push('confirmed incompatibility cannot be verified_ready');
+  }
+
   const commercial = blob(record.commercial_information);
   if (/customer quote|quoted price/.test(commercial) && /published/.test(commercial) === false && /unpublished|quote required|written quote/.test(commercial) === false) {
     // published vs quote distinction is checked more specifically below

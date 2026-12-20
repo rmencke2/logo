@@ -11,7 +11,14 @@ function genericPhraseClaim(claim) {
 function capabilityState(records, capabilityId) {
   const claims = records.flatMap((record) => (record.claims || []).map((claim) => ({ claim, record })));
   const hits = claims.filter((item) => (item.claim.capability_ids || []).includes(capabilityId));
-  if (!hits.length) return { state: 'unknown', claims: [] };
+  const restrictions = claims.filter((item) => item.claim.kind === 'limitation' && (item.claim.capability_ids || []).includes(capabilityId));
+  if (!hits.length && !restrictions.length) return { state: 'unknown', claims: [] };
+  if (restrictions.some((item) => item.claim.verification_status !== 'unverified' && /confirmed incompatible/i.test(item.claim.text || ''))) {
+    return { state: 'incompatible', claims: restrictions.map((item) => item.claim) };
+  }
+  if (restrictions.length) {
+    return { state: 'conditional', claims: [...restrictions, ...hits].map((item) => item.claim) };
+  }
   const supported = hits.filter((item) => verifiedLike(item.claim.verification_status) && !genericPhraseClaim(item.claim));
   if (supported.length) return { state: 'supported', claims: supported.map((item) => item.claim) };
   const declared = hits.filter((item) => item.claim.verification_status === 'vendor_declared');
@@ -50,17 +57,19 @@ function matchOpportunity(opportunity, options = {}) {
       const result = capabilityState([record], cap);
       if (result.state === 'supported') supported.push(cap);
       else if (result.state === 'conditional') conditional.push(cap);
+      else if (result.state === 'incompatible') unsupported.push(cap);
       else unknown.push(cap);
     }
     const optionalSupported = optional.filter((cap) => capabilityState([record], cap).state === 'supported');
     const inStack = stack.has(String(slug).toLowerCase())
       || stack.has(String(record.identity?.product?.name || '').toLowerCase());
-    if (!inStack && !supported.length && !conditional.length && !optionalSupported.length) continue;
+    if (!inStack && !supported.length && !conditional.length && !optionalSupported.length && !unsupported.length) continue;
 
     const mandatoryOk = mandatory.every((cap) => supported.includes(cap));
     const hasConditionalMandatory = conditional.length > 0 || unknown.length > 0;
     let recommendation = 'alternative';
-    if (mandatoryOk) recommendation = 'supported';
+    if (unsupported.length) recommendation = 'confirmed_incompatible';
+    else if (mandatoryOk) recommendation = 'supported';
     else if (supported.length || conditional.length) recommendation = 'conditional';
 
     candidates.push({

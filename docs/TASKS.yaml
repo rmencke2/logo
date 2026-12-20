@@ -1,6 +1,35 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6T owner-review stop. Commercial release is not approved.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6T.1 owner-review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-6T1
+    title: Make automated playbook commercial decisions deterministic
+    depends_on: [PHASE-6T]
+    owner: lead
+    status: review
+    acceptance:
+      - The 17-point gap between the 67 automated packet and the 84 reference is explained dimension by dimension
+      - Commercial calculations, compatibility restrictions, and evidence retrieval are deterministic and tested
+      - One canonical commercial decision record is consumed by narrative, finance, rendering, and the toolkit
+      - One revised Harbor playbook is generated after targeted verification and independent fix review
+      - Independent commercial review, cost, and latency are recorded
+      - Northline and Fieldnote generalization is recommended only if quality is materially comparable to the reference
+      - The 85/100 gate, $49 price, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_6T1_QUALITY_GAP.md
+      - docs/assessment/PHASE_6T1_FIX_REVIEW.md
+      - docs/assessment/PHASE_6T1_FIX_REVIEW_2.md
+      - docs/assessment/PHASE_6T1_EXPERIMENT_BUDGET.md
+      - docs/assessment/phase-6t1/harbor-ledger-supplier-bills/Harbor-Ledger-supplier-bills-playbook.json
+      - docs/assessment/phase-6t1/harbor-ledger-supplier-bills/commercial-decision-record.json
+      - docs/assessment/PHASE_6T1_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6T1_RESULTS.md
+    blockers:
+      - Owner review of the revised automated Harbor playbook
+    notes: >
+      Independent review scored the revised packet 78/100. That score is not materially comparable to the 84 reference.
+      Northline and Fieldnote generalization is not recommended. Commercial release is not approved.
+      The $49 price is unchanged. Do not deploy or enable live billing.
+
   - id: PHASE-6S
     title: Validate one Harbor supplier-bill implementation playbook
     depends_on: []

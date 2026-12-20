@@ -32,6 +32,27 @@ function textOf(value) {
     .join('; ');
 }
 
+function humanGate(value) {
+  if (value === 'ledger_post') return 'a person posts the ledger';
+  if (value === 'no_refund_no_order_edit') return 'a person handles refunds and order edits';
+  return value || 'a person approves the consequential action';
+}
+
+function forbiddenLabel(value) {
+  return ({
+    auto_post_ledger: 'automatic ledger post',
+    auto_send: 'automatic send',
+    auto_refund: 'automatic refund',
+    auto_order_edit: 'automatic order edit',
+  })[value] || value;
+}
+
+function workloadLine(record) {
+  const workflow = (record.customer_facts?.workflows || [])[0];
+  if (!workflow) return '';
+  return `**Confirmed workload.** ${workflow.statement} ${workflow.hours_per_week} hours a week at $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}.`;
+}
+
 function money(value) {
   if (value == null || Number.isNaN(Number(value))) return 'unknown';
   return `$${Number(value).toFixed(2).replace(/\.00$/, '')}`;
@@ -54,6 +75,8 @@ function renderMarkdown(record) {
     '## 1. Executive summary',
     '',
     `**Opportunity.** ${textOf(record.business_opportunity)}`,
+    '',
+    workloadLine(record),
     '',
     `**Target outcome.** ${textOf(record.target_outcome)}`,
     '',
@@ -79,14 +102,16 @@ function renderMarkdown(record) {
     '',
     '### Confirmed facts',
     '',
-    list((record.customer_facts?.workflows || []).map((workflow) => `${workflow.statement} Hours: ${workflow.hours_per_week}. Rate: $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}. Human gate: ${workflow.human_gate}.`)),
+    list((record.customer_facts?.workflows || []).map((workflow) => `${workflow.statement} Hours: ${workflow.hours_per_week}. Rate: $${workflow.hourly_rate_usd}. Volume: ${workflow.volume || 'unknown'}. Human gate: ${humanGate(workflow.human_gate)}.`)),
     list([
       `Company: ${record.customer_facts?.company_name}`,
+      record.customer_facts?.industry ? `Industry: ${record.customer_facts.industry}.` : '',
+      record.customer_facts?.business_model ? `Business model: ${record.customer_facts.business_model}` : '',
       `Stack: ${(record.customer_facts?.stack || []).join(', ')}`,
       `People: ${record.customer_facts?.people}. Region: ${record.customer_facts?.region}. Technical capacity: ${record.customer_facts?.technical}.`,
       `Budget: $${record.customer_facts?.budget_monthly_usd} a month for new software. Horizon: ${record.customer_facts?.horizon_days} days.`,
-      `Forbidden: ${(record.customer_facts?.forbidden || []).join(', ')}`,
-    ]),
+      `Forbidden: ${(record.customer_facts?.forbidden || []).map(forbiddenLabel).join(', ')}`,
+    ].filter(Boolean)),
     '',
     '### Hypotheses and assumptions',
     '',
@@ -117,22 +142,11 @@ function renderMarkdown(record) {
     typeof record.commercial_information === 'string'
       ? record.commercial_information
       : [
-        list(
-          Array.isArray(record.commercial_information?.items)
-            ? record.commercial_information.items
-            : Array.isArray(record.commercial_information?.products)
-              ? record.commercial_information.products
-              : Array.isArray(record.commercial_information?.options) && typeof record.commercial_information.options[0] === 'object'
-                ? record.commercial_information.options
-                : Object.entries(record.commercial_information || {}).filter(([key]) => key !== 'published_plan_extracts').map(([key, value]) => `${key}: ${textOf(value)}`),
-          (item) => textOf(item),
-        ),
-        list(
-          (record.commercial_information?.published_plan_extracts || []).filter((item) => /US Dollar|USD/i.test(item.plan)),
-          (item) => `${item.plan}: ${item.credits} credits, $${item.monthly_usd} per month. Published page reference, not a contract.`,
-        ),
-        (record.commercial_information?.published_plan_extracts || []).some((item) => /Gold/i.test(item.plan) && /US Dollar|USD/i.test(item.plan))
-          ? '- Published-plan reconciliation: if a sizing note stops at the first shown tiers, use the published US plan extracts above. A higher published tier is not an unpublished quote.'
+        list(record.commercial_decision_record?.applicable_product_options, (item) => `${item.product}: ${item.status}. ${item.reason}`),
+        list(record.commercial_information?.canonical_narrative, (item) => item),
+        record.commercial_information?.applicability || '',
+        record.configuration_guidance?.documented_path
+          ? `Documented path: ${record.configuration_guidance.documented_path.path} Source: ${record.configuration_guidance.documented_path.source_url}`
           : '',
       ].filter(Boolean).join('\n'),
     '',
@@ -165,6 +179,7 @@ function renderMarkdown(record) {
     '## 10. Financial business case',
     '',
     `Weekly labor capacity: ${money(finance.weekly_labor_usd)}.`,
+    finance.annual_labor_capacity_usd != null ? `Annual combined capacity: ${money(finance.annual_labor_capacity_usd)}.` : '',
     '',
     finance.eligible_workload?.note || '',
     '',
