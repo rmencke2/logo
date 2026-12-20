@@ -1,6 +1,6 @@
 # Engineering harness — bootstrap and execution
 
-Current assessment state is in `docs/assessment/PHASE_6_HANDOFF.md`. Phase 5C remains in `docs/assessment/PHASE_5C_RESULTS.md`. Phase 5B remains in `docs/assessment/PHASE_5B_RESULTS.md`. Phase 5A remains in `docs/assessment/PHASE_5A_RESULTS.md`. The bootstrap notes below remain the installation record. They are not a claim that live assessment work has not happened.
+Current assessment state is in `docs/assessment/PHASE_6S_HANDOFF.md`. Product direction for the next phase is in `docs/assessment/PHASE_6S_PRODUCT_DIRECTION.md`. Phase 6R Checkpoint D remains in `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 remains in `docs/assessment/PHASE_6_RESULTS.md`. Phase 5C remains in `docs/assessment/PHASE_5C_RESULTS.md`. Phase 5B remains in `docs/assessment/PHASE_5B_RESULTS.md`. Phase 5A remains in `docs/assessment/PHASE_5A_RESULTS.md`. The bootstrap notes below remain the installation record. They are not a claim that live assessment work has not happened. Phase 6S has not been implemented.
 
 This harness is installed. `bash scripts/verify.sh` is the general engineering command, and `.github/workflows/verify.yml` runs it on pull requests. Assessment controls live in `node scripts/verify-assessment-harness.js`. A premium assessment is not approved until `node scripts/verify-assessment-release.js` exits 0. The inventory is `docs/assessment/HARNESS_INVENTORY.md`. Preserve existing agent instructions and CI; merge rather than overwrite.
 
