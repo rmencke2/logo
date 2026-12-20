@@ -175,6 +175,19 @@
                   <a href="/mcp/probe?url=<%= encodeURIComponent(snippets.remote_url) %>">Handshake this URL</a>
                 <% } %>
               </p>
+              <% if (snippets.write_surface && snippets.write_surface.has_write_tools) { %>
+                <p class="mcp-step__help" style="margin:0 0 12px;padding:10px 12px;border:1px solid rgba(180,90,40,0.35);background:rgba(180,90,40,0.08);border-radius:8px;">
+                  This listing exposes write tools (e.g. <code class="mcp-inline-code"><%= (snippets.write_surface.write_tools || []).slice(0, 4).join(', ') %></code><% if (snippets.write_surface.write_tool_count > 4) { %>…<% } %>).
+                  A shared team <code class="mcp-inline-code">mcp.json</code> with the default full URL will offer them to the model — even if you hope nobody uses them.
+                  <% if (snippets.readonly && snippets.readonly.available) { %>
+                    Prefer the <a href="#install-readonly">read-only install</a> below for shared configs.
+                  <% } %>
+                </p>
+              <% } else if (snippets.readonly && snippets.readonly.available) { %>
+                <p class="mcp-step__help" style="margin:0 0 12px;padding:10px 12px;border:1px solid rgba(40,90,160,0.28);background:rgba(40,90,160,0.06);border-radius:8px;">
+                  Sharing this config with a team? Use the official <a href="#install-readonly">read-only URL</a> so write tools stay out of the model’s tool list.
+                </p>
+              <% } %>
               <div class="mcp-install-tabs" role="tablist" aria-label="MCP client">
                 <% ['cursor','vscode','claude','chatgpt','claude-code','acp','embed'].forEach(function(id, i) { %>
                   <% const label = id === 'claude-code' ? 'Claude Code' : (id === 'acp' ? 'ACP' : (id === 'embed' ? 'Embed' : snippets.clients[id].label)); %>
@@ -216,6 +229,29 @@
                 </div>
                 <p class="mcp-step__help" style="margin-top:10px;">JSON: <a href="<%= snippets.install_api %>"><%= snippets.install_api %></a></p>
               </div>
+              <% if (snippets.readonly && snippets.readonly.available) { %>
+                <div class="mcp-section" id="install-readonly" style="margin-top:28px;padding-top:8px;">
+                  <h3 style="margin:0 0 8px;font-size:1.05rem;">Team / shared config — read-only</h3>
+                  <p class="mcp-step__help"><%= snippets.readonly.note %></p>
+                  <p class="mcp-step__help">Read-only URL: <code class="mcp-inline-code"><%= snippets.readonly.remote_url %></code></p>
+                  <div class="mcp-step__title">Cursor (.cursor/mcp.json)</div>
+                  <div class="mcp-terminal mcp-terminal--block">
+                    <code><%= snippets.readonly.clients.cursor.code %></code>
+                    <button type="button" class="mcp-terminal__copy" data-copy-install>Copy</button>
+                  </div>
+                  <div class="mcp-step__title" style="margin-top:14px;">Cursor with header</div>
+                  <p class="mcp-step__help"><%= snippets.readonly.clients['cursor-headers'].summary %></p>
+                  <div class="mcp-terminal mcp-terminal--block">
+                    <code><%= snippets.readonly.clients['cursor-headers'].code %></code>
+                    <button type="button" class="mcp-terminal__copy" data-copy-install>Copy</button>
+                  </div>
+                  <div class="mcp-step__title" style="margin-top:14px;">Claude Code</div>
+                  <div class="mcp-terminal mcp-terminal--block">
+                    <code><%= snippets.readonly.clients['claude-code'].code %></code>
+                    <button type="button" class="mcp-terminal__copy" data-copy-install>Copy</button>
+                  </div>
+                </div>
+              <% } %>
             <% } else { %>
             <div class="mcp-steps">
               <% if (server.install_command) { %>
