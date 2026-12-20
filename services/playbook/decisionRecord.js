@@ -54,6 +54,14 @@ function documentedPath(pages) {
         verification_status: 'documentation_retrieved',
       };
     }
+    if (/help\.shipstation\.com/i.test(page.url || '') && /tracking/i.test(text) && /(shipment|status)/i.test(text)) {
+      return {
+        product: 'ShipStation',
+        path: 'Open the shipment record, read the documented tracking or shipment status, and do not change a booking.',
+        source_url: page.url,
+        verification_status: 'documentation_retrieved',
+      };
+    }
   }
   return null;
 }
@@ -64,6 +72,7 @@ function stackHas(profile, name) {
 
 function productOwnsCapability(product, capability) {
   if (capability === 'retrieve_orders') return product === 'Shopify';
+  if (capability === 'retrieve_shipment_status') return product === 'ShipStation';
   if (capability === 'search_help_articles') return product === 'Notion' || product === 'Intercom';
   if (capability === 'list_support_conversations') return product === 'Intercom';
   if (capability === 'draft_email') return product === 'Gmail' || product === 'Intercom';
@@ -150,7 +159,8 @@ function buildDecisionRecord({ profile, opportunity, evidence, finance }) {
   if (opportunity.id === 'support-drafts' && stackHas(profile, 'Intercom')) incumbentNames.push('Intercom');
   if (opportunity.id === 'support-drafts' && stackHas(profile, 'Notion')) incumbentNames.push('Notion');
   if (opportunity.id === 'sales-notes' && stackHas(profile, 'HubSpot')) incumbentNames.push('HubSpot');
-  if (stackHas(profile, 'Gmail') && ['order-status', 'support-drafts'].includes(opportunity.id)) incumbentNames.push('Gmail');
+  if (opportunity.id === 'shipment-status' && stackHas(profile, 'ShipStation')) incumbentNames.push('ShipStation');
+  if (stackHas(profile, 'Gmail') && ['order-status', 'support-drafts', 'shipment-status'].includes(opportunity.id)) incumbentNames.push('Gmail');
   for (const [index, name] of incumbentNames.entries()) {
     const copy = incumbentReason(name, opportunity.id, index);
     options.push({

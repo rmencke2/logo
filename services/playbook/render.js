@@ -678,7 +678,7 @@ function renderHtml(record, markdown) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(record.company_name)} ${escapeHtml(record.opportunity_id)} playbook</title>
   <style>
-    @page { size: letter; margin: 0.65in; }
+    @page { size: letter; margin: 0.7in 0.65in 0.75in; @bottom-center { content: "Page " counter(page) " of " counter(pages); font-size: 10px; color: #57534e; } }
     body { font-family: Georgia, serif; color: #1c1917; background: #f6f1e8; margin: 0; }
     main { max-width: 920px; margin: 0 auto; padding: 28px 24px 48px; background: #fffdf9; box-sizing: border-box; }
     img, table { max-width: 100%; }

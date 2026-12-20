@@ -6,6 +6,12 @@ const IMPACTS = Object.freeze([
   'implementation_feasibility',
   'financial_estimates',
   'security_or_approval',
+  'existing_subscription_entitlements',
+  'workflow_volumes',
+  'financial_assumptions',
+  'implementation_complexity',
+  'required_permissions',
+  'security_restrictions',
 ]);
 
 function textBlob(profile, opportunity, evidence) {

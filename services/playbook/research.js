@@ -9,6 +9,13 @@ const ROOT = path.join(__dirname, '..', '..');
 const MAX_PAGES = 20;
 const MAX_FOLLOW = 8;
 
+function fetchOptions(url, options = {}) {
+  return {
+    timeoutMs: options.timeoutMs || 12000,
+    maxText: /pricing/i.test(url || '') ? 50000 : undefined,
+  };
+}
+
 function readJson(file) {
   if (!fs.existsSync(file)) return null;
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -59,7 +66,7 @@ function excerpt(text, url = '') {
   const pricing = /pricing|plans/i.test(url);
   const needles = pricing
     ? ['bronze', 'silver', 'gold', 'platinum', 'per month', 'credit', 'per client', 'per seat', 'basic', 'grow', 'essential', 'trial', 'staff', 'cardless', 'outcome', 'copilot', '$']
-    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically', 'order', 'fulfillment', 'orders page', 'draft', 'article', 'search', 'reply', 'send', 'copilot', 'permission', 'note', 'activity', 'breeze', 'summar', 'mcp', 'starter', 'professional'];
+    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically', 'order', 'fulfillment', 'orders page', 'draft', 'article', 'search', 'reply', 'send', 'copilot', 'permission', 'note', 'activity', 'breeze', 'summar', 'mcp', 'starter', 'professional', 'shipment', 'tracking', 'in transit', 'delivered'];
   const lower = blob.toLowerCase();
   const windows = [];
   for (const needle of needles) {
@@ -119,10 +126,10 @@ async function refreshPages(pages, options = {}) {
     try {
       let fetched;
       try {
-        fetched = await fetchDocumentation(page.url, { timeoutMs: options.timeoutMs || 12000 });
+        fetched = await fetchDocumentation(page.url, fetchOptions(page.url, options));
       } catch (firstError) {
         if (firstError.code !== 'http_403') throw firstError;
-        fetched = await fetchDocumentation(page.url, { timeoutMs: options.timeoutMs || 12000 });
+        fetched = await fetchDocumentation(page.url, fetchOptions(page.url, options));
       }
       refreshed.push({
         ...page,
@@ -156,12 +163,15 @@ async function refreshPages(pages, options = {}) {
       try { host = new URL(link.url).hostname.replace(/^www\./, ''); } catch { host = ''; }
       if (![...seedHosts].some((seed) => host === seed || host.endsWith(`.${seed}`) || seed.endsWith(`.${host}`))) continue;
       if (/community|\/pos\/|edit-orders|\/collections\/|\/signup/i.test(link.url)) continue;
-      if (!/pricing|trial|plan|order|draft|article|permission|inbox|search|fulfillment|note|activity|breeze|summar|mcp|ai/i.test(`${link.url} ${link.title || ''}`)) continue;
+      if (/\.(jpg|jpeg|png|gif|webp|svg)(\?|$)/i.test(link.url)) continue;
+      if (/^https:\/\/support\.google\.com\/mail\/?(?:\?hl=en)?$/i.test(link.url)) continue;
+      if (/learn more at the gmail help center/i.test(link.title || '') && !/\/answer\//.test(link.url)) continue;
+      if (!/pricing|trial|plan|order|draft|article|permission|inbox|search|fulfillment|note|activity|breeze|summar|mcp|ai|shipment|tracking|status/i.test(`${link.url} ${link.title || ''}`)) continue;
       if (/hubspot\.com/i.test(link.url) && !/note|activity|breeze|summar|mcp|permission|assistant|agent-hub|ai-crm|manually-log|work-with-records/i.test(link.url)) continue;
     }
     seen.add(link.url);
     try {
-      const fetched = await fetchDocumentation(link.url, { timeoutMs: options.timeoutMs || 12000 });
+      const fetched = await fetchDocumentation(link.url, fetchOptions(link.url, options));
       if (/community|\/pos\/|edit-orders|\/collections\/|\/signup/i.test(fetched.url || '')) continue;
       refreshed.push({
         opportunity_id: pages[0]?.opportunity_id || null,

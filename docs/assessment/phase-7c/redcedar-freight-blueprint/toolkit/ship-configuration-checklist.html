@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration checklist</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1,h2{font-family:sans-serif} .check{margin:4px 0} .nested{margin-left:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main><h1>Configuration checklist</h1>
+<p>Purpose: give the support lead and account owner the next setup actions without opening raw playbook JSON.</p>
+<p>Opportunity: shipment-status</p>
+<p>Decision: Test the existing ShipStation status path first and Gmail&#39;s draft and human-send path second. Keep the improved manual process as the fallback and the benchmark. Do not buy software, activate a new carrier connection, or start an API build for the first pilot.</p>
+<p>Use a non-production account named by the owner. Keep consequential actions behind a person.</p>
+<p class="check"><label><input type="checkbox"> Operations lead: Assign a pilot coordinator and exception owner; define what qualifies as a usable event and capture expectations for the test cases.</label></p>
+<p class="check"><label><input type="checkbox"> Pilot coordinator: Test the incumbent ShipStation lookup on authorized historical cases; log carrier or shipment type when known, match result, event evidence, and timing.</label></p>
+<p class="check"><label><input type="checkbox"> Pilot coordinator: Run the no-recipient Gmail Drafts test after the lookup; verify Drafts and Sent behavior with a separate internal manual-send test.</label></p>
+<p class="check"><label><input type="checkbox"> Customer account owner: Record plan or edition and confirm which approved drafting features are available. Do not activate a trial, upgrade, or change data-sharing settings for the dry run.</label></p>
+<p class="check"><label><input type="checkbox"> Operations lead: Run the standardized manual benchmark, then the conditional assisted tests, including exception, send, and booking controls.</label></p>
+<p class="check"><label><input type="checkbox"> Owner authorization: Before considering paid expansion, verify spend, obtain any required written quote, and make a separate commercial decision after account gates pass.</label></p>
+<h2>Documented product steps</h2>
+<p class="check"><label><input type="checkbox"> Gmail: Gmail Drafts. A person opens the draft and sends it.</label></p>
+<p class="check nested"><label><input type="checkbox"> Write the reply in Gmail and leave it in Drafts. Official help says Gmail automatically saves messages being worked on in Drafts.</label></p>
+<p class="check nested"><label><input type="checkbox"> A person reviews the draft against the source record.</label></p>
+<p class="check nested"><label><input type="checkbox"> A person sends the message. Do not enable an automatic send.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: A saved draft. No customer message leaves until a person sends it.</label></p>
+<h2>Restrictions</h2>
+<h2>Stop</h2>
+<p class="check"><label><input type="checkbox"> Stop the affected assisted path if shipment identity or status cannot be verified, the person-send gate cannot be demonstrated, booking actions are reachable by the assistant, or assisted handling does not improve on the manual benchmark. Keep unresolved requests with a person.</label></p><p><a href="ship-index.html">Back to the toolkit index</a></p></main></body></html>

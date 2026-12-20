@@ -61,6 +61,27 @@ function parseNamedMonthlyPlans(text) {
   return plans;
 }
 
+function parseShipStationPlans(text, options = {}) {
+  const blob = String(text || '').replace(/\s+/g, ' ');
+  const plans = [];
+  for (const name of ['Starter', 'Standard', 'Premium']) {
+    const startsAt = blob.match(new RegExp(`${name} starts at \\$\\s*([0-9]+(?:\\.[0-9]+)?)\\s*/\\s*month`, 'i'));
+    const nearby = blob.match(new RegExp(`${name}(?:\\s+MOST POPULAR)?[\\s\\S]{0,280}?\\$\\s*([0-9]+(?:\\.[0-9]+)?)\\s*/\\s*month`, 'i'));
+    const match = startsAt || nearby;
+    if (!match) continue;
+    plans.push({
+      name,
+      monthly_amount: money(match[1]),
+      currency: options.currency || 'USD',
+      geography: options.geography || 'unspecified',
+      billing_period: 'month',
+      status: 'published_page_reference_not_a_contract',
+      note: 'Published starting amount. Volume tiers on the same page may change the monthly figure.',
+    });
+  }
+  return plans;
+}
+
 function parsePublishedMonthlyAmount(text) {
   const blob = String(text || '');
   const match = blob.match(/\$\s*([0-9]+(?:\.[0-9]+)?)\s*USD\s*PER\s*MONTH/i)
@@ -321,6 +342,20 @@ function plansFromEvidence(pages, options = {}) {
       });
       continue;
     }
+    const shipstationPlans = /shipstation\.com\/pricing/i.test(url) ? parseShipStationPlans(text, { currency, geography }) : [];
+    if (shipstationPlans.length) {
+      products.push({
+        product: 'ShipStation',
+        source_url: url,
+        model: 'subscription',
+        currency,
+        geography,
+        plans: shipstationPlans,
+        additional_costs: [],
+        trial: /30[- ]day free trial/i.test(text) ? '30-day free trial' : null,
+      });
+      continue;
+    }
     const seatPlans = /shopify\.com\/pricing|intercom\.com\/pricing|notion\.com\/pricing|hubspot\.com\/pricing|hubspot\.com\/products\/crm/i.test(url)
       ? parsePublishedSeatPlans(text, { currency, geography })
       : [];
@@ -374,6 +409,7 @@ module.exports = {
   parseSeatOrDocumentPlans,
   parsePublishedSeatPlans,
   parsePublishedMonthlyAmount,
+  parseShipStationPlans,
   creditsRequired,
   selectLowestEligibleTier,
   creditScenarios,

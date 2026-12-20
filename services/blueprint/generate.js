@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { loadConfig } = require('../assessmentEngine/config');
 const { createProvider } = require('../assessmentEngine/providers/openaiCompatible');
-const { writePdf } = require('../playbook/generate');
+const { writeCustomerPdf } = require('./pdf');
 const { collectSalesEvidence } = require('./research');
 const { composeBlueprint, SALES_PACKET } = require('./compose');
 const { renderMarkdown, renderHtml } = require('./render');
@@ -65,9 +65,12 @@ async function assembleNarrative(packet, options = {}) {
 async function generateBlueprint(profile, options = {}) {
   const started = Date.now();
   const savedArchive = path.join(path.dirname(SALES_PACKET), 'research-archive.json');
-  const salesEvidence = options.salesEvidence || (options.fetch === false && fs.existsSync(savedArchive)
-    ? { ...JSON.parse(fs.readFileSync(savedArchive, 'utf8')), pages_fetched: 0, retrieval_cost_usd: 0 }
-    : await collectSalesEvidence({ fetch: options.fetch !== false }));
+  const fieldnote = !profile.id || profile.id === 'fieldnote';
+  const salesEvidence = options.salesEvidence || (!fieldnote
+    ? { pages: [], failures: [], pages_fetched: 0, retrieval_cost_usd: 0 }
+    : options.fetch === false && fs.existsSync(savedArchive)
+      ? { ...JSON.parse(fs.readFileSync(savedArchive, 'utf8')), pages_fetched: 0, retrieval_cost_usd: 0 }
+      : await collectSalesEvidence({ fetch: options.fetch !== false }));
   const draft = composeBlueprint({ profile, salesEvidence });
   const narrative = options.narrative || (options.reuseNarrative
     ? {
@@ -86,10 +89,11 @@ async function generateBlueprint(profile, options = {}) {
       }
       : await assembleNarrative(draft, options));
   const record = composeBlueprint({ profile, salesEvidence, narrative });
-  record.toolkit_files = Object.keys(toolkit(record).files);
+  const assets = toolkit(record);
+  record.toolkit_files = Object.keys(assets.files);
+  delete record.playbook_sources;
   const markdown = renderMarkdown(record);
   const html = renderHtml(record);
-  const assets = toolkit(record);
   return {
     record,
     markdown,
@@ -115,7 +119,7 @@ async function generateBlueprint(profile, options = {}) {
 
 function writeBlueprint(outDir, result) {
   fs.mkdirSync(path.join(outDir, 'toolkit'), { recursive: true });
-  const stem = `${result.record.company_name}-blueprint`;
+  const stem = `${String(result.record.company_name || 'blueprint').replace(/\s+/g, '-')}-blueprint`;
   fs.writeFileSync(path.join(outDir, `${stem}.json`), JSON.stringify(result.record, null, 2));
   fs.writeFileSync(path.join(outDir, `${stem}.md`), result.markdown);
   const htmlPath = path.join(outDir, `${stem}.html`);
@@ -123,8 +127,9 @@ function writeBlueprint(outDir, result) {
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(result.manifest, null, 2));
   fs.writeFileSync(path.join(outDir, 'sales-evidence.json'), JSON.stringify(result.salesEvidence, null, 2));
   fs.writeFileSync(path.join(outDir, 'evidence-ledger.json'), JSON.stringify({
-    support: result.record.evidence_and_unresolved.support_sources,
-    sales_notes: result.record.evidence_and_unresolved.sales_sources,
+    support: result.record.evidence_and_unresolved.support_sources || null,
+    sales_notes: result.record.evidence_and_unresolved.sales_sources || null,
+    sources: result.record.evidence_and_unresolved.sources || null,
     unresolved: result.record.evidence_and_unresolved.unresolved,
   }, null, 2));
   fs.writeFileSync(path.join(outDir, 'toolkit', 'index.html'), result.toolkit.index);
@@ -137,7 +142,7 @@ function writeBlueprint(outDir, result) {
   if (!fs.existsSync(zipPath)) {
     require('child_process').spawnSync('python3', ['-c', 'import os,zipfile,sys\nzip_path=sys.argv[1]\narchive=zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED)\n[archive.write(os.path.join("toolkit", name), os.path.join("toolkit", name)) for name in sorted(os.listdir("toolkit"))]\narchive.close()', path.basename(zipPath)], { cwd: outDir });
   }
-  const pdf = writePdf(htmlPath, path.join(outDir, `${stem}.pdf`));
+  const pdf = writeCustomerPdf(htmlPath, path.join(outDir, `${stem}.pdf`));
   return { stem, pdf, htmlPath, zipPath };
 }
 

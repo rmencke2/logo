@@ -1,8 +1,10 @@
 # Phase 7C handoff — engineering closeout after Phase 7B
 
-Date: 20 Dec 2026, Europe/Rome. Status: handoff only. Phase 7C is not implemented.
+Date: 20 Dec 2026, Europe/Rome. Status: Phase 7C implemented and stopped for owner review. Commercial release is not approved.
 
-This is the current engineering entry point. Historical handoffs remain in place and are not rewritten. Do not deploy. Do not enable `LIVE_BILLING`. Do not start a catalog-wide backfill. Do not release a customer report. Do not merge without owner approval. Do not start Phase 7C from this handoff session; this document is the closeout of Phase 7B.
+This is the current engineering entry point. Historical handoffs remain in place and are not rewritten. Do not deploy. Do not enable `LIVE_BILLING`. Do not start a catalog-wide backfill. Do not release a customer report. Do not merge without owner approval.
+
+Phase 7C results are in `docs/assessment/PHASE_7C_RESULTS.md`. Independent scores: Harbor 88/100, Northline 86/100, Redcedar 79/100. Harbor and Northline passed the numeric gate. Redcedar failed. Northline was not judged worth `$49`. The release gate still exits 1. The sections below remain the Phase 7B closeout record that started this phase.
 
 A model score is not willingness to pay. Successful CI is not commercial acceptance. The 89/100 Fieldnote blueprint is the first passing complete blueprint. It is not commercial release approval.
 

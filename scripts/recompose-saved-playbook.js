@@ -4,6 +4,8 @@
 const fs = require('fs');
 const path = require('path');
 const { harbor, northline, fieldnote } = require('../services/assessmentEngine/fixtures');
+const unseenPath = path.join(__dirname, '..', 'docs/assessment/phase-7c/unseen-benchmark/PROFILE.json');
+const unseen = fs.existsSync(unseenPath) ? JSON.parse(fs.readFileSync(unseenPath, 'utf8')) : null;
 const { generatePlaybook, writePlaybook } = require('../services/playbook/generate');
 const { fetchDocumentation } = require('../services/intelligence/fetch');
 const { publishedPrices } = require('../services/playbook/research');
@@ -12,6 +14,9 @@ const PROFILES = {
   'harbor-ledger': harbor,
   'northline-goods': northline,
   fieldnote,
+  'redcedar-freight': unseen,
+  redcedar: unseen,
+  unseen,
 };
 
 function arg(name, fallback) {
@@ -30,7 +35,7 @@ async function main() {
     process.exit(2);
   }
   const profile = PROFILES[profileId];
-  const opportunityId = arg('--opportunity', profile.id === 'northline-goods' ? 'order-status' : profile.id === 'fieldnote' ? 'support-drafts' : 'supplier-bills');
+  const opportunityId = arg('--opportunity', profile.id === 'northline-goods' ? 'order-status' : profile.id === 'fieldnote' ? 'support-drafts' : profile.id === 'redcedar-freight' ? 'shipment-status' : 'supplier-bills');
   const stem = `${profile.company_name.replace(/\s+/g, '-')}-${opportunityId}-playbook`;
   const saved = JSON.parse(fs.readFileSync(path.join(sourceDir, `${stem}.json`), 'utf8'));
   const archive = JSON.parse(fs.readFileSync(path.join(sourceDir, 'research-archive.json'), 'utf8'));
@@ -41,7 +46,7 @@ async function main() {
   let pagesFetched = 0;
   let freshness = null;
   if (refreshUrl) {
-    const fetched = await fetchDocumentation(refreshUrl);
+    const fetched = await fetchDocumentation(refreshUrl, { maxText: /pricing/i.test(refreshUrl) ? 50000 : undefined });
     const index = pages.findIndex((page) => page.url === refreshUrl || page.url === fetched.url);
     const previous = index === -1 ? null : pages[index];
     const next = {
@@ -96,11 +101,13 @@ async function main() {
       break;
     }
   }
+  const previousManifestPath = path.join(sourceDir, 'manifest.json');
+  const previousManifest = fs.existsSync(previousManifestPath) ? JSON.parse(fs.readFileSync(previousManifestPath, 'utf8')) : null;
   result.manifest.cost_usd = 0;
   result.manifest.recompose_cost_usd = 0;
-  result.manifest.generation_cost_usd = cost?.recorded_generation_cost_usd ?? null;
-  result.manifest.generation_cost_complete = cost?.recorded_generation_cost_complete ?? null;
-  result.manifest.calls = cost?.calls || (cost?.repair_call ? [cost.repair_call] : []);
+  result.manifest.generation_cost_usd = cost?.recorded_generation_cost_usd ?? previousManifest?.generation_cost_usd ?? previousManifest?.cost_usd ?? null;
+  result.manifest.generation_cost_complete = cost?.recorded_generation_cost_complete ?? (previousManifest ? true : null);
+  result.manifest.calls = cost?.calls || (cost?.repair_call ? [cost.repair_call] : previousManifest?.calls || []);
   result.manifest.retrieval_cost_usd = 0;
   result.manifest.model_calls_avoided = 1;
   result.manifest.latency_ms = Date.now() - started;

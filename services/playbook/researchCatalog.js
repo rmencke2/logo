@@ -51,7 +51,7 @@ const CATALOG = Object.freeze([
   {
     product: 'Gmail',
     hosts: ['support.google.com'],
-    opportunities: ['order-status', 'support-drafts'],
+    opportunities: ['order-status', 'support-drafts', 'shipment-status'],
     pages: [
       { url: 'https://support.google.com/mail/answer/9259768?hl=en', role: 'supporting', question: 'Gmail draft saving before send' },
       { url: 'https://support.google.com/mail/answer/2819488?hl=en', role: 'supporting', question: 'Gmail send and undo send' },
@@ -122,6 +122,17 @@ const CATALOG = Object.freeze([
     comparisonOnly: true,
     pages: [
       { url: 'https://www.gong.io/pricing', role: 'pricing', question: 'Gong published pricing rule' },
+    ],
+  },
+  {
+    product: 'ShipStation',
+    hosts: ['shipstation.com', 'help.shipstation.com'],
+    opportunities: ['shipment-status'],
+    pages: [
+      { url: 'https://www.shipstation.com/pricing/', role: 'pricing', question: 'ShipStation published plans' },
+      { url: 'https://help.shipstation.com/hc/en-us/articles/360026157731-Track-Shipments', role: 'supporting', question: 'ShipStation shipment tracking and status' },
+      { url: 'https://help.shipstation.com/hc/en-us/articles/360025869712-Understanding-Order-Statuses', role: 'supporting', question: 'ShipStation order statuses' },
+      { url: 'https://help.shipstation.com/hc/en-us/articles/360026190952-Shipment-Records-Details', role: 'supporting', question: 'ShipStation shipment records and details' },
     ],
   },
 ]);

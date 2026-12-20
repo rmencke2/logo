@@ -42,6 +42,7 @@ function productFromPage(page) {
   if (url.includes('fireflies.ai')) return 'Fireflies';
   if (url.includes('otter.ai')) return 'Otter';
   if (url.includes('gong.io')) return 'Gong';
+  if (url.includes('shipstation.com')) return 'ShipStation';
   return page?.name || 'unknown product';
 }
 
@@ -54,7 +55,7 @@ function integrationFor(product) {
 function officialRestrictionSource(page) {
   const url = String(page?.url || '');
   if (/\/community\/|\/blog\/|\/experts\//i.test(url)) return false;
-  return /^https:\/\/(help\.|support\.|www\.|knowledge\.|developers\.)?(autoentry\.com|dext\.com|hubdoc\.com|quickbooks\.intuit\.com|intuit\.com|shopify\.com|shopify\.dev|intercom\.com|notion\.com|notion\.so|google\.com|hubspot\.com)/i.test(url);
+  return /^https:\/\/(help\.|support\.|www\.|knowledge\.|developers\.)?(autoentry\.com|dext\.com|hubdoc\.com|quickbooks\.intuit\.com|intuit\.com|shopify\.com|shopify\.dev|intercom\.com|notion\.com|notion\.so|google\.com|hubspot\.com|shipstation\.com)/i.test(url);
 }
 
 function extractRestrictions(pages) {
@@ -99,6 +100,9 @@ function capabilityTrace({ capability, product, pages, restrictions, customerPla
       supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
     }
     if (capability === 'retrieve_orders' && /(\borders\b|fulfillment)/.test(text)) {
+      supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
+    }
+    if (capability === 'retrieve_shipment_status' && /(shipment|tracking|status)/.test(text)) {
       supporting.push({ url: page.url, claim: page.name || 'Official page retrieved' });
     }
     if (capability === 'search_help_articles' && /(article|help center|search|knowledge)/.test(text)) {

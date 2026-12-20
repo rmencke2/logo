@@ -12,15 +12,30 @@ function commercialRows(playbook) {
   }));
 }
 
-function technologyStrategy(profile, supportPlaybook, salesPlaybook) {
-  const rows = [...commercialRows(supportPlaybook), ...commercialRows(salesPlaybook)];
+function publishedFromPlaybooks(playbooks) {
+  const rows = Object.values(playbooks || {}).filter(Boolean).flatMap((playbook) => commercialRows(playbook));
   const seen = new Set();
-  const published = rows.filter((row) => {
+  return rows.filter((row) => {
     const key = `${row.product}|${row.source_url}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+}
+
+function fieldnoteTechnology(profile, supportPlaybook, salesPlaybook) {
+  const published = publishedFromPlaybooks({ support: supportPlaybook, sales: salesPlaybook });
+  const held = (salesPlaybook?.commercial_information?.published_references || [])
+    .filter((row) => /fireflies|otter|gong/i.test(row.product || ''))
+    .map((row) => ({
+      product: row.product,
+      plans: [row.figures],
+      add_ons: [],
+      trial: null,
+      billing_period: null,
+      source_url: null,
+      note: 'Held comparison reference. Not a purchase recommendation.',
+    }));
   return {
     reuse_existing_software: [
       'Intercom Inbox for support drafts. No second helpdesk.',
@@ -59,12 +74,60 @@ function technologyStrategy(profile, supportPlaybook, salesPlaybook) {
       recommended_new_spend_monthly_usd: 0,
       note: 'The $2,000 ceiling is for new software. These pilots recommend $0 of new software. Current spend is unknown.',
     },
-    published_references: published,
+    published_references: [...published, ...held],
     comparison_tables: {
       support: supportPlaybook?.product_comparisons || supportPlaybook?.deliverable_completeness?.comparison_rows || [],
       sales_notes: salesPlaybook?.product_comparisons || salesPlaybook?.deliverable_completeness?.comparison_rows || [],
     },
     coherent_stack: 'Intercom plus Notion for support drafts, HubSpot for sales notes, Stripe unchanged, Slack and GitHub unused in the first pilots. No new meeting-note purchase is recommended.',
+  };
+}
+
+function technologyStrategy(profile, playbooksOrSupport, salesPlaybook) {
+  const fieldnote = !profile || profile.id === 'fieldnote' || profile.company_name === 'Fieldnote';
+  if (fieldnote && (salesPlaybook !== undefined || playbooksOrSupport?.opportunity_id || playbooksOrSupport?.schema_version)) {
+    return fieldnoteTechnology(profile, playbooksOrSupport, salesPlaybook);
+  }
+  const playbooks = playbooksOrSupport && !playbooksOrSupport.schema_version && !playbooksOrSupport.opportunity_id
+    ? playbooksOrSupport
+    : { support: playbooksOrSupport, sales_notes: salesPlaybook };
+  const chapters = Object.values(playbooks).filter(Boolean);
+  const published = publishedFromPlaybooks(playbooks);
+  const stack = (profile.stack || []).map((item) => item.name);
+  const comparisons = {};
+  for (const [id, playbook] of Object.entries(playbooks)) {
+    if (!playbook) continue;
+    comparisons[id] = playbook.product_comparisons || playbook.deliverable_completeness?.comparison_rows || [];
+  }
+  return {
+    reuse_existing_software: stack.map((name) => `${name} stays on the current stack unless an official restriction blocks the confirmed workflow.`),
+    shared_integrations: [
+      'Reuse the named current software before adding a connector.',
+      'Do not treat a retrieved official page as proof that this customer account can use the feature.',
+    ],
+    duplicate_subscriptions: [
+      'Do not buy a second system of record for a confirmed workflow in the first pilots.',
+      'Published prices are references, not purchase recommendations.',
+    ],
+    overlapping_capabilities: chapters.flatMap((playbook) => (playbook.alternatives || []).map((item) => `${item.option || item.path}: ${item.tradeoff || item.use || ''}`)).slice(0, 8),
+    conflicting_recommendations: [
+      'A preferred conditional target is not production authorization.',
+      'A documented restriction is not overridden by a positive capability claim.',
+      'The improved manual baseline is a control. It is not the AI solution.',
+    ],
+    technical_dependencies: [
+      'Each confirmed pilot depends on recorded or still-unknown plan and permission facts.',
+      'Current plans remain unknown unless the customer stated them.',
+    ],
+    consolidation: `Keep the current stack: ${stack.join(', ') || 'none named'}.`,
+    budget: {
+      ceiling_monthly_usd: profile.budget_monthly_usd ?? null,
+      recommended_new_spend_monthly_usd: 0,
+      note: `The ${profile.budget_monthly_usd == null ? 'unstated' : `$${profile.budget_monthly_usd}`} ceiling is for new software. These pilots recommend $0 of new software. Current spend is unknown.`,
+    },
+    published_references: published,
+    comparison_tables: comparisons,
+    coherent_stack: `${stack.join(', ') || 'The named current software'} remain the starting systems. No new software purchase is recommended.`,
   };
 }
 

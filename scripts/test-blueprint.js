@@ -105,4 +105,110 @@ assert.ok(record.toolkit_files.some((name) => /support-response-prompt/.test(nam
 assert.match(toolkit(record).files['combined-measurement.csv'], /SYN-NOTE-001/);
 assert.ok(toolkit(record).files['portfolio-worksheet.html']);
 assert.ok(toolkit(record).files['go-no-go.html']);
+assert.match(markdown, /Preferred target technology/);
+assert.match(markdown, /Production authorized: no/);
+assert.match(markdown, /Purchase authorized: no/);
+assert.match(markdown, /Decision branches/);
+assert.match(markdown, /Excerpt:/);
+assert.match(markdown, /Readiness dimensions/);
+assert.match(markdown, /approved default research-prioritization rule/);
+assert.match(html, /Decision branches|branches/);
+assert.match(html, /Page " counter\(page\)/);
+assert.match(html, /Preferred target technology/);
+assert.doesNotMatch(html, /file:\/\//);
+assert.doesNotMatch(markdown, /file:\/\//);
+assert.match(html, /Sources and methodology/);
+assert.match(html, /Add-ons, not a purchase recommendation|Copilot/);
+assert.ok(record.solution_architectures['support-drafts'].preferred_target_technology);
+assert.equal(record.solution_architectures['support-drafts'].production_authorized, false);
+assert.equal(record.solution_architectures['sales-notes'].purchase_authorized, false);
+assert.ok((record.clarification.questions || []).length >= 3);
+assert.ok((record.clarification.questions || []).length <= 5);
+assert.equal(record.clarification.invent_answers, false);
+assert.equal(record.clarification.skip_allowed, true);
+
+const { harbor, northline } = require('../services/assessmentEngine/fixtures');
+const harborRecord = composeBlueprint({ profile: harbor });
+assert.equal(harborRecord.company_name, 'Harbor Ledger');
+assert.equal(harborRecord.combined_finance.weekly_labor_usd, 270);
+assert.equal(harborRecord.playbooks.supplier_bills.depth, 'detailed_playbook');
+assert.match(renderMarkdown(harborRecord), /QuickBooks Online/);
+assert.match(renderMarkdown(harborRecord), /Preferred target technology/);
+assert.doesNotMatch(renderMarkdown(harborRecord), /undefined/);
+
+const northRecord = composeBlueprint({ profile: northline });
+assert.equal(northRecord.company_name, 'Northline Goods');
+assert.equal(northRecord.combined_finance.weekly_labor_usd, 336);
+assert.equal(northRecord.playbooks.order_status.depth, 'detailed_playbook');
+assert.match(renderMarkdown(northRecord), /Shopify/);
+assert.match(renderHtml(northRecord), /Northline-Goods-blueprint-toolkit\.zip/);
+assert.match(renderMarkdown(northRecord), /Four support people spend a stated total of 12 hours/);
+assert.match(renderMarkdown(harborRecord), /bookkeeper retypes supplier bills/);
+assert.match(renderMarkdown(harborRecord), /Native bill entry is documented|bill upload and autofill/);
+assert.match(renderMarkdown(harborRecord), /Start baseline and inspection now|go_for_controlled_pilot|controlled pilot/);
+assert.match(renderMarkdown(harborRecord), /restricted bill register/);
+assert.doesNotMatch(renderMarkdown(harborRecord), /\| QuickBooks Online \| Promising, conditional \|  \|  \|/);
+assert.doesNotMatch(renderMarkdown(harborRecord), /\{"id":/);
+assert.match(renderMarkdown(northRecord), /Intended-role access|account plan, and EU handling/);
+assert.match(renderMarkdown(northRecord), /Start the synthetic rehearsal/);
+assert.match(renderMarkdown(record), /Excerpt: [A-Z0-9$]/);
+assert.doesNotMatch(renderMarkdown(record), /Excerpt: [a-z]{1,3} /);
+assert.ok((harborRecord.roadmap.days_1_30 || []).some((item) => /1–5|1-5|Bills route|manual log/.test(item.action)));
+assert.match(renderMarkdown(harborRecord), /stated horizon is 30 days/);
+assert.match(renderMarkdown(harborRecord), /base 60% eligible/);
+assert.match(renderMarkdown(harborRecord), /about 80 bills a month/);
+assert.match(renderMarkdown(record), /Copilot stays off until source isolation is shown/);
+assert.doesNotMatch(renderMarkdown(record).split('## 2.')[0], /preferred later conditional drafting product/);
+assert.match(record.playbooks.support_drafts.ai_assisted_target, /A person reviews, edits, and sends/);
+assert.doesNotMatch(record.playbooks.support_drafts.ai_assisted_target, /preferred later conditional drafting product/);
+assert.match(renderMarkdown(harborRecord), /Extract supplier-bill fields/);
+assert.match(renderMarkdown(northRecord), /Draft an unsent order-status reply/);
+assert.match(renderMarkdown(northRecord), /Required residency: EU/);
+assert.match(renderMarkdown(northRecord), /about 400 tickets a month/);
+assert.ok((northRecord.roadmap.days_31_60 || []).some((item) => /21-45|21–45/.test(item.action)));
+assert.ok(!(northRecord.roadmap.days_1_30 || []).some((item) => /21-45|21–45/.test(item.action)));
+assert.match(renderMarkdown(northRecord), /Not in the pilot/);
+assert.match(renderMarkdown(harborRecord), /\$ ?25\.21 Per Month/);
+
+const unseenProfile = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'docs/assessment/phase-7c/unseen-benchmark/PROFILE.json'), 'utf8'));
+const unseenPlaybookPath = require('path').join(__dirname, '..', 'docs/assessment/phase-7c/redcedar-freight-shipment-status/Redcedar-Freight-shipment-status-playbook.json');
+if (require('fs').existsSync(unseenPlaybookPath)) {
+  const unseenRecord = composeBlueprint({ profile: unseenProfile });
+  assert.equal(unseenRecord.company_name, 'Redcedar Freight');
+  assert.equal(unseenRecord.combined_finance.weekly_labor_usd, 243);
+  assert.equal(unseenRecord.playbooks.shipment_status.depth, 'detailed_playbook');
+  assert.match(renderMarkdown(unseenRecord), /ShipStation/);
+  assert.match(renderMarkdown(unseenRecord), /Preferred target technology/);
+  assert.match(renderHtml(unseenRecord), /Redcedar-Freight-blueprint-toolkit\.zip/);
+  assert.equal(unseenRecord.solution_architectures['shipment-status'].production_authorized, false);
+  assert.equal(unseenRecord.solution_architectures['shipment-status'].purchase_authorized, false);
+  assert.doesNotMatch(renderMarkdown(unseenRecord), /undefined/);
+  assert.doesNotMatch(renderMarkdown(unseenRecord), /\| ShipStation \| Promising, conditional \|  \|  \|/);
+  assert.match(renderMarkdown(unseenRecord), /Official page retrieval failed/);
+  assert.match(renderMarkdown(unseenRecord), /Draft an unsent shipment-status reply/);
+  assert.match(renderMarkdown(unseenRecord), /about 180 status emails a month/);
+  assert.doesNotMatch(renderMarkdown(unseenRecord), /preferred evidence-backed target/);
+  assert.match(renderMarkdown(unseenRecord), /no ShipStation click path is documented/);
+}
+
+const { clarificationForBlueprint, applyClarificationAnswers } = require('../services/blueprint/clarify');
+const stage = clarificationForBlueprint(profile);
+assert.ok(stage.questions.length >= 3 && stage.questions.length <= 5);
+assert.equal(stage.questions.every((item) => item.answer == null), true);
+const skipped = applyClarificationAnswers(stage, [{ id: stage.questions[0].id, skipped: true }]);
+assert.equal(skipped.questions[0].status, 'skipped');
+assert.equal(skipped.questions[0].answer, null);
+assert.equal(skipped.recommendation_mode, 'conditional');
+assert.equal(skipped.purchase_authorized, false);
+const answered = applyClarificationAnswers(stage, [{ id: stage.questions[0].id, answer: 'unknown still' }]);
+assert.equal(answered.questions[0].answer, 'unknown still');
+assert.equal(applyClarificationAnswers(stage, [{ id: 'missing', answer: 'invented' }]).questions.every((item) => item.answer == null), true);
+
+if (require('fs').existsSync(unseenPlaybookPath)) {
+  const unseenClarify = clarificationForBlueprint(require('../services/assessmentEngine/profile').analyzeProfile(unseenProfile));
+  assert.ok(unseenClarify.questions.length >= 3 && unseenClarify.questions.length <= 5);
+  assert.equal(unseenClarify.questions.every((item) => item.answer == null), true);
+  assert.match(unseenClarify.questions.map((item) => item.question).join(' '), /ShipStation|Gmail|Google Sheets/);
+}
+
 console.log('blueprint tests ok');
