@@ -45,15 +45,27 @@ function parseNamedMonthlyPlans(text) {
   for (const match of blob.matchAll(pattern)) {
     const name = match[1];
     if (plans.some((plan) => plan.name.toLowerCase() === name.toLowerCase())) continue;
+    const rest = blob.slice(match.index + match[0].length);
+    const nextPlan = rest.search(/Simple Start|Essentials|Plus|Advanced/i);
+    const window = rest.slice(0, nextPlan === -1 ? 180 : nextPlan);
+    const users = window.match(/(\d+)\s+users?/i);
     plans.push({
       name,
       monthly_amount: money(match[2]),
       currency: 'USD',
       billing_period: 'month',
+      seats: users ? Number(users[1]) : null,
       status: 'published_page_reference_not_a_contract',
     });
   }
   return plans;
+}
+
+function parsePublishedMonthlyAmount(text) {
+  const blob = String(text || '');
+  const match = blob.match(/\$\s*([0-9]+(?:\.[0-9]+)?)\s*USD\s*PER\s*MONTH/i)
+    || blob.match(/\$\s*([0-9]+(?:\.[0-9]+)?)\s*(?:USD\s*)?(?:\/|per)\s*month/i);
+  return match ? money(match[1]) : null;
 }
 
 function parseSeatOrDocumentPlans(text, options = {}) {
@@ -67,7 +79,7 @@ function parseSeatOrDocumentPlans(text, options = {}) {
     ...plan,
     geography: options.geography || 'unspecified',
     documents_per_month: documents ? Number(documents[1]) : null,
-    seats: users ? Number(users[1]) : null,
+    seats: plan.seats != null ? plan.seats : (users ? Number(users[1]) : null),
     minimum_clients: perClient ? Number(perClient[1]) : null,
     segment: options.segment || 'unknown',
   }));
@@ -197,6 +209,28 @@ function plansFromEvidence(pages, options = {}) {
       });
       continue;
     }
+    const publishedMonthly = /hubdoc\.com\/pricing/i.test(url) ? parsePublishedMonthlyAmount(text) : null;
+    if (publishedMonthly != null) {
+      products.push({
+        product: 'Hubdoc',
+        source_url: url,
+        model: 'subscription',
+        currency,
+        geography,
+        plans: [{
+          name: 'Hubdoc standalone',
+          monthly_amount: publishedMonthly,
+          currency,
+          geography,
+          billing_period: 'month',
+          segment: 'business',
+          status: 'published_page_reference_not_a_contract',
+        }],
+        additional_costs: [],
+        trial: /30[- ]day trial/i.test(text) ? '30-day trial, no credit card required' : null,
+      });
+      continue;
+    }
     const other = parseSeatOrDocumentPlans(text, {
       name: page.name || 'published plan',
       currency,
@@ -233,6 +267,7 @@ module.exports = {
   parseVolume,
   parseCreditPlans,
   parseSeatOrDocumentPlans,
+  parsePublishedMonthlyAmount,
   creditsRequired,
   selectLowestEligibleTier,
   creditScenarios,

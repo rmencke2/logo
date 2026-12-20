@@ -59,7 +59,7 @@ function excerpt(text, url = '') {
   const pricing = /pricing|plans/i.test(url);
   const needles = pricing
     ? ['bronze', 'silver', 'gold', 'platinum', 'per month', 'credit', 'per client', '$']
-    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'publish', 'bill', 'review', 'automatically'];
+    : ['simple start', 'cannot', 'hides bill', 'all apps', 'upload', 'for review', 'save and close', 'publish to', 'inbox', 'trial', 'publish', 'bill', 'review', 'automatically'];
   const lower = blob.toLowerCase();
   const windows = [];
   for (const needle of needles) {
@@ -78,7 +78,7 @@ function excerpt(text, url = '') {
   if (pricing) return blob.slice(start, start + 16000);
   const focused = windows.join(' … ');
   const fallback = blob.slice(start, start + 2400);
-  return `${focused} ${fallback}`.replace(/\s+/g, ' ').trim().slice(0, 4000);
+  return `${focused} ${fallback}`.replace(/\s+/g, ' ').trim().slice(0, 8000);
 }
 
 function publishedPrices(text) {

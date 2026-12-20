@@ -2,6 +2,7 @@
 
 const { SCHEMA_VERSION, asArray } = require('./contract');
 const { commercialNarrative } = require('./decisionRecord');
+const { attachCompleteness } = require('./completeness');
 
 function customerFacts(profile) {
   return {
@@ -87,21 +88,28 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
   for (const page of evidence.pages || []) {
     if (!/pricing/i.test(page.url || '')) continue;
     const text = String(page.excerpt || '');
-    const plans = [...text.matchAll(/([A-Za-z][A-Za-z ]{1,30})\s+(\d+)\s+credits per month[\s\S]{0,80}?\$\s*([0-9]+(?:\.[0-9]+)?)\s*per month/gi)];
+    const plans = [...text.matchAll(/(US Dollar)\s+([A-Za-z][A-Za-z0-9 +.-]{0,30}?)\s+(\d+)\s+credits per month[\s\S]{0,80}?\$\s*([0-9]+(?:\.[0-9]+)?)\s*per month/gi)];
     for (const match of plans) {
       publishedExtracts.push({
         source_url: page.url,
-        plan: match[1].trim(),
-        credits: Number(match[2]),
-        monthly_usd: Number(match[3]),
+        plan: `${match[1]} ${match[2]}`.trim(),
+        credits: Number(match[3]),
+        monthly_usd: Number(match[4]),
+        currency: 'USD',
         status: 'published_page_reference_not_a_contract',
       });
     }
   }
   if (publishedExtracts.length) {
+    const seen = new Set();
     record.commercial_information = {
       ...(record.commercial_information && typeof record.commercial_information === 'object' ? record.commercial_information : { note: record.commercial_information }),
-      published_plan_extracts: publishedExtracts,
+      published_plan_extracts: publishedExtracts.filter((item) => {
+        const key = `${item.plan}|${item.credits}|${item.monthly_usd}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
     };
   }
   if (decision) {
@@ -138,10 +146,10 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
       .filter((item) => item.required_subscription_plan)
       .map((item) => `If the plan is ${item.required_subscription_plan}, ${item.product}: ${item.documented_restriction}`);
     if (restrictionBranches.length) {
-      record.conditional_branches = [
-        ...restrictionBranches,
-        ...asList(record.conditional_branches).filter((item) => !/do not establish a Simple Start exclusion/i.test(typeof item === 'string' ? item : item.branch || '')),
-      ];
+      const existing = asList(record.conditional_branches)
+        .map((item) => (typeof item === 'string' ? item : item.branch || ''))
+        .filter((item) => item && !/do not establish a Simple Start exclusion/i.test(item));
+      record.conditional_branches = [...new Set([...restrictionBranches, ...existing])];
     }
     if (decision.documented_implementation_path) {
       record.configuration_guidance = {
@@ -151,15 +159,23 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
         documented_path: decision.documented_implementation_path,
       };
     }
-    record.evidence_ledger = (decision.supporting_evidence || []).slice(0, 16).map((item, index) => ({
-      id: `E${index + 1}`,
-      url: item.url,
-      claim: item.claim,
-      role: item.role,
-      verification_status: 'documentation_retrieved',
-    }));
   }
-  record.conditional_branches = asList(record.conditional_branches);
+  attachCompleteness(record, { decision, evidence });
+  record.conditional_branches = asList(record.conditional_branches).map((item) => {
+    const text = typeof item === 'string' ? item : item.branch || '';
+    const cleaned = String(text)
+      .replace(/the record's/gi, 'the')
+      .replace(/the decision record's/gi, 'the comparison')
+      .replace(/null remaining budget/gi, 'unknown remaining budget');
+    return typeof item === 'string' ? cleaned : { ...item, branch: cleaned };
+  });
+  record.alternatives = asList(record.alternatives).map((item) => {
+    if (!item || typeof item !== 'object') return item;
+    const use = String(item.use || '')
+      .replace(/the decision record's order/gi, 'the comparison order above')
+      .replace(/the record's/gi, 'the');
+    return use === item.use ? item : { ...item, use };
+  });
   for (const item of evidence.unresolved || []) {
     if (!record.outstanding_decisions.some((decision) => decision.id === item.id)) {
       record.outstanding_decisions.push({

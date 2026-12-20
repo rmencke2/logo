@@ -208,12 +208,23 @@ function writePlaybook(outDir, result) {
   fs.writeFileSync(path.join(outDir, `${stem}.md`), result.markdown);
   const htmlPath = path.join(outDir, `${stem}.html`);
   fs.writeFileSync(htmlPath, result.html);
-  fs.writeFileSync(path.join(outDir, 'evidence-ledger.json'), JSON.stringify({
-    pages: result.evidence.pages,
+  const { IRRELEVANT_URL } = require('./completeness');
+  fs.writeFileSync(path.join(outDir, 'research-archive.json'), JSON.stringify({
+    pages: (result.evidence.pages || []).map((page) => {
+      if (IRRELEVANT_URL.test(page.url || '')) {
+        return { ...page, suitable_for_recommendation: false, recommendation_note: 'Retained for provenance. Not a customer-facing source for this opportunity.' };
+      }
+      const cited = (result.record.evidence_ledger || []).some((item) => item.url === page.url);
+      return cited ? { ...page, suitable_for_recommendation: true } : page;
+    }),
     unresolved: result.evidence.unresolved,
     failures: result.evidence.failures,
     required_pages: result.evidence.required_pages || [],
     note: result.evidence.note,
+  }, null, 2));
+  fs.writeFileSync(path.join(outDir, 'evidence-ledger.json'), JSON.stringify({
+    pages: result.record.evidence_ledger || [],
+    note: 'Customer-facing sources that support material claims, recommendations, prices, implementation instructions, or limitations.',
   }, null, 2));
   if (result.record.commercial_decision_record) {
     fs.writeFileSync(path.join(outDir, 'commercial-decision-record.json'), JSON.stringify(result.record.commercial_decision_record, null, 2));
