@@ -541,6 +541,29 @@ async function register(target, def) {
     'https://frames.fixture/child',
   ]);
 
+  const stub = bootShim('https://stub.fixture/');
+  await stub.document.modelContext.registerTool({
+    name: 'first',
+    description: 'First stub tool',
+    inputSchema: { type: 'object' },
+    execute() { stub.__executed = true; return { first: true }; },
+  });
+  const stubTools = await stub.document.modelContext.getTools();
+  assert.strictEqual(stubTools.length, 1);
+  assert.strictEqual(stubTools[0].name, 'first');
+  assert.strictEqual(stub.__executed, undefined);
+  await stub.document.modelContext.registerTool({
+    name: 'second',
+    description: 'Second stub tool',
+    inputSchema: { type: 'object' },
+    execute() { return { second: true }; },
+  });
+  const stubSummary = summarizeDetection(stub.__INFLUZER_WEBMCP_SCAN__, {
+    frameUrl: 'https://stub.fixture/',
+  });
+  assert.deepStrictEqual(stubSummary.tools.map((tool) => tool.name).sort(), ['first', 'second']);
+  assert.ok(stubSummary.tools.every((tool) => tool.discovery_methods.includes('registerTool')));
+
   const none = bootShim('https://none.fixture/');
   const noneSummary = summarizeDetection(none.__INFLUZER_WEBMCP_SCAN__, {
     frameUrl: 'https://none.fixture/',
