@@ -41,7 +41,7 @@ function documentedPath(pages) {
     if (/intercom\.com\/help/i.test(page.url || '') && /inbox/i.test(text) && /reply|copilot draft/i.test(text)) {
       return {
         product: 'Intercom',
-        path: 'Open the conversation in the Intercom Inbox, prepare a reply or Copilot draft, and let a person send it.',
+        path: 'Open the conversation in the Intercom Inbox, prepare a reply in the composer, and let a person send it. Leave Copilot off for the first dry run.',
         source_url: page.url,
         verification_status: 'documentation_retrieved',
       };

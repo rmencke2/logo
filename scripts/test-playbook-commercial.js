@@ -165,7 +165,7 @@ US Dollar Team 90 credits per month $ 21 per month
   assert.equal(positiveOnly.candidates.find((item) => item.slug === 'autoentry').recommendation, 'conditional');
 
   const profile = harborProfile();
-  const stored = storedPages(profile, 'supplier-bills');
+  const stored = storedPages(profile, 'supplier-bills', { benchmarkFixture: true });
   const needed = requiredPages(profile, 'supplier-bills', stored.pages);
   assert.ok(needed.some((page) => /1635807/.test(page.url)));
   assert.ok(needed.some((page) => /377056/.test(page.url)));

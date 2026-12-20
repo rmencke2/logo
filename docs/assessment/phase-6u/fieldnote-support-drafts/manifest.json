@@ -7,12 +7,30 @@
   "purchase_authorized": false,
   "commercial_release_approved": false,
   "cost_usd": 0,
+  "generation_cost_usd": 0.3273,
+  "recompose_cost_usd": 0,
   "budget_usd": 3,
-  "latency_ms": 3839,
+  "latency_ms": 1333,
   "retrieval_cost_usd": 0,
-  "retrieval_latency_ms": 2658,
-  "pages_fetched": 9,
-  "reused_pages": 0,
-  "calls": [],
-  "validation_failures": []
+  "retrieval_latency_ms": 0,
+  "pages_fetched": 0,
+  "reused_pages": 9,
+  "calls": [
+    {
+      "stage": "senior-advisor",
+      "cost_usd": 0.156,
+      "model": "gpt-6.2-sol",
+      "request_id": "req_c37926abe75a44ddb7605b4b956e5180"
+    },
+    {
+      "stage": "repair",
+      "cost_usd": 0.1713,
+      "model": "gpt-6.2-sol",
+      "request_id": "req_d37af65e87a14e02ab5731f2587fd6b8"
+    }
+  ],
+  "cost_accounting_note": "Recomposition made no model call. Generation cost is the recorded historical charge. Retrieval cost is $0.",
+  "validation_failures": [],
+  "generation_cost_complete": true,
+  "model_calls_avoided": 1
 }

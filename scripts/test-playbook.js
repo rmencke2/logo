@@ -94,8 +94,10 @@ async function main() {
   assert.equal(finance.capacity_is_not_cash, true);
   assert.equal(finance.realizable_cash_savings_usd, null);
 
-  const stored = storedPages(profile, 'supplier-bills');
-  assert.ok(stored.pages.length >= 4, 'stored Harbor research should be reused');
+  const productionStored = storedPages(profile, 'supplier-bills');
+  assert.equal(productionStored.pages.length, 0, 'normal research must not load the frozen Harbor fixture');
+  const stored = storedPages(profile, 'supplier-bills', { benchmarkFixture: true });
+  assert.ok(stored.pages.length >= 4, 'benchmark fixture reuse stays available when explicitly requested');
 
   const clarification = clarificationFor(profile, { id: 'supplier-bills' }, stored);
   assert.ok(clarification.questions.length > 0 && clarification.questions.length <= 5);

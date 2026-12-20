@@ -2,6 +2,7 @@
 
 const { validateWorkflows } = require('../assessmentEngine/schemas');
 const { validateContract, asArray } = require('./contract');
+const { resolveEvidenceId } = require('./evidenceRefs');
 
 const GENERIC = [
   /person keeps the system/i,
@@ -65,6 +66,30 @@ function validatePlaybook(record, context = {}) {
   }
   if (record.purchase_authorized === true) failures.push('purchase_authorized must stay false in this phase');
   if (record.verified_ready === true) failures.push('verified_ready requires account proof that this run does not have');
+
+  const ledgerIds = new Set(asArray(record.evidence_ledger).map((item) => item.id).filter(Boolean));
+  const cited = [];
+  const collectIds = (value) => {
+    if (Array.isArray(value)) {
+      value.forEach(collectIds);
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value.evidence_ids)) cited.push(...value.evidence_ids);
+    if (value.evidence_id) cited.push(value.evidence_id);
+    Object.values(value).forEach(collectIds);
+  };
+  collectIds(record);
+  for (const id of cited) {
+    if (!id) continue;
+    if (/^E\d+$/.test(id) && !ledgerIds.has(id)) {
+      failures.push(`evidence reference ${id} is not in the customer evidence ledger`);
+      continue;
+    }
+    if (!resolveEvidenceId(id, { ledgerIds, pages: evidence.pages || [] })) {
+      failures.push(`evidence reference ${id} does not resolve to a retrieved source`);
+    }
+  }
 
   const urls = allowedUrls(evidence);
   for (const item of asArray(record.evidence_ledger)) {

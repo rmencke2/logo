@@ -15,6 +15,13 @@ function money(value) {
   return Number(value);
 }
 
+function freshnessNote(pages, url) {
+  const page = (pages || []).find((item) => item.url === url);
+  if (!page?.retrieved_at) return '';
+  const previous = page.previous_retrieved_at ? ` Previous retrieval: ${page.previous_retrieved_at}.` : '';
+  return `Evidence retrieved ${page.retrieved_at}.${previous} A later public page can differ. Confirm the account price before any plan decision.`;
+}
+
 function staffLimitNote(pages, url) {
   const page = (pages || []).find((item) => item.url === url);
   const text = pageText(page);
@@ -223,10 +230,12 @@ function applicableCommercialRows(decision, pages, commercial) {
       product: name,
       applicability: 'incumbent_published_reference',
       plans: (product.plans || []).map((plan) => {
-        const yearly = plan.yearly_monthly_equivalent != null ? `, or $${plan.yearly_monthly_equivalent} per month on the yearly view` : '';
         const promo = plan.promotional_monthly_amount != null ? `. Promotional display $${plan.promotional_monthly_amount} is not the regular seat price` : '';
         const period = plan.billing_period === 'pay_annually_display' ? 'month' : (plan.billing_period || 'month');
-        return `${plan.name}: $${plan.monthly_amount} per ${period}${plan.seats ? ' per seat' : ''}${yearly}${promo}`;
+        const monthlyLabel = plan.yearly_monthly_equivalent != null
+          ? `${plan.name}: $${plan.monthly_amount} per month billed monthly, or $${plan.yearly_monthly_equivalent} per month on the yearly view`
+          : `${plan.name}: $${plan.monthly_amount} per ${period}${plan.seats ? ' per seat' : ''}`;
+        return `${monthlyLabel}${promo}`;
       }),
       usage: 'Current plan is unknown. These are published prices, not a recommendation to change plan.',
       sizing: [],
@@ -238,6 +247,7 @@ function applicableCommercialRows(decision, pages, commercial) {
         'Test the existing account without a plan change. A promotional price is not the regular plan price.',
         staffLimitNote(pages, url),
         product.geography && !/^US$/i.test(product.geography) ? `Price geography: ${product.geography}.` : '',
+        freshnessNote(pages, url),
       ].filter(Boolean).join(' '),
     });
   }
@@ -297,6 +307,7 @@ function laterComparison(record, decision, commercialRows) {
       note: 'Client count is unknown. Hubdoc stays held. This is a ceiling check, not a purchase recommendation.',
     };
   }
+  if (!ceiling) return { net_capacity: net };
   return { net_capacity: net, hubdoc_ceiling: ceiling };
 }
 
@@ -339,7 +350,7 @@ function decisionDiagram(decision, record, later) {
         : 'If the incumbent path fails',
       label: specialists.length
         ? 'Evaluate the specialists in the comparison order.'
-        : 'Stay with the improved manual process until a documented specialist path exists.',
+        : 'Stay with the improved manual process. No specialist capability has been researched for this opportunity, so none is recommended.',
       kind: 'alternative',
       children: specialists.map((item, index) => ({
         id: `specialist-${index + 1}`,

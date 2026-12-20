@@ -1,6 +1,28 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6U owner-review stop. Commercial release is not approved.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7A preflight. Commercial release is not approved.
 tasks:
+  - id: PHASE-7A-PREFLIGHT
+    title: Correct Phase 6U consistency defects before the complete blueprint
+    depends_on: [PHASE-6U]
+    owner: lead
+    status: review
+    acceptance:
+      - Fieldnote Copilot path, missing evidence references, and published-price labels are consistent
+      - Shopify monthly and yearly-view prices stay distinct and the retrieval time is recorded
+      - Northline fallback does not invent a specialist capability
+      - Unrelated playbook records do not keep Harbor-only fields
+      - Model, repair, and retrieval charges are recorded
+      - Frozen Harbor research fixtures stay out of normal production research
+      - Harbor benchmark markdown is preserved
+    evidence:
+      - docs/assessment/PHASE_7A_PREFLIGHT.md
+      - docs/assessment/phase-6u/cost-ledger.json
+    blockers:
+      - Independent review of the Phase 7A blueprint has not started
+    notes: >
+      Preflight used saved packets and deterministic recomposition. No playbook was regenerated with a model.
+      Commercial release is not approved.
+
   - id: PHASE-6U
     title: Test playbook generalization on Northline Goods and Fieldnote
     depends_on: [PHASE-6T2]

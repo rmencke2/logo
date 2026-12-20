@@ -55,8 +55,10 @@ function main() {
   assert.ok(fieldPages.some((page) => /notion\.com\/help\/search/.test(page.url)));
   assert.equal(fieldPages.some((page) => /autoentry|hubdoc|dext|quickbooks|shopify/i.test(page.url)), false);
 
-  const harborPages = requiredPages(profileOf(harbor), 'supplier-bills', storedPages(profileOf(harbor), 'supplier-bills').pages);
-  assert.ok(harborPages.some((page) => /1635807/.test(page.url)) || storedPages(profileOf(harbor), 'supplier-bills').pages.some((page) => /autoentry/.test(page.url)));
+  assert.equal(storedPages(profileOf(harbor), 'supplier-bills').pages.length, 0);
+  const harborFixturePages = storedPages(profileOf(harbor), 'supplier-bills', { benchmarkFixture: true }).pages;
+  const harborPages = requiredPages(profileOf(harbor), 'supplier-bills', harborFixturePages);
+  assert.ok(harborPages.some((page) => /1635807/.test(page.url)) || harborFixturePages.some((page) => /autoentry/.test(page.url)));
   assert.equal(requiredPages(profileOf(harbor), 'supplier-bills', []).some((page) => /shopify|intercom|notion/i.test(page.url)), false);
 
   const northContext = prepareContext(northline, 'order-status');

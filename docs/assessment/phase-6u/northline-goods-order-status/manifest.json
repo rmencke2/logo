@@ -7,12 +7,36 @@
   "purchase_authorized": false,
   "commercial_release_approved": false,
   "cost_usd": 0,
+  "generation_cost_usd": 0.1459,
+  "recompose_cost_usd": 0,
   "budget_usd": 3,
-  "latency_ms": 3295,
+  "latency_ms": 1368,
   "retrieval_cost_usd": 0,
-  "retrieval_latency_ms": 2144,
-  "pages_fetched": 9,
-  "reused_pages": 0,
-  "calls": [],
-  "validation_failures": []
+  "retrieval_latency_ms": 0,
+  "pages_fetched": 1,
+  "reused_pages": 9,
+  "calls": [
+    {
+      "cost_usd": 0.1459,
+      "model": "gpt-6.2-sol",
+      "request_id": "req_a8298e9c3dc74deb9772156e1b6b1fe1",
+      "stage": "repair"
+    }
+  ],
+  "cost_accounting_note": "Recomposition made no model call. Generation cost is the recorded historical charge. Retrieval cost is $0.",
+  "validation_failures": [],
+  "generation_cost_complete": false,
+  "model_calls_avoided": 1,
+  "evidence_freshness": {
+    "url": "https://www.shopify.com/pricing",
+    "previous_retrieved_at": "2026-12-20T13:36:35.674Z",
+    "retrieved_at": "2026-12-20T14:40:26.542Z"
+  },
+  "unrecovered_calls": [
+    {
+      "cost_usd": null,
+      "status": "unrecovered",
+      "reason": "The first Northline run failed before the manifest was written. The cost was not invented."
+    }
+  ]
 }

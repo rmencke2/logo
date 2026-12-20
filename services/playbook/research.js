@@ -14,10 +14,10 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-function storedPages(profile, opportunityId) {
+function storedPages(profile, opportunityId, options = {}) {
   const pages = [];
   const unresolved = [];
-  if (profile.id === 'harbor-ledger') {
+  if (options.benchmarkFixture === true && profile.id === 'harbor-ledger') {
     const enrichment = readJson(path.join(ROOT, 'docs/assessment/phase-6r-harbor-enrichment.json'));
     for (const page of enrichment?.pages || []) {
       if (!page.opportunity_id || page.opportunity_id === opportunityId) pages.push({ ...page, reused: true, source: 'phase-6r-enrichment' });
@@ -83,13 +83,26 @@ function excerpt(text, url = '') {
 
 function publishedPrices(text) {
   const blob = String(text || '');
-  const matches = [...blob.matchAll(/\$\s*([0-9]+(?:\.[0-9]+)?)/g)].slice(0, 8);
-  return matches.map((match) => ({
-    amount: Number(match[1]),
-    quote: match[0],
-    status: 'published_on_page',
-    contractual: false,
-  }));
+  const matches = [...blob.matchAll(/\$\s*([0-9]+(?:\.[0-9]+)?)/g)];
+  const prices = [];
+  for (const match of matches) {
+    const start = Math.max(0, match.index - 24);
+    const window = blob.slice(start, match.index + match[0].length + 28);
+    if (/under\s*\$\s*[0-9]/i.test(window) || /\$\s*[0-9]+(?:\.[0-9]+)?\s*M\b/i.test(window)) continue;
+    const label = /per outcome/i.test(window) ? 'per outcome'
+      : /per seat/i.test(window) ? 'per seat'
+        : /per teammate|per agent/i.test(window) ? 'per teammate'
+          : null;
+    prices.push({
+      amount: Number(match[1]),
+      quote: match[0],
+      label,
+      status: 'published_on_page',
+      contractual: false,
+    });
+    if (prices.length >= 8) break;
+  }
+  return prices;
 }
 
 async function refreshPages(pages, options = {}) {
@@ -179,7 +192,7 @@ async function refreshPages(pages, options = {}) {
 }
 
 async function collectEvidence(profile, opportunityId, options = {}) {
-  const stored = storedPages(profile, opportunityId);
+  const stored = storedPages(profile, opportunityId, { benchmarkFixture: options.benchmarkFixture === true });
   const required = requiredPages(profile, opportunityId, stored.pages);
   const refreshed = await refreshPages([...stored.pages, ...required], {
     ...options,
@@ -210,4 +223,4 @@ async function collectEvidence(profile, opportunityId, options = {}) {
   };
 }
 
-module.exports = { collectEvidence, storedPages, refreshPages };
+module.exports = { collectEvidence, storedPages, refreshPages, publishedPrices };
