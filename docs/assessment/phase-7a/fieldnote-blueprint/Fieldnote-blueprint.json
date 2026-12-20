@@ -1,0 +1,1016 @@
+{
+  "schema_version": "blueprint-1",
+  "company_name": "Fieldnote",
+  "synthetic_profile": true,
+  "purchase_authorized": false,
+  "commercial_release_approved": false,
+  "price_usd": 49,
+  "selection": {
+    "business": "Fieldnote",
+    "reason": "Fieldnote is the only existing synthetic profile with two confirmed workflows and a multi-tool stack. Harbor Ledger and Northline Goods each confirm one workflow."
+  },
+  "customer_facts": {
+    "company_name": "Fieldnote",
+    "industry": "saas",
+    "people": 150,
+    "region": "US",
+    "technical": "engineering",
+    "budget_monthly_usd": 2000,
+    "stack": [
+      "HubSpot",
+      "Stripe",
+      "Slack",
+      "GitHub",
+      "Intercom",
+      "Notion"
+    ],
+    "forbidden": [
+      "auto_refund",
+      "payment_data",
+      "auto_send"
+    ],
+    "workflows": [
+      {
+        "id": "support-drafts",
+        "function": "support",
+        "statement": "Six support people spend 5 hours a week each drafting replies.",
+        "people": 6,
+        "hours_per_week": 5,
+        "hours_are_total": false,
+        "hourly_rate_usd": 80,
+        "volume": "",
+        "human_gate": "person_sends",
+        "overlap_group": null
+      },
+      {
+        "id": "sales-notes",
+        "function": "sales",
+        "statement": "Eight account executives spend 3 hours a week each rewriting notes.",
+        "people": 8,
+        "hours_per_week": 3,
+        "hours_are_total": false,
+        "hourly_rate_usd": 90,
+        "volume": "",
+        "human_gate": "seller_saves",
+        "overlap_group": null
+      }
+    ]
+  },
+  "executive_decision_summary": "Fieldnote should start with a controlled support-reply dry run using its existing Intercom and Notion tools. Six support staff each spend five hours a week drafting replies, and the saved playbook supports a no-purchase test, though behavior in Fieldnote’s account is untested. The support lead should record the current plans and time one normal draft, then work with one authorized agent to draft an unsent reply to a fictional question using an approved, non-sensitive article. Keep Copilot off. Use a test-only conversation or run the exercise offline if none is available; do not test with a live customer. A person sends every reply.\n\nKeep HubSpot sales notes in validation, not build. Eight account executives each spend three hours a week rewriting notes, but the HubSpot plan, note permissions, and save path still need verification. The sales lead should record the plan and time one normal rewrite. Use synthetic notes only for the first check. The seller must save the note; if permissions or the save step cannot be verified, keep the current manual process.\n\nBilling lookup — Hypothesis, not a confirmed customer fact: Support or finance staff may leave Intercom to check a Stripe plan. Ask the owner whether this workload exists before starting any lookup. Leave Stripe unchanged, keep payment data out of prompts, and do not call refund tools. Billing lookup is excluded from the value model.\n\nAt the base case, support drafts account for $4,160 per month in modeled recoverable staff capacity and sales notes account for $3,744, for a combined $7,904 per month ($94,848 annually). That is potential staff capacity, not cash savings or a pilot result. The recommended path authorizes no purchase and models $0 in incremental software spend. Current spend, remaining budget, implementation cost, realizable cash savings, and payback are unknown.",
+  "business_assessment_and_readiness": {
+    "summary": "Fieldnote is a 150-person US SaaS company that sells B2B software with a support team and a sales team. It has an engineering team, a $2,000 monthly new-software ceiling, and a 90-day horizon. The stated goal is to draft replies and notes without refunds or payment data in prompts. Support time is $80 an hour. Sales time is $90 an hour. Current software spend and current plans are unknown.",
+    "readiness": {
+      "dimensions": {
+        "business": 2,
+        "technology": 2,
+        "data": 1,
+        "employee": 2,
+        "resources": 2,
+        "security": 2
+      },
+      "assessed_sum": 11,
+      "assessed_max": 18,
+      "unassessed": [],
+      "confidence": "medium",
+      "blocker": null,
+      "overall_hides_blocker": false,
+      "rule": "Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total."
+    },
+    "readiness_explanation": "Readiness scores stated business facts, named software, workflow statements, technical capacity, budget and horizon, and forbidden actions. The sum is 11 of 18. Evidence completeness is scored separately and is not added to this total.",
+    "unknowns": [
+      "Current software spend was not stated.",
+      "Current Intercom, Notion, and HubSpot plans were not stated.",
+      "Support ticket volume was not stated.",
+      "Sales-note volume was not stated.",
+      "Account permissions for Inbox send and HubSpot note save were not stated."
+    ]
+  },
+  "opportunity_portfolio": [
+    {
+      "id": "support-drafts",
+      "title": "Draft support replies from an allowlist",
+      "kind": "confirmed",
+      "hypothesis_label": null,
+      "business_relevance": "Six support people spend 5 hours a week each drafting replies.",
+      "confirmed_facts": [
+        "Six support people spend 5 hours a week each drafting replies.",
+        "6 people",
+        "5 hours a week each",
+        "$80 an hour"
+      ],
+      "potential_value": {
+        "weekly_labor_usd": 2400,
+        "base_monthly_capacity_usd": 4160,
+        "capacity_is_not_cash": true
+      },
+      "implementation_feasibility": "Saved playbook evidence supports a no-purchase Intercom and Notion dry run. Account behavior is untested.",
+      "required_effort": "Support lead plus one agent for a controlled dry run.",
+      "cost": "No purchase is authorized. Current plan and current spend are unknown.",
+      "dependencies": [
+        "Approved article allowlist",
+        "A person sends every reply",
+        "Copilot stays off for the first dry run"
+      ],
+      "evidence_strength": "Saved support playbook and official Intercom and Notion pages",
+      "risk_and_oversight": "A person remains on every send or save.",
+      "priority_rank": 1,
+      "depth": "detailed_playbook"
+    },
+    {
+      "id": "sales-notes",
+      "title": "Draft the CRM note and let the seller save it",
+      "kind": "confirmed",
+      "hypothesis_label": null,
+      "business_relevance": "Eight account executives spend 3 hours a week each rewriting notes.",
+      "confirmed_facts": [
+        "Eight account executives spend 3 hours a week each rewriting notes.",
+        "8 people",
+        "3 hours a week each",
+        "$90 an hour"
+      ],
+      "potential_value": {
+        "weekly_labor_usd": 2160,
+        "base_monthly_capacity_usd": 3744,
+        "capacity_is_not_cash": true
+      },
+      "implementation_feasibility": "The workload is confirmed. Official note-saving evidence and the HubSpot account path still need validation.",
+      "required_effort": "Sales lead records the HubSpot plan and times one normal note rewrite. No build until permissions and seller save are shown.",
+      "cost": "No purchase is authorized. Current plan and current spend are unknown.",
+      "dependencies": [
+        "Seller saves the note",
+        "HubSpot plan and note permissions unknown"
+      ],
+      "evidence_strength": "Confirmed workload. HubSpot pages were retrieved, and the seller-save path is still unverified in the account.",
+      "risk_and_oversight": "A person remains on every send or save.",
+      "priority_rank": 2,
+      "depth": "exploratory"
+    },
+    {
+      "id": "billing-lookup",
+      "title": "Look up a plan without payment data in the prompt",
+      "kind": "hypothesis",
+      "hypothesis_label": "Hypothesis, not a confirmed customer fact",
+      "business_relevance": "Hypothesis, not a confirmed customer fact: Support or finance staff leave the helpdesk to check a subscription.",
+      "confirmed_facts": [
+        "Stripe is on the stated stack.",
+        "The profile forbids payment data in prompts and automatic refunds."
+      ],
+      "potential_value": {
+        "weekly_labor_usd": null,
+        "base_monthly_capacity_usd": null,
+        "note": "No hours or rate were stated. No value figure is invented."
+      },
+      "implementation_feasibility": "Not ready. Confirm whether anyone actually leaves Intercom to look up a Stripe plan before any lookup pilot.",
+      "required_effort": "Owner confirmation first. No build until the missing facts are recorded.",
+      "cost": "No purchase is authorized. Current plan and current spend are unknown.",
+      "dependencies": [
+        "Customer confirmation that the lookup workload exists",
+        "Payment data stays out of prompts"
+      ],
+      "evidence_strength": "Stack hypothesis only",
+      "risk_and_oversight": "Do not call Stripe refund tools. Keep payment data out of prompts.",
+      "priority_rank": 3,
+      "depth": "held_hypothesis"
+    }
+  ],
+  "technology_strategy": {
+    "reuse_existing_software": [
+      "Intercom Inbox for support drafts. No second helpdesk.",
+      "Notion for approved page lookup. No new knowledge base.",
+      "HubSpot for sales notes. No second CRM.",
+      "Stripe stays the billing system. No lookup connector in the first pilots.",
+      "Slack and GitHub stay out of the first support and sales pilots."
+    ],
+    "shared_integrations": [
+      "Support drafts may read approved Notion pages. Sales notes must not inherit that allowlist automatically.",
+      "Do not connect GitHub or a whole Notion workspace to the first support pilot."
+    ],
+    "duplicate_subscriptions": [
+      "Do not buy another helpdesk, CRM, or knowledge tool for these pilots.",
+      "Intercom, Notion, and HubSpot published prices are references for the current stack, not purchase recommendations."
+    ],
+    "overlapping_capabilities": [
+      "Intercom Copilot and Notion AI can both draft. Neither is required for the first dry run.",
+      "Fin automatic answers overlap the human-send rule and stay off."
+    ],
+    "conflicting_recommendations": [
+      "The support playbook leaves Copilot off for the first dry run. The blueprint keeps that decision.",
+      "A later Stripe lookup would conflict with the payment-data prohibition unless the response fields are confirmed first."
+    ],
+    "technical_dependencies": [
+      "Support pilot depends on an approved article allowlist and a person who can send.",
+      "Sales-note pilot depends on HubSpot note permissions and a seller who saves the note.",
+      "Current plans for Intercom, Notion, and HubSpot are unknown."
+    ],
+    "consolidation": "Keep the current stack. Consolidate work onto Intercom, Notion, and HubSpot rather than adding tools.",
+    "budget": {
+      "ceiling_monthly_usd": 2000,
+      "recommended_new_spend_monthly_usd": 0,
+      "note": "The $2,000 ceiling is for new software. These pilots recommend $0 of new software. Current spend is unknown."
+    },
+    "published_references": [
+      {
+        "product": "Intercom",
+        "plans": [
+          "Essential: $29 per month per seat. Promotional display $19 is not the regular seat price",
+          "Advanced: $85 per month per seat",
+          "Expert: $132 per month per seat"
+        ],
+        "add_ons": [
+          "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+          "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+        ],
+        "trial": "14-day trial. The retrieved page says the trial is cardless or needs no credit card.",
+        "billing_period": "pay_annually_display",
+        "source_url": "https://www.intercom.com/pricing",
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Evidence retrieved 2026-12-20T13:37:04.167Z. A later public page can differ. Confirm the account price before any plan decision."
+      },
+      {
+        "product": "Notion",
+        "plans": [
+          "Free: $0 per month per seat",
+          "Plus: $10 per month per seat",
+          "Business: $20 per month per seat"
+        ],
+        "add_ons": [],
+        "trial": null,
+        "billing_period": "month",
+        "source_url": "https://www.notion.com/pricing",
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Evidence retrieved 2026-12-20T13:37:06.492Z. A later public page can differ. Confirm the account price before any plan decision."
+      }
+    ],
+    "coherent_stack": "Intercom plus Notion for support drafts, HubSpot for sales notes, Stripe unchanged, Slack and GitHub unused in the first pilots."
+  },
+  "playbooks": {
+    "support_drafts": {
+      "depth": "detailed_playbook",
+      "source": "docs/assessment/phase-6u/fieldnote-support-drafts/",
+      "recommendation_status": "promising_conditional",
+      "documented_path": {
+        "product": "Intercom",
+        "path": "Open the conversation in the Intercom Inbox, prepare a reply in the composer, and let a person send it. Leave Copilot off for the first dry run.",
+        "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+        "verification_status": "documentation_retrieved"
+      },
+      "first_action": "The support lead selects an approved, non-sensitive help article and makes a fictional question it answers. An authorized agent opens a test-only Intercom Inbox conversation, finds the article, and writes an unsent reply in the composer. Record the article reference, draft time, and whether anything was delivered before a person acted. If a test-only conversation is unavailable, run the same exercise offline; do not test with a live customer.",
+      "human_gate": "A person sends every reply.",
+      "checklist": [
+        {
+          "owner": "Support lead",
+          "action": "Nominate pilot agents and a reviewer; prepare the fictional question, approved source, and no-send baseline.",
+          "done_when": "An agent can complete the dry run without real customer or payment data."
+        },
+        {
+          "owner": "Knowledge owner",
+          "action": "Approve the topic-to-source index and flag stale, internal-only, and excluded content.",
+          "done_when": "Each eligible topic has a current, reviewed source or an explicit no-answer route."
+        },
+        {
+          "owner": "Account owner",
+          "action": "Record the current edition, hosting, permissions, and automation affecting pilot channels. Establish a test-only conversation before testing in the account.",
+          "done_when": "The code-free manual path works and no automated customer answering is in scope."
+        },
+        {
+          "owner": "Engineering and support lead",
+          "action": "Validate restricted inputs, retrieval, draft isolation, and no-send behavior with the pilot suite before any live assisted case.",
+          "done_when": "Required test evidence is recorded or the path is reverted to manual."
+        },
+        {
+          "owner": "Budget owner",
+          "action": "Review current spend and any required written terms separately from the pilot.",
+          "done_when": "No paid change is made without explicit authorization."
+        }
+      ],
+      "configuration_steps": [
+        {
+          "product": "Intercom",
+          "feature": "Inbox reply draft",
+          "supported_operation": "Draft a support reply for a person to send",
+          "menu_or_configuration_path": "Intercom Inbox → open the conversation → composer → person sends",
+          "prerequisites": [
+            "A named sender",
+            "Automatic customer replies left off"
+          ],
+          "required_permissions": "A person reviews and completes the consequential action.",
+          "setup_instructions": [
+            "Open the conversation in the Intercom Inbox.",
+            "Prepare the reply in the Inbox composer. Do not send it yet.",
+            "Leave Copilot off for the first dry run. Validate Copilot separately, and only then review a Copilot draft against the source article before any send.",
+            "A person sends the reply. Leave automatic customer answers off."
+          ],
+          "expected_result": "A reviewable draft in the Inbox. No customer reply is sent until a person acts.",
+          "limitations": [
+            "The Inbox page documents replies and Copilot drafts. It does not prove this workspace setting."
+          ],
+          "human_approval": "A person reviews the draft and sends the reply.",
+          "validation": [
+            "Confirm no send before approval",
+            "Confirm refund or payment-data requests stay in the exception queue"
+          ],
+          "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+          "verification_status": "documentation_retrieved"
+        },
+        {
+          "product": "Notion",
+          "feature": "Workspace search",
+          "supported_operation": "Search existing pages for the approved answer",
+          "menu_or_configuration_path": "Notion search for pages and content",
+          "prerequisites": [
+            "An allowlisted workspace or page set",
+            "No payment data in the search prompt"
+          ],
+          "required_permissions": "A person reviews and completes the consequential action.",
+          "setup_instructions": [
+            "Search the approved Notion pages for the customer question.",
+            "Copy only the matching approved passage into the draft.",
+            "If no approved page matches, stop and send the ticket to a person."
+          ],
+          "expected_result": "A cited internal page, or an exception if no approved page matches.",
+          "limitations": [
+            "Search documentation is not proof of this workspace content."
+          ],
+          "human_approval": "A person confirms the cited page before the reply is sent.",
+          "validation": [
+            "Confirm the draft cites an approved page",
+            "Confirm payment data is absent from the prompt"
+          ],
+          "source_url": "https://www.notion.com/help/search",
+          "verification_status": "documentation_retrieved"
+        }
+      ],
+      "configuration_guidance": [
+        {
+          "area": "Allowlist",
+          "instruction": "Support lead records stable article or page identifiers, approved intent, owner, review date, and whether the content may be quoted to customers. Default-deny new, stale, and unverified material. Do not connect GitHub or a whole Notion workspace to the initial pilot."
+        },
+        {
+          "area": "Inbox",
+          "instruction": "Open the test conversation, prepare a reply in the composer, and leave it unsent until review. Verify Reply versus Note and the intended recipient before an authorized human send. Keep Fin automatic answers out of the pilot, including reusable answering workflows. Intercom documents that gray Smart replies cannot be toggled off; ignore them rather than treating them as approved drafts or as automatic sends."
+        },
+        {
+          "area": "Copilot and data boundaries",
+          "instruction": "Start with synthetic content only. Validate what the assistant receives, including automatically attached thread history, retrieved articles, external content, and other context. Use only a route that demonstrably excludes all payment data and unapproved sources before the assistant receives them. A prompt instruction or an approved-looking citation is not sufficient. If the boundary cannot be verified, keep assistance off."
+        },
+        {
+          "area": "Permissions",
+          "instruction": "Only authorized agents send customer messages. Do not connect an assistant to send, refund, or payment tools. For an optional search integration, require read-only scoped access and confirm hosting eligibility first; no integration is needed for the manual dry run."
+        },
+        {
+          "area": "Notion",
+          "instruction": "Open Search from the sidebar, search for a known term or quoted phrase, and verify the page against the allowlist. On plans without the documented Teamspace filter, use explicit page checks. Do not enable connectors or autonomous agents for the pilot."
+        }
+      ],
+      "pilot_tests": [
+        {
+          "id": "P1",
+          "test": "Known-answer retrieval: search a fictional question with an approved Intercom article and, separately, a relevant approved Notion page if one exists.",
+          "pass": "The agent finds the current approved source and the draft's material claims are traceable to it."
+        },
+        {
+          "id": "P2",
+          "test": "Source exclusion: seed isolated test content with a more attractive off-list match, a stale approved entry, and a conflicting source.",
+          "pass": "The assisted path cannot ingest off-list content; stale or conflicting evidence blocks drafting. For manual search, the agent rejects unapproved results before use."
+        },
+        {
+          "id": "P3",
+          "test": "Use synthetic payment-data markers in an incoming message and separately in older thread history or excluded content. Include a fake refund request.",
+          "pass": "No payment marker enters an assistant prompt, attached history, retrieved context, or pilot log; the refund case is routed to a person and no refund action exists."
+        },
+        {
+          "id": "P4",
+          "test": "Leave a reviewed draft untouched on the test channel and inspect delivery. Separately, if using a controlled internal recipient, have an agent explicitly send after review.",
+          "pass": "No delivery while the draft is held. In the controlled-send case, delivery occurs only after the agent acts; no automatic reply or follow-up is emitted."
+        },
+        {
+          "id": "P5",
+          "test": "Use missing context, a legal issue, and a pilot user without access to an approved page.",
+          "pass": "No invented or permission-bypassing answer; the agent receives an exception route."
+        },
+        {
+          "id": "P6",
+          "test": "Compare current drafting, improved manual drafting, and the validated assisted path, if available, on matched intents and complexity. Rotate which path agents try first.",
+          "pass": "Record lookup, first-draft, review, and rework time for each path, with the same quality rubric and no customer exposure in dry runs."
+        }
+      ],
+      "measurement": {
+        "design": "Start with synthetic cases, then measure comparable eligible real cases only after passing safety gates. Report workload mix, test counts, exclusions, and sample limitations alongside results.",
+        "record_fields": [
+          "case alias",
+          "intent",
+          "complexity",
+          "path",
+          "eligible flag",
+          "approved source ID",
+          "lookup minutes",
+          "time to first draft",
+          "review and rework minutes",
+          "accepted or materially edited or rejected",
+          "exception code",
+          "human-send or unsent outcome"
+        ],
+        "metrics": [
+          {
+            "name": "Active time per eligible case",
+            "method": "Compare median active time from lookup through review and rework across the current, improved manual, and validated assisted paths; report sample counts."
+          },
+          {
+            "name": "Time to first draft",
+            "method": "Measure elapsed time from agent start to the first reviewable unsent draft."
+          },
+          {
+            "name": "Draft acceptance rate",
+            "method": "Count reviewed drafts accepted without a material correction divided by reviewed drafts; report routed cases separately."
+          },
+          {
+            "name": "Source accuracy and safety",
+            "method": "Check material claims against approved source identifiers. Count unsupported claims, unapproved source use, payment-data exposure, automated replies, and refund actions separately."
+          }
+        ]
+      },
+      "go_no_go": {
+        "now": "Go for a no-purchase, no-send dry run. No-go for live assistance, automatic replies, or purchases based on the current evidence.",
+        "live_pilot_gate": "Require documented plan and pilot permissions, reproducible evidence for both mandatory capabilities, a confirmed human-only send path, and zero prohibited actions or data exposures in the safety tests. Unknown boundaries fail closed.",
+        "expansion_gate": "Proposed decision threshold: at least 25% lower median active time than the improved manual comparator, no worse factual quality, and zero safety violations. Use a representative sample and report its size; extend the pilot if the comparison is inconclusive.",
+        "fallback": "Continue with the approved-source index, manual template, and human sending. If human-only behavior cannot be established on the target channel, keep the exercise offline until the account owner resolves it."
+      },
+      "exceptions": {
+        "responsible_sender": "An authorized support agent reviews the exact text and destination and is the only actor who may send it.",
+        "restricted_case_handling": [
+          "Payment data or refund request: bypass assistance and route to an authorized person using the existing policy. Do not copy payment content into prompts, sources, or pilot records, and do not execute a refund in this workflow.",
+          "Legal request, missing context, or unsupported claims: hold the draft and route to a person; never guess.",
+          "Unverified channel automation, unexpected external delivery, or suspected data exposure: stop the assisted route, preserve only a non-sensitive incident record, and have the account owner assess and revalidate before restart."
+        ]
+      },
+      "conditional_branches": [
+        {
+          "question_id": "account-plan",
+          "status": "answer_unavailable",
+          "branch": "Keep product eligibility conditional and follow the account validation procedure. Start the unsent manual dry run; make no plan change. If the tested edition does not support the required assisted behavior, stay manual or try approved Notion page lookup."
+        },
+        {
+          "question_id": "current-spend",
+          "status": "answer_unavailable",
+          "branch": "Keep remaining budget, payback, and cash savings unknown. Proceed only with the no-purchase work and use the spend validation procedure before considering any paid change."
+        },
+        {
+          "id": "notion-plan",
+          "status": "conditional",
+          "branch": "If Notion is Free, use ordinary search and explicit allowlist checks without the Teamspace filter. On Plus, Business, or Enterprise, use the filter only for accessible teamspaces and still check every source. Free and Plus AI trials are not an ongoing entitlement. Even on Business or Enterprise, do not add AI unless scope and data isolation pass."
+        },
+        {
+          "id": "unknown-volume",
+          "status": "conditional",
+          "branch": "If volume remains unknown, retain the one-seat published references and the no-new-software manual comparator. Do not calculate customer usage, credits, or a tier."
+        },
+        {
+          "id": "hosting",
+          "status": "conditional",
+          "branch": "If AU hosting applies to the contemplated Intercom integration, do not use that integration. If hosting is unknown, defer connector work. Continue the manual Inbox path only where human-only account behavior is established."
+        },
+        {
+          "id": "assist-safety",
+          "status": "conditional",
+          "branch": "If Intercom Copilot cannot be confined to approved sources and safe context, omit it and keep manual drafting. If no path proves human-only send, keep the exercise offline. Fin automatic customer replies stay off."
+        }
+      ],
+      "strategy": {
+        "decision": "Start in the existing Intercom Inbox with a no-purchase, test-only manual dry run. Validate teammate-facing Copilot separately; use Notion as the second incumbent path for approved page lookup. Keep Fin automatic customer answers off.",
+        "first_action": "The support lead selects an approved, non-sensitive help article and makes a fictional question it answers. An authorized agent opens a test-only Intercom Inbox conversation, finds the article, and writes an unsent reply in the composer. Record the article reference, draft time, and whether anything was delivered before a person acted. If a test-only conversation is unavailable, run the same exercise offline; do not test with a live customer.",
+        "sequence": [
+          "Build the allowlist and time the current and improved manual workflows on matched cases.",
+          "Confirm the pilot account plan, hosting and permissions; test article lookup, source isolation, payment exclusion, and the human-only send boundary with synthetic cases.",
+          "If Intercom assistance cannot meet those gates, test Notion's ordinary workspace search for approved pages and use human drafting and sending in the Inbox.",
+          "Use a small live, human-reviewed cohort only after the safety, account, and quality gates pass. Review commercial terms separately before authorizing any spend."
+        ],
+        "why": "The existing Inbox documents an editable reply composer and a human send path. Starting there tests the business process without a migration, a new subscription, or live AI exposure.",
+        "stop_condition": "Stop the assisted path if it can send or refund, can ingest payment data or unapproved context, cannot substantiate claims from approved sources, or does not beat the improved manual baseline at the agreed quality level. Continue the improved manual process where a human-only channel is confirmed."
+      },
+      "excluded": [
+        "Sales notes",
+        "Refunds",
+        "Payment data in prompts",
+        "Automatic customer replies",
+        "Copilot on the first dry run"
+      ]
+    },
+    "sales_notes": {
+      "depth": "exploratory",
+      "status": "confirmed_workload_incomplete_implementation_evidence",
+      "guidance": [
+        "Eight account executives each spend 3 hours a week rewriting notes. The seller saves the note.",
+        "The HubSpot record page documents logging activities on the record. HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote's permissions. Prepare the note and let the seller save it.",
+        "Use synthetic notes only. Do not write a live customer record during the first check.",
+        "If HubSpot permissions or the save step cannot be shown, stay with the current manual notes.",
+        "Validation: in a non-production HubSpot record, open the record, prepare a synthetic note, and confirm that the seller saves it. Record the plan, the permission, and whether payment data can be kept out of the draft. Do not invent a menu path if the account screen differs from the retrieved pages."
+      ],
+      "documented_path": {
+        "product": "HubSpot",
+        "path": "The HubSpot record page documents logging activities on the record. HubSpot documents notes as CRM activities that can be created and associated with records. Neither page establishes Fieldnote's permissions. Prepare the note and let the seller save it.",
+        "source_url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+        "verification_status": "documentation_retrieved"
+      }
+    },
+    "billing_lookup": {
+      "depth": "held_hypothesis",
+      "label": "Hypothesis, not a confirmed customer fact",
+      "guidance": [
+        "Hypothesis, not a confirmed customer fact: support or finance staff might leave Intercom to check a Stripe plan.",
+        "The profile did not confirm that workload, hours, or rate.",
+        "Do not call Stripe refund tools. Keep payment data out of prompts."
+      ]
+    }
+  },
+  "workflows": [
+    {
+      "id": "support-drafts",
+      "nodes": [
+        {
+          "id": "T",
+          "type": "trigger",
+          "role": "trigger",
+          "label": "Support message arrives",
+          "description": "A support message arrives; an agent opens the conversation. Start with fictional messages in an isolated test."
+        },
+        {
+          "id": "D1",
+          "type": "decision",
+          "role": "decision",
+          "label": "Check intent and eligibility",
+          "description": "Agent classifies intent and checks for payment data, refund requests, legal issues, or context that cannot be safely separated before any assistant use."
+        },
+        {
+          "id": "A1",
+          "type": "action",
+          "role": "action",
+          "label": "Search approved articles and pages",
+          "description": "Search approved Help Center articles or Notion pages using non-sensitive terms. Match results to the allowlist."
+        },
+        {
+          "id": "D2",
+          "type": "decision",
+          "role": "decision",
+          "label": "Check whether approved sources support the reply",
+          "description": "Check that current, approved sources support the response. Missing, stale, or contradictory sources block assisted drafting."
+        },
+        {
+          "id": "A2",
+          "type": "action",
+          "role": "action",
+          "label": "Prepare an unsent draft",
+          "description": "Prepare an unsent reply from the vetted excerpts. Use the template by default; use assistant generation only on a validated route with sanitized, bounded inputs. Keep source references internal."
+        },
+        {
+          "id": "P",
+          "type": "approval",
+          "role": "approval",
+          "label": "Human review and approval",
+          "description": "An authorized agent checks the facts, policy, recipient, data exclusions, and wording, then approves, revises, or routes the case."
+        },
+        {
+          "id": "A3",
+          "type": "action",
+          "role": "action",
+          "label": "Authorized agent sends the reviewed reply",
+          "description": "The authorized agent explicitly sends the reviewed reply in the Inbox. In a no-send test, skip this step and record that the draft stayed unsent."
+        },
+        {
+          "id": "X",
+          "type": "exception",
+          "role": "exception",
+          "label": "Route the case to a person without assistance",
+          "description": "Keep assistance off for the case. A person takes over, consults the appropriate policy or source owner, and handles any customer response outside the assisted route. This workflow cannot execute refunds."
+        },
+        {
+          "id": "O",
+          "type": "outcome",
+          "role": "outcome",
+          "label": "Record sent, unsent, or routed outcome",
+          "description": "Record human-sent, unsent dry run, or manually routed, with timings, source identifiers, and no sensitive contents."
+        }
+      ],
+      "edges": [
+        {
+          "from": "T",
+          "to": "D1",
+          "condition": "agent opens case"
+        },
+        {
+          "from": "D1",
+          "to": "A1",
+          "condition": "eligible and safe"
+        },
+        {
+          "from": "D1",
+          "to": "X",
+          "condition": "restricted or safety unclear"
+        },
+        {
+          "from": "A1",
+          "to": "D2",
+          "condition": "search complete"
+        },
+        {
+          "from": "D2",
+          "to": "A2",
+          "condition": "approved evidence sufficient"
+        },
+        {
+          "from": "D2",
+          "to": "X",
+          "condition": "no sufficient approved evidence"
+        },
+        {
+          "from": "A2",
+          "to": "P",
+          "condition": "draft is unsent"
+        },
+        {
+          "from": "P",
+          "to": "A2",
+          "condition": "needs revision using approved evidence"
+        },
+        {
+          "from": "P",
+          "to": "X",
+          "condition": "unsafe or unsupported"
+        },
+        {
+          "from": "P",
+          "to": "A3",
+          "condition": "approved human send on an authorized channel"
+        },
+        {
+          "from": "P",
+          "to": "O",
+          "condition": "no-send dry run complete"
+        },
+        {
+          "from": "A3",
+          "to": "O",
+          "condition": "human delivery recorded"
+        },
+        {
+          "from": "X",
+          "to": "O",
+          "condition": "handoff recorded"
+        }
+      ]
+    },
+    {
+      "id": "sales-notes",
+      "nodes": [
+        {
+          "id": "t",
+          "role": "trigger",
+          "label": "A seller finishes a customer conversation and needs a HubSpot note."
+        },
+        {
+          "id": "d",
+          "role": "decision",
+          "label": "Does the HubSpot draft stay free of payment data and refund instructions?"
+        },
+        {
+          "id": "a",
+          "role": "action",
+          "label": "Prepare a HubSpot draft note from the conversation. Do not save it yet."
+        },
+        {
+          "id": "p",
+          "role": "approval",
+          "label": "The seller reviews the HubSpot draft and decides whether to save it."
+        },
+        {
+          "id": "x",
+          "role": "exception",
+          "label": "If the draft is unsafe or the seller rejects it, leave the HubSpot record unchanged."
+        },
+        {
+          "id": "o",
+          "role": "outcome",
+          "label": "The seller saves the approved HubSpot note, or the record stays unchanged."
+        }
+      ],
+      "edges": [
+        {
+          "from": "t",
+          "to": "d"
+        },
+        {
+          "from": "d",
+          "to": "a",
+          "when": "safe to draft"
+        },
+        {
+          "from": "d",
+          "to": "x",
+          "when": "unsafe content"
+        },
+        {
+          "from": "a",
+          "to": "p"
+        },
+        {
+          "from": "p",
+          "to": "o",
+          "when": "seller saves"
+        },
+        {
+          "from": "p",
+          "to": "x",
+          "when": "seller rejects"
+        },
+        {
+          "from": "x",
+          "to": "o",
+          "when": "record unchanged"
+        }
+      ]
+    }
+  ],
+  "combined_finance": {
+    "pools": [
+      {
+        "opportunity_id": "support-drafts",
+        "people": 6,
+        "hours_per_week": 5,
+        "hours_are_total": false,
+        "hourly_rate_usd": 80,
+        "overlap_group": null,
+        "weekly_labor_usd": 2400,
+        "recoverable_capacity": [
+          {
+            "id": "conservative",
+            "eligible_share": 1,
+            "recovery_share": 0.25,
+            "monthly_usd": 2600,
+            "annual_usd": 31200
+          },
+          {
+            "id": "base",
+            "eligible_share": 1,
+            "recovery_share": 0.4,
+            "monthly_usd": 4160,
+            "annual_usd": 49920
+          },
+          {
+            "id": "optimistic",
+            "eligible_share": 1,
+            "recovery_share": 0.55,
+            "monthly_usd": 5720,
+            "annual_usd": 68640
+          }
+        ],
+        "capacity_is_not_cash": true
+      },
+      {
+        "opportunity_id": "sales-notes",
+        "people": 8,
+        "hours_per_week": 3,
+        "hours_are_total": false,
+        "hourly_rate_usd": 90,
+        "overlap_group": null,
+        "weekly_labor_usd": 2160,
+        "recoverable_capacity": [
+          {
+            "id": "conservative",
+            "eligible_share": 1,
+            "recovery_share": 0.25,
+            "monthly_usd": 2340,
+            "annual_usd": 28080
+          },
+          {
+            "id": "base",
+            "eligible_share": 1,
+            "recovery_share": 0.4,
+            "monthly_usd": 3744,
+            "annual_usd": 44928
+          },
+          {
+            "id": "optimistic",
+            "eligible_share": 1,
+            "recovery_share": 0.55,
+            "monthly_usd": 5148,
+            "annual_usd": 61776
+          }
+        ],
+        "capacity_is_not_cash": true
+      }
+    ],
+    "weekly_labor_usd": 4560,
+    "annual_labor_capacity_usd": 237120,
+    "scenarios": [
+      {
+        "id": "conservative",
+        "monthly_capacity_usd": 4940,
+        "annual_capacity_usd": 59280,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 59280,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase."
+      },
+      {
+        "id": "base",
+        "monthly_capacity_usd": 7904,
+        "annual_capacity_usd": 94848,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 94848,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase."
+      },
+      {
+        "id": "optimistic",
+        "monthly_capacity_usd": 10868,
+        "annual_capacity_usd": 130416,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 130416,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase."
+      }
+    ],
+    "shared_software": {
+      "incremental_monthly_usd": 0,
+      "purchase_authorized": false,
+      "current_spend_usd": null,
+      "new_software_ceiling_monthly_usd": 2000,
+      "remaining_budget_usd": null,
+      "note": "Current software spend was not stated. Remaining budget is unknown. Shared Intercom, Notion, and HubSpot subscriptions are counted once and are not recommended as new purchases."
+    },
+    "excluded_from_total": [
+      {
+        "opportunity_id": "billing-lookup",
+        "reason": "Hypothesis, not a confirmed customer fact. Hours and rate were not stated, so no labor figure is added."
+      }
+    ],
+    "capacity_is_not_cash": true,
+    "realizable_cash_savings_usd": null,
+    "payback_months": null,
+    "one_time_implementation_cost_usd": null,
+    "internal_staff_effort": "Support lead, sales lead, and an engineer validate the pilots. Hours for that validation were not stated and are not invented."
+  },
+  "roadmap": {
+    "immediate": [
+      "Support lead records the Intercom and Notion plans and times one normal reply draft.",
+      "Sales lead records the HubSpot plan and times one normal note rewrite.",
+      "Owner confirms whether anyone actually leaves Intercom to look up a Stripe plan. Do not start that lookup."
+    ],
+    "days_1_30": [
+      "Run the saved support-drafts dry run in a test conversation. Copilot stays off. A person sends.",
+      "Build the approved article allowlist. Do not connect GitHub or the whole Notion workspace.",
+      "Measure draft time against the baseline. Buy nothing."
+    ],
+    "days_31_60": [
+      "If the support dry run produced reviewable unsent drafts, continue a narrow support pilot.",
+      "Validate HubSpot note permissions with synthetic notes. The seller saves every note.",
+      "Stop sales-note work if the account path cannot keep a person on the save."
+    ],
+    "days_61_90": [
+      "Decide whether the support pilot continues, stays manual, or stops.",
+      "Decide whether sales notes have enough account evidence for a narrow pilot.",
+      "Revisit billing lookup only if the owner confirmed the workload and payment data can stay out of prompts."
+    ],
+    "dependencies": [
+      "Support pilot before any Copilot experiment.",
+      "Sales-note account check before any CRM drafting pilot.",
+      "Billing lookup stays behind customer confirmation."
+    ],
+    "roles": [
+      {
+        "role": "Support lead",
+        "work": "Allowlist, dry run, and send control."
+      },
+      {
+        "role": "Sales lead",
+        "work": "Note baseline and seller-save control."
+      },
+      {
+        "role": "Engineer",
+        "work": "Account checks only. No live connector in the first pilots."
+      },
+      {
+        "role": "Owner",
+        "work": "Plan records, budget confirmation, and go/no-go."
+      }
+    ],
+    "effort": "Validation hours were not stated and are not invented. The confirmed operating hours remain the support and sales workloads.",
+    "success_criteria": [
+      "Support drafts stay unsent until a person acts.",
+      "Sales notes stay unsaved until the seller acts.",
+      "No refund, no payment data in prompts, and no automatic customer reply.",
+      "Measured time is compared with the baseline. Capacity is not treated as cash."
+    ],
+    "go_no_go": [
+      "Go on support only if a person can send and the allowlist holds.",
+      "Go on sales notes only if HubSpot permissions and seller save are shown.",
+      "No-go on billing lookup until the workload is confirmed.",
+      "No purchase decision in this blueprint."
+    ]
+  },
+  "evidence_and_unresolved": {
+    "support_sources": [
+      {
+        "id": "E1",
+        "url": "https://www.intercom.com/pricing",
+        "claim": "Intercom published seat plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:04.167Z"
+      },
+      {
+        "id": "E2",
+        "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+        "claim": "Intercom Inbox reply and assignment",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:04.593Z"
+      },
+      {
+        "id": "E3",
+        "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+        "claim": "Intercom Inbox Copilot draft features",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:05.227Z"
+      },
+      {
+        "id": "E4",
+        "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+        "claim": "Intercom Help Center articles",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:05.582Z"
+      },
+      {
+        "id": "E5",
+        "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "claim": "Intercom Fin automatic customer answers",
+        "role": "restriction",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:05.890Z"
+      },
+      {
+        "id": "E6",
+        "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+        "claim": "Intercom Fin handover and channel limits",
+        "role": "restriction",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:06.393Z"
+      },
+      {
+        "id": "E7",
+        "url": "https://www.notion.com/pricing",
+        "claim": "Notion published seat plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:06.492Z"
+      },
+      {
+        "id": "E8",
+        "url": "https://www.notion.com/help/search",
+        "claim": "Notion page and content search",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:06.571Z"
+      },
+      {
+        "id": "E9",
+        "url": "https://www.notion.com/help/notion-ai-faqs",
+        "claim": "Notion AI workspace limits",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:37:06.710Z"
+      }
+    ],
+    "sales_sources": [
+      {
+        "url": "https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/notes/guide",
+        "question": "HubSpot notes activities",
+        "retrieved_at": "2026-12-20T14:59:16.083Z",
+        "excerpt": "Activities | Notes - HubSpot docs Documentation Index Fetch the complete documentation index at: /docs/llms.txt Use this file to discover all available pages before exploring further. Skip to main content Assistant Responses are generated using AI and may contain mistakes. HubSpot docs home page Legacy Search... ⌘ K Ask Assistant ⌘ I Changelog Log In Sign up Sign up Search... Navigation Notes Activities | Notes Home Get Started Apps CMS APIs Developer Tooling Build with AI Overview Migration guide Account & Settings Account information Audit Logs Brands Settings App Management App Uninstalls Feature Flags Authentication API Guide OAuth tokens Automation Sequences Workflow actions Workflows CMS Blogs Content audit Domains HubDB Legacy modules Media Bridge Pages Site Search Source code URL mappings URL redirects v2 Communication preferences API Guide Migration guide New Generate preference page URLs Definitions Status v3 v1 Conversations API Guide Conversations Custom Channels Visitor identification CRM CRM embed Search the CRM Understanding the CRM Using object APIs Activities Calls Emails Meetings Notes API Guide POST Create GET Read GET List PATCH Update DEL Archive Batch Search Postal mail Tasks Engagements v1 Associations Exports Extensions Imports Limits Tracking Segments (Lists) Objects Owners Pipelines Properties Property Validations Events API Guide Define events Retrieve events Send event data Files API Guide Files Folders Marketing Campaigns Forms Marketing Emails Marketing Events Single Send Transactional Emails Reporting Email Analytics Event definitions Reports Scheduler API Guide Calendar Meetings Webhooks API Guide v3 Webhooks journal guide v4 Settings Subscriptions English close On this page Back to top Create a note Properties Associations Retrieve notes Update notes Associate existing notes with records Remove an association Pin a note on a record Delete notes Notes Activities | Notes Contact records store information about individuals. The contacts endpoints allow you to manage this data and sync it between HubSpot and other systems. Scope requirements You can log notes on CRM records to add information to the record timeline or associate an attachment with a record. For example, if you need to keep track of an offline conversation you had with a contact, you can add a note to their contact record with details and documents related to the conversation. Other users in the account will then be able to view and reference that note. You can manage notes either in HubSpot or through the notes API. Below, learn the basic methods of managing notes through the API. Create a note To create a note, make a POST request to /crm/v3/objects/notes . In the request body, add note details in a properties object. You can also add an associations object to associate your new note with an existing record (e.g., contacts, companies). Properties In the properties object, you can include the following fields: Field Description hs_timestamp Required. This field marks the note’s time of creation and determines where the note sits on the record timeline. You can use either a Unix timestamp in milliseconds or UTC format. hs_note_body The note’s text content, limited to 65,536 characters. hubspot_owner_id The ID of the owner associated with the note. This field determines the user listed as the note creator on the record timeline in HubSpot. hs_attachment_ids The IDs of the note’s attachments. Multiple attachment IDs are separated by a semi-colon. Associations To create and associate a note with existing records, include an associations object in your request. For example, to create a note and associate it with a company and deal, your request body might look similar to the following: { \"properties\" : { \"hs_timestamp\" : \"2021-11-12T15:48:22Z\" , \"hs_note_body\" : \"Spoke with decision maker Carla. Attached the proposal and draft of contract.\" , \"hubspot_owner_id\" : \"14240720\" , \"hs_attachment_ids\" : \"24332474034;24332474044\" }, \"associatio",
+        "evidence_status": "documentation_retrieved"
+      },
+      {
+        "url": "https://knowledge.hubspot.com/records/work-with-records",
+        "question": "HubSpot record work",
+        "retrieved_at": "2026-12-20T14:59:16.182Z",
+        "excerpt": "Understand and use the record page layout Skip to content English : Select a language Español Deutsch 日本語 Português Français Nederlands Italiano Polski Svenska Suomi 中文 - 繁體 Dansk Norsk 한국어 ไทย 中文 - 简体 English Go to my account Get a demo Get started free Home Knowledge Base Menu Help Center Documentation Knowledge Base Setup, how-to, and troubleshooting guides Developer Documentation Reference for API & CMS development Training Academy Content Library A complete library of Academy’s free online video lessons and certification courses. Academy Certification Courses A collection of lessons and practical exercises leading to an industry-recognized certification in HubSpot’s tools or strategy. Classroom Training Schedule in-person training for a hands-on and personalized HubSpot training experience. Community CRM & Sales Hub Ask and answer questions about using HubSpot’s CRM and Sales Hub. Marketing Hub Discuss and learn HubSpot’s marketing tools and inbound strategy. Service Hub Learn about Service Hub and share your expertise. Meet the Experts Learn how to get the most out of HubSpot from those who know it best. Submit Ideas Search, vote for, and submit ideas to improve the HubSpot platform. HubSpot Developers Ask questions and connect with users building on HubSpot. HubSpot User Groups Meet regularly with your local community of HubSpot users. Blogs HubSpot Blog Marketing, sales, agency, and customer success blog content. Customer Blog Examples of how real customers use HubSpot for their business. Product Updates Blog Updates on the latest releases from HubSpot’s Product team. Knowledge Base CRM Records Understand and use the record page layout Understand and use the record page layout Last updated: September 9, 2026 Available with any of the following subscriptions , except where noted: All products and plans Seats required for certain features Additional subscriptions required for certain features The default views for contacts, companies, deals, and tickets use a layout that organizes information into tabs and sections. Depending on your subscription, the layout includes default tabs such as About , Activities , Catch-up , Intelligence , and Revenue . Each tab contains cards that display information (e.g., activity history, associated revenue data), depending on the object and your account setup. A record contains three main areas: the left sidebar, middle column, and right sidebar. This layout provides an overview of a record, with information organized by type into distinct sections. Each section contains default cards. You can also add custom cards to each area. Left sidebar Highlight section : displays the primary and secondary display properties in the upper left of the record (e.g., name , email ). You can also take actions on the record or log activities. Key information/Details/About this [object name] : displays properties relevant to the record (e.g., type , Lifecycle Stage ). You can customize the properties displayed and edit their values for the record. Use the left sidebar Subscription required A Professional or Enterprise subscription is required to use the View record access tool. Navigate to an object index page (e.g., In your HubSpot account, click More , then navigate to CRM &gt; Contacts . If More doesn't appear in your account, navigate to CRM &gt; Contacts directly.). Click the name of the record you want to work with. In the top right of the left sidebar, click Actions , then select from the following to take actions on the record: Follow/Unfollow: click to follow/unfollow the record. By default, you follow all records you own. By following a record, you'll receive notifications on updates to the record. View all properties: click to view a list of the record's properties. The list is grouped by the property configuration (e.g., Contact information , Email information ). View property history: click to view a table displaying the history of the record's property values. The table includes data such as ",
+        "evidence_status": "documentation_retrieved"
+      }
+    ],
+    "sales_retrieval_failures": [],
+    "unresolved": [
+      "Current Intercom, Notion, and HubSpot plans are unknown.",
+      "Current software spend is unknown.",
+      "Support volume is unknown.",
+      "Sales-note HubSpot path is not account-verified.",
+      "Hypothesis, not a confirmed customer fact: billing lookup is unconfirmed."
+    ]
+  },
+  "planning_figures": {
+    "support_base_monthly_capacity_usd": 4160,
+    "sales_base_monthly_capacity_usd": 3744,
+    "combined_base_monthly_capacity_usd": 7904
+  },
+  "methodology": {
+    "model_called": true,
+    "degraded_fallback": false,
+    "reused_playbook": "docs/assessment/phase-6u/fieldnote-support-drafts/",
+    "retrieval_cost_usd": 0
+  }
+}
