@@ -1,6 +1,26 @@
 # Status is not "done" without an independent review.
-# Updated 16 Dec 2026 (Europe/Rome) for the local commercial slice.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 6S handoff. Phase 6S is not implemented.
 tasks:
+  - id: PHASE-6S
+    title: Validate one Harbor supplier-bill implementation playbook
+    depends_on: []
+    owner: lead
+    status: todo
+    acceptance:
+      - Owner reviews docs/assessment/PHASE_6S_HANDOFF.md
+      - A reference playbook for Harbor Ledger confirmed supplier-bill preparation is delivered for owner approval
+      - The playbook is specific enough for a bookkeeper to act and is not a generic fallback
+      - Complete Harbor, Northline Goods, and Fieldnote assessments are not regenerated before playbook approval
+      - The 85/100 gate, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_6S_HANDOFF.md
+      - docs/assessment/PHASE_6S_PRODUCT_DIRECTION.md
+    blockers:
+      - Owner review of the Phase 6S handoff
+    notes: >
+      Phase 6S is not implemented. Do not deploy, enable live billing, merge PRs #258 through #263,
+      or release rejected assessments.
+
   - id: BOOT-01
     title: Audit existing application and baseline tests
     depends_on: []

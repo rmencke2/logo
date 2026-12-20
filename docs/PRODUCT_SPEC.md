@@ -1,5 +1,7 @@
 # Influzer.ai — Master product and engineering implementation plan
 
+Current assessment handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Current assessment product direction: `docs/assessment/PHASE_6S_PRODUCT_DIRECTION.md`. This file remains the directory and platform spec. Assessment prices stay hypotheses until willingness to pay is validated. The `$49` Blueprint price is a firm product target.
+
 ## 0. Instructions to the lead coding agent
 
 Act as principal engineer and product implementation lead. Extend the existing Influzer application into a commercial AI capability discovery and intelligence platform. Treat this document as the product specification, not as permission to replace working infrastructure. First inspect the repository, migrations, deployment configuration, existing MCP tools, authentication, data ingestion, search, tests and UI conventions. Do not assume a framework, database or payment provider. Produce `docs/current-state.md`, `docs/architecture.md`, `docs/implementation-backlog.md` and `docs/decisions/` before implementation. Identify reuse opportunities, gaps, risks, dependencies and migrations. Never expose secrets, deploy to production, run destructive migrations or activate live billing without explicit owner approval. Use feature flags, staging, synthetic fixtures and test-mode billing. Preserve existing public URLs and API contracts, or provide backward-compatible migrations. Do not fabricate providers, compatibility results, customer activity or traffic metrics.

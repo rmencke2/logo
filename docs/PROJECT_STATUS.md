@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 20 Dec 2026 (Europe/Rome). Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`.
+Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Checkpoint D results: `docs/assessment/PHASE_6R_CHECKPOINT_D.md`. Phase 6 results: `docs/assessment/PHASE_6_RESULTS.md`.
 
 ## Current milestone
+
+Phase 6S handoff is prepared. Phase 6S is not implemented. The next deliverable is a Harbor Ledger supplier-bill reference playbook for owner approval. Complete assessments must not be regenerated until that playbook is approved.
 
 Phase 6R Checkpoint D generated one improved Harbor Ledger assessment with the senior-advisor architecture. The new packet scored 73/100, failed the unchanged 85/100 gate, and was independently judged not worth $49. Previous Experiment D remains the preferred architecture at 80/100 and is still rejected. Northline Goods and Fieldnote were not regenerated. Commercial readiness is not declared. Phase 5A, Phase 5B, Phase 5C, Phase 6, and Phase 6R are in review, not done.
 
@@ -10,23 +12,26 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
-- Phase 6R Checkpoint D branch: `cursor/phase-6r-senior-advisor-34b4`
+- Phase 6S handoff branch: `cursor/phase-6s-handoff-34b4`
+- Phase 6R Checkpoint D branch: `cursor/phase-6r-senior-advisor-34b4` at `133f47962b613b73f1a12d25c1e8ad1976644cf2`
 - Phase 6R branch: `cursor/phase-6r-quality-recovery-34b4`
 - Phase 6 branch: `cursor/phase-6-assessment-intelligence-34b4`
 - Phase 5C branch: `cursor/phase-5c-adaptive-intelligence-34b4`
 - Phase 5B branch: `cursor/phase-5b-deep-intelligence-34b4`
 - Phase 5A branch: `cursor/phase-5a-intelligence-34b4`
-- Base: `origin/main` at `3e389a6`, which already contains the merged assessment stack
-- The 19 Dec handoff still named `cursor/intelligence-experiment-aee2`. That branch was later merged to `main`.
+- `origin/main` on 20 Dec 2026: `0902473`. The Phase 5A merge-base remains `3e389a6`. `main` contains the earlier assessment stack and does not contain the unmerged intelligence store.
+- Start Phase 6S from the handoff branch tip. Do not start from `main` or from rejected PR #261.
 
 ## Last verified environment
 
-Local Linux, Node v22.24.0, 19 Dec 2026.
+Local Linux, Node v22.24.0, 20 Dec 2026.
 
 - `bash scripts/verify-native.sh` exited 0.
 - `node scripts/verify-assessment-harness.js` exited 0.
 - `node scripts/verify-assessment-release.js` exited 1.
 - `scripts/run-live-assessment.js` exited 2 when live model settings were unset. No model call was made.
+- `scripts/run-phase-6r-experiment.js --arm d` exited 2 when live model settings were unset. No model call was made.
+- No live generation was run for the Phase 6S handoff.
 
 `ASSESSMENT_MODEL_API_KEY` was present in the environment and was not printed. Production credentials were not read.
 
@@ -91,7 +96,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Decisions
 
-- `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0012-premium-model-pipeline.md`
+- `docs/decisions/0001-keep-the-stack.md` through `docs/decisions/0016-phase-6s-single-playbook.md`
 - Assessment prices in the spec are hypotheses. One-time fees are not MRR.
 - The golden Harbor pack is a quality reference. The generator must not import it.
 
@@ -105,7 +110,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Owner review of `docs/assessment/PHASE_6R_CHECKPOINT_D.md`, `docs/assessment/PHASE_6R_CHECKPOINT_D_COMMERCIAL_REVIEW.md`, and the Checkpoint D Harbor PDF. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not regenerate Northline Goods or Fieldnote until the owner decides the next architecture step.
+Owner review of `docs/assessment/PHASE_6S_HANDOFF.md`. After that review, Phase 6S may draft one Harbor Ledger supplier-bill reference playbook for owner approval. Do not implement a new architecture or regenerate complete assessments first. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release the rejected assessments. Do not merge PRs #258 through #263 without authorization.
 
 ## Checks
 
