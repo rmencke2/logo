@@ -234,6 +234,18 @@ function main() {
   }, { live: true });
   assert.ok(unlabeledReady.failures.some((item) => /verified_ready/.test(item)));
 
+  const readyDespiteStatus = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload(),
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nSupplier bills are verified_ready.\n### supplier-bills\nStatus: promising_conditional`,
+  }, { live: true });
+  assert.ok(readyDespiteStatus.failures.some((item) => /verified_ready/.test(item)));
+
+  const reversedOk = applyAdvisorOutput(base, FIXTURE, {
+    ...advisorPayload(),
+    markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\nStatus: promising_conditional for supplier-bills\nStatus: insufficient_evidence for client-email-draft\nStatus: insufficient_evidence for document-filing`,
+  }, { live: true });
+  assert.equal(reversedOk.failures.filter((item) => /status/.test(item)).length, 0, reversedOk.failures.join('; '));
+
   const perOpportunity = applyAdvisorOutput(base, FIXTURE, {
     ...advisorPayload(),
     markdown: `${realisticMarkdown('AutoEntry', 'Dext')}\n### supplier-bills\nStatus: promising_conditional\n### client-email-draft\nStatus: insufficient_evidence\n### document-filing\nStatus: insufficient_evidence`,

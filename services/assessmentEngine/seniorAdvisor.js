@@ -319,10 +319,15 @@ function affirmativePurchase(text) {
 
 function claimedStatusFor(text, opportunityId) {
   const block = String(text || '');
-  const labeled = block.match(new RegExp(`${opportunityId}[\\s\\S]{0,240}?Status:\\s*(verified_ready|promising_conditional|unsupported|confirmed_incompatible|insufficient_evidence)`, 'i'));
-  if (labeled) return labeled[1].toLowerCase();
-  const reversed = block.match(new RegExp(`Status:\\s*(verified_ready|promising_conditional|unsupported|confirmed_incompatible|insufficient_evidence)\\s+for\\s+${opportunityId}`, 'i'));
-  return reversed ? reversed[1].toLowerCase() : null;
+  const token = '(verified_ready|promising_conditional|unsupported|confirmed_incompatible|insufficient_evidence)';
+  const reversed = [...block.matchAll(new RegExp(`Status:\\s*${token}\\s+for\\s+([a-z0-9-]+)`, 'gi'))]
+    .find((match) => match[2].toLowerCase() === String(opportunityId).toLowerCase());
+  if (reversed) return reversed[1].toLowerCase();
+  const sections = block.split(/^###\s+/m);
+  const section = sections.find((part) => part.toLowerCase().startsWith(String(opportunityId).toLowerCase()));
+  if (!section) return null;
+  const labeled = section.match(new RegExp(`Status:\\s*${token}`, 'i'));
+  return labeled ? labeled[1].toLowerCase() : null;
 }
 
 function parityFailures(markdown, recommendations, advisorMarkdown) {
@@ -352,8 +357,7 @@ function parityFailures(markdown, recommendations, advisorMarkdown) {
     if (advisorStatus && advisorStatus !== record.recommendation_status) {
       failures.push(`markdown status ${advisorStatus} disagrees with canonical ${record.recommendation_status} for ${record.opportunity_id}`);
     }
-    if (record.recommendation_status !== 'verified_ready' && /\bverified_ready\b/i.test(advisorText)
-      && (!advisorStatus || advisorStatus === 'verified_ready' || new RegExp(`${record.opportunity_id}[\\s\\S]{0,160}verified_ready|supplier bills are verified_ready`, 'i').test(advisorText))) {
+    if (record.recommendation_status !== 'verified_ready' && /\bverified_ready\b/i.test(advisorText)) {
       failures.push(`markdown claimed verified_ready while ${record.opportunity_id} remains ${record.recommendation_status}`);
     }
     if ((record.mandatory_gaps || []).some((gap) => gap && gap !== 'human_approval')
