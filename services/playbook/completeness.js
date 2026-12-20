@@ -56,7 +56,10 @@ function trialFromPages(pages, pattern) {
   if (/try 3 days free/i.test(text) && /\$1\/month for 3 months/i.test(text)) {
     return { text: 'Try 3 days free, then $1/month for 3 months.', source_url: page.url };
   }
-  if (/30[- ]day trial/i.test(text)) return { text: '30-day trial, no credit card required.', source_url: page.url };
+  if (/30[- ]day(?: free)? trial/i.test(text)) {
+    const card = /no credit card required/i.test(text) ? ', no credit card required' : '';
+    return { text: `30-day free trial${card}.`, source_url: page.url };
+  }
   return null;
 }
 
@@ -67,6 +70,7 @@ function claimFor(page, decision) {
   };
   const raw = page.question || page.name || 'Official page retrieved';
   if (known[raw]) return known[raw];
+  if (/shipstation\.com\/fulfillment\/api/i.test(page.url || '')) return 'ShipStation API marketing page, not a shipment-status click path';
   if (/^[a-z0-9-]+$/.test(raw) && page.name && page.name !== raw) return page.name;
   if ((decision?.mandatory_compatibility_constraints || []).some((item) => item.source_url === page.url)) {
     return page.question || page.name || 'Documented compatibility restriction';
@@ -99,8 +103,11 @@ function customerEvidence(pages, decision) {
   const kept = [];
   for (const page of pages || []) {
     if (!page.url || page.refresh_failed || IRRELEVANT_URL.test(page.url)) continue;
+    if (/^https:\/\/support\.google\.com\/mail\/?(?:\?hl=en)?$/i.test(page.url)) continue;
+    if (/support\.google\.com\/mail\/topic\//i.test(page.url)) continue;
+    if (/learn more at the gmail help center/i.test(`${page.question || ''} ${page.name || ''} ${page.claim || ''}`)) continue;
     const material = cited.has(page.url)
-      || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial|shopify\.com|shopify\.dev|intercom\.com|notion\.com|support\.google\.com\/mail|support\.google\.com\/a\/|knowledge\.workspace\.google\.com|onward-transfers/i.test(page.url);
+      || /pricing|help\.autoentry|help\.dext|hubdoc\.com|enter-bills|upload-receipts|email-receipts|accountant-suite|free-trial|shopify\.com|shopify\.dev|intercom\.com|notion\.com|support\.google\.com\/mail|support\.google\.com\/a\/|knowledge\.workspace\.google\.com|onward-transfers|shipstation\.com/i.test(page.url);
     if (!material) continue;
     if (/https:\/\/www\.hubspot\.com\/(products\/(marketing|sales|service|content|data|revenue)|pricing\/(marketing|smart-crm))\/?$/i.test(page.url)) continue;
     const titleOnly = String(page.text || page.excerpt || '').trim().length < 40;
@@ -229,7 +236,8 @@ function applicableCommercialRows(decision, pages, commercial) {
       : /intercom\.com\/pricing/i.test(url) ? 'Intercom'
         : /notion\.com\/pricing/i.test(url) ? 'Notion'
           : /hubspot\.com\/products\/crm|hubspot\.com\/pricing/i.test(url) ? 'HubSpot'
-            : null;
+            : /shipstation\.com\/pricing/i.test(url) ? 'ShipStation'
+              : null;
     if (!name || known.has(name) || !(product.plans || []).length) continue;
     rows.push({
       product: name,

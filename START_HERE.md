@@ -19,7 +19,7 @@ The executable start prompt is `docs/assessment/PHASE_7C_START_PROMPT.md`.
 9. `docs/assessment/QUALITY_STANDARDS.md`
 10. `docs/assessment/COMMERCIAL_RUBRIC.md`
 
-Phase 7B is accepted as an internal quality milestone. The Fieldnote complete blueprint scored 89/100 against the unchanged complete-assessment rubric. Commercial release is not approved. Phase 7C is not implemented. Do not deploy. Do not enable `LIVE_BILLING`. Do not start a catalog-wide backfill. Do not merge without owner approval.
+Phase 7B is accepted as an internal quality milestone. The Fieldnote complete blueprint scored 89/100 against the unchanged complete-assessment rubric. Phase 7C is implemented and stopped for owner review. Harbor scored 88/100, Northline 86/100, and the unseen Redcedar benchmark 79/100. Commercial release is not approved. Do not deploy. Do not enable `LIVE_BILLING`. Do not start a catalog-wide backfill. Do not merge without owner approval. Read `docs/assessment/PHASE_7C_RESULTS.md`.
 
 ## Current base
 

@@ -23,6 +23,8 @@ const ROLE_ALIASES = Object.freeze({
   process: 'action',
   step: 'action',
   task: 'action',
+  human_approval: 'approval',
+  'human-approval': 'approval',
 });
 
 function normalizeWorkflows(payload) {

@@ -1,5 +1,5 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7C handoff. Phase 7C is not implemented. Commercial release is not approved.
+# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7C owner-review stop. Commercial release is not approved.
 tasks:
   - id: PHASE-7C-HANDOFF
     title: Prepare the Phase 7C engineering handoff after Phase 7B acceptance
@@ -26,7 +26,7 @@ tasks:
     title: Repair blueprint rendering, strengthen AI recommendations, and generalize complete blueprints
     depends_on: [PHASE-7C-HANDOFF]
     owner: lead
-    status: pending
+    status: review
     acceptance:
       - Common blueprint rendering and composition repairs are implemented without dropping playbook content
       - AI solution recommendations are more specific without enabling unverified products
@@ -34,9 +34,18 @@ tasks:
       - Complete Harbor and Northline blueprints and one unseen-business benchmark are generated
       - Independent commercial evaluation uses the unchanged complete-assessment rubric
       - The 85/100 gate, $49 price, and spend controls stay unchanged
-    evidence: []
+    evidence:
+      - docs/assessment/PHASE_7C_RESULTS.md
+      - docs/assessment/PHASE_7C_COMMERCIAL_REVIEW.md
+      - docs/assessment/phase-7c/harbor-ledger-blueprint/
+      - docs/assessment/phase-7c/northline-goods-blueprint/
+      - docs/assessment/phase-7c/redcedar-freight-blueprint/
     blockers:
-      - Phase 7C has not started
+      - Owner review
+      - Redcedar scored 79/100 and failed commercial and technology floors
+      - Northline was not judged worth $49
+      - Release gate still exits 1
+      - Do not merge without owner approval
     notes: >
       Approved default opportunity materiality threshold is 20% of confirmed modeled business value, with exceptions
       for strategically important opportunities and inexpensive quick wins. The threshold does not authorize invented value.

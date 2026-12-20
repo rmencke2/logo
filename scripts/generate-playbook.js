@@ -2,8 +2,12 @@
 'use strict';
 
 const path = require('path');
+const fs = require('fs');
 const { harbor, northline, fieldnote } = require('../services/assessmentEngine/fixtures');
 const { generatePlaybook, writePlaybook, spendAllowed } = require('../services/playbook/generate');
+
+const unseenPath = path.join(__dirname, '..', 'docs/assessment/phase-7c/unseen-benchmark/PROFILE.json');
+const unseen = fs.existsSync(unseenPath) ? JSON.parse(fs.readFileSync(unseenPath, 'utf8')) : null;
 
 const PROFILES = {
   harbor,
@@ -11,6 +15,9 @@ const PROFILES = {
   northline,
   'northline-goods': northline,
   fieldnote,
+  unseen,
+  redcedar: unseen,
+  'redcedar-freight': unseen,
 };
 
 function arg(name, fallback) {
@@ -29,12 +36,12 @@ async function main() {
     process.stderr.write('Unknown profile\n');
     process.exit(2);
   }
-  const opportunityId = arg('--opportunity', profile.id === 'northline-goods' ? 'order-status' : profile.id === 'fieldnote' ? 'support-drafts' : 'supplier-bills');
-  const defaultPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : opportunityId === 'sales-notes' ? 'phase-7b' : 'phase-6u';
+  const opportunityId = arg('--opportunity', profile.id === 'northline-goods' ? 'order-status' : profile.id === 'fieldnote' ? 'support-drafts' : profile.id === 'redcedar-freight' ? 'shipment-status' : 'supplier-bills');
+  const defaultPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : opportunityId === 'sales-notes' ? 'phase-7b' : profile.id === 'redcedar-freight' ? 'phase-7c' : 'phase-6u';
   const outDir = arg('--out', path.join(__dirname, '..', 'docs', 'assessment', defaultPhase, `${profile.id}-${opportunityId}`));
   let authored;
   if (reuse) {
-    const advisorPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : 'phase-6u';
+    const advisorPhase = profile.id === 'harbor-ledger' ? 'phase-6t' : profile.id === 'redcedar-freight' ? 'phase-7c' : 'phase-6u';
     const specific = path.join(__dirname, '..', 'docs', 'assessment', advisorPhase, `last-advisor-output-${opportunityId}.json`);
     const fallback = path.join(__dirname, '..', 'docs', 'assessment', advisorPhase, 'last-advisor-output.json');
     const saved = JSON.parse(require('fs').readFileSync(require('fs').existsSync(specific) ? specific : fallback, 'utf8'));
@@ -62,6 +69,7 @@ async function main() {
     fetch: process.argv.includes('--no-fetch') ? false : true,
     authored,
     evidence,
+    maxPages: profile.id === 'redcedar-freight' ? 20 : undefined,
   });
   const written = writePlaybook(outDir, result);
   process.stdout.write(`${JSON.stringify({ outDir, stem: written.stem, pdf: written.pdf, manifest: result.manifest, failures: result.failures }, null, 2)}\n`);

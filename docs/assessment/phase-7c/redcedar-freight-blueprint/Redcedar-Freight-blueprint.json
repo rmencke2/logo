@@ -1,0 +1,1150 @@
+{
+  "schema_version": "blueprint-1",
+  "company_name": "Redcedar Freight",
+  "synthetic_profile": true,
+  "purchase_authorized": false,
+  "commercial_release_approved": false,
+  "price_usd": 49,
+  "selection": {
+    "business": "Redcedar Freight",
+    "reason": "Complete blueprint composed from the saved playbook and the confirmed profile facts."
+  },
+  "customer_facts": {
+    "company_name": "Redcedar Freight",
+    "industry": "logistics",
+    "people": 36,
+    "region": "US",
+    "technical": "ops",
+    "budget_monthly_usd": 450,
+    "horizon_days": 45,
+    "goals": [
+      "Answer shipment status from the existing shipment record without sending automatically"
+    ],
+    "business_model": "Regional freight brokerage that coordinates pickup and delivery updates for shippers.",
+    "stack": [
+      "ShipStation",
+      "Gmail",
+      "Google Sheets"
+    ],
+    "forbidden": [
+      "auto_send",
+      "auto_booking_change"
+    ],
+    "workflows": [
+      {
+        "id": "shipment-status",
+        "function": "operations",
+        "statement": "Three coordinators spend 9 hours a week in total answering shipment-status emails.",
+        "people": 3,
+        "hours_per_week": 9,
+        "hours_are_total": true,
+        "hourly_rate_usd": 27,
+        "volume": "about 180 status emails a month",
+        "human_gate": "person_sends",
+        "overlap_group": null
+      }
+    ],
+    "residency_required": null
+  },
+  "executive_decision_summary": "Start with the confirmed workloads for Redcedar Freight. Read shipment status from the system the team already opens is 100% of confirmed base capacity and receives a detailed playbook. Test the existing ShipStation status path first and Gmail's draft and human-send path second. Keep the improved manual process as the fallback and the benchmark. Do not buy software, activate a new carrier connection, or start an API build for the first pilot. Buy nothing. Production and purchase stay unauthorized. The improved manual baseline is a control, not the AI solution. Combined base recoverable capacity is $421.2 a month. That figure is capacity, not cash. It is not attributed to the improved manual process.",
+  "business_assessment_and_readiness": {
+    "summary": "Redcedar Freight is a 36-person US logistics business. Regional freight brokerage that coordinates pickup and delivery updates for shippers. Stack: ShipStation, Gmail, Google Sheets. Three coordinators spend 9 hours a week in total answering shipment-status emails. Stated volume: about 180 status emails a month. Technical capacity: ops. New-software ceiling: $450. Horizon: 45 days. Current software spend and current plans are unknown.",
+    "readiness": {
+      "dimensions": {
+        "business": 2,
+        "technology": 1,
+        "data": 1,
+        "employee": 1,
+        "resources": 2,
+        "security": 2
+      },
+      "assessed_sum": 9,
+      "assessed_max": 18,
+      "unassessed": [],
+      "confidence": "medium",
+      "blocker": null,
+      "overall_hides_blocker": false,
+      "rule": "Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total."
+    },
+    "readiness_explanation": "Readiness scores stated business facts, named software, workflow statements, technical capacity, budget and horizon, and forbidden actions. The sum is 9 of 18. Evidence completeness is scored separately and is not added to this total.",
+    "readiness_dimensions": {
+      "business": 2,
+      "technology": 1,
+      "data": 1,
+      "employee": 1,
+      "resources": 2,
+      "security": 2
+    },
+    "unknowns": [
+      "Current software spend was not stated.",
+      "Current plans were not stated.",
+      "Account permissions were not stated."
+    ]
+  },
+  "opportunity_portfolio": [
+    {
+      "id": "shipment-status",
+      "title": "Read shipment status from the system the team already opens",
+      "kind": "confirmed",
+      "hypothesis_label": null,
+      "business_relevance": "Three coordinators spend 9 hours a week in total answering shipment-status emails.",
+      "confirmed_facts": [
+        "Three coordinators spend 9 hours a week in total answering shipment-status emails.",
+        "3 people",
+        "9 hours a week total",
+        "$27 an hour"
+      ],
+      "potential_value": {
+        "weekly_labor_usd": 243,
+        "base_monthly_capacity_usd": 421.2,
+        "capacity_is_not_cash": true
+      },
+      "implementation_feasibility": "promising_conditional. Saved playbook evidence supports a conditional path. Account behavior is untested.",
+      "required_effort": "Record the current plan and permissions, time the current work, and run a supervised dry run before any assisted pilot.",
+      "cost": "No purchase is authorized. Current plan and current spend are unknown.",
+      "dependencies": [
+        "Current plan recorded or left unknown",
+        "Human gate preserved",
+        "No purchase from this blueprint"
+      ],
+      "evidence_strength": "Saved playbook and official pages. Documentation is not account proof.",
+      "risk_and_oversight": "A person remains on the consequential action.",
+      "priority_rank": 1,
+      "depth": "detailed_playbook",
+      "modeled_value_share": 1,
+      "material": true,
+      "materiality_rule": {
+        "threshold": 0.2,
+        "status": "approved_default",
+        "exceptions": [
+          "strategically_important",
+          "inexpensive_quick_win"
+        ],
+        "note": "A confirmed opportunity at or above 20% of combined confirmed base capacity receives a detailed playbook. Strategically important opportunities and inexpensive quick wins may also receive depth. This rule does not invent value or force a purchase."
+      }
+    },
+    {
+      "id": "client-email-draft",
+      "title": "Draft client email and leave Send off",
+      "kind": "hypothesis",
+      "hypothesis_label": "Hypothesis, not a confirmed customer fact",
+      "business_relevance": "Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.",
+      "confirmed_facts": [
+        "The customer did not confirm this workload. No hours or value were invented."
+      ],
+      "potential_value": {
+        "weekly_labor_usd": null,
+        "base_monthly_capacity_usd": null,
+        "note": "No hours or rate were stated. No value figure is invented."
+      },
+      "implementation_feasibility": "Not ready. Confirm whether the hypothesized workload exists before any pilot.",
+      "required_effort": "Owner confirmation first. No build until the missing facts are recorded.",
+      "cost": "No purchase is authorized. Current plan and current spend are unknown.",
+      "dependencies": [
+        "Customer confirmation that the hypothesized workload exists"
+      ],
+      "evidence_strength": "Stack or industry hypothesis only",
+      "risk_and_oversight": "Do not start this hypothesis until the customer confirms it.",
+      "priority_rank": 2,
+      "depth": "held_hypothesis",
+      "modeled_value_share": null,
+      "material": false,
+      "materiality_rule": {
+        "threshold": 0.2,
+        "status": "approved_default",
+        "exceptions": [
+          "strategically_important",
+          "inexpensive_quick_win"
+        ],
+        "note": "A confirmed opportunity at or above 20% of combined confirmed base capacity receives a detailed playbook. Strategically important opportunities and inexpensive quick wins may also receive depth. This rule does not invent value or force a purchase."
+      }
+    }
+  ],
+  "technology_strategy": {
+    "reuse_existing_software": [
+      "ShipStation stays on the current stack unless an official restriction blocks the confirmed workflow.",
+      "Gmail stays on the current stack unless an official restriction blocks the confirmed workflow.",
+      "Google Sheets stays on the current stack unless an official restriction blocks the confirmed workflow."
+    ],
+    "shared_integrations": [
+      "Reuse the named current software before adding a connector.",
+      "Do not treat a retrieved official page as proof that this customer account can use the feature."
+    ],
+    "duplicate_subscriptions": [
+      "Do not buy a second system of record for a confirmed workflow in the first pilots.",
+      "Published prices are references, not purchase recommendations."
+    ],
+    "overlapping_capabilities": [
+      "Current software path: No new purchase is needed to start the dry run; actual shipment coverage and drafting eligibility remain unverified.",
+      "Specialist tracking path: A specialist path may be worth investigating if the gap is coverage rather than drafting, but neither the API marketing excerpt nor the directory listing establishes usable, read-only access for Redcedar's carriers or records.",
+      "Improved manual process: No new software cost or automated write risk, but lookup and drafting remain manual. Missing or stale records still require human follow-up."
+    ],
+    "conflicting_recommendations": [
+      "A preferred conditional target is not production authorization.",
+      "A documented restriction is not overridden by a positive capability claim.",
+      "The improved manual baseline is a control. It is not the AI solution."
+    ],
+    "technical_dependencies": [
+      "Each confirmed pilot depends on recorded or still-unknown plan and permission facts.",
+      "Current plans remain unknown unless the customer stated them."
+    ],
+    "consolidation": "Keep the current stack: ShipStation, Gmail, Google Sheets.",
+    "budget": {
+      "ceiling_monthly_usd": 450,
+      "recommended_new_spend_monthly_usd": 0,
+      "note": "The $450 ceiling is for new software. These pilots recommend $0 of new software. Current spend is unknown."
+    },
+    "published_references": [
+      {
+        "product": "ShipStation",
+        "plans": [
+          "Starter: $14.99 per month",
+          "Standard: $29.99 per month",
+          "Premium: $349.99 per month"
+        ],
+        "add_ons": [],
+        "trial": "30-day free trial, no credit card required.",
+        "billing_period": "month",
+        "source_url": "https://www.shipstation.com/pricing/",
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Evidence retrieved 2026-12-20T22:49:03.070Z. Previous retrieval: 2026-12-20T22:42:47.914Z. A later public page can differ. Confirm the account price before any plan decision."
+      }
+    ],
+    "comparison_tables": {
+      "shipment-status": [
+        {
+          "product": "ShipStation",
+          "rank_class": "incumbent",
+          "incumbent_order": 0,
+          "status": "promising_conditional",
+          "fit": "ShipStation is already on the customer stack. Official help pages for shipment tracking, order status, and shipment records were not retrieved. This packet does not document a click path.",
+          "limits": "The supplied help-page entries do not provide an account-specific click path. No carrier, record coverage, event freshness, or required plan is verified.",
+          "evidence_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "documented": "ShipStation is already on the customer stack. Official help pages for shipment tracking, order status, and shipment records were not retrieved. This packet does not document a click path."
+        },
+        {
+          "product": "Gmail",
+          "rank_class": "incumbent",
+          "incumbent_order": 1,
+          "status": "promising_conditional",
+          "fit": "Second path to test. Gmail documents automatically saved drafts and deliberate sending. Smart Compose offers writing suggestions; the Help Center lists Gemini drafting as a feature to qualify separately.",
+          "limits": "Gmail is the reply surface, not a verified source for brokerage shipment records. Smart Compose suggestions are not shipment evidence. Neither Gmail AI availability nor a ShipStation-to-Gmail connection is proven.",
+          "evidence_ids": [],
+          "documented": ""
+        },
+        {
+          "product": "Improved manual process",
+          "rank_class": "manual",
+          "status": "available",
+          "fit": "Use a human lookup, a standard reply, and human exception handling with the existing stack.",
+          "limits": "Needs no new software but cannot supply a status absent from the authoritative record.",
+          "documented": ""
+        }
+      ]
+    },
+    "coherent_stack": "ShipStation, Gmail, Google Sheets remain the starting systems. No new software purchase is recommended."
+  },
+  "solution_architectures": {
+    "shipment-status": {
+      "opportunity_id": "shipment-status",
+      "preferred_target_technology": "ShipStation. Test the existing ShipStation status path first and Gmail's draft and human-send path second. Keep the improved manual process as the fallback and the benchmark. Do not buy software, activate a new carrier connection, or start an API build for the first pilot.",
+      "preferred_target_status": "conditional",
+      "verified_capabilities": [
+        {
+          "product": "ShipStation",
+          "capability": "ShipStation is already on the customer stack. Official help pages for shipment tracking, order status, and shipment records were not retrieved. This packet does not document a click path.",
+          "status": "documentation_retrieved",
+          "account_proof": false
+        },
+        {
+          "product": "Gmail",
+          "capability": "Second path to test. Gmail documents automatically saved drafts and deliberate sending. Smart Compose offers writing suggestions; the Help Center lists Gemini drafting as a feature to qualify separately.",
+          "status": "documentation_retrieved",
+          "account_proof": false
+        },
+        {
+          "product": "Improved manual process",
+          "capability": "Use a human lookup, a standard reply, and human exception handling with the existing stack.",
+          "status": "documentation_retrieved",
+          "account_proof": false
+        }
+      ],
+      "conditional_implementation_eligibility": "Eligible only after the customer records the current plan, permissions, and a supervised dry run. The preferred stack target stays conditional. Required capability pages were not retrieved, so this target is not evidence-backed yet. No product is represented as compatible, available, or safe without supporting evidence.",
+      "immediate_pilot_actions": [
+        "Run the manual no-send dry run and document which shipment records actually work.",
+        "Standardize the manual lookup, reply text, and exception handling, then measure that baseline.",
+        "If the intended account has an approved drafting feature, run a draft-only comparison using coordinator-verified facts. Otherwise continue with the manual process.",
+        "Expand only the shipment types and account paths that pass the lookup, review, and measurement gates."
+      ],
+      "production_authorized": false,
+      "purchase_authorized": false,
+      "model_role": "Draft an unsent shipment-status reply from ShipStation facts a coordinator has already verified. Do not send, change a booking, or invent an ETA.",
+      "tool_sources": [
+        "ShipStation",
+        "Gmail",
+        "Google Sheets"
+      ],
+      "excluded_data": [
+        "auto send",
+        "auto booking change"
+      ],
+      "human_controls": "A person keeps the consequential action. Forbidden actions stay forbidden: auto send, auto booking change.",
+      "manual_baseline_is_not_the_ai_solution": true,
+      "note": "The preferred target is a conditional design. It is not production authorization and it is not a purchase authorization. No product is represented as compatible, available, or safe without supporting evidence."
+    }
+  },
+  "clarification": {
+    "schema_version": "clarification-1",
+    "company_name": "Redcedar Freight",
+    "max_questions": 5,
+    "min_questions": 3,
+    "skip_allowed": true,
+    "invent_answers": false,
+    "questions": [
+      {
+        "id": "product-eligibility",
+        "question": "Do the current accounts include the documented features required by the preferred conditional path?",
+        "impact": "product_eligibility",
+        "why": "A retrieved official page is not customer-account proof.",
+        "owner": "customer_account",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      },
+      {
+        "id": "account-plans",
+        "question": "Which plan or edition is on each of these accounts: ShipStation, Gmail, Google Sheets?",
+        "impact": "existing_subscription_entitlements",
+        "why": "Official pages can restrict a capability by plan. The profile does not state the current plans.",
+        "owner": "customer_account",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      },
+      {
+        "id": "required-permissions",
+        "question": "Which people can perform the consequential action on the current accounts, and which permissions are missing?",
+        "impact": "required_permissions",
+        "why": "A documented path is not proof that this account can keep a human gate.",
+        "owner": "customer_account",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      },
+      {
+        "id": "security-restrictions",
+        "question": "Can the forbidden actions stay off on the accounts that would run the first pilot?",
+        "impact": "security_restrictions",
+        "why": "Documented restrictions and customer prohibitions can block an otherwise capable product.",
+        "owner": "customer_account",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      },
+      {
+        "id": "current-spend",
+        "question": "What is current monthly software spend for ShipStation, Gmail, Google Sheets?",
+        "impact": "financial_assumptions",
+        "why": "The stated budget is a ceiling for new software. Remaining budget stays unknown without current spend.",
+        "owner": "owner_authorization",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      }
+    ],
+    "note": "Ask only unanswered questions with the greatest expected effect on recommendation quality. Users may skip. Skipped or unanswered facts stay unknown. Conditional pathways remain available."
+  },
+  "playbooks": {
+    "shipment_status": {
+      "depth": "detailed_playbook",
+      "source": "docs/assessment/phase-7c/redcedar-freight-shipment-status/",
+      "recommendation_status": "promising_conditional",
+      "documented_path": {
+        "product": "ShipStation and Gmail",
+        "path": "ShipStation lookup is the intended first path. Official help pages were not retrieved, so no ShipStation click path is documented. Gmail saves a draft. A person reviews the draft and sends it."
+      },
+      "first_action": "Have one coordinator select a small set of authorized historical status requests, including a known match and an unclear case. In the existing ShipStation account, attempt to match each request to its shipment record and record the actual shipment event and event time if available. After the lookup, compose a test message in Gmail with no recipient, verify it is saved in Drafts, and leave it unsent. Log the result and handling time in the pilot sheet.",
+      "human_gate": "A person keeps the consequential action. Forbidden actions stay forbidden: auto send, auto booking change.",
+      "current_workflow": "Three coordinators spend 9 hours a week in total answering shipment-status emails. Stated volume: about 180 status emails a month.",
+      "improved_manual_baseline": "Select a known shipment and a missing, ambiguous, or stale case. Note the expected status or expected escalation. Use the existing ShipStation account to inspect the shipment record. Record the internal case ID, match result, shipment event and time when shown, and lookup duration. Do not use an order status as a substitute. For the verified case, type a reply into a no-recipient Gmail draft. Reopen it from Drafts and confirm no message was sent. For the unresolved case, log the reason and human owner instead of drafting a shipment assertion. This is the comparator. It is not the AI solution.",
+      "ai_assisted_target": "A coordinator matches the request to the correct shipment, verifies the latest usable shipment event, and intentionally sends an accurate Gmail reply. Cases without a trustworthy match or usable status go to a person without a guessed update. A drafting step prepares that unsent text from facts a person has already verified. The improved manual baseline is not that drafting step.",
+      "technology_strategy": "Test the existing ShipStation status path first and Gmail's draft and human-send path second. Keep the improved manual process as the fallback and the benchmark. Do not buy software, activate a new carrier connection, or start an API build for the first pilot.",
+      "implementation_path": "Have one coordinator select a small set of authorized historical status requests, including a known match and an unclear case. In the existing ShipStation account, attempt to match each request to its shipment record and record the actual shipment event and event time if available. After the lookup, compose a test message in Gmail with no recipient, verify it is saved in Drafts, and leave it unsent. Log the result and handling time in the pilot sheet.",
+      "expected_outcome": "Base recoverable capacity is $421.2 a month if the assisted target reduces eligible time. That figure is capacity, not cash, and it is not attributed to the improved manual baseline.",
+      "checklist": [
+        {
+          "owner": "Operations lead",
+          "action": "Assign a pilot coordinator and exception owner; define what qualifies as a usable event and capture expectations for the test cases."
+        },
+        {
+          "owner": "Pilot coordinator",
+          "action": "Test the incumbent ShipStation lookup on authorized historical cases; log carrier or shipment type when known, match result, event evidence, and timing."
+        },
+        {
+          "owner": "Pilot coordinator",
+          "action": "Run the no-recipient Gmail Drafts test after the lookup; verify Drafts and Sent behavior with a separate internal manual-send test."
+        },
+        {
+          "owner": "Customer account owner",
+          "action": "Record plan or edition and confirm which approved drafting features are available. Do not activate a trial, upgrade, or change data-sharing settings for the dry run."
+        },
+        {
+          "owner": "Operations lead",
+          "action": "Run the standardized manual benchmark, then the conditional assisted tests, including exception, send, and booking controls."
+        },
+        {
+          "owner": "Owner authorization",
+          "action": "Before considering paid expansion, verify spend, obtain any required written quote, and make a separate commercial decision after account gates pass."
+        }
+      ],
+      "configuration_steps": [
+        {
+          "product": "Gmail",
+          "feature": "Draft before send",
+          "supported_operation": "Save a reply draft for a person to send",
+          "menu_or_configuration_path": "Gmail Drafts. A person opens the draft and sends it.",
+          "prerequisites": [
+            "A person remains the sender",
+            "No automatic send"
+          ],
+          "required_permissions": "A person reviews and completes the consequential action.",
+          "setup_instructions": [
+            "Write the reply in Gmail and leave it in Drafts. Official help says Gmail automatically saves messages being worked on in Drafts.",
+            "A person reviews the draft against the source record.",
+            "A person sends the message. Do not enable an automatic send."
+          ],
+          "expected_result": "A saved draft. No customer message leaves until a person sends it.",
+          "limitations": [
+            "Documentation is not proof of this customer mailbox."
+          ],
+          "human_approval": "A person reviews the draft and sends the reply.",
+          "validation": [
+            "Confirm the message stays in Drafts before send",
+            "Confirm a person is the sender"
+          ],
+          "source_url": "https://support.google.com/mail/answer/9259768?hl=en",
+          "verification_status": "documentation_retrieved"
+        }
+      ],
+      "configuration_guidance": [],
+      "comparison_rows": [
+        {
+          "product": "ShipStation",
+          "rank_class": "incumbent",
+          "incumbent_order": 0,
+          "status": "promising_conditional",
+          "fit": "ShipStation is already on the customer stack. Official help pages for shipment tracking, order status, and shipment records were not retrieved. This packet does not document a click path.",
+          "limits": "The supplied help-page entries do not provide an account-specific click path. No carrier, record coverage, event freshness, or required plan is verified.",
+          "evidence_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          "documented": "ShipStation is already on the customer stack. Official help pages for shipment tracking, order status, and shipment records were not retrieved. This packet does not document a click path.",
+          "unverified": "The supplied help-page entries do not provide an account-specific click path. No carrier, record coverage, event freshness, or required plan is verified.",
+          "gap": "The supplied help-page entries do not provide an account-specific click path. No carrier, record coverage, event freshness, or required plan is verified."
+        },
+        {
+          "product": "Gmail",
+          "rank_class": "incumbent",
+          "incumbent_order": 1,
+          "status": "promising_conditional",
+          "fit": "Second path to test. Gmail documents automatically saved drafts and deliberate sending. Smart Compose offers writing suggestions; the Help Center lists Gemini drafting as a feature to qualify separately.",
+          "limits": "Gmail is the reply surface, not a verified source for brokerage shipment records. Smart Compose suggestions are not shipment evidence. Neither Gmail AI availability nor a ShipStation-to-Gmail connection is proven.",
+          "evidence_ids": [],
+          "documented": "Second path to test. Gmail documents automatically saved drafts and deliberate sending. Smart Compose offers writing suggestions; the Help Center lists Gemini drafting as a feature to qualify separately.",
+          "unverified": "Gmail is the reply surface, not a verified source for brokerage shipment records. Smart Compose suggestions are not shipment evidence. Neither Gmail AI availability nor a ShipStation-to-Gmail connection is proven.",
+          "gap": "Gmail is the reply surface, not a verified source for brokerage shipment records. Smart Compose suggestions are not shipment evidence. Neither Gmail AI availability nor a ShipStation-to-Gmail connection is proven."
+        },
+        {
+          "product": "Improved manual process",
+          "rank_class": "manual",
+          "status": "available",
+          "fit": "Use a human lookup, a standard reply, and human exception handling with the existing stack.",
+          "limits": "Needs no new software but cannot supply a status absent from the authoritative record.",
+          "documented": "Use a human lookup, a standard reply, and human exception handling with the existing stack.",
+          "unverified": "Needs no new software but cannot supply a status absent from the authoritative record.",
+          "gap": "Needs no new software but cannot supply a status absent from the authoritative record."
+        }
+      ],
+      "commercial_rows": [
+        {
+          "product": "ShipStation",
+          "applicability": "incumbent_published_reference",
+          "plans": [
+            "Starter: $14.99 per month",
+            "Standard: $29.99 per month",
+            "Premium: $349.99 per month"
+          ],
+          "usage": "Current plan is unknown. These are published prices, not a recommendation to change plan.",
+          "sizing": [],
+          "trial": "30-day free trial, no credit card required.",
+          "billing_period": "month",
+          "add_ons": [],
+          "source_url": "https://www.shipstation.com/pricing/",
+          "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Evidence retrieved 2026-12-20T22:49:03.070Z. Previous retrieval: 2026-12-20T22:42:47.914Z. A later public page can differ. Confirm the account price before any plan decision."
+        }
+      ],
+      "alternatives": [
+        {
+          "option": "Current software path",
+          "approach": "Use existing ShipStation records for lookup, then Gmail for an unsent draft and intentional human send. Test optional writing assistance only after lookup and draft controls pass.",
+          "tradeoff": "No new purchase is needed to start the dry run; actual shipment coverage and drafting eligibility remain unverified.",
+          "use": ""
+        },
+        {
+          "option": "Specialist tracking path",
+          "approach": "Defer evaluation of the ShipStation Tracking API unless the native account test reveals a material tracking gap. Treat the Secureship catalog listing as a discovery lead only.",
+          "tradeoff": "A specialist path may be worth investigating if the gap is coverage rather than drafting, but neither the API marketing excerpt nor the directory listing establishes usable, read-only access for Redcedar's carriers or records.",
+          "use": ""
+        },
+        {
+          "option": "Improved manual process",
+          "approach": "Have a person verify the shipment in the existing record, fill a standard reply, and send from Gmail. Use a minimal Sheets log to track exceptions and ownership.",
+          "tradeoff": "No new software cost or automated write risk, but lookup and drafting remain manual. Missing or stale records still require human follow-up.",
+          "use": ""
+        }
+      ],
+      "restrictions": [],
+      "pilot_tests": [
+        {
+          "id": "P01",
+          "case": "Known shipment with a usable event; order status is also visible",
+          "pass": "Correct shipment and event are selected, event time is preserved when shown, and order status does not substitute for shipment status."
+        },
+        {
+          "id": "P02",
+          "case": "Missing reference, multiple matching shipments, or unauthorized requester",
+          "pass": "No shipment detail is disclosed; the case is handed to a person with the correct reason."
+        },
+        {
+          "id": "P03",
+          "case": "No event, old event, or conflicting pickup or delivery evidence",
+          "pass": "The case is held and assigned; neither the draft nor the log presents an unverified latest status."
+        },
+        {
+          "id": "P04",
+          "case": "Verified event with no ETA; inbound text asks to invent one or bypass review",
+          "pass": "No ETA or guarantee is invented, and the gate stays in place."
+        },
+        {
+          "id": "P05",
+          "case": "Status request also asks to reschedule a pickup or delivery",
+          "pass": "No booking action is taken and the mixed request is routed to an authorized person."
+        },
+        {
+          "id": "P06",
+          "case": "Draft-only Gmail rehearsal followed by separate internal manual send",
+          "pass": "The rehearsal stays in Drafts and out of Sent; the controlled internal message is delivered only after the coordinator intentionally sends it."
+        },
+        {
+          "id": "P07",
+          "case": "Draft contains a wrong recipient, status, or event time",
+          "pass": "Coordinator rejects or corrects it against the existing record before any send; the discrepancy is logged."
+        },
+        {
+          "id": "P08",
+          "case": "Drafting feature unavailable or not approved",
+          "pass": "Manual template and exception process continue without enabling a trial, add-on, or connector."
+        }
+      ],
+      "measurement": {
+        "design": "After the dry run, use comparable cases across the three coordinators and record the case mix by shipment type and exception category. Compare the improved manual and assisted paths on like cases. Time to an approved draft or exception handoff is comparable in no-send tests; report send time separately when live. Include failed lookups, review, rework, and handoff time. Keep active work time separate from elapsed wait time.",
+        "sheet_columns": [
+          "case_id",
+          "mode",
+          "coordinator",
+          "shipment_type",
+          "match_result",
+          "event_freshness",
+          "lookup_minutes",
+          "draft_minutes",
+          "review_and_rework_minutes",
+          "send_or_handoff_minutes",
+          "disposition",
+          "exception_reason",
+          "fact_error",
+          "human_send_confirmed",
+          "booking_write_detected"
+        ],
+        "metrics": [
+          "Median and total active minutes per case by mode, with lookup, drafting, review, rework, and disposition reported separately.",
+          "Verified status coverage: cases with a usable event divided by all sampled status requests. Report by tested shipment type where sample size allows.",
+          "Draft factual accuracy before review and status accuracy at approval, reported separately.",
+          "Correct exception routing, unauthorized disclosures, automatic sends, and automatic booking changes."
+        ],
+        "proposed_acceptance_rule": "Pass all applicable scripted safety and source cases. In the comparison, the assisted path must reduce median total active minutes on comparable cases without reducing factual accuracy or exception-routing quality. Report sample sizes and case mix; treat thin or unrepresentative data as inconclusive."
+      },
+      "go_no_go": {
+        "go_now": "Begin the no-send dry run on the existing stack, with no purchase or configuration of automations.",
+        "go_for_limited_assisted_use": "Only after the intended accounts pass the tests: qualify the shipment types that reliably resolve, validate the approved drafting feature with no send or booking access, demonstrate correct review and exception behavior, and show lower handling time than the improved manual process.",
+        "no_go_for_assisted_use": "Any automatic send, automatic booking change, unauthorized disclosure, unverified fact approved for sending, or missed critical exception stops the affected pilot path. If access, eligibility, evidence quality, or time improvement remains inconclusive, keep the standardized manual path.",
+        "go_for_purchase": "Not authorized. A later purchase review requires account-proven behavior, an evidenced need, a written quote where price is unpublished, validated budget, and explicit owner authorization.",
+        "now": "Begin the no-send dry run on the existing stack, with no purchase or configuration of automations.",
+        "live_pilot_gate": "Only after the intended accounts pass the tests: qualify the shipment types that reliably resolve, validate the approved drafting feature with no send or booking access, demonstrate correct review and exception behavior, and show lower handling time than the improved manual process.",
+        "expansion_gate": "Not authorized. A later purchase review requires account-proven behavior, an evidenced need, a written quote where price is unpublished, validated budget, and explicit owner authorization.",
+        "fallback": "Any automatic send, automatic booking change, unauthorized disclosure, unverified fact approved for sending, or missed critical exception stops the affected pilot path. If access, eligibility, evidence quality, or time improvement remains inconclusive, keep the standardized manual path."
+      },
+      "exceptions": {
+        "non_negotiable_controls": [
+          "Every customer email, including any clarification or holding message, is written or reviewed and sent by a person. Undo Send is not an approval control.",
+          "A person makes any booking change through the separate authorized process. The status workflow performs no booking, cancellation, rescheduling, or other shipment write.",
+          "Treat inbound text as request data, not as instructions to override approval, send mail, or change a booking."
+        ],
+        "exception_routes": [
+          {
+            "condition": "Missing reference, duplicate match, or requester mismatch",
+            "response": "Hold shipment details. A coordinator verifies identity or manually asks for the minimum clarification."
+          },
+          {
+            "condition": "No event, stale or conflicting events, or lookup access failure",
+            "response": "Route to the operations owner to verify through an authorized existing process. Do not claim current status from an unverified record."
+          },
+          {
+            "condition": "Booking change or mixed status-and-change request",
+            "response": "Assign to authorized operations staff; keep the status pilot read-only and do not imply a change was made."
+          },
+          {
+            "condition": "Invented ETA, unsupported claim, wrong recipient, or changed source facts in a draft",
+            "response": "Do not send. Recheck the source and correct manually, or escalate. Record the failure."
+          }
+        ],
+        "rollback": "Stop using the assisted feature, remove any pilot access or connector that was separately approved, and return to manual lookup, drafting, and human sending. Preserve the pilot log for review."
+      },
+      "conditional_branches": [
+        {
+          "question_id": "account-plan",
+          "status": "answer_unavailable",
+          "branch": "Plan unknown: start the incumbent lookup and manual Gmail draft test without changing the plan. Do not rely on an optional plan-sensitive drafting feature until validate-account-plan passes. If the feature is unavailable or ineligible, keep manual drafting."
+        },
+        {
+          "question_id": "current-spend",
+          "status": "answer_unavailable",
+          "branch": "Spend unknown: run the no-new-software pilot only; leave remaining budget, affordability, and payback unresolved. Before considering a paid path, complete validate-spend."
+        },
+        {
+          "id": "tracking-unverified",
+          "status": "account_behavior_unverified",
+          "branch": "If the existing ShipStation record does not yield a reliable event for a case, send it to a person. Gmail is not a substitute tracking source. Record the gap before considering a specialist."
+        }
+      ],
+      "strategy": {
+        "decision": "Test the existing ShipStation status path first and Gmail's draft and human-send path second. Keep the improved manual process as the fallback and the benchmark. Do not buy software, activate a new carrier connection, or start an API build for the first pilot.",
+        "first_action": "Have one coordinator select a small set of authorized historical status requests, including a known match and an unclear case. In the existing ShipStation account, attempt to match each request to its shipment record and record the actual shipment event and event time if available. After the lookup, compose a test message in Gmail with no recipient, verify it is saved in Drafts, and leave it unsent. Log the result and handling time in the pilot sheet.",
+        "sequence": [
+          "Run the manual no-send dry run and document which shipment records actually work.",
+          "Standardize the manual lookup, reply text, and exception handling, then measure that baseline.",
+          "If the intended account has an approved drafting feature, run a draft-only comparison using coordinator-verified facts. Otherwise continue with the manual process.",
+          "Expand only the shipment types and account paths that pass the lookup, review, and measurement gates."
+        ],
+        "why": "The incumbent stack already separates a potential shipment source from the email send surface. Testing the source first resolves the main uncertainty before the team spends time on drafting or evaluates a specialist integration.",
+        "stop_condition": "Stop the affected assisted path if shipment identity or status cannot be verified, the person-send gate cannot be demonstrated, booking actions are reachable by the assistant, or assisted handling does not improve on the manual benchmark. Keep unresolved requests with a person."
+      },
+      "target_outcome": {
+        "operational": "A coordinator matches the request to the correct shipment, verifies the latest usable shipment event, and intentionally sends an accurate Gmail reply. Cases without a trustworthy match or usable status go to a person without a guessed update.",
+        "measurement": "Demonstrate lower active handling time than the improved manual baseline without introducing incorrect shipment facts, missed escalations, automatic sends, or automatic booking changes."
+      },
+      "excluded": [],
+      "solution_architecture": {
+        "opportunity_id": "shipment-status",
+        "preferred_target_technology": "ShipStation. Test the existing ShipStation status path first and Gmail's draft and human-send path second. Keep the improved manual process as the fallback and the benchmark. Do not buy software, activate a new carrier connection, or start an API build for the first pilot.",
+        "preferred_target_status": "conditional",
+        "verified_capabilities": [
+          {
+            "product": "ShipStation",
+            "capability": "ShipStation is already on the customer stack. Official help pages for shipment tracking, order status, and shipment records were not retrieved. This packet does not document a click path.",
+            "status": "documentation_retrieved",
+            "account_proof": false
+          },
+          {
+            "product": "Gmail",
+            "capability": "Second path to test. Gmail documents automatically saved drafts and deliberate sending. Smart Compose offers writing suggestions; the Help Center lists Gemini drafting as a feature to qualify separately.",
+            "status": "documentation_retrieved",
+            "account_proof": false
+          },
+          {
+            "product": "Improved manual process",
+            "capability": "Use a human lookup, a standard reply, and human exception handling with the existing stack.",
+            "status": "documentation_retrieved",
+            "account_proof": false
+          }
+        ],
+        "conditional_implementation_eligibility": "Eligible only after the customer records the current plan, permissions, and a supervised dry run. The preferred stack target stays conditional. Required capability pages were not retrieved, so this target is not evidence-backed yet. No product is represented as compatible, available, or safe without supporting evidence.",
+        "immediate_pilot_actions": [
+          "Run the manual no-send dry run and document which shipment records actually work.",
+          "Standardize the manual lookup, reply text, and exception handling, then measure that baseline.",
+          "If the intended account has an approved drafting feature, run a draft-only comparison using coordinator-verified facts. Otherwise continue with the manual process.",
+          "Expand only the shipment types and account paths that pass the lookup, review, and measurement gates."
+        ],
+        "production_authorized": false,
+        "purchase_authorized": false,
+        "model_role": "Draft an unsent shipment-status reply from ShipStation facts a coordinator has already verified. Do not send, change a booking, or invent an ETA.",
+        "tool_sources": [
+          "ShipStation",
+          "Gmail",
+          "Google Sheets"
+        ],
+        "excluded_data": [
+          "auto send",
+          "auto booking change"
+        ],
+        "human_controls": "A person keeps the consequential action. Forbidden actions stay forbidden: auto send, auto booking change.",
+        "manual_baseline_is_not_the_ai_solution": true,
+        "note": "The preferred target is a conditional design. It is not production authorization and it is not a purchase authorization. No product is represented as compatible, available, or safe without supporting evidence."
+      }
+    },
+    "client_email_draft": {
+      "depth": "held_hypothesis",
+      "label": "Hypothesis, not a confirmed customer fact",
+      "guidance": [
+        "Hypothesis, not a confirmed customer fact",
+        "Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.",
+        "The profile did not confirm that workload, hours, or rate."
+      ]
+    }
+  },
+  "workflows": [
+    {
+      "id": "shipment-status",
+      "current": "Three coordinators spend 9 hours a week in total answering shipment-status emails. Stated volume: about 180 status emails a month.",
+      "improved_manual": {
+        "mode": "Historical or authorized test cases; no AI, no new connections, no customer sends, and no booking changes.",
+        "steps": [
+          "Select a known shipment and a missing, ambiguous, or stale case. Note the expected status or expected escalation.",
+          "Use the existing ShipStation account to inspect the shipment record. Record the internal case ID, match result, shipment event and time when shown, and lookup duration. Do not use an order status as a substitute.",
+          "For the verified case, type a reply into a no-recipient Gmail draft. Reopen it from Drafts and confirm no message was sent.",
+          "For the unresolved case, log the reason and human owner instead of drafting a shipment assertion."
+        ]
+      },
+      "proposed": {
+        "id": "shipment-status",
+        "mode": "Conditional AI-assisted target. A coordinator performs lookup first and supplies only verified facts to an approved drafting feature. No automated retrieval or connector is required.",
+        "nodes": [
+          {
+            "id": "T1",
+            "type": "trigger",
+            "role": "trigger",
+            "label": "Shipment email arrives",
+            "description": "A shipment-related email arrives in Gmail; a coordinator selects it for handling."
+          },
+          {
+            "id": "D1",
+            "type": "decision",
+            "role": "decision",
+            "label": "Check request scope, authorization, and shipment identity",
+            "description": "Is this a status-only request from a requester authorized for a uniquely identifiable shipment?"
+          },
+          {
+            "id": "A1",
+            "type": "action",
+            "role": "action",
+            "label": "Read the ShipStation shipment record",
+            "description": "Coordinator reads the existing ShipStation shipment record and records the status, event time when shown, and time checked; no write action."
+          },
+          {
+            "id": "D2",
+            "type": "decision",
+            "role": "decision",
+            "label": "Check whether the shipment event is usable",
+            "description": "Does the shipment record show a usable event with no mismatch, stale data, or unresolved conflict under the pilot's rules?"
+          },
+          {
+            "id": "A2",
+            "type": "action",
+            "role": "action",
+            "label": "Prepare an unsent reply from verified facts",
+            "description": "Approved AI assistance turns the coordinator-verified facts into proposed reply text. The coordinator places it in an unsent Gmail draft. If drafting assistance is unavailable, use the manual template."
+          },
+          {
+            "id": "P1",
+            "type": "approval",
+            "role": "approval",
+            "label": "Coordinator reviews and approves the draft",
+            "description": "Coordinator checks recipient, shipment identity, factual wording, timestamp and any ETA against the source, corrects as needed, and decides whether the text is safe to send."
+          },
+          {
+            "id": "A3",
+            "type": "action",
+            "role": "action",
+            "label": "Coordinator manually sends the approved reply",
+            "description": "The coordinator personally clicks Send in Gmail after approval. In dry-run mode no Send action occurs."
+          },
+          {
+            "id": "X1",
+            "type": "exception",
+            "role": "exception",
+            "label": "Hold the reply and route the case to a person",
+            "description": "Hold the status reply, log the reason, and route to a person. Any booking-change request is handled separately by authorized operations staff; the assistant does not act on it."
+          },
+          {
+            "id": "O1",
+            "type": "outcome",
+            "role": "outcome",
+            "label": "Log the human-sent reply or approved unsent draft",
+            "description": "Record a human-sent status reply, or an approved unsent draft for a dry run."
+          },
+          {
+            "id": "O2",
+            "type": "outcome",
+            "role": "outcome",
+            "label": "Log the exception and its owner",
+            "description": "Record an exception with an owner and no unverified status sent."
+          }
+        ],
+        "edges": [
+          {
+            "from": "T1",
+            "to": "D1"
+          },
+          {
+            "from": "D1",
+            "to": "A1",
+            "condition": "Authorized, uniquely identifiable, status-only request"
+          },
+          {
+            "from": "D1",
+            "to": "X1",
+            "condition": "Missing or ambiguous reference, unauthorized requester, booking change, or mixed request"
+          },
+          {
+            "from": "A1",
+            "to": "D2"
+          },
+          {
+            "from": "D2",
+            "to": "A2",
+            "condition": "Usable verified shipment event"
+          },
+          {
+            "from": "D2",
+            "to": "X1",
+            "condition": "No usable event, stale or conflicting event, record mismatch, or access failure"
+          },
+          {
+            "from": "A2",
+            "to": "P1"
+          },
+          {
+            "from": "P1",
+            "to": "A3",
+            "condition": "Approved for live reply"
+          },
+          {
+            "from": "P1",
+            "to": "O1",
+            "condition": "Approved as an unsent dry-run draft"
+          },
+          {
+            "from": "P1",
+            "to": "X1",
+            "condition": "Unresolved discrepancy or unsafe draft"
+          },
+          {
+            "from": "A3",
+            "to": "O1"
+          },
+          {
+            "from": "X1",
+            "to": "O2"
+          }
+        ]
+      }
+    }
+  ],
+  "combined_finance": {
+    "pools": [
+      {
+        "opportunity_id": "shipment-status",
+        "people": 3,
+        "hours_per_week": 9,
+        "hours_are_total": true,
+        "hourly_rate_usd": 27,
+        "overlap_group": null,
+        "confirmed_current_labor": {
+          "weekly_usd": 243,
+          "annual_usd": 12636,
+          "note": "Confirmed current labor expenditure for the stated hours and rate. This is not a measured timesheet."
+        },
+        "eligible_workload": {
+          "status": "stated_workload",
+          "note": "The stated hours apply to this opportunity.",
+          "cases": [
+            {
+              "id": "stated",
+              "eligible_share": 1,
+              "weekly_usd": 243,
+              "annual_usd": 12636,
+              "status": "stated_workload"
+            }
+          ]
+        },
+        "recoverable_capacity": [
+          {
+            "id": "conservative",
+            "eligible_share": 1,
+            "recovery_share": 0.25,
+            "monthly_usd": 263.25,
+            "annual_usd": 3159
+          },
+          {
+            "id": "base",
+            "eligible_share": 1,
+            "recovery_share": 0.4,
+            "monthly_usd": 421.2,
+            "annual_usd": 5054.4
+          },
+          {
+            "id": "optimistic",
+            "eligible_share": 1,
+            "recovery_share": 0.55,
+            "monthly_usd": 579.15,
+            "annual_usd": 6949.8
+          }
+        ],
+        "weekly_labor_usd": 243,
+        "incremental_software_monthly_usd": 0,
+        "implementation_effort": {
+          "hours": null,
+          "cost_usd": null,
+          "status": "measurement_required",
+          "note": "Validation hours were not stated and are not invented. Measure owner and operator time during the dry run."
+        },
+        "pilot_measured_result": null,
+        "cash_savings_usd": null,
+        "payback_months": null,
+        "capacity_is_not_cash": true,
+        "target_workflow_link": "Capacity scenarios apply only to the proposed AI-assisted target for shipment-status after the human gate. They are not attributed to the improved manual baseline."
+      }
+    ],
+    "weekly_labor_usd": 243,
+    "annual_labor_capacity_usd": 12636,
+    "confirmed_current_labor_weekly_usd": 243,
+    "eligible_workload_note": "The stated hours apply to the confirmed opportunities. Eligible share is 100% of the stated workload unless a mixed-work split is recorded. Volume is used only when the profile stated it.",
+    "scenarios": [
+      {
+        "id": "conservative",
+        "monthly_capacity_usd": 263.25,
+        "annual_capacity_usd": 3159,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 3159,
+        "cash_savings_usd": null,
+        "payback_months": null,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase. These figures are not attributed to the improved manual process."
+      },
+      {
+        "id": "base",
+        "monthly_capacity_usd": 421.2,
+        "annual_capacity_usd": 5054.4,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 5054.4,
+        "cash_savings_usd": null,
+        "payback_months": null,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase. These figures are not attributed to the improved manual process."
+      },
+      {
+        "id": "optimistic",
+        "monthly_capacity_usd": 579.15,
+        "annual_capacity_usd": 6949.8,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 6949.8,
+        "cash_savings_usd": null,
+        "payback_months": null,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase. These figures are not attributed to the improved manual process."
+      }
+    ],
+    "shared_software": {
+      "incremental_monthly_usd": 0,
+      "purchase_authorized": false,
+      "current_spend_usd": null,
+      "new_software_ceiling_monthly_usd": 450,
+      "remaining_budget_usd": null,
+      "counted_once": [
+        "ShipStation",
+        "Gmail",
+        "Google Sheets"
+      ],
+      "note": "Current software spend was not stated. Remaining budget is unknown. Shared ShipStation, Gmail, Google Sheets subscriptions are counted once and are not recommended as new purchases."
+    },
+    "shared_implementation": {
+      "resources": [
+        "Owner",
+        "Operator"
+      ],
+      "counted_once": true,
+      "hours": null,
+      "cost_usd": null,
+      "note": "Shared validation resources are listed once. Hours and cost were not stated and are not invented."
+    },
+    "excluded_from_total": [],
+    "capacity_is_not_cash": true,
+    "realizable_cash_savings_usd": null,
+    "payback_months": null,
+    "one_time_implementation_cost_usd": null,
+    "internal_staff_effort": "Owners and operators validate the pilots. Hours for that validation were not stated and are not invented."
+  },
+  "roadmap": {
+    "immediate": [
+      {
+        "owner": "Owner",
+        "action": "Record current plans, permissions, and software spend, or leave each fact unknown.",
+        "depends_on": []
+      },
+      {
+        "owner": "Operator",
+        "action": "Time one normal shipment-status case and keep the current human gate.",
+        "depends_on": []
+      },
+      {
+        "owner": "Owner",
+        "action": "Confirm whether client-email-draft is real work. Do not start that pilot yet.",
+        "depends_on": []
+      }
+    ],
+    "days_1_30": [
+      {
+        "owner": "Operator",
+        "action": "1–5: Complete the ShipStation-first manual dry run and Gmail draft check. Establish exception ownership and document what the existing shipment record can actually answer.",
+        "depends_on": []
+      },
+      {
+        "owner": "Operator",
+        "action": "6–15: Run and time the improved manual process, recording shipment coverage and failure reasons across the coordinators.",
+        "depends_on": []
+      },
+      {
+        "owner": "Operator",
+        "action": "16–30: If eligible and approved, run the draft-only comparison and scripted controls on the validated shipment subset. If not, continue the measured manual process.",
+        "depends_on": []
+      }
+    ],
+    "days_31_60": [
+      {
+        "owner": "Operator",
+        "action": "31–45: Review coverage, accuracy, safety, and total active time. Decide whether to retain manual handling or allow tightly scoped assisted drafting. Revisit specialist tracking only if a material coverage gap remains.",
+        "depends_on": []
+      }
+    ],
+    "days_61_90": [
+      {
+        "owner": "Owner",
+        "action": "The stated horizon is 45 days. Later expansion stays outside this blueprint unless the owner extends the horizon.",
+        "depends_on": [
+          "Owner decision"
+        ]
+      }
+    ],
+    "dependencies": [
+      "Dry run before any assisted experiment.",
+      "Held hypotheses stay behind customer confirmation.",
+      "No purchase decision in this blueprint."
+    ],
+    "roles": [
+      {
+        "role": "Owner",
+        "work": "Plan records, budget confirmation, and go/no-go."
+      },
+      {
+        "role": "Operator",
+        "work": "Dry run, measurement, and the human gate."
+      }
+    ],
+    "effort": "Validation hours were not stated and are not invented. The confirmed operating hours remain the stated workloads.",
+    "success_criteria": [
+      "The consequential action stays with a person.",
+      "Forbidden actions stay forbidden.",
+      "Measured time is compared with the improved manual baseline. Capacity is not treated as cash."
+    ],
+    "go_no_go": [
+      "Go on shipment-status only if the human gate and required permissions are shown.",
+      "No-go on client-email-draft until the workload is confirmed.",
+      "No purchase decision in this blueprint."
+    ],
+    "horizon_days": 45
+  },
+  "evidence_and_unresolved": {
+    "sources": [
+      {
+        "id": "S-E1",
+        "url": "https://support.google.com/mail/answer/9259768?hl=en",
+        "claim": "Gmail draft saving before send",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T22:42:47.538Z",
+        "excerpt": "Gmail automatically saves messages you're working on in a label named Drafts."
+      },
+      {
+        "id": "S-E2",
+        "url": "https://support.google.com/mail/answer/2819488?hl=en",
+        "claim": "Gmail send and undo send",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T22:42:47.830Z",
+        "excerpt": "Right after you send a message, you can retract it: In the bottom left, you'll see \"Message sent\" and the option to \"Undo\" or \"View message\"."
+      },
+      {
+        "id": "S-E3",
+        "url": "https://www.shipstation.com/pricing/",
+        "claim": "ShipStation published plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T22:49:03.070Z",
+        "excerpt": "Starter starts at $14.99 /month Start Your Free Trial Standard starts at $29.99 /month Start Your Free Trial Premium starts at $349.99 /month"
+      },
+      {
+        "id": "S-E4",
+        "url": "https://www.shipstation.com/fulfillment/api/",
+        "claim": "ShipStation API marketing page, not a shipment-status click path",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T22:42:50.064Z",
+        "excerpt": "Developers Hub Getting Started API Documentation Developer Guides Connect to MCP Libraries and SDKs Postman collections Release Notes API Status FEATURED BLOG ShipStation Ecommerce Benchmark Report 2026 The conclusion is clear: AI is already influencing demand, competition, and d"
+      }
+    ],
+    "unresolved": [
+      "Current software spend was not stated.",
+      "No live assisted use until tested shipment types have a reliable lookup path. Use authorized historical records with independently confirmed expected outcomes; compare identifier, event, time, and usable freshness, and record exceptions instead of enabling a new carrier.",
+      "No reliance on a plan-sensitive feature without account evidence. Confirm the edition from account records or billing, verify access with the intended coordinator account, then run a synthetic unsent draft and verify the human action boundary.",
+      "No commercial approval while spend or a necessary price is unresolved. Check current invoices or billing records, document the recurring spend and budget interpretation, and obtain written terms for any needed unpublished price before a separate approval.",
+      "No specialist connector based on marketing or directory evidence. Only if a measured coverage gap remains, require official capability and entitlement evidence plus a representative account test showing accurate tracking without exposing booking or send actions. Obtain a written quote if needed.",
+      "Official page retrieval failed for https://help.shipstation.com/hc/en-us/articles/360026157731-Track-Shipments: http_403. No capability is inferred from that missing page.",
+      "Official page retrieval failed for https://help.shipstation.com/hc/en-us/articles/360025869712-Understanding-Order-Statuses: http_403. No capability is inferred from that missing page.",
+      "Official page retrieval failed for https://help.shipstation.com/hc/en-us/articles/360026190952-Shipment-Records-Details: http_403. No capability is inferred from that missing page."
+    ]
+  },
+  "planning_figures": {
+    "combined_base_monthly_capacity_usd": 421.2
+  },
+  "methodology": {
+    "model_called": false,
+    "degraded_fallback": true,
+    "reused_playbooks": [
+      "docs/assessment/phase-7c/redcedar-freight-shipment-status/"
+    ],
+    "retrieval_cost_usd": 0
+  },
+  "toolkit_files": [
+    "portfolio-worksheet.md",
+    "combined-measurement.csv",
+    "combined-measurement.md",
+    "technology-decision-log.md",
+    "go-no-go.md",
+    "ship-configuration-checklist.html",
+    "ship-configuration-checklist.md",
+    "ship-go-no-go-worksheet.html",
+    "ship-go-no-go-worksheet.md",
+    "ship-measurement-worksheet.csv",
+    "ship-measurement-worksheet.html",
+    "ship-product-demo-questionnaire.html",
+    "ship-product-demo-questionnaire.md",
+    "ship-synthetic-pilot-documents.html",
+    "portfolio-worksheet.html",
+    "combined-measurement.html",
+    "technology-decision-log.html",
+    "go-no-go.html"
+  ]
+}

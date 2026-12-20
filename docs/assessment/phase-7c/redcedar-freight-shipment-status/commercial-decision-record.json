@@ -1,0 +1,267 @@
+{
+  "schema_version": "commercial-decision-1",
+  "opportunity_id": "shipment-status",
+  "customer_plan": null,
+  "customer_plan_status": "unknown",
+  "applicable_product_options": [
+    {
+      "product": "ShipStation",
+      "rank_class": "incumbent",
+      "incumbent_order": 0,
+      "status": "promising_conditional",
+      "reason": "Current ShipStation path. Test the existing account before any new software.",
+      "rationale": "Preferred starting path because ShipStation is already on the customer stack."
+    },
+    {
+      "product": "Gmail",
+      "rank_class": "incumbent",
+      "incumbent_order": 1,
+      "status": "promising_conditional",
+      "reason": "Current Gmail path. Test it after the first incumbent path.",
+      "rationale": "Second incumbent path. Gmail is already on the customer stack and is tested after the first path."
+    },
+    {
+      "product": "Improved manual process",
+      "rank_class": "manual",
+      "status": "available",
+      "reason": "Fallback that needs no new software.",
+      "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+    }
+  ],
+  "calculated_commercial_scenarios": {
+    "credit_product": null,
+    "other_products": [
+      {
+        "product": "ShipStation",
+        "source_url": "https://www.shipstation.com/pricing/",
+        "model": "subscription",
+        "currency": "USD",
+        "geography": "US",
+        "plans": [
+          {
+            "name": "Starter",
+            "monthly_amount": 14.99,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "note": "Published starting amount. Volume tiers on the same page may change the monthly figure."
+          },
+          {
+            "name": "Standard",
+            "monthly_amount": 29.99,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "note": "Published starting amount. Volume tiers on the same page may change the monthly figure."
+          },
+          {
+            "name": "Premium",
+            "monthly_amount": 349.99,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "status": "published_page_reference_not_a_contract",
+            "note": "Published starting amount. Volume tiers on the same page may change the monthly figure."
+          }
+        ],
+        "additional_costs": [],
+        "trial": "30-day free trial"
+      }
+    ],
+    "volume_note": "Stated volume about 180 status emails a month is used as a planning figure, not a measured count."
+  },
+  "mandatory_compatibility_constraints": [],
+  "conditional_requirements": [
+    "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
+    "Account behavior is untested. Documentation is not account proof."
+  ],
+  "relevant_limitations": [],
+  "excluded_options": [],
+  "supporting_evidence": [
+    {
+      "url": "https://support.google.com/mail/answer/9259768?hl=en",
+      "claim": "Gmail draft saving before send",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/2819488?hl=en",
+      "claim": "Gmail send and undo send",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.shipstation.com/pricing/",
+      "claim": "ShipStation published plans",
+      "role": "pricing"
+    },
+    {
+      "url": "https://help.shipstation.com/hc/en-us/articles/360026157731-Track-Shipments",
+      "claim": "ShipStation shipment tracking and status",
+      "role": "supporting"
+    },
+    {
+      "url": "https://help.shipstation.com/hc/en-us/articles/360025869712-Understanding-Order-Statuses",
+      "claim": "ShipStation order statuses",
+      "role": "supporting"
+    },
+    {
+      "url": "https://help.shipstation.com/hc/en-us/articles/360026190952-Shipment-Records-Details",
+      "claim": "ShipStation shipment records and details",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail",
+      "claim": "Gmail Help",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail/?hl=en",
+      "claim": "Help Center",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/8494",
+      "claim": "Learn more at the Gmail Help Center",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail/topic/3395756",
+      "claim": "Learn more at the Gmail Help Center",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/9116836",
+      "claim": "Learn more at the Gmail Help Center",
+      "role": "supporting"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/7987",
+      "claim": "Learn more at the Gmail Help Center",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.shipstation.com/fulfillment/api/",
+      "claim": "Scale With our APIs",
+      "role": "supporting"
+    }
+  ],
+  "capability_traces": [
+    {
+      "applicable_product": "Gmail",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://support.google.com/mail/answer/9259768?hl=en",
+        "https://support.google.com/mail/answer/2819488?hl=en",
+        "https://support.google.com/mail",
+        "https://support.google.com/mail/?hl=en",
+        "https://support.google.com/mail/answer/8494",
+        "https://support.google.com/mail/topic/3395756",
+        "https://support.google.com/mail/answer/9116836",
+        "https://support.google.com/mail/answer/7987"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://support.google.com/mail/answer/9259768?hl=en",
+          "claim": "Gmail supporting evidence"
+        },
+        {
+          "url": "https://support.google.com/mail/answer/2819488?hl=en",
+          "claim": "Gmail supporting evidence"
+        },
+        {
+          "url": "https://support.google.com/mail",
+          "claim": "Gmail Help"
+        },
+        {
+          "url": "https://support.google.com/mail/?hl=en",
+          "claim": "Help Center"
+        },
+        {
+          "url": "https://support.google.com/mail/answer/8494",
+          "claim": "Learn more at the Gmail Help Center"
+        },
+        {
+          "url": "https://support.google.com/mail/topic/3395756",
+          "claim": "Learn more at the Gmail Help Center"
+        },
+        {
+          "url": "https://support.google.com/mail/answer/9116836",
+          "claim": "Learn more at the Gmail Help Center"
+        },
+        {
+          "url": "https://support.google.com/mail/answer/7987",
+          "claim": "Learn more at the Gmail Help Center"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "ShipStation",
+      "integration": "native",
+      "capability": "retrieve_shipment_status",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.shipstation.com/pricing/",
+        "https://www.shipstation.com/fulfillment/api/"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://www.shipstation.com/pricing/",
+          "claim": "ShipStation pricing evidence"
+        },
+        {
+          "url": "https://www.shipstation.com/fulfillment/api/",
+          "claim": "Scale With our APIs"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "ShipStation",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.shipstation.com/pricing/"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://www.shipstation.com/pricing/",
+          "claim": "ShipStation pricing evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    }
+  ],
+  "documented_implementation_path": {
+    "product": "Gmail",
+    "path": "Gmail saves a draft. A person reviews the draft and sends it.",
+    "source_url": "https://support.google.com/mail/answer/9259768?hl=en",
+    "verification_status": "documentation_retrieved"
+  },
+  "finance": {
+    "weekly_labor_usd": 243,
+    "base_recoverable_monthly_usd": 421.2,
+    "capacity_is_not_cash": true
+  },
+  "purchase_authorized": false,
+  "advisor_must_not_recalculate_tiers": true
+}

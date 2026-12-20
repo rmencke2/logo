@@ -13,6 +13,8 @@ const { composePlaybook } = require('../services/playbook/compose');
 const { generateToolkit } = require('../services/playbook/toolkit');
 const { prepareContext } = require('../services/playbook/generate');
 const { extractImplementationFacts } = require('../services/playbook/implementation');
+const { parseShipStationPlans } = require('../services/playbook/commercialPlans');
+const { validateWorkflows } = require('../services/assessmentEngine/schemas');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -49,6 +51,38 @@ function main() {
   assert.ok(northPages.some((page) => /shopify\.dev\/docs\/api/.test(page.url)));
   assert.equal(northPages.some((page) => /autoentry|hubdoc|dext|quickbooks/i.test(page.url)), false);
   assert.equal(northPages.some((page) => /intercom|notion/i.test(page.url)), false);
+
+  const unseen = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/assessment/phase-7c/unseen-benchmark/PROFILE.json'), 'utf8'));
+  const unseenProfile = profileOf(unseen);
+  const unseenPages = requiredPages(unseenProfile, 'shipment-status', []);
+  assert.ok(unseenPages.some((page) => /shipstation\.com\/pricing/.test(page.url)));
+  assert.ok(unseenPages.some((page) => /Track-Shipments/.test(page.url)));
+  assert.ok(unseenPages.some((page) => /support\.google\.com\/mail/.test(page.url)));
+  assert.equal(unseenPages.some((page) => /shopify|quickbooks|intercom|hubspot/i.test(page.url)), false);
+  assert.equal(unseen.synthetic, true);
+  assert.equal(unseen.frozen_before_generation, true);
+  const shipPlans = parseShipStationPlans('Starter Perfect for small businesses. 50 Shipments 50 per month $14.99 /month Standard MOST POPULAR Designed for businesses. 50 Shipments 50 per month $29.99 /month Premium Built for larger businesses. 50 Shipments 50 per month $349.99 /month Starter starts at $14.99 /month Standard starts at $29.99 /month Premium starts at $349.99 /month');
+  assert.deepEqual(shipPlans.map((plan) => [plan.name, plan.monthly_amount]), [['Starter', 14.99], ['Standard', 29.99], ['Premium', 349.99]]);
+  const roleCheck = validateWorkflows({
+    workflows: [{
+      id: 'shipment-status',
+      nodes: [
+        { id: 'T1', role: 'trigger', label: 'Shipment email arrives' },
+        { id: 'P1', role: 'human_approval', label: 'Coordinator reviews and approves the draft' },
+        { id: 'A3', role: 'action', label: 'Coordinator manually sends the approved reply' },
+        { id: 'X1', role: 'exception', label: 'Hold the reply and route the case to a person' },
+        { id: 'O1', role: 'outcome', label: 'Log the human-sent reply' },
+      ],
+      edges: [
+        { from: 'T1', to: 'P1' },
+        { from: 'P1', to: 'A3', when: 'approved' },
+        { from: 'P1', to: 'X1', when: 'rejected' },
+        { from: 'A3', to: 'O1' },
+        { from: 'X1', to: 'O1' },
+      ],
+    }],
+  }, { opportunityIds: ['shipment-status'] });
+  assert.equal(roleCheck.failures.some((item) => /human_approval/.test(item)), false);
 
   const fieldPages = requiredPages(field, 'support-drafts', []);
   assert.ok(fieldPages.some((page) => /intercom\.com\/pricing/.test(page.url)));

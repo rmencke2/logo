@@ -25,7 +25,7 @@ function opportunityCase(profile, workflow) {
       hours: null,
       cost_usd: null,
       status: 'measurement_required',
-      note: 'Validation hours were not stated and are not invented. Measure support-lead, sales-lead, and engineer time during the dry run.',
+      note: 'Validation hours were not stated and are not invented. Measure owner and operator time during the dry run.',
     },
     pilot_measured_result: null,
     cash_savings_usd: null,
@@ -33,11 +33,13 @@ function opportunityCase(profile, workflow) {
     capacity_is_not_cash: true,
     target_workflow_link: workflow.id === 'sales-notes'
       ? 'Capacity scenarios apply only to the proposed AI-assisted note draft after the seller-save gate. They are not attributed to the improved manual template.'
-      : 'Capacity scenarios apply only to the proposed AI-assisted unsent draft after the human-send gate. They are not attributed to the improved manual article index.',
+      : workflow.id === 'support-drafts'
+        ? 'Capacity scenarios apply only to the proposed AI-assisted unsent draft after the human-send gate. They are not attributed to the improved manual article index.'
+        : `Capacity scenarios apply only to the proposed AI-assisted target for ${workflow.id} after the human gate. They are not attributed to the improved manual baseline.`,
   };
 }
 
-function combinedFinance(profile) {
+function combinedFinance(profile, options = {}) {
   const confirmed = (profile.workflows || []).filter((item) => item.hours_per_week != null && item.hourly_rate_usd != null);
   const pools = confirmed.map((workflow) => opportunityCase(profile, workflow));
   const groups = new Map();
@@ -72,12 +74,22 @@ function combinedFinance(profile) {
       note: 'Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase. These figures are not attributed to the improved manual process.',
     };
   });
+  const stack = (profile.stack || []).map((item) => item.name);
+  const fieldnote = profile.id === 'fieldnote' || profile.company_name === 'Fieldnote';
+  const excluded = options.excluded || (fieldnote ? [{
+    opportunity_id: 'billing-lookup',
+    reason: 'Hypothesis, not a confirmed customer fact. Hours and rate were not stated, so no labor figure is added.',
+  }] : []);
   return {
     pools,
     weekly_labor_usd: money(weekly),
     annual_labor_capacity_usd: money(weekly * 52),
     confirmed_current_labor_weekly_usd: money(weekly),
-    eligible_workload_note: 'The stated support and sales hours apply to those opportunities. Eligible share is 100% of the stated workload. Volume is unknown.',
+    eligible_workload_note: fieldnote
+      ? 'The stated support and sales hours apply to those opportunities. Eligible share is 100% of the stated workload. Volume is unknown.'
+      : pools.some((pool) => pool.eligible_workload?.status === 'planning_assumption_not_a_measurement')
+        ? 'One or more stated hour pools cover more than one kind of work. Eligible shares stay planning assumptions. Volume is used only when the profile stated it.'
+        : 'The stated hours apply to the confirmed opportunities. Eligible share is 100% of the stated workload unless a mixed-work split is recorded. Volume is used only when the profile stated it.',
     scenarios,
     shared_software: {
       incremental_monthly_usd: 0,
@@ -85,27 +97,26 @@ function combinedFinance(profile) {
       current_spend_usd: profile.software_spend_monthly_usd ?? null,
       new_software_ceiling_monthly_usd: profile.budget_monthly_usd ?? null,
       remaining_budget_usd: null,
-      counted_once: ['Intercom', 'Notion', 'HubSpot'],
-      note: 'Current software spend was not stated. Remaining budget is unknown. Shared Intercom, Notion, and HubSpot subscriptions are counted once and are not recommended as new purchases.',
+      counted_once: stack,
+      note: fieldnote
+        ? 'Current software spend was not stated. Remaining budget is unknown. Shared Intercom, Notion, and HubSpot subscriptions are counted once and are not recommended as new purchases.'
+        : `Current software spend was not stated. Remaining budget is unknown. Shared ${stack.join(', ') || 'current'} subscriptions are counted once and are not recommended as new purchases.`,
     },
     shared_implementation: {
-      resources: ['Support lead', 'Sales lead', 'Engineer', 'Owner'],
+      resources: options.resources || (fieldnote ? ['Support lead', 'Sales lead', 'Engineer', 'Owner'] : ['Owner', 'Operator']),
       counted_once: true,
       hours: null,
       cost_usd: null,
       note: 'Shared validation resources are listed once. Hours and cost were not stated and are not invented.',
     },
-    excluded_from_total: [
-      {
-        opportunity_id: 'billing-lookup',
-        reason: 'Hypothesis, not a confirmed customer fact. Hours and rate were not stated, so no labor figure is added.',
-      },
-    ],
+    excluded_from_total: excluded,
     capacity_is_not_cash: true,
     realizable_cash_savings_usd: null,
     payback_months: null,
     one_time_implementation_cost_usd: null,
-    internal_staff_effort: 'Support lead, sales lead, and an engineer validate the pilots. Hours for that validation were not stated and are not invented.',
+    internal_staff_effort: fieldnote
+      ? 'Support lead, sales lead, and an engineer validate the pilots. Hours for that validation were not stated and are not invented.'
+      : 'Owners and operators validate the pilots. Hours for that validation were not stated and are not invented.',
   };
 }
 

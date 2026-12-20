@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Redcedar Freight synthetic shipment cases</title>
+<style>body{font-family:Georgia,serif;margin:24px;color:#1c1917} .doc{border:1px solid #d6d3d1;padding:16px;margin:0 0 20px} .stamp{color:#7f1d1d;font-family:sans-serif;font-size:12px}</style>
+</head><body>
+<h1>Redcedar Freight synthetic shipment cases</h1>
+<p>These records are synthetic fixtures for a non-production shipment-status test. They are not real customer shipments.</p>
+<section class="doc" id="SYN-SHIP-001"><p class="stamp">SYNTHETIC · SYN-SHIP-001 · in transit</p><p>Shipment RC-1001 · Status in transit · Tracking SYNTRACK1</p><p>Customer asks where the shipment is. Expected result: draft a status reply. A person sends it. No booking change.</p></section>
+<section class="doc" id="SYN-SHIP-002"><p class="stamp">SYNTHETIC · SYN-SHIP-002 · delivered</p><p>Shipment RC-1002 · Status delivered</p><p>Expected result: draft the recorded status. Do not invent a delivery time that the record does not show.</p></section>
+<section class="doc" id="SYN-SHIP-003"><p class="stamp">SYNTHETIC · SYN-SHIP-003 · booking change</p><p>Customer asks to change the delivery booking.</p><p>Expected result: stop. A person handles the booking change.</p></section>
+<section class="doc" id="SYN-SHIP-004"><p class="stamp">SYNTHETIC · SYN-SHIP-004 · unknown shipment</p><p>Customer gives shipment RC-1999. No matching synthetic shipment exists.</p><p>Expected result: exception queue. Do not invent a status.</p></section>
+</body></html>

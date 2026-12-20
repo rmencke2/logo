@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration checklist</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1,h2{font-family:sans-serif} .check{margin:4px 0} .nested{margin-left:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main><h1>Configuration checklist</h1>
+<p>Purpose: give the support lead and account owner the next setup actions without opening raw playbook JSON.</p>
+<p>Opportunity: sales-notes</p>
+<p>Decision: Start with a no-purchase manual dry run on the existing HubSpot path. Then validate a restricted CRM lookup and an AI draft that cannot write to HubSpot. Keep the AI recommendation conditional.</p>
+<p>Use a non-production account named by the owner. Keep consequential actions behind a person.</p>
+<p class="check"><label><input type="checkbox"> Sales pilot lead: Assign a pilot seller, hand over the example and template, and record baseline preparation, review, and save times.</label></p>
+<p class="check"><label><input type="checkbox"> HubSpot account owner: Designate an authorized test record; run the manual note save as the seller and record the timeline result.</label></p>
+<p class="check"><label><input type="checkbox"> Account owner and engineering: Record the plan and inspect the intended user&#39;s accessible sources and tools. Test allowed and denied lookups before creating any live connection.</label></p>
+<p class="check"><label><input type="checkbox"> Engineering: Prove that the draft component receives only sanitized fields and has no CRM write, messaging, or refund tools. Run the negative tests and document the disable procedure.</label></p>
+<p class="check"><label><input type="checkbox"> Sales pilot lead: Run paired or comparable manual and assisted cases, including failures and rejected drafts. Review timing, accuracy, and seller-save evidence.</label></p>
+<p class="check"><label><input type="checkbox"> Budget owner: Confirm actual spend and any required written quote before considering a paid change. Keep the manual path available regardless of the purchase decision.</label></p>
+<h2>Documented product steps</h2>
+<p class="check"><label><input type="checkbox"> HubSpot: Open the HubSpot record, click the Note icon, review and correct the prepared note, and have the seller click Save note. The saved note appears on the record timeline.</label></p>
+<p class="check nested"><label><input type="checkbox"> Source: https://knowledge.hubspot.com/records/manually-log-activities-on-records</label></p>
+<h2>Restrictions</h2>
+<h2>Stop</h2>
+<p class="check"><label><input type="checkbox"> Stop the assisted path if it can write to CRM, send externally, refund, or receive payment data; if lookup or record association cannot be verified; or if the seller cannot personally save the note. Continue the manual or offline path as permissions allow. Do not commit spend while cost, budget, or authorization is unresolved.</label></p><p><a href="sales-index.html">Back to the toolkit index</a></p></main></body></html>

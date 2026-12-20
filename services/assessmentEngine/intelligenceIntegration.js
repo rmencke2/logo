@@ -81,12 +81,19 @@ const OPPORTUNITY_INTEL = Object.freeze({
     pattern_id: 'email-classify-draft',
     search_terms: ['knowledge pages'],
   },
+  'shipment-status': {
+    mandatory: ['retrieve_shipment_status', 'human_approval'],
+    optional: ['draft_email'],
+    pattern_id: 'support-classify-escalate',
+    search_terms: ['shipment status', 'tracking'],
+  },
 });
 
 const CAPABILITY_TERMS = Object.freeze({
   extract_document_data: ['invoice', 'receipt', 'ocr', 'extract', 'bill capture', 'document'],
   create_unpaid_supplier_bill: ['bill', 'supplier', 'payable'],
   retrieve_orders: ['order'],
+  retrieve_shipment_status: ['shipment', 'tracking', 'status'],
   search_help_articles: ['article', 'help', 'knowledge'],
   query_crm_records: ['crm', 'contact', 'deal'],
   draft_email: ['draft', 'email'],

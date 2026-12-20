@@ -1,10 +1,12 @@
 # Project status
 
-Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_7C_HANDOFF.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
+Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_7C_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
 
 ## Current milestone
 
-The owner accepted Phase 7B as an internal quality milestone. The repaired Fieldnote complete blueprint scored 89/100, met every dimension floor, and passed the numeric 85/100 gate. This is the first passing complete blueprint. Commercial release is not approved. `node scripts/verify-assessment-release.js` still exits 1. The `$49` price and the 85/100 complete-assessment gate are unchanged. Phase 7C is not implemented. The next session starts from `docs/assessment/PHASE_7C_HANDOFF.md`.
+The owner accepted Phase 7B as an internal quality milestone. The repaired Fieldnote complete blueprint scored 89/100, met every dimension floor, and passed the numeric 85/100 gate. This is the first passing complete blueprint. Commercial release is not approved. `node scripts/verify-assessment-release.js` still exits 1. The `$49` price and the 85/100 complete-assessment gate are unchanged.
+
+Phase 7C is implemented and stopped for owner review. Independent complete-assessment scores: Harbor Ledger 88/100, Northline Goods 86/100, unseen Redcedar Freight 79/100. Harbor and Northline passed the numeric gate. Redcedar failed the commercial and technology floors because ShipStation help pages returned `http_403`. Northline was not judged worth `$49`. Fieldnote was repaired under `docs/assessment/phase-7c/fieldnote-blueprint/` without overwriting the accepted Phase 7B packet.
 
 The owner accepted Phase 6U for engineering progression. Targeted preflight corrections are recorded in `docs/assessment/PHASE_7A_PREFLIGHT.md`. Phase 7A generated one Fieldnote complete blueprint at `docs/assessment/phase-7a/fieldnote-blueprint/`. Pass-1 independent review scored 78/100. The current 7A packet scored 80/100, met every dimension floor, and failed the 85/100 gate.
 
@@ -18,6 +20,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 7C implementation branch: `cursor/phase-7c-generalization-75df`
 - Phase 7C handoff branch: `cursor/phase-7c-handoff-2ae6`
 - Accepted Phase 7B product branch: `cursor/phase-7b-blueprint-2ae6` at `9af328c8c62cd56afefd315b66b99b03511fc707`
 - Phase 7A branch: `cursor/phase-7a-blueprint-2ae6`
@@ -69,6 +72,9 @@ Local Linux, Node v22.24.0, 20 Dec 2026, about 17:26 Europe/Rome. Tested commit 
 | 6R Checkpoint D Harbor | 73 | `docs/assessment/PHASE_6R_CHECKPOINT_D.md` |
 | 7A Fieldnote complete blueprint | 80 | `docs/assessment/PHASE_7A_COMMERCIAL_REVIEW.md` |
 | 7B Fieldnote complete blueprint | 89 | `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md` |
+| 7C Harbor Ledger complete blueprint | 88 | `docs/assessment/PHASE_7C_HARBOR_REVIEW.md` |
+| 7C Northline Goods complete blueprint | 86 | `docs/assessment/PHASE_7C_NORTHLINE_REVIEW.md` |
+| 7C Redcedar Freight unseen complete blueprint | 79 | `docs/assessment/PHASE_7C_REDCEDAR_REVIEW.md` |
 
 The earlier complete assessments remain rejected internal QA. The Phase 7B 89/100 score passed the numeric gate and is not commercial release approval. Playbook scores are recorded separately in the Phase 7C handoff and are not comparable to the 85 gate. `independent` is false.
 
@@ -111,7 +117,8 @@ The earlier complete assessments remain rejected internal QA. The Phase 7B 89/10
 - Independent human review of the remaining deep claims.
 - Unrestricted catalog backfill.
 - A commercially released Harbor, Northline Goods, or Fieldnote assessment.
-- Phase 7C rendering repairs, stronger AI recommendations, Harbor and Northline complete blueprints, an unseen-business benchmark, and a controlled human-customer pilot.
+- Owner review of Phase 7C. Redcedar remains below 85/100. Northline is not yet judged worth `$49`. A controlled human-customer pilot is recommended and not started.
+- Commercial release, deployment, live billing, and a public clarification questionnaire.
 
 ## Decisions
 
@@ -129,7 +136,7 @@ The earlier complete assessments remain rejected internal QA. The Phase 7B 89/10
 
 ## Next task
 
-A new coding session starts Phase 7C from `docs/assessment/PHASE_7C_HANDOFF.md` and `docs/assessment/PHASE_7C_START_PROMPT.md`. This closeout does not implement Phase 7C. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release customer reports. Do not merge without owner approval.
+Stop for owner review of `docs/assessment/PHASE_7C_RESULTS.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill. Do not release customer reports. Do not merge without owner approval.
 
 ## Checks
 

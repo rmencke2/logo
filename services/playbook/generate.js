@@ -21,6 +21,7 @@ const { buildDecisionRecord } = require('./decisionRecord');
 const { validatePlaybook } = require('./validate');
 const { generateToolkit } = require('./toolkit');
 const { renderMarkdown, renderHtml, assertParity } = require('./render');
+const { rewritePdfFileUrls } = require('../blueprint/pdf');
 
 const ROOT = path.join(__dirname, '..', '..');
 
@@ -36,7 +37,10 @@ function writePdf(htmlPath, pdfPath) {
     `--print-to-pdf=${pdfPath}`,
     `file://${path.resolve(htmlPath)}`,
   ], { timeout: 30000 });
-  if (fs.existsSync(pdfPath) && fs.statSync(pdfPath).size >= 8000) return { written: true, chrome_status: printed.status };
+  const rewrite = fs.existsSync(pdfPath) ? rewritePdfFileUrls(pdfPath, path.dirname(path.resolve(htmlPath))) : { rewritten: 0 };
+  if (fs.existsSync(pdfPath) && fs.statSync(pdfPath).size >= 8000) {
+    return { written: true, chrome_status: printed.status, rewritten_file_urls: rewrite.rewritten };
+  }
   return { written: false, reason: printed.error ? printed.error.message : `chrome status ${printed.status}` };
 }
 
@@ -91,6 +95,7 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
   const evidence = options.evidence || await collectEvidence(context.profile, opportunityId, {
     fetch: options.fetch !== false,
     timeoutMs: options.timeoutMs,
+    maxPages: options.maxPages,
   });
   const clarification = clarificationFor(context.profile, context.opportunity, evidence);
   const decision = buildDecisionRecord({ ...context, evidence });
@@ -116,7 +121,7 @@ async function generatePlaybook(rawProfile, opportunityId, options = {}) {
     spent += result.cost_usd || 0;
     calls.push({ stage: 'senior-advisor', cost_usd: result.cost_usd || 0, model: result.model, request_id: result.request_id, latency_ms: result.latency_ms || null });
     authored = result.json || {};
-    const advisorDir = opportunityId === 'supplier-bills' ? 'phase-6t' : opportunityId === 'sales-notes' ? 'phase-7b' : 'phase-6u';
+    const advisorDir = opportunityId === 'supplier-bills' ? 'phase-6t' : opportunityId === 'sales-notes' ? 'phase-7b' : opportunityId === 'shipment-status' ? 'phase-7c' : 'phase-6u';
     fs.mkdirSync(path.join(ROOT, 'docs', 'assessment', advisorDir), { recursive: true });
     const advisorPayload = {
       authored,
@@ -173,7 +178,8 @@ function finish(record, failures, meta) {
   } else {
     record.validation_failures = [];
     record.generic_fallback = false;
-    record.implementation_ready = record.recommendation_status !== 'insufficient_evidence';
+    const missingCapability = (meta.evidence?.pages || []).some((page) => page.refresh_failed && /help\.shipstation\.com/i.test(page.url || ''));
+    record.implementation_ready = record.recommendation_status !== 'insufficient_evidence' && !missingCapability;
   }
   const toolkit = generateToolkit(record);
   record.toolkit = { files: toolkit.files, delivery: 'toolkit/index.html beside the playbook HTML and PDF' };

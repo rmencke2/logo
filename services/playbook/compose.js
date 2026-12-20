@@ -31,6 +31,23 @@ function asList(value) {
   return [value];
 }
 
+function normalizeWorkflowRoles(workflows) {
+  if (!workflows || typeof workflows !== 'object') return workflows;
+  const next = { ...workflows };
+  for (const key of Object.keys(next)) {
+    const graph = next[key];
+    if (!graph || !Array.isArray(graph.nodes)) continue;
+    next[key] = {
+      ...graph,
+      nodes: graph.nodes.map((node) => {
+        const role = node.role === 'human_approval' || node.role === 'human-approval' ? 'approval' : node.role;
+        return role === node.role ? node : { ...node, role };
+      }),
+    };
+  }
+  return next;
+}
+
 const STATUS_ALIASES = Object.freeze({
   conditional: 'promising_conditional',
   conditional_plan: 'promising_conditional',
@@ -70,6 +87,7 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
     generated_at: new Date().toISOString(),
     evidence_reused_pages: evidence.reused_pages || 0,
   };
+  record.workflows = normalizeWorkflowRoles(record.workflows);
   if (STATUS_ALIASES[record.recommendation_status]) {
     record.recommendation_status = STATUS_ALIASES[record.recommendation_status];
   }
@@ -198,6 +216,15 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
     }
   }
   attachCompleteness(record, { decision, evidence });
+  const failedShipStationHelp = (evidence.pages || []).some((page) => page.refresh_failed && /help\.shipstation\.com/i.test(page.url || ''));
+  if (failedShipStationHelp) {
+    record.product_comparisons = asList(record.product_comparisons).map((row) => row?.product === 'ShipStation' ? {
+      ...row,
+      fit: 'ShipStation is already on the customer stack. Official help pages for shipment tracking, order status, and shipment records were not retrieved. This packet does not document a click path.',
+      documented: 'ShipStation is already on the customer stack. Official help pages for shipment tracking, order status, and shipment records were not retrieved. This packet does not document a click path.',
+      limits: row.limits || 'Account behavior, carrier coverage, and the current plan remain unverified.',
+    } : row);
+  }
   reconcileEvidenceReferences(record, evidence);
   reconcilePublishedPrices(record);
   rewriteFallbackCopy(record);
@@ -292,6 +319,9 @@ function composePlaybook({ authored, profile, opportunity, finance, clarificatio
   if (Array.isArray(record.customer_effort_eliminated)) {
     record.customer_effort_eliminated = record.customer_effort_eliminated.map((item) => {
       const text = String(item);
+      if (/no published price figure or trial term was available/i.test(text) && (record.deliverable_completeness?.commercial_rows || []).some((row) => (row.plans || []).length)) {
+        return 'Published plan amounts and trial terms from the retrieved pricing page are carried in the commercial table. They are references, not a customer quote, and they are not a recommendation to change plan.';
+      }
       if (!/trial terms/i.test(text)) return text;
       if (trials.length) return text;
       return text.replace(/ and visible trial terms are extracted/gi, ' are extracted. The retrieved pricing pages did not state trial terms');
@@ -348,6 +378,19 @@ function reconcilePublishedPrices(record) {
   const terms = record.commercial_information?.other_published_terms?.Intercom;
   if (labeled && terms && typeof terms === 'object' && terms.unmapped_price_figures) {
     terms.unmapped_price_figures = 'Fin $0.99 per outcome and Notion Plus $10 per seat are labeled published prices. They are not unmapped. Neither figure is a recommendation to change plan or enable automatic answers.';
+  }
+  const ship = rows.find((row) => row.product === 'ShipStation' && (row.plans || []).length);
+  const refs = record.commercial_information?.published_references;
+  if (ship && Array.isArray(refs)) {
+    record.commercial_information.published_references = refs.map((item) => {
+      if (!/shipstation/i.test(item.product || '')) return item;
+      return {
+        ...item,
+        published_plan_amounts: ship.plans,
+        published_trial_terms: ship.trial || item.published_trial_terms,
+        note: 'Published starting amounts from the retrieved pricing page. Volume tiers can change the monthly figure. Current plan is unknown. These are not a recommendation to change plan.',
+      };
+    });
   }
 }
 

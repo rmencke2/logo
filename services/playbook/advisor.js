@@ -27,6 +27,7 @@ const SYSTEM = [
   'If the opportunity is order status, keep status lookup, refunds, and order edits distinct. Do not invent an admin click path that the supplied pages do not document.',
   'If the opportunity is support drafts, keep article search, draft preparation, and sending distinct. Automatic customer replies stay off unless a supplied page documents a draft-only setting. Describe the AI-assisted target workflow separately from the first manual dry run and from the safety restrictions.',
   'If the opportunity is sales notes, keep conversation capture, note drafting, seller review, and seller save distinct. Do not invent a HubSpot click path, permission, or price that the supplied pages do not document. Describe how eligible conversation information becomes a structured CRM note draft that the salesperson can review, correct, and intentionally save.',
+  'If the opportunity is shipment status, keep status lookup, customer draft, and booking changes distinct. A person sends every customer email. Do not invent a tracking path, price, or capability that the supplied pages do not document. Describe the AI-assisted target separately from the improved manual baseline.',
   'Configuration guidance, checklist, pilot tests, measurement, go/no-go, and roadmap must be specific to this opportunity.',
   'Cite only supplied official URLs in the evidence ledger.',
   'Set implementation_ready true only if the customer can start the documented next action from this plan.',
