@@ -95,7 +95,7 @@ function readCase(raw, { evidence = [] } = {}) {
   const fingerprint = crypto.createHash('sha256').update(JSON.stringify([subject, raw.case_id || profile.id, facts, derived, context])).digest('hex');
   const owner = `the person responsible for ${workflow.function || 'this work'}`;
   return {
-    case_id: raw.case_id || profile.id, subject, fingerprint, synthetic: profile.synthetic === true, context, company_name: profile.company_name, forbidden: profile.forbidden || [], stack: context.software,
+    case_id: raw.case_id || profile.id, subject, binding, fingerprint, synthetic: profile.synthetic === true, context, company_name: profile.company_name, forbidden: profile.forbidden || [], stack: context.software,
     workflow_id: workflow.id, function: workflow.function || 'this work', facts, derived, observed, economics,
     words: { item, items: plural(item), an_item: `${/^[aeiou]/.test(item) ? 'an' : 'a'} ${item}` },
     owners: [...new Set([owner, ...notes.map((row) => `the ${row.source.replace(/^the /i, '')}`)])],

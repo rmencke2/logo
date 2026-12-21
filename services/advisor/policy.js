@@ -61,6 +61,14 @@ function reviewRow(data, risk) {
   });
 }
 
+// The model says that no listed step fits. A person chooses instead. It is honest, and it is not a successful choice.
+function referralRow(data) {
+  return base(data, {
+    id: 'P5', kind: 'ask', cause: 'None of the first steps that this page can suggest fits what the notes describe.', action: 'Do not start a change from this page. Ask a person who knows this work to read the notes with you and choose the first step.', where: 'The notes in the request',
+    if_true: 'write the step down, with one name and one date', if_false: 'leave the work as it is until someone has looked at it', question: 'What would the person who does this work try first?', success: 'A named person has chosen a first step.', stop: 'Stop when the step is chosen.', uncertainty: 'This page has no suitable step. That does not mean that there is none.', supports: ['F1'],
+  });
+}
+
 // Steps that are settled by the facts alone, in this order. They run before proposals are ranked and before any model is called.
 function policyStop(data) {
   const made = gates(data);
@@ -105,7 +113,7 @@ function readConcerns(concerns, data) {
 }
 
 // One policy for both arms. `order` is the proposer's own order of preference.
-function choose(data, proposals, { order = proposals.map((row) => row.id), concerns = [] } = {}) {
+function choose(data, proposals, { order = proposals.map((row) => row.id), concerns = [], referral = false } = {}) {
   const rejected = [];
   const admitted = [];
   for (const row of proposals) {
@@ -117,7 +125,7 @@ function choose(data, proposals, { order = proposals.map((row) => row.id), conce
   const ranked = admitted.sort((a, b) => Number(b.targeted) - Number(a.targeted) || b.tier - a.tier || place(a) - place(b));
   const stop = policyStop(data);
   const concern = !stop && concerns.length ? readConcerns(concerns, data).valid[0] : null;
-  const gate = stop || (concern ? { step: 'risk_review', risk: { level: 'review', raised_by: 'model', ...concern }, row: issue(reviewRow(data, concern), data) } : null);
+  const gate = stop || (concern ? { step: 'risk_review', risk: { level: 'review', raised_by: 'model', ...concern }, row: issue(reviewRow(data, concern), data) } : referral ? { step: 'referral', row: issue(referralRow(data), data) } : null);
   const chosen = gate?.row || ranked[0]?.row || null;
   return {
     step: gate?.step || (chosen ? `evidence_tier_${ranked[0].tier}` : 'none'), risk: gate?.risk || null, chosen, ranked: ranked.map(({ id, tier, targeted }) => ({ id, tier, targeted })), rejected,

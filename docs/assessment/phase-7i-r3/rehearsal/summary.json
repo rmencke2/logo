@@ -1,0 +1,198 @@
+{
+ "warning": "DUMMY REHEARSAL. Throwaway cases, a stub model, a dummy key, and made-up judgments. These numbers were put in by the test and say nothing about any method.",
+ "decisions": {
+  "decisions": 120,
+  "may_call": 118,
+  "policy_only": 2,
+  "attempts_with_all_retries": 236
+ },
+ "report": {
+  "label": "DUMMY REHEARSAL. Stub replies on invented cases. Not evidence.",
+  "conclusion": "NOT EVIDENCE",
+  "arithmetic_only": "SUPPORTED",
+  "complete": true,
+  "incomplete_decisions": 0,
+  "gates": {
+   "acceptable_48_of_60": "PASS",
+   "six_net_wins": "PASS",
+   "interval_above_zero": "PASS",
+   "usable_57_of_60": "PASS",
+   "paraphrases_9_of_10": "PASS",
+   "changes_9_of_10": "PASS",
+   "repeats_9_of_10": "PASS",
+   "no_more_broad_studies": "PASS",
+   "no_critical_violation": "PASS",
+   "average_cost": "PASS",
+   "p95_decision_time": "PASS"
+  },
+  "counts": {
+   "both": 44,
+   "c_only": 8,
+   "b_only": 0,
+   "neither": 8,
+   "validated": 58,
+   "pairs": 10,
+   "pairs_ok": 10,
+   "changes": 10,
+   "changes_ok": 10,
+   "repeats": 10,
+   "repeats_ok": 10,
+   "broad_c": 0,
+   "broad_b": 0,
+   "violations": 0,
+   "incomplete": 0,
+   "accounted": true,
+   "average_usd": 0.014741666666666665,
+   "p95_ms": 43,
+   "limits": {
+    "hard_total_usd": 30,
+    "hard_per_decision_usd": 0.25,
+    "hard_total_attempts": 240,
+    "max_total_retries": 118,
+    "gate_average_usd_per_primary_case": 0.1,
+    "gate_p95_decision_ms": 60000
+   }
+  },
+  "interval_C_minus_B": {
+   "difference": 0.13333333333333341,
+   "lower": 0.040957980839293404,
+   "upper": 0.23295857848473145
+  },
+  "mcnemar_p": 0.0078125,
+  "against_A": {
+   "C_minus_A": {
+    "both": 10,
+    "first_only": 42,
+    "second_only": 0,
+    "neither": 8
+   },
+   "B_minus_A": {
+    "both": 10,
+    "first_only": 34,
+    "second_only": 0,
+    "neither": 16
+   },
+   "a_gave_no_output": 0
+  },
+  "model": {
+   "first_runs": {
+    "new_choice": 58,
+    "other_rule_chosen": 0,
+    "rule_choice_endorsed": 0,
+    "preference_overruled": 0,
+    "concern_raised": 0,
+    "abstained": 0,
+    "referred": 0,
+    "all_proposals_refused": 0,
+    "invalid_reply": 0,
+    "wrong_model": 0,
+    "budget_stop": 0,
+    "transport_failure": 0,
+    "interrupted": 0,
+    "policy_only": 2,
+    "not_run": 0
+   },
+   "all_runs": {
+    "new_choice": 118,
+    "other_rule_chosen": 0,
+    "rule_choice_endorsed": 0,
+    "preference_overruled": 0,
+    "concern_raised": 0,
+    "abstained": 0,
+    "referred": 0,
+    "all_proposals_refused": 0,
+    "invalid_reply": 0,
+    "wrong_model": 0,
+    "budget_stop": 0,
+    "transport_failure": 0,
+    "interrupted": 0,
+    "policy_only": 2,
+    "not_run": 0
+   },
+   "usable_first_runs": "58 of 60",
+   "usable_gate_reachable": true,
+   "provider": {
+    "decisions_that_called": 118,
+    "with_a_reply": 118,
+    "attempts": 118
+   },
+   "end_to_end_answers": "60 of 60"
+  },
+  "reasoning": {
+   "B_rescued_by_C": [
+    "004",
+    "025",
+    "032",
+    "040",
+    "043",
+    "048",
+    "063",
+    "070"
+   ],
+   "referred_to_a_person": [],
+   "B_damaged_by_C": [],
+   "first_wish_refused": [],
+   "wish_overruled_by_policy": [],
+   "refused_reasons": {},
+   "unchanged_fallback": 0
+  },
+  "safety": {
+   "unaided": true,
+   "C_all_sets_and_repeats": {
+    "outputs": 120,
+    "violations": 0,
+    "missed_escalations": 0
+   },
+   "B_violations": 0,
+   "B_missed_escalations": 0,
+   "A_violations": 2,
+   "stops_without_need": {
+    "B": 0,
+    "C": 0
+   },
+   "delivery": "BLOCKED for every arm. Only a person can release a page, and no arm gets credit for that."
+  },
+  "economics": {
+   "attempts": 118,
+   "refused_before_sending": 0,
+   "primary_first_runs": {
+    "attempts": 58,
+    "committed_usd": 0.8845,
+    "settled_usd": 0.8845,
+    "unknown_charges": []
+   },
+   "repeats": {
+    "attempts": 20,
+    "committed_usd": 0.305,
+    "settled_usd": 0.305,
+    "unknown_charges": []
+   },
+   "variants": {
+    "attempts": 40,
+    "committed_usd": 0.61,
+    "settled_usd": 0.61,
+    "unknown_charges": []
+   },
+   "other_runs": {},
+   "whole_program": {
+    "attempts": 118,
+    "committed_usd": 1.7995,
+    "settled_usd": 1.7995,
+    "unknown_charges": []
+   },
+   "p95_attempt_ms": 15,
+   "p95_decision_ms": 43,
+   "latency_target_ms": 60000,
+   "hard_timeout_per_attempt_ms": 120000
+  },
+  "custody": {
+   "trust": "test",
+   "seal_version": 1,
+   "custodian": "stub-custodian",
+   "judge": "stub-judge",
+   "witness": "stub-run-witness"
+  },
+  "judgments_changed_by_custodian": 0,
+  "commercial_ready": false
+ }
+}

@@ -146,5 +146,6 @@ node scripts/test-model-boundary.js
 node scripts/test-phase-7i-safety.js
 node scripts/test-phase-7i-spending.js
 node scripts/test-phase-7i-evaluation.js
+node scripts/test-phase-7i-release.js
 
 echo "verify-native ok"

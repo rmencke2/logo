@@ -21,7 +21,7 @@ function requestSizes(settings) {
     .filter((item) => !policyStop(item.data)).map((item) => requestBody(buildRequest(item.data, proposeByRule(item.data)), settings).length).sort((a, b) => a - b);
 }
 
-function table({ settings = JSON.parse(fs.readFileSync(path.join(root, 'docs/assessment/phase-7i-r2/run-settings.json'), 'utf8')) } = {}) {
+function table({ settings = JSON.parse(fs.readFileSync(path.join(root, 'docs/assessment/phase-7i-r3/run-settings.json'), 'utf8')) } = {}) {
   const sizes = requestSizes(settings);
   const largest = sizes.at(-1);
   const typical = Math.round(sizes.reduce((sum, value) => sum + value, 0) / sizes.length);

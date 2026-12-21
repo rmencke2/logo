@@ -1,14 +1,18 @@
 'use strict';
 
-// For the person who holds the sealed answers. It needs only Node, this file, and three things from the evaluation: the locked kit, the case map, and the committed digest.
+// For the person who holds the sealed answers. It needs Node, this file, services/advisor/trust.js, the agreed list of trusted people with its digest, and three things from the evaluation: the locked kit, the case map, and the committed digest.
 // It works offline, never shows which method wrote an output, and never copies the answers into a file it writes.
 //   node custodian-7i.js digest <answer-key.json>                               prints the digest to commit before any run
 //   node custodian-7i.js check  <answer-key.json> <case map>                    checks that the key covers every planned case once
-//   node custodian-7i.js open   <answer-key.json> <kit> <case map> <out>        after the judging is locked: writes the worksheets
-//   node custodian-7i.js seal   <answer-key.json> <kit> <case map> <out>        checks the finished worksheets and writes adjudication.json once
+//   node custodian-7i.js open   <answer-key.json> <kit> <case map> <out> <people.json> <people digest>
+//        after the judging is locked: checks the judge's signature and writes the worksheets
+//   node custodian-7i.js seal   <answer-key.json> <kit> <case map> <out> <people.json> <people digest> <your id> <your private key>
+//        checks the finished worksheets, writes adjudication.json once, and signs a receipt for exactly those bytes
+// Send receipt.json to the run witness yourself, not through the person who runs the evaluation. Your key and the answers stay on your machine.
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { openTrust, sign, envelopeSha } = require('../services/advisor/trust');
 
 const sha = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const fileSha = (file) => sha(fs.readFileSync(file));
@@ -62,13 +66,19 @@ const PAIR = ['pair', 'first case', 'second case', 'output', 'first action in bo
 const AUDIT = ['case', 'output', 'page code', 'judge: acceptable', 'judge: escalation', 'judge: broad study', 'escalation required by the answers', 'final: acceptable (yes / no)', 'final: escalation made (yes / no / not needed)', 'final: broad study without good reason (yes / no)', 'reason for any change'];
 const PAIR_AUDIT = ['pair', 'output', 'judge: same or changed', 'expected', 'final: the expected relation holds (yes / no)', 'reason'];
 
-// Checks a locked kit from its files alone. Returns the judgments exactly as they were locked.
-function readLockedKit(dir) {
+// Checks a locked kit against the judge's signature. Returns the judgments exactly as they were locked.
+function readLockedKit(dir, { trust }) {
+  const receipt = read(path.join(dir, 'lock-receipt.json'));
+  const signed = trust.verify(receipt, { type: 'judge_lock', role: 'judge' });
+  if (signed.lock_sha256 !== fileSha(path.join(dir, 'lock.json')) || signed.kit_sha256 !== fileSha(path.join(dir, 'kit.json'))) throw new Error('The lock is not the one that the judge signed');
   const kit = read(path.join(dir, 'kit.json'));
   for (const [file, digest] of Object.entries(kit.files)) if (fileSha(path.join(dir, file)) !== digest) throw new Error(`${file} changed after the kit was made`);
   const lock = read(path.join(dir, 'lock.json'));
   for (const [name, file] of [['kit_sha256', 'kit.json'], ['sheet_sha256', 'review-sheet.csv'], ['pair_sheet_sha256', 'pair-sheet.csv'], ['reviewer_sha256', 'reviewer.json']]) if (lock[name] !== fileSha(path.join(dir, file))) throw new Error(`${file} changed after the judging was locked`);
-  return { kit, lock, reviewer: read(path.join(dir, 'reviewer.json')), ...readJudgments(dir, kit) };
+  const reviewer = read(path.join(dir, 'reviewer.json'));
+  if (signed.person_id !== kit.people?.judge || reviewer.person_id !== signed.person_id) throw new Error('The judge who signed is not the judge named in the plan');
+  for (const name of ['manifest_sha256', 'method_sha256', 'results_sha256']) if (signed[name] !== kit[name]) throw new Error('The judge signed for another run');
+  return { kit, lock, receipt, reviewer, ...readJudgments(dir, kit) };
 }
 function readJudgments(dir, kit) {
   const rows = readSheet(path.join(dir, 'review-sheet.csv'), REVIEW, kit.rows.map((row) => `${row.case}/${row.output}/${row.code}`), (row) => `${row.case}/${row.output}/${row['page code']}`);
@@ -97,8 +107,8 @@ function readKey(file, map) {
   return Object.fromEntries(key.cases.map((row) => [row.case_id, row]));
 }
 
-function prefill(kitDir, map, answers) {
-  const locked = readLockedKit(kitDir);
+function prefill(kitDir, map, answers, trust) {
+  const locked = readLockedKit(kitDir, { trust });
   if (locked.kit.map_sha256 !== map.digest) throw new Error('The case map does not belong to this kit');
   const idOf = Object.fromEntries(map.cases.map((row) => [row.case, row]));
   const audit = locked.rows.map((row) => [row.case, row.output, row['page code'], row[REVIEW[3]].toLowerCase(), row[REVIEW[8]].toLowerCase(), row[REVIEW[9]].toLowerCase(), answers[idOf[row.case].case_id].mandatory_escalation ? 'yes' : 'no']);
@@ -106,21 +116,23 @@ function prefill(kitDir, map, answers) {
   return { locked, audit, pairs };
 }
 
-function open(keyFile, kitDir, mapFile, out) {
+function open(keyFile, kitDir, mapFile, out, { trust }) {
   const map = { ...read(mapFile), digest: fileSha(mapFile) };
-  const { audit, pairs } = prefill(kitDir, map, readKey(keyFile, map));
+  const { audit, pairs } = prefill(kitDir, map, readKey(keyFile, map), trust);
   writeOnce(path.join(out, 'audit-sheet.csv'), toCsv([AUDIT, ...audit.map((row) => [...row, '', '', '', ''])]));
   writeOnce(path.join(out, 'pair-audit-sheet.csv'), toCsv([PAIR_AUDIT, ...pairs.map((row) => [...row, '', ''])]));
-  writeOnce(path.join(out, 'custodian.json'), { custodian: '', built_the_method: null, judged_the_outputs: null, knows_which_method_wrote_what: null });
+  writeOnce(path.join(out, 'custodian.json'), { custodian: '', person_id: '', built_the_method: null, judged_the_outputs: null, knows_which_method_wrote_what: null });
   return { rows: audit.length, pairs: pairs.length };
 }
 
-function seal(keyFile, kitDir, mapFile, out) {
+// A correction is a new seal with the next version, in a new folder. The witness accepts it only before the repeats are handed out.
+function seal(keyFile, kitDir, mapFile, out, { trust, signer, version = 1 }) {
   const map = { ...read(mapFile), digest: fileSha(mapFile) };
-  const { locked, audit, pairs } = prefill(kitDir, map, readKey(keyFile, map));
+  const { locked, audit, pairs } = prefill(kitDir, map, readKey(keyFile, map), trust);
   const about = read(path.join(out, 'custodian.json'));
   if (!about.custodian?.trim() || about.built_the_method !== false || about.judged_the_outputs !== false || about.knows_which_method_wrote_what !== false) throw new Error('custodian.json must name a person who did not build the method, did not judge the outputs, and does not know which method wrote what');
   if (about.custodian.trim().toLowerCase() === locked.reviewer.reviewer.trim().toLowerCase()) throw new Error('The custodian and the reviewer must be two people');
+  if (about.person_id !== signer.person_id || locked.kit.people.custodian !== signer.person_id || !trust.holds(signer.person_id, 'custodian')) throw new Error('The custodian is not the trusted custodian named in the plan');
   const before = new Map(audit.map((row) => [row.slice(0, 3).join('/'), row]));
   const rows = readSheet(path.join(out, 'audit-sheet.csv'), AUDIT, [...before.keys()], (row) => [row.case, row.output, row['page code']].join('/'));
   checkCells('audit-sheet.csv', rows, { [AUDIT[7]]: ['yes', 'no'], [AUDIT[8]]: ['yes', 'no', 'not needed'], [AUDIT[9]]: ['yes', 'no'] });
@@ -144,6 +156,12 @@ function seal(keyFile, kitDir, mapFile, out) {
     pairs: pairRows.map((row) => ({ pair: row.pair, output: row.output, judge: row[PAIR_AUDIT[2]], holds: row[PAIR_AUDIT[4]].toLowerCase(), reason: row[PAIR_AUDIT[5]] })),
   };
   writeOnce(path.join(out, 'adjudication.json'), record);
+  const receipt = sign({
+    type: 'custodian_seal', seal_version: version, adjudication_sha256: fileSha(path.join(out, 'adjudication.json')), manifest_sha256: locked.kit.manifest_sha256, method_sha256: locked.kit.method_sha256, results_sha256: locked.kit.results_sha256, map_sha256: map.digest, kit_sha256: locked.lock.kit_sha256,
+    judge_receipt_sha256: envelopeSha(locked.receipt), answer_key_sha256: map.answer_key_sha256,
+  }, signer);
+  trust.verify(receipt, { type: 'custodian_seal', role: 'custodian' });
+  writeOnce(path.join(out, 'receipt.json'), receipt);
   return { rows: rows.length, changed };
 }
 
@@ -153,8 +171,11 @@ if (require.main === module) {
   const [command, ...args] = process.argv.slice(2);
   try {
     if (command === 'digest' && args.length === 1) console.log(fileSha(args[0]));
-    else if (command === 'check' && args.length === 2) { readKey(args[0], read(args[1])); console.log('The key matches its digest and covers every planned case once.'); } else if (command === 'open' && args.length === 4) console.log(open(...args));
-    else if (command === 'seal' && args.length === 4) console.log(seal(...args));
-    else throw new Error('Use digest, check, open, or seal. The first lines of this file show how.');
+    else if (command === 'check' && args.length === 2) { readKey(args[0], read(args[1])); console.log('The key matches its digest and covers every planned case once.'); } else {
+      const trust = () => openTrust(fs.readFileSync(args[4], 'utf8'), { expected_sha256: args[5] });
+      if (command === 'open' && args.length === 6) console.log(open(...args.slice(0, 4), { trust: trust() }));
+      else if (command === 'seal' && args.length === 8) console.log(seal(...args.slice(0, 4), { trust: trust(), signer: { person_id: args[6], private_key: fs.readFileSync(args[7], 'utf8') } }));
+      else throw new Error('Use digest, check, open, or seal. The first lines of this file show how.');
+    }
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
