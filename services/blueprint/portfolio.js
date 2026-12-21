@@ -101,12 +101,20 @@ function fieldnotePortfolio(profile, options = {}) {
   });
 }
 
+// A confirmed reply workload already covers the "similar emails" hypothesis. Listing both counts the same work twice.
+const REPLY_WORKLOADS = new Set(['order-status', 'shipment-status', 'support-drafts']);
+
+function overlapsConfirmed(item, profile) {
+  return item.id === 'client-email-draft' && item.kind !== 'confirmed'
+    && (profile.workflows || []).some((workflow) => REPLY_WORKLOADS.has(workflow.id));
+}
+
 function portfolio(profile, options = {}) {
   if (isFieldnote(profile) && !options.forceGeneric) return fieldnotePortfolio(profile, options);
   const discovered = discoverOpportunities(profile);
   const detailedIds = new Set(options.detailedIds || (profile.workflows || []).map((item) => item.id));
   const playbooks = options.playbooks || {};
-  const items = (discovered.priority || []).map((item, index) => {
+  const items = (discovered.priority || []).filter((item) => !overlapsConfirmed(item, profile)).map((item, index) => {
     const workflow = (profile.workflows || []).find((entry) => entry.id === item.id);
     const confirmed = item.kind === 'confirmed' && workflow;
     const finance = confirmed ? playbookFinance(profile, item.id) : null;
@@ -132,7 +140,7 @@ function portfolio(profile, options = {}) {
         }
         : { weekly_labor_usd: null, base_monthly_capacity_usd: null, note: 'No hours or rate were stated. No value figure is invented.' },
       implementation_feasibility: playbook
-        ? `${playbook.recommendation_status || 'promising_conditional'}. Saved playbook evidence supports a conditional path. Account behavior is untested.`
+        ? 'Conditional. Official pages describe the path. Nobody has tested it on this account.'
         : confirmed
           ? 'Confirmed workload. Account behavior is untested. Keep the recommendation conditional.'
           : 'Not ready. Confirm whether the hypothesized workload exists before any pilot.',

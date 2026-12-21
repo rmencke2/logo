@@ -1,5 +1,7 @@
 'use strict';
 
+const { forbiddenActions, forbiddenNouns } = require('./scopedActions');
+
 function escapeHtml(value) {
   return String(value || '').replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -190,13 +192,41 @@ function checklist(record) {
     '',
     '## Restrictions',
     '',
-    ...(record.commercial_decision_record?.mandatory_compatibility_constraints || []).map((item) => `- [ ] ${item.product}: ${item.documented_restriction}`),
+    ...restrictionLines(record),
     '',
     '## Stop',
     '',
     `- [ ] ${record.strategy?.stop_condition || 'Stop if an unapproved consequential action occurs'}`,
     '',
   ].join('\n');
+}
+
+function scopedQuestions(record) {
+  const forbidden = record.customer_facts?.forbidden || record.business_opportunity?.forbidden;
+  if (opportunityKind(record) === 'documents') {
+    return [
+      '2. What happens to a sales invoice, paid receipt, duplicate, or wrong-company document?',
+      '3. Can automatic post, send, refund, or publish stay off?',
+    ];
+  }
+  if (record.opportunity_id === 'support-drafts') {
+    return [
+      '2. What happens to a refund request, a request that includes payment data, or a question with no approved article?',
+      '3. Can automatic send, refund, or customer reply stay off, and can payment data stay out of the prompt?',
+    ];
+  }
+  const others = (forbidden || []).filter((id) => id !== 'auto_send');
+  return [
+    `2. What happens to a missing record, an unknown status${others.length ? `, or a request to ${forbiddenActions(others)}` : ''}?`,
+    `3. Can these stay off: ${forbiddenNouns(forbidden?.length ? forbidden : ['auto_send'])}?`,
+  ];
+}
+
+function restrictionLines(record) {
+  const documented = (record.commercial_decision_record?.mandatory_compatibility_constraints || []).map((item) => `- [ ] ${item.product}: ${item.documented_restriction}`);
+  if (documented.length) return documented;
+  const nouns = forbiddenNouns(record.customer_facts?.forbidden);
+  return [`- [ ] ${nouns ? `Keep these off: ${nouns}.` : 'No restriction was documented. Record any found on the account.'}`];
 }
 
 function demoQuestions(record) {
@@ -214,20 +244,7 @@ function demoQuestions(record) {
     'Purpose: record account results during a supervised demonstration. A marketing claim is not an account result.',
     '',
     '1. Can the product complete the required capability after a person reviews the result?',
-    record.opportunity_id === 'order-status'
-      ? '2. What happens to a refund request, an order edit, a missing order, or an unknown tracking status?'
-      : record.opportunity_id === 'support-drafts'
-        ? '2. What happens to a refund request, a request that includes payment data, or a question with no approved article?'
-        : opportunityKind(record) === 'documents'
-          ? '2. What happens to a sales invoice, paid receipt, duplicate, or wrong-company document?'
-          : '2. What happens to a refund request, a missing record, or a request that includes forbidden data?',
-    record.opportunity_id === 'order-status'
-      ? '3. Can automatic send, refund, or order edit stay off?'
-      : record.opportunity_id === 'support-drafts'
-        ? '3. Can automatic send, refund, or customer reply stay off, and can payment data stay out of the prompt?'
-        : opportunityKind(record) === 'documents'
-          ? '3. Can automatic post, send, refund, or publish stay off?'
-          : '3. Can automatic send, refund, or customer reply stay off?',
+    ...scopedQuestions(record),
     opportunityKind(record) === 'documents'
       ? '4. Which plan or edition is required? Record any documented Simple Start or equivalent restriction.'
       : '4. Which plan or edition is required? Record any documented restriction from the retrieved pages.',

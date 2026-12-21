@@ -118,4 +118,7 @@ node scripts/test-webmcp-mcp-apps.js
 echo "== webmcp trust score =="
 node scripts/test-webmcp-trust-score.js
 
+echo "== assistant qualification =="
+node scripts/test-assistant-qualification.js
+
 echo "verify-native ok"

@@ -1,5 +1,8 @@
 'use strict';
 
+const { forbiddenNouns } = require('../playbook/scopedActions');
+const { blocksMarkdown, blocksHtml } = require('./blocks');
+
 function escapeHtml(value) {
   return String(value || '').replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -8,7 +11,9 @@ function escapeHtml(value) {
 
 function money(value) {
   if (value == null || Number.isNaN(Number(value))) return 'unknown';
-  return Number(value).toLocaleString('en-US');
+  // Planning figures are estimates. Cents on them would suggest precision that is not there.
+  const number = Number(value);
+  return (Math.abs(number) >= 100 ? Math.round(number) : number).toLocaleString('en-US');
 }
 
 function statusLabel(value) {
@@ -83,7 +88,7 @@ function list(items) {
 }
 
 function edgeLabel(edge) {
-  return edge?.condition || edge?.when || edge?.label || 'then';
+  return edge?.condition || edge?.when || edge?.label || '';
 }
 
 function directedWorkflow(graph) {
@@ -111,7 +116,7 @@ function directedWorkflow(graph) {
       html.push('<ul class="branches">');
       for (const edge of next) {
         const target = byId.get(edge.to);
-        const label = edgeLabel(edge);
+        const label = edgeLabel(edge) || 'Next';
         markdown.push(`  - ${label} → ${target?.label || edge.to}`);
         html.push(`<li><strong>${escapeHtml(label)}</strong> → ${escapeHtml(target?.label || edge.to)}</li>`);
       }
@@ -119,8 +124,9 @@ function directedWorkflow(graph) {
     } else {
       for (const edge of next) {
         const target = byId.get(edge.to);
-        markdown.push(`  → ${edgeLabel(edge)} → ${target?.label || edge.to}`);
-        html.push(`<div class="arrow">→ ${escapeHtml(edgeLabel(edge))} → ${escapeHtml(target?.label || edge.to)}</div>`);
+        const via = edgeLabel(edge) ? `${edgeLabel(edge)} → ` : '';
+        markdown.push(`  → ${via}${target?.label || edge.to}`);
+        html.push(`<div class="arrow">→ ${escapeHtml(via)}${escapeHtml(target?.label || edge.to)}</div>`);
       }
     }
     html.push('</li>');
@@ -182,6 +188,7 @@ function commercialTable(rows) {
 
 function architectureMarkdown(architecture) {
   if (!architecture) return '';
+  if (architecture.blocks) return blocksMarkdown(architecture.blocks);
   return `#### Target AI architecture
 
 - Preferred target technology: ${architecture.preferred_target_technology || 'unknown'}
@@ -201,6 +208,7 @@ ${architecture.researched_solution ? architecture.researched_solution.map((step)
 
 function architectureHtml(architecture) {
   if (!architecture) return '';
+  if (architecture.blocks) return blocksHtml(architecture.blocks);
   return `<h4>Target AI architecture</h4>
     <ul>
       <li>Preferred target technology: ${escapeHtml(architecture.preferred_target_technology || 'unknown')}</li>
@@ -365,9 +373,9 @@ ${record.playbooks.support_drafts?.exceptions?.responsible_sender || 'An authori
 ${list(record.playbooks.support_drafts?.exceptions?.restricted_case_handling)}
 ${list(record.playbooks.sales_notes?.exceptions?.restricted_case_handling)}`;
   }
-  const forbidden = (record.customer_facts?.forbidden || []).map((item) => item.replace(/_/g, ' ')).join(', ');
+  const forbidden = forbiddenNouns(record.customer_facts?.forbidden);
   const residency = record.customer_facts?.residency_required ? ` Required residency: ${record.customer_facts.residency_required}.` : '';
-  return `A person keeps every consequential action. Forbidden actions stay forbidden: ${forbidden || 'none stated'}.${residency} Do not purchase software from this blueprint. If account permissions or required residency cannot be established, keep the exercise offline or stay with the current manual process. Stop if an automatic send, refund, ledger post, order edit, or booking change appears.`;
+  return `A person keeps every consequential action. Forbidden actions stay forbidden: ${forbidden || 'none stated'}.${residency} Do not purchase software from this blueprint. If account permissions${residency ? ' or the required residency' : ''} cannot be established, keep the exercise offline or stay with the current manual process.${forbidden ? ` Stop if any of these appears: ${forbiddenNouns(record.customer_facts?.forbidden, 'or')}.` : ''}${record.security_notes ? `\n\n${list(record.security_notes)}` : ''}`;
 }
 
 function financeLaborNote(record) {
@@ -536,7 +544,7 @@ ${list(record.evidence_and_unresolved.unresolved)}
 
 Ask only unanswered questions. Users may skip. Do not invent answers.
 
-${(record.clarification?.questions || []).map((item) => `- ${item.question} (${item.impact})`).join('\n')}
+${(record.clarification?.questions || []).map((item) => `- ${item.question} (${String(item.impact || '').replace(/_/g, ' ')})`).join('\n')}
 
 ## Security and privacy
 
@@ -581,7 +589,7 @@ function renderHtml(record) {
       <div class="metrics">
         <div><span>Weekly labor</span><strong>$${money(finance.weekly_labor_usd)}</strong></div>
         <div><span>Base monthly capacity</span><strong>$${money(base.monthly_capacity_usd)}</strong></div>
-        <div><span>New software</span><strong>$0</strong></div>
+        <div><span>New software</span><strong>$${money(record.technology_strategy.budget.recommended_new_spend_monthly_usd)}</strong></div>
         <div><span>Cash savings</span><strong>Unknown</strong></div>
       </div>
     </section>
@@ -621,7 +629,7 @@ function renderHtml(record) {
       ['Opportunity', 'Weekly labor', 'Eligible workload', 'Base monthly capacity', 'Software', 'Implementation', 'Cash', 'Payback'],
       finance.pools.map((pool) => {
         const baseRow = (pool.recoverable_capacity || []).find((row) => row.id === 'base');
-        return [workflowTitle(pool.opportunity_id), `$${money(pool.weekly_labor_usd)}`, eligibleLabel(pool.eligible_workload?.status, pool), `$${money(baseRow?.monthly_usd)}`, '$0', 'Measure; hours not invented', 'Unknown', 'Not calculated'];
+        return [workflowTitle(pool.opportunity_id), `$${money(pool.weekly_labor_usd)}`, eligibleLabel(pool.eligible_workload?.status, pool), `$${money(baseRow?.monthly_usd)}`, `$${money(pool.incremental_software_monthly_usd)}`, 'Measure; hours not invented', 'Unknown', 'Not calculated'];
       }),
     )}
     ${htmlTable(
@@ -643,13 +651,13 @@ function renderHtml(record) {
     <h3>Success criteria</h3>
     ${htmlList(record.roadmap.success_criteria)}
     <h2>8. Downloadable toolkit</h2>
-    <p><a href="toolkit/index.html">Open the implementation toolkit</a> at <code>toolkit/index.html</code>. <a href="${escapeHtml(zipName(record))}">Download the offline toolkit bundle</a> at <code>${escapeHtml(zipName(record))}</code>.</p>
+    <p><a href="toolkit/index.html">Open the implementation toolkit</a> at <code>toolkit/index.html</code>. <a href="${escapeHtml(zipName(record))}">Download the offline toolkit bundle</a> at <code>${escapeHtml(zipName(record))}</code>. The toolkit includes prompts or templates, synthetic cases, configuration checklists, measurement templates, and go/no-go worksheets.</p>
     <h2>9. Relevant evidence and unresolved questions</h2>
     ${evidenceGroups(record).map(([title, items]) => `<h3>${escapeHtml(title)}</h3>${evidenceHtml(items)}`).join('')}
     ${htmlList(record.evidence_and_unresolved.unresolved)}
     <h2>Clarification still needed</h2>
     <p>Ask only unanswered questions. Users may skip. Do not invent answers.</p>
-    ${htmlList((record.clarification?.questions || []).map((item) => `${item.question} (${item.impact})`))}
+    ${htmlList((record.clarification?.questions || []).map((item) => `${item.question} (${String(item.impact || '').replace(/_/g, ' ')})`))}
     <h2>Security and privacy</h2>
     <p>${escapeHtml(securityMarkdown(record)).replace(/\n/g, '<br>')}</p>
     <h2>Sources and methodology</h2>
@@ -679,6 +687,8 @@ blockquote{margin:6px 0 0;padding:6px 10px;border-left:3px solid #d6d3d1;color:#
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.4;background:#f5efe6;border:1px solid #d6d3d1;padding:10px 12px}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0 20px}
 th,td{border:1px solid #d6d3d1;padding:6px 8px;vertical-align:top;text-align:left}
+td{overflow-wrap:anywhere}
+tr{break-inside:avoid}
 th{background:#f5efe6}
 a{color:#1d4ed8}
 @media (max-width:800px){.metrics,.cards,.workflow-grid,.roadmap{grid-template-columns:1fr}}

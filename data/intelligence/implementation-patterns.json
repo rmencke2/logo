@@ -90,6 +90,21 @@
       "configuration": ["match keys", "tolerance"],
       "validation_tests": ["No write-back without approval"],
       "success_metrics": ["unmatched count", "time to clear exceptions"]
+    },
+    {
+      "id": "approved-fields-draft",
+      "business_objective": "Draft a customer status reply from a few fields a person has checked, without giving the assistant access to customer systems.",
+      "trigger": "A customer asks for the status of an order or shipment.",
+      "inputs": ["retyped question without personal data", "status label", "event date when the wording needs one", "other-request flag", "reply language"],
+      "required_capabilities": ["draft_text", "human_approval"],
+      "steps": ["Match the request to one record", "Copy the approved fields", "Draft from approved wording or return NEEDS_CHECK", "Review against the record", "A person sends"],
+      "integration_requirements": ["No connector for the first pilot", "Assistant access to mail and files stays off"],
+      "human_approval": "A person approves the fields before drafting and sends every reply.",
+      "exceptions": ["Missing or conflicting status", "Status that needs a person", "Another request in the same message"],
+      "outputs": ["unsent reply", "NEEDS_CHECK with a reason"],
+      "configuration": ["status wording table", "assistant connector setting", "retention period", "data region when required"],
+      "validation_tests": ["An unlisted status never produces a customer statement", "A date or promise that was not supplied never appears", "A forbidden request goes to a person"],
+      "success_metrics": ["active minutes per case against a saved reply template", "unsupported statements caught in review", "share of NEEDS_CHECK results"]
     }
   ]
 }

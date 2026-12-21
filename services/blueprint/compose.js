@@ -10,6 +10,7 @@ const { technologyStrategy } = require('./technology');
 const { roadmap } = require('./roadmap');
 const { solutionArchitecture, preferredFromPlaybook } = require('./solution');
 const { clarificationForBlueprint } = require('./clarify');
+const { forbiddenNouns } = require('../playbook/scopedActions');
 
 function preferredFromPlaybookSafe(playbook) {
   return preferredFromPlaybook(playbook, playbook?.configuration_guidance?.documented_path?.product);
@@ -95,7 +96,7 @@ function loadSalesPlaybook() {
 }
 
 const EXCERPT_STOP = new Set(['this', 'that', 'with', 'from', 'your', 'have', 'will', 'into', 'then', 'than', 'when', 'what', 'which', 'their', 'about', 'after', 'before', 'using', 'used']);
-const EXCERPT_CHROME = /skip to (main )?content|start free trial|view demo|sign in|log in|cookie|all rights reserved|portugu[eê]s|fran[cç]ais|deutsch|search ⌘|hobby-abuse|copy for llm|written by |updated (this|last)|explore intuit|start for free|quickbookshelp|shopify protect|latest updates|all collections|knowledge base|documentation index|related articles|table of contents|outdated browser|no items found|last updated|available with any of the following|help center experience|disappointed reaction|meet the brands|discover what.?s new|user zone|register now|bestsellers|read the case study|watch video|get started free|navigation notes|learn more at the gmail help center/i;
+const EXCERPT_CHROME = /skip to (main )?content|developers hub getting started|case study|start free trial|view demo|sign in|log in|cookie|all rights reserved|portugu[eê]s|fran[cç]ais|deutsch|search ⌘|hobby-abuse|copy for llm|written by |updated (this|last)|explore intuit|start for free|quickbookshelp|shopify protect|latest updates|all collections|knowledge base|documentation index|related articles|table of contents|outdated browser|no items found|last updated|available with any of the following|help center experience|disappointed reaction|meet the brands|discover what.?s new|user zone|register now|bestsellers|read the case study|watch video|get started free|navigation notes|learn more at the gmail help center/i;
 
 function decodeEntities(value) {
   return String(value || '')
@@ -143,6 +144,8 @@ function readableExcerpt(value, claim) {
   if (/pric|plan/i.test(claim || '')) {
     const priced = text.match(/Starter starts at \$[0-9]+(?:\.[0-9]+)?\s*\/\s*month[\s\S]{0,80}?Standard starts at \$[0-9]+(?:\.[0-9]+)?\s*\/\s*month[\s\S]{0,80}?Premium starts at \$[0-9]+(?:\.[0-9]+)?\s*\/\s*month/i)
       || text.match(/\$\s*[0-9]+(?:\.[0-9]+)?\s*Per Month[\s\S]{0,90}?billed annually/i)
+      || text.match(/(?:Basic|Starter|Standard) \$[0-9]+(?:\.[0-9]+)? ?\/mo(?: \$[0-9]+(?:\.[0-9]+)? ?\/mo)?/)
+      || text.match(/\$\s*(?!1\b)[0-9]+(?:\.[0-9]+)?\s*\/\s*month/)
       || text.match(/\$\s*[0-9]+(?:\.[0-9]+)?\s*\/\s*month/);
     if (priced) return priced[0].replace(/\s+/g, ' ').trim().slice(0, 280);
   }
@@ -151,6 +154,7 @@ function readableExcerpt(value, claim) {
     .split(/[^a-z0-9]+/)
     .filter((word) => word.length > 3 && !EXCERPT_STOP.has(word));
   const lower = text.toLowerCase();
+  const aboutPrice = /pric|plan|seat|cost/i.test(claim || '');
   const prose = (sentence) => {
     const words = sentence.split(/\s+/).filter(Boolean);
     return sentence.length >= 50
@@ -174,6 +178,7 @@ function readableExcerpt(value, claim) {
     if (prose(cleaned)) score += 6;
     if (/\$\d/.test(cleaned) && /\/mo|month|seat|credit|plan|price/i.test(cleaned) && (hits > 0 || /pric|plan|seat/i.test(claim || ''))) score += 5;
     if (/pric|plan|seat/i.test(claim || '') && !/\/mo|month|seat|plan|price|credit/i.test(cleaned)) score -= 6;
+    if (!aboutPrice && /\$\d/.test(cleaned)) score -= 12;
     if (/automatically saves|per month|per seat|save note|orders page|click search|pay monthly|basic \$/i.test(cleaned)) score += 10;
     if (EXCERPT_CHROME.test(cleaned.slice(0, 90))) score -= 14;
     if (/(?:\b\d+\b.*){12,}/.test(cleaned)) score -= 12;
@@ -432,7 +437,7 @@ function chapterFromPlaybook(playbook, source, finance, opportunityId) {
     technology_strategy: playbook.strategy?.decision || '',
     implementation_path: playbook.strategy?.first_action || '',
     expected_outcome: base?.monthly_usd != null
-      ? `Base recoverable capacity is $${Number(base.monthly_usd).toLocaleString('en-US')} a month if the assisted target reduces eligible time. That figure is capacity, not cash, and it is not attributed to the improved manual baseline.`
+      ? `Base recoverable capacity is $${Math.round(base.monthly_usd).toLocaleString('en-US')} a month if the assisted target reduces eligible time. That figure is capacity, not cash, and it is not attributed to the improved manual baseline.`
       : 'Capacity is unknown until hours and rate are stated.',
     excluded: playbook.business_opportunity?.out_of_scope || [],
   });
@@ -627,7 +632,7 @@ function composeGeneric({ profile: rawProfile, narrative }) {
       };
     }
     if (/person keeps the consequential action/i.test(chapter.human_gate || '')) {
-      const forbidden = (profile.forbidden || []).map((item) => String(item).replace(/_/g, ' ')).join(', ');
+      const forbidden = forbiddenNouns(profile.forbidden);
       chapter.human_gate = `A person keeps the consequential action.${forbidden ? ` Forbidden actions stay forbidden: ${forbidden}.` : ''}`;
     }
     const incumbents = (playbook.product_comparisons || [])

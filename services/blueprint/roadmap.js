@@ -126,7 +126,7 @@ function roadmap(profile, portfolioItems = [], playbooks = {}) {
     days_61_90: bucket.days_61_90,
     dependencies: [
       'Dry run before any assisted experiment.',
-      'Held hypotheses stay behind customer confirmation.',
+      ...(held.length ? ['Held hypotheses stay behind customer confirmation.'] : []),
       'No purchase decision in this blueprint.',
     ],
     roles: [

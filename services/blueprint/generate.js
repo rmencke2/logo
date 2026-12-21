@@ -125,7 +125,7 @@ function writeBlueprint(outDir, result) {
   const htmlPath = path.join(outDir, `${stem}.html`);
   fs.writeFileSync(htmlPath, result.html);
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(result.manifest, null, 2));
-  fs.writeFileSync(path.join(outDir, 'sales-evidence.json'), JSON.stringify(result.salesEvidence, null, 2));
+  fs.writeFileSync(path.join(outDir, result.evidenceArchive ? 'evidence-archive.json' : 'sales-evidence.json'), JSON.stringify(result.evidenceArchive || result.salesEvidence, null, 2));
   fs.writeFileSync(path.join(outDir, 'evidence-ledger.json'), JSON.stringify({
     support: result.record.evidence_and_unresolved.support_sources || null,
     sales_notes: result.record.evidence_and_unresolved.sales_sources || null,
@@ -142,7 +142,9 @@ function writeBlueprint(outDir, result) {
   if (!fs.existsSync(zipPath)) {
     require('child_process').spawnSync('python3', ['-c', 'import os,zipfile,sys\nzip_path=sys.argv[1]\narchive=zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED)\n[archive.write(os.path.join("toolkit", name), os.path.join("toolkit", name)) for name in sorted(os.listdir("toolkit"))]\narchive.close()', path.basename(zipPath)], { cwd: outDir });
   }
-  const pdf = writeCustomerPdf(htmlPath, path.join(outDir, `${stem}.pdf`));
+  const pdf = result.skipPdf
+    ? { written: false, reason: 'PDF printing was skipped for this run.' }
+    : writeCustomerPdf(htmlPath, path.join(outDir, `${stem}.pdf`));
   return { stem, pdf, htmlPath, zipPath };
 }
 

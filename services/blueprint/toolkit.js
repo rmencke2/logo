@@ -2,16 +2,24 @@
 
 const fs = require('fs');
 const path = require('path');
+const { generateToolkit } = require('../playbook/toolkit');
 
-function copyToolkit(dir, prefix, files) {
-  if (!dir || !fs.existsSync(dir)) return;
-  for (const name of fs.readdirSync(dir)) {
-    if (name === 'index.html') continue;
-    files[`${prefix}${name}`] = fs.readFileSync(path.join(dir, name), 'utf8')
-      .replace(/href="([^"]+)"/g, (match, href) => {
-        if (/^(https?:|mailto:|#)/i.test(href) || href.startsWith(prefix)) return match;
-        return `href="${prefix}${href}"`;
-      });
+function addPrefixed(name, body, prefix, files) {
+  files[`${prefix}${name}`] = body.replace(/href="([^"]+)"/g, (match, href) => {
+    if (/^(https?:|mailto:|#)/i.test(href) || href.startsWith(prefix)) return match;
+    return `href="${prefix}${href}"`;
+  });
+}
+
+function copyToolkit(source, files) {
+  // Rebuilding from the saved playbook picks up generator fixes that the saved files predate.
+  if (source.regenerate) {
+    for (const asset of generateToolkit(JSON.parse(fs.readFileSync(source.packet, 'utf8'))).assets) addPrefixed(asset.file, asset.body, source.prefix, files);
+    return;
+  }
+  if (!source.toolkit || !fs.existsSync(source.toolkit)) return;
+  for (const name of fs.readdirSync(source.toolkit)) {
+    if (name !== 'index.html') addPrefixed(name, fs.readFileSync(path.join(source.toolkit, name), 'utf8'), source.prefix, files);
   }
 }
 
@@ -69,6 +77,7 @@ Open combined-measurement.csv for the log. Synthetic example rows are labeled an
 Recommended stack: ${record.technology_strategy.coherent_stack}
 
 ${(record.customer_facts?.stack || []).map((name) => `- [ ] Current ${name} plan recorded`).join('\n')}
+${(record.solution_architect?.decisions || []).map((item) => `- [ ] ${item}`).join('\n')}
 - [ ] No new software purchased
 - [ ] Production remains unauthorized
 - [ ] Purchase remains unauthorized
@@ -104,7 +113,7 @@ Sales-note expansion stays behind the saved playbook gate: seller-verified saves
 `;
   }
   for (const source of sources) {
-    copyToolkit(source.toolkit, source.prefix, files);
+    copyToolkit(source, files);
   }
   if (files['support-measurement-worksheet.csv'] && !/SYN-SUP-001/.test(files['support-measurement-worksheet.csv'])) {
     files['support-measurement-worksheet.csv'] = files['support-measurement-worksheet.csv'].replace(
@@ -124,7 +133,7 @@ Sales-note expansion stays behind the saved playbook gate: seller-verified saves
     const architect = record.solution_architect;
     files['ai-draft-prompt.md'] = `# Drafting prompt
 
-This prompt is a hypothesis for a staff-operated assistant. Paste only the approved fields. Do not paste payment data, other orders, or credentials.
+This prompt is a hypothesis for a staff-operated assistant. Paste only the approved fields. Do not paste customer names, contact details, payment data, or credentials.
 
 ${architect.prompt}
 `;
@@ -146,6 +155,7 @@ ${(architect.safeguards || []).map((item) => `- ${item}`).join('\n')}
 
 Purchase authorized: no. Production authorized: no.
 `;
+    Object.assign(files, architect.toolkit_files || {});
   }
   const markdownNames = Object.keys(files).filter((name) => name.endsWith('.md') && !name.includes('/'));
   for (const name of markdownNames) {

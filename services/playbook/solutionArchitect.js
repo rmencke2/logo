@@ -19,7 +19,7 @@ const SYSTEM = [
   'Do not treat label creation as confirmed shipment progress.',
   'A missing capability in one product does not forbid a multi-component design.',
   'A general-purpose assistant may draft only from fields a person has already approved. It is not assumed safe for other customer data.',
-  'A person sends every customer message. Refunds, order edits, and booking changes stay forbidden.',
+  'A person sends every customer message. Every action in profile.forbidden stays forbidden. Do not name forbidden actions the profile does not list.',
   'Do not replace the AI step with a manual writing instruction.',
   'Keep the supplied finance figures. Capacity is not cash. Do not claim a new savings number.',
   'Set preferred_for_first_pilot true on exactly one architecture, the simplest design that still gives the team a usable AI draft.',
@@ -89,11 +89,38 @@ function guardPrompt(prompt, kind) {
   return { text, notes };
 }
 
-function classifyComponent(component, blob, opportunityId) {
+// A named, documented assistant or lookup system replaces the generic wording. It is still not account proof.
+function qualifiedComponent(component, joined, evidence) {
+  const option = evidence.qualification?.options.find((item) => item.id === evidence.qualification.preferred_id);
+  const system = evidence.statusSystem;
+  if (option && /assistant|general-purpose/.test(joined) && !/sidekick|magic/.test(joined)) {
+    return {
+      ...component,
+      supplier: `${option.product} on ${option.plan}`,
+      status: 'documented_not_tested',
+      basis: `Official pages document drafting, plan terms, and data handling for ${option.product}. This customer's edition and settings are unknown.`,
+      blocks_component: false,
+    };
+  }
+  if (system && joined.includes(system.name.toLowerCase()) && !/api|v2|flow|connector|sidekick/.test(joined)) {
+    return {
+      ...component,
+      supplier: system.name,
+      status: 'documented_not_tested',
+      basis: `An official page describes the ${system.record} status a person can read in ${system.name}. This account has not been checked.`,
+      blocks_component: false,
+    };
+  }
+  return null;
+}
+
+function classifyComponent(component, blob, opportunityId, evidence = {}) {
   const capability = asText(component.capability);
   const supplier = asText(component.supplier);
   const componentName = asText(component.component);
   const joined = `${componentName} ${capability} ${supplier}`.toLowerCase();
+  const qualified = qualifiedComponent({ component: componentName, capability }, joined, evidence);
+  if (qualified) return qualified;
   if ((/general-purpose|assistant/.test(supplier.toLowerCase()) || /general-purpose assistant/.test(joined)) && !/sidekick|shipstation/.test(supplier.toLowerCase())) {
     return {
       component: componentName,
@@ -110,7 +137,7 @@ function classifyComponent(component, blob, opportunityId) {
       capability,
       supplier,
       status: 'architectural_assumption',
-      basis: 'A person supplies this fact. No vendor page is required for the person to copy a value they already opened.',
+      basis: 'A person does this step. The assistant has no access to it.',
       blocks_component: false,
     };
   }
@@ -200,7 +227,7 @@ function normalizeArchitectures(raw, opportunityId) {
 function verifyArchitectures(normalized, evidence, opportunityId) {
   const blob = evidenceBlob(evidence);
   const architectures = normalized.architectures.map((architecture) => {
-    const checks = architecture.component_capabilities.map((component) => classifyComponent(component, blob, opportunityId));
+    const checks = architecture.component_capabilities.map((component) => classifyComponent(component, blob, opportunityId, evidence));
     const guarded = guardPrompt(architecture.prompt, opportunityId);
     const covered = new Set();
     for (const check of checks) {

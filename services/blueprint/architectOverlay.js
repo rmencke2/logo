@@ -1,6 +1,7 @@
 'use strict';
 
 const { commercialAcceptance } = require('./commercialAcceptance');
+const { forbiddenNouns, scopeSentences } = require('../playbook/scopedActions');
 
 function workflowGraph(preferred, opportunityId) {
   const lookup = opportunityId === 'shipment-status'
@@ -15,7 +16,7 @@ function workflowGraph(preferred, opportunityId) {
       { id: 'stop', role: 'exception', label: 'Stop. Ask a person to resolve the mismatch. Do not guess.' },
       { id: 'draft', role: 'action', label: draft },
       { id: 'approve', role: 'approval', label: preferred.human_approval || 'A person reviews the draft and sends it.' },
-      { id: 'done', role: 'outcome', label: preferred.business_outcome || 'The customer receives a reviewed reply.' },
+      { id: 'done', role: 'outcome', label: 'The customer receives a reply that a person checked and sent.' },
     ],
     edges: [
       { from: 'trigger', to: 'lookup' },
@@ -33,11 +34,12 @@ function applyArchitectOverlay(record, packet) {
   const chapterKey = Object.keys(record.playbooks || {}).find((key) => record.playbooks[key]?.solution_architecture);
   const chapter = chapterKey ? record.playbooks[chapterKey] : null;
   if (!chapter || !preferred) return record;
+  const forbidden = record.customer_facts?.forbidden || [];
+  const boundary = scopeSentences(preferred.security_boundary, forbidden);
   const safeguards = [
-    preferred.security_boundary,
+    boundary,
     'Paste only the approved fields. A general-purpose assistant is not verified as safe for other customer data.',
-    'A person sends the message. Refunds, order edits, and booking changes stay off.',
-    ...preferred.prompt_adjustments || [],
+    `A person sends the message.${forbidden.length ? ` These stay off: ${forbiddenNouns(forbidden)}.` : ''}`,
   ].filter(Boolean);
   const architecture = chapter.solution_architecture;
   Object.assign(architecture, {
@@ -46,7 +48,7 @@ function applyArchitectOverlay(record, packet) {
     conditional_implementation_eligibility: 'Usable as a supervised pilot only. Components marked conditional or missing evidence are not verified product capabilities.',
     model_role: preferred.ai_responsibility,
     human_controls: preferred.human_approval,
-    excluded_data: [preferred.security_boundary, ...(architecture.excluded_data || [])].filter(Boolean),
+    excluded_data: [boundary, ...(architecture.excluded_data || [])].filter(Boolean),
     immediate_pilot_actions: preferred.pilot_steps.slice(0, 4),
     implementation_prompt: preferred.prompt,
     synthetic_example: preferred.synthetic_example,
@@ -55,7 +57,7 @@ function applyArchitectOverlay(record, packet) {
     cost_statement: preferred.commercial,
     strategy_comparison: packet.architectures.map((item) => ({
       strategy: item.strategy_family,
-      finding: `${item.usable ? 'Usable hypothesis' : 'Not usable'}. ${item.ai_responsibility} Complexity: ${item.complexity}.`,
+      finding: `${item.usable ? 'Hypothesis, not tested' : 'Not usable'}. ${item.ai_responsibility} Complexity: ${item.complexity}.`,
     })),
     researched_solution: [
       `Business outcome: ${preferred.business_outcome}`,
@@ -63,7 +65,7 @@ function applyArchitectOverlay(record, packet) {
       `Inputs: ${preferred.inputs.join('; ')}`,
       `Outputs: ${preferred.outputs.join('; ')}`,
       `Integration: ${preferred.integration || 'No new integration is required for the first pilot.'}`,
-      `Security boundary: ${preferred.security_boundary}`,
+      `Security boundary: ${boundary}`,
     ],
     eligibility_test: (preferred.claims_requiring_research || []).join(' '),
     production_authorized: false,
@@ -88,7 +90,7 @@ function applyArchitectOverlay(record, packet) {
     architectures: packet.architectures.map((item) => ({
       id: item.id,
       strategy_family: item.strategy_family,
-      usable: item.usable,
+      design_status: item.usable ? 'hypothesis_not_tested' : 'not_usable',
       complexity: item.complexity,
     })),
   };
