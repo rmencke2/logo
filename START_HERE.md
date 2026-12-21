@@ -1,6 +1,6 @@
 # Start here
 
-Current assessment experiment: `docs/assessment/PHASE_7E_DECISION.md`. The Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`.
+Current assessment experiment: `docs/assessment/PHASE_7F_RESULTS.md`, stopped for owner review. Reviewer handoff: `docs/assessment/PHASE_7F_REVIEWER_HANDOFF.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. The Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`.
 
 That file is the entry point for a new coding session. It records the branch stack, exact baseline commit, pull requests, what is implemented, what is independently validated, frozen benchmarks, remaining deficiencies, approved Phase 7C direction, costs, and the commands re-run for this closeout.
 
@@ -21,7 +21,7 @@ The executable start prompt is `docs/assessment/PHASE_7C_START_PROMPT.md`.
 11. `docs/assessment/QUALITY_STANDARDS.md`
 12. `docs/assessment/COMMERCIAL_RUBRIC.md`
 
-Phase 7E stopped for owner review. Fieldnote remains 89/100 and Harbor remains 88/100. The solution-architect Northline packet scored 84/100 and Redcedar scored 81/100. Northline was judged to make $49 of preparation plausible. Redcedar was not. Neither passed the 85 gate. Commercial release is not approved. Do not deploy. Do not enable `LIVE_BILLING`. Do not merge without owner approval. Read `docs/assessment/PHASE_7E_RESULTS.md`.
+Phase 7F revised the Northline and Redcedar packets on local branch `resume/phase-7f` and stopped for owner review. They have not been scored. Phase 7E results follow. Phase 7E stopped for owner review. Fieldnote remains 89/100 and Harbor remains 88/100. The solution-architect Northline packet scored 84/100 and Redcedar scored 81/100. Northline was judged to make $49 of preparation plausible. Redcedar was not. Neither passed the 85 gate. Commercial release is not approved. Do not deploy. Do not enable `LIVE_BILLING`. Do not merge without owner approval. Read `docs/assessment/PHASE_7E_RESULTS.md`.
 
 ## Current base
 

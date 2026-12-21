@@ -1,6 +1,33 @@
 # Status is not "done" without an independent review.
-# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7E owner-review stop. Commercial release is not approved.
+# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7F owner-review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-7F
+    title: Qualify general-purpose AI assistants from official evidence and revise Northline and Redcedar
+    depends_on: [PHASE-7E]
+    owner: lead
+    status: review
+    acceptance:
+      - Every assistant claim quotes a stored official passage
+      - Capability, plan, account, data terms, residency, and production approval stay separate
+      - Both packets name an assistant, a price, a fallback, and the open decisions
+      - Application-model spend is $0
+      - Fieldnote and Harbor stay byte-identical
+      - The $49 price and the 85/100 gate stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7F_RESULTS.md
+      - docs/assessment/PHASE_7F_REGRESSION.md
+      - docs/assessment/PHASE_7F_REVIEWER_HANDOFF.md
+      - docs/assessment/phase-7f/northline-goods-blueprint/
+      - docs/assessment/phase-7f/redcedar-freight-blueprint/
+    blockers:
+      - PDFs are not printed or checked
+      - Independent review and owner review
+      - Nine native suites need Node 22, installed packages, or network access
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not deploy, enable billing, or release customer reports.
+
   - id: PHASE-7E
     title: Design AI solution hypotheses and verify them against existing evidence
     depends_on: [PHASE-7D]
