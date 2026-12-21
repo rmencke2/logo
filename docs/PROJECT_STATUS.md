@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 21 Dec 2026 (Europe/Rome). Current experiment: `docs/assessment/PHASE_7I_RESULTS.md`. Phase 7H results: `docs/assessment/PHASE_7H_RESULTS.md`. Phase 7G results: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F results: `docs/assessment/PHASE_7F_RESULTS.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
+Updated: 21 Dec 2026 (Europe/Rome). Current work: `docs/assessment/PHASE_7I_R2_RESULTS.md`. First Phase 7I results: `docs/assessment/PHASE_7I_RESULTS.md`. Phase 7H results: `docs/assessment/PHASE_7H_RESULTS.md`. Phase 7G results: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F results: `docs/assessment/PHASE_7F_RESULTS.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
 
 ## Current milestone
+
+The Phase 7I correction makes judging, inputs, and spending fail closed, and a model can no longer write page text. The risk check passes its fixed set and found 0 of 20 new, indirectly worded dangers, so no arm may reach customers without a person checking for risk. No model has run and spend is $0. Next: independent offline review.
 
 Phase 7I asks if a language model improves the first business decision over strong rules. The rules, the gated model arm, and the blinded evaluation tools are built and frozen. No model has run and spend is $0, so the question is open. The rules found the cause in 2 of 12 indirectly worded businesses and missed one safety risk. The Phase 7H review findings are closed. Next: owner approval of a model and a ceiling, an independent case author, and an independent reviewer.
 
@@ -36,6 +38,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 7I correction branch: `resume/phase-7i-r2`, local only, based on `8d7cedd2`
 - Phase 7I branch: `resume/phase-7i`, local only, based on `23206301`
 - Phase 7H branch: `resume/phase-7h`, local only, based on `534dc068`
 - Phase 7G branch: `resume/phase-7g`, local only, based on `656d1009`

@@ -1,6 +1,32 @@
 # Status is not "done" without an independent review.
-# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7I owner-review stop. Commercial release is not approved.
+# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7I correction review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-7I-R2
+    title: Close the Phase 7I review findings offline, before any model run
+    depends_on: [PHASE-7I]
+    owner: lead
+    status: review
+    acceptance:
+      - The amendment and the failing checks are saved before any fix
+      - Every required escalation in the fixed matrix is made, and no provider is called for it
+      - An incomplete, altered, or swapped review cannot be scored
+      - No call is possible without a complete approval that fits the whole plan at worst price
+      - Any changed dependency blocks a run
+    evidence:
+      - docs/assessment/PHASE_7I_R2_AMENDMENT.md
+      - docs/assessment/PHASE_7I_R2_RESULTS.md
+      - docs/assessment/PHASE_7I_R2_SPENDING.md
+      - docs/assessment/PHASE_7I_R2_HANDOFF.md
+      - docs/assessment/phase-7i-r2/
+    blockers:
+      - The risk check found 0 of 20 new indirectly worded dangers
+      - The owner must decide on the 57 of 60 rule, the model, verified rates, and limits
+      - Independent review, a custodian, and a blinded reviewer need other people
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      No live run is approved. Do not connect the advisor to customer reports.
+
   - id: PHASE-7I
     title: Test if model reasoning improves the first business decision over strong rules
     depends_on: [PHASE-7H]
