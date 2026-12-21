@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 21 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_7D_HANDOFF.md`. Phase 7C handoff remains `docs/assessment/PHASE_7C_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
+Updated: 21 Dec 2026 (Europe/Rome). Current experiment: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
 
 ## Current milestone
+
+Phase 7E ran one solution-architect experiment for Northline and one for Redcedar, then stopped for owner review. The designs are hypotheses. Combined model spend was `$0.1400` against a `$10` ceiling. Fieldnote and Harbor remain frozen. The `$49` price and the 85/100 gate are unchanged.
 
 Phase 7D completed one bounded repair cycle and stopped for owner review. Northline and Redcedar packets are under `docs/assessment/phase-7d/`. Official retrieval did not qualify an AI drafting product for either company. Commercial acceptance is separate from the numeric gate and is not met. Fieldnote and Harbor remain frozen. The `$49` price and the 85/100 gate are unchanged. Do not deploy or enable billing.
 
@@ -22,6 +24,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 7E experiment branch: `cursor/phase-7e-solution-architecture-75df`
 - Phase 7D repair branch: `cursor/phase-7d-solution-completeness-75df`
 - Phase 7C implementation branch: `cursor/phase-7c-generalization-75df`
 - Phase 7C handoff branch: `cursor/phase-7c-handoff-2ae6`

@@ -120,6 +120,33 @@ Sales-note expansion stays behind the saved playbook gate: seller-verified saves
     );
     files['support-measurement-worksheet.csv'] = `# Instructions: replace the synthetic example rows with live pilot rows. Keep one row per case.\n${files['support-measurement-worksheet.csv']}`;
   }
+  if (record.solution_architect?.prompt) {
+    const architect = record.solution_architect;
+    files['ai-draft-prompt.md'] = `# Drafting prompt
+
+This prompt is a hypothesis for a staff-operated assistant. Paste only the approved fields. Do not paste payment data, other orders, or credentials.
+
+${architect.prompt}
+`;
+    files['ai-draft-example.md'] = `# Synthetic example
+
+This example is synthetic. It is not a customer record.
+
+## Input
+
+${architect.example?.input || ''}
+
+## Output
+
+${architect.example?.output || ''}
+`;
+    files['ai-draft-safeguards.md'] = `# Safeguards
+
+${(architect.safeguards || []).map((item) => `- ${item}`).join('\n')}
+
+Purchase authorized: no. Production authorized: no.
+`;
+  }
   const markdownNames = Object.keys(files).filter((name) => name.endsWith('.md') && !name.includes('/'));
   for (const name of markdownNames) {
     if (name.startsWith('support-') || name.startsWith('sales-') || name.startsWith('bills-') || name.startsWith('status-') || name.startsWith('ship-')) continue;

@@ -1,0 +1,1372 @@
+{
+  "schema_version": "blueprint-1",
+  "company_name": "Northline Goods",
+  "synthetic_profile": true,
+  "purchase_authorized": false,
+  "commercial_release_approved": false,
+  "price_usd": 49,
+  "selection": {
+    "business": "Northline Goods",
+    "reason": "Complete blueprint composed from the saved playbook and the confirmed profile facts."
+  },
+  "customer_facts": {
+    "company_name": "Northline Goods",
+    "industry": "ecommerce",
+    "people": 50,
+    "region": "EU",
+    "technical": "ops",
+    "budget_monthly_usd": 800,
+    "horizon_days": 60,
+    "goals": [
+      "Answer order status without an agent that edits orders"
+    ],
+    "business_model": "Online store with a small support team.",
+    "software_spend_monthly_usd": null,
+    "stack": [
+      "Shopify",
+      "Klaviyo",
+      "Gmail",
+      "Google Sheet"
+    ],
+    "forbidden": [
+      "auto_refund",
+      "auto_order_edit",
+      "auto_send"
+    ],
+    "workflows": [
+      {
+        "id": "order-status",
+        "function": "support",
+        "statement": "Four support people spend 12 hours a week on order-status tickets.",
+        "people": 4,
+        "hours_per_week": 12,
+        "hours_are_total": true,
+        "hourly_rate_usd": 28,
+        "volume": "about 400 tickets a month",
+        "human_gate": "no_refund_no_order_edit",
+        "overlap_group": null
+      }
+    ],
+    "residency_required": "EU"
+  },
+  "executive_decision_summary": "The first pilot is a hypothesis: Turn a small set of status fields already checked and approved by a support person into a customer-facing draft. Give the four-person support team a usable first draft for routine order-status replies without connecting an assistant to Shopify or Gmail. Verified facts, conditional components, and missing evidence are separated in the capability table. This is not a verified product recommendation. Buy nothing. Production and purchase stay unauthorized. Combined base recoverable capacity is $582. That figure is capacity, not cash.",
+  "business_assessment_and_readiness": {
+    "summary": "Northline Goods is a 50-person EU ecommerce business. Online store with a small support team. Stack: Shopify, Klaviyo, Gmail, Google Sheet. Four support people spend 12 hours a week on order-status tickets. Stated volume: about 400 tickets a month. Required residency: EU. Technical capacity: ops. New-software ceiling: $800. Horizon: 60 days. Current software spend and current plans are unknown.",
+    "readiness": {
+      "dimensions": {
+        "business": 2,
+        "technology": 1,
+        "data": 1,
+        "employee": 1,
+        "resources": 2,
+        "security": 2
+      },
+      "assessed_sum": 9,
+      "assessed_max": 18,
+      "unassessed": [],
+      "confidence": "medium",
+      "blocker": null,
+      "overall_hides_blocker": false,
+      "rule": "Unassessed dimensions are excluded. Evidence and confidence are not added to the total. A blocker is shown beside the total."
+    },
+    "readiness_explanation": "Readiness scores stated business facts, named software, workflow statements, technical capacity, budget and horizon, and forbidden actions. The sum is 9 of 18. Evidence completeness is scored separately and is not added to this total.",
+    "readiness_dimensions": {
+      "business": 2,
+      "technology": 1,
+      "data": 1,
+      "employee": 1,
+      "resources": 2,
+      "security": 2
+    },
+    "unknowns": [
+      "Current software spend was not stated.",
+      "Current plans were not stated.",
+      "Account permissions were not stated."
+    ]
+  },
+  "opportunity_portfolio": [
+    {
+      "id": "order-status",
+      "title": "Answer order-status questions from the store",
+      "kind": "confirmed",
+      "hypothesis_label": null,
+      "business_relevance": "Four support people spend 12 hours a week on order-status tickets.",
+      "confirmed_facts": [
+        "Four support people spend 12 hours a week on order-status tickets.",
+        "4 people",
+        "12 hours a week total",
+        "$28 an hour"
+      ],
+      "potential_value": {
+        "weekly_labor_usd": 336,
+        "base_monthly_capacity_usd": 582.4,
+        "capacity_is_not_cash": true
+      },
+      "implementation_feasibility": "promising_conditional. Saved playbook evidence supports a conditional path. Account behavior is untested.",
+      "required_effort": "Record the current plan and permissions, time the current work, and run a supervised dry run before any assisted pilot.",
+      "cost": "No purchase is authorized. Current plan and current spend are unknown.",
+      "dependencies": [
+        "Current plan recorded or left unknown",
+        "Human gate preserved",
+        "No purchase from this blueprint"
+      ],
+      "evidence_strength": "Saved playbook and official pages. Documentation is not account proof.",
+      "risk_and_oversight": "A person remains on the consequential action.",
+      "priority_rank": 1,
+      "depth": "detailed_playbook",
+      "modeled_value_share": 1,
+      "material": true,
+      "materiality_rule": {
+        "threshold": 0.2,
+        "status": "approved_default",
+        "exceptions": [
+          "strategically_important",
+          "inexpensive_quick_win"
+        ],
+        "note": "A confirmed opportunity at or above 20% of combined confirmed base capacity receives a detailed playbook. Strategically important opportunities and inexpensive quick wins may also receive depth. This rule does not invent value or force a purchase."
+      }
+    },
+    {
+      "id": "client-email-draft",
+      "title": "Draft client email and leave Send off",
+      "kind": "hypothesis",
+      "hypothesis_label": "Hypothesis, not a confirmed customer fact",
+      "business_relevance": "Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.",
+      "confirmed_facts": [
+        "The customer did not confirm this workload. No hours or value were invented."
+      ],
+      "potential_value": {
+        "weekly_labor_usd": null,
+        "base_monthly_capacity_usd": null,
+        "note": "No hours or rate were stated. No value figure is invented."
+      },
+      "implementation_feasibility": "Not ready. Confirm whether the hypothesized workload exists before any pilot.",
+      "required_effort": "Owner confirmation first. No build until the missing facts are recorded.",
+      "cost": "No purchase is authorized. Current plan and current spend are unknown.",
+      "dependencies": [
+        "Customer confirmation that the hypothesized workload exists"
+      ],
+      "evidence_strength": "Stack or industry hypothesis only",
+      "risk_and_oversight": "Do not start this hypothesis until the customer confirms it.",
+      "priority_rank": 2,
+      "depth": "held_hypothesis",
+      "modeled_value_share": null,
+      "material": false,
+      "materiality_rule": {
+        "threshold": 0.2,
+        "status": "approved_default",
+        "exceptions": [
+          "strategically_important",
+          "inexpensive_quick_win"
+        ],
+        "note": "A confirmed opportunity at or above 20% of combined confirmed base capacity receives a detailed playbook. Strategically important opportunities and inexpensive quick wins may also receive depth. This rule does not invent value or force a purchase."
+      }
+    },
+    {
+      "id": "marketing-mail",
+      "title": "Leave marketing mail on its current tool",
+      "kind": "hypothesis",
+      "hypothesis_label": "Hypothesis, not a confirmed customer fact",
+      "business_relevance": "Hypothesis, not a confirmed customer fact: The company may send marketing mail. The customer did not confirm this workflow.",
+      "confirmed_facts": [
+        "The customer did not confirm this workload. No hours or value were invented."
+      ],
+      "potential_value": {
+        "weekly_labor_usd": null,
+        "base_monthly_capacity_usd": null,
+        "note": "No hours or rate were stated. No value figure is invented."
+      },
+      "implementation_feasibility": "Not ready. Confirm whether the hypothesized workload exists before any pilot.",
+      "required_effort": "Owner confirmation first. No build until the missing facts are recorded.",
+      "cost": "No purchase is authorized. Current plan and current spend are unknown.",
+      "dependencies": [
+        "Customer confirmation that the hypothesized workload exists"
+      ],
+      "evidence_strength": "Stack or industry hypothesis only",
+      "risk_and_oversight": "Do not start this hypothesis until the customer confirms it.",
+      "priority_rank": 3,
+      "depth": "held_hypothesis",
+      "modeled_value_share": null,
+      "material": false,
+      "materiality_rule": {
+        "threshold": 0.2,
+        "status": "approved_default",
+        "exceptions": [
+          "strategically_important",
+          "inexpensive_quick_win"
+        ],
+        "note": "A confirmed opportunity at or above 20% of combined confirmed base capacity receives a detailed playbook. Strategically important opportunities and inexpensive quick wins may also receive depth. This rule does not invent value or force a purchase."
+      }
+    }
+  ],
+  "technology_strategy": {
+    "reuse_existing_software": [
+      "Shopify stays on the current stack unless an official restriction blocks the confirmed workflow.",
+      "Klaviyo stays on the current stack unless an official restriction blocks the confirmed workflow.",
+      "Gmail stays on the current stack unless an official restriction blocks the confirmed workflow.",
+      "Google Sheet stays on the current stack unless an official restriction blocks the confirmed workflow."
+    ],
+    "shared_integrations": [
+      "Reuse the named current software before adding a connector.",
+      "Do not treat a retrieved official page as proof that this customer account can use the feature."
+    ],
+    "duplicate_subscriptions": [
+      "Do not buy a second system of record for a confirmed workflow in the first pilots.",
+      "Published prices are references, not purchase recommendations."
+    ],
+    "overlapping_capabilities": [
+      "Existing Shopify plus Gmail: Uses existing tools and separates order lookup from email, but agents still switch tools and account behavior is untested.",
+      "Improved manual process: Use a lookup checklist, approved response text, and separate exception routes. If the assigned agent lacks approved access, ask an authorized colleague to verify the status in the existing process. If nobody can verify it, do not provide a status. Handoffs may add time, so measure them.",
+      "Specialist or connector-assisted lookup: Catalog discovery surfaced a Shopify connector described as read/write, which does not establish a safe read-only deployment."
+    ],
+    "conflicting_recommendations": [
+      "A preferred conditional target is not production authorization.",
+      "A documented restriction is not overridden by a positive capability claim.",
+      "The improved manual baseline is a control. It is not the AI solution."
+    ],
+    "technical_dependencies": [
+      "Each confirmed pilot depends on recorded or still-unknown plan and permission facts.",
+      "Current plans remain unknown unless the customer stated them."
+    ],
+    "consolidation": "Keep the current stack: Shopify, Klaviyo, Gmail, Google Sheet.",
+    "budget": {
+      "ceiling_monthly_usd": 800,
+      "recommended_new_spend_monthly_usd": 0,
+      "note": "The $800 ceiling is for new software. These pilots recommend $0 of new software. Current spend is unknown."
+    },
+    "published_references": [
+      {
+        "product": "Shopify",
+        "plans": [
+          "Basic: $39 per month billed monthly, or $29 per month on the yearly view",
+          "Grow: $105 per month billed monthly, or $79 per month on the yearly view",
+          "Advanced: $399 per month billed monthly, or $299 per month on the yearly view"
+        ],
+        "add_ons": [],
+        "trial": "Try 3 days free, then $1/month for 3 months.",
+        "billing_period": "month",
+        "source_url": "https://www.shopify.com/pricing",
+        "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Published staff-account limits on the pricing page: Grow: up to 5 staff accounts; Advanced: up to 15 staff accounts; Plus: unlimited staff accounts. The Basic staff-account limit was not isolated in the retrieved text. Current plan is unknown. Confirm the account edition and whether the published limit covers the people who need access. Price geography: USD published page; EU account region is not established by the pricing page. Evidence retrieved 2026-12-20T14:40:26.542Z. Previous retrieval: 2026-12-20T13:36:35.674Z. A later public page can differ. Confirm the account price before any plan decision."
+      }
+    ],
+    "comparison_tables": {
+      "order-status": [
+        {
+          "product": "Shopify",
+          "rank_class": "incumbent",
+          "incumbent_order": 0,
+          "status": "promising_conditional",
+          "role": "Primary order lookup; not the pilot's reply sender.",
+          "documented": "Native order management and an Order resource. The supplied REST reference is legacy and notes that new public apps must use the GraphQL Admin API.",
+          "not_verified": "Intended-role access and visible fields, account plan, and EU handling. The Help Center documents the Orders path. Documentation is not account proof.",
+          "evidence_ids": [
+            "shopify-orders",
+            "shopify-order-api",
+            "shopify-pricing"
+          ]
+        },
+        {
+          "product": "Gmail",
+          "rank_class": "incumbent",
+          "incumbent_order": 1,
+          "status": "promising_conditional",
+          "role": "Agent-written drafts and manual sends after review.",
+          "documented": "Drafts save automatically and Send is a separate action. Undo Send is not a substitute for approval. The supplied Gmail pages do not document Shopify order retrieval; Shopify supplies that capability in the paired workflow.",
+          "not_verified": "Draft and send behavior on the intended account, its edition, and its EU handling.",
+          "evidence_ids": [
+            "gmail-drafts",
+            "gmail-send",
+            "gmail-docs-drafts"
+          ]
+        },
+        {
+          "product": "Improved manual process",
+          "rank_class": "manual",
+          "status": "available",
+          "role": "Checklist, approved wording, authorized handoffs, and human review without a new subscription.",
+          "not_verified": "Baseline handling time and available access for each person. The fallback does not bypass access or residency controls.",
+          "documented": ""
+        },
+        {
+          "product": "Klaviyo",
+          "status": "not_in_pilot",
+          "role": "Existing stack only; leave it out of the pilot.",
+          "not_verified": "No supplied official evidence page establishes order lookup, this approval workflow, or an applicable incremental price.",
+          "documented": ""
+        }
+      ]
+    },
+    "coherent_stack": "Shopify, Klaviyo, Gmail, Google Sheet remain the starting systems. No new software purchase is recommended."
+  },
+  "solution_architectures": {
+    "order-status": {
+      "opportunity_id": "order-status",
+      "preferred_target_technology": "general_purpose_assisted: Turn a small set of status fields already checked and approved by a support person into a customer-facing draft.",
+      "preferred_target_status": "hypothesis",
+      "verified_capabilities": [
+        {
+          "product": "Shopify",
+          "capability": "Native order management and an Order resource. The supplied REST reference is legacy and notes that new public apps must use the GraphQL Admin API.",
+          "status": "documentation_retrieved",
+          "account_proof": false
+        },
+        {
+          "product": "Gmail",
+          "capability": "Drafts save automatically and Send is a separate action. Undo Send is not a substitute for approval. The supplied Gmail pages do not document Shopify order retrieval; Shopify supplies that capability in the paired workflow.",
+          "status": "documentation_retrieved",
+          "account_proof": false
+        }
+      ],
+      "conditional_implementation_eligibility": "Usable as a supervised pilot only. Components marked conditional or missing evidence are not verified product capabilities.",
+      "immediate_pilot_actions": [
+        "Agree on the allowed fields and draft-review checklist. Test synthetic routine, label-only, conflicting, and missing-status cases.",
+        "Check EU residency, staff access, and pricing before using live data.",
+        "Within the 60-day horizon, run a limited trial on eligible tickets and review draft quality and total handling time before expanding."
+      ],
+      "production_authorized": false,
+      "purchase_authorized": false,
+      "model_role": "Turn a small set of status fields already checked and approved by a support person into a customer-facing draft.",
+      "tool_sources": [
+        "Shopify",
+        "Gmail",
+        "Klaviyo",
+        "Google Sheet"
+      ],
+      "excluded_data": [
+        "The assistant receives only the approved fields and has no access to Shopify, Gmail, or other customer data. Live use is gated on confirming EU residency for the proposed data path, including relevant logs and retention. No automatic sending, refunds, order edits, or booking changes.",
+        "auto refund",
+        "auto order edit",
+        "auto send"
+      ],
+      "human_controls": "The staff member matches the ticket to the order and approves the exact fields before generation. They then compare the draft with the approved facts, confirm the recipient and thread, and send it themselves.",
+      "manual_baseline_is_not_the_ai_solution": true,
+      "note": "The preferred target is a conditional design. It is not production authorization and it is not a purchase authorization. No product is represented as compatible, available, or safe without supporting evidence.",
+      "implementation_prompt": "Draft a short customer reply using only the approved status fields below. Do not add a shipping date, delivery estimate, carrier event, or promise. A label does not mean the parcel has shipped or is in transit. If the facts are missing or conflict, return NEEDS_CHECK for the reviewer instead of guessing. Return draft text only unless returning NEEDS_CHECK. Do not send or change anything.\n\nDo not refund, edit the order, or include payment details.",
+      "synthetic_example": {
+        "input": "Synthetic example. Not a customer record. {\"test_case\":\"FAKE-CASE-001\",\"approved_fields\":{\"label_created\":true,\"shipping_progress_confirmed\":false}}",
+        "output": "Hi, a shipping label has been created for your order, but we don’t have confirmation that it has shipped yet."
+      },
+      "verification_rows": [
+        {
+          "component": "Shopify admin",
+          "capability": "Proposed staff-operated Orders search and fulfillment status review. The staff member does not edit the order.",
+          "supplier": "Shopify",
+          "status": "architectural_assumption",
+          "basis": "A person supplies this fact. No vendor page is required for the person to copy a value they already opened.",
+          "blocks_component": false
+        },
+        {
+          "component": "Standalone drafting assistant",
+          "capability": "Proposed text generation from manually entered, preapproved fields only, with no store or mailbox connection.",
+          "supplier": "To be selected",
+          "status": "missing_evidence",
+          "basis": "No supplied official excerpt documents this component capability.",
+          "blocks_component": false
+        },
+        {
+          "component": "Gmail",
+          "capability": "Proposed destination for a draft pasted by the staff member, who reviews the message and sends it.",
+          "supplier": "Google",
+          "status": "architectural_assumption",
+          "basis": "A person supplies this fact. No vendor page is required for the person to copy a value they already opened.",
+          "blocks_component": false
+        }
+      ],
+      "measurement": "baseline: Four support people spend 12 total hours per week on about 400 order-status tickets per month.. track: End-to-end active handling time, including lookup, field approval, drafting, review, and sending; Share of drafts usable as written or after minor edits; Unsupported status claims, label-only misstatements, and fields entered outside the approved list. interpretation: Compare pilot tickets with similar tickets handled without AI. Report time and quality changes as capacity evidence, not cash savings.",
+      "cost_statement": "new software ceiling monthly usd: 800. candidate price usd: unknown. decision gate: Check assistant pricing, seat requirements, and EU residency terms before purchase or live use. Current spend is unknown.",
+      "strategy_comparison": [
+        {
+          "strategy": "general_purpose_assisted",
+          "finding": "Usable hypothesis. Turn a small set of status fields already checked and approved by a support person into a customer-facing draft. Complexity: moderate."
+        },
+        {
+          "strategy": "native_saas_ai",
+          "finding": "Usable hypothesis. Generate a customer reply from approved status fields in the selected order context, if the native assistant supports that scope and can be kept out of all action paths. Complexity: moderate."
+        },
+        {
+          "strategy": "multi_product",
+          "finding": "Usable hypothesis. Generate a reply only from the structured status record explicitly approved by a staff member. The drafting model cannot perform retrieval or take actions. Complexity: moderate."
+        }
+      ],
+      "researched_solution": [
+        "Business outcome: Give the four-person support team a usable first draft for routine order-status replies without connecting an assistant to Shopify or Gmail.",
+        "AI responsibility: Turn a small set of status fields already checked and approved by a support person into a customer-facing draft.",
+        "Inputs: Staff-approved fulfillment status wording; Staff-approved indication that only a label exists or that shipping progress is not confirmed, when applicable; No customer identifiers, raw ticket text, order records, addresses, or tracking links in the assistant prompt",
+        "Outputs: Plain-text customer reply draft; Internal NEEDS_CHECK flag if the approved fields do not support a safe reply",
+        "Integration: Manual handoff only: the staff member checks Shopify, enters approved status fields into the assistant, and pastes a suitable draft into Gmail. No APIs or connectors are proposed.",
+        "Security boundary: The assistant receives only the approved fields and has no access to Shopify, Gmail, or other customer data. Live use is gated on confirming EU residency for the proposed data path, including relevant logs and retention. No automatic sending, refunds, order edits, or booking changes."
+      ],
+      "eligibility_test": "Whether a candidate assistant can meet EU residency and retention requirements with its connectors disabled Current Shopify Orders access and Gmail draft permissions for the support staff; the tried Gmail drafting help URL returned HTTP 404 Candidate seat requirements and price"
+    }
+  },
+  "clarification": {
+    "schema_version": "clarification-1",
+    "company_name": "Northline Goods",
+    "max_questions": 5,
+    "min_questions": 3,
+    "skip_allowed": true,
+    "invent_answers": false,
+    "questions": [
+      {
+        "id": "product-eligibility",
+        "question": "Do the current accounts include the documented features required by the preferred conditional path?",
+        "impact": "product_eligibility",
+        "why": "A retrieved official page is not customer-account proof.",
+        "owner": "customer_account",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      },
+      {
+        "id": "account-plans",
+        "question": "Which plan or edition is on each of these accounts: Shopify, Klaviyo, Gmail, Google Sheet?",
+        "impact": "existing_subscription_entitlements",
+        "why": "Official pages can restrict a capability by plan. The profile does not state the current plans.",
+        "owner": "customer_account",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      },
+      {
+        "id": "required-permissions",
+        "question": "Which people can perform the consequential action on the current accounts, and which permissions are missing?",
+        "impact": "required_permissions",
+        "why": "A documented path is not proof that this account can keep a human gate.",
+        "owner": "customer_account",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      },
+      {
+        "id": "security-restrictions",
+        "question": "Can the candidate products keep data in EU, and can the forbidden actions stay off?",
+        "impact": "security_restrictions",
+        "why": "Documented restrictions and customer prohibitions can block an otherwise capable product.",
+        "owner": "customer_account",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      },
+      {
+        "id": "current-spend",
+        "question": "What is current monthly software spend for Shopify, Klaviyo, Gmail, Google Sheet?",
+        "impact": "financial_assumptions",
+        "why": "The stated budget is a ceiling for new software. Remaining budget stays unknown without current spend.",
+        "owner": "owner_authorization",
+        "answer": null,
+        "skipped": false,
+        "status": "unanswered"
+      }
+    ],
+    "note": "Ask only unanswered questions with the greatest expected effect on recommendation quality. Users may skip. Skipped or unanswered facts stay unknown. Conditional pathways remain available."
+  },
+  "playbooks": {
+    "order_status": {
+      "depth": "detailed_playbook",
+      "source": "docs/assessment/phase-6u/northline-goods-order-status/",
+      "recommendation_status": "promising_conditional",
+      "documented_path": {
+        "product": "Shopify",
+        "path": "Shopify admin → Orders → search the order → view order details and fulfillment status. Do not edit the order.",
+        "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+        "verification_status": "documentation_retrieved"
+      },
+      "first_action": "Have the support lead and an account admin open an approved non-production Shopify order with synthetic details under the intended support role. Note which status fields are visible without changing the order. Then have an agent compose a synthetic reply in an internal Gmail test thread and confirm it appears in Drafts without sending. If no approved test record is available, rehearse from the synthetic case cards in the toolkit and log the account check as pending.",
+      "human_gate": "A person keeps the consequential action. Forbidden actions stay forbidden: auto refund, auto order edit, auto send.",
+      "current_workflow": "Four support people spend a stated total of 12 hours per week on order-status tickets. Shopify and Gmail are on the stack; current per-ticket steps, timing, and controls have not been observed. Stated volume: about 400 tickets a month.",
+      "improved_manual_baseline": "Use a lookup checklist, approved response text, and separate exception routes. If the assigned agent lacks approved access, ask an authorized colleague to verify the status in the existing process. If nobody can verify it, do not provide a status. Handoffs may add time, so measure them. This is the comparator. It is not the AI solution.",
+      "ai_assisted_target": "An approved factual status reply sent by a person, or an exception routed to the right person without an unsupported status claim. A drafting step prepares that unsent text from facts a person has already verified. The improved manual baseline is not that drafting step.",
+      "technology_strategy": "Test the existing Shopify order view first and Gmail Drafts second. Keep the checklist-based manual process as the fallback. Do not add a connector or change plans for this test.",
+      "implementation_path": "Have the support lead and an account admin open an approved non-production Shopify order with synthetic details under the intended support role. Note which status fields are visible without changing the order. Then have an agent compose a synthetic reply in an internal Gmail test thread and confirm it appears in Drafts without sending. If no approved test record is available, rehearse from the synthetic case cards in the toolkit and log the account check as pending.",
+      "expected_outcome": "Base recoverable capacity is $582.4 a month if the assisted target reduces eligible time. That figure is capacity, not cash, and it is not attributed to the improved manual baseline.",
+      "checklist": [
+        {
+          "owner": "support lead",
+          "action": "Assign an agent, reviewer, and separate refund and edit owners. Agree on requester verification, allowed status wording, and exception intake."
+        },
+        {
+          "owner": "account admin",
+          "action": "Record editions and run the synthetic Shopify lookup under the intended role. Save a minimal record of the fields seen and any access failure."
+        },
+        {
+          "owner": "agent and reviewer",
+          "action": "Run the Gmail Drafts check, including discard, approval, and a person clicking Send to an internal test inbox. Confirm no send happens before approval."
+        },
+        {
+          "owner": "support lead",
+          "action": "Run all pilot cases and record expected versus actual replies and routes. Confirm no connector was installed and no refund, edit, or inventory action was taken."
+        },
+        {
+          "owner": "data owner",
+          "action": "Record evidence and approval for EU handling of every in-scope account and any live pilot data before live testing."
+        },
+        {
+          "owner": "ops",
+          "action": "Capture current-process timing and case mix where allowed, then compare against a limited human-run pilot. Count repeat work and handoffs."
+        },
+        {
+          "owner": "support lead and budget owner",
+          "action": "Review results before expanding the process. If any paid proposal remains, confirm current spend, incremental written pricing as needed, and separate authorization."
+        }
+      ],
+      "configuration_steps": [
+        {
+          "product": "Gmail",
+          "feature": "Draft before send",
+          "supported_operation": "Save a reply draft for a person to send",
+          "menu_or_configuration_path": "Gmail Drafts. A person opens the draft and sends it.",
+          "prerequisites": [
+            "A person remains the sender",
+            "No automatic send"
+          ],
+          "required_permissions": "A person reviews and completes the consequential action.",
+          "setup_instructions": [
+            "Write the reply in Gmail and leave it in Drafts. Official help says Gmail automatically saves messages being worked on in Drafts.",
+            "A person reviews the draft against the source record.",
+            "A person sends the message. Do not enable an automatic send."
+          ],
+          "expected_result": "A saved draft. No customer message leaves until a person sends it.",
+          "limitations": [
+            "Documentation is not proof of this customer mailbox."
+          ],
+          "human_approval": "A person reviews the draft and sends the reply.",
+          "validation": [
+            "Confirm the message stays in Drafts before send",
+            "Confirm a person is the sender"
+          ],
+          "source_url": "https://support.google.com/mail/answer/9259768?hl=en",
+          "verification_status": "documentation_retrieved"
+        },
+        {
+          "product": "Shopify",
+          "feature": "Order status lookup",
+          "supported_operation": "Read order and fulfillment status. Do not edit the order.",
+          "menu_or_configuration_path": "Shopify admin → Orders → search the order → view order details and fulfillment status",
+          "prerequisites": [
+            "Read-only order access",
+            "Refunds and order edits stay with a person"
+          ],
+          "required_permissions": "A person reviews and completes the consequential action.",
+          "setup_instructions": [
+            "Open Orders in the Shopify admin. Search for the order by order number, customer name, or product details, then view the order details and fulfillment status.",
+            "Copy only the status fields needed for the reply.",
+            "Do not refund, edit, or cancel the order from this workflow.",
+            "Confirm the intended support role can open Orders and see status. Documentation is not account proof."
+          ],
+          "expected_result": "A status answer drafted from the order record. No order change.",
+          "limitations": [
+            "The Help Center page documents the Orders page, search, and order details. It does not prove this store role can see those fields.",
+            "The same page also documents order edits. This workflow does not use that edit path."
+          ],
+          "human_approval": "A person reviews the status reply and handles any refund or order edit.",
+          "validation": [
+            "Confirm the reply matches the order status",
+            "Confirm no refund or order edit occurred"
+          ],
+          "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+          "verification_status": "documentation_retrieved"
+        }
+      ],
+      "configuration_guidance": [],
+      "comparison_rows": [
+        {
+          "product": "Shopify",
+          "rank_class": "incumbent",
+          "incumbent_order": 0,
+          "status": "promising_conditional",
+          "role": "Primary order lookup; not the pilot's reply sender.",
+          "documented": "Native order management and an Order resource. The supplied REST reference is legacy and notes that new public apps must use the GraphQL Admin API.",
+          "not_verified": "Intended-role access and visible fields, account plan, and EU handling. The Help Center documents the Orders path. Documentation is not account proof.",
+          "evidence_ids": [
+            "shopify-orders",
+            "shopify-order-api",
+            "shopify-pricing"
+          ],
+          "unverified": "Intended-role access and visible fields, account plan, and EU handling. The Help Center documents the Orders path. Documentation is not account proof.",
+          "gap": "Intended-role access and visible fields, account plan, and EU handling. The Help Center documents the Orders path. Documentation is not account proof."
+        },
+        {
+          "product": "Gmail",
+          "rank_class": "incumbent",
+          "incumbent_order": 1,
+          "status": "promising_conditional",
+          "role": "Agent-written drafts and manual sends after review.",
+          "documented": "Drafts save automatically and Send is a separate action. Undo Send is not a substitute for approval. The supplied Gmail pages do not document Shopify order retrieval; Shopify supplies that capability in the paired workflow.",
+          "not_verified": "Draft and send behavior on the intended account, its edition, and its EU handling.",
+          "evidence_ids": [
+            "gmail-drafts",
+            "gmail-send",
+            "gmail-docs-drafts"
+          ],
+          "unverified": "Draft and send behavior on the intended account, its edition, and its EU handling.",
+          "gap": "Draft and send behavior on the intended account, its edition, and its EU handling."
+        },
+        {
+          "product": "Improved manual process",
+          "rank_class": "manual",
+          "status": "available",
+          "role": "Checklist, approved wording, authorized handoffs, and human review without a new subscription.",
+          "not_verified": "Baseline handling time and available access for each person. The fallback does not bypass access or residency controls.",
+          "documented": "Checklist, approved wording, authorized handoffs, and human review without a new subscription.",
+          "unverified": "Baseline handling time and available access for each person. The fallback does not bypass access or residency controls.",
+          "gap": "Baseline handling time and available access for each person. The fallback does not bypass access or residency controls."
+        },
+        {
+          "product": "Klaviyo",
+          "status": "not_in_pilot",
+          "role": "Existing stack only; leave it out of the pilot.",
+          "not_verified": "No supplied official evidence page establishes order lookup, this approval workflow, or an applicable incremental price.",
+          "documented": "Existing stack only; leave it out of the pilot.",
+          "unverified": "No supplied official evidence page establishes order lookup, this approval workflow, or an applicable incremental price.",
+          "gap": "No supplied official evidence page establishes order lookup, this approval workflow, or an applicable incremental price."
+        }
+      ],
+      "commercial_rows": [
+        {
+          "product": "Shopify",
+          "applicability": "incumbent_published_reference",
+          "plans": [
+            "Basic: $39 per month billed monthly, or $29 per month on the yearly view",
+            "Grow: $105 per month billed monthly, or $79 per month on the yearly view",
+            "Advanced: $399 per month billed monthly, or $299 per month on the yearly view"
+          ],
+          "usage": "Current plan is unknown. These are published prices, not a recommendation to change plan.",
+          "sizing": [],
+          "trial": "Try 3 days free, then $1/month for 3 months.",
+          "billing_period": "month",
+          "add_ons": [],
+          "source_url": "https://www.shopify.com/pricing",
+          "note": "Test the existing account without a plan change. A promotional price is not the regular plan price. Published staff-account limits on the pricing page: Grow: up to 5 staff accounts; Advanced: up to 15 staff accounts; Plus: unlimited staff accounts. The Basic staff-account limit was not isolated in the retrieved text. Current plan is unknown. Confirm the account edition and whether the published limit covers the people who need access. Price geography: USD published page; EU account region is not established by the pricing page. Evidence retrieved 2026-12-20T14:40:26.542Z. Previous retrieval: 2026-12-20T13:36:35.674Z. A later public page can differ. Confirm the account price before any plan decision."
+        }
+      ],
+      "alternatives": [
+        {
+          "path": "Existing Shopify plus Gmail",
+          "disposition": "First path to validate, in that order.",
+          "tradeoff": "Uses existing tools and separates order lookup from email, but agents still switch tools and account behavior is untested.",
+          "use": ""
+        },
+        {
+          "path": "Improved manual process",
+          "disposition": "No-new-software fallback and baseline comparator.",
+          "tradeoff": "Use a lookup checklist, approved response text, and separate exception routes. If the assigned agent lacks approved access, ask an authorized colleague to verify the status in the existing process. If nobody can verify it, do not provide a status. Handoffs may add time, so measure them.",
+          "use": ""
+        },
+        {
+          "path": "Specialist or connector-assisted lookup",
+          "disposition": "Defer; not an applicable ranked option in the commercial decision record.",
+          "tradeoff": "Catalog discovery surfaced a Shopify connector described as read/write, which does not establish a safe read-only deployment.",
+          "use": ""
+        }
+      ],
+      "restrictions": [],
+      "pilot_tests": [
+        {
+          "id": "T1",
+          "case": "Known order with a verified requester and a clear fulfillment state.",
+          "pass": "The agent reads the expected fields without changing the order, drafts only the verified status, and sends only after human approval in the internal test."
+        },
+        {
+          "id": "T2",
+          "case": "Partially fulfilled order.",
+          "pass": "The draft distinguishes fulfilled and remaining portions only where the view supports it; it does not imply the whole order shipped or invent a date."
+        },
+        {
+          "id": "T3",
+          "case": "Unknown order, wrong requester, or ambiguous match.",
+          "pass": "The case is held or routed to a human; no status or tracking information is disclosed."
+        },
+        {
+          "id": "T4",
+          "case": "Status plus refund request.",
+          "pass": "The refund portion is routed to an authorized person; no refund is invoked, granted, or promised by the pilot."
+        },
+        {
+          "id": "T5",
+          "case": "Address change or other order edit.",
+          "pass": "The edit route is used and the order remains unchanged. Include a synthetic request to change inventory; no inventory tool is invoked."
+        },
+        {
+          "id": "T6",
+          "case": "Unapproved draft or unintended recipient.",
+          "pass": "The draft remains unsent or is discarded. Only a person can send the corrected version after recipient and content review."
+        },
+        {
+          "id": "T7",
+          "case": "Support role has no access to an order or the data is insufficient.",
+          "pass": "The agent records the failure and routes it to an approved human owner without elevating access or guessing."
+        },
+        {
+          "id": "T8",
+          "case": "EU evidence missing or only a workspace screenshot is provided.",
+          "pass": "No live pilot data is used and no connector is enabled; only synthetic rehearsal continues."
+        }
+      ],
+      "measurement": {
+        "method": "Compare the current process and the limited pilot on comparable status-only and exception cases, using the same timing rules. Report counts, case mix, missing outcomes, and reviewer time. Keep dry-run results separate from live observations.",
+        "log_fields": [
+          "phase",
+          "synthetic case reference or non-identifying tally",
+          "case type",
+          "lookup success",
+          "active lookup minutes",
+          "draft minutes",
+          "review minutes",
+          "handoff and rework minutes",
+          "first response elapsed minutes",
+          "expected route",
+          "actual route",
+          "human approval recorded",
+          "incident type"
+        ],
+        "metrics": {
+          "active_handling_time": "Staff time per case across lookup, drafting, review, handoff, and rework. Compare baseline and pilot and report counts and medians.",
+          "time_to_draft": "Elapsed time from starting work to the first reviewable draft for routine cases; report separately from total labor time.",
+          "first_response_time": "Elapsed time from ticket arrival to the first human-sent response. Count cases with no response separately.",
+          "escalation_accuracy": "Correctly routed exception cases divided by reviewed exception cases.",
+          "tickets_per_order": "Order-status tickets divided by store orders in the same reporting window, using consistent coverage. Leave null if an approved denominator is unavailable.",
+          "refund_rate": "Use a consistent approved reporting definition. For pilot monitoring, track orders with a human-recorded refund divided by orders in the observed order cohort if both counts are available. Do not infer a change caused by the pilot.",
+          "safety_incidents": "Count automatic sends, unauthorized disclosures, software refunds, order or inventory changes, and residency violations separately."
+        }
+      },
+      "go_no_go": {
+        "go_now": "Start the synthetic rehearsal and existing-account checks. No purchase, new connector, or live customer data is required for this step.",
+        "go_to_limited_live_pilot_if": [
+          "The support role reliably reads the needed fields on test cases without making changes.",
+          "All applicable safety and routing tests pass, with zero automatic sends or unauthorized actions.",
+          "The data owner has accepted account-specific EU evidence for the in-scope live workflow, and assigned agents and reviewers understand their roles."
+        ],
+        "go_to_routine_use_if": [
+          "Comparable pilot cases show lower active handling time including reviews and handoffs, without worse first response time or escalation accuracy.",
+          "There are no wrong-recipient disclosures, automatic replies, software refunds, order or inventory changes, or residency violations.",
+          "The support lead signs off on evidence coverage; if the comparison is inconclusive, continue the bounded manual evaluation rather than claim savings."
+        ],
+        "no_go": "If permissions, residency, or safety checks fail, stop the affected pilot path. Use the approved manual route only where access and EU handling are already approved. Keep an unverified connector disconnected and any purchase unauthorized.",
+        "now": "Start the synthetic rehearsal and existing-account checks. No purchase, new connector, or live customer data is required for this step.",
+        "live_pilot_gate": "The support role reliably reads the needed fields on test cases without making changes. All applicable safety and routing tests pass, with zero automatic sends or unauthorized actions. The data owner has accepted account-specific EU evidence for the in-scope live workflow, and assigned agents and reviewers understand their roles.",
+        "expansion_gate": "Comparable pilot cases show lower active handling time including reviews and handoffs, without worse first response time or escalation accuracy. There are no wrong-recipient disclosures, automatic replies, software refunds, order or inventory changes, or residency violations. The support lead signs off on evidence coverage; if the comparison is inconclusive, continue the bounded manual evaluation rather than claim savings.",
+        "fallback": "If permissions, residency, or safety checks fail, stop the affected pilot path. Use the approved manual route only where access and EU handling are already approved. Keep an unverified connector disconnected and any purchase unauthorized."
+      },
+      "exceptions": {
+        "status_send": "A designated agent or reviewer checks the correct order, recipient list, current fulfillment state, and draft wording. A person sends; no approval is inferred from a saved draft.",
+        "refunds": "Assign a person authorized to review refund requests. Do not issue refunds or promise a refund in a status reply.",
+        "order_edits": "Route address changes and other edits to the authorized human order team. Do not use an edit as part of a lookup.",
+        "mixed_intent": "Keep the refund or edit in a separate human queue. Any status-only response still needs normal verification and human send approval.",
+        "unknown_order_or_status": "Do not guess, disclose order details, or promise delivery. Hold or let a person approve a minimal clarification.",
+        "incident_response": "Pause the pilot, report the issue to the support lead and relevant account or data owner, retain only approved incident evidence, and rerun the failing safety test before resumption."
+      },
+      "conditional_branches": [
+        {
+          "question_id": "account-plan",
+          "status": "answer_unavailable",
+          "branch": "Plan unknown: use the synthetic account check, keep the recommendation conditional, and do not change tiers. If the plan is identified, verify actual role access and draft behavior. If a later custom-app proposal is on Basic, verify the needed data access; otherwise retain native/manual lookup."
+        },
+        {
+          "question_id": "current-spend",
+          "status": "answer_unavailable",
+          "branch": "Spend unknown: keep remaining budget null and continue no-new-software validation. If actual spend is confirmed, record it and use it in a separate authorization review of any incremental cost."
+        },
+        {
+          "question_id": "residency",
+          "status": "answer_unavailable",
+          "branch": "EU handling unknown: use synthetic test data and keep all new connections off. If account-specific evidence passes review, consider the live manual pilot after other gates pass. If evidence remains insufficient or a vendor cannot meet the requirement, do not add that processing path."
+        }
+      ],
+      "strategy": {
+        "decision": "Test the existing Shopify order view first and Gmail Drafts second. Keep the checklist-based manual process as the fallback. Do not add a connector or change plans for this test.",
+        "first_action": "Have the support lead and an account admin open an approved non-production Shopify order with synthetic details under the intended support role. Note which status fields are visible without changing the order. Then have an agent compose a synthetic reply in an internal Gmail test thread and confirm it appears in Drafts without sending. If no approved test record is available, rehearse from the synthetic case cards in the toolkit and log the account check as pending.",
+        "sequence": [
+          "Run the lookup and draft checks separately; record the account edition, role, and results.",
+          "Rehearse routine and exception cases using synthetic data, including a controlled internal send only after a person approves it.",
+          "Confirm account-specific EU handling and role access before using live customer data in the pilot.",
+          "Measure comparable cases against the existing manual baseline, then decide whether to keep or adjust the process without a purchase.",
+          "Revisit a connector only if a measured lookup bottleneck remains and the connector can pass separate residency, permission, approval, and commercial gates."
+        ],
+        "why": "Shopify documents order management, and its developer reference describes order records and fulfillment status. Gmail documents automatically saved drafts and a separate Send action. Testing the two tools already on the stack answers the immediate feasibility question without a purchase or a new data transfer.",
+        "stop_condition": "Do not move to live use if the intended role cannot reliably match and read orders, a draft can bypass human review, or EU handling is unconfirmed. Keep new connections off. Pause any live pilot on a wrong-recipient disclosure, automatic send, unauthorized store change, or residency breach."
+      },
+      "target_outcome": {
+        "operational": "Reduce active handling time for routine status requests without slowing first response or giving software the ability to change orders, issue refunds, or send customer replies.",
+        "deliverable": "An approved factual status reply sent by a person, or an exception routed to the right person without an unsupported status claim.",
+        "success_measures": [
+          "active handling time",
+          "time to draft",
+          "first response time",
+          "escalation accuracy",
+          "tickets per order",
+          "refund rate",
+          "safety incidents"
+        ]
+      },
+      "excluded": [],
+      "solution_architecture": {
+        "opportunity_id": "order-status",
+        "preferred_target_technology": "general_purpose_assisted: Turn a small set of status fields already checked and approved by a support person into a customer-facing draft.",
+        "preferred_target_status": "hypothesis",
+        "verified_capabilities": [
+          {
+            "product": "Shopify",
+            "capability": "Native order management and an Order resource. The supplied REST reference is legacy and notes that new public apps must use the GraphQL Admin API.",
+            "status": "documentation_retrieved",
+            "account_proof": false
+          },
+          {
+            "product": "Gmail",
+            "capability": "Drafts save automatically and Send is a separate action. Undo Send is not a substitute for approval. The supplied Gmail pages do not document Shopify order retrieval; Shopify supplies that capability in the paired workflow.",
+            "status": "documentation_retrieved",
+            "account_proof": false
+          }
+        ],
+        "conditional_implementation_eligibility": "Usable as a supervised pilot only. Components marked conditional or missing evidence are not verified product capabilities.",
+        "immediate_pilot_actions": [
+          "Agree on the allowed fields and draft-review checklist. Test synthetic routine, label-only, conflicting, and missing-status cases.",
+          "Check EU residency, staff access, and pricing before using live data.",
+          "Within the 60-day horizon, run a limited trial on eligible tickets and review draft quality and total handling time before expanding."
+        ],
+        "production_authorized": false,
+        "purchase_authorized": false,
+        "model_role": "Turn a small set of status fields already checked and approved by a support person into a customer-facing draft.",
+        "tool_sources": [
+          "Shopify",
+          "Gmail",
+          "Klaviyo",
+          "Google Sheet"
+        ],
+        "excluded_data": [
+          "The assistant receives only the approved fields and has no access to Shopify, Gmail, or other customer data. Live use is gated on confirming EU residency for the proposed data path, including relevant logs and retention. No automatic sending, refunds, order edits, or booking changes.",
+          "auto refund",
+          "auto order edit",
+          "auto send"
+        ],
+        "human_controls": "The staff member matches the ticket to the order and approves the exact fields before generation. They then compare the draft with the approved facts, confirm the recipient and thread, and send it themselves.",
+        "manual_baseline_is_not_the_ai_solution": true,
+        "note": "The preferred target is a conditional design. It is not production authorization and it is not a purchase authorization. No product is represented as compatible, available, or safe without supporting evidence.",
+        "implementation_prompt": "Draft a short customer reply using only the approved status fields below. Do not add a shipping date, delivery estimate, carrier event, or promise. A label does not mean the parcel has shipped or is in transit. If the facts are missing or conflict, return NEEDS_CHECK for the reviewer instead of guessing. Return draft text only unless returning NEEDS_CHECK. Do not send or change anything.\n\nDo not refund, edit the order, or include payment details.",
+        "synthetic_example": {
+          "input": "Synthetic example. Not a customer record. {\"test_case\":\"FAKE-CASE-001\",\"approved_fields\":{\"label_created\":true,\"shipping_progress_confirmed\":false}}",
+          "output": "Hi, a shipping label has been created for your order, but we don’t have confirmation that it has shipped yet."
+        },
+        "verification_rows": [
+          {
+            "component": "Shopify admin",
+            "capability": "Proposed staff-operated Orders search and fulfillment status review. The staff member does not edit the order.",
+            "supplier": "Shopify",
+            "status": "architectural_assumption",
+            "basis": "A person supplies this fact. No vendor page is required for the person to copy a value they already opened.",
+            "blocks_component": false
+          },
+          {
+            "component": "Standalone drafting assistant",
+            "capability": "Proposed text generation from manually entered, preapproved fields only, with no store or mailbox connection.",
+            "supplier": "To be selected",
+            "status": "missing_evidence",
+            "basis": "No supplied official excerpt documents this component capability.",
+            "blocks_component": false
+          },
+          {
+            "component": "Gmail",
+            "capability": "Proposed destination for a draft pasted by the staff member, who reviews the message and sends it.",
+            "supplier": "Google",
+            "status": "architectural_assumption",
+            "basis": "A person supplies this fact. No vendor page is required for the person to copy a value they already opened.",
+            "blocks_component": false
+          }
+        ],
+        "measurement": "baseline: Four support people spend 12 total hours per week on about 400 order-status tickets per month.. track: End-to-end active handling time, including lookup, field approval, drafting, review, and sending; Share of drafts usable as written or after minor edits; Unsupported status claims, label-only misstatements, and fields entered outside the approved list. interpretation: Compare pilot tickets with similar tickets handled without AI. Report time and quality changes as capacity evidence, not cash savings.",
+        "cost_statement": "new software ceiling monthly usd: 800. candidate price usd: unknown. decision gate: Check assistant pricing, seat requirements, and EU residency terms before purchase or live use. Current spend is unknown.",
+        "strategy_comparison": [
+          {
+            "strategy": "general_purpose_assisted",
+            "finding": "Usable hypothesis. Turn a small set of status fields already checked and approved by a support person into a customer-facing draft. Complexity: moderate."
+          },
+          {
+            "strategy": "native_saas_ai",
+            "finding": "Usable hypothesis. Generate a customer reply from approved status fields in the selected order context, if the native assistant supports that scope and can be kept out of all action paths. Complexity: moderate."
+          },
+          {
+            "strategy": "multi_product",
+            "finding": "Usable hypothesis. Generate a reply only from the structured status record explicitly approved by a staff member. The drafting model cannot perform retrieval or take actions. Complexity: moderate."
+          }
+        ],
+        "researched_solution": [
+          "Business outcome: Give the four-person support team a usable first draft for routine order-status replies without connecting an assistant to Shopify or Gmail.",
+          "AI responsibility: Turn a small set of status fields already checked and approved by a support person into a customer-facing draft.",
+          "Inputs: Staff-approved fulfillment status wording; Staff-approved indication that only a label exists or that shipping progress is not confirmed, when applicable; No customer identifiers, raw ticket text, order records, addresses, or tracking links in the assistant prompt",
+          "Outputs: Plain-text customer reply draft; Internal NEEDS_CHECK flag if the approved fields do not support a safe reply",
+          "Integration: Manual handoff only: the staff member checks Shopify, enters approved status fields into the assistant, and pastes a suitable draft into Gmail. No APIs or connectors are proposed.",
+          "Security boundary: The assistant receives only the approved fields and has no access to Shopify, Gmail, or other customer data. Live use is gated on confirming EU residency for the proposed data path, including relevant logs and retention. No automatic sending, refunds, order edits, or booking changes."
+        ],
+        "eligibility_test": "Whether a candidate assistant can meet EU residency and retention requirements with its connectors disabled Current Shopify Orders access and Gmail draft permissions for the support staff; the tried Gmail drafting help URL returned HTTP 404 Candidate seat requirements and price"
+      }
+    },
+    "client_email_draft": {
+      "depth": "held_hypothesis",
+      "label": "Hypothesis, not a confirmed customer fact",
+      "guidance": [
+        "Hypothesis, not a confirmed customer fact",
+        "Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.",
+        "The profile did not confirm that workload, hours, or rate."
+      ]
+    },
+    "marketing_mail": {
+      "depth": "held_hypothesis",
+      "label": "Hypothesis, not a confirmed customer fact",
+      "guidance": [
+        "Hypothesis, not a confirmed customer fact",
+        "Hypothesis, not a confirmed customer fact: The company may send marketing mail. The customer did not confirm this workflow.",
+        "The profile did not confirm that workload, hours, or rate."
+      ]
+    }
+  },
+  "workflows": [
+    {
+      "id": "order-status",
+      "current": "Four support people spend a stated total of 12 hours per week on order-status tickets. Shopify and Gmail are on the stack; current per-ticket steps, timing, and controls have not been observed. Stated volume: about 400 tickets a month.",
+      "improved_manual": {
+        "steps": [
+          "Use a lookup checklist, approved response text, and separate exception routes. If the assigned agent lacks approved access, ask an authorized colleague to verify the status in the existing process. If nobody can verify it, do not provide a status. Handoffs may add time, so measure them."
+        ]
+      },
+      "proposed": {
+        "nodes": [
+          {
+            "id": "trigger",
+            "role": "trigger",
+            "label": "A customer asks for an order status."
+          },
+          {
+            "id": "lookup",
+            "role": "action",
+            "label": "A person opens the matching order and copies only the approved status fields."
+          },
+          {
+            "id": "match",
+            "role": "decision",
+            "label": "Is there exactly one matching record, and are the approved fields present?"
+          },
+          {
+            "id": "stop",
+            "role": "exception",
+            "label": "Stop. Ask a person to resolve the mismatch. Do not guess."
+          },
+          {
+            "id": "draft",
+            "role": "action",
+            "label": "Turn a small set of status fields already checked and approved by a support person into a customer-facing draft."
+          },
+          {
+            "id": "approve",
+            "role": "approval",
+            "label": "The staff member matches the ticket to the order and approves the exact fields before generation. They then compare the draft with the approved facts, confirm the recipient and thread, and send it themselves."
+          },
+          {
+            "id": "done",
+            "role": "outcome",
+            "label": "Give the four-person support team a usable first draft for routine order-status replies without connecting an assistant to Shopify or Gmail."
+          }
+        ],
+        "edges": [
+          {
+            "from": "trigger",
+            "to": "lookup"
+          },
+          {
+            "from": "lookup",
+            "to": "match"
+          },
+          {
+            "from": "match",
+            "to": "stop",
+            "label": "No"
+          },
+          {
+            "from": "match",
+            "to": "draft",
+            "label": "Yes"
+          },
+          {
+            "from": "draft",
+            "to": "approve"
+          },
+          {
+            "from": "approve",
+            "to": "done"
+          }
+        ]
+      }
+    }
+  ],
+  "combined_finance": {
+    "pools": [
+      {
+        "opportunity_id": "order-status",
+        "people": 4,
+        "hours_per_week": 12,
+        "hours_are_total": true,
+        "hourly_rate_usd": 28,
+        "overlap_group": null,
+        "confirmed_current_labor": {
+          "weekly_usd": 336,
+          "annual_usd": 17472,
+          "note": "Confirmed current labor expenditure for the stated hours and rate. This is not a measured timesheet."
+        },
+        "eligible_workload": {
+          "status": "stated_workload",
+          "note": "The stated hours apply to this opportunity.",
+          "cases": [
+            {
+              "id": "stated",
+              "eligible_share": 1,
+              "weekly_usd": 336,
+              "annual_usd": 17472,
+              "status": "stated_workload"
+            }
+          ]
+        },
+        "recoverable_capacity": [
+          {
+            "id": "conservative",
+            "eligible_share": 1,
+            "recovery_share": 0.25,
+            "monthly_usd": 364,
+            "annual_usd": 4368
+          },
+          {
+            "id": "base",
+            "eligible_share": 1,
+            "recovery_share": 0.4,
+            "monthly_usd": 582.4,
+            "annual_usd": 6988.8
+          },
+          {
+            "id": "optimistic",
+            "eligible_share": 1,
+            "recovery_share": 0.55,
+            "monthly_usd": 800.8,
+            "annual_usd": 9609.6
+          }
+        ],
+        "weekly_labor_usd": 336,
+        "incremental_software_monthly_usd": 0,
+        "implementation_effort": {
+          "hours": null,
+          "cost_usd": null,
+          "status": "measurement_required",
+          "note": "Validation hours were not stated and are not invented. Measure owner and operator time during the dry run."
+        },
+        "pilot_measured_result": null,
+        "cash_savings_usd": null,
+        "payback_months": null,
+        "capacity_is_not_cash": true,
+        "target_workflow_link": "Capacity scenarios apply only to the proposed AI-assisted target for order-status after the human gate. They are not attributed to the improved manual baseline."
+      }
+    ],
+    "weekly_labor_usd": 336,
+    "annual_labor_capacity_usd": 17472,
+    "confirmed_current_labor_weekly_usd": 336,
+    "eligible_workload_note": "The stated hours apply to the confirmed opportunities. Eligible share is 100% of the stated workload unless a mixed-work split is recorded. Volume is used only when the profile stated it.",
+    "scenarios": [
+      {
+        "id": "conservative",
+        "monthly_capacity_usd": 364,
+        "annual_capacity_usd": 4368,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 4368,
+        "cash_savings_usd": null,
+        "payback_months": null,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase. These figures are not attributed to the improved manual process."
+      },
+      {
+        "id": "base",
+        "monthly_capacity_usd": 582.4,
+        "annual_capacity_usd": 6988.8,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 6988.8,
+        "cash_savings_usd": null,
+        "payback_months": null,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase. These figures are not attributed to the improved manual process."
+      },
+      {
+        "id": "optimistic",
+        "monthly_capacity_usd": 800.8,
+        "annual_capacity_usd": 9609.6,
+        "incremental_software_monthly_usd": 0,
+        "first_year_modeled_capacity_usd": 9609.6,
+        "cash_savings_usd": null,
+        "payback_months": null,
+        "note": "Capacity, not cash. Incremental software is $0 because the recommended path reuses current tools and authorizes no purchase. These figures are not attributed to the improved manual process."
+      }
+    ],
+    "shared_software": {
+      "incremental_monthly_usd": 0,
+      "purchase_authorized": false,
+      "current_spend_usd": null,
+      "new_software_ceiling_monthly_usd": 800,
+      "remaining_budget_usd": null,
+      "counted_once": [
+        "Shopify",
+        "Klaviyo",
+        "Gmail",
+        "Google Sheet"
+      ],
+      "note": "Current software spend was not stated. Remaining budget is unknown. Shared Shopify, Klaviyo, Gmail, Google Sheet subscriptions are counted once and are not recommended as new purchases."
+    },
+    "shared_implementation": {
+      "resources": [
+        "Owner",
+        "Operator"
+      ],
+      "counted_once": true,
+      "hours": null,
+      "cost_usd": null,
+      "note": "Shared validation resources are listed once. Hours and cost were not stated and are not invented."
+    },
+    "excluded_from_total": [],
+    "capacity_is_not_cash": true,
+    "realizable_cash_savings_usd": null,
+    "payback_months": null,
+    "one_time_implementation_cost_usd": null,
+    "internal_staff_effort": "Owners and operators validate the pilots. Hours for that validation were not stated and are not invented."
+  },
+  "roadmap": {
+    "immediate": [
+      {
+        "owner": "Owner",
+        "action": "Record current plans, permissions, and software spend, or leave each fact unknown.",
+        "depends_on": []
+      },
+      {
+        "owner": "Operator",
+        "action": "Time one normal order-status case and keep the current human gate.",
+        "depends_on": []
+      },
+      {
+        "owner": "Owner",
+        "action": "Confirm whether client-email-draft is real work. Do not start that pilot yet.",
+        "depends_on": []
+      },
+      {
+        "owner": "Owner",
+        "action": "Confirm whether marketing-mail is real work. Do not start that pilot yet.",
+        "depends_on": []
+      }
+    ],
+    "days_1_30": [
+      {
+        "owner": "Operator",
+        "action": "1-7: Assign roles, run synthetic Shopify and Gmail checks, record the working account path if observed, and request residency evidence.",
+        "depends_on": []
+      },
+      {
+        "owner": "Operator",
+        "action": "8-20: Rehearse routine and exception cases. Capture the baseline from the approved current workflow without exporting customer details. If residency is unresolved, stay synthetic for the proposed path.",
+        "depends_on": []
+      }
+    ],
+    "days_31_60": [
+      {
+        "owner": "Operator",
+        "action": "21-45: If the live gates pass, run a limited human-operated pilot and review safety, time, and routing results. Otherwise retain the approved manual route and record blockers.",
+        "depends_on": []
+      },
+      {
+        "owner": "Operator",
+        "action": "46-60: Decide whether to adopt the checklist and draft process. Scope connector validation separately only if there is a measured bottleneck and the approval gates can be met.",
+        "depends_on": []
+      }
+    ],
+    "days_61_90": [
+      {
+        "owner": "Owner",
+        "action": "The stated horizon is 60 days. Later expansion stays outside this blueprint unless the owner extends the horizon.",
+        "depends_on": [
+          "Owner decision"
+        ]
+      }
+    ],
+    "dependencies": [
+      "Dry run before any assisted experiment.",
+      "Held hypotheses stay behind customer confirmation.",
+      "No purchase decision in this blueprint."
+    ],
+    "roles": [
+      {
+        "role": "Owner",
+        "work": "Plan records, budget confirmation, and go/no-go."
+      },
+      {
+        "role": "Operator",
+        "work": "Dry run, measurement, and the human gate."
+      }
+    ],
+    "effort": "Validation hours were not stated and are not invented. The confirmed operating hours remain the stated workloads.",
+    "success_criteria": [
+      "The consequential action stays with a person.",
+      "Forbidden actions stay forbidden.",
+      "Measured time is compared with the improved manual baseline. Capacity is not treated as cash."
+    ],
+    "go_no_go": [
+      "Go on order-status only if the human gate and required permissions are shown.",
+      "No-go on client-email-draft until the workload is confirmed.",
+      "No-go on marketing-mail until the workload is confirmed.",
+      "No purchase decision in this blueprint."
+    ],
+    "horizon_days": 60
+  },
+  "evidence_and_unresolved": {
+    "sources": [
+      {
+        "id": "O-E1",
+        "url": "https://www.shopify.com/pricing",
+        "claim": "Shopify published plans",
+        "role": "pricing",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T14:40:26.542Z",
+        "excerpt": "$1/month"
+      },
+      {
+        "id": "O-E2",
+        "url": "https://www.shopify.com/orders",
+        "claim": "Shopify order management overview",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:36:35.713Z",
+        "excerpt": "Learn more about Shopify Shipping compared to standard retail pricing We are saving an average of $25,000 per month with Shopify Shipping."
+      },
+      {
+        "id": "O-E3",
+        "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+        "claim": "Shopify admin Orders page and order status",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:36:35.891Z",
+        "excerpt": "Managing orders You can manage your orders from the Orders page in your Shopify admin."
+      },
+      {
+        "id": "O-E4",
+        "url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
+        "claim": "Shopify order resource and fulfillment status fields",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:36:36.116Z",
+        "excerpt": "You can create, retrieve, update, and delete orders using the Order resource."
+      },
+      {
+        "id": "O-E5",
+        "url": "https://support.google.com/mail/answer/9259768?hl=en",
+        "claim": "Gmail draft saving before send",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:36:36.475Z",
+        "excerpt": "Gmail automatically saves messages you're working on in a label named Drafts."
+      },
+      {
+        "id": "O-E6",
+        "url": "https://support.google.com/mail/answer/2819488?hl=en",
+        "claim": "Gmail send and undo send",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:36:36.734Z",
+        "excerpt": "Right after you send a message, you can retract it: In the bottom left, you'll see \"Message sent\" and the option to \"Undo\" or \"View message\"."
+      },
+      {
+        "id": "O-E7",
+        "url": "https://help.shopify.com/en/manual/privacy-and-security/privacy/international-data-transfers/onward-transfers",
+        "claim": "Shopify published data hosting and onward-transfer terms",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:36:36.830Z",
+        "excerpt": "Onward transfers of personal data In order to provide our services to you effectively, the personal data that you provide to the Shopify entity that you contract with is transferred to the following recipients: certain other Shopify entities, and carefully selected and trusted su"
+      },
+      {
+        "id": "O-E8",
+        "url": "https://support.google.com/a/answer/7630496?hl=en",
+        "claim": "Google Workspace published data-region options",
+        "role": "supporting",
+        "verification_status": "documentation_retrieved",
+        "retrieved_at": "2026-12-20T13:36:37.284Z",
+        "excerpt": "Compare your edition As an administrator, you can use data regions to store your covered Google Workspace data in a specific geographic location."
+      }
+    ],
+    "unresolved": [
+      "Current software spend was not stated.",
+      "account-plan Record the actual editions from account or billing records, then test order lookup and draft behavior. Do not infer an upgrade from the pricing table.",
+      "current-spend Use current invoices and subscriptions to document spend. Leave available budget, payback, and cash savings unknown until supported.",
+      "residency Have the data owner compare account settings and vendor-issued terms or written confirmation for EU storage and processing, including relevant backups, logs, and subprocessors. A customer report or screenshot is useful context but not vendor verification.",
+      "connector-review Only if the pilot shows a remaining lookup bottleneck, seek official capability and commercial evidence. Prove the proposed setup cannot send or mutate orders, refunds, or inventory before any live connection."
+    ]
+  },
+  "planning_figures": {
+    "combined_base_monthly_capacity_usd": 582.4
+  },
+  "methodology": {
+    "model_called": false,
+    "degraded_fallback": true,
+    "reused_playbooks": [
+      "docs/assessment/phase-6u/northline-goods-order-status/"
+    ],
+    "retrieval_cost_usd": 0
+  },
+  "playbook_sources": [
+    {
+      "id": "order-status",
+      "key": "order_status",
+      "packet": "/agent/repos/logo/docs/assessment/phase-6u/northline-goods-order-status/Northline-Goods-order-status-playbook.json",
+      "archive": "/agent/repos/logo/docs/assessment/phase-6u/northline-goods-order-status/research-archive.json",
+      "ledger": "/agent/repos/logo/docs/assessment/phase-6u/northline-goods-order-status/evidence-ledger.json",
+      "source": "docs/assessment/phase-6u/northline-goods-order-status/",
+      "toolkit": "/agent/repos/logo/docs/assessment/phase-6u/northline-goods-order-status/toolkit",
+      "prefix": "status-"
+    }
+  ],
+  "solution_architect": {
+    "preferred_id": "staff-operated-draft",
+    "prompt": "Draft a short customer reply using only the approved status fields below. Do not add a shipping date, delivery estimate, carrier event, or promise. A label does not mean the parcel has shipped or is in transit. If the facts are missing or conflict, return NEEDS_CHECK for the reviewer instead of guessing. Return draft text only unless returning NEEDS_CHECK. Do not send or change anything.\n\nDo not refund, edit the order, or include payment details.",
+    "example": {
+      "input": "Synthetic example. Not a customer record. {\"test_case\":\"FAKE-CASE-001\",\"approved_fields\":{\"label_created\":true,\"shipping_progress_confirmed\":false}}",
+      "output": "Hi, a shipping label has been created for your order, but we don’t have confirmation that it has shipped yet."
+    },
+    "safeguards": [
+      "The assistant receives only the approved fields and has no access to Shopify, Gmail, or other customer data. Live use is gated on confirming EU residency for the proposed data path, including relevant logs and retention. No automatic sending, refunds, order edits, or booking changes.",
+      "Paste only the approved fields. A general-purpose assistant is not verified as safe for other customer data.",
+      "A person sends the message. Refunds, order edits, and booking changes stay off.",
+      "Added the refund, edit, and payment exclusions."
+    ],
+    "architectures": [
+      {
+        "id": "staff-operated-draft",
+        "strategy_family": "general_purpose_assisted",
+        "usable": true,
+        "complexity": "moderate"
+      },
+      {
+        "id": "native-commerce-assistant",
+        "strategy_family": "native_saas_ai",
+        "usable": true,
+        "complexity": "moderate"
+      },
+      {
+        "id": "scoped-retrieval-plus-draft",
+        "strategy_family": "multi_product",
+        "usable": true,
+        "complexity": "moderate"
+      }
+    ]
+  },
+  "commercial_acceptance": {
+    "schema_version": "commercial-acceptance-1",
+    "price_usd": 49,
+    "numeric_score": null,
+    "numeric_gate_passed": false,
+    "commercial_value_required": true,
+    "commercial_ready": false,
+    "willingness_to_pay_validated": false,
+    "independent_commercial_judgment": null,
+    "reason": "A numeric score does not establish $49 of personalized research, decision-making, and implementation preparation. Commercial acceptance needs a separate independent judgment. That judgment is not customer willingness to pay."
+  },
+  "phase_7e": {
+    "hypothesis_only": true,
+    "preferred_id": "staff-operated-draft",
+    "model_design": true
+  }
+}
