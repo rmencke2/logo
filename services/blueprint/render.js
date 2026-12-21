@@ -676,6 +676,7 @@ h1,h2,h3,h4{font-family:sans-serif;break-after:avoid}
 .branches{margin:6px 0 0 12px}
 .arrow{font-family:sans-serif;font-size:13px;color:#44403c}
 blockquote{margin:6px 0 0;padding:6px 10px;border-left:3px solid #d6d3d1;color:#44403c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.4;background:#f5efe6;border:1px solid #d6d3d1;padding:10px 12px}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0 20px}
 th,td{border:1px solid #d6d3d1;padding:6px 8px;vertical-align:top;text-align:left}
 th{background:#f5efe6}

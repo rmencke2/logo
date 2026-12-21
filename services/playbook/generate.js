@@ -2,7 +2,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const { loadConfig } = require('../assessmentEngine/config');
 const { createProvider } = require('../assessmentEngine/providers/openaiCompatible');
 const { analyzeProfile } = require('../assessmentEngine/profile');
@@ -21,28 +20,9 @@ const { buildDecisionRecord } = require('./decisionRecord');
 const { validatePlaybook } = require('./validate');
 const { generateToolkit } = require('./toolkit');
 const { renderMarkdown, renderHtml, assertParity } = require('./render');
-const { rewritePdfFileUrls } = require('../blueprint/pdf');
+const { writeCustomerPdf: writePdf } = require('../blueprint/pdf');
 
 const ROOT = path.join(__dirname, '..', '..');
-
-function writePdf(htmlPath, pdfPath) {
-  const chrome = spawnSync('google-chrome', ['--version']);
-  if (chrome.error) return { written: false, reason: 'google-chrome is not installed' };
-  if (fs.existsSync(pdfPath)) fs.unlinkSync(pdfPath);
-  const profileDir = fs.mkdtempSync(path.join('/tmp', 'influzer-playbook-pdf-'));
-  const printed = spawnSync('timeout', [
-    '25', 'google-chrome',
-    '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--no-first-run',
-    `--user-data-dir=${profileDir}`, '--no-pdf-header-footer',
-    `--print-to-pdf=${pdfPath}`,
-    `file://${path.resolve(htmlPath)}`,
-  ], { timeout: 30000 });
-  const rewrite = fs.existsSync(pdfPath) ? rewritePdfFileUrls(pdfPath, path.dirname(path.resolve(htmlPath))) : { rewritten: 0 };
-  if (fs.existsSync(pdfPath) && fs.statSync(pdfPath).size >= 8000) {
-    return { written: true, chrome_status: printed.status, rewritten_file_urls: rewrite.rewritten };
-  }
-  return { written: false, reason: printed.error ? printed.error.message : `chrome status ${printed.status}` };
-}
 
 function spendAllowed(env = process.env) {
   const config = loadConfig(env);

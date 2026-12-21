@@ -211,4 +211,10 @@ if (require('fs').existsSync(unseenPlaybookPath)) {
   assert.match(unseenClarify.questions.map((item) => item.question).join(' '), /ShipStation|Gmail|Google Sheets/);
 }
 
+{
+  const { chromeBinary } = require('../services/blueprint/pdf');
+  assert.equal(chromeBinary(['no-such-chrome-command', '/no/such/chrome', process.execPath]), process.execPath);
+  assert.equal(chromeBinary(['no-such-chrome-command', '/no/such/chrome']), null);
+}
+
 console.log('blueprint tests ok');
