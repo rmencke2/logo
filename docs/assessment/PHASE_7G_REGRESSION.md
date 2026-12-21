@@ -43,11 +43,14 @@ Date: 21 Dec 2026. Status words: PASS, FAIL, BLOCKED, NOT RUN.
 | `phase-7g-print.js --check-only` | 1, no PDFs | Not run |
 | `unzip -tq`, both toolkits | 0 | Not run |
 | `git diff --check` | 0 | Not run |
+| `git diff --check 656d1009 HEAD` | 2, whitespace in four generated packet files | Not run |
 
 The two failures in the isolated copy are the same as at baseline:
 
 - **BLOCKED:** `test-intelligence-adaptive.js` needs to resolve `example.com`. The sandbox has no name lookup. The rest of that suite after the lookup did not run.
 - **Expected:** the release check blocks premium release. It was not changed.
+
+The whitespace is in both report HTML files and both `portfolio-worksheet.md` files. It comes from the shared report template, as in Phase 7F, and does not show in the report. No source file or record has any.
 
 `verify.sh` stops at its first failure. The suites after that point were run one by one instead.
 
