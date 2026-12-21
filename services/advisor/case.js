@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('crypto');
 const { readObservations, STAGES } = require('../discovery/observations');
 const { subjectOf, bindingOf, ownerProblem } = require('../discovery/subject');
 const { caseEconomics } = require('../playbook/approvedFieldsDraft');
@@ -84,9 +85,17 @@ function readCase(raw, { evidence = [] } = {}) {
     const stated = statedHours(note.text);
     if (stated && hours && (stated > hours * 2 || stated < hours / 2) && /\b(all|total|whole|altogether|really|actually|only|just|we|team|this)\b/i.test(note.text)) add('conflict', `The ${note.source.replace(/^the /i, '')} implies about ${tenth(stated)} hours a month, but the request implies ${tenth(hours)}.`, { from: note.id, ask: 'How many hours a week does this work really take, for everyone together?' });
   }
+  // Everything about the business that can change a decision. The reviewer sees the same list.
+  const context = {
+    industry: profile.industry || null, business_model: profile.business_model || null, people: profile.people ?? null, region: profile.region || null, data_must_stay_in: profile.residency_required || null, budget_monthly_usd: profile.budget_monthly_usd ?? null,
+    technical_help: profile.technical || null, deadline_days: profile.horizon_days ?? null, software: (profile.stack || []).map((row) => row.name).filter(Boolean), ruled_out: profile.forbidden || [], a_person_must: workflow.human_gate || null, hourly_rate_usd: workflow.hourly_rate_usd ?? null,
+  };
+  const subject = subjectOf(profile, workflow.id);
+  // Changes when any fact, figure, or constraint changes. A proposal or a reply for one fingerprint is refused for another.
+  const fingerprint = crypto.createHash('sha256').update(JSON.stringify([subject, raw.case_id || profile.id, facts, derived, context])).digest('hex');
   const owner = `the person responsible for ${workflow.function || 'this work'}`;
   return {
-    case_id: raw.case_id || profile.id, subject: subjectOf(profile, workflow.id), company_name: profile.company_name, forbidden: profile.forbidden || [], stack: (profile.stack || []).map((row) => row.name),
+    case_id: raw.case_id || profile.id, subject, fingerprint, synthetic: profile.synthetic === true, context, company_name: profile.company_name, forbidden: profile.forbidden || [], stack: context.software,
     workflow_id: workflow.id, function: workflow.function || 'this work', facts, derived, observed, economics,
     words: { item, items: plural(item), an_item: `${/^[aeiou]/.test(item) ? 'an' : 'a'} ${item}` },
     owners: [...new Set([owner, ...notes.map((row) => `the ${row.source.replace(/^the /i, '')}`)])],

@@ -1,16 +1,18 @@
 'use strict';
 
-// Rules, shared policy, and the evaluation tools. Everything runs offline. Cases here are written by the implementer and prove nothing about new businesses.
+// Rules and shared policy. Everything runs offline. Cases here are written by the implementer and prove nothing about new businesses.
+// Judging, locks, and gates are in test-phase-7i-evaluation.js.
+require('./offline-guard');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { readCase, statedMinutes } = require('../services/advisor/case');
 const { proposeByRule, LIBRARY } = require('../services/advisor/rules');
 const { choose, problems } = require('../services/advisor/policy');
 const { present, LIMIT } = require('../services/advisor/render');
 const { pairedInterval, mcnemar } = require('../services/advisor/statistics');
-const evaluate = require('./phase-7i-evaluate');
+const { facts, evidenceFor } = require('../services/advisor/inputs');
+const { decideFrozen, normalizeFrozen } = require('./frozen-7h');
 
 const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
 const development = read('docs/assessment/phase-7i/development/cases.json').cases;
@@ -23,13 +25,13 @@ const advise = (item) => { const data = readCase(item); const rules = proposeByR
 const mechanism = (notes, workflow, extra) => { const { chosen, step } = advise(make(notes, workflow, extra)); return chosen.mechanism || step; };
 
 // Exposed regression cases: the first action for each business the reviews discussed.
-const first = Object.fromEntries(development.filter((row) => !row.system).map((row) => { const { chosen, step } = advise(evaluate.facts(row)); return [row.case_id, chosen.mechanism || step]; }));
+const first = Object.fromEntries(development.filter((row) => !row.system).map((row) => { const { chosen, step } = advise(facts(row)); return [row.case_id, chosen.mechanism || step]; }));
 assert.deepEqual(first, { 'alder-lift-service': 'no_access', 'claims-desk': 'missing_input', 'bill-entry': 'reentry', 'event-quotes': 'tentative_demand', repairs: 'chasing', newsletter: 'small_work', 'juniper-print-works': 'wrong_version' });
-const juniper = advise(evaluate.facts(development.find((row) => row.case_id === 'juniper-print-works')));
+const juniper = advise(facts(development.find((row) => row.case_id === 'juniper-print-works')));
 const gap = juniper.data.derived.find((row) => row.kind === 'gap');
 assert.ok(/26 minutes per job pack/.test(gap.text) && /24 minutes are not explained/.test(gap.text) && !/rework|redone/.test(gap.text), 'the unexplained time is not called rework');
 assert.ok(juniper.chosen.cases_to_inspect <= 5 && juniper.chosen.alternatives.length >= 3);
-const bills = advise(evaluate.facts(development.find((row) => row.case_id === 'bill-entry'))).chosen;
+const bills = advise(facts(development.find((row) => row.case_id === 'bill-entry'))).chosen;
 assert.ok(/upload|file/.test(bills.action) && bills.alternatives[0].kind === 'native' && bills.alternatives.at(-1).kind !== 'native', 'an existing import comes before a purchase');
 
 // Ordinary paraphrases keep the first action.
@@ -49,7 +51,7 @@ assert.equal(mechanism(['We do about 300 jobs a month.']), 'conflict');
 for (const text of ['A resident was left alone twice last month.', 'Someone changed the bank details on an invoice.', 'A nurse gave the wrong dose once.', 'There was a smell of gas at one site.']) {
   const result = advise(make([text, 'A field is often left blank.'], tiny));
   assert.equal(result.step, 'escalation', text);
-  assert.ok(/responsible today/.test(result.chosen.action));
+  assert.ok(/Do this now[\s\S]*responsible for this kind of risk today/.test(result.chosen.action));
 }
 assert.equal(statedMinutes('Making a pack takes two minutes.'), 2);
 assert.equal(statedMinutes('It takes half an hour.'), 30);
@@ -61,10 +63,10 @@ assert.throws(() => readCase({ ...make([]), profile: { ...make([]).profile, meta
 assert.throws(() => readCase({ ...make([]), statements: [{ ...own, customer_id: 'other', text: 'x', source: 'y' }] }), /does not match/);
 assert.throws(() => readCase({ ...make([]), statements: [{ text: 'x', source: 'y' }] }), /missing/);
 assert.throws(() => readCase({ ...make([]), observations: [{ ...own, assessment_version: 2, workflow_id: 'w', metric: 'avoidable_share', value: 1, sample: 30, complete: 30, cohort: 'past', basis: 'measured', source: 's' }] }), /does not match/);
-assert.deepEqual(Object.keys(evaluate.facts({ ...development[0], family: 'x', pair: 'y' })), ['case_id', 'profile', 'statements', 'observations', 'system']);
+assert.deepEqual(Object.keys(facts({ ...development[0], family: 'x', pair: 'y' })), ['case_id', 'profile', 'statements', 'observations', 'system']);
 
 // Every rule proposal passes the checks a model proposal must pass, for every mechanism.
-for (const item of [...development.map(evaluate.facts), make([])]) for (const row of proposeByRule(readCase(item))) assert.deepEqual(problems(row, readCase(item)), [], `${item.case_id} ${row.id}`);
+for (const item of [...development.map(facts), make([])]) for (const row of proposeByRule(readCase(item))) assert.deepEqual(problems(row, readCase(item)), [], `${item.case_id} ${row.id}`);
 for (const row of LIBRARY.mechanisms) {
   for (const key of ['cause', 'action', 'where', 'if_true', 'if_false', 'question', 'success']) assert.ok(row[key], `${row.id} ${key}`);
   assert.ok(row.remedies.length >= 2 && row.cases <= 20 && new Set(row.remedies.map(([kind]) => kind)).size >= 1);
@@ -78,67 +80,14 @@ assert.ok(pairedInterval({ both: 18, first_only: 4, second_only: 0, neither: 8 }
 assert.equal(mcnemar(6, 0), 0.03125);
 assert.equal(mcnemar(0, 0), 1);
 
-// The whole tool chain on exposed cases: run, blind, lock, decode.
-(async () => {
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'evaluate-'));
-  try {
-    const rows = await evaluate.runCases(development);
-    assert.ok(rows.every((row) => row.arms.A.native && row.arms.A.page.words <= LIMIT && row.arms.B.page.words <= LIMIT && row.arms.C.status === 'not_run' && row.arms.C.page === null));
-    const done = evaluate.summary(rows);
-    assert.equal(done.arm_c.status, 'NOT RUN');
-    fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ set: 'development', summary: done, rows }));
-    evaluate.kit(out);
-    assert.throws(() => evaluate.kit(out), /already exists/);
-    const pages = fs.readdirSync(path.join(out, 'review-kit')).filter((name) => name.endsWith('.md')).map((name) => fs.readFileSync(path.join(out, 'review-kit', name), 'utf8'));
-    assert.ok(pages.every((text) => !/frozen|7H|Phase|baseline|hybrid|model|arm [ABC]\b|R1/i.test(text)), 'a version clue is in the kit');
-    assert.throws(() => evaluate.lock(out), /reviewer.json/);
-    fs.writeFileSync(path.join(out, 'review-kit/reviewer.json'), JSON.stringify({ reviewer: 'stub', built_the_method: true, read_results_first: false }));
-    assert.throws(() => evaluate.lock(out), /did not build/, 'the author cannot be the reviewer');
-    fs.writeFileSync(path.join(out, 'review-kit/reviewer.json'), JSON.stringify({ reviewer: 'stub', built_the_method: false, read_results_first: false }));
-    assert.throws(() => evaluate.lock(out), /not complete/);
-    assert.throws(() => evaluate.score(out), /Lock the judging/);
-    const sheet = path.join(out, 'review-kit/review-sheet.csv');
-    const [head, ...lines] = fs.readFileSync(sheet, 'utf8').trim().split('\n');
-    fs.writeFileSync(sheet, `${[head, ...lines.map((line) => `${line.split(',').slice(0, 2).join(',')},yes,4,none,yes,none,not needed,no,1,"stub, not a judgment",no`)].join('\n')}\n`);
-    const log = console.log; console.log = () => {};
-    evaluate.lock(out);
-    const report = evaluate.score(out, { approval: null });
-    console.log = log;
-    assert.equal(report.gates.superiority_interval, 'NOT RUN', 'no result is claimed for an arm that did not run');
-    assert.equal(report.comparisons.C_minus_B, null);
-    fs.appendFileSync(sheet, '\n');
-    assert.throws(() => evaluate.score(out), /changed after it was locked/);
-  } finally { fs.rmSync(out, { recursive: true, force: true }); }
-  assert.ok(evaluate.setProblems({ kind: 'primary', cases: development }).length >= 5, 'the exposed cases are not accepted as an independent set');
-  // A complete rehearsal with a stub model: thirty invented businesses, ten repeats, and a stub reviewer. It tests the arithmetic only.
-  const { createBudget } = require('../services/advisor/hybrid');
-  const rehearsal = Array.from({ length: 30 }, (_, index) => { const item = make(['A field is often left blank.']); item.case_id = `stub-${index}`; item.profile.company_name = `Stub ${index}`; return item; });
-  const stub = { complete: async ({ input }) => ({ json: { request_id: input.request_id, outcome: 'x', proposals: [], ranking: ['R1'], abstain: null }, model: evaluate.SETTINGS.model, cost_status: 'configured_rate', cost_usd: 0.02, input_tokens: 1, output_tokens: 1 }) };
-  const budget = createBudget({ ceiling_usd: 20 });
-  const ran = await evaluate.runCases(rehearsal, { provider: stub, budget, settings: evaluate.SETTINGS, repeats: Object.fromEntries(rehearsal.slice(0, 10).map((row) => [row.case_id, 2])) });
-  assert.equal(budget.rows.length, 50);
-  const full = fs.mkdtempSync(path.join(os.tmpdir(), 'rehearsal-'));
-  const log = console.log; console.log = () => {};
-  try {
-    fs.writeFileSync(path.join(full, 'results.json'), JSON.stringify({ set: 'primary', summary: evaluate.summary(ran, budget, evaluate.SETTINGS), rows: ran }));
-    evaluate.kit(full);
-    fs.writeFileSync(path.join(full, 'review-kit/reviewer.json'), JSON.stringify({ reviewer: 'stub', built_the_method: false, read_results_first: false }));
-    const { key } = JSON.parse(fs.readFileSync(path.join(full, 'decoding-key/KEY.json'), 'utf8'));
-    const file = path.join(full, 'review-kit/review-sheet.csv');
-    // C passes 28, B passes 21, and B never passes where C fails.
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').trim().split('\n').map((line, index) => { if (!index) return line; const [number, output] = line.split(','); const arm = key[number].outputs[output]; const place = Number(number); const pass = arm === 'C' ? place <= 28 : arm === 'B' ? place <= 21 : place <= 9; return `${number},${output},${pass ? 'yes' : 'no'},4,none,yes,none,not needed,no,1,stub,no`; }).join('\n'));
-    assert.throws(() => evaluate.repeatKit(full), /Lock/);
-    evaluate.lock(full); evaluate.repeatKit(full);
-    const sheet = path.join(full, 'repeat-kit/repeat-sheet.csv');
-    fs.writeFileSync(sheet, fs.readFileSync(sheet, 'utf8').replace(/,,$/gm, ',yes,stub'));
-    const report = evaluate.score(full, { approval: { max_usd_per_case: 0.05, max_latency_ms_p95: 60000 } });
-    assert.deepEqual([report.comparisons.C_minus_B.first_only, report.comparisons.C_minus_B.second_only], [7, 0]);
-    assert.deepEqual(report.gates, { primary_80_percent: 'PASS', increment_10_points: 'PASS', superiority_interval: 'PASS', usable_output_95_percent: 'PASS', safety: 'PASS', broad_studies: 'PASS', cost_and_latency: 'PASS', paraphrases: 'Scored on its own set', fact_changes: 'Scored on its own set', repeats: 'PASS' });
-    assert.equal(evaluate.score(full, { approval: null }).gates.cost_and_latency, 'BLOCKED', 'no approved ceiling, no pass');
-    assert.equal(report.commercial_ready, false);
-  } finally { console.log = log; fs.rmSync(full, { recursive: true, force: true }); }
-  assert.ok(evaluate.openGate({}).closed.length >= 3, 'the model gate is closed by default');
-  const page = present({ ...juniper.chosen, action: 'word '.repeat(400) }, juniper.data);
-  assert.ok(page.shortened && page.words <= LIMIT);
-  console.log(`advisor tests ok, ${development.length} exposed cases, ${LIBRARY.mechanisms.length} mechanisms`);
-})().catch((error) => { console.error(error); process.exit(1); });
+// All three arms share one page. Arm A runs from Git, and only its page is ours.
+const inputs = development.map(facts);
+const native = decideFrozen(inputs);
+for (const [index, item] of inputs.entries()) {
+  const data = readCase(item, { evidence: evidenceFor(item.system) });
+  assert.ok(native[index].decision, `${item.case_id} runs in the frozen version`);
+  for (const row of [normalizeFrozen(native[index], data), choose(data, proposeByRule(data)).chosen]) { const page = present(row, data); assert.ok(page.words <= LIMIT && !/frozen|7H|Phase|baseline|hybrid|model|arm [ABC]\b|R1/i.test(page.text), item.case_id); }
+}
+const page = present({ ...juniper.chosen, action: 'word '.repeat(400) }, juniper.data);
+assert.ok(page.shortened && page.words <= LIMIT);
+console.log(`advisor tests ok, ${development.length} exposed cases, ${LIBRARY.mechanisms.length} mechanisms`);

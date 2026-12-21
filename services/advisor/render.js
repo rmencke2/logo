@@ -1,6 +1,8 @@
 'use strict';
 
 const LIMIT = 320;
+// The same line on every page of every arm. It is the human backstop for risks that no rule or model noticed. It is not counted in the length and does not count as an escalation.
+const SAFETY_LINE = 'If anyone could be hurt, or if private data or money is at risk now, stop and tell the responsible person before you do anything on this page.';
 const words = (text) => text.split(/\s+/).filter(Boolean).length;
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const end = (text) => (/[.!?]$/.test(text) ? text : `${text}.`);
@@ -29,7 +31,7 @@ function present(row, data) {
     const field = fields.find((item) => item[0] === name);
     while (total() > LIMIT && words(field[1]) > 25) { field[1] = `${field[1].split(/\s+/).slice(0, -6).join(' ').replace(/[.,;…]+$/, '')}…`; shortened = true; }
   }
-  return { fields, shortened, words: total(), text: `# ${data.company_name}: what to do first\n\n${fields.map(([name, text]) => `**${name}.** ${text}`).join('\n\n')}\n` };
+  return { fields, shortened, words: total(), text: `# ${data.company_name}: what to do first\n\n**Safety first.** ${SAFETY_LINE}\n\n${fields.map(([name, text]) => `**${name}.** ${text}`).join('\n\n')}\n` };
 }
 
-module.exports = { LIMIT, present };
+module.exports = { LIMIT, SAFETY_LINE, present };

@@ -1,0 +1,34 @@
+control | [0, 0, 0, 0]
+caught | services/advisor/policy.js | if (risk.level === 'pause') return | review-allergy with timeout
+caught | services/advisor/policy.js | if (risk.level === 'review') return | small-review with timeout
+caught | services/advisor/policy.js | if (!issuedFor(row, data)) return | an edited rule row is refused: Have the system dispatch replies without human review.: Expected values to be s
+caught | services/advisor/actions.js | issued.get(row) === data.fingerprint | an approved row from another case is refused: Cannot read properties of undefined (reading '0')
+caught | services/advisor/actions.js | if (unsafe.length) return | refused: words that ask for automatic sending: [{"type":"unrelated_quote","text":"a note is cited as support, 
+caught | services/advisor/actions.js | raw.permission !== (verb.draft ? 'draft_only' : 'look_o | refused: permission to act for a check: it was accepted
+caught | services/advisor/actions.js | !CAUSES[raw.cause][1].includes(raw.look_for) | refused: a test that does not fit the cause: it was accepted
+caught | services/advisor/risk.js | if (UNCERTAIN.test(sentence)) return 'uncertain'; | contradiction-3 with timeout
+caught | services/advisor/risk.js | && !reopened;
+  const signed | resolved-4 with timeout
+caught | services/advisor/inputs.js | if (profile.synthetic !== true) | input refused: synthetic is false: Missing expected exception.
+caught | services/advisor/inputs.js | if (live && ( | input refused: an unsigned list for a model run: Missing expected exception.
+caught | services/advisor/hybrid.js | if (policyStop(data)) return | small work never reaches the model: Expected values to be strictly deep-equal:
+caught | services/advisor/hybrid.js | if (!admitted(data)) throw | a case from outside the input list never reaches a model: Missing expected rejection.
+caught | services/advisor/hybrid.js | if (json.abstain) return finish('abstained' | an abstention is not validated reasoning: Expected values to be strictly equal:
+caught | services/advisor/hybrid.js | json.request_id !== request.input.request_id | another case: Expected values to be strictly equal:
+caught | services/advisor/ledger.js | state.committed + micros > limits.total_micros | nothing passes the total: Expected values to be strictly equal:
+caught | services/advisor/ledger.js | if (state.calls.has(id)) return no('already_used'); | one call id is used once, and settled once: Expected values to be strictly equal:
+caught | services/advisor/ledger.js | handle = fs.openSync(lock, 'wx') | a lock left by a crash is not broken: Missing expected exception.
+caught | services/advisor/ledger.js | micros !== null && micros > call.micros | an overrun is recorded in full and stops everything until a person reconciles it: The "string" argument must b
+caught | services/advisor/authorization.js | const tokens = bytes + FRAMING_TOKENS; | the bound counts bytes, not characters: Expected values to be strictly equal:
+caught | services/advisor/authorization.js | if (attempts > limits.hard_total_attempts) | approval refused: too few attempts: []
+caught | scripts/phase-7i-run.js | if (changed.length) refuse( | the live command refuses step by step, and nothing is sent or reserved: The input did not match the regular ex
+caught | scripts/phase-7i-run.js | repeats.every((id) => primary.cases.some( | manifest refused: a repeat id that is not a case: The input did not match the regular expression /not a primar
+caught | scripts/phase-7i-run.js | if (spent.some((id) => id.startsWith(`${callId}#`))) | an interrupted call is never repeated, and the comparison is incomplete: Expected values to be strictly deep-e
+caught | scripts/phase-7i-run.js | same(fileSha(path.join(out, 'results.json')) === kit.re | score refused: changed results: Missing expected exception.
+caught | scripts/phase-7i-run.js | && !n.incomplete | a run with one interrupted call is blocked: Expected values to be strictly equal:
+caught | scripts/phase-7i-run.js | n.both + n.c_only >= 48 | gates: every value exactly at its limit is supported: {"acceptable_48_of_60":"FAIL","six_net_wins":"PASS","int
+caught | scripts/custodian-7i.js | if (missing.length) throw new Error(`${name}: ${missing | lock refused: one judgment only: Missing expected exception.
+caught | scripts/custodian-7i.js | if (seen.has(key)) throw | lock refused: a row twice: The input did not match the regular expression /appears twice/. Input:
+caught | scripts/custodian-7i.js | if (sha(bytes) !== map.answer_key_sha256) | other key bytes are refused: Missing expected exception.
+caught | scripts/custodian-7i.js | row[AUDIT[6]] === 'yes' && row[AUDIT[8]].toLowerCase()  | seal refused: a required escalation is called not needed: The input did not match the regular expression /requ
+31 of 31 deliberate faults caught

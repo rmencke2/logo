@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { decide } = require('../discovery/discover');
+const { issue } = require('./actions');
 
 const LIBRARY = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/intelligence/advisor-library.json'), 'utf8'));
 const EFFORT = Object.freeze({ none: 0, low: 1, medium: 2, high: 3 });
@@ -78,7 +79,7 @@ function proposeByRule(data) {
   if (described) rows.splice(0, rows.length, ...rows.filter((row) => row.clued));
   rows.sort((a, b) => b.weight - a.weight || a.effort_minutes - b.effort_minutes || a.order - b.order);
   rows.push(proposal(data, LIBRARY.fallback, { supports: ['F1', ...(gap ? [gap.id] : [])], quotes: [], weight: 0, order: 99 }));
-  return rows.map(({ weight, order, stage, clued, ...row }, index) => ({ id: `R${index + 1}`, ...row }));
+  return rows.map(({ weight, order, stage, clued, ...row }, index) => issue({ id: `R${index + 1}`, ...row }, data));
 }
 
 module.exports = { LIBRARY, proposeByRule, findClue, filler, sentences };
