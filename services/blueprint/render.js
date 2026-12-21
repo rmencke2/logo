@@ -196,7 +196,7 @@ function architectureMarkdown(architecture) {
 - What data is excluded: ${(architecture.excluded_data || []).join('; ')}
 - What humans control: ${architecture.human_controls}
 - The improved manual baseline is not the AI solution.
-`;
+${architecture.researched_solution ? architecture.researched_solution.map((step) => `- ${step}`).join('\n') + '\n' : ''}${architecture.eligibility_test ? `- Unresolved eligibility test: ${architecture.eligibility_test}\n` : ''}${architecture.cost_statement ? `- Solution cost: ${architecture.cost_statement}\n` : ''}${architecture.measurement ? `- Test and measurement: ${architecture.measurement}\n` : ''}${architecture.strategy_comparison ? architecture.strategy_comparison.map((row) => `- Strategy ${row.strategy}: ${row.finding}`).join('\n') + '\n' : ''}`;
 }
 
 function architectureHtml(architecture) {
@@ -215,6 +215,11 @@ function architectureHtml(architecture) {
       <li>What data is excluded: ${escapeHtml((architecture.excluded_data || []).join('; '))}</li>
       <li>What humans control: ${escapeHtml(architecture.human_controls)}</li>
       <li>The improved manual baseline is not the AI solution.</li>
+      ${(architecture.researched_solution || []).map((step) => `<li>${escapeHtml(step)}</li>`).join('')}
+      ${architecture.eligibility_test ? `<li>Unresolved eligibility test: ${escapeHtml(architecture.eligibility_test)}</li>` : ''}
+      ${architecture.cost_statement ? `<li>Solution cost: ${escapeHtml(architecture.cost_statement)}</li>` : ''}
+      ${architecture.measurement ? `<li>Test and measurement: ${escapeHtml(architecture.measurement)}</li>` : ''}
+      ${(architecture.strategy_comparison || []).map((row) => `<li>Strategy ${escapeHtml(row.strategy)}: ${escapeHtml(row.finding)}</li>`).join('')}
     </ul>`;
 }
 

@@ -1,6 +1,35 @@
 # Status is not "done" without an independent review.
-# Updated 20 Dec 2026 (Europe/Rome) for the Phase 7C owner-review stop. Commercial release is not approved.
+# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7D owner-review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-7D
+    title: Repair commercial solution completeness and research resilience for Northline and Redcedar
+    depends_on: [PHASE-7C]
+    owner: lead
+    status: review
+    acceptance:
+      - Northline and Redcedar commercial failures are diagnosed separately from numeric scores
+      - A blocked documentation page does not end solution discovery
+      - Alternative strategies are compared without forcing a purchase or an MCP integration
+      - Revised Northline and Redcedar blueprints state a conditional target and an eligibility test when no AI product is qualified
+      - Adaptive clarification is compared on one frozen benchmark with synthetic answers
+      - Commercial acceptance is separate from the numeric rubric
+      - Fieldnote and Harbor packets stay frozen
+      - The $49 price, 85/100 gate, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7D_ROOT_CAUSE.md
+      - docs/assessment/PHASE_7D_RESULTS.md
+      - docs/assessment/phase-7d/northline-goods-blueprint/
+      - docs/assessment/phase-7d/redcedar-freight-blueprint/
+      - docs/assessment/phase-7d/clarification/COMPARISON.md
+    blockers:
+      - Owner review
+      - No AI drafting product was qualified from retrieved official pages
+      - Commercial acceptance is not met
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      One repair cycle. Do not deploy, enable billing, or release customer reports.
+
   - id: PHASE-7C-HANDOFF
     title: Prepare the Phase 7C engineering handoff after Phase 7B acceptance
     depends_on: [PHASE-7B]

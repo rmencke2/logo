@@ -706,6 +706,7 @@ function composeGeneric({ profile: rawProfile, narrative }) {
       horizon_days: rawProfile.horizon_days ?? profile.horizon_days ?? null,
       goals: rawProfile.goals || profile.goals || [],
       business_model: rawProfile.business_model || profile.business_model || null,
+      software_spend_monthly_usd: profile.software_spend_monthly_usd,
       stack: profile.stack.map((item) => item.name),
       forbidden: profile.forbidden,
       workflows: profile.workflows,

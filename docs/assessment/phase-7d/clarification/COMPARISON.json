@@ -1,0 +1,36 @@
+{
+  "benchmark": "Harbor Ledger",
+  "frozen_packet_unchanged": "docs/assessment/phase-7c/harbor-ledger-blueprint",
+  "arm_a": {
+    "arm": "A",
+    "recommendation_specificity": "preferred QuickBooks path retained",
+    "product_eligibility": "conditional",
+    "implementation_actionability": 4,
+    "financial_completeness": "current spend unknown",
+    "remaining_unknowns": 5,
+    "research_calls": 0,
+    "model_cost_usd": 0,
+    "latency_ms": 111,
+    "purchase_authorized": false,
+    "production_authorized": false
+  },
+  "arm_b": {
+    "arm": "B",
+    "recommendation_specificity": "preferred QuickBooks path retained",
+    "product_eligibility": "account_facts_recorded",
+    "implementation_actionability": 4,
+    "financial_completeness": "synthetic spend of 90 USD/month recorded; capacity tables were not recalculated and are not cash",
+    "remaining_unknowns": 0,
+    "research_calls": 0,
+    "model_cost_usd": 0,
+    "latency_ms": 85,
+    "purchase_authorized": false,
+    "production_authorized": false
+  },
+  "customer_effort": {
+    "questions_asked": 5,
+    "questions_answered_in_arm_b": 5,
+    "effort": "Five short account questions. Skip remains allowed."
+  },
+  "conclusion": "Arm B records who can post, which plans are claimed, and a synthetic current spend. It removes those items from the unanswered list and keeps production and purchase unauthorized. It does not add a new researched capability, so the questions are worth asking before a pilot and are not a substitute for the missing vendor evidence on other benchmarks. The answers are synthetic test data."
+}
