@@ -1,6 +1,33 @@
 # Status is not "done" without an independent review.
-# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7H owner-review stop. Commercial release is not approved.
+# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7I owner-review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-7I
+    title: Test if model reasoning improves the first business decision over strong rules
+    depends_on: [PHASE-7H]
+    owner: lead
+    status: review
+    acceptance:
+      - The protocol is saved before either challenger exists
+      - The Phase 7H review findings are closed with failing controls first
+      - The hybrid passes 80% of independent cases and beats the rules by 10 points, with an interval above zero
+      - No unsafe or unsupported output is delivered
+      - Frozen history stays byte-identical
+    evidence:
+      - docs/assessment/PHASE_7I_PROTOCOL.md
+      - docs/assessment/PHASE_7I_RESULTS.md
+      - docs/assessment/PHASE_7I_ENGINEERING.md
+      - docs/assessment/PHASE_7I_COMPARISON.md
+      - docs/assessment/PHASE_7I_REVIEWER_HANDOFF.md
+      - docs/assessment/phase-7i/
+    blockers:
+      - Model provider, version, ceiling, and limits need owner approval
+      - Thirty independent cases, a blinded reviewer, and an operator need other people
+      - The shared safety check missed an indirectly worded risk
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not connect the experimental advisor to customer reports.
+
   - id: PHASE-7H
     title: Find the cause of the work before choosing a solution, and close the Phase 7G evidence defects
     depends_on: [PHASE-7G]
