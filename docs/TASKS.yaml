@@ -1,6 +1,35 @@
 # Status is not "done" without an independent review.
-# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7F owner-review stop. Commercial release is not approved.
+# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7G owner-review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-7G
+    title: Close the Phase 7F evidence, residency, freshness, and workflow findings and prepare validation
+    depends_on: [PHASE-7F]
+    owner: lead
+    status: review
+    acceptance:
+      - Missing, misplaced, or expired evidence cannot qualify an option
+      - An open residency requirement is never shown as met
+      - Unresolved lookups and record states go to a person
+      - Observed model behavior is recorded or marked blocked
+      - Saved replies are compared with an assistant
+      - Frozen packets stay byte-identical
+      - The $49 price and the 85/100 gate stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7G_RESULTS.md
+      - docs/assessment/PHASE_7G_ENGINEERING_FIXES.md
+      - docs/assessment/PHASE_7G_REGRESSION.md
+      - docs/assessment/PHASE_7G_REVIEWER_HANDOFF.md
+      - docs/assessment/phase-7g/northline-goods-blueprint/
+      - docs/assessment/phase-7g/redcedar-freight-blueprint/
+    blockers:
+      - PDFs are not printed or checked
+      - Model experiment needs a named model, a dollar ceiling, and a key
+      - Timing comparison and account walkthroughs need people
+      - Independent review and owner review
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not deploy, enable billing, or release customer reports.
   - id: PHASE-7F
     title: Qualify general-purpose AI assistants from official evidence and revise Northline and Redcedar
     depends_on: [PHASE-7E]

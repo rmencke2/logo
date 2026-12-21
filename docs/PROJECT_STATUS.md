@@ -1,8 +1,12 @@
 # Project status
 
-Updated: 21 Dec 2026 (Europe/Rome). Current experiment: `docs/assessment/PHASE_7F_RESULTS.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
+Updated: 21 Dec 2026 (Europe/Rome). Current experiment: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F results: `docs/assessment/PHASE_7F_RESULTS.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
 
 ## Current milestone
+
+Phase 7G corrected the four Phase 7F review findings and rebuilt both packets, with $0 of model spend. Both packets now recommend saved replies first and no purchase. No option is shown to meet Northline's EU residency requirement. Observed model behavior is blocked, the timing comparison was not run, and the packets are not scored. The `$49` price and the 85/100 gate are unchanged. Next: the owner prints the PDFs, then an independent reviewer uses `docs/assessment/PHASE_7G_REVIEWER_HANDOFF.md`.
+
+Phase 7F was reviewed independently at Northline 85/100 and Redcedar 82/100. Commercial acceptance was withheld.
 
 Phase 7F added quoted evidence on four AI assistants, qualified them for Northline and Redcedar, and rebuilt both packets with $0 of model spend. It is stopped for owner review. The packets are not scored and their PDFs are not printed. Fieldnote and Harbor are byte-identical. The `$49` price and the 85/100 gate are unchanged. Next: the owner prints the PDFs, then an independent reviewer uses `docs/assessment/PHASE_7F_REVIEWER_HANDOFF.md`.
 
@@ -26,6 +30,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 7G branch: `resume/phase-7g`, local only, based on `656d1009`
 - Phase 7F branch: `resume/phase-7f`, local only, based on `0a16e10f`
 - Phase 7E experiment branch: `cursor/phase-7e-solution-architecture-75df`
 - Phase 7D repair branch: `cursor/phase-7d-solution-completeness-75df`
