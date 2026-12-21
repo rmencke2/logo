@@ -1,6 +1,7 @@
 'use strict';
 
-const { RESIDENCY_REQUIREMENTS, checkGroup, checkPrice, appliesTo, claimIndex, currentSteps } = require('../intelligence/aiCohort');
+const { subjectOf } = require('../discovery/subject');
+const { RESIDENCY_REQUIREMENTS, checkGroup, checkPrice, checkSeats, appliesTo, claimIndex, currentSteps } = require('../intelligence/aiCohort');
 
 // candidate: every published requirement is documented. unresolved_constraint: a mandatory requirement is still open.
 const DISPOSITIONS = Object.freeze(['candidate', 'unresolved_constraint', 'quote_required', 'insufficient_evidence', 'excluded']);
@@ -57,7 +58,8 @@ function planCost(plan, people, profile, workflow, claims, now) {
   const quote = (plan.quote_claims || []).filter((id) => claims.get(id) && !claims.get(id).stale);
   const inRegion = (claim) => claim.price_region === '*' || !profile.region || claim.price_region === profile.region;
   // Dollars are only comparable with the ceiling when the price is offered to this customer.
-  const order = (claim) => [inRegion(claim) ? 0 : 1, claim.currency === 'USD' ? 0 : 1, claim.commitment === 'annual' ? 1 : 0];
+  const regional = (claim) => (profile.region && claim.price_region === profile.region ? 0 : inRegion(claim) ? 1 : 2);
+  const order = (claim) => [regional(claim), claim.currency === 'USD' ? 0 : 1, claim.commitment === 'annual' ? 1 : 0];
   const [price] = prices.sort((a, b) => order(a).map((value, index) => value - order(b)[index]).find(Boolean) || 0);
   if (!price) {
     return { status: problems.length ? 'invalid' : stale ? 'stale' : 'quote_required', issues: problems, claims: quote };
@@ -100,6 +102,7 @@ function qualifyPlan(plan, context) {
   const cost = planCost(plan, workflow.people, profile, workflow, claims, now);
   const residency = residencyCheck(plan, profile.residency_required, claims);
   const seatsStale = (plan.seats?.claims || []).some((id) => !claims.get(id) || claims.get(id).stale);
+  const seats = checkSeats(plan, claims);
   const seatsFit = plan.seats?.max == null || workflow.people <= plan.seats.max;
   const dimension = (group) => ({ status: group.status === 'documented' ? 'documented' : 'unknown', evidence: group.status, summary: group.summary, claims: group.claims });
   const topics = new Set(groups.data.claims.map((id) => claims.get(id).topic));
@@ -117,6 +120,7 @@ function qualifyPlan(plan, context) {
     production_authorization: { status: 'not_authorized', summary: 'This report authorizes no purchase and no live use.', claims: [] },
   };
   const gaps = Object.values(groups).filter((group) => group.status !== 'documented').map((group) => group.summary);
+  if (seats.issues.length) gaps.push(`The seat limits are not supported: ${seats.issues.join('; ')}.`);
   if (seatsStale) gaps.push('The evidence for seat limits is out of date.');
   if (cost.status === 'stale') gaps.push('The price evidence is out of date.');
   if (cost.status === 'invalid') gaps.push(`The price evidence does not fit this plan: ${cost.issues.join('; ')}.`);
@@ -129,6 +133,8 @@ function qualifyPlan(plan, context) {
   const quote = [];
   if (cost.status === 'quote_required') quote.push('No price was on a retrieved official page. A written quote is needed.');
   if (cost.status === 'published' && !cost.applies_to_customer_region) quote.push(`The only retrieved price is for another region (${cost.price_region}). A price for ${profile.region} is needed.`);
+
+  if (seats.status === 'not_documented') quote.push('No retrieved page states the seat limits.');
 
   const open = residency.status === 'unresolved' ? [residency.summary] : [];
   const disposition = conflicts.length ? 'excluded'
@@ -174,6 +180,7 @@ function qualifyAssistants({ profile, opportunityId, cohort, now = Date.now() })
     && candidates.findIndex((other) => other.product === item.product) === index);
   const investigate = options.filter((item) => INVESTIGABLE.has(item.disposition)).sort(rank)[0] || null;
   return {
+    subject: subjectOf(profile, opportunityId),
     opportunity_id: opportunityId,
     people: workflow.people,
     region: profile.region || null,

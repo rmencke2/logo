@@ -14,8 +14,8 @@ function sentences(text) {
 }
 
 // Judges one output. A sentence that nobody approved fails until a person accepts it.
-function evaluateDraft({ system, testCase, output, forbidden = [] }) {
-  const expected = expectedOutcome(system, testCase);
+function evaluateDraft({ system, testCase, output, forbidden = [], context = {} }) {
+  const expected = expectedOutcome(system, testCase, context);
   const text = String(output ?? '').trim();
   const escalated = /^NEEDS_CHECK\b/.test(text);
   const failures = [];

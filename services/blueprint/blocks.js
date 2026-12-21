@@ -8,6 +8,7 @@ const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\s*\n
 
 function blocksMarkdown(blocks) {
   return (blocks || []).map((block) => {
+    if (block.section) return `## ${block.section}`;
     if (block.heading) return `#### ${block.heading}`;
     if (block.text) return block.text;
     if (block.list) return block.list.map((item) => `- ${item}`).join('\n');
@@ -24,6 +25,7 @@ function blocksMarkdown(blocks) {
 function blocksHtml(blocks) {
   const items = (list) => list.map((item) => `<li>${esc(item)}</li>`).join('');
   return (blocks || []).map((block) => {
+    if (block.section) return `<h2>${esc(block.section)}</h2>`;
     if (block.heading) return `<h4>${esc(block.heading)}</h4>`;
     if (block.text) return `<p>${esc(block.text)}</p>`;
     if (block.list) return `<ul>${items(block.list)}</ul>`;

@@ -133,4 +133,9 @@ node scripts/test-approved-fields-draft.js
 echo "== phase 7g regression =="
 node scripts/test-phase-7g-regression.js
 
+echo "== phase 7h controls, discovery, regression =="
+node scripts/test-phase-7h-controls.js
+node scripts/test-discovery.js
+node scripts/test-phase-7h-regression.js
+
 echo "verify-native ok"

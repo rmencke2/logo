@@ -69,7 +69,19 @@
    "text_sha256": "7a74d66472fc129a030876ce6330c1bebba8b80b14bf27b007664b787848c59d",
    "passages": [
     "Managing orders You can manage your orders from the Orders page in your Shopify admin. When a customer places an order, you receive a notification and the customer receives an order confirmation email. Most orders move through 2 main stages: - Ca",
-    "r management includes viewing and tracking orders, processing payments, making changes to orders, and handling returns and refunds. Viewing and creating orders Search for orders by order number, customer name, or product details. Filter orders by fulfillment status, payment method, or date range. You can also create orders on behalf of customers for phone, in-person, or email sales. Draft orders let you add products, apply discounts, and send invoices w"
+    "r management includes viewing and tracking orders, processing payments, making changes to orders, and handling returns and refunds. Viewing and creating orders Search for orders by order number, customer name, or product details. Filter orders by fulfillment status, payment method, or date range. You can also create orders on behalf of customers for phone, in-person, or email sales. Draft orders let you add products, apply discounts, and send invoices w",
+    "s](https://help.shopify.com/en/manual/fulfillment/managing-orders/canceling-orders.md) entirely. You can set up return rules and activate self-serve returns so customers can submit return requests directly from their order status page. [Review high-risk orders](https://help.shopify.com/en/manual/fulfillment/managing-orders/protecting-orders.md) using Shopify's fraud analysis before fulfillin"
+   ]
+  },
+  {
+   "id": "shopify-orders-feature",
+   "url": "https://www.shopify.com/orders",
+   "title": "Shopify: Orders feature page",
+   "verification_method": "official_marketing_page",
+   "retrieved_at": "2026-12-20T13:36:35.713Z",
+   "text_sha256": "1b79043051c76363a7ea4615aece81150c9e4ad4693687c3b43ae0079ffba1e7",
+   "passages": [
+    "hts. Always know how many orders are placed, open, fulfilled, delivered, and returned. Order notifications Give customers real-time visibility of their orders. Send order updates to customers automatically with the Shop app or via email with branded order notification emails . Local delivery and in-store pickup Allow local customers to choose between local delivery or in-store pickup at checkout, and easily manage those orders dire"
    ]
   }
  ],
@@ -373,6 +385,36 @@
    "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
    "retrieved_at": "2026-12-20T13:36:35.891Z",
    "excerpt": "Search for orders by order number, customer name, or product details. Filter orders by fulfillment status, payment method, or date range."
+  },
+  {
+   "id": "sh-notify",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "topic": "notice",
+   "kind": "capability",
+   "text": "Shopify can send order updates to customers by email or in the Shop app.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_marketing_page",
+   "source_id": "shopify-orders-feature",
+   "source_url": "https://www.shopify.com/orders",
+   "retrieved_at": "2026-12-20T13:36:35.713Z",
+   "excerpt": "Send order updates to customers automatically with the Shop app or via email with branded order notification emails"
+  },
+  {
+   "id": "sh-status-page",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "topic": "notice",
+   "kind": "capability",
+   "text": "Shopify has an order status page that customers can open.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_help_page",
+   "source_id": "shopify-orders",
+   "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+   "retrieved_at": "2026-12-20T13:36:35.891Z",
+   "excerpt": "customers can submit return requests directly from their order status page"
   }
  ],
  "systems": [
@@ -383,11 +425,13 @@
    "lookup": [
     {
      "text": "Find the shipment in ShipStation. The search steps are not documented in this packet. Record them in the walkthrough sheet.",
-     "claims": []
+     "claims": [],
+     "policy": true
     },
     {
      "text": "Match the customer, the reference, and the carrier. Stop if more than one shipment matches.",
-     "claims": []
+     "claims": [],
+     "policy": true
     },
     {
      "text": "Read the tracking status, not the shipment record state. Refresh it by hand if the carrier does not update automatically.",
@@ -404,15 +448,18 @@
     },
     {
      "text": "Compare the two. If they disagree, or the event is older than the limit the workflow owner set, a person handles the message.",
-     "claims": []
+     "claims": [],
+     "policy": true
     },
     {
      "text": "Write the internal case number in the pilot log only.",
-     "claims": []
+     "claims": [],
+     "policy": true
     },
     {
      "text": "Copy only the status and the event date into the reply or the assistant fields.",
-     "claims": []
+     "claims": [],
+     "policy": true
     }
    ],
    "later_integration": "If the pilot shows that lookup takes most of the time, GET /v2/tracking can return the same status for one tracking number. It needs an API key and a developer. It is not part of this pilot.",
@@ -529,7 +576,56 @@
     "conflicting states",
     "carrier not tested"
    ],
-   "walkthrough_required": true
+   "walkthrough_required": true,
+   "event_sources": [
+    "carrier page"
+   ],
+   "levers": [
+    {
+     "intervention": "exceptions",
+     "text": "ShipStation says its filters show which orders are still moving and which need attention.",
+     "claims": [
+      "ss-app-filter"
+     ],
+     "check": "Whether the filter covers each carrier and freight type in use, and what \"need attention\" includes.",
+     "quick_check": "Take the last ten shipments that went wrong. See which of them the ShipStation filter would have shown before the customer wrote."
+    },
+    {
+     "intervention": "native",
+     "text": "The tracking link on a shipment opens the carrier page with the latest scan.",
+     "claims": [
+      "ss-app-link"
+     ],
+     "check": "Whether the link works for every carrier in use.",
+     "quick_check": "Open the tracking link on one shipment for each carrier in use. Write down whether it shows a scan with a date and time zone."
+    },
+    {
+     "intervention": "prevent",
+     "text": "ShipStation says staff can share tracking links with customers.",
+     "claims": [
+      "ss-app-lookup"
+     ],
+     "check": "Whether customers already get a link, and whether it covers freight.",
+     "quick_check": "Check on three recent shipments whether the customer had received a tracking link."
+    }
+   ],
+   "cause_evidence": [
+    {
+     "cause": "exceptions",
+     "text": "ShipStation says some carriers do not update automatically, and it has its own label for a delivery exception. Those shipments need a person, whatever the reply says.",
+     "claims": [
+      "ss-app-refresh",
+      "ss-app-status"
+     ]
+    },
+    {
+     "cause": "find",
+     "text": "The latest scan is on the carrier's page, not in ShipStation. Each answer needs at least two places.",
+     "claims": [
+      "ss-app-link"
+     ]
+    }
+   ]
   },
   {
    "id": "shopify",
@@ -545,7 +641,8 @@
     },
     {
      "text": "Match the order to the customer who wrote. Stop if there is any doubt.",
-     "claims": []
+     "claims": [],
+     "policy": true
     },
     {
      "text": "Read the fulfillment status. Do not edit the order.",
@@ -555,11 +652,13 @@
     },
     {
      "text": "Write the internal case number in the pilot log only.",
-     "claims": []
+     "claims": [],
+     "policy": true
     },
     {
      "text": "Copy only the status into the reply or the assistant fields.",
-     "claims": []
+     "claims": [],
+     "policy": true
     }
    ],
    "later_integration": null,
@@ -644,7 +743,38 @@
     "more than one match",
     "conflicting states"
    ],
-   "walkthrough_required": false
+   "walkthrough_required": false,
+   "levers": [
+    {
+     "intervention": "prevent",
+     "text": "Shopify can already tell customers about their order, by email, in the Shop app, and on an order status page.",
+     "claims": [
+      "sh-notify",
+      "sh-status-page"
+     ],
+     "check": "Which order messages are switched on, and what a customer with a split order sees. The settings on this account were not checked.",
+     "quick_check": "Open the customer's view of one partly shipped order and one late order: the last message sent and the order status page. Write down whether each one answers \"where is it?\" without contacting you."
+    },
+    {
+     "intervention": "native",
+     "text": "The Orders page can be searched, and filtered by fulfillment status.",
+     "claims": [
+      "sh-search"
+     ],
+     "check": "Whether everyone who answers can open Orders.",
+     "quick_check": "Have one person who answers messages find three orders by filter and by search. Write down the screens used."
+    }
+   ],
+   "cause_evidence": [
+    {
+     "cause": "avoidable",
+     "text": "Shopify treats \"fulfilled\" and \"delivered\" as different things, and an order can be partly fulfilled. A customer who sees only part of that has a reason to write.",
+     "claims": [
+      "sh-fulfilled",
+      "sh-partial"
+     ]
+    }
+   ]
   }
  ],
  "retrieval": {

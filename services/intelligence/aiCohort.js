@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { validateClaim } = require('./schema');
 const { excerptSupported, amountInText } = require('./evidence');
+const { offerProblem, statesDate, seatBounds } = require('./offers');
 const { evaluateClaimFreshness } = require('./freshness');
 
 const DATA = path.join(__dirname, '..', '..', 'data', 'intelligence');
@@ -46,8 +47,6 @@ const TOPIC_TERMS = Object.freeze({
   external: /search|plugin|third-party/i,
   isolation: /app|connector/i,
 });
-const CURRENCY_MARK = Object.freeze({ USD: /\$|USD/, EUR: /€|EUR/, GBP: /£|GBP/ });
-const BILLING_MARK = Object.freeze({ monthly: /month/i, annual: /year|annual/i });
 
 const productOf = (plan) => plan.id.split('/')[0];
 const appliesTo = (claim, plan) => claim.subject_id === plan.id || claim.subject_id === productOf(plan);
@@ -92,12 +91,43 @@ function checkPrice(plan, id, claims) {
   if (!claim) return `unknown claim ${id}`;
   if (claim.subject_id !== plan.id) return `${id} is a price for ${claim.subject_id}`;
   if (claim.dimension !== 'price' || claim.kind !== 'pricing' || claim.topic !== 'amount') return `${id} is not a price`;
-  if (!(claim.amount > 0) || !CURRENCY_MARK[claim.currency]) return `${id} has no usable amount or currency`;
-  if (!BILLING_MARK[claim.billing]) return `${id} has no billing period`;
+  if (!(claim.amount > 0) || !claim.currency) return `${id} has no usable amount or currency`;
+  if (!['monthly', 'annual'].includes(claim.billing)) return `${id} has no billing period`;
   if (!claim.price_region) return `${id} does not say which region it applies to`;
-  if (!CURRENCY_MARK[claim.currency].test(claim.excerpt) || !BILLING_MARK[claim.billing].test(claim.excerpt)) return `${id}: the excerpt does not show the currency and billing period`;
-  if (!Array.isArray(plan.seats?.claims) || (plan.seats.min || plan.seats.max) && !plan.seats.claims.length) return `${id}: seat limits have no evidence`;
+  const terms = (claim.terms || []).map((term) => claims.get(term));
+  if (terms.some((term) => !term || !appliesTo(term, plan) || term.dimension !== 'price')) return `${id}: its terms are missing or belong to something else`;
+  const problem = offerProblem(claim, terms.map((term) => term.excerpt));
+  if (problem) return `${id}: ${problem}`;
+  if (claim.promotion && !promotionTerms(claim, plan, claims)) return `${id}: no cited term states when the promotion ends`;
   return null;
+}
+
+// A promotion counts only when a cited term for this plan gives its last day.
+function promotionTerms(claim, plan, claims) {
+  const cited = (claim.promotion.claims || []).map((id) => claims.get(id));
+  return cited.length > 0 && cited.every((item) => item && appliesTo(item, plan)) && cited.some((item) => statesDate(claim.promotion.valid_until, item.excerpt));
+}
+
+// Seat limits must match what the cited pages state. An unstated limit is unknown, not unlimited.
+function checkSeats(plan, claims) {
+  const seats = plan.seats || {};
+  const issues = [];
+  const texts = [];
+  for (const id of seats.claims || []) {
+    const claim = claims.get(id);
+    if (!claim) issues.push(`unknown claim ${id}`);
+    else if (!appliesTo(claim, plan)) issues.push(`${id} is about ${claim.subject_id}`);
+    else if (claim.dimension !== 'plan' || claim.topic !== 'seats') issues.push(`${id} is not about seats`);
+    else texts.push(claim.excerpt);
+  }
+  const bounds = seatBounds(texts.join(' \n '));
+  for (const [side, fallback] of [['min', 1], ['max', null]]) {
+    const stated = [...new Set(bounds[side])];
+    const value = seats[side] ?? fallback;
+    if (stated.length > 1) issues.push(`the cited pages give different ${side}imum seat counts: ${stated.join(', ')}`);
+    else if (stated.length ? stated[0] !== value : value !== fallback) issues.push(`the ${side}imum of ${value ?? 'none'} is not what the cited pages state`);
+  }
+  return { status: issues.length ? 'invalid' : bounds.max.length || bounds.min.length ? 'documented' : 'not_documented', issues };
 }
 
 function planErrors(plan, claims) {
@@ -106,6 +136,8 @@ function planErrors(plan, claims) {
     const result = checkGroup(plan, name, claims);
     if (['invalid', 'missing'].includes(result.status)) errors.push(`${plan.id}: ${name}: ${result.summary}`);
   }
+  const seats = checkSeats(plan, claims);
+  if (seats.issues.length) errors.push(`${plan.id}: seats: ${seats.issues.join('; ')}.`);
   for (const id of plan.prices || []) {
     const problem = checkPrice(plan, id, claims);
     if (problem) errors.push(`${plan.id}: price: ${problem}.`);
@@ -125,11 +157,11 @@ function referencedClaims(data) {
   const promotions = data.claims.flatMap((claim) => [...(claim.terms || []), ...(claim.promotion?.claims || [])].map((id) => [claim.id, id]));
   const planRefs = (data.plans || []).flatMap((plan) => [
     ...(plan.quote_claims || []), ...(plan.seats?.claims || []),
-    ...(plan.setup || []).flatMap((step) => step.claims),
+    ...(plan.setup || []).flatMap((step) => step.claims || []),
     ...Object.values(plan.residency || {}).flatMap((row) => Object.values(row.requirements || {}).flatMap((entry) => entry.claims || [])),
   ].map((id) => [plan.id, id]));
   const systemRefs = (data.systems || []).flatMap((system) => [
-    ...system.lookup.flatMap((step) => step.claims), ...system.provenance.flatMap((row) => row.claims), ...system.later_claims,
+    ...system.lookup.flatMap((step) => step.claims || []), ...system.provenance.flatMap((row) => row.claims), ...system.later_claims, ...[...(system.levers || []), ...(system.cause_evidence || [])].flatMap((row) => row.claims),
     ...(system.record_states?.claims || []), ...system.wording.map((row) => row.claim),
   ].map((id) => [system.id, id]));
   return { planRefs, systemRefs, promotions };
@@ -151,6 +183,15 @@ function validateEvidence(data) {
     if (claim.promotion && !amountInText(claim.promotion.amount, claim.excerpt)) errors.push(`${claim.id}: promotional price is not in the excerpt.`);
     if (!claim.topic) errors.push(`${claim.id}: topic is missing.`);
     else if (claim.subject_type === 'assistant' && TOPIC_TERMS[claim.topic] && !TOPIC_TERMS[claim.topic].test(claim.excerpt)) errors.push(`${claim.id}: the excerpt does not mention ${claim.topic}.`);
+  }
+  // A step either rests on evidence or is marked as the operator's own rule.
+  for (const [owner, steps] of [...(data.plans || []).map((plan) => [plan.id, plan.setup]), ...(data.systems || []).map((system) => [system.id, system.lookup])]) {
+    for (const step of steps || []) {
+      if (!step.claims?.length && !step.policy) errors.push(`${owner}: "${step.text}" has no evidence and is not marked as an operator rule.`);
+    }
+  }
+  for (const system of data.systems || []) {
+    for (const row of system.provenance) if (row.status === 'documented' && !row.claims.length) errors.push(`${system.id}: "${row.question}" is documented without a claim.`);
   }
   const { planRefs, systemRefs, promotions } = referencedClaims(data);
   const plans = new Map((data.plans || []).map((plan) => [plan.id, plan]));
@@ -176,6 +217,10 @@ const day = (iso) => String(iso || '').slice(0, 10) || 'an unknown date';
 // An instruction rests on every claim it names. One expired claim withdraws the instruction.
 function currentSteps(steps, claims) {
   return steps.map((step) => {
+    if (!step.claims?.length) {
+      return step.policy ? { ...step, claims: [], withheld: false }
+        : { text: 'Withheld. No evidence supports this step. Check the vendor\'s page before you do it.', claims: [], withheld: true };
+    }
     const expired = step.claims.map((id) => claims.get(id)).filter((claim) => !claim || claim.stale);
     if (!expired.length) return { ...step, withheld: false };
     return { text: `Withheld. The evidence for this step is dated ${day(expired[0]?.retrieved_at)} and is out of date. Check the vendor's page before you do it.`, claims: [], withheld: true };
@@ -184,17 +229,20 @@ function currentSteps(steps, claims) {
 
 // The same system with every expired instruction, wording, and provenance answer withdrawn.
 function currentSystem(system, claims) {
-  const fresh = (ids) => ids.every((id) => claims.get(id) && !claims.get(id).stale);
-  const recordStates = system.record_states && !fresh(system.record_states.claims) ? { ...system.record_states, claims: [] } : system.record_states;
+  const fresh = (ids) => ids.length > 0 && ids.every((id) => claims.get(id) && !claims.get(id).stale);
+  const recordStates = system.record_states && !fresh(system.record_states.claims) 
+    ? { ...system.record_states, claims: [], stale: true, text: `${system.record_states.text} This list is unverified, because its evidence is out of date. Keep stopping on it.` } : system.record_states;
   const later = system.later_integration && fresh(system.later_claims);
   return {
     ...system,
     lookup: currentSteps(system.lookup, claims),
-    provenance: system.provenance.map((row) => (fresh(row.claims) ? row
+    provenance: system.provenance.map((row) => (fresh(row.claims) || (!row.claims.length && row.status === 'unresolved') ? row
       : { ...row, status: 'unresolved', finding: 'The evidence is out of date.', action: 'A person checks this on the account. Until then, a person handles the message.', claims: [] })),
     record_states: recordStates,
     wording: system.wording.map((row) => (fresh([row.claim]) ? { ...row, withheld: false }
       : { ...row, action: 'person', wording: 'Withheld. The definition of this status is out of date.', claim: null, withheld: true })),
+    levers: (system.levers || []).filter((lever) => fresh(lever.claims)),
+    cause_evidence: (system.cause_evidence || []).filter((row) => fresh(row.claims)),
     later_integration: later ? system.later_integration : null,
     later_claims: later ? system.later_claims : [],
   };
@@ -208,5 +256,5 @@ const loadCohort = (file = COHORT_FILE) => load(file);
 const loadStatusSystems = (file = SYSTEMS_FILE) => load(file);
 
 module.exports = {
-  REQUIRED_GROUPS, RESIDENCY_REQUIREMENTS, loadCohort, loadStatusSystems, validateEvidence, checkGroup, checkPrice, appliesTo, claimIndex, currentSteps, currentSystem, staleClaims,
+  REQUIRED_GROUPS, RESIDENCY_REQUIREMENTS, loadCohort, loadStatusSystems, validateEvidence, checkGroup, checkPrice, checkSeats, promotionTerms, appliesTo, claimIndex, currentSteps, currentSystem, staleClaims,
 };

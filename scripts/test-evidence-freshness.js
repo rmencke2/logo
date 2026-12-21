@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { loadCohort, loadStatusSystems, claimIndex, currentSystem } = require('../services/intelligence/aiCohort');
-const { CASES, build, replayClock } = require('./phase-7g-cycle');
+const { CASES, build, replayClock } = require('./phase-7h-cycle');
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const cohort = loadCohort();
@@ -62,10 +62,9 @@ for (const dimension of ['capability', 'plan', 'data', 'permissions']) {
 
 // Administrative setup: the step is withdrawn, not only its citation.
 const setup = packets(expire((row) => row.id === 'g-retention'))[north];
-assert.ok(!setup.markdown.includes('Under Gemini conversation history'));
 assert.ok(!setup.toolkit.files['ai-account-check.md'].includes('Under Gemini conversation history'));
-assert.ok(/Withheld\. The evidence for this step is dated 2025-01-01/.test(setup.markdown));
-assert.ok(setup.markdown.includes('turn off Workspace apps'), 'current steps stay');
+assert.ok(/Withheld\. The evidence for this step is dated 2025-01-01/.test(setup.toolkit.files['ai-account-check.md']));
+assert.ok(setup.toolkit.files['ai-account-check.md'].includes('turn off Workspace apps'), 'current steps stay');
 
 // Prices and promotions.
 const price = packets(expire((row) => row.dimension === 'price' && row.subject_id === 'anthropic-claude/team'))[red];
@@ -75,7 +74,7 @@ const microsoft = (result) => option(result, 'microsoft-copilot/copilot-business
 assert.equal(microsoft(baseline[north]).monthly, 84);
 assert.equal(microsoft(baseline[north]).promotion.monthly, 72);
 assert.equal(microsoft(baseline[north]).account_quote, false);
-assert.ok(/\$84 a month before tax, or \$1,008 for the year\. Promotional price \$18, or \$72 a month for 4 users, until 2026-12-31\. Eligibility is not confirmed/.test(baseline[north].markdown));
+assert.ok(/\$84 a month before tax, or \$1,008 for the year\. Promotional price \$18, or \$72 a month for 4 users, until 2026-12-31\. Eligibility is not confirmed/.test(baseline[north].toolkit.files['ai-options.md']));
 assert.equal(microsoft(packets(expire((row) => row.id === 'ms-biz-renewal'))[north]).promotion, null, 'a promotion needs current terms');
 const january = packets({ cohort, systems }, { now: Date.parse('2027-01-02T12:00:00Z') })[north];
 assert.equal(microsoft(january).promotion, null, 'an ended promotion is not offered while the list price is current');
@@ -88,19 +87,29 @@ assert.equal(region.qualification.preferred_id, null);
 
 // Status lookup and customer wording.
 const status = packets(expire((row) => row.id === 'ss-app-status'))[red];
-assert.equal(status.record.solution_architect.prompt, null, 'no approved wording, so no prompt');
+assert.equal(status.record.conditional_branch.prompt, null, 'no approved wording, so no prompt');
 assert.ok(!status.toolkit.files['saved-replies.md'] && !status.toolkit.files['ai-draft-prompt.md'] && !status.toolkit.files['ai-draft-test-cases.csv']);
-assert.ok(/^Keep the current process/.test(status.record.executive_decision_summary));
+assert.ok(/No reply wording is offered until it is retrieved again/.test(status.markdown), 'and the reader is told why');
+assert.equal(status.decision.status, 'measure_first', 'the first step rests on the customer\'s own work, not on the expired page');
 const one = packets(expire((row) => row.id === 'sh-scheduled'))[north];
 assert.ok(!one.toolkit.files['ai-draft-prompt.md'].includes('Your order is scheduled'), 'an expired status leaves the prompt');
 assert.ok(one.toolkit.files['ai-draft-prompt.md'].includes('Your order has not been fulfilled yet'), 'current wording stays');
-assert.ok(one.record.playbooks[Object.keys(one.record.playbooks).find((key) => one.record.playbooks[key].solution_architecture)].solution_architecture.test_cases.some((row) => row.status === 'Scheduled' && row.mandatory_escalation), 'and a person handles it');
+assert.ok(one.record.conditional_branch.test_cases.some((row) => row.status === 'Scheduled' && row.mandatory_escalation), 'and a person handles it');
 const provenance = currentSystem(systems.systems.find((row) => row.id === 'shipstation'), claimIndex(expire((row) => row.id === 'ss-app-link').systems, now));
 assert.ok(provenance.provenance.every((row) => row.status === 'unresolved'));
 
-// Integration advice.
-const later = packets(expire((row) => row.id === 'ss-api-track'))[red];
-assert.ok(baseline[red].markdown.includes('GET /v2/tracking') && !later.markdown.includes('GET /v2/tracking can'));
+// Discovery evidence: an expired page stops ranking a cause and stops suggesting a check. The customer's own numbers stay.
+const lever = packets(expire((row) => row.id === 'ss-app-filter' || row.id === 'ss-app-refresh'))[red];
+const cause = (result, id) => result.decision.causes.find((row) => row.id === id);
+assert.equal(cause(baseline[red], 'exceptions').status, 'documented');
+assert.equal(cause(lever, 'exceptions').status, 'no_evidence');
+assert.ok(!lever.decision.experiment.today.some((row) => /filter/.test(row.text)));
+assert.equal(lever.decision.experiment.title, baseline[red].decision.experiment.title);
+
+// A record-state list with expired evidence still stops a reply, and says that it is out of date.
+const states = packets(expire((row) => systems.systems.find((item) => item.id === 'shipstation').record_states.claims.includes(row.id)))[red];
+assert.ok(/used only as a reason to stop/.test(states.markdown));
+assert.ok(states.toolkit.files['saved-replies.md'].includes('label purchased'));
 
 // Current issuance much later: nothing is qualified and nothing old is stated as current.
 packets({ cohort, systems }, { now: now + 200 * DAY, issuance: 'current' }).forEach((result) => {
@@ -108,9 +117,9 @@ packets({ cohort, systems }, { now: now + 200 * DAY, issuance: 'current' }).forE
   assert.equal(result.qualification.investigate_id, null);
   assert.equal(result.manifest.issuance, 'current');
   assert.ok(result.manifest.expired_claims === cohort.claims.length + systems.claims.length);
-  assert.ok(!result.record.evidence_and_unresolved.sources.some((row) => /^A\d/.test(row.id)));
-  assert.ok(!result.record.technology_strategy.published_references.some((row) => /\$\d/.test(row.plans.join(' '))), 'older research prices are withheld too');
-  assert.ok(result.record.evidence_and_unresolved.sources.every((row) => row.stale), 'older research is marked out of date');
+  assert.ok(result.record.evidence_and_unresolved.sources.length === 0);
+  assert.ok(!/\$\d+(\.\d+)? (per user|a month before tax)/.test(result.markdown + result.toolkit.files['ai-options.md']), 'no old price is shown');
   assert.ok(!Object.keys(result.toolkit.files).some((name) => /^(ship|status)-/.test(name)), 'older checklists are left out');
+  assert.ok(result.decision.experiment.steps.length > 0, 'the sample can still go ahead');
 });
 console.log('evidence freshness tests ok');

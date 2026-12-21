@@ -411,7 +411,22 @@ function financeLaborNote(record) {
   }).join(' ')}`;
 }
 
+// A decision report is one list of blocks. Both outputs print it as it is.
+function decisionMarkdown(record) {
+  return `# ${record.company_name}: what to do first\n\n${blocksMarkdown(record.report).replace(/^#### /gm, '### ').replace(/^\|  \|  \|$/gm, '| Topic | Answer |')}\n`;
+}
+
+function decisionHtml(record) {
+  return page(`${record.company_name}: what to do first`, `
+    <p class="banner">Internal evaluation packet. Synthetic ${escapeHtml(record.company_name)} profile. Purchase authorized: no. Commercial release approved: no. Price target: $49. Willingness to pay is not validated.</p>
+    <h1>${escapeHtml(record.company_name)}: what to do first</h1>
+    ${blocksHtml(record.report).replace(/<(\/?)h4>/g, '<$1h3>')}
+    <p><a href="toolkit/index.html">Open the toolkit</a>. <a href="${escapeHtml(zipName(record))}">Download it</a>.</p>
+  `);
+}
+
 function renderMarkdown(record) {
+  if (record.presentation === 'decision') return decisionMarkdown(record);
   const finance = record.combined_finance;
   const base = finance.scenarios.find((row) => row.id === 'base');
   const dimensions = record.business_assessment_and_readiness.readiness_dimensions || record.business_assessment_and_readiness.readiness?.dimensions || {};
@@ -596,6 +611,7 @@ function workflowHtml(graph, short) {
 }
 
 function renderHtml(record) {
+  if (record.presentation === 'decision') return decisionHtml(record);
   const finance = record.combined_finance;
   const base = finance.scenarios.find((row) => row.id === 'base');
   const dimensions = record.business_assessment_and_readiness.readiness_dimensions || record.business_assessment_and_readiness.readiness?.dimensions || {};
@@ -684,7 +700,11 @@ function renderHtml(record) {
     <p>Saved playbooks were reused. Finance is deterministic. The assembly narrative does not authorize a purchase. Documentation is not account proof.</p>
     <p class="footer">Internal release marking: owner-review candidate. Not a customer-approved deliverable. Not approved for purchase.</p>
   `;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(record.company_name)} AI Business Blueprint</title>
+  return page(`${record.company_name} AI Business Blueprint`, body);
+}
+
+function page(title, body) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <style>
 @page { size: letter; margin: 0.65in 0.65in 0.8in; @bottom-center { content: "Page " counter(page) " of " counter(pages); font-family: sans-serif; font-size: 10px; color: #57534e; } }
 body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0;line-height:1.45}

@@ -6,7 +6,7 @@ const { qualifyAssistants } = require('../services/playbook/assistantQualificati
 const { forbiddenNouns, scopeSentences } = require('../services/playbook/scopedActions');
 const { draftingPrompt, testCases, caseEconomics } = require('../services/playbook/approvedFieldsDraft');
 const { blocksMarkdown, blocksHtml } = require('../services/blueprint/blocks');
-const { CASES, build } = require('./phase-7g-cycle');
+const { CASES, build } = require('./phase-7h-cycle');
 
 const cohort = loadCohort();
 const systems = loadStatusSystems();
@@ -74,7 +74,7 @@ for (const system of systems.systems) {
   for (const row of system.wording.filter((item) => item.action === 'person')) assert.ok(prompt.includes(row.status.toLowerCase()), `${row.status} goes to a person`);
   assert.ok(testCases(system, ['auto_refund']).some((row) => row.other_request === 'yes' && /^NEEDS_CHECK/.test(row.expected)));
 }
-assert.deepEqual(caseEconomics(profile().workflows[0]), { monthly_hours: 43.3, cases_per_month: 200, minutes_per_case: 13, minutes_to_save_per_case: 5.2 });
+assert.deepEqual(caseEconomics(profile().workflows[0]), { monthly_hours: 43.3, cases_per_month: 200, minutes_per_case: 13, minutes_to_save_per_case: 5.2, minutes_to_save_at_half: 10.4 });
 assert.equal(caseEconomics({ hours_per_week: 2, people: 1 }).minutes_per_case, null, 'no volume, no per-message figure');
 const block = [{ table: { head: ['A'], rows: [['x | <b>']] } }];
 assert.ok(blocksMarkdown(block).includes('x \\| <b>') && blocksHtml(block).includes('x | &lt;b&gt;'));
@@ -89,11 +89,12 @@ for (const item of CASES) {
   const id = item.profile.id;
   const everything = [markdown, html, ...Object.values(toolkit.files)].join('\n');
   assert.ok(!foreign[id].test(everything), `${id}: ${everything.match(foreign[id])?.[0]} belongs to another company`);
-  assert.ok(!/undefined|\[object Object\]|promising_conditional|"usable"/.test(everything + JSON.stringify(record.solution_architect)), id);
+  assert.ok(!/undefined|\[object Object\]|promising_conditional|"usable"/.test(everything + JSON.stringify(record.conditional_branch)), id);
 
   const sources = record.evidence_and_unresolved.sources;
   const ids = new Set(sources.map((source) => source.id));
-  const cited = [...markdown.matchAll(/\[(A\d+(?:, A\d+)*)\]/g)].flatMap((match) => match[1].split(', '));
+  const sheets = [markdown, toolkit.files['ai-options.md']].join('\n');
+  const cited = [...sheets.matchAll(/\[(A\d+(?:, A\d+)*)\]/g)].flatMap((match) => match[1].split(', '));
   assert.ok(cited.length > 20);
   for (const label of cited) assert.ok(ids.has(label), `${id}: ${label} has no source`);
   for (const source of sources.filter((row) => /^A\d+$/.test(row.id))) {
@@ -102,15 +103,15 @@ for (const item of CASES) {
   assert.ok(evidenceArchive.sources.every((source) => sources.some((row) => row.url === source.url)), 'the archive holds only cited sources');
 
   const htmlText = words(html.replace(/<[^>]+>/g, ' '));
-  const blocks = Object.values(record.playbooks).find((chapter) => chapter.solution_architecture).solution_architecture.blocks;
+  const blocks = record.report;
   for (const row of blocks) {
     if (row.text) assert.ok(markdown.includes(row.text) && htmlText.includes(words(row.text)), `${id}: ${row.text}`);
-    if (row.pre) assert.ok(markdown.includes(row.pre) && htmlText.includes(words(row.pre)), id);
+    for (const cell of (row.table?.rows || []).flat()) assert.ok(markdown.includes(String(cell).replace(/\|/g, '\\|')) && htmlText.includes(words(String(cell))), `${id}: ${cell}`);
   }
   for (const [, href] of toolkit.index.matchAll(/href="([^"]+)"/g)) {
     assert.ok(href.startsWith('../') || toolkit.files[href] != null, `${id}: broken toolkit link ${href}`);
   }
-  assert.equal(record.technology_strategy.budget.recommended_new_spend_monthly_usd, 0);
+  assert.equal(record.combined_finance.incremental_software_monthly_usd, 0);
   assert.equal(record.purchase_authorized, false);
   assert.equal(record.commercial_release_approved, false);
 }

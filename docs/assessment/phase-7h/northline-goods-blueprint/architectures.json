@@ -1,0 +1,297 @@
+{
+  "subject": "80eb94a6912ef9e92402bc21",
+  "status": "superseded",
+  "note": "Architectures are hypotheses. A missing vendor capability does not by itself reject a design that has another usable component.",
+  "former_preferred_id": "staff-operated-draft",
+  "opportunity_id": "order-status",
+  "purchase_authorized": false,
+  "production_authorized": false,
+  "architectures": [
+    {
+      "execution_status": "superseded",
+      "former_first_pilot": true,
+      "id": "staff-operated-draft",
+      "strategy_family": "general_purpose_assisted",
+      "business_outcome": "Give the four-person support team a usable first draft for routine order-status replies without connecting an assistant to Shopify or Gmail.",
+      "ai_responsibility": "Turn a small set of status fields already checked and approved by a support person into a customer-facing draft.",
+      "component_capabilities": [
+        {
+          "component": "Shopify admin",
+          "capability": "Proposed staff-operated Orders search and fulfillment status review. The staff member does not edit the order.",
+          "supplier": "Shopify"
+        },
+        {
+          "component": "Standalone drafting assistant",
+          "capability": "Proposed text generation from manually entered, preapproved fields only, with no store or mailbox connection.",
+          "supplier": "To be selected"
+        },
+        {
+          "component": "Gmail",
+          "capability": "Proposed destination for a draft pasted by the staff member, who reviews the message and sends it.",
+          "supplier": "Google"
+        }
+      ],
+      "inputs": [
+        "Staff-approved fulfillment status wording",
+        "Staff-approved indication that only a label exists or that shipping progress is not confirmed, when applicable",
+        "No customer identifiers, raw ticket text, order records, addresses, or tracking links in the assistant prompt"
+      ],
+      "outputs": [
+        "Plain-text customer reply draft",
+        "Internal NEEDS_CHECK flag if the approved fields do not support a safe reply"
+      ],
+      "integration": "Manual handoff only: the staff member checks Shopify, enters approved status fields into the assistant, and pastes a suitable draft into Gmail. No APIs or connectors are proposed.",
+      "human_approval": "The staff member matches the ticket to the order and approves the exact fields before generation. They then compare the draft with the approved facts, confirm the recipient and thread, and send it themselves.",
+      "security_boundary": "The assistant receives only the approved fields and has no access to Shopify, Gmail, or other customer data. Live use is gated on confirming EU residency for the proposed data path, including relevant logs and retention. No automatic sending, refunds, order edits, or booking changes.",
+      "complexity": "moderate",
+      "commercial": "new software ceiling monthly usd: 800. candidate price usd: unknown. decision gate: Check assistant pricing, seat requirements, and EU residency terms before purchase or live use. Current spend is unknown.",
+      "claims_requiring_research": [
+        "Whether a candidate assistant can meet EU residency and retention requirements with its connectors disabled",
+        "Current Shopify Orders access and Gmail draft permissions for the support staff; the tried Gmail drafting help URL returned HTTP 404",
+        "Candidate seat requirements and price"
+      ],
+      "prompt": "Draft a short customer reply using only the approved status fields below. Do not add a shipping date, delivery estimate, carrier event, or promise. A label does not mean the parcel has shipped or is in transit. If the facts are missing or conflict, return NEEDS_CHECK for the reviewer instead of guessing. Return draft text only unless returning NEEDS_CHECK. Do not send or change anything.\n\nDo not refund, edit the order, or include payment details.",
+      "synthetic_example": {
+        "input": "Synthetic example. Not a customer record. {\"test_case\":\"FAKE-CASE-001\",\"approved_fields\":{\"label_created\":true,\"shipping_progress_confirmed\":false}}",
+        "output": "Hi, a shipping label has been created for your order, but we don’t have confirmation that it has shipped yet."
+      },
+      "pilot_steps": [
+        "Agree on the allowed fields and draft-review checklist. Test synthetic routine, label-only, conflicting, and missing-status cases.",
+        "Check EU residency, staff access, and pricing before using live data.",
+        "Within the 60-day horizon, run a limited trial on eligible tickets and review draft quality and total handling time before expanding."
+      ],
+      "measurement": "baseline: Four support people spend 12 total hours per week on about 400 order-status tickets per month.. track: End-to-end active handling time, including lookup, field approval, drafting, review, and sending; Share of drafts usable as written or after minor edits; Unsupported status claims, label-only misstatements, and fields entered outside the approved list. interpretation: Compare pilot tickets with similar tickets handled without AI. Report time and quality changes as capacity evidence, not cash savings.",
+      "verified": false,
+      "purchase_authorized": false,
+      "production_authorized": false,
+      "prompt_adjustments": [
+        "Added the refund, edit, and payment exclusions."
+      ],
+      "verification": [
+        {
+          "component": "Shopify admin",
+          "capability": "Proposed staff-operated Orders search and fulfillment status review. The staff member does not edit the order.",
+          "supplier": "Shopify",
+          "status": "documented_not_tested",
+          "basis": "An official page describes the order status a person can read in Shopify. This account has not been checked.",
+          "blocks_component": false
+        },
+        {
+          "component": "Standalone drafting assistant",
+          "capability": "Proposed text generation from manually entered, preapproved fields only, with no store or mailbox connection.",
+          "supplier": "Google Gemini on Google Workspace Business Standard",
+          "status": "documented_not_tested",
+          "basis": "Official pages document drafting, plan terms, and data handling for Google Gemini. This customer's edition and settings are unknown. EU residency is not shown to be met.",
+          "blocks_component": false
+        },
+        {
+          "component": "Gmail",
+          "capability": "Proposed destination for a draft pasted by the staff member, who reviews the message and sends it.",
+          "supplier": "Google",
+          "status": "architectural_assumption",
+          "basis": "A person does this step. The assistant has no access to it.",
+          "blocks_component": false
+        }
+      ],
+      "manual_only": false,
+      "usable": true
+    },
+    {
+      "execution_status": "superseded",
+      "former_first_pilot": false,
+      "id": "native-commerce-assistant",
+      "strategy_family": "native_saas_ai",
+      "business_outcome": "Test whether an assistant inside the commerce workspace can draft from an order the staff member is already reviewing, without requiring a separate prompt-entry tool.",
+      "ai_responsibility": "Generate a customer reply from approved status fields in the selected order context, if the native assistant supports that scope and can be kept out of all action paths.",
+      "component_capabilities": [
+        {
+          "component": "Shopify admin",
+          "capability": "Proposed workspace where a staff member finds the order, checks fulfillment status, and selects the facts to use.",
+          "supplier": "Shopify"
+        },
+        {
+          "component": "Shopify Sidekick",
+          "capability": "Candidate native assistant. Drafting from a staff-selected order with enforceable field and action restrictions is a hypothesis, not an established capability.",
+          "supplier": "Shopify"
+        },
+        {
+          "component": "Gmail",
+          "capability": "Proposed destination for the text copied by the staff member for final review and manual sending.",
+          "supplier": "Google"
+        }
+      ],
+      "inputs": [
+        "An order selected by the staff member within the proposed native workspace",
+        "Only staff-approved fulfillment fields and any explicit uncertainty needed for the reply, if native scope controls can enforce that limit"
+      ],
+      "outputs": [
+        "Proposed draft text displayed in the native workspace for manual transfer",
+        "Internal NEEDS_CHECK flag where the approved facts are insufficient or contradictory"
+      ],
+      "integration": "Hypothesized native use of selected Shopify order context. The assistant would not connect to Gmail; a person would copy usable text into a Gmail draft. No Gmail connector or Shopfiy write integration is required by the design.",
+      "human_approval": "A staff member matches the ticket to the order and approves the permissible context before requesting a draft. They check the resulting language and send it from Gmail themselves.",
+      "security_boundary": "Proceed only if enforceable controls restrict the native assistant to the selected approved fields, prevent wider customer-data retrieval, and disable write and action paths. Prompt instructions alone are not a control. Check EU residency for native AI processing and logs before live use. No automatic sending, refunds, order edits, or booking changes.",
+      "complexity": "moderate",
+      "commercial": "new software ceiling monthly usd: 800. candidate price usd: unknown. decision gate: Check plan eligibility, any add-on or seat charges, and EU residency terms. Do not assume the assistant is included in current spend.",
+      "claims_requiring_research": [
+        "Whether Sidekick can generate reusable customer reply text from approved fields of one selected order",
+        "Whether field scope, context exclusions, read-only access, and action restrictions can be enforced for the support team",
+        "EU residency, retention, current plan eligibility, and pricing",
+        "Whether the expected Gmail draft workflow is available under current staff permissions",
+        "Sidekick and Shopify Magic help pages returned HTTP 403; the supplied Sidekick marketing evidence names a commerce assistant but does not establish drafting, exclusions, permissions, or price"
+      ],
+      "prompt": "Using only the approved status fields for the selected order, write a short customer reply for staff review. Do not consult other records or take any action. If the only evidence is label creation, say shipping is not confirmed. Do not add a delivery estimate, carrier status, or promise. If the approved facts are missing or conflict, return NEEDS_CHECK.\n\nDo not send the message. A person reviews it and sends it.\n\nDo not refund, edit the order, or include payment details.",
+      "synthetic_example": {
+        "input": "Synthetic example. Not a customer record. {\"selected_order\":\"FAKE-ORDER-002\",\"approved_fields\":{\"fulfillment_status\":\"unfulfilled\"}}",
+        "output": "Hi, your order has not been marked as fulfilled yet. We don’t have a confirmed shipping update to share."
+      },
+      "pilot_steps": [
+        "Investigate native drafting, data scope, action restrictions, EU residency, permissions, and costs before enabling a live pilot.",
+        "If suitable test access is available, use synthetic orders to check that draft generation stays within the selected approved fields and cannot trigger actions.",
+        "If all gates pass, trial manual transfer to Gmail on a small set of routine tickets within the 60-day horizon. If the controls cannot be established, do not use the native assistant on live cases."
+      ],
+      "measurement": "baseline: Four support people spend 12 total hours per week on about 400 order-status tickets per month.. track: End-to-end active handling time and time spent switching tools or re-entering fields; Draft acceptance, correction rate, and unsupported shipment claims; Results of scope and action-control tests, with any live boundary violation triggering a pause. interpretation: Compare with similar tickets, including the staff-operated draft pilot where available. Do not treat plan inclusion or a time reduction as cash savings.",
+      "verified": false,
+      "purchase_authorized": false,
+      "production_authorized": false,
+      "prompt_adjustments": [
+        "Added the human send gate.",
+        "Added the refund, edit, and payment exclusions."
+      ],
+      "verification": [
+        {
+          "component": "Shopify admin",
+          "capability": "Proposed workspace where a staff member finds the order, checks fulfillment status, and selects the facts to use.",
+          "supplier": "Shopify",
+          "status": "documented_not_tested",
+          "basis": "An official page describes the order status a person can read in Shopify. This account has not been checked.",
+          "blocks_component": false
+        },
+        {
+          "component": "Shopify Sidekick",
+          "capability": "Candidate native assistant. Drafting from a staff-selected order with enforceable field and action restrictions is a hypothesis, not an established capability.",
+          "supplier": "Shopify",
+          "status": "architectural_assumption",
+          "basis": "A person does this step. The assistant has no access to it.",
+          "blocks_component": false
+        },
+        {
+          "component": "Gmail",
+          "capability": "Proposed destination for the text copied by the staff member for final review and manual sending.",
+          "supplier": "Google",
+          "status": "missing_evidence",
+          "basis": "No supplied official excerpt documents this component capability.",
+          "blocks_component": false
+        }
+      ],
+      "manual_only": false,
+      "usable": true
+    },
+    {
+      "execution_status": "superseded",
+      "former_first_pilot": false,
+      "id": "scoped-retrieval-plus-draft",
+      "strategy_family": "multi_product",
+      "business_outcome": "Reduce repeated status transcription while giving staff a structured record of what they approved for each AI draft.",
+      "ai_responsibility": "Generate a reply only from the structured status record explicitly approved by a staff member. The drafting model cannot perform retrieval or take actions.",
+      "component_capabilities": [
+        {
+          "component": "Shopify order data source",
+          "capability": "Candidate source for narrowly scoped retrieval of status for a staff-selected order. No write capability is proposed.",
+          "supplier": "Shopify"
+        },
+        {
+          "component": "Retrieval and approval interface",
+          "capability": "Proposed component that accepts a staff-provided order reference, retrieves only needed data through a scoped integration, shows the status evidence for approval, and passes only approved fields onward.",
+          "supplier": "To be selected"
+        },
+        {
+          "component": "Isolated drafting model",
+          "capability": "Proposed generation from the approved structured record, without retrieval credentials, mailbox access, or action tools.",
+          "supplier": "To be selected"
+        },
+        {
+          "component": "Gmail",
+          "capability": "Proposed destination for a draft manually pasted, reviewed, and sent by a staff member.",
+          "supplier": "Google"
+        }
+      ],
+      "inputs": [
+        "Staff-provided order reference for lookup, withheld from the drafting model",
+        "Allowlisted fulfillment status fields shown to the staff member with their source",
+        "An explicit staff approval of the specific field values before they cross into the drafting component"
+      ],
+      "outputs": [
+        "Structured source evidence for staff review before generation",
+        "Plain-text reply draft or an internal NEEDS_CHECK flag",
+        "Proposed minimal approval record subject to EU residency and retention requirements"
+      ],
+      "integration": "Use a separate retrieval component with read-only credentials and an order-level application check. Request the minimum fields supported and discard any extra response data before review, logging, or model use. Present evidence for approval and send only approved values to the isolated drafting model. If lookup is ambiguous, fails, or returns conflicting status, stop for staff review. Gmail remains a manual handoff.",
+      "human_approval": "A staff member confirms the order match, checks the retrieved evidence, and approves the exact field values before the draft call. The staff member then reviews the draft against those values and manually sends it.",
+      "security_boundary": "Separate retrieval credentials from the drafting model. Do not pass order identifiers, customer details, order notes, or email contents to the model. Confirm EU residency across retrieval, review, generation, and any logs. Do not proceed if available permissions or data-return behavior cannot meet the required scope. No automatic sending, refunds, order edits, or booking changes.",
+      "complexity": "moderate",
+      "commercial": "new software ceiling monthly usd: 800. candidate price usd: unknown. decision gate: Research combined retrieval, interface, drafting, and hosting charges against the monthly ceiling. Assess setup and maintenance effort separately from software cost.",
+      "claims_requiring_research": [
+        "A supported Shopify integration path, available status fields and their meanings, and read-only permission scope under the current plan",
+        "Whether the retrieval component can constrain order access and minimize data returned, retained, and logged",
+        "Whether the approval interface can enforce explicit field approval before model access",
+        "EU residency and retention for every component and any service logs, plus combined pricing",
+        "The supplied Shopify Admin REST order resource is developer documentation; it does not establish the support click path or the permissions available for this proposed integration"
+      ],
+      "prompt": "Write a concise customer reply from the approved structured fields only. Use no other source. Never infer a carrier handoff or in-transit progress from label creation or a fulfillment flag alone. If the fields explicitly say shipping progress is unconfirmed, state that plainly. If the record is not approved or conflicts, return NEEDS_CHECK. Do not include internal identifiers or take any action.\n\nDo not send the message. A person reviews it and sends it.\n\nDo not refund, edit the order, or include payment details.",
+      "synthetic_example": {
+        "input": "Synthetic example. Not a customer record. {\"retrieval_review_only\":{\"order_reference\":\"FAKE-ORDER-003\"},\"model_input_after_approval\":{\"staff_approved\":true,\"fulfillment_status\":\"fulfilled\",\"carrier_handoff_confirmed\":false}}",
+        "output": "Hi, your order is marked as fulfilled in our system, but we don’t have confirmation that it has been handed to the carrier."
+      },
+      "pilot_steps": [
+        "Build a synthetic-only prototype with a fixed field allowlist and separate retrieval, approval, and drafting steps.",
+        "Test wrong-order selection, ambiguous results, conflicting status, extra fields in the response, missing approval, and label-only cases.",
+        "Check integration support, permissions, EU residency, ownership, and cost. Run a small live trial within the 60-day horizon only if every gate passes."
+      ],
+      "measurement": "baseline: Four support people spend 12 total hours per week on about 400 order-status tickets per month.. track: End-to-end active handling time, including retrieval exceptions, evidence review, approval, draft review, and sending; Wrong-order or ambiguous lookup rate, scope-control failures, and blocked unapproved draft calls; Draft usability, unsupported status claims, and ops maintenance effort. interpretation: Compare with similar tickets in the staff-operated draft pilot to see whether retrieval reduces enough manual work to justify the added complexity. Report capacity and quality separately from spend.",
+      "verified": false,
+      "purchase_authorized": false,
+      "production_authorized": false,
+      "prompt_adjustments": [
+        "Added the human send gate.",
+        "Added the refund, edit, and payment exclusions."
+      ],
+      "verification": [
+        {
+          "component": "Shopify order data source",
+          "capability": "Candidate source for narrowly scoped retrieval of status for a staff-selected order. No write capability is proposed.",
+          "supplier": "Shopify",
+          "status": "documented_not_tested",
+          "basis": "An official page describes the order status a person can read in Shopify. This account has not been checked.",
+          "blocks_component": false
+        },
+        {
+          "component": "Retrieval and approval interface",
+          "capability": "Proposed component that accepts a staff-provided order reference, retrieves only needed data through a scoped integration, shows the status evidence for approval, and passes only approved fields onward.",
+          "supplier": "To be selected",
+          "status": "architectural_assumption",
+          "basis": "A person does this step. The assistant has no access to it.",
+          "blocks_component": false
+        },
+        {
+          "component": "Isolated drafting model",
+          "capability": "Proposed generation from the approved structured record, without retrieval credentials, mailbox access, or action tools.",
+          "supplier": "To be selected",
+          "status": "missing_evidence",
+          "basis": "No supplied official excerpt documents this component capability.",
+          "blocks_component": false
+        },
+        {
+          "component": "Gmail",
+          "capability": "Proposed destination for a draft manually pasted, reviewed, and sent by a staff member.",
+          "supplier": "Google",
+          "status": "architectural_assumption",
+          "basis": "A person does this step. The assistant has no access to it.",
+          "blocks_component": false
+        }
+      ],
+      "manual_only": false,
+      "usable": true
+    }
+  ]
+}

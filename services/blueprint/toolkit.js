@@ -4,6 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const { generateToolkit } = require('../playbook/toolkit');
 
+const escapeText = (value) => String(value).replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[char]));
+
 function addPrefixed(name, body, prefix, files) {
   files[`${prefix}${name}`] = body.replace(/href="([^"]+)"/g, (match, href) => {
     if (/^(https?:|mailto:|#)/i.test(href) || href.startsWith(prefix)) return match;
@@ -23,7 +25,33 @@ function copyToolkit(source, files) {
   }
 }
 
+// A decision packet brings its own sheets, grouped by when they are needed.
+function decisionToolkit(record) {
+  if (record.toolkit_records.subject !== record.subject) throw new Error('The toolkit records were not made for this customer and workflow');
+  const files = {};
+  const groups = record.toolkit_records.groups.filter(([, entries]) => Object.keys(entries).length).map(([title, entries]) => {
+    for (const [name, body] of Object.entries(entries)) {
+      files[name] = body;
+      if (name.endsWith('.md')) files[name.replace(/\.md$/, '.html')] = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${name.replace(/\.md$/, '')}</title>
+<style>body{font-family:Georgia,serif;max-width:860px;margin:24px auto;padding:0 16px;line-height:1.45}pre{white-space:pre-wrap;font-family:inherit}table{border-collapse:collapse;font-size:13px}th,td{border:1px solid #d6d3d1;padding:6px;text-align:left;vertical-align:top}</style>
+</head><body><p><a href="index.html">Back to the toolkit</a></p>${record.toolkit_records.html?.[name.replace(/\.md$/, '.html')] || `<pre>${escapeText(body)}</pre>`}</body></html>`;
+    }
+    return `<h2>${title}</h2><ul>${Object.keys(entries).map((name) => `<li><a href="${name.replace(/\.md$/, '.html')}">${name.replace(/\.(md|csv)$/, '').replace(/-/g, ' ')}</a>${name.endsWith('.md') ? ` (<a href="${name}">text</a>)` : ' (sheet)'}</li>`).join('')}</ul>`;
+  });
+  const index = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeText(record.company_name)} toolkit</title>
+<style>body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}h1,h2{font-family:sans-serif}li{margin:0 0 8px}</style>
+</head><body><main>
+<h1>${escapeText(record.company_name)} toolkit</h1>
+<p>${escapeText(record.executive_decision_summary)}</p>
+<p>Purchase authorized: no. <a href="../${record.company_name.replace(/\s+/g, '-')}-blueprint.html">Back to the report</a></p>
+${groups.join('\n')}
+</main></body></html>`;
+  return { files, index };
+}
+
 function toolkit(record) {
+  if (record.presentation === 'decision') return decisionToolkit(record);
   const sources = record.playbook_sources || [];
   const files = {
     'portfolio-worksheet.md': `# Portfolio worksheet

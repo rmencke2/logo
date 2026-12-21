@@ -1,5 +1,6 @@
 'use strict';
 
+const { numbersInText } = require('./offers');
 const { capabilitiesInText, capabilitiesForTool, TEXT_CAPABILITIES } = require('./capabilities');
 
 function normalize(text) {
@@ -14,10 +15,8 @@ function excerptSupported(excerpt, pageText) {
 
 function amountInText(amount, text) {
   if (amount == null || !Number.isFinite(Number(amount))) return false;
-  const raw = String(amount);
-  const compact = raw.replace(/\.0+$/, '');
-  const hay = String(text || '');
-  return hay.includes(raw) || hay.includes(compact) || hay.includes(Number(amount).toLocaleString('en-US'));
+  // Whole numbers only. "$10" does not contain a price of 1.
+  return numbersInText(text).includes(Number(amount));
 }
 
 function capabilitySupported(capabilityId, excerpt, listingSlug) {
