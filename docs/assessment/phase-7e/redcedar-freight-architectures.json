@@ -1,0 +1,306 @@
+{
+  "hypothesis_only": true,
+  "recomposed_without_new_model_call": true,
+  "packet": {
+    "opportunity_id": "shipment-status",
+    "architectures": [
+      {
+        "id": "approved-fields-copy-paste",
+        "strategy_family": "general_purpose_assisted",
+        "business_outcome": "Test whether AI drafting reduces coordinator effort without changing how staff look up shipments or send customer email.",
+        "ai_responsibility": "Turn a small set of individually approved fields into a concise customer-facing reply. If the fields do not support a progress update, draft a reply that says progress cannot be confirmed.",
+        "component_capabilities": [
+          {
+            "component": "Shipment record lookup",
+            "capability": "A coordinator reads the existing shipment record and selects facts they can substantiate; no automated retrieval is required.",
+            "supplier": "ShipStation"
+          },
+          {
+            "component": "Standalone drafting assistant",
+            "capability": "Hypothesized text drafting from fields the coordinator explicitly approves before submission.",
+            "supplier": "Undetermined general-purpose assistant supplier"
+          },
+          {
+            "component": "Email review and send",
+            "capability": "Proposed workflow in which the coordinator pastes the AI draft into an email draft, reviews it, and sends it personally.",
+            "supplier": "Gmail"
+          }
+        ],
+        "inputs": [
+          "Coordinator-approved shipment reference, if needed",
+          "Coordinator-approved status fact or explicit statement that progress cannot be confirmed",
+          "Coordinator-approved reply topic, without the original email or thread"
+        ],
+        "outputs": [
+          "Customer-facing reply draft for coordinator review"
+        ],
+        "integration": "Manual transfer of approved fields into the assistant and of reviewed draft text into Gmail. No connectors, API access, or automated Gmail writes are proposed.",
+        "human_approval": "The coordinator approves every field before submitting it, checks the draft against the shipment record, and personally sends every customer message.",
+        "security_boundary": "Use synthetic inputs until organizational approval for the assistant and input fields is established. Do not submit customer threads, email addresses, attachments, credentials, or unapproved record fields. The assistant has no shipment-system or mailbox access in this design. No auto-send, refunds, order edits, or booking changes.",
+        "complexity": "moderate",
+        "commercial": "No supplier, plan, or price is confirmed. Check incremental spend against the $450 monthly new-software ceiling before live use. Current spend is unknown; measured capacity is not cash savings.",
+        "claims_requiring_research": [
+          "Whether an assistant is acceptable for the approved field set under the organization's data-handling and retention requirements",
+          "Assistant availability and incremental cost",
+          "Whether coordinators can consistently identify customer-safe facts in the existing record"
+        ],
+        "prompt": "Draft a short customer reply using only the approved fields below. Do not infer pickup, movement, delivery, or an ETA. Label creation is not shipment progress. If progress is not supported, say it cannot currently be confirmed. Return draft text only; a person will review and send it.\n\nDo not send the message. A person reviews it and sends it.\n\nDo not invent a tracking status. Use only the status the person supplied.",
+        "synthetic_example": {
+          "input": "Synthetic example. Not a customer record. {\"approved_reference\":\"FAKE-RCF-001\",\"approved_reply_topic\":\"Whether transit can be confirmed\",\"approved_fact\":\"A label was purchased; transit is not confirmed.\"}",
+          "output": "Thanks for checking on FAKE-RCF-001. A label has been created, but we can’t yet confirm that the shipment is in transit."
+        },
+        "pilot_steps": [
+          "Agree on a short field template and rehearse with synthetic cases, including label-only and unknown status.",
+          "Check data approval and cost before using live fields. If approved, test on a small set of eligible status replies within 45 days.",
+          "Have coordinators compare each draft with the source facts, edit as needed, and send personally."
+        ],
+        "measurement": "Compare end-to-end handling time with comparable manual replies, including lookup, field approval, review, and send. Track drafts usable with minor edits, unsupported progress claims caught before send, and replies sent without human review. Use about 180 emails per month and 9 total coordinator hours per week as baseline context; report capacity separately from cash.",
+        "preferred_for_first_pilot": true,
+        "verified": false,
+        "purchase_authorized": false,
+        "production_authorized": false,
+        "prompt_adjustments": [
+          "Added the human send gate.",
+          "Added the prohibition on invented shipment facts."
+        ],
+        "verification": [
+          {
+            "component": "Shipment record lookup",
+            "capability": "A coordinator reads the existing shipment record and selects facts they can substantiate; no automated retrieval is required.",
+            "supplier": "ShipStation",
+            "status": "architectural_assumption",
+            "basis": "A person supplies this fact. No vendor page is required for the person to copy a value they already opened.",
+            "blocks_component": false
+          },
+          {
+            "component": "Standalone drafting assistant",
+            "capability": "Hypothesized text drafting from fields the coordinator explicitly approves before submission.",
+            "supplier": "Undetermined general-purpose assistant supplier",
+            "status": "conditional",
+            "basis": "Drafting from approved fields is a design assumption. The assistant is not verified as safe for other customer data, and no supplied page names this assistant as an order or shipment tool.",
+            "blocks_component": false
+          },
+          {
+            "component": "Email review and send",
+            "capability": "Proposed workflow in which the coordinator pastes the AI draft into an email draft, reviews it, and sends it personally.",
+            "supplier": "Gmail",
+            "status": "architectural_assumption",
+            "basis": "A person supplies this fact. No vendor page is required for the person to copy a value they already opened.",
+            "blocks_component": false
+          }
+        ],
+        "manual_only": false,
+        "usable": true
+      },
+      {
+        "id": "sheets-approved-queue",
+        "strategy_family": "existing_plus_ai",
+        "business_outcome": "Test whether a shared queue gives the three coordinators more consistent status replies and clearer draft ownership.",
+        "ai_responsibility": "Generate one proposed reply per approved queue row and return a separate review flag when approved facts are missing or insufficient.",
+        "component_capabilities": [
+          {
+            "component": "Source record",
+            "capability": "A coordinator reads the shipment record and enters only selected status facts.",
+            "supplier": "ShipStation"
+          },
+          {
+            "component": "Drafting queue",
+            "capability": "Proposed Sheets layout for approved inputs, row ownership, AI draft output, and review state.",
+            "supplier": "Google Sheets"
+          },
+          {
+            "component": "Row-scoped AI drafting",
+            "capability": "Hypothesized Sheets-compatible AI capability that receives only approved cells for the selected row and returns draft text and a review flag.",
+            "supplier": "Undetermined AI supplier"
+          },
+          {
+            "component": "Email review and send",
+            "capability": "Proposed workflow in which a coordinator transfers the reviewed draft to Gmail and sends it personally.",
+            "supplier": "Gmail"
+          }
+        ],
+        "inputs": [
+          "Approved cells containing a shipment reference, reply topic, and substantiated status fact or uncertainty",
+          "Explicit approval of the selected row's input cells before drafting",
+          "Queue owner and review state for coordinator use only, not for AI input"
+        ],
+        "outputs": [
+          "Proposed reply in a separate draft cell",
+          "Review flag kept out of the customer reply",
+          "Coordinator-maintained row disposition"
+        ],
+        "integration": "No live ShipStation or Gmail connector is required. The hypothesis is a Sheets-compatible drafting component that reads approved cells and writes to designated output cells. Do not deploy it for live data if its access cannot be limited as required.",
+        "human_approval": "A coordinator approves the input cells before running AI. The row owner checks the draft against the source record, handles review flags, and personally sends any reply in Gmail.",
+        "security_boundary": "Keep original emails, addresses, attachments, and full records out of the queue. Verify access scope and retention before live use; the AI must not receive other workbook contents or unapproved fields. No automated sending, refunds, order edits, or booking changes.",
+        "complexity": "moderate",
+        "commercial": "Existing product presence does not establish plan entitlements or included AI usage. Research incremental component cost against the $450 monthly ceiling. Current spend is unknown; capacity is not cash.",
+        "claims_requiring_research": [
+          "Whether an available Sheets-compatible AI option can be confined to approved input cells and designated output cells",
+          "Whether access controls support the intended coordinator workflow",
+          "Any required plan, permissions, retention terms, and incremental charges"
+        ],
+        "prompt": "Using only the approved input cells, return two outputs: customer_reply and review_flag. Never interpret label creation as pickup, transit, or delivery; do not invent an ETA. If the cells do not support a progress claim, draft a short uncertainty reply and set review_flag to status_not_confirmed. Do not put the flag in the customer reply.\n\nDo not send the message. A person reviews it and sends it.",
+        "synthetic_example": {
+          "input": "Synthetic example. Not a customer record. {\"approved_reference\":\"FAKE-RCF-202\",\"approved_reply_topic\":\"Whether delivery can be confirmed\",\"approved_fact\":\"No customer-safe delivery status could be confirmed from the record.\"}",
+          "output": "{\"customer_reply\":\"Thanks for checking on FAKE-RCF-202. We can’t currently confirm delivery.\",\"review_flag\":\"status_not_confirmed\"}"
+        },
+        "pilot_steps": [
+          "Set up the queue with synthetic rows and test that unapproved cells cannot reach the drafting component.",
+          "Check approval controls, retention, and pricing before a live trial. Stop at synthetic testing if the data boundary is not established.",
+          "Within 45 days, if approved, test a limited shared queue and compare review effort with the standalone drafting workflow."
+        ],
+        "measurement": "Track end-to-end handling time including queue entry, draft acceptance with minor edits, unsupported status claims, and rows left without a clear owner. Check whether any workload reduction justifies maintaining the queue without treating capacity as cash.",
+        "preferred_for_first_pilot": false,
+        "verified": false,
+        "purchase_authorized": false,
+        "production_authorized": false,
+        "prompt_adjustments": [
+          "Added the human send gate."
+        ],
+        "verification": [
+          {
+            "component": "Source record",
+            "capability": "A coordinator reads the shipment record and enters only selected status facts.",
+            "supplier": "ShipStation",
+            "status": "architectural_assumption",
+            "basis": "A person supplies this fact. No vendor page is required for the person to copy a value they already opened.",
+            "blocks_component": false
+          },
+          {
+            "component": "Drafting queue",
+            "capability": "Proposed Sheets layout for approved inputs, row ownership, AI draft output, and review state.",
+            "supplier": "Google Sheets",
+            "status": "missing_evidence",
+            "basis": "No supplied official excerpt documents this component capability.",
+            "blocks_component": false
+          },
+          {
+            "component": "Row-scoped AI drafting",
+            "capability": "Hypothesized Sheets-compatible AI capability that receives only approved cells for the selected row and returns draft text and a review flag.",
+            "supplier": "Undetermined AI supplier",
+            "status": "missing_evidence",
+            "basis": "No supplied official excerpt documents this component capability.",
+            "blocks_component": false
+          },
+          {
+            "component": "Email review and send",
+            "capability": "Proposed workflow in which a coordinator transfers the reviewed draft to Gmail and sends it personally.",
+            "supplier": "Gmail",
+            "status": "conditional",
+            "basis": "A supplied page mentions this supplier. The customer account is still unproven, so the capability stays conditional.",
+            "blocks_component": false
+          }
+        ],
+        "manual_only": false,
+        "usable": true
+      },
+      {
+        "id": "read-only-lookup-draft-flow",
+        "strategy_family": "api_or_low_code",
+        "business_outcome": "Test whether a read-only lookup can reduce repeated record navigation while preserving coordinator control over shipment claims and sends.",
+        "ai_responsibility": "Generate a customer reply after a coordinator confirms the matched shipment and approves the normalized facts. Do not resolve lookup ambiguity or infer shipment progress.",
+        "component_capabilities": [
+          {
+            "component": "Shipment lookup",
+            "capability": "Candidate read-only lookup using the documented GET /v2/shipments endpoint; live access and dependable record matching are unverified.",
+            "supplier": "ShipStation"
+          },
+          {
+            "component": "Coordinator-triggered workflow",
+            "capability": "Hypothesized workflow that looks up a candidate record, displays minimal facts for approval, and sends only approved fields to the drafting step.",
+            "supplier": "Undetermined low-code supplier"
+          },
+          {
+            "component": "Draft generation",
+            "capability": "Hypothesized AI step that converts approved facts into draft text for display in the workflow.",
+            "supplier": "Undetermined AI supplier"
+          },
+          {
+            "component": "Email review and send",
+            "capability": "Proposed manual transfer of draft text to Gmail for coordinator review and send, without a mailbox connection.",
+            "supplier": "Gmail"
+          }
+        ],
+        "inputs": [
+          "Shipment reference entered by a coordinator",
+          "Candidate status returned by a read-only lookup, if verified for use, or status the coordinator has already read",
+          "Coordinator confirmation of record match and explicit approval of each field passed to the AI"
+        ],
+        "outputs": [
+          "Minimal lookup result for coordinator review, or a no-match or ambiguous-result notice",
+          "Customer reply draft displayed to the coordinator after approval"
+        ],
+        "integration": "Proposed path: coordinator request, read-only ShipStation lookup, record-match and field approval, AI draft, manual transfer to Gmail. The documentation lists pending, processing, label_purchased, and cancelled; do not map those values to pickup, transit, or delivery. If lookup access or matching cannot be established, bypass it and let a coordinator supply a status they have already read for approval and drafting.",
+        "human_approval": "The coordinator verifies the record match or supplies a status already read, approves each fact before AI processing, reviews the generated text, and personally sends the message.",
+        "security_boundary": "ShipStation credentials must stay outside AI inputs and drafts. Reject a live connector if it cannot be limited to the required read-only access. Do not pass raw API payloads or customer correspondence to the model. Keep Gmail disconnected. No auto-send, refunds, order edits, or booking changes.",
+        "complexity": "moderate",
+        "commercial": "ShipStation's current plan and API entitlement are unknown. Previously retrieved starting prices do not establish fit or total cost. Research any plan change, low-code usage, and AI charges against the $450 monthly new-software ceiling; current spend is unknown.",
+        "claims_requiring_research": [
+          "Whether the current ShipStation plan and credentials support the required read-only call and dependable reference matching",
+          "Which fields, permissions, and usage limits apply in practice; an HTTP 403 on help pages does not establish incompatibility",
+          "Whether a low-code tool can enforce minimal field transfer, explicit approval, and suitable credential handling without engineering support",
+          "Incremental cost and data retention across the proposed components"
+        ],
+        "prompt": "Write a short status reply from the coordinator-approved reference and facts only. Do not use raw lookup data. Never translate pending, processing, label_purchased, or cancelled into pickup, transit, delivery, or an ETA. If physical progress is not confirmed, state that clearly. Return draft text only.\n\nDo not send the message. A person reviews it and sends it.\n\nDo not invent a tracking status. Use only the status the person supplied.",
+        "synthetic_example": {
+          "input": "Synthetic example. Not a customer record. {\"approved_reference\":\"FAKE-RCF-303\",\"approved_fact\":\"The shipment record shows a purchased label; pickup has not been confirmed.\"}",
+          "output": "Thanks for checking on FAKE-RCF-303. The record shows a label was created, but we can’t yet confirm pickup."
+        },
+        "pilot_steps": [
+          "Rehearse with synthetic lookup results covering no match, ambiguous match, and label-only status.",
+          "Investigate read-only access, matching, data handling, and cost without making any record changes or connecting Gmail.",
+          "If prerequisites can be established within 45 days, trial lookup on a small eligible set. Otherwise, retain the coordinator-supplied fact path and record that automated lookup remains unvalidated."
+        ],
+        "measurement": "Track lookup match reliability, manual fallback rate, end-to-end handling time, draft corrections, and unsupported progress claims. Compare lookup-assisted and coordinator-supplied cases separately so drafting performance does not imply that automated retrieval works.",
+        "preferred_for_first_pilot": false,
+        "verified": false,
+        "purchase_authorized": false,
+        "production_authorized": false,
+        "prompt_adjustments": [
+          "Added the human send gate.",
+          "Added the prohibition on invented shipment facts."
+        ],
+        "verification": [
+          {
+            "component": "Shipment lookup",
+            "capability": "Candidate read-only lookup using the documented GET /v2/shipments endpoint; live access and dependable record matching are unverified.",
+            "supplier": "ShipStation",
+            "status": "missing_evidence",
+            "basis": "No supplied official excerpt documents this component capability.",
+            "blocks_component": false
+          },
+          {
+            "component": "Coordinator-triggered workflow",
+            "capability": "Hypothesized workflow that looks up a candidate record, displays minimal facts for approval, and sends only approved fields to the drafting step.",
+            "supplier": "Undetermined low-code supplier",
+            "status": "architectural_assumption",
+            "basis": "A person supplies this fact. No vendor page is required for the person to copy a value they already opened.",
+            "blocks_component": false
+          },
+          {
+            "component": "Draft generation",
+            "capability": "Hypothesized AI step that converts approved facts into draft text for display in the workflow.",
+            "supplier": "Undetermined AI supplier",
+            "status": "missing_evidence",
+            "basis": "No supplied official excerpt documents this component capability.",
+            "blocks_component": false
+          },
+          {
+            "component": "Email review and send",
+            "capability": "Proposed manual transfer of draft text to Gmail for coordinator review and send, without a mailbox connection.",
+            "supplier": "Gmail",
+            "status": "conditional",
+            "basis": "A supplied page mentions this supplier. The customer account is still unproven, so the capability stays conditional.",
+            "blocks_component": false
+          }
+        ],
+        "manual_only": false,
+        "usable": true
+      }
+    ],
+    "preferred_id": "approved-fields-copy-paste",
+    "purchase_authorized": false,
+    "production_authorized": false,
+    "note": "Architectures are hypotheses. A missing vendor capability does not by itself reject a design that has another usable component."
+  }
+}

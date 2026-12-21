@@ -61,4 +61,18 @@ function advisorInput({ profile, opportunity, finance, clarification, intelligen
   };
 }
 
-module.exports = { SYSTEM, advisorInput };
+const {
+  SYSTEM: ARCHITECT_SYSTEM,
+  architectInput,
+  normalizeArchitectures,
+  verifyArchitectures,
+} = require('./solutionArchitect');
+
+module.exports = {
+  SYSTEM,
+  advisorInput,
+  ARCHITECT_SYSTEM,
+  architectInput,
+  normalizeArchitectures,
+  verifyArchitectures,
+};

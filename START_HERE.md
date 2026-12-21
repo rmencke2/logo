@@ -1,6 +1,6 @@
 # Start here
 
-Current assessment handoff: `docs/assessment/PHASE_7D_HANDOFF.md`. The Phase 7C handoff remains `docs/assessment/PHASE_7C_HANDOFF.md`.
+Current assessment experiment: `docs/assessment/PHASE_7E_DECISION.md`. The Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`.
 
 That file is the entry point for a new coding session. It records the branch stack, exact baseline commit, pull requests, what is implemented, what is independently validated, frozen benchmarks, remaining deficiencies, approved Phase 7C direction, costs, and the commands re-run for this closeout.
 
@@ -9,18 +9,19 @@ The executable start prompt is `docs/assessment/PHASE_7C_START_PROMPT.md`.
 ## Read before editing
 
 1. `AGENTS.md`
-2. `docs/assessment/PHASE_7D_HANDOFF.md`
-3. `docs/assessment/PHASE_7C_HANDOFF.md`
-4. `docs/assessment/PHASE_7C_START_PROMPT.md`
-5. `docs/PRODUCT_SPEC.md`
-6. `docs/assessment/MASTER_PRODUCT_SPEC.md`
-7. `docs/ENGINEERING_HARNESS.md`
-8. `docs/TASKS.yaml`
-9. `docs/PROJECT_STATUS.md`
-10. `docs/assessment/QUALITY_STANDARDS.md`
-11. `docs/assessment/COMMERCIAL_RUBRIC.md`
+2. `docs/assessment/PHASE_7E_DECISION.md`
+3. `docs/assessment/PHASE_7D_HANDOFF.md`
+4. `docs/assessment/PHASE_7C_HANDOFF.md`
+5. `docs/assessment/PHASE_7C_START_PROMPT.md`
+6. `docs/PRODUCT_SPEC.md`
+7. `docs/assessment/MASTER_PRODUCT_SPEC.md`
+8. `docs/ENGINEERING_HARNESS.md`
+9. `docs/TASKS.yaml`
+10. `docs/PROJECT_STATUS.md`
+11. `docs/assessment/QUALITY_STANDARDS.md`
+12. `docs/assessment/COMMERCIAL_RUBRIC.md`
 
-Phase 7D stopped for owner review after one repair cycle. Fieldnote remains 89/100 and Harbor remains 88/100. The revised Northline packet scored 83/100 and the revised Redcedar packet scored 79/100. Neither met commercial acceptance. Commercial release is not approved. Do not deploy. Do not enable `LIVE_BILLING`. Do not start a catalog-wide backfill. Do not merge without owner approval. Read `docs/assessment/PHASE_7D_RESULTS.md`.
+Phase 7E stopped for owner review. Fieldnote remains 89/100 and Harbor remains 88/100. The solution-architect Northline packet scored 84/100 and Redcedar scored 81/100. Northline was judged to make $49 of preparation plausible. Redcedar was not. Neither passed the 85 gate. Commercial release is not approved. Do not deploy. Do not enable `LIVE_BILLING`. Do not merge without owner approval. Read `docs/assessment/PHASE_7E_RESULTS.md`.
 
 ## Current base
 

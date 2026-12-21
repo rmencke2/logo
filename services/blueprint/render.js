@@ -196,7 +196,7 @@ function architectureMarkdown(architecture) {
 - What data is excluded: ${(architecture.excluded_data || []).join('; ')}
 - What humans control: ${architecture.human_controls}
 - The improved manual baseline is not the AI solution.
-${architecture.researched_solution ? architecture.researched_solution.map((step) => `- ${step}`).join('\n') + '\n' : ''}${architecture.eligibility_test ? `- Unresolved eligibility test: ${architecture.eligibility_test}\n` : ''}${architecture.cost_statement ? `- Solution cost: ${architecture.cost_statement}\n` : ''}${architecture.measurement ? `- Test and measurement: ${architecture.measurement}\n` : ''}${architecture.strategy_comparison ? architecture.strategy_comparison.map((row) => `- Strategy ${row.strategy}: ${row.finding}`).join('\n') + '\n' : ''}`;
+${architecture.researched_solution ? architecture.researched_solution.map((step) => `- ${step}`).join('\n') + '\n' : ''}${architecture.eligibility_test ? `- Unresolved eligibility test: ${architecture.eligibility_test}\n` : ''}${architecture.cost_statement ? `- Solution cost: ${architecture.cost_statement}\n` : ''}${architecture.measurement ? `- Test and measurement: ${architecture.measurement}\n` : ''}${architecture.strategy_comparison ? architecture.strategy_comparison.map((row) => `- Strategy ${row.strategy}: ${row.finding}`).join('\n') + '\n' : ''}${architecture.implementation_prompt ? `\n#### Ready-to-use prompt\n\n${architecture.implementation_prompt}\n` : ''}${architecture.synthetic_example ? `\n#### Synthetic example\n\nInput: ${architecture.synthetic_example.input}\n\nOutput: ${architecture.synthetic_example.output}\n` : ''}${architecture.verification_rows?.length ? `\n#### Capability verification\n\n| Component | Capability | Status | Basis |\n| --- | --- | --- | --- |\n${architecture.verification_rows.map((row) => `| ${row.component} | ${row.capability} | ${row.status} | ${row.basis} |`).join('\n')}\n` : ''}`;
 }
 
 function architectureHtml(architecture) {
@@ -220,7 +220,10 @@ function architectureHtml(architecture) {
       ${architecture.cost_statement ? `<li>Solution cost: ${escapeHtml(architecture.cost_statement)}</li>` : ''}
       ${architecture.measurement ? `<li>Test and measurement: ${escapeHtml(architecture.measurement)}</li>` : ''}
       ${(architecture.strategy_comparison || []).map((row) => `<li>Strategy ${escapeHtml(row.strategy)}: ${escapeHtml(row.finding)}</li>`).join('')}
-    </ul>`;
+    </ul>
+    ${architecture.implementation_prompt ? `<h4>Ready-to-use prompt</h4><pre>${escapeHtml(architecture.implementation_prompt)}</pre>` : ''}
+    ${architecture.synthetic_example ? `<h4>Synthetic example</h4><p>Input: ${escapeHtml(architecture.synthetic_example.input)}</p><p>Output: ${escapeHtml(architecture.synthetic_example.output)}</p>` : ''}
+    ${architecture.verification_rows?.length ? `<h4>Capability verification</h4><table><thead><tr><th>Component</th><th>Capability</th><th>Status</th><th>Basis</th></tr></thead><tbody>${architecture.verification_rows.map((row) => `<tr><td>${escapeHtml(row.component)}</td><td>${escapeHtml(row.capability)}</td><td>${escapeHtml(row.status)}</td><td>${escapeHtml(row.basis)}</td></tr>`).join('')}</tbody></table>` : ''}`;
 }
 
 function chapterMarkdown(title, chapter) {
