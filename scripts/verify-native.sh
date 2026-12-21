@@ -138,4 +138,10 @@ node scripts/test-phase-7h-controls.js
 node scripts/test-discovery.js
 node scripts/test-phase-7h-regression.js
 
+echo "== phase 7i controls, packets, advisor, model boundary =="
+node scripts/test-phase-7i-controls.js
+node scripts/test-phase-7i-packets.js
+node scripts/test-advisor.js
+node scripts/test-model-boundary.js
+
 echo "verify-native ok"
