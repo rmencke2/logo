@@ -1,0 +1,533 @@
+{
+  "opportunity_id": "order-status",
+  "people": 4,
+  "residency_required": "EU",
+  "budget_monthly_usd": 800,
+  "preferred_id": "google-gemini/business-standard",
+  "alternative_ids": [
+    "microsoft-copilot/copilot-business"
+  ],
+  "strict_residency_id": "microsoft-copilot/copilot-business",
+  "options": [
+    {
+      "id": "google-gemini/business-standard",
+      "product": "Google Gemini",
+      "vendor": "Google",
+      "plan": "Google Workspace Business Standard",
+      "on_stack": true,
+      "disposition": "candidate",
+      "reasons": [
+        "The vendor is already on the stack, so no new vendor is needed."
+      ],
+      "cost": {
+        "status": "published",
+        "seat_price": 13.6,
+        "currency": "EUR",
+        "billing": "monthly",
+        "seats": 4,
+        "monthly": 54.4,
+        "comparable_with_budget": false,
+        "over_budget": null,
+        "break_even_hours_month": null,
+        "claims": [
+          "g-standard-price"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "claims": [
+            "g-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "claims": [
+            "g-included",
+            "g-max"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The vendor is already on the stack. The edition and admin rights on this account were not stated.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "claims": [
+            "g-train",
+            "g-retention",
+            "g-dpa"
+          ]
+        },
+        "residency": {
+          "status": "storage_only",
+          "summary": "Official pages document storage at rest in Europe. They do not cover data while it is processed.",
+          "claims": [
+            "g-region-editions",
+            "g-region-europe",
+            "g-region-gemini",
+            "g-region-inuse",
+            "g-region-logs",
+            "g-addon"
+          ]
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "g-connect-default",
+        "g-connect-off",
+        "g-admin-role",
+        "g-hmw-context"
+      ],
+      "setup": [
+        "Record the current Google Workspace edition. A personal Google account does not qualify.",
+        "In the Google Admin console open AI and agents, Settings, Gemini app. An administrator with the Gemini Settings privilege is needed.",
+        "Under Apps, turn off Workspace apps for the pilot group. This access is on by default.",
+        "Under Gemini conversation history, choose the retention period the data owner approves.",
+        "Use the Gemini app at gemini.google.com with the work account. Do not use Help me write in Gmail for this pilot, because it takes details from other emails and Drive files."
+      ]
+    },
+    {
+      "id": "google-gemini/business-starter",
+      "product": "Google Gemini",
+      "vendor": "Google",
+      "plan": "Google Workspace Business Starter",
+      "on_stack": true,
+      "disposition": "excluded",
+      "reasons": [
+        "This plan has no documented EU storage option."
+      ],
+      "cost": {
+        "status": "published",
+        "seat_price": 6.8,
+        "currency": "EUR",
+        "billing": "monthly",
+        "seats": 4,
+        "monthly": 27.2,
+        "comparable_with_budget": false,
+        "over_budget": null,
+        "break_even_hours_month": null,
+        "claims": [
+          "g-starter-price"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "claims": [
+            "g-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "claims": [
+            "g-included",
+            "g-max"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The vendor is already on the stack. The edition and admin rights on this account were not stated.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "claims": [
+            "g-train",
+            "g-retention",
+            "g-dpa"
+          ]
+        },
+        "residency": {
+          "status": "conflict",
+          "summary": "This plan has no documented EU storage option.",
+          "claims": [
+            "g-region-unlisted"
+          ]
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "g-connect-default",
+        "g-connect-off",
+        "g-admin-role",
+        "g-hmw-context"
+      ],
+      "setup": [
+        "Record the current Google Workspace edition. A personal Google account does not qualify.",
+        "In the Google Admin console open AI and agents, Settings, Gemini app. An administrator with the Gemini Settings privilege is needed.",
+        "Under Apps, turn off Workspace apps for the pilot group. This access is on by default.",
+        "Under Gemini conversation history, choose the retention period the data owner approves.",
+        "Use the Gemini app at gemini.google.com with the work account. Do not use Help me write in Gmail for this pilot, because it takes details from other emails and Drive files."
+      ]
+    },
+    {
+      "id": "google-gemini/enterprise-plus",
+      "product": "Google Gemini",
+      "vendor": "Google",
+      "plan": "Google Workspace Enterprise Plus",
+      "on_stack": true,
+      "disposition": "quote_required",
+      "reasons": [
+        "No price was on a retrieved official page. A written quote is needed."
+      ],
+      "cost": {
+        "status": "quote_required",
+        "claims": []
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "claims": [
+            "g-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "claims": [
+            "g-included"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The vendor is already on the stack. The edition and admin rights on this account were not stated.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "claims": [
+            "g-train",
+            "g-retention",
+            "g-dpa"
+          ]
+        },
+        "residency": {
+          "status": "storage_and_processing",
+          "summary": "Official pages document storage and processing in Europe. Read the listed exceptions.",
+          "claims": [
+            "g-entplus",
+            "g-region-europe",
+            "g-entplus-inuse",
+            "g-region-logs"
+          ]
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "g-connect-default",
+        "g-connect-off",
+        "g-admin-role",
+        "g-hmw-context"
+      ],
+      "setup": [
+        "Record the current Google Workspace edition. A personal Google account does not qualify.",
+        "In the Google Admin console open AI and agents, Settings, Gemini app. An administrator with the Gemini Settings privilege is needed.",
+        "Under Apps, turn off Workspace apps for the pilot group. This access is on by default.",
+        "Under Gemini conversation history, choose the retention period the data owner approves.",
+        "Use the Gemini app at gemini.google.com with the work account. Do not use Help me write in Gmail for this pilot, because it takes details from other emails and Drive files."
+      ]
+    },
+    {
+      "id": "openai-chatgpt/business",
+      "product": "ChatGPT",
+      "vendor": "OpenAI",
+      "plan": "ChatGPT Business, Standard seat",
+      "on_stack": false,
+      "disposition": "excluded",
+      "reasons": [
+        "Content can be stored in the EU, but a copy of every prompt and response is also kept outside it."
+      ],
+      "cost": {
+        "status": "published",
+        "seat_price": 25,
+        "currency": "USD",
+        "billing": "monthly",
+        "seats": 4,
+        "monthly": 100,
+        "comparable_with_budget": true,
+        "over_budget": false,
+        "break_even_hours_month": 3.6,
+        "claims": [
+          "oai-biz-price-m"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "claims": [
+            "oai-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "claims": [
+            "oai-biz-seats",
+            "oai-biz-max"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The customer has not stated an account with this vendor.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "claims": [
+            "oai-train",
+            "oai-retention",
+            "oai-dpa"
+          ]
+        },
+        "residency": {
+          "status": "conflict",
+          "summary": "Content can be stored in the EU, but a copy of every prompt and response is also kept outside it.",
+          "claims": [
+            "oai-biz-region",
+            "oai-biz-uscopy",
+            "oai-biz-inuse"
+          ]
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "oai-connectors"
+      ],
+      "setup": [
+        "Create one workspace with the smallest number of paid seats the pilot needs. Choose the storage region at checkout. It cannot be changed later.",
+        "In the workspace settings, leave connected apps off for the pilot group.",
+        "Set the retention period the data owner approves.",
+        "Create one project that holds the drafting prompt and no customer files."
+      ]
+    },
+    {
+      "id": "openai-chatgpt/enterprise",
+      "product": "ChatGPT",
+      "vendor": "OpenAI",
+      "plan": "ChatGPT Enterprise",
+      "on_stack": false,
+      "disposition": "quote_required",
+      "reasons": [
+        "No price was on a retrieved official page. A written quote is needed."
+      ],
+      "cost": {
+        "status": "quote_required",
+        "claims": []
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "claims": [
+            "oai-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "claims": [
+            "oai-ent-price"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The customer has not stated an account with this vendor.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "claims": [
+            "oai-train",
+            "oai-dpa"
+          ]
+        },
+        "residency": {
+          "status": "storage_and_processing",
+          "summary": "Official pages document storage and processing in Europe. Read the listed exceptions.",
+          "claims": [
+            "oai-ent-region",
+            "oai-ent-inuse"
+          ]
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "oai-connectors"
+      ],
+      "setup": [
+        "Request a written quote, the minimum seat count, and written confirmation of the storage and inference regions."
+      ]
+    },
+    {
+      "id": "anthropic-claude/team",
+      "product": "Claude",
+      "vendor": "Anthropic",
+      "plan": "Claude Team, Standard seat",
+      "on_stack": false,
+      "disposition": "excluded",
+      "reasons": [
+        "Data is stored outside the EU."
+      ],
+      "cost": {
+        "status": "published",
+        "seat_price": 25,
+        "currency": "USD",
+        "billing": "monthly",
+        "seats": 4,
+        "monthly": 100,
+        "comparable_with_budget": true,
+        "over_budget": false,
+        "break_even_hours_month": 3.6,
+        "claims": [
+          "claude-team-price-m"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "claims": [
+            "claude-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "claims": [
+            "claude-team-seats",
+            "claude-team-max"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The customer has not stated an account with this vendor.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "claims": [
+            "claude-train",
+            "claude-retention"
+          ]
+        },
+        "residency": {
+          "status": "conflict",
+          "summary": "Data is stored outside the EU.",
+          "claims": [
+            "claude-location",
+            "claude-routing"
+          ]
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "claude-connectors"
+      ],
+      "setup": [
+        "Create one Team organization with at least two members.",
+        "Leave connectors off for the pilot group in the organization settings.",
+        "Create one project that holds the drafting prompt and no customer files."
+      ]
+    },
+    {
+      "id": "microsoft-copilot/copilot-business",
+      "product": "Microsoft Copilot",
+      "vendor": "Microsoft",
+      "plan": "Microsoft 365 Copilot Business",
+      "on_stack": false,
+      "disposition": "candidate",
+      "reasons": [
+        "This would add a new vendor."
+      ],
+      "cost": {
+        "status": "published",
+        "seat_price": 21,
+        "currency": "USD",
+        "billing": "annual",
+        "seats": 4,
+        "monthly": 84,
+        "comparable_with_budget": true,
+        "over_budget": false,
+        "break_even_hours_month": 3,
+        "claims": [
+          "ms-biz-price"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "claims": [
+            "ms-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "claims": [
+            "ms-biz-apps",
+            "ms-standalone",
+            "ms-biz-promo"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The customer has not stated an account with this vendor.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "claims": [
+            "ms-train",
+            "ms-retention",
+            "ms-dpa"
+          ]
+        },
+        "residency": {
+          "status": "storage_and_processing",
+          "summary": "Official pages document storage and processing in the EU Data Boundary. Read the listed exceptions.",
+          "claims": [
+            "ms-eu",
+            "ms-eu-service",
+            "ms-eu-web"
+          ]
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "ms-web-off"
+      ],
+      "setup": [
+        "Create or reuse a Microsoft Entra work account for each pilot user.",
+        "Turn off web search with the Allow web search in Copilot policy. Web queries fall outside the EU Data Boundary.",
+        "Set a Purview retention policy the data owner approves.",
+        "Budget for an annual commitment. The first-year price is promotional."
+      ]
+    }
+  ],
+  "ranking_rule": "Exclude documented conflicts. Then prefer a vendor already on the stack, a price in the budget currency, monthly billing over an annual commitment, the lowest monthly cost, and the fewest seats.",
+  "purchase_authorized": false,
+  "production_authorized": false
+}
