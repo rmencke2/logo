@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { fetchDocumentation } = require('../intelligence/fetch');
 const { requiredPages } = require('./researchCatalog');
+const { nextFallbackPages } = require('./solutionDiscovery');
 
 const ROOT = path.join(__dirname, '..', '..');
 const MAX_PAGES = 20;
@@ -209,6 +210,17 @@ async function collectEvidence(profile, opportunityId, options = {}) {
     ...options,
     maxPages: options.maxPages == null ? 28 : options.maxPages,
   });
+  const fallback = nextFallbackPages(opportunityId, refreshed.pages);
+  if (fallback.length && options.fetch !== false) {
+    const extra = await refreshPages(fallback, {
+      ...options,
+      maxPages: Math.min(fallback.length, options.fallbackPages == null ? 4 : options.fallbackPages),
+    });
+    refreshed.pages.push(...extra.pages);
+    refreshed.failures.push(...extra.failures);
+    refreshed.pages_fetched += extra.pages_fetched;
+    refreshed.latency_ms += extra.latency_ms;
+  }
   const unresolved = [...stored.unresolved];
   if (opportunityId === 'order-status' && (profile.stack || []).some((item) => /shopify/i.test(item.name || ''))) {
     const helpFetched = refreshed.pages.some((page) => /help\.shopify\.com/i.test(page.url || '') && !page.refresh_failed);

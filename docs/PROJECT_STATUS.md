@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 20 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_7C_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
+Updated: 21 Dec 2026 (Europe/Rome). Current handoff: `docs/assessment/PHASE_7D_HANDOFF.md`. Phase 7C handoff remains `docs/assessment/PHASE_7C_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
 
 ## Current milestone
+
+Phase 7D completed one bounded repair cycle and stopped for owner review. Northline and Redcedar packets are under `docs/assessment/phase-7d/`. Official retrieval did not qualify an AI drafting product for either company. Commercial acceptance is separate from the numeric gate and is not met. Fieldnote and Harbor remain frozen. The `$49` price and the 85/100 gate are unchanged. Do not deploy or enable billing.
 
 The owner accepted Phase 7B as an internal quality milestone. The repaired Fieldnote complete blueprint scored 89/100, met every dimension floor, and passed the numeric 85/100 gate. This is the first passing complete blueprint. Commercial release is not approved. `node scripts/verify-assessment-release.js` still exits 1. The `$49` price and the 85/100 complete-assessment gate are unchanged.
 
@@ -20,6 +22,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 7D repair branch: `cursor/phase-7d-solution-completeness-75df`
 - Phase 7C implementation branch: `cursor/phase-7c-generalization-75df`
 - Phase 7C handoff branch: `cursor/phase-7c-handoff-2ae6`
 - Accepted Phase 7B product branch: `cursor/phase-7b-blueprint-2ae6` at `9af328c8c62cd56afefd315b66b99b03511fc707`

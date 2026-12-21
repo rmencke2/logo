@@ -1,0 +1,152 @@
+{
+  "pages": [
+    {
+      "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/sidekick",
+      "product": "Shopify Sidekick",
+      "strategy": "existing_ai_tool",
+      "question": "Does Shopify Sidekick prepare an order-status reply a person can review?",
+      "opportunity": "order-status",
+      "status": null,
+      "latency_ms": 93,
+      "refresh_failed": "http_403",
+      "text": "",
+      "classification": "unavailable_page"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/shopify-magic",
+      "product": "Shopify Magic",
+      "strategy": "existing_ai_tool",
+      "question": "Does Shopify Magic draft customer order-status text?",
+      "opportunity": "order-status",
+      "status": null,
+      "latency_ms": 28,
+      "refresh_failed": "http_403",
+      "text": "",
+      "classification": "unavailable_page"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/13397634?hl=en",
+      "product": "Gmail Help me write",
+      "strategy": "existing_ai_tool",
+      "question": "Can Gmail Help me write prepare a draft a person sends?",
+      "opportunity": "order-status",
+      "status": null,
+      "latency_ms": 211,
+      "refresh_failed": "http_404",
+      "text": "",
+      "classification": "unavailable_page"
+    },
+    {
+      "url": "https://docs.shipstation.com/openapi/shipments/list_shipments",
+      "product": "ShipStation API",
+      "strategy": "supported_api",
+      "question": "Does official developer documentation describe shipment records? This is not a coordinator click path.",
+      "when": "help_blocked",
+      "opportunity": "shipment-status",
+      "status": 200,
+      "retrieved_at": "2026-12-21T06:44:50.223Z",
+      "latency_ms": 196,
+      "text": "# List shipments\n\nProducts\n            Plans\n          \n        \n        \n          \n            \n              \n              Formerly ShipEngine\n            \n            \n              Free\n              Advanced\n              Enterprise\n            \n          \n          \n            \n              \n            \n            \n              Free\n              Starter\n              Standard\n              Premium\n            \n          \n        \n      \n      \n        \n          Learn about products and plans\n          \n        \n      \n    \n\nGet list of Shipments\n\nEndpoint: GET /v2/shipments\nVersion: 2.0.0\nSecurity: api_keys\n\n## Query parameters:\n\n  - `shipment_status` (string)\n    The possible shipment status values\n    Enum: \"pending\", \"processing\", \"label_purchased\", \"cancelled\"\n\n  - `batch_id` (string)\n    Batch ID\n    Example: \"se-28529731\"\n\n  - `tag` (string)\n    Filter shipments by tag name. Returns only shipments that have been assigned the specified tag. You can filter by one tag at a time. Tags are arbitrary strings used to categorize shipments (e.g., \"Priority\", \"Fragile\", \"International\").\n    Example: \"Fragile\"\n\n  - `created_at_start` (string)\n    Used to create a filter for when a resource was created (ex. A shipment that was created after a certain time)\n    Example: \"2019-03-12T19:24:13.657Z\"\n\n  - `created_at_end` (string)\n    Used to create a filter for when a resource was created, (ex. A shipment that was created before a certain time)\n    Example: \"2019-03-12T19:24:13.657Z\"\n\n  - `modified_at_start` (string)\n    Used to create a filter for when a resource was modified (ex. A shipment that was modified after a certain time)\n    Example: \"2025-03-12T19:24:13.657Z\"\n\n  - `modified_at_end` (string)\n    Used to create a filter for when a resource was modified (ex. A shipment that was modified before a certain time)\n    Example: \"2025-03-12T19:24:13.657Z\"\n\n  - `page` (integer)\n    Return a specific page of results. Defaults to the first page. If set to a number that's greater than the number of pages of results, an empty page is returned.\n    Example: 2\n\n  - `page_size` (integer)\n    The number of results to return per response.\n    Example: 50\n\n  - `sales_order_id` (string)\n    Sales Order ID\n\n  - `sort_dir` (string)\n    Controls the sort order of the query.\n    Enum: \"asc\", \"desc\"\n\n  - `shipment_number` (string)\n    The user or order source defined shipment number\n\n  - `ship_to_name` (string)\n    The name associated with the ship_to\n\n  - `item_keyword` (string)\n    Returns shipments that contain items that match the specified keyword. Fields searched are Sku, Description, and Options.\n    Example: \"coat\"\n\n  - `payment_date_start` (string)\n    Used to create a filter for resources based on the payment_date parameter after a certain time.\n    Example: \"2025-03-12T19:24:13.657Z\"\n\n  - `payment_date_end` (string)\n    Used to create a filter for resources based on the payment_date parameter before a certain time.\n    Example: \"2025-03-12T19:24:13.657Z\"\n\n  - `store_id` (string)\n    Store ID\n    Example: \"se-28529731\"\n\n  - `external_shipment_id` (string)\n    Filter labels by external shipment ID.\n    Example: \"0bcb569d-1727-4ff9-ab49-b2fec0cee5ae\"\n\n  - `sort_by` (string)\n    The possible shipments sort by values\n    Enum: \"modified_at\", \"created_at\"\n\n## Response 200 fields (application/json):\n\n  - `shipments` (array, required)\n    The list of shipments returned by the api call\n\n  - `shipments.shipment_id` (string, required)\n    A string that uniquely identifies the shipment\n    Example: \"se-28529731\"\n\n  - `shipments.carrier_id` (any)\n    The carrier account that is billed for the shipping charges\n    Example: \"se-1234567\"\n\n  - `shipments.service_code` (any)\n    The [carrier service] used to ship the package, such as fedex_ground, usps_first_class_mail, flat_rate_envelope, etc.\n    Example: \"usps_first_class_mail\"\n\n  - `shipments.requested_shipment_service` (string,null)\n    The requested shipment service\n    Example: \"usps_p",
+      "classification": "retrieved"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/13397634?hl=en",
+      "product": "Gmail Help me write",
+      "strategy": "existing_ai_tool",
+      "question": "Can Gmail Help me write draft a status reply from facts a person already verified?",
+      "opportunity": "shipment-status",
+      "status": null,
+      "latency_ms": 245,
+      "refresh_failed": "http_404",
+      "text": "",
+      "classification": "unavailable_page"
+    },
+    {
+      "opportunity": "order-status",
+      "product": "Shopify productivity tools",
+      "strategy": "existing_ai_tool",
+      "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools",
+      "question": "Which Shopify admin AI tools are documented?",
+      "status": null,
+      "latency_ms": 24,
+      "refresh_failed": "http_403",
+      "text": "",
+      "classification": "unavailable_page"
+    },
+    {
+      "opportunity": "shipment-status",
+      "product": "ShipStation developer docs",
+      "strategy": "supported_api",
+      "url": "https://docs.shipstation.com/",
+      "question": "What official developer documentation is reachable when help pages are blocked?",
+      "status": 200,
+      "retrieved_at": "2026-12-21T06:44:50.542Z",
+      "latency_ms": 50,
+      "text": "ShipStation API Documentation Skip to content Docs Status Page Search Ctrl+K ShipStation Shipping API Build shipping with ShipStation APIs ShipStation’s developer API & SDKs provide everything you need to add shipping functionality within any chosen tech platform. Getting Started Guides API Reference Explore our APIs ShipStation offers multiple API options, all designed to support diverse integration frameworks and development needs. Explore our available APIs to find the right documentation for your integration. Explore our APIs You&#x27;re in great company From startups to global enterprises, over 100,000 businesses rely on the ShipStation API to drive global shipping through seamless integration with major marketplaces, ERPs, and back-office WMS workflows. Multi-carrier API Multi-carrier shipping solved Address validation Validate shipping addresses and prevent failed deliveries. Checkout options Increase conversions by displaying PUDO and home delivery services in your checkout. Rates comparison Compare carrier rates and select the best price for each shipment. Order consolidation Manage, update and consolidate your order data from multiple selling channels. Label generation Generate outbound and return labels, manifests, and specialized documentation across an extensive network of global carriers. Tracking & Notifications Webhooks and real-time tracking events help reduce your WISMO (Where Is My Order) contact rate. Inventory sync Synchronize inventory between your different selling channels to maintain accurate stock levels. LTL Shipping Our API extends beyond small-parcel capabilities to support full Less-than-truckload (LTL) freight fulfillment. Developer Tools ShipStation&#x27;s API client libraries and SDKs make it easy to work with your language or platform of choice. Postman Collections - Coming soon Libraries and SDKs - Coming soon Web Components - Coming soon SHIPSTATION PARTNER PROGRAM Build Plug-in&#x27;s for the ShipStation App Want to build a plug-in for ShipStation App? As an Integration Partner, we can support you with expert consultancy to connect your systems with ShipStation&#x27;s App. Learn More ShipStation is powered by Auctane, a global delivery experience company. © 2026 Auctane, Inc. All rights reserved Terms Privacy Ask AI",
+      "classification": "retrieved"
+    },
+    {
+      "opportunity": "order-status",
+      "product": "Shopify Sidekick",
+      "strategy": "existing_ai_tool",
+      "url": "https://www.shopify.com/sidekick",
+      "question": "What does the Shopify Sidekick product page claim?",
+      "status": 200,
+      "retrieved_at": "2026-12-21T06:44:59.433Z",
+      "latency_ms": 123,
+      "text": "AI-enabled commerce assistant, Sidekick, designed to make it easier for you to start, run, and grow your business on Shopify. - Shopify Skip to Content Why Shopify Back Get started fast You could be selling by tomorrow. Switch to Shopify Get more customers. Make more sales. Trusted by enterprise brands No matter your size, complexity, or ambition. Built into every store World's best checkout Proven to convert better. Sidekick Your commerce-obsessed AI assistant. Products Back Build your website Website Builder Themes Domains Customer Accounts Sidekick Sell anywhere Online AI Chats Catalog Point of Sale Shop App Social & Marketplaces Global B2B Across Markets Marketing & analytics Advertising & Campaigns Email & Customer Chat Discounts Analytics Test & Launch Run your business Orders & Inventory Shipping Finances & Funding Workflow Automation Mobile Get paid Checkout Payments Taxes Customize & extend Shopify Build shopping anywhere Tools for agents Shopify App Store Largest commerce ecosystem Shopify.dev Dev docs, CLI, and more Non-stop innovation Shopify Editions 150+ updates to Shopify, twice a year. Latest updates Shopify Protect Shop.dev Canvas Pricing Enterprise Fall ’26 Edition Start for free Log in Start for free Log in Start for free Starting a business? You’ve got backup. Start for free I’m Sidekick! Your AI Shopify expert Ask anything h e l p m e p i c k a t h e m e a d d p r o d u c t p h o t o s c u s t o m i z e m y d e s i g n See what else I can do Starting a business? You’ve got backup. Get Started I’m Sidekick! Your AI Shopify expert Ask anything h e l p m e p i c k a t h e m e a d d p r o d u c t p h o t o s c u s t o m i z e m y d e s i g n See what else I can do Meet Sidekick. Your launch team in one tool. Designer Turn your store idea into a stunning design. Photo editor Upgrade your phone photos to studio shots. Writer Hook shoppers with irresistible product copy. Tech support Lock in your domain and get set up to sell. Marketer Launch your store and get noticed on social. Designer Turn your store idea into a stunning design. Photo editor Upgrade your phone photos to studio shots. Writer Hook shoppers with irresistible product copy. Tech support Lock in your domain and get set up to sell. Marketer Launch your store and get noticed on social. Hear from brands who made Sidekick part of their team Mordechai Hoffmann Blurrd Blurrd Emily Grayson Tuckernuck Tuckernuck Jon Ezell Brave Little Ones Brave Little Ones Patrick Gregson York St Brands York St Brands Jamie Evans Jaded London Jaded London Your story here Start for free Start for free, then get 3 months for $1/mo Start for free Start for free, then get 3 months for $1/mo Popular prompts to get you started /product-description Write me product descriptions for SEO /pricing-strategy Analyze my pricing and find ways to boost sales /social-posts Create social media content for my products /weekly-summary Give me a weekly performance summary /discount-code Help me set up discounts and offers /email-campaign Build an effective email marketing campaign /low-stock-alert Make sure I never run out of inventory /build-collections Organize my products into smart collections /marketing-mix Help me optimize my ad spend by channel /shipping-audit Audit my shipping configurations /product-description Write me product descriptions for SEO /pricing-strategy Analyze my pricing and find ways to boost sales /social-posts Create social media content for my products /weekly-summary Give m",
+      "classification": "retrieved"
+    },
+    {
+      "opportunity": "order-status",
+      "product": "Shopify Magic",
+      "strategy": "existing_ai_tool",
+      "url": "https://www.shopify.com/magic",
+      "question": "What does the Shopify Magic product page claim?",
+      "status": 200,
+      "retrieved_at": "2026-12-21T06:44:59.565Z",
+      "latency_ms": 131,
+      "text": "AI-enabled commerce assistant, Sidekick, designed to make it easier for you to start, run, and grow your business on Shopify. - Shopify Skip to Content Why Shopify Back Get started fast You could be selling by tomorrow. Switch to Shopify Get more customers. Make more sales. Trusted by enterprise brands No matter your size, complexity, or ambition. Built into every store World's best checkout Proven to convert better. Sidekick Your commerce-obsessed AI assistant. Products Back Build your website Website Builder Themes Domains Customer Accounts Sidekick Sell anywhere Online AI Chats Catalog Point of Sale Shop App Social & Marketplaces Global B2B Across Markets Marketing & analytics Advertising & Campaigns Email & Customer Chat Discounts Analytics Test & Launch Run your business Orders & Inventory Shipping Finances & Funding Workflow Automation Mobile Get paid Checkout Payments Taxes Customize & extend Shopify Build shopping anywhere Tools for agents Shopify App Store Largest commerce ecosystem Shopify.dev Dev docs, CLI, and more Non-stop innovation Shopify Editions 150+ updates to Shopify, twice a year. Latest updates Shopify Protect Shop.dev Canvas Pricing Enterprise Fall ’26 Edition Start for free Log in Start for free Log in Start for free Starting a business? You’ve got backup. Start for free I’m Sidekick! Your AI Shopify expert Ask anything h e l p m e p i c k a t h e m e a d d p r o d u c t p h o t o s c u s t o m i z e m y d e s i g n See what else I can do Starting a business? You’ve got backup. Get Started I’m Sidekick! Your AI Shopify expert Ask anything h e l p m e p i c k a t h e m e a d d p r o d u c t p h o t o s c u s t o m i z e m y d e s i g n See what else I can do Meet Sidekick. Your launch team in one tool. Designer Turn your store idea into a stunning design. Photo editor Upgrade your phone photos to studio shots. Writer Hook shoppers with irresistible product copy. Tech support Lock in your domain and get set up to sell. Marketer Launch your store and get noticed on social. Designer Turn your store idea into a stunning design. Photo editor Upgrade your phone photos to studio shots. Writer Hook shoppers with irresistible product copy. Tech support Lock in your domain and get set up to sell. Marketer Launch your store and get noticed on social. Hear from brands who made Sidekick part of their team Mordechai Hoffmann Blurrd Blurrd Emily Grayson Tuckernuck Tuckernuck Jon Ezell Brave Little Ones Brave Little Ones Patrick Gregson York St Brands York St Brands Jamie Evans Jaded London Jaded London Your story here Start for free Start for free, then get 3 months for $1/mo Start for free Start for free, then get 3 months for $1/mo Popular prompts to get you started /product-description Write me product descriptions for SEO /pricing-strategy Analyze my pricing and find ways to boost sales /social-posts Create social media content for my products /weekly-summary Give me a weekly performance summary /discount-code Help me set up discounts and offers /email-campaign Build an effective email marketing campaign /low-stock-alert Make sure I never run out of inventory /build-collections Organize my products into smart collections /marketing-mix Help me optimize my ad spend by channel /shipping-audit Audit my shipping configurations /product-description Write me product descriptions for SEO /pricing-strategy Analyze my pricing and find ways to boost sales /social-posts Create social media content for my products /weekly-summary Give m",
+      "classification": "retrieved"
+    },
+    {
+      "opportunity": "order-status",
+      "product": "Gmail Help me write",
+      "strategy": "existing_ai_tool",
+      "url": "https://support.google.com/mail/answer/13954716?hl=en",
+      "question": "Does an official Gmail help page document Help me write?",
+      "status": null,
+      "latency_ms": 253,
+      "refresh_failed": "http_404",
+      "text": "",
+      "classification": "unavailable_page"
+    },
+    {
+      "opportunity": "shipment-status",
+      "product": "Gmail Gemini",
+      "strategy": "existing_ai_tool",
+      "url": "https://support.google.com/mail/answer/14342218?hl=en",
+      "question": "Does an official Gmail help page document Gemini drafting?",
+      "status": null,
+      "latency_ms": 247,
+      "refresh_failed": "http_404",
+      "text": "",
+      "classification": "unavailable_page"
+    },
+    {
+      "opportunity": "order-status",
+      "product": "Shopify Admin API order",
+      "strategy": "supported_api",
+      "url": "https://shopify.dev/docs/api/admin-rest/latest/resources/order",
+      "question": "Which order fields does the official Admin API document? This is not the support click path.",
+      "status": 200,
+      "retrieved_at": "2026-12-21T06:45:00.453Z",
+      "latency_ms": 387,
+      "text": "Order Skip to main content Apps Storefronts Agents References Changelog Ask assistant / Search ⌘ K • Log in Collapse sidebar Back to all APIs REST Admin API Choose a version: unstable 2027-01 release candidate 2026-10 latest 2026-07 2026-04 2026-01 2026-10 latest Overview Client libraries Authentication Endpoints and requests Rate limits Status and error codes Access Billing Customers Discounts Events Gift Cards Inventory Marketing Event Metafield Mobile Support Online Store Orders Plus Products Sales Channels Shipping And Fulfillment Shopify Payments Store Properties Tender Transaction Webhooks Deprecated API Calls Full index The REST Admin API is a legacy API as of October 1, 2024. Starting April 1, 2025, all new public apps must be built exclusively with the GraphQL Admin API . Choose a version: unstable 2027-01 release candidate 2026-10 latest 2026-07 2026-04 2026-01 2026-10 latest Order Install AI Toolkit Ask about this page Copy MD Multiple access scopes needed — refer to each endpoint for access scope requirements. Multiple access scopes needed — refer to each endpoint for access scope requirements. : Requires access to protected customer data . Requires access to protected customer data . : An order is a customer&#x27;s request to purchase one or more products from a shop. You can create, retrieve, update, and delete orders using the Order resource. Usage notes When you create an order through the API, no payment information is collected, and no transaction is performed. After an order is created, you can change only a few of its attributes using the API. You can&#x27;t change the items or the quantities in an order using the REST API, but you can change them using the GraphQL Admin API . You can add metafields to the Order resource. You can allow merchants to create orders manually by using the DraftOrder resource . Caution You can&#x27;t use the Order resource to create a new checkout for an individual store. To create a checkout, you need to use the Checkout API or an SDK powered by the Storefront API , such as the JavaScript Buy SDK , iOS Buy SDK , or Android Buy SDK . Caution : You can&#x27;t use the Order resource to create a new checkout for an individual store. To create a checkout, you need to use the Checkout API or an SDK powered by the Storefront API , such as the JavaScript Buy SDK , iOS Buy SDK , or Android Buy SDK . Caution Only the last 60 days&#x27; worth of orders from a store are accessible from the Order resource by default. If you want to access older orders, then you need to request access to all orders . If your app is granted access, then you can add the read_all_orders scope to your app along with read_orders or write_orders . Only use this data if it&#x27;s required for your app&#x27;s functionality. Shopify will restrict access to scopes for apps that don&#x27;t have a legitimate use for the associated data. Caution : Only the last 60 days&#x27; worth of orders from a store are accessible from the Order resource by default. If you want to access older orders, then you need to request access to all orders . If your app is granted access, then you can add the read_all_orders scope to your app along with read_orders or write_orders . Only use this data if it&#x27;s required for your app&#x27;s functionality. Shopify will restrict access to scopes for apps that don&#x27;t have a legitimate use for the associated data. Was this section helpful? Yes No # Endpoints post /admin/api/latest/orders. json Create a",
+      "classification": "retrieved"
+    }
+  ],
+  "pages_fetched": 12,
+  "retrieval_cost_usd": 0,
+  "historical": true
+}
