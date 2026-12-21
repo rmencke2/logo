@@ -1,6 +1,6 @@
 # Start here
 
-Current assessment work: `docs/assessment/PHASE_7I_R2_RESULTS.md`, the offline correction of Phase 7I, stopped for independent review. Reviewer handoff: `docs/assessment/PHASE_7I_R2_HANDOFF.md`. First Phase 7I results: `docs/assessment/PHASE_7I_RESULTS.md`. Phase 7H results: `docs/assessment/PHASE_7H_RESULTS.md`. Phase 7G results: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F review: `docs/assessment/PHASE_7F_COMMERCIAL_REVIEW.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. The Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`.
+Current assessment work: `docs/assessment/PHASE_7I_R3_RESULTS.md`, the second offline correction of Phase 7I, stopped for independent review. Reviewer handoff: `docs/assessment/PHASE_7I_R3_HANDOFF.md`. R2 results: `docs/assessment/PHASE_7I_R2_RESULTS.md`. First Phase 7I results: `docs/assessment/PHASE_7I_RESULTS.md`. Phase 7H results: `docs/assessment/PHASE_7H_RESULTS.md`. Phase 7G results: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F review: `docs/assessment/PHASE_7F_COMMERCIAL_REVIEW.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. The Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`.
 
 That file is the entry point for a new coding session. It records the branch stack, exact baseline commit, pull requests, what is implemented, what is independently validated, frozen benchmarks, remaining deficiencies, approved Phase 7C direction, costs, and the commands re-run for this closeout.
 

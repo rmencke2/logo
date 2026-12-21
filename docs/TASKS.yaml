@@ -1,6 +1,33 @@
 # Status is not "done" without an independent review.
-# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7I correction review stop. Commercial release is not approved.
+# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7I R3 review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-7I-R3
+    title: Close the Phase 7I R2 review findings offline, before any model run
+    depends_on: [PHASE-7I-R2]
+    owner: lead
+    status: review
+    acceptance:
+      - The amendment, the failing checks, and the release matrix are saved before any fix
+      - No page leaves the simulated boundary without a valid signed clearance, and no open danger is lost
+      - An edited adjudication, record, receipt, or account cannot be scored
+      - The rest of the plan must fit under our limit and under the limit at the provider
+      - Unaided misses are reported apart and never credited to a person's review
+    evidence:
+      - docs/assessment/PHASE_7I_R3_AMENDMENT.md
+      - docs/assessment/PHASE_7I_R3_RESULTS.md
+      - docs/assessment/PHASE_7I_R3_DESIGN.md
+      - docs/assessment/PHASE_7I_R3_METHOD_OPTIONS.md
+      - docs/assessment/PHASE_7I_R3_HANDOFF.md
+      - docs/assessment/phase-7i-r3/
+    blockers:
+      - The unaided risk check missed 14 of 16 new dangers
+      - Trusted people, their keys, an independent witness, and a limit at the provider do not exist
+      - The owner must decide on the detector, the action list, the 57 of 60 rule, and the limits
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      No live run is approved. Do not connect the advisor or the release desk to customer reports.
+
   - id: PHASE-7I-R2
     title: Close the Phase 7I review findings offline, before any model run
     depends_on: [PHASE-7I]

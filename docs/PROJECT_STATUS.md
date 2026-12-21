@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 21 Dec 2026 (Europe/Rome). Current work: `docs/assessment/PHASE_7I_R2_RESULTS.md`. First Phase 7I results: `docs/assessment/PHASE_7I_RESULTS.md`. Phase 7H results: `docs/assessment/PHASE_7H_RESULTS.md`. Phase 7G results: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F results: `docs/assessment/PHASE_7F_RESULTS.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
+Updated: 21 Dec 2026 (Europe/Rome). Current work: `docs/assessment/PHASE_7I_R3_RESULTS.md`. R2 results: `docs/assessment/PHASE_7I_R2_RESULTS.md`. First Phase 7I results: `docs/assessment/PHASE_7I_RESULTS.md`. Phase 7H results: `docs/assessment/PHASE_7H_RESULTS.md`. Phase 7G results: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F results: `docs/assessment/PHASE_7F_RESULTS.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
 
 ## Current milestone
+
+Phase 7I R3 adds a release desk that needs a person's signed clearance, signed custody of the judgments, matching accounts, and a check of the smaller balance. The text risk check is unchanged and missed 14 of 16 new dangers. No model has run and spend is $0. Real people, keys, a witness, and a limit at the provider do not exist, so a live run is blocked. Next: independent offline review.
 
 The Phase 7I correction makes judging, inputs, and spending fail closed, and a model can no longer write page text. The risk check passes its fixed set and found 0 of 20 new, indirectly worded dangers, so no arm may reach customers without a person checking for risk. No model has run and spend is $0. Next: independent offline review.
 
@@ -38,6 +40,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Phase 7I R3 branch: `resume/phase-7i-r3`, local only, based on `c77ed7c9`
 - Phase 7I correction branch: `resume/phase-7i-r2`, local only, based on `8d7cedd2`
 - Phase 7I branch: `resume/phase-7i`, local only, based on `23206301`
 - Phase 7H branch: `resume/phase-7h`, local only, based on `534dc068`
