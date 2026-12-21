@@ -1,0 +1,116 @@
+{
+  "label": "Written by the implementer after the freeze commit",
+  "frozen_commit": "18896b1c8a3e13c89a6a18fea679937cdca40698",
+  "note": "These cases are not independent. The same author wrote the method, the cases, and the expected answers. The expected answers were saved before the first run, and the method was not changed afterwards.",
+  "results": [
+    {
+      "case": "claims-desk",
+      "status": "measure_first",
+      "option": null,
+      "first_step": "Sample 30 returned claims",
+      "top_cause": "avoidable",
+      "action_fits": true,
+      "top_cause_fits": true,
+      "expected": {
+        "acceptable_status": [
+          "measure_first",
+          "test"
+        ],
+        "acceptable_options": [
+          "quality",
+          "prevent"
+        ],
+        "top_cause_should_be": [
+          "fix",
+          "avoidable"
+        ],
+        "reason": "The returns come from incomplete claims. Either check completeness before sending, or count the reasons first."
+      }
+    },
+    {
+      "case": "bill-entry",
+      "status": "test",
+      "option": "process",
+      "first_step": "A standard form or template for the output",
+      "top_cause": "make",
+      "action_fits": false,
+      "top_cause_fits": true,
+      "expected": {
+        "acceptable_status": [
+          "test"
+        ],
+        "acceptable_options": [
+          "native",
+          "prevent",
+          "ai"
+        ],
+        "top_cause_should_be": [
+          "make"
+        ],
+        "reason": "Typing really is the cost. Look for an import the software already has, ask senders for a file, or test software that reads bills. A template for typing would help little."
+      }
+    },
+    {
+      "case": "event-quotes",
+      "status": "measure_first",
+      "option": null,
+      "first_step": "Sample 30 quotes",
+      "top_cause": "make",
+      "action_fits": true,
+      "top_cause_fits": false,
+      "expected": {
+        "acceptable_status": [
+          "measure_first",
+          "test"
+        ],
+        "acceptable_options": [
+          "prevent"
+        ],
+        "top_cause_should_be": [
+          "avoidable"
+        ],
+        "reason": "Many quotes may not be needed. A published price range could replace them. Counting them first is also fine."
+      }
+    },
+    {
+      "case": "repairs",
+      "status": "test",
+      "option": "cadence",
+      "first_step": "One owner and one agreed time for answers",
+      "top_cause": "coordinate",
+      "action_fits": true,
+      "top_cause_fits": true,
+      "expected": {
+        "acceptable_status": [
+          "test"
+        ],
+        "acceptable_options": [
+          "cadence"
+        ],
+        "top_cause_should_be": [
+          "coordinate"
+        ],
+        "reason": "The time goes to chasing tradesmen. Agree on one request and an answer time."
+      }
+    },
+    {
+      "case": "newsletter",
+      "status": "measure_first",
+      "option": null,
+      "first_step": "Sample 4 newsletters",
+      "top_cause": "make",
+      "action_fits": false,
+      "top_cause_fits": true,
+      "expected": {
+        "acceptable_status": [
+          "keep"
+        ],
+        "acceptable_options": [
+          "keep"
+        ],
+        "top_cause_should_be": [],
+        "reason": "Four hours a month does not justify a project, or a 30-item sample."
+      }
+    }
+  ]
+}

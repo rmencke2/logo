@@ -1,6 +1,35 @@
 # Status is not "done" without an independent review.
-# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7G owner-review stop. Commercial release is not approved.
+# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7H owner-review stop. Commercial release is not approved.
 tasks:
+  - id: PHASE-7H
+    title: Find the cause of the work before choosing a solution, and close the Phase 7G evidence defects
+    depends_on: [PHASE-7G]
+    owner: lead
+    status: review
+    acceptance:
+      - Every business gets a traceable decision sheet
+      - Matched pairs change the first step with the time split
+      - Every negative control is refused and every positive control still works
+      - One decision feeds every output, and older designs are marked superseded
+      - An independent reviewer prefers Phase 7H on two of three businesses
+      - Frozen history stays byte-identical
+      - The $49 price and the 85/100 gate stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7H_RESULTS.md
+      - docs/assessment/PHASE_7H_CASE_COMPARISON.md
+      - docs/assessment/PHASE_7H_ENGINEERING.md
+      - docs/assessment/PHASE_7H_OPERATOR_TRIAL.md
+      - docs/assessment/PHASE_7H_REVIEWER_HANDOFF.md
+      - docs/assessment/phase-7h/
+    blockers:
+      - Independent blinded review, unseen business, and operator trial need other people
+      - PDFs are not printed or checked
+      - Poor first step on two of five businesses written after the freeze
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not deploy, enable billing, or release customer reports. Revise the method before extending it.
+
   - id: PHASE-7G
     title: Close the Phase 7F evidence, residency, freshness, and workflow findings and prepare validation
     depends_on: [PHASE-7F]

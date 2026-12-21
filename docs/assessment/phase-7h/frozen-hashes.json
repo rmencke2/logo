@@ -1,5 +1,5 @@
 {
- "note": "SHA-256 of history taken before any Phase 7H edit. The Phase 7G manifest is kept unchanged. Files under local_only are not committed and may be absent in a fresh checkout.",
+ "note": "SHA-256 of history taken before any Phase 7H edit. The Phase 7G manifest is kept unchanged. Files under local_only are not committed and may be absent in a fresh checkout. data/intelligence/store.json is left out because existing suites rewrite it on every run.",
  "baseline_commit": "534dc0684c4ef8c7d34d389b9a5c965a6f9cce4b",
  "local_only": [
   "docs/assessment/PHASE_7G_COMMERCIAL_REVIEW.md",
@@ -85,7 +85,6 @@
   "data/intelligence/pilot/stripe.json": "dc72e1f067602c00b9449667d88b44a3d97142b460274d20fad95684b612d95d",
   "data/intelligence/pilot/xero.json": "257a3c7fd7724e873fa9f0ff088f17b07404be00f1e6c2b4bf81d81e768631ee",
   "data/intelligence/pilot/zapier.json": "e752a92cb921a93221487fe851fa7a64f52758ae3e3f40472577d17cef3646da",
-  "data/intelligence/store.json": "5fd3c11cd0fd91f233db8918536345d9b5e2caee82a2c479a4e2f00ddb3db625",
   "docs/assessment/AI_GENERATION_ARCHITECTURE.md": "9251ee453fc12fa28ee17a9a8ce18e861add42b4b52c2ed5c537fd591ce33eaa",
   "docs/assessment/COMMERCIAL_RUBRIC.md": "c679a18298f28b51fc6b46c21f4323c899e2e7ed2a4c0afe2548595607c4a84b",
   "docs/assessment/CURRENT_SPRINT.md": "a1bea6b56e834fa1689a1d00721fa9c0340327e1757e50b61e26888d9dc3d835",
@@ -1041,5 +1040,9 @@
   "scripts/verify-assessment-harness.js": "5f5328b32c73de723b9c242332ac5da9f3e7d679a646287345951e7dbfae2dc3",
   "scripts/verify-assessment-release.js": "b45f1758276a2aadbd3a61951c0648b0a4e2ae2ddc7cfb0268d58050a14a378f",
   "services/assessmentEngine/fixtures.js": "7537be75dd6ab426a37a4b0471d4f2b702047cea98b2e79962e74a0a14c0c789"
- }
+ },
+ "changed_on_purpose": [
+  "data/intelligence/ai-cohort.json",
+  "data/intelligence/status-systems.json"
+ ]
 }
