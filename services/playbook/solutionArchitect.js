@@ -91,14 +91,16 @@ function guardPrompt(prompt, kind) {
 
 // A named, documented assistant or lookup system replaces the generic wording. It is still not account proof.
 function qualifiedComponent(component, joined, evidence) {
-  const option = evidence.qualification?.options.find((item) => item.id === evidence.qualification.preferred_id);
+  const chosen = evidence.qualification?.investigate_id || evidence.qualification?.preferred_id;
+  const documented = (item) => ['product_capability', 'plan_eligibility', 'data_handling'].every((key) => item.dimensions[key].status === 'documented');
+  const option = evidence.qualification?.options.find((item) => item.id === chosen && documented(item));
   const system = evidence.statusSystem;
   if (option && /assistant|general-purpose/.test(joined) && !/sidekick|magic/.test(joined)) {
     return {
       ...component,
       supplier: `${option.product} on ${option.plan}`,
       status: 'documented_not_tested',
-      basis: `Official pages document drafting, plan terms, and data handling for ${option.product}. This customer's edition and settings are unknown.`,
+      basis: `Official pages document drafting, plan terms, and data handling for ${option.product}. This customer's edition and settings are unknown.${option.unresolved_constraints?.length ? ` ${option.unresolved_constraints[0].constraint} is not shown to be met.` : ''}`,
       blocks_component: false,
     };
   }

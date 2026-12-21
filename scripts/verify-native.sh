@@ -121,4 +121,16 @@ node scripts/test-webmcp-trust-score.js
 echo "== assistant qualification =="
 node scripts/test-assistant-qualification.js
 
+echo "== evidence qualification =="
+node scripts/test-evidence-qualification.js
+
+echo "== evidence freshness =="
+node scripts/test-evidence-freshness.js
+
+echo "== approved fields draft =="
+node scripts/test-approved-fields-draft.js
+
+echo "== phase 7g regression =="
+node scripts/test-phase-7g-regression.js
+
 echo "verify-native ok"

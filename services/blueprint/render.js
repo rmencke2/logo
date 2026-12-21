@@ -91,7 +91,26 @@ function edgeLabel(edge) {
   return edge?.condition || edge?.when || edge?.label || '';
 }
 
-function directedWorkflow(graph) {
+// Concise packets answer the owner's questions first and print each passage once.
+const concise = (record) => record.presentation === 'concise';
+const toolkitNote = (chapter) => (chapter.toolkit_withheld
+  ? 'The older checklist and pilot tests were left out, because their evidence is out of date.'
+  : 'The full checklist, the pilot tests, and the go/no-go worksheet are in the toolkit.');
+const capacityScope = (record) => (concise(record)
+  ? 'Capacity figures are a planning assumption for any method. No method has been timed.'
+  : 'Capacity figures apply to the proposed AI-assisted target workflows, not to the improved manual baselines.');
+
+function briefMarkdown(record) {
+  if (!record.decision_brief) return '';
+  return `\n\n${blocksMarkdown([{ table: { head: ['Question', 'Answer'], rows: record.decision_brief.map((row) => [row.question, row.answer]) } }, ...(record.evidence_basis ? [{ text: record.evidence_basis.text }] : [])])}`;
+}
+
+function briefHtml(record) {
+  if (!record.decision_brief) return '';
+  return blocksHtml([{ table: { head: ['Question', 'Answer'], rows: record.decision_brief.map((row) => [row.question, row.answer]) } }, ...(record.evidence_basis ? [{ text: record.evidence_basis.text }] : [])]);
+}
+
+function directedWorkflow(graph, short) {
   const nodes = graph.proposed?.nodes || [];
   const edges = graph.proposed?.edges || [];
   const byId = new Map(nodes.map((node) => [node.id, node]));
@@ -121,7 +140,7 @@ function directedWorkflow(graph) {
         html.push(`<li><strong>${escapeHtml(label)}</strong> → ${escapeHtml(target?.label || edge.to)}</li>`);
       }
       html.push('</ul>');
-    } else {
+    } else if (!short) {
       for (const edge of next) {
         const target = byId.get(edge.to);
         const via = edgeLabel(edge) ? `${edgeLabel(edge)} → ` : '';
@@ -133,7 +152,7 @@ function directedWorkflow(graph) {
   }
   html.push('</ol>');
   const exceptionNodes = nodes.filter((node) => node.role === 'exception');
-  if (exceptionNodes.length) {
+  if (exceptionNodes.length && !short) {
     markdown.push('Exception branch:');
     html.push('<p>Exception branch</p><ul>');
     for (const node of exceptionNodes) {
@@ -143,7 +162,7 @@ function directedWorkflow(graph) {
     html.push('</ul>');
   }
   const successNodes = nodes.filter((node) => node.role !== 'exception');
-  if (successNodes.length) {
+  if (successNodes.length && !short) {
     markdown.push('Success path:');
     html.push('<p>Success path</p><ol>');
     successNodes.forEach((node, index) => {
@@ -155,7 +174,7 @@ function directedWorkflow(graph) {
   return { markdown: markdown.join('\n'), html: html.join('') };
 }
 
-function workflowSteps(graph) {
+function workflowSteps(graph, short) {
   const current = customerText(typeof graph.current === 'string'
     ? graph.current
     : graph.current?.confirmed || graph.current?.inputs || 'Current workflow was not observed in the account.');
@@ -164,7 +183,7 @@ function workflowSteps(graph) {
     ? manualRecord.steps.map((step, index) => `${index + 1}. ${step}`).join('\n')
     : manualRecord?.description || manualRecord?.note
       || 'Use the documented manual path and keep a person on the consequential action.';
-  const directed = directedWorkflow(graph);
+  const directed = directedWorkflow(graph, short);
   return { current, manual, proposed: directed.markdown, directed };
 }
 
@@ -234,13 +253,13 @@ function architectureHtml(architecture) {
     ${architecture.verification_rows?.length ? `<h4>Capability verification</h4><table><thead><tr><th>Component</th><th>Capability</th><th>Status</th><th>Basis</th></tr></thead><tbody>${architecture.verification_rows.map((row) => `<tr><td>${escapeHtml(row.component)}</td><td>${escapeHtml(row.capability)}</td><td>${escapeHtml(row.status)}</td><td>${escapeHtml(row.basis)}</td></tr>`).join('')}</tbody></table>` : ''}`;
 }
 
-function chapterMarkdown(title, chapter) {
+function chapterMarkdown(title, chapter, short) {
   if (!chapter || chapter.depth !== 'detailed_playbook') {
     return `### ${title}\n\n${list(chapter?.guidance)}\n`;
   }
   return `### ${title}
 
-${chapter.strategy?.decision || ''}
+${short ? '' : `${chapter.strategy?.decision || ''}
 
 - Current workflow: ${chapter.current_workflow}
 - Improved manual baseline: ${chapter.improved_manual_baseline}
@@ -251,11 +270,11 @@ ${chapter.strategy?.decision || ''}
 
 Documented path: ${chapter.documented_path?.path || chapter.documented_path || ''}
 
-Human gate: ${chapter.human_gate}
+`}Human gate: ${chapter.human_gate}
 
-First action: ${chapter.first_action}
+${short ? '' : `First action: ${chapter.first_action}
 
-${architectureMarkdown(chapter.solution_architecture)}
+`}${architectureMarkdown(chapter.solution_architecture)}
 
 #### Technology comparison
 
@@ -265,11 +284,11 @@ ${comparisonTable(chapter.comparison_rows)}
 
 ${(chapter.alternatives || []).map((item) => `- ${item.option || item.path}: ${item.tradeoff || item.use || ''}`).join('\n')}
 
-#### Published commercial references
+${short ? '' : `#### Published commercial references
 
 ${commercialTable(chapter.commercial_rows)}
 
-#### Setup
+`}#### Setup
 
 ${(chapter.configuration_steps || []).map((item) => `- ${item.product} ${item.feature}: ${item.menu_or_configuration_path}
 ${(item.setup_instructions || []).map((step) => `  - ${step}`).join('\n')}
@@ -278,7 +297,7 @@ ${(item.setup_instructions || []).map((step) => `  - ${step}`).join('\n')}
 
 ${(chapter.configuration_guidance || []).map((item) => `- ${item.owner || item.area}: ${item.instruction}`).join('\n')}
 
-#### Checklist
+${short ? toolkitNote(chapter) : `#### Checklist
 
 ${(chapter.checklist || []).map((item) => `- ${checklistLine(item)}`).join('\n')}
 
@@ -291,16 +310,16 @@ ${(chapter.pilot_tests || []).map((item) => `- ${item.id}: ${item.test || item.c
 - Now: ${chapter.go_no_go?.now || chapter.go_no_go?.go_now || ''}
 - Limited pilot: ${chapter.go_no_go?.live_pilot_gate || chapter.go_no_go?.go_to_limited_assisted_pilot || ''}
 - Expansion: ${chapter.go_no_go?.expansion_gate || chapter.go_no_go?.go_to_expansion || ''}
-- Fallback: ${chapter.go_no_go?.fallback || chapter.go_no_go?.no_go || ''}
+- Fallback: ${chapter.go_no_go?.fallback || chapter.go_no_go?.no_go || ''}`}
 `;
 }
 
-function chapterHtml(title, chapter) {
+function chapterHtml(title, chapter, short) {
   if (!chapter || chapter.depth !== 'detailed_playbook') {
     return `<h3>${escapeHtml(title)}</h3>${htmlList(chapter?.guidance)}`;
   }
   return `<h3>${escapeHtml(title)}</h3>
-    <p>${escapeHtml(chapter.strategy?.decision || '')}</p>
+    ${short ? '' : `<p>${escapeHtml(chapter.strategy?.decision || '')}</p>
     <div class="cards">
       <article><h4>Current workflow</h4><p>${escapeHtml(chapter.current_workflow)}</p></article>
       <article><h4>Improved manual baseline</h4><p>${escapeHtml(chapter.improved_manual_baseline)}</p></article>
@@ -309,20 +328,20 @@ function chapterHtml(title, chapter) {
       <article><h4>Implementation path</h4><p>${escapeHtml(chapter.implementation_path)}</p></article>
       <article><h4>Expected outcome</h4><p>${escapeHtml(chapter.expected_outcome)}</p></article>
     </div>
-    <p><strong>Documented path.</strong> ${escapeHtml(chapter.documented_path?.path || chapter.documented_path || '')}</p>
+    <p><strong>Documented path.</strong> ${escapeHtml(chapter.documented_path?.path || chapter.documented_path || '')}</p>`}
     <p><strong>Human gate.</strong> ${escapeHtml(chapter.human_gate)}</p>
-    <p><strong>First action.</strong> ${escapeHtml(chapter.first_action || '')}</p>
+    ${short ? '' : `<p><strong>First action.</strong> ${escapeHtml(chapter.first_action || '')}</p>`}
     ${architectureHtml(chapter.solution_architecture)}
     <h4>Technology comparison</h4>
     ${htmlTable(['Option', 'Status', 'Documented', 'Unverified'], (chapter.comparison_rows || []).map((row) => [row.product || row.option || row.path || '', statusLabel(row.status || row.rank_class) || row.role || '', customerText(row.documented || row.tradeoff || ''), customerText(row.unverified || row.not_verified || row.gap || row.validation || '')]))}
     <h4>Alternatives</h4>
     ${htmlList((chapter.alternatives || []).map((item) => `${item.option || item.path}: ${item.tradeoff || item.use || ''}`))}
-    <h4>Published commercial references</h4>
-    ${htmlTable(['Product', 'Published reference', 'Source'], (chapter.commercial_rows || []).map((row) => [row.product, (row.plans || []).join('; '), row.source_url || '']))}
+    ${short ? '' : `<h4>Published commercial references</h4>
+    ${htmlTable(['Product', 'Published reference', 'Source'], (chapter.commercial_rows || []).map((row) => [row.product, (row.plans || []).join('; '), row.source_url || '']))}`}
     <h4>Setup</h4>
     ${(chapter.configuration_steps || []).map((item) => `<p>${escapeHtml(`${item.product} ${item.feature}: ${item.menu_or_configuration_path}`)}</p>${htmlList(item.setup_instructions || [])}<p>Expected result: ${escapeHtml(item.expected_result || 'A reviewable draft.')}</p><p>Source: ${escapeHtml(item.source_url || 'saved playbook')}</p>`).join('')}
     ${htmlList((chapter.configuration_guidance || []).map((item) => `${item.owner || item.area}: ${item.instruction}`))}
-    <h4>Checklist</h4>
+    ${short ? `<p>${toolkitNote(chapter)}</p>` : `<h4>Checklist</h4>
     ${htmlList((chapter.checklist || []).map(checklistLine))}
     <h4>Tests</h4>
     ${htmlList((chapter.pilot_tests || []).map((item) => `${item.id}: ${item.test || item.case || item.name || ''}${item.pass ? ` Pass: ${item.pass}` : ''}`))}
@@ -332,7 +351,7 @@ function chapterHtml(title, chapter) {
       `Limited pilot: ${chapter.go_no_go?.live_pilot_gate || chapter.go_no_go?.go_to_limited_assisted_pilot || ''}`,
       `Expansion: ${chapter.go_no_go?.expansion_gate || chapter.go_no_go?.go_to_expansion || ''}`,
       `Fallback: ${chapter.go_no_go?.fallback || chapter.go_no_go?.no_go || ''}`,
-    ])}`;
+    ])}`}`;
 }
 
 function evidenceLines(items) {
@@ -400,7 +419,7 @@ function renderMarkdown(record) {
 
 ## 1. Executive decision summary
 
-${record.executive_decision_summary}
+${record.executive_decision_summary}${briefMarkdown(record)}
 
 ## 2. Business assessment and AI readiness
 
@@ -419,7 +438,7 @@ ${list(record.business_assessment_and_readiness.unknowns)}
 | --- | --- | --- | --- | ---: | --- | --- |
 ${record.opportunity_portfolio.map((item) => `| ${item.priority_rank} | ${item.title} | ${item.kind} | ${item.depth === 'detailed_playbook' ? 'detailed implementation playbook' : item.depth === 'exploratory' ? 'concise exploratory guidance' : 'held hypothesis'} | ${item.potential_value?.base_monthly_capacity_usd != null ? `$${money(item.potential_value.base_monthly_capacity_usd)}` : 'not invented'} | ${item.implementation_feasibility} | ${item.required_effort} |`).join('\n')}
 
-${record.opportunity_portfolio.map((item) => `### ${item.priority_rank}. ${item.title}
+${concise(record) ? record.opportunity_portfolio.map((item) => `${item.priority_rank}. ${item.evidence_strength} ${item.risk_and_oversight}`).join('\n') : record.opportunity_portfolio.map((item) => `### ${item.priority_rank}. ${item.title}
 
 ${item.business_relevance}
 
@@ -440,13 +459,13 @@ The 20% materiality threshold is the approved default research-prioritization ru
 
 ${record.technology_strategy.coherent_stack}
 
-Reuse:
+${concise(record) ? '' : `Reuse:
 ${list(record.technology_strategy.reuse_existing_software)}
 
 Conflicts resolved:
 ${list(record.technology_strategy.conflicting_recommendations)}
 
-Published references, not purchase recommendations:
+`}Published references, not purchase recommendations:
 ${(record.technology_strategy.published_references || []).map((row) => {
         const addOns = (row.add_ons || []).length ? ` Add-ons, not a purchase recommendation: ${(row.add_ons || []).join(' ')}` : '';
         const trial = row.trial ? ` Trial: ${row.trial}` : '';
@@ -458,7 +477,7 @@ Budget: recommended new spend $${money(record.technology_strategy.budget.recomme
 ### Current and proposed workflows
 
 ${(record.workflows || []).map((graph) => {
-        const steps = workflowSteps(graph);
+        const steps = workflowSteps(graph, concise(record));
         return `### ${workflowTitle(graph.id)}
 
 Current workflow: ${steps.current}
@@ -472,7 +491,7 @@ ${steps.proposed}`;
 
 ## 5. Detailed implementation playbooks
 
-${playbookEntries(record).map((entry) => chapterMarkdown(entry.title, entry.chapter)).join('\n')}
+${playbookEntries(record).map((entry) => chapterMarkdown(entry.title, entry.chapter, concise(record))).join('\n')}
 
 ${record.company_name === 'Fieldnote' ? 'Leave Copilot off for the first dry run. Evaluate Copilot later only if approved-source retrieval, sensitive-data exclusion, and human-only sending can be shown. If those requirements cannot be satisfied, stay with the improved manual process. Do not enable automatic customer answers, refunds, or unverified integrations.' : ''}
 
@@ -495,7 +514,7 @@ ${finance.pools.map((pool) => {
 | --- | ---: | ---: | ---: | --- | --- |
 ${finance.scenarios.map((row) => `| ${row.id} | $${money(row.monthly_capacity_usd)} | $${money(row.annual_capacity_usd)} | $${money(row.incremental_software_monthly_usd)} | unknown | not calculated |`).join('\n')}
 
-Base combined capacity is $${money(base.monthly_capacity_usd)} a month. Capacity is not cash. Realizable cash savings are unknown. Payback is not calculated. ${(finance.excluded_from_total || []).map((item) => `${workflowTitle(item.opportunity_id)} is excluded from the total because hours and rate were not stated.`).join(' ')} Capacity figures apply to the proposed AI-assisted target workflows, not to the improved manual baselines.
+Base combined capacity is $${money(base.monthly_capacity_usd)} a month. Capacity is not cash. Realizable cash savings are unknown. Payback is not calculated. ${(finance.excluded_from_total || []).map((item) => `${workflowTitle(item.opportunity_id)} is excluded from the total because hours and rate were not stated.`).join(' ')} ${capacityScope(record)}
 
 ${finance.shared_software.note}
 
@@ -564,8 +583,8 @@ function htmlTable(headers, rows) {
   return `<div class="table-wrap"><table><thead><tr>${headers.map((cell) => `<th>${escapeHtml(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
-function workflowHtml(graph) {
-  const steps = workflowSteps(graph);
+function workflowHtml(graph, short) {
+  const steps = workflowSteps(graph, short);
   return `<section class="workflow">
     <h3>${escapeHtml(workflowTitle(graph.id))}</h3>
     <div class="workflow-grid">
@@ -592,6 +611,7 @@ function renderHtml(record) {
         <div><span>New software</span><strong>$${money(record.technology_strategy.budget.recommended_new_spend_monthly_usd)}</strong></div>
         <div><span>Cash savings</span><strong>Unknown</strong></div>
       </div>
+      ${briefHtml(record)}
     </section>
     <h2>2. Business assessment and AI readiness</h2>
     <p>${escapeHtml(record.business_assessment_and_readiness.summary)}</p>
@@ -610,18 +630,18 @@ function renderHtml(record) {
         item.required_effort,
       ]),
     )}
-    ${record.opportunity_portfolio.map((item) => `<article class="opportunity"><h3>${escapeHtml(`${item.priority_rank}. ${item.title}`)}</h3><p>${escapeHtml(item.business_relevance)}</p><ul><li>Kind: ${escapeHtml(item.kind)}</li><li>Depth: ${escapeHtml(item.depth)}</li><li>Material share: ${item.modeled_value_share == null ? 'not applicable' : `${Math.round(item.modeled_value_share * 100)}% of confirmed base capacity`}</li><li>Evidence: ${escapeHtml(item.evidence_strength)}</li><li>Oversight: ${escapeHtml(item.risk_and_oversight)}</li></ul></article>`).join('')}
+    ${concise(record) ? htmlList(record.opportunity_portfolio.map((item) => `${item.priority_rank}. ${item.evidence_strength} ${item.risk_and_oversight}`)) : record.opportunity_portfolio.map((item) => `<article class="opportunity"><h3>${escapeHtml(`${item.priority_rank}. ${item.title}`)}</h3><p>${escapeHtml(item.business_relevance)}</p><ul><li>Kind: ${escapeHtml(item.kind)}</li><li>Depth: ${escapeHtml(item.depth)}</li><li>Material share: ${item.modeled_value_share == null ? 'not applicable' : `${Math.round(item.modeled_value_share * 100)}% of confirmed base capacity`}</li><li>Evidence: ${escapeHtml(item.evidence_strength)}</li><li>Oversight: ${escapeHtml(item.risk_and_oversight)}</li></ul></article>`).join('')}
     <p>The 20% materiality threshold is the approved default research-prioritization rule. Strategically important opportunities and inexpensive quick wins may also receive depth. It does not invent value.</p>
     <h2>4. Researched technology recommendations</h2>
     <p>${escapeHtml(record.technology_strategy.coherent_stack)}</p>
-    ${htmlList(record.technology_strategy.reuse_existing_software)}
-    ${htmlList(record.technology_strategy.conflicting_recommendations)}
+    ${concise(record) ? '' : `${htmlList(record.technology_strategy.reuse_existing_software)}
+    ${htmlList(record.technology_strategy.conflicting_recommendations)}`}
     ${(record.technology_strategy.published_references || []).map((row) => `<p>${escapeHtml(row.product)}: ${escapeHtml((row.plans || []).join('; '))}.${(row.add_ons || []).length ? ` Add-ons, not a purchase recommendation: ${escapeHtml((row.add_ons || []).join(' '))}` : ''}${row.trial ? ` Trial: ${escapeHtml(row.trial)}` : ''} Source: ${row.source_url ? `<a href="${escapeHtml(row.source_url)}">${escapeHtml(row.source_url)}</a>` : 'saved playbook'}. ${escapeHtml(row.note || '')}</p>`).join('')}
     <p>Budget: recommended new spend $${money(record.technology_strategy.budget.recommended_new_spend_monthly_usd)} a month. ${escapeHtml(record.technology_strategy.budget.note)}</p>
     <h3>Current and proposed workflows</h3>
-    ${(record.workflows || []).map(workflowHtml).join('\n')}
+    ${(record.workflows || []).map((graph) => workflowHtml(graph, concise(record))).join('\n')}
     <h2>5. Detailed implementation playbooks</h2>
-    ${playbookEntries(record).map((entry) => chapterHtml(entry.title, entry.chapter)).join('\n')}
+    ${playbookEntries(record).map((entry) => chapterHtml(entry.title, entry.chapter, concise(record))).join('\n')}
     ${record.company_name === 'Fieldnote' ? '<p>Leave Copilot off for the first dry run. Evaluate Copilot later only if approved-source retrieval, sensitive-data exclusion, and human-only sending can be shown. If those requirements cannot be satisfied, stay with the improved manual process. Do not enable automatic customer answers, refunds, or unverified integrations.</p>' : ''}
     <h2>6. Combined financial business case</h2>
     <p>${escapeHtml(financeLaborNote(record))} ${escapeHtml(finance.eligible_workload_note)} Recovery shares are planning assumptions: conservative 25%, base 40%, optimistic 55%. Monthly capacity is weekly recoverable capacity × 52 / 12. Capacity is not cash. These figures apply to the proposed AI-assisted target workflows, not to the improved manual baselines.</p>

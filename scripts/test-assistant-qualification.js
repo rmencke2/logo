@@ -6,7 +6,7 @@ const { qualifyAssistants } = require('../services/playbook/assistantQualificati
 const { forbiddenNouns, scopeSentences } = require('../services/playbook/scopedActions');
 const { draftingPrompt, testCases, caseEconomics } = require('../services/playbook/approvedFieldsDraft');
 const { blocksMarkdown, blocksHtml } = require('../services/blueprint/blocks');
-const { CASES, build } = require('./phase-7f-cycle');
+const { CASES, build } = require('./phase-7g-cycle');
 
 const cohort = loadCohort();
 const systems = loadStatusSystems();
@@ -36,7 +36,11 @@ const qualify = (extra, at = now) => qualifyAssistants({ profile: profile(extra)
 const option = (result, id) => result.options.find((item) => item.id === id);
 
 const open = qualify();
-assert.equal(open.preferred_id, 'microsoft-copilot/copilot-business', 'a vendor on the stack ranks first');
+assert.equal(open.preferred_id, 'anthropic-claude/team');
+const onStack = clone(cohort);
+onStack.plans.find((plan) => plan.id === 'openai-chatgpt/business').stack_slugs = ['chat'];
+assert.equal(qualifyAssistants({ profile: profile({ stack: [{ name: 'Chat', slug: 'chat' }] }), opportunityId: 'order-status', cohort: onStack, now }).preferred_id, 'openai-chatgpt/business', 'among supported options, a vendor on the stack ranks first');
+assert.equal(option(open, 'microsoft-copilot/copilot-business').disposition, 'insufficient_evidence', 'a vendor on the stack still needs evidence');
 assert.equal(option(open, 'openai-chatgpt/business').cost.monthly, 125);
 assert.equal(option(open, 'google-gemini/business-standard').cost.comparable_with_budget, false, 'euro prices are not compared with a dollar ceiling');
 for (const item of open.options) {
@@ -49,8 +53,11 @@ const eu = qualify({ residency_required: 'EU' });
 assert.equal(option(eu, 'anthropic-claude/team').disposition, 'excluded');
 assert.equal(option(eu, 'openai-chatgpt/business').disposition, 'excluded');
 assert.equal(option(eu, 'google-gemini/business-starter').disposition, 'excluded');
-assert.equal(option(eu, 'google-gemini/business-standard').dimensions.residency.status, 'storage_only', 'storage is not reported as processing');
-assert.equal(option(qualify({ residency_required: 'JP' }), 'microsoft-copilot/copilot-business').disposition, 'insufficient_evidence', 'an unresearched region stays unknown');
+const standard = option(eu, 'google-gemini/business-standard').dimensions.residency;
+assert.equal(standard.requirements.find((row) => row.id === 'storage').status, 'documented');
+assert.equal(standard.requirements.find((row) => row.id === 'processing').status, 'not_covered', 'storage is not reported as processing');
+assert.equal(eu.preferred_id, null, 'no saved option documents every EU requirement');
+assert.equal(option(qualify({ residency_required: 'JP' }), 'anthropic-claude/team').disposition, 'unresolved_constraint', 'an unresearched region stays unknown');
 assert.equal(option(qualify({ budget_monthly_usd: 100 }), 'openai-chatgpt/business').disposition, 'excluded');
 assert.equal(option(open, 'openai-chatgpt/enterprise').disposition, 'quote_required');
 assert.equal(qualify({}, now + 40 * 86400000).preferred_id, null, 'stale evidence qualifies nothing');

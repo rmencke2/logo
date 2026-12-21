@@ -157,6 +157,11 @@ Purchase authorized: no. Production authorized: no.
 `;
     Object.assign(files, architect.toolkit_files || {});
   }
+  // Approved saved replies and their test cases replace the older reply templates, classification sheet, and record cards.
+  // Two sets of wording would contradict each other.
+  if (files['saved-replies.md']) {
+    for (const name of Object.keys(files)) if (/(response-templates|ticket-classification|synthetic-pilot-documents)\.(md|html)$/.test(name)) delete files[name];
+  }
   const markdownNames = Object.keys(files).filter((name) => name.endsWith('.md') && !name.includes('/'));
   for (const name of markdownNames) {
     if (name.startsWith('support-') || name.startsWith('sales-') || name.startsWith('bills-') || name.startsWith('status-') || name.startsWith('ship-')) continue;
