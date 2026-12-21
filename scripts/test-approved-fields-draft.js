@@ -5,7 +5,7 @@ const { loadStatusSystems, loadCohort } = require('../services/intelligence/aiCo
 const { approvedFields, draftingPrompt, expectedOutcome, testCases, templateReply, breakEven, caseEconomics, SAMPLE_CONTEXT } = require('../services/playbook/approvedFieldsDraft');
 const { evaluateDraft, summarize } = require('../services/playbook/draftEvaluation');
 const { plan, gate, execute, evaluatorSelfTest } = require('./draft-model-experiment');
-const { CASES, build, replayClock } = require('./phase-7h-cycle');
+const { CASES, build, replayClock } = require('./packet-cycle');
 
 const systems = loadStatusSystems();
 const cohort = loadCohort();

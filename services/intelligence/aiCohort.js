@@ -96,7 +96,7 @@ function checkPrice(plan, id, claims) {
   if (!claim.price_region) return `${id} does not say which region it applies to`;
   const terms = (claim.terms || []).map((term) => claims.get(term));
   if (terms.some((term) => !term || !appliesTo(term, plan) || term.dimension !== 'price')) return `${id}: its terms are missing or belong to something else`;
-  const problem = offerProblem(claim, terms.map((term) => term.excerpt));
+  const problem = offerProblem(claim, terms.map((term) => term.excerpt), plan);
   if (problem) return `${id}: ${problem}`;
   if (claim.promotion && !promotionTerms(claim, plan, claims)) return `${id}: no cited term states when the promotion ends`;
   return null;
@@ -230,7 +230,7 @@ function currentSteps(steps, claims) {
 // The same system with every expired instruction, wording, and provenance answer withdrawn.
 function currentSystem(system, claims) {
   const fresh = (ids) => ids.length > 0 && ids.every((id) => claims.get(id) && !claims.get(id).stale);
-  const recordStates = system.record_states && !fresh(system.record_states.claims) 
+  const recordStates = system.record_states && !fresh(system.record_states.claims)
     ? { ...system.record_states, claims: [], stale: true, text: `${system.record_states.text} This list is unverified, because its evidence is out of date. Keep stopping on it.` } : system.record_states;
   const later = system.later_integration && fresh(system.later_claims);
   return {

@@ -475,6 +475,7 @@ function composeFieldnote({ profile: rawProfile, salesEvidence, narrative }) {
       reason: 'Fieldnote is the accepted complete-blueprint benchmark. Harbor Ledger, Northline Goods, and the unseen profile are composed with the same architecture.',
     },
     customer_facts: {
+      ...(rawProfile.assessment ? { customer_id: rawProfile.id, assessment: rawProfile.assessment } : {}),
       company_name: profile.company_name,
       industry: profile.industry,
       people: profile.people,
@@ -702,6 +703,7 @@ function composeGeneric({ profile: rawProfile, narrative }) {
       reason: 'Complete blueprint composed from the saved playbook and the confirmed profile facts.',
     },
     customer_facts: {
+      ...(rawProfile.assessment ? { customer_id: rawProfile.id, assessment: rawProfile.assessment } : {}),
       company_name: profile.company_name,
       industry: profile.industry,
       people: profile.people,

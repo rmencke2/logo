@@ -14,10 +14,10 @@ const { PROMPT_VERSION, SAMPLE_CONTEXT, draftingPrompt, usesDate, testCases, tem
 const { evaluateDraft, summarize } = require('../services/playbook/draftEvaluation');
 const { priceUsage, completionCeilingUsd } = require('../services/assessmentEngine/pricing');
 const { createOpenAICompatible } = require('../services/assessmentEngine/providers/openaiCompatible');
-const { CASES } = require('./phase-7h-cycle');
+const { CASES } = require('./packet-cycle');
 
 const root = path.join(__dirname, '..');
-const OUT = path.join(root, 'docs/assessment/phase-7h/model-experiment');
+const OUT = path.join(root, 'docs/assessment/phase-7i/packets/model-experiment');
 const MAX_TOKENS = 2000;
 const MAX_ATTEMPTS = 2;
 const HARNESS = 'Follow the instructions in the message. Return JSON with one key, "reply". Its value is exactly the text you would return.';

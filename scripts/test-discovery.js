@@ -7,7 +7,8 @@ const { loadCohort, loadStatusSystems } = require('../services/intelligence/aiCo
 const { discover, decide, rankQuestions, LIBRARY } = require('../services/discovery/discover');
 const { readObservations } = require('../services/discovery/observations');
 const { sheet } = require('../services/discovery/sheet');
-const { CASES, SPLITS, build, replayClock, sheetFor, fixture, splitObservations, matchedPairs } = require('./phase-7h-cycle');
+const { bindRecords } = require('../services/discovery/subject');
+const { CASES, SPLITS, build, replayClock, sheetFor, fixture, splitObservations, matchedPairs } = require('./packet-cycle');
 
 const cohort = loadCohort();
 const systems = loadStatusSystems();
@@ -47,7 +48,7 @@ for (const item of CASES) {
   const before = build(item, context);
   assert.equal(before.decision.question.id, 'time_split');
   for (const [name, split] of Object.entries(SPLITS)) {
-    const after = build(item, { ...context, observations: splitObservations(item.opportunityId, split) });
+    const after = build(item, { ...context, observations: splitObservations(item.profile, item.opportunityId, split) });
     assert.notEqual(after.decision.experiment.title, before.decision.experiment.title);
     assert.ok(after.markdown.includes(after.decision.summary) && !after.markdown.includes(before.decision.summary));
     assert.equal(/The method to test now|Saved replies are the method to test now/.test(after.markdown), name === 'writing_heavy');
@@ -70,7 +71,7 @@ const unknown = sheetFor({ ...bare, statements: [], observations: [] }, context)
 assert.ok(unknown.decision.unknowns.some((row) => /number of/.test(row)) && /no value is calculated/.test(unknown.markdown));
 
 // The choice itself, on numbers alone.
-const seen = (values, n = 200) => new Map(Object.entries(values).map(([metric, value]) => [metric, { metric, value, sample: n, basis: 'measured' }]));
+const seen = (values, n = 200) => new Map(Object.entries(values).map(([metric, value]) => [metric, { metric, value, sample: n, complete: n, basis: 'measured', ...(metric === 'avoidable_share' ? { minutes_per_case: { these: 5, others: 5 } } : {}) }]));
 const split = (find, make, check, fix, coordinate) => ({ 'time_share.find': find, 'time_share.make': make, 'time_share.check': check, 'time_share.fix': fix, 'time_share.coordinate': coordinate });
 assert.equal(decide(seen(split(0.1, 0.1, 0.1, 0.6, 0.1)), 40).option, 'quality');
 assert.equal(decide(seen(split(0.1, 0.1, 0.6, 0.1, 0.1)), 40).option, 'review');
@@ -79,22 +80,26 @@ assert.equal(decide(seen({ ...split(0.2, 0.2, 0.2, 0.2, 0.2), exception_time_sha
 assert.equal(decide(seen(split(0.5, 0.35, 0.05, 0.05, 0.05), 20), 40).status, 'measure_more', 'a small sample cannot separate 50% from 35%');
 assert.equal(decide(seen(split(0.5, 0.35, 0.05, 0.05, 0.05), 400), 40).status, 'test', 'a large one can');
 assert.equal(decide(seen({ ...split(0.7, 0.1, 0.1, 0.05, 0.05), avoidable_share: 0.72 }), 40).option, 'prevent', 'near ties go to the cause that comes first in the work');
+const casesOnly = seen({ ...split(0.7, 0.1, 0.1, 0.05, 0.05), avoidable_share: 0.72 });
+delete casesOnly.get('avoidable_share').minutes_per_case;
+assert.equal(decide(casesOnly, 40).option, 'native', 'without minutes, a share of cases does not compete with a share of time');
 assert.equal(decide(seen(split(0.7, 0.1, 0.1, 0.05, 0.05)), 3).option, 'keep', 'too little time to justify a project');
 assert.equal(decide(seen({ 'time_share.make': 0.3 }), 40).status, 'measure_first', 'most of the time is unexplained');
 assert.equal(decide(new Map([['time_share.find', { value: 0.55, basis: 'stated' }], ['time_share.make', { value: 0.45, basis: 'stated' }]]), 40).status, 'measure_more', 'a stated figure is not treated as exact');
 assert.ok(rankQuestions(seen(split(0.6, 0.1, 0.1, 0.1, 0.1)), 40, ['avoidable_share']).every((row) => row.id !== 'time_split'), 'an answered question is not asked again');
 
 // Observations need a source and a sample, and must belong to this workflow.
-const valid = { workflow_id: 'w', metric: 'avoidable_share', value: 0.5, sample: 20, basis: 'measured', source: 'tally' };
-assert.ok(readObservations([valid], 'w'));
+const binding = { customer_id: 'c', assessment_id: 'a', assessment_version: 1 };
+const valid = { ...binding, cohort: 'past', complete: 20, workflow_id: 'w', metric: 'avoidable_share', value: 0.5, sample: 20, basis: 'measured', source: 'tally' };
+assert.ok(readObservations([valid], 'w', binding));
 for (const [label, change] of Object.entries({ 'another workflow': { workflow_id: 'other' }, 'no source': { source: ' ' }, 'no sample': { sample: null }, 'over one': { value: 1.2 }, 'text value': { value: '0.5' }, 'unknown metric': { metric: 'savings' }, 'no basis': { basis: 'guess' } })) {
-  assert.throws(() => readObservations([{ ...valid, ...change }], 'w'), /refused/, label);
+  assert.throws(() => readObservations([{ ...valid, ...change }], 'w', binding), /refused/, label);
 }
-assert.throws(() => readObservations([valid, valid], 'w'), /repeats/);
-assert.throws(() => readObservations(Object.entries(split(0.7, 0.7, 0, 0, 0)).map(([metric, value]) => ({ ...valid, metric, value })), 'w'), /more than the whole/);
+assert.throws(() => readObservations([valid, valid], 'w', binding), /repeats/);
+assert.throws(() => readObservations(Object.entries(split(0.7, 0.7, 0, 0, 0)).map(([metric, value]) => ({ ...valid, cohort: 'timed', metric, value })), 'w', binding), /more than the whole/);
 
 // Words count as evidence only in the direction they point.
-const said = (text) => discover({ profile: sample.profile, workflowId: sample.opportunityId, statements: [{ text, source: 'note' }] }).causes.find((row) => row.id === 'fix');
+const said = (text) => discover({ profile: sample.profile, workflowId: sample.opportunityId, statements: bindRecords(sample.profile, [{ text, source: 'note' }]) }).causes.find((row) => row.id === 'fix');
 assert.equal(said('Wrong addresses cause a second trip.').status, 'stated');
 assert.equal(said('We rarely find errors.').status, 'no_evidence');
 assert.ok(said('Errors are rare.').contrary.some((row) => row.kind === 'stated'));

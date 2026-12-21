@@ -398,6 +398,7 @@ module.exports = {
   buildCodeModeSummary,
   buildCodeModeFiles,
   buildCodeModeZip,
+  buildStoredZip,
   readStoredZip,
   tokenCount,
 };

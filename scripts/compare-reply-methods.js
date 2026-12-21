@@ -4,12 +4,12 @@
 const fs = require('fs');
 const path = require('path');
 const { plan } = require('./draft-model-experiment');
-const { CASES, build, replayClock } = require('./phase-7h-cycle');
+const { CASES, build, replayClock } = require('./packet-cycle');
 const { loadCohort, loadStatusSystems } = require('../services/intelligence/aiCohort');
 const { templateReply, caseEconomics, breakEven, SAMPLE_CONTEXT } = require('../services/playbook/approvedFieldsDraft');
 const { evaluateDraft, summarize } = require('../services/playbook/draftEvaluation');
 
-const OUT = path.join(__dirname, '../docs/assessment/phase-7h/method-comparison.json');
+const OUT = path.join(__dirname, '../docs/assessment/phase-7i/packets/method-comparison.json');
 
 function compare() {
   const cohort = loadCohort();

@@ -6,7 +6,8 @@ const DAY = 86400000;
 
 // Accepts one full date and nothing else. "4 March", "03/04/2026", and "4 March 2026. Approved" are refused.
 function parseEventDate(value) {
-  const text = String(value ?? '').trim();
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
   const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const dayFirst = text.match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})$/);
   const monthFirst = text.match(/^([A-Za-z]+) (\d{1,2}),? (\d{4})$/);
@@ -23,22 +24,26 @@ function parseEventDate(value) {
 
 function today(now, timeZone) {
   try {
-    if (!timeZone) return null;
+    if (typeof timeZone !== 'string' || !timeZone.trim()) return null;
     return Date.parse(`${new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now))}T00:00:00Z`);
   } catch {
     return null;
   }
 }
 
+const nameList = (value) => Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === 'string' && item.trim() !== '');
+const listed = (list, value) => nameList(list) && typeof value === 'string' && list.includes(value);
+
+// Every limit has a strict type, so a malformed setting stops the message instead of being converted.
 // Returns the date to print, or the reason a person must handle the message.
 function checkEvent(system, fields, { policy, now } = {}) {
   const stop = (reason) => ({ reason });
   const current = Number.isFinite(now) ? today(now, policy?.time_zone) : null;
   if (current == null) return stop('the owner has not set a time zone for carrier events');
-  if (!(policy.max_event_age_days >= 0) || policy.max_event_age_days === null) return stop('the owner has not set an age limit for carrier events');
-  if (!(policy.tested_carriers || []).length) return stop('no carrier has been tested on this account');
-  if (!(system.event_sources || []).includes(fields.event_source)) return stop('the event source is missing or not approved');
-  if (!policy.tested_carriers.includes(fields.carrier)) return stop('carrier not tested');
+  if (typeof policy.max_event_age_days !== 'number' || !Number.isFinite(policy.max_event_age_days) || policy.max_event_age_days < 0) return stop('the owner has not set an age limit for carrier events');
+  if (!nameList(policy.tested_carriers)) return stop('no carrier has been tested on this account');
+  if (!listed(system.event_sources, fields.event_source)) return stop('the event source is missing or not approved');
+  if (!listed(policy.tested_carriers, fields.carrier)) return stop('carrier not tested');
   if (!String(fields.event_date ?? '').trim()) return stop('event date is missing');
   const date = parseEventDate(fields.event_date);
   if (!date) return stop('event date is not one full date');

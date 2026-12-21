@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { loadCohort, loadStatusSystems, claimIndex, currentSystem } = require('../services/intelligence/aiCohort');
-const { CASES, build, replayClock } = require('./phase-7h-cycle');
+const { CASES, build, replayClock } = require('./packet-cycle');
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const cohort = loadCohort();

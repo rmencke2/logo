@@ -9,6 +9,7 @@ const { collectSalesEvidence } = require('./research');
 const { composeBlueprint, SALES_PACKET } = require('./compose');
 const { renderMarkdown, renderHtml } = require('./render');
 const { toolkit } = require('./toolkit');
+const { buildStoredZip } = require('../mcpCodeModeExport');
 
 const SYSTEM = `You write the customer narrative for one Influzer blueprint.
 Use only the supplied packet. Do not invent prices, hours, rates, volumes, plans, click paths, or specialist capabilities.
@@ -117,6 +118,12 @@ async function generateBlueprint(profile, options = {}) {
   };
 }
 
+// Sorted names and one fixed date, so the same toolkit always gives the same bytes.
+function toolkitZip({ files, index }) {
+  const all = { 'index.html': index, ...files };
+  return buildStoredZip(Object.keys(all).sort().map((name) => ({ path: `toolkit/${name}`, contents: all[name] })), new Date(Date.UTC(1980, 0, 1)));
+}
+
 function writeBlueprint(outDir, result) {
   fs.mkdirSync(path.join(outDir, 'toolkit'), { recursive: true });
   const stem = `${String(result.record.company_name || 'blueprint').replace(/\s+/g, '-')}-blueprint`;
@@ -137,15 +144,11 @@ function writeBlueprint(outDir, result) {
     fs.writeFileSync(path.join(outDir, 'toolkit', name), body);
   }
   const zipPath = path.join(outDir, `${stem}-toolkit.zip`);
-  if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
-  require('child_process').spawnSync('zip', ['-qr', path.basename(zipPath), 'toolkit'], { cwd: outDir });
-  if (!fs.existsSync(zipPath)) {
-    require('child_process').spawnSync('python3', ['-c', 'import os,zipfile,sys\nzip_path=sys.argv[1]\narchive=zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED)\n[archive.write(os.path.join("toolkit", name), os.path.join("toolkit", name)) for name in sorted(os.listdir("toolkit"))]\narchive.close()', path.basename(zipPath)], { cwd: outDir });
-  }
+  fs.writeFileSync(zipPath, toolkitZip(result.toolkit));
   const pdf = result.skipPdf
     ? { written: false, reason: 'PDF printing was skipped for this run.' }
     : writeCustomerPdf(htmlPath, path.join(outDir, `${stem}.pdf`));
   return { stem, pdf, htmlPath, zipPath };
 }
 
-module.exports = { generateBlueprint, writeBlueprint, spendAllowed, assembleNarrative };
+module.exports = { generateBlueprint, writeBlueprint, toolkitZip, spendAllowed, assembleNarrative };

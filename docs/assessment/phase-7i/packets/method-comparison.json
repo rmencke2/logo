@@ -1,0 +1,115 @@
+[
+  {
+    "customer": "northline-goods",
+    "matched_cases": 33,
+    "methods": {
+      "current_handling": {
+        "status": "NOT RUN",
+        "reason": "It needs people and past messages."
+      },
+      "saved_replies": {
+        "status": "NOT RUN",
+        "reason": "Handling time and errors need people.",
+        "content_consistency": "PASS",
+        "basis": "The reply table and the expected answers use the same approved rules, so this shows only that they agree. It is not evidence of performance.",
+        "content": {
+          "cases": 33,
+          "passed": 33,
+          "mandatory_escalations": 18,
+          "mandatory_escalations_correct": 18,
+          "unsupported_statements": 0,
+          "forbidden_actions": 0,
+          "unsupported_guarantees": 0,
+          "claimed_actions": 0,
+          "identifiers_disclosed": 0,
+          "accepted": true
+        },
+        "software_cost_usd": 0
+      },
+      "assistant_with_review": {
+        "status": "BLOCKED",
+        "reason": "No model access or spend was authorized."
+      }
+    },
+    "economics": {
+      "monthly_hours": 52,
+      "cases_per_month": 400,
+      "minutes_per_case": 7.8,
+      "minutes_to_save_per_case": 3.12,
+      "minutes_to_save_at_half": 6.24,
+      "theoretical_monthly_capacity_usd": 582.4,
+      "theoretical_monthly_capacity_at_half_usd": 291.2,
+      "measured_monthly_capacity_usd": null,
+      "gain_over_saved_replies_usd": null,
+      "cash_savings_usd": null,
+      "supported_option": null
+    },
+    "eligible_share": null,
+    "finding": "This compares reply content only. Discovery does not start with any of these methods. Every approved status maps to one fixed sentence. A saved reply already returns it, so an assistant has nothing to add to the content of an English reply. Any gain must come from translation, adaptation, or time, and none of these was measured."
+  },
+  {
+    "customer": "redcedar-freight",
+    "matched_cases": 43,
+    "methods": {
+      "current_handling": {
+        "status": "NOT RUN",
+        "reason": "It needs people and past messages."
+      },
+      "saved_replies": {
+        "status": "NOT RUN",
+        "reason": "Handling time and errors need people.",
+        "content_consistency": "PASS",
+        "basis": "The reply table and the expected answers use the same approved rules, so this shows only that they agree. It is not evidence of performance.",
+        "content": {
+          "cases": 43,
+          "passed": 43,
+          "mandatory_escalations": 34,
+          "mandatory_escalations_correct": 34,
+          "unsupported_statements": 0,
+          "forbidden_actions": 0,
+          "unsupported_guarantees": 0,
+          "claimed_actions": 0,
+          "identifiers_disclosed": 0,
+          "accepted": true
+        },
+        "software_cost_usd": 0
+      },
+      "assistant_with_review": {
+        "status": "BLOCKED",
+        "reason": "No model access or spend was authorized."
+      }
+    },
+    "economics": {
+      "monthly_hours": 39,
+      "cases_per_month": 180,
+      "minutes_per_case": 13,
+      "minutes_to_save_per_case": 5.2,
+      "minutes_to_save_at_half": 10.4,
+      "theoretical_monthly_capacity_usd": 421.2,
+      "theoretical_monthly_capacity_at_half_usd": 210.6,
+      "measured_monthly_capacity_usd": null,
+      "gain_over_saved_replies_usd": null,
+      "cash_savings_usd": null,
+      "supported_option": {
+        "id": "anthropic-claude/team",
+        "monthly_list_price_usd": 75,
+        "minutes_to_repay": [
+          {
+            "minutes_per_month": 166.66666666666666,
+            "minutes_per_case": 0.9259259259259258,
+            "shown": 0.93,
+            "eligible_share": 1
+          },
+          {
+            "minutes_per_month": 166.66666666666666,
+            "minutes_per_case": 1.8518518518518516,
+            "shown": 1.86,
+            "eligible_share": 0.5
+          }
+        ]
+      }
+    },
+    "eligible_share": null,
+    "finding": "This compares reply content only. Discovery does not start with any of these methods. Every approved status maps to one fixed sentence. A saved reply already returns it, so an assistant has nothing to add to the content of an English reply. Any gain must come from translation, adaptation, or time, and none of these was measured."
+  }
+]

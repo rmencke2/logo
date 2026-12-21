@@ -6,7 +6,7 @@ const { qualifyAssistants } = require('../services/playbook/assistantQualificati
 const { forbiddenNouns, scopeSentences } = require('../services/playbook/scopedActions');
 const { draftingPrompt, testCases, caseEconomics } = require('../services/playbook/approvedFieldsDraft');
 const { blocksMarkdown, blocksHtml } = require('../services/blueprint/blocks');
-const { CASES, build } = require('./phase-7h-cycle');
+const { CASES, build } = require('./packet-cycle');
 
 const cohort = loadCohort();
 const systems = loadStatusSystems();

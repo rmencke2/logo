@@ -147,12 +147,15 @@ const numbered = (items) => items.map((item, index) => `${index + 1}. ${item}`).
 const checkbox = (items) => items.map((item) => `- [ ] ${item}`).join('\n');
 const csvLine = (cells) => cells.map((cell) => (/[",\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell)).join(',');
 
-function sampleCsv(decision) {
-  const columns = ['case_number', ...decision.sample_fields, 'minutes finding facts', 'minutes producing the output', 'minutes checking', 'minutes correcting', 'minutes chasing others', 'unusual (yes / no)', 'could have been avoided (yes / no)', 'reason', 'notes'];
-  const size = Number((decision.experiment.title.match(/\d+/) || [])[0]) || 30;
-  return ['# One row per case. Use an internal number only. No names, addresses, or tracking numbers.',
-    ...(decision.reasons.length ? [`# Reasons to choose from: ${decision.reasons.join('; ')}; other`] : []),
-    csvLine(columns), ...Array.from({ length: size }, () => ','.repeat(columns.length - 1)), ''].join('\n');
+// One sheet per sample. Finished cases and newly timed cases answer different questions, so their rows never mix.
+function sampleCsv(decision, id) {
+  const cohort = decision.experiment.cohorts?.find((row) => row.id === id);
+  if (!cohort) return null;
+  const columns = ['cohort', 'case_number', ...cohort.fields, 'notes'];
+  return [`# ${cohort.label}. One row per case. Use an internal number only. No names, addresses, or tracking numbers.`,
+    `# ${cohort.stop} Complete at least ${cohort.complete_needed} of ${cohort.size} rows. Do not add rows from the other sheet.`,
+    ...(id === 'past' && decision.reasons.length ? [`# Reasons to choose from: ${decision.reasons.join('; ')}; other`] : []),
+    csvLine(columns), ...Array.from({ length: cohort.size }, () => `${id}${','.repeat(columns.length - 1)}`), ''].join('\n');
 }
 
 // Turns the discovery decision into the whole packet. Every output below reads the same decision.
@@ -317,12 +320,12 @@ function applyAssistantIntelligence(composed, { packet, qualification, decision,
     report,
     toolkit_records: { subject, html: { 'ai-options.html': blocksHtml(optionsSheet) }, groups: [
       ['Start here', {
-        'first-step.md': `# First step: ${experiment.title}\n\nWho: ${experiment.owner}\n\n${numbered(firstSteps(decision))}\n\nIt worked if: ${lower(experiment.success)}\n\n${experiment.stop}\n\n${experiment.person_when_unsure}\n`,
-        'first-sample.csv': sampleCsv(decision),
+        'first-step.md': `# First step: ${experiment.title}\n\nWho: ${experiment.owner}\n\n${numbered(firstSteps(decision))}\n\nIt worked if: ${lower(experiment.success)}\n\n${experiment.stop}\n\n${experiment.person_when_unsure}\n${decision.experiment.cohorts ? `\n## What the result leads to\n\n${decision.answers.map((row) => `- If most of the time goes to ${row.finding}: ${lower(row.action)}`).join('\n')}\n` : ''}`,
+        ...Object.fromEntries([['first-sample-past.csv', 'past'], ['first-sample-timed.csv', 'timed']].map(([name, id]) => [name, sampleCsv(decision, id)]).filter(([, body]) => body)),
         'lookup-walkthrough.md': `# Lookup walkthrough: ${system.name}\n\nUse past ${system.record}s. Do not change a record or send a message. Keep customer details out of this sheet.\n\n## Steps to follow\n\n${numbered(system.lookup.map((step) => step.text))}\n\n## Questions to answer on this account\n\n${system.provenance.map((row) => `### ${row.question}\n\n- What is known: ${row.status === 'documented' ? '' : 'Not settled. '}${row.finding}\n- Rule until answered: ${row.action}\n- Screen or menu found: ________\n- Seen by and date: ________\n`).join('\n')}\n## Limits set by the workflow owner\n\n${usesDate(system) ? '- Time zone for carrier events: ________\n- Oldest carrier event that may be used: ________ days\n- Carriers and freight types tested: ________\n' : ''}- Person who takes unresolved ${words.items}: ________\n\n## Stop rules\n\nThat person takes over if any of these is true:\n\n${checkbox(stops)}\n`,
       }],
       ['After the first step', {
-        'next-steps.md': `# What each result leads to\n\nUse one section only: the one for the largest cause.\n\n${decision.answers.map((row) => { const option = decision.next_steps[row.cause]; return `## If most of it is ${row.finding}: ${lower(option.name)}\n\n${option.change}\n\nNeeded first: ${option.needs.map(lower).join('; ')}.\n\n${numbered(option.steps)}\n\nIt worked if: ${lower(option.success)}\n\nIt may fail because: ${lower(option.fails)}\n`; }).join('\n')}`,
+        'next-steps.md': `# What the result leads to\n\nUse one section only: the one for the largest cause.\n\n${decision.answers.map((row) => { const option = decision.next_steps[row.cause]; return `## If most of it is ${row.finding}: ${lower(option.name)}\n\n${option.change}\n\nNeeded first: ${option.needs.map(lower).join('; ')}.\n\n${numbered(option.steps)}\n\nIt worked if: ${lower(option.success)}\n\nIt may fail because: ${lower(option.fails)}\n`; }).join('\n')}`,
         'method-comparison.md': `# Compare two ways of working\n\nUse similar cases and alternate between the two ways. Ten each way is a first look, not proof.\n\n1. Record minutes for finding facts, producing the output, checking, and correcting.\n2. Mark cases a person had to take over. They lower the share that any change can help.\n3. Count errors and second contacts. A faster way with more errors has failed.\n4. Compare any paid tool with the best simple way, not with today.\n\n${moneyLines(decision).map((line) => `- ${line}`).join('\n')}\n`,
         'method-comparison.csv': ['# One row per case. Internal case number only. No customer details.', 'case_number,method,eligible (yes / no),finding_minutes,producing_minutes,checking_minutes,correcting_minutes,waiting_minutes,taken over by a person (reason),correct (yes / no),second contact (yes / no),notes', ...Array.from({ length: 20 }, () => ',,,,,,,,,,,'), ''].join('\n'),
         'go-no-go.md': `# Go/no-go\n\n${checkbox(goNoGo)}\n\n## Stop rules for every ${words.item}\n\n${checkbox(stops)}\n`,
@@ -351,7 +354,7 @@ function applyAssistantIntelligence(composed, { packet, qualification, decision,
         } : {}),
       }],
     ] },
-    phase_7h: { discovery_status: decision.status, first_option: decision.option, model_called: false },
+    phase_7i: { discovery_status: decision.status, first_option: decision.option, model_called: false },
   };
   return record;
 }

@@ -1,0 +1,887 @@
+{
+  "subject": "3f3b848c98b9e3e11ea6da76",
+  "opportunity_id": "shipment-status",
+  "people": 3,
+  "region": "US",
+  "residency_required": null,
+  "budget_monthly_usd": 450,
+  "evaluated_at": "2026-12-21T09:26:00.000Z",
+  "evidence_as_of": "2026-12-21T09:26:00Z",
+  "preferred_id": "anthropic-claude/team",
+  "alternative_ids": [
+    "openai-chatgpt/business"
+  ],
+  "strict_residency_id": null,
+  "investigate_id": "google-gemini/business-starter",
+  "investigation": {
+    "status": "open_questions",
+    "open_questions": [
+      "The only retrieved price is for another region (EU). A price for US is needed."
+    ],
+    "restrictions": [
+      "Synthetic cases only",
+      "No customer data",
+      "No purchase or upgrade",
+      "No live use"
+    ]
+  },
+  "options": [
+    {
+      "id": "google-gemini/business-standard",
+      "product": "Google Gemini",
+      "vendor": "Google",
+      "plan": "Google Workspace Business Standard",
+      "on_stack": true,
+      "disposition": "quote_required",
+      "reasons": [
+        "The only retrieved price is for another region (EU). A price for US is needed."
+      ],
+      "unresolved_constraints": [],
+      "cost": {
+        "status": "published",
+        "kind": "list_price",
+        "account_quote": false,
+        "seat_price": 13.6,
+        "currency": "EUR",
+        "billing": "monthly",
+        "commitment": "annual",
+        "price_region": "EU",
+        "applies_to_customer_region": false,
+        "seats": 3,
+        "monthly": 40.8,
+        "first_payment": 40.8,
+        "comparable_with_budget": false,
+        "over_budget": null,
+        "break_even_hours_month": null,
+        "promotion": null,
+        "claims": [
+          "g-standard-price",
+          "g-price-commitment"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-included",
+            "g-max"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The vendor is already on the stack. The edition and admin rights on this account were not stated.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-train",
+            "g-retention",
+            "g-dpa"
+          ],
+          "not_documented": []
+        },
+        "access_control": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-connect-default",
+            "g-connect-off",
+            "g-admin-role",
+            "g-hmw-context"
+          ]
+        },
+        "residency": {
+          "status": "not_required",
+          "satisfied": null,
+          "summary": "The customer stated no residency requirement.",
+          "requirements": [],
+          "open_requirements": [],
+          "claims": []
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "g-connect-default",
+        "g-connect-off",
+        "g-admin-role",
+        "g-hmw-context"
+      ],
+      "setup": [
+        {
+          "text": "Record the current Google Workspace edition. A personal Google account does not qualify.",
+          "claims": [
+            "g-included"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "In the Google Admin console open AI and agents, Settings, Gemini app. An administrator with the Gemini Settings privilege is needed.",
+          "claims": [
+            "g-admin-role"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Under Apps, turn off Workspace apps for the pilot group. This access is on by default.",
+          "claims": [
+            "g-connect-off",
+            "g-connect-default"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Under Gemini conversation history, choose the retention period the data owner approves.",
+          "claims": [
+            "g-retention"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Use the Gemini app with the work account. Do not use Help me write in Gmail for this pilot, because it takes details from other emails and Drive files.",
+          "claims": [
+            "g-hmw-context"
+          ],
+          "withheld": false
+        }
+      ]
+    },
+    {
+      "id": "google-gemini/business-starter",
+      "product": "Google Gemini",
+      "vendor": "Google",
+      "plan": "Google Workspace Business Starter",
+      "on_stack": true,
+      "disposition": "quote_required",
+      "reasons": [
+        "The only retrieved price is for another region (EU). A price for US is needed."
+      ],
+      "unresolved_constraints": [],
+      "cost": {
+        "status": "published",
+        "kind": "list_price",
+        "account_quote": false,
+        "seat_price": 6.8,
+        "currency": "EUR",
+        "billing": "monthly",
+        "commitment": "annual",
+        "price_region": "EU",
+        "applies_to_customer_region": false,
+        "seats": 3,
+        "monthly": 20.4,
+        "first_payment": 20.4,
+        "comparable_with_budget": false,
+        "over_budget": null,
+        "break_even_hours_month": null,
+        "promotion": null,
+        "claims": [
+          "g-starter-price",
+          "g-price-commitment"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-included",
+            "g-max"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The vendor is already on the stack. The edition and admin rights on this account were not stated.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-train",
+            "g-retention",
+            "g-dpa"
+          ],
+          "not_documented": []
+        },
+        "access_control": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-connect-default",
+            "g-connect-off",
+            "g-admin-role",
+            "g-hmw-context"
+          ]
+        },
+        "residency": {
+          "status": "not_required",
+          "satisfied": null,
+          "summary": "The customer stated no residency requirement.",
+          "requirements": [],
+          "open_requirements": [],
+          "claims": []
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "g-connect-default",
+        "g-connect-off",
+        "g-admin-role",
+        "g-hmw-context"
+      ],
+      "setup": [
+        {
+          "text": "Record the current Google Workspace edition. A personal Google account does not qualify.",
+          "claims": [
+            "g-included"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "In the Google Admin console open AI and agents, Settings, Gemini app. An administrator with the Gemini Settings privilege is needed.",
+          "claims": [
+            "g-admin-role"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Under Apps, turn off Workspace apps for the pilot group. This access is on by default.",
+          "claims": [
+            "g-connect-off",
+            "g-connect-default"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Under Gemini conversation history, choose the retention period the data owner approves.",
+          "claims": [
+            "g-retention"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Use the Gemini app with the work account. Do not use Help me write in Gmail for this pilot, because it takes details from other emails and Drive files.",
+          "claims": [
+            "g-hmw-context"
+          ],
+          "withheld": false
+        }
+      ]
+    },
+    {
+      "id": "google-gemini/enterprise-plus",
+      "product": "Google Gemini",
+      "vendor": "Google",
+      "plan": "Google Workspace Enterprise Plus",
+      "on_stack": true,
+      "disposition": "quote_required",
+      "reasons": [
+        "No price was on a retrieved official page. A written quote is needed.",
+        "No retrieved page states the seat limits."
+      ],
+      "unresolved_constraints": [],
+      "cost": {
+        "status": "quote_required",
+        "issues": [],
+        "claims": []
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-included"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The vendor is already on the stack. The edition and admin rights on this account were not stated.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-train",
+            "g-retention",
+            "g-dpa"
+          ],
+          "not_documented": []
+        },
+        "access_control": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "g-connect-default",
+            "g-connect-off",
+            "g-admin-role",
+            "g-hmw-context"
+          ]
+        },
+        "residency": {
+          "status": "not_required",
+          "satisfied": null,
+          "summary": "The customer stated no residency requirement.",
+          "requirements": [],
+          "open_requirements": [],
+          "claims": []
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "g-connect-default",
+        "g-connect-off",
+        "g-admin-role",
+        "g-hmw-context"
+      ],
+      "setup": [
+        {
+          "text": "Record the current Google Workspace edition. A personal Google account does not qualify.",
+          "claims": [
+            "g-included"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "In the Google Admin console open AI and agents, Settings, Gemini app. An administrator with the Gemini Settings privilege is needed.",
+          "claims": [
+            "g-admin-role"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Under Apps, turn off Workspace apps for the pilot group. This access is on by default.",
+          "claims": [
+            "g-connect-off",
+            "g-connect-default"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Under Gemini conversation history, choose the retention period the data owner approves.",
+          "claims": [
+            "g-retention"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Use the Gemini app with the work account. Do not use Help me write in Gmail for this pilot, because it takes details from other emails and Drive files.",
+          "claims": [
+            "g-hmw-context"
+          ],
+          "withheld": false
+        }
+      ]
+    },
+    {
+      "id": "openai-chatgpt/business",
+      "product": "ChatGPT",
+      "vendor": "OpenAI",
+      "plan": "ChatGPT Business, Standard seat",
+      "on_stack": false,
+      "disposition": "candidate",
+      "reasons": [
+        "This would add a new vendor."
+      ],
+      "unresolved_constraints": [],
+      "cost": {
+        "status": "published",
+        "kind": "list_price",
+        "account_quote": false,
+        "seat_price": 25,
+        "currency": "USD",
+        "billing": "monthly",
+        "commitment": "none",
+        "price_region": "*",
+        "applies_to_customer_region": true,
+        "seats": 3,
+        "monthly": 75,
+        "first_payment": 75,
+        "comparable_with_budget": true,
+        "over_budget": false,
+        "break_even_hours_month": 2.8,
+        "promotion": null,
+        "claims": [
+          "oai-biz-price-m"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "oai-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "oai-biz-seats",
+            "oai-biz-max"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The customer has not stated an account with this vendor.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "oai-train",
+            "oai-retention",
+            "oai-dpa"
+          ],
+          "not_documented": []
+        },
+        "access_control": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "oai-connectors"
+          ]
+        },
+        "residency": {
+          "status": "not_required",
+          "satisfied": null,
+          "summary": "The customer stated no residency requirement.",
+          "requirements": [],
+          "open_requirements": [],
+          "claims": []
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "oai-connectors"
+      ],
+      "setup": [
+        {
+          "text": "Choose the storage region when the workspace is created. It cannot be changed later.",
+          "claims": [
+            "oai-biz-region"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Leave connected apps off for the pilot group.",
+          "claims": [
+            "oai-connectors"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Set the retention period the data owner approves.",
+          "claims": [
+            "oai-retention"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Create one project that holds the drafting prompt and no customer files.",
+          "claims": [
+            "oai-draft"
+          ],
+          "withheld": false
+        }
+      ]
+    },
+    {
+      "id": "openai-chatgpt/enterprise",
+      "product": "ChatGPT",
+      "vendor": "OpenAI",
+      "plan": "ChatGPT Enterprise",
+      "on_stack": false,
+      "disposition": "quote_required",
+      "reasons": [
+        "No price was on a retrieved official page. A written quote is needed.",
+        "No retrieved page states the seat limits."
+      ],
+      "unresolved_constraints": [],
+      "cost": {
+        "status": "quote_required",
+        "issues": [],
+        "claims": [
+          "oai-ent-price"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "oai-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "oai-ent-plan"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The customer has not stated an account with this vendor.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "oai-train",
+            "oai-dpa"
+          ],
+          "not_documented": [
+            "retention"
+          ]
+        },
+        "access_control": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "oai-connectors"
+          ]
+        },
+        "residency": {
+          "status": "not_required",
+          "satisfied": null,
+          "summary": "The customer stated no residency requirement.",
+          "requirements": [],
+          "open_requirements": [],
+          "claims": []
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "oai-connectors"
+      ],
+      "setup": [
+        {
+          "text": "Ask for a written quote, the minimum seat count, and the storage and processing terms.",
+          "claims": [
+            "oai-ent-price"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Leave connected apps off for the pilot group.",
+          "claims": [
+            "oai-connectors"
+          ],
+          "withheld": false
+        }
+      ]
+    },
+    {
+      "id": "anthropic-claude/team",
+      "product": "Claude",
+      "vendor": "Anthropic",
+      "plan": "Claude Team, Standard seat",
+      "on_stack": false,
+      "disposition": "candidate",
+      "reasons": [
+        "This would add a new vendor."
+      ],
+      "unresolved_constraints": [],
+      "cost": {
+        "status": "published",
+        "kind": "list_price",
+        "account_quote": false,
+        "seat_price": 25,
+        "currency": "USD",
+        "billing": "monthly",
+        "commitment": "none",
+        "price_region": "US",
+        "applies_to_customer_region": true,
+        "seats": 3,
+        "monthly": 75,
+        "first_payment": 75,
+        "comparable_with_budget": true,
+        "over_budget": false,
+        "break_even_hours_month": 2.8,
+        "promotion": null,
+        "claims": [
+          "claude-team-price-m"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "claude-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "claude-team-seats",
+            "claude-team-max"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The customer has not stated an account with this vendor.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "claude-train",
+            "claude-retention"
+          ],
+          "not_documented": [
+            "agreement"
+          ]
+        },
+        "access_control": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "claude-connectors"
+          ]
+        },
+        "residency": {
+          "status": "not_required",
+          "satisfied": null,
+          "summary": "The customer stated no residency requirement.",
+          "requirements": [],
+          "open_requirements": [],
+          "claims": []
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "claude-connectors"
+      ],
+      "setup": [
+        {
+          "text": "Create one Team organization with at least two members.",
+          "claims": [
+            "claude-team-seats"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Leave connectors off for the pilot group.",
+          "claims": [
+            "claude-connectors"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Create one project that holds the drafting prompt and no customer files.",
+          "claims": [
+            "claude-draft"
+          ],
+          "withheld": false
+        }
+      ]
+    },
+    {
+      "id": "microsoft-copilot/copilot-business",
+      "product": "Microsoft Copilot",
+      "vendor": "Microsoft",
+      "plan": "Microsoft 365 Copilot Business",
+      "on_stack": false,
+      "disposition": "insufficient_evidence",
+      "reasons": [
+        "The retrieved drafting page describes Outlook. This plan does not include the Microsoft 365 apps.",
+        "No retrieved page shows that access to work mail and files can be turned off for a pilot group.",
+        "No retrieved page states the seat limits."
+      ],
+      "unresolved_constraints": [],
+      "cost": {
+        "status": "published",
+        "kind": "list_price",
+        "account_quote": false,
+        "seat_price": 21,
+        "currency": "USD",
+        "billing": "annual",
+        "commitment": "annual",
+        "price_region": "US",
+        "applies_to_customer_region": true,
+        "seats": 3,
+        "monthly": 63,
+        "first_payment": 756,
+        "comparable_with_budget": true,
+        "over_budget": false,
+        "break_even_hours_month": 2.3,
+        "promotion": {
+          "seat_price": 18,
+          "monthly": 54,
+          "valid_until": "2026-12-31",
+          "eligibility": "not_confirmed",
+          "claims": [
+            "ms-biz-promo",
+            "ms-biz-renewal"
+          ]
+        },
+        "claims": [
+          "ms-biz-price"
+        ]
+      },
+      "dimensions": {
+        "product_capability": {
+          "status": "unknown",
+          "evidence": "gap",
+          "summary": "The retrieved drafting page describes Outlook. This plan does not include the Microsoft 365 apps.",
+          "claims": [
+            "ms-draft"
+          ]
+        },
+        "plan_eligibility": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "ms-biz-apps",
+            "ms-standalone"
+          ]
+        },
+        "account_eligibility": {
+          "status": "unknown",
+          "summary": "The customer has not stated an account with this vendor.",
+          "claims": []
+        },
+        "data_handling": {
+          "status": "documented",
+          "evidence": "documented",
+          "summary": "",
+          "claims": [
+            "ms-train",
+            "ms-retention",
+            "ms-dpa"
+          ],
+          "not_documented": []
+        },
+        "access_control": {
+          "status": "unknown",
+          "evidence": "gap",
+          "summary": "No retrieved page shows that access to work mail and files can be turned off for a pilot group.",
+          "claims": [
+            "ms-web-off"
+          ]
+        },
+        "residency": {
+          "status": "not_required",
+          "satisfied": null,
+          "summary": "The customer stated no residency requirement.",
+          "requirements": [],
+          "open_requirements": [],
+          "claims": []
+        },
+        "production_authorization": {
+          "status": "not_authorized",
+          "summary": "This report authorizes no purchase and no live use.",
+          "claims": []
+        }
+      },
+      "permission_claims": [
+        "ms-web-off"
+      ],
+      "setup": [
+        {
+          "text": "Give each pilot user a work account. The plan does not include the Microsoft 365 apps.",
+          "claims": [
+            "ms-biz-apps"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Turn off web search with the Allow web search in Copilot policy.",
+          "claims": [
+            "ms-web-off",
+            "ms-eu-web"
+          ],
+          "withheld": false
+        },
+        {
+          "text": "Set a retention policy the data owner approves.",
+          "claims": [
+            "ms-retention"
+          ],
+          "withheld": false
+        }
+      ]
+    }
+  ],
+  "ranking_rule": "An option can be preferred only when every published requirement is documented for it. Among those, a vendor already on the stack comes first, then a price in the budget currency, no annual commitment, the lowest monthly cost, and the fewest seats. The account to investigate first uses the same order but may have open questions.",
+  "purchase_authorized": false,
+  "production_authorized": false
+}

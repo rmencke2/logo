@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ai-draft-example</title>
+<style>body{font-family:Georgia,serif;max-width:860px;margin:24px auto;padding:0 16px;line-height:1.45}pre{white-space:pre-wrap;font-family:inherit}table{border-collapse:collapse;font-size:13px}th,td{border:1px solid #d6d3d1;padding:6px;text-align:left;vertical-align:top}</style>
+</head><body><p><a href="index.html">Back to the toolkit</a></p><pre># Synthetic examples
+
+&gt; Do not start here. Use this part only if the sample shows that writing takes most of the time.
+
+These cases are invented. The outputs were written from the rules, and no model was run.
+
+## A clear status
+
+Input:
+
+question: Asks where the order is
+status: Fulfilled
+check: clear
+other request: no
+reply language: English
+
+Expected output:
+
+Hello,
+
+Thank you for your message. All the items in your order have been fulfilled. We cannot confirm delivery from this status.
+
+Kind regards
+
+## A message a person must handle
+
+Input:
+
+question: Asks where the order is
+status: Fulfilled
+check: conflicting states
+other request: no
+reply language: English
+
+Expected output:
+
+NEEDS_CHECK: conflicting states
+</pre></body></html>
