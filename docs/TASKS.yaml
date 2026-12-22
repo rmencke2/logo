@@ -1,6 +1,28 @@
 # Status is not "done" without an independent review.
 # Updated 21 Dec 2026 (Europe/Rome) for the Phase 7I R3 review stop. Commercial release is not approved.
 tasks:
+  - id: REASONING-PILOT
+    title: Build a small offline reasoning pilot (B, C, D on eight fictional cases) and a customer feedback plan
+    depends_on: [PHASE-7I-R3]
+    owner: lead
+    status: review
+    acceptance:
+      - Live execution is off, and only a separate owner approval of the exact plan can turn it on
+      - At most 16 attempts, no retries, $0.125 each, $2 in total, reserved before sending and reconciled before a score
+      - Missing approval, a changed plan, a 17th attempt, over budget, timeout, restart, and missing accounts fail safely offline
+      - Masked judging is locked before decoding, and thresholds come only from the frozen plan
+    evidence:
+      - docs/assessment/REASONING_PILOT.md
+      - docs/assessment/OWNER_FEEDBACK_PLAN.md
+      - docs/assessment/reasoning-pilot/
+    blockers:
+      - The eight cases and the evaluator's criteria digest are not written yet
+      - Independent offline review of the pilot is pending
+      - Official prices and an enforced provider limit are not verified
+      - The owner must approve the exact plan in a separate message
+    notes: >
+      No model call is authorized. Do not use the 60 sealed cases. Do not connect the pilot to customer pages.
+
   - id: PHASE-7I-R3
     title: Close the Phase 7I R2 review findings offline, before any model run
     depends_on: [PHASE-7I-R2]

@@ -1,0 +1,36 @@
+control | 0 | 
+caught | reasoning-pilot.js | fs.lstatSync(full).isSymbolicLink() || | only the two named input files can be opened: AssertionError [ERR_ASSERTION]: Missing expected excep
+caught | reasoning-pilot.js | need(table.planned_attempts <= limits.attempts, | a plan that may need a 17th attempt or more money is refused before any call: AssertionError [ERR_AS
+caught | reasoning-pilot.js | need(plan.retries === 0, 'no retries') | the plan cannot raise a ceiling or loosen the rule: AssertionError [ERR_ASSERTION]: a retry
+caught | reasoning-pilot.js | need(table.largest_attempt_micros <= limits.per_decision_mic | a plan that may need a 17th attempt or more money is refused before any call: AssertionError [ERR_AS
+caught | reasoning-pilot.js | need(now < until, | approval refused: expired: AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value
+caught | reasoning-pilot.js | need(until - given <= APPROVAL_MAX_MS, | approval refused: longer than 72 hours: AssertionError [ERR_ASSERTION]: The expression evaluated to 
+caught | reasoning-pilot.js | review.by !== plan.operator && | approval refused: a review by the operator: AssertionError [ERR_ASSERTION]: The expression evaluated
+caught | reasoning-pilot.js | stop.enforced === true && | approval refused: an alert instead of a hard limit: AssertionError [ERR_ASSERTION]: The expression e
+caught | reasoning-pilot.js | if (reply.unexpected?.length) throw | a tool call stops the pilot after one call: AssertionError [ERR_ASSERTION]: Expected values to be st
+caught | reasoning-pilot.js | if (reply.service_tier != null && reply.service_tier !== 'de | another price tier stops the pilot after one call: AssertionError [ERR_ASSERTION]: Expected values t
+caught | reasoning-pilot.js | handle = fs.openSync(lock, 'wx'); | two launches at once: the second is refused: AssertionError [ERR_ASSERTION]: Expected values to be s
+caught | reasoning-pilot.js | if (row.call_id.startsWith(`${runId}/`) && !row.settled && ! | a process killed during a call leaves a lock for a person, and its call is never sent again: Asserti
+caught | reasoning-pilot.js | const halts = (record) => HALT.includes(record.outcome) || | a call above the limit for one attempt is not sent, and the pilot stops: AssertionError [ERR_ASSERTI
+caught | reasoning-pilot.js | if (sha(sheetText) !== lock.sheet_sha256) problems.push | score refused: a judgment changed after the lock: AssertionError [ERR_ASSERTION]: Missing expected e
+caught | reasoning-pilot.js | if (fileSha(path.join(dir, 'operator/mapping.json')) !== loc | score refused: the mapping changed: AssertionError [ERR_ASSERTION]: The input did not match the regu
+caught | reasoning-pilot.js | if (record.mode !== mode) throw | score refused: fake answers can never be scored as live: AssertionError [ERR_ASSERTION]: Missing exp
+caught | reasoning-pilot.js | if (record.plan_sha256 !== planSha) throw | score refused: records made under another plan: AssertionError [ERR_ASSERTION]: The input did not ma
+caught | reasoning-pilot.js | if ((exists ? fileSha(file) : null) !== row.record_sha256) t | score refused: a record changed: AssertionError [ERR_ASSERTION]: Missing expected exception.
+caught | reasoning-pilot.js | if (!money.complete) throw | score refused: a ledger entry missing: AssertionError [ERR_ASSERTION]: The input did not match the r
+caught | reasoning-pilot.js | if (seen.has(row.position)) throw | judgments refused: a row twice: AssertionError [ERR_ASSERTION]: Missing expected exception.
+caught | reasoning-pilot.js | if (missing.length) throw | judgments refused: a missing row: AssertionError [ERR_ASSERTION]: Missing expected exception.
+caught | reasoning-pilot.js | useful && Boolean(record?.validated) | a fallback and an unreadable answer earn no model credit, even when judged useful: AssertionError [E
+caught | reasoning-pilot.js | if (JSON.stringify(plan.decision_rule) !== JSON.stringify(RU | score refused: thresholds that are not the plan's: AssertionError [ERR_ASSERTION]: Missing expected 
+caught | reasoning-pilot.js | fileSha(at('plan.json', base)) === planSha ? | the authorizer reads the approval again before every attempt: AssertionError [ERR_ASSERTION]: The "s
+caught | reasoning-pilot.js | return changed.length ? [ | the live step, one condition at a time, in a scratch copy: AssertionError [ERR_ASSERTION]: The input
+caught | reasoning-pilot.js | for (const arm of shuffle(ARMS, random)) | the order inside a case is shuffled too: AssertionError [ERR_ASSERTION]: Expected "actual" not to be
+caught | reasoning-pilot.js | const kind = Object.entries(ALLOWED).find(([, name]) => path | only the two named input files can be opened: AssertionError [ERR_ASSERTION]: The input did not matc
+caught | reasoning-pilot.js | for (const item of cases) if (!exists(item, 'B')) | the rehearsal runs B locally and makes 16 fake calls for C and D, one at a time: AssertionError [ERR
+caught | research.js | json.facts.some((id) => !known.has(id)) | a D reply must have the exact shape, real fact ids, short fields, and nothing from outside: Assertio
+caught | research.js | if (OUTSIDE.test(json[name])) return bad('outside_content'); | a D reply must have the exact shape, real fact ids, short fields, and nothing from outside: Assertio
+caught | research.js | if (policyStop(data)) return finish('policy_only' | a policy stop sends nothing for C or D, shows the same policy page in all three, and earns no credit
+caught | research.js | if (!permit.ok) throw | D asks for approval before reserving, and keeps the whole reservation when the charge is uncertain: 
+caught | research.js | const { candidates, ...input } = buildRequest(data, []).inpu | D gets the same facts and figures as C, without the rule candidates, tools, or anything else: Assert
+caught | research.js | const micros = failure || foreign || tier ? null : bound.set | D asks for approval before reserving, and keeps the whole reservation when the charge is uncertain: 
+34 of 34 deliberate faults caught

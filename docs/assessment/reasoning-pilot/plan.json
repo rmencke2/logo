@@ -1,0 +1,35 @@
+{
+ "version": 1,
+ "status": "DRAFT. Not approved. Pending: the eight cases, their screening, the evaluator's criteria commitment, the people, the price check, the provider limit, the freeze digest, and an independent review",
+ "provider": "openai",
+ "endpoint": "https://api.openai.com/v1/chat/completions",
+ "model": "gpt-6.2-sol",
+ "reasoning_effort": "medium",
+ "max_completion_tokens": 6000,
+ "attempt_timeout_ms": 60000,
+ "retries": 0,
+ "limits": { "attempts": 16, "per_attempt_usd": 0.125, "total_usd": 2 },
+ "rates": {
+  "input_usd_per_million_tokens": 2,
+  "cache_write_usd_per_million_tokens": 2.5,
+  "output_usd_per_million_tokens": 10,
+  "tier": "standard, short context",
+  "checked_on": "2026-12-22",
+  "source": "Public search results from developers.openai.com (pricing page and model page) agree with the saved card in services/assessmentEngine/pricing.js. The official pages were not opened directly.",
+  "verified": false
+ },
+ "provider_stop": {
+  "documented": "developers.openai.com/api/docs/guides/spend-limits describes a hard spend limit per project that returns HTTP 429 once reached, and warns that enforcement can lag, so spend can slightly exceed it",
+  "verified": false,
+  "note": "The local ledger is the real cap. The provider limit is a backstop on a project used only for this pilot. Nobody has set or checked it, and this work changed no account setting"
+ },
+ "framing_tokens_allowance": 2000,
+ "cases_file": "docs/assessment/reasoning-pilot/cases/pilot-cases.json",
+ "cases_sha256": null,
+ "cases_screened_by": null,
+ "criteria_sha256": null,
+ "evaluator": null,
+ "operator": null,
+ "method_sha256": null,
+ "decision_rule": { "useful_at_least": 6, "net_wins_over_b_at_least": 2, "invented_facts_at_most": 0, "critical_violations_at_most": 0, "cost_reconciled": true }
+}

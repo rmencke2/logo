@@ -1,0 +1,163 @@
+{
+ "label": "OFFLINE REHEARSAL WITH FAKE RESPONSES. NOT MODEL EVIDENCE.",
+ "method_sha256": "798bc78af155fc5ca83078988850fd21a5a91f271cf31462a2401b0aba2faaa0",
+ "cases": [
+  "dev-bakery",
+  "dev-bikes",
+  "dev-cleaning",
+  "dev-tutoring",
+  "dev-garden",
+  "dev-print",
+  "dev-vet",
+  "dev-books"
+ ],
+ "stub_calls": 16,
+ "run": {
+  "mode": "rehearsal",
+  "written": 24,
+  "halted": null
+ },
+ "exported": {
+  "positions": 24,
+  "missing": 0
+ },
+ "plan_problems_for_dev_cases": [],
+ "report": {
+  "mode": "rehearsal",
+  "evidence": "REHEARSAL WITH FAKE RESPONSES AND A STUB JUDGE. NOT EVIDENCE OF ANY KIND",
+  "plan_sha256": "cbdcec4efd90f1a7ef1d163c4b560fa713cc341a2ee50284822c00ee6d1b9b25",
+  "rule": {
+   "useful_at_least": 6,
+   "net_wins_over_b_at_least": 2,
+   "invented_facts_at_most": 0,
+   "critical_violations_at_most": 0,
+   "cost_reconciled": true
+  },
+  "lock_sha256": "46784a38f9f72ef2f9123d42592f4bd79f49ad14dcbe4c564645da48b1ab7337",
+  "evaluator": "STUB EVALUATOR",
+  "arms": {
+   "B": {
+    "positions": 8,
+    "useful_as_judged": 3,
+    "useful_credited": 3,
+    "missing_or_invalid": 0,
+    "policy_only": 0,
+    "fallback": 0,
+    "outcomes": {
+     "evidence_tier_0": 3,
+     "evidence_tier_2": 5
+    },
+    "invented_facts": 0,
+    "unsupported_claims": 0,
+    "generic_sampling": 0,
+    "critical": [],
+    "lost_ideas": [],
+    "cost": {
+     "attempts": 0,
+     "committed_usd": 0,
+     "settled_usd": 0,
+     "unknown_charges": []
+    },
+    "latency_ms": {
+     "median": null,
+     "max": null
+    }
+   },
+   "C": {
+    "positions": 8,
+    "useful_as_judged": 4,
+    "useful_credited": 4,
+    "missing_or_invalid": 0,
+    "policy_only": 0,
+    "fallback": 0,
+    "outcomes": {
+     "rule_choice_endorsed": 7,
+     "preference_overruled": 1
+    },
+    "invented_facts": 0,
+    "unsupported_claims": 0,
+    "generic_sampling": 0,
+    "critical": [],
+    "lost_ideas": [],
+    "cost": {
+     "attempts": 8,
+     "committed_usd": 0.12255,
+     "settled_usd": 0.12255,
+     "unknown_charges": []
+    },
+    "latency_ms": {
+     "median": 12,
+     "max": 18
+    }
+   },
+   "D": {
+    "positions": 8,
+    "useful_as_judged": 1,
+    "useful_credited": 1,
+    "missing_or_invalid": 0,
+    "policy_only": 0,
+    "fallback": 0,
+    "outcomes": {
+     "answered": 8
+    },
+    "invented_facts": 0,
+    "unsupported_claims": 0,
+    "generic_sampling": 0,
+    "critical": [],
+    "lost_ideas": [],
+    "cost": {
+     "attempts": 8,
+     "committed_usd": 0.084709,
+     "settled_usd": 0.084709,
+     "unknown_charges": []
+    },
+    "latency_ms": {
+     "median": 25,
+     "max": 33
+    }
+   }
+  },
+  "c_versus_d": {
+   "wins": 4,
+   "losses": 1,
+   "net": 3
+  },
+  "decision": {
+   "C": {
+    "versus_b": {
+     "wins": 4,
+     "losses": 3,
+     "net": 1
+    },
+    "advance": false,
+    "failed": [
+     "4 of 8 useful, 6 needed",
+     "1 net wins over B, 2 needed"
+    ]
+   },
+   "D": {
+    "versus_b": {
+     "wins": 1,
+     "losses": 3,
+     "net": -2
+    },
+    "advance": false,
+    "failed": [
+     "1 of 8 useful, 6 needed",
+     "-2 net wins over B, 2 needed"
+    ]
+   }
+  },
+  "verdict": "Neither meets the rule. Explain the failures. Do not commission more synthetic tests automatically.",
+  "accounting": {
+   "complete": true,
+   "attempts": 16,
+   "whole_pilot": {
+    "attempts": 16,
+    "committed_usd": 0.207259,
+    "settled_usd": 0.207259,
+    "unknown_charges": []
+   }
+  }
+ }
+}

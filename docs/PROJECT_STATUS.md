@@ -1,8 +1,10 @@
 # Project status
 
-Updated: 21 Dec 2026 (Europe/Rome). Current work: `docs/assessment/PHASE_7I_R3_RESULTS.md`. R2 results: `docs/assessment/PHASE_7I_R2_RESULTS.md`. First Phase 7I results: `docs/assessment/PHASE_7I_RESULTS.md`. Phase 7H results: `docs/assessment/PHASE_7H_RESULTS.md`. Phase 7G results: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F results: `docs/assessment/PHASE_7F_RESULTS.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
+Updated: 21 Dec 2026 (Europe/Rome). Current work: `docs/assessment/REASONING_PILOT.md` and `docs/assessment/OWNER_FEEDBACK_PLAN.md`. R3 results: `docs/assessment/PHASE_7I_R3_RESULTS.md`. R2 results: `docs/assessment/PHASE_7I_R2_RESULTS.md`. First Phase 7I results: `docs/assessment/PHASE_7I_RESULTS.md`. Phase 7H results: `docs/assessment/PHASE_7H_RESULTS.md`. Phase 7G results: `docs/assessment/PHASE_7G_RESULTS.md`. Phase 7F results: `docs/assessment/PHASE_7F_RESULTS.md`. Phase 7E decision: `docs/assessment/PHASE_7E_DECISION.md`. Phase 7D handoff remains `docs/assessment/PHASE_7D_HANDOFF.md`. Current Phase 7C results: `docs/assessment/PHASE_7C_RESULTS.md`. Start prompt: `docs/assessment/PHASE_7C_START_PROMPT.md`. Historical Phase 6S handoff: `docs/assessment/PHASE_6S_HANDOFF.md`. Phase 7B packet: `docs/assessment/phase-7b/fieldnote-blueprint/`. Phase 7B results: `docs/assessment/PHASE_7B_RESULTS.md`. Current Phase 7B review: `docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md`. Phase 7A results: `docs/assessment/PHASE_7A_RESULTS.md`. Phase 6U results: `docs/assessment/PHASE_6U_RESULTS.md`. Phase 6T.2 results: `docs/assessment/PHASE_6T2_RESULTS.md`.
 
 ## Current milestone
+
+The reasoning pilot compares rules (B), the frozen hybrid (C), and a private free-form model arm (D) on eight fictional cases that an independent evaluator will write and judge blind. It is built and tested offline: 70 checks, 34 of 34 deliberate faults caught, $0 spent, no model called. It waits for the cases, the evaluator's criteria digest, an independent review, a check of official prices, and a hard provider limit. Then the owner must approve the exact plan. A one-page plan for five owner conversations can start independently.
 
 Phase 7I R3 adds a release desk that needs a person's signed clearance, signed custody of the judgments, matching accounts, and a check of the smaller balance. The text risk check is unchanged and missed 14 of 16 new dangers. No model has run and spend is $0. Real people, keys, a witness, and a limit at the provider do not exist, so a live run is blocked. Next: independent offline review.
 
@@ -40,6 +42,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Current branch
 
+- Reasoning pilot branch: `resume/reasoning-pilot`, local only, based on `f3ad7a93`
 - Phase 7I R3 branch: `resume/phase-7i-r3`, local only, based on `c77ed7c9`
 - Phase 7I correction branch: `resume/phase-7i-r2`, local only, based on `8d7cedd2`
 - Phase 7I branch: `resume/phase-7i`, local only, based on `23206301`

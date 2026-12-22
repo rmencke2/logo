@@ -147,5 +147,6 @@ node scripts/test-phase-7i-safety.js
 node scripts/test-phase-7i-spending.js
 node scripts/test-phase-7i-evaluation.js
 node scripts/test-phase-7i-release.js
+node scripts/test-reasoning-pilot.js
 
 echo "verify-native ok"
