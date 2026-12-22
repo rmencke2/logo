@@ -1,0 +1,79 @@
+/* Public business-assessment beta. Uses the home page tokens from home.css. */
+.ba {
+  width: min(760px, calc(100% - 32px));
+  margin: 32px auto 72px;
+  color: var(--hp-text);
+}
+.ba h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.12; margin: 0 0 12px; }
+.ba h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.ba__eyebrow { margin: 0 0 6px; font-family: var(--hp-mono); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--hp-accent-fg); }
+.ba__lead { color: var(--hp-muted); font-size: 1.08rem; line-height: 1.55; margin: 0 0 16px; }
+.ba p, .ba li, .ba dd { line-height: 1.55; }
+.ba__facts { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 6px; }
+.ba__facts li::before { content: '✓'; color: var(--hp-accent); font-weight: 700; margin-right: 8px; }
+.ba__example, .ba__panel, .ba__privacy {
+  background: var(--hp-card);
+  border: 1px solid var(--hp-border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin: 0 0 24px;
+}
+.ba__example { background: var(--hp-accent-tint); border-color: transparent; }
+.ba__example h2 span { font-weight: 400; color: var(--hp-muted); }
+.ba__example-who { margin: 0 0 10px; color: var(--hp-near); }
+.ba__example dl { margin: 0; display: grid; gap: 4px; }
+.ba__example dt { font-weight: 600; margin-top: 8px; }
+.ba__example dd { margin: 0; color: var(--hp-near); }
+.ba__form fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+.ba__form legend { font-size: 1.15rem; font-weight: 700; margin: 0 0 12px; padding: 0; }
+.ba__field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; }
+.ba__field label { font-weight: 600; }
+.ba__req, .ba__opt { font-weight: 400; font-size: 0.85rem; color: var(--hp-muted); margin-left: 4px; }
+.ba__field input, .ba__field select, .ba__field textarea {
+  font: inherit; font-size: 1rem; color: var(--hp-text); background: var(--hp-card);
+  border: 1px solid var(--hp-border); border-radius: 10px; padding: 11px 12px; width: 100%; box-sizing: border-box;
+}
+.ba__field textarea { resize: vertical; }
+.ba :focus-visible { outline: 3px solid var(--hp-accent); outline-offset: 2px; }
+.ba__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.ba__help { margin: 0; color: var(--hp-muted); font-size: 0.9rem; }
+.ba__error { margin: 0; color: #9f1239; font-weight: 600; }
+.ba__field.has-error input, .ba__field.has-error select, .ba__field.has-error textarea { border-color: #9f1239; }
+.ba__notice { background: #fff1f2; color: #881337; border: 1px solid #fecdd3; border-radius: 12px; padding: 12px 14px; margin: 0 0 20px; }
+.ba__check { display: flex; gap: 10px; align-items: flex-start; }
+.ba__check input { width: 20px; height: 20px; margin-top: 3px; flex: none; }
+.ba__privacy p { color: var(--hp-near); margin: 0 0 10px; }
+.ba__privacy p:last-child { margin: 0; }
+.ba__privacy ul { color: var(--hp-near); margin: 0; padding-left: 1.1em; }
+.ba__privacy li { margin: 0 0 8px; }
+.ba__privacy li:last-child { margin: 0; }
+.ba__submit { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ba__button {
+  font: inherit; font-weight: 600; font-size: 1.05rem; color: #fff; background: var(--hp-accent);
+  border: 0; border-radius: 999px; padding: 14px 24px; cursor: pointer; min-height: 48px;
+}
+.ba__button:hover { background: var(--hp-accent-hover); }
+.ba__button[disabled] { opacity: 0.7; cursor: progress; }
+.ba__steps { padding-left: 20px; }
+.ba__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Home page call to action */
+.ba-cta { margin: 32px auto; width: min(1100px, calc(100% - 32px)); }
+.ba-cta__inner {
+  display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  background: var(--hp-accent-tint); border-radius: 18px; padding: 22px 26px;
+}
+.ba-cta__title { margin: 0 0 6px; font-size: 1.35rem; }
+.ba-cta__lead { margin: 0; color: var(--hp-near); max-width: 60ch; line-height: 1.5; }
+.ba-cta__button {
+  display: inline-block; font-weight: 600; color: #fff; background: var(--hp-accent); border-radius: 999px;
+  padding: 13px 22px; text-decoration: none; min-height: 48px; box-sizing: border-box;
+}
+.ba-cta__button:hover { background: var(--hp-accent-hover); color: #fff; }
+
+@media (max-width: 640px) {
+  .ba { margin-top: 20px; }
+  .ba__row { grid-template-columns: 1fr; }
+  .ba__button, .ba-cta__button { width: 100%; text-align: center; }
+  .ba__example, .ba__panel, .ba__privacy { padding: 16px; }
+}

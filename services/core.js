@@ -2,7 +2,6 @@
 //  Core Service - Express App Setup
 // ================================
 
-const express = require('express');
 const session = require('express-session');
 const rateLimit = require('express-rate-limit');
 const { getDatabase } = require('../database');
@@ -150,8 +149,7 @@ async function initializeCore(app) {
   });
 
   // Body parser middleware
-  app.use(express.json({ limit: '1mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+  require('../middleware/bodyParsers').mountBodyParsers(app);
 
   // CORS configuration
   app.use((req, res, next) => {

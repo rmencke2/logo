@@ -92,4 +92,8 @@ node scripts/test-webmcp-mcp-apps.js
 echo "== webmcp trust score =="
 node scripts/test-webmcp-trust-score.js
 
+node scripts/test-business-beta.js
+node scripts/test-business-beta-prelaunch.js
+node scripts/test-business-beta-retention.js
+
 echo "verify-native ok"

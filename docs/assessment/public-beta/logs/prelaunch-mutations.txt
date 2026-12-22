@@ -1,0 +1,10 @@
+Deliberate faults for the pre-launch corrections, 22 Dec 2026. Each fault was put into the corrected code alone,
+the named checks of scripts/test-business-beta-prelaunch.js were run, and the file was restored.
+
+caught    the transaction takes no lock (work runs directly)                 2a, 2c, 4b fail
+          1g still passes: the partial unique index alone stops a second live export
+caught    confirmation no longer re-checks the approval                       1d fails
+          1a, 1b, 1c still pass: the refusal while a note is exported stops those changes first
+caught    changes are allowed while a note is exported                        1h fails
+          1a, 1b, 1c still pass: the re-check at confirmation refuses the stale note
+note      the refusal while exported and the re-check at confirmation are two layers on purpose; each has its own check (1h, 1d)
