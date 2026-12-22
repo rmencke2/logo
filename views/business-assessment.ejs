@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= title %></title>
-    <meta name="description" content="Tell us about one recurring task. A person reviews your request and emails you a short assessment with a first step. Free early access." />
-    <meta name="robots" content="noindex" />
-    <%# The shared favicon partial also loads Google Analytics. This page loads no third-party analytics during the beta, so the icons are listed here instead. %>
+    <meta name="description" content="A free, personally written assessment of one recurring task in your business: where the time goes and one practical first step. By email, usually within three business days. No account or payment." />
+    <% if (typeof indexable !== 'undefined' && indexable) { %><link rel="canonical" href="https://www.influzer.ai/business-assessment" /><% } else { %><meta name="robots" content="noindex" /><% } %>
+    <%# The shared favicon partial also loads Google Analytics. This page loads no third-party analytics, so the icons are listed here instead. %>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -25,13 +25,14 @@
       <% if (state === 'received') { %>
         <section class="ba__panel ba__panel--done" aria-labelledby="baDone">
           <h1 id="baDone">Thanks, your request has arrived</h1>
-          <p class="ba__lead">It is saved, and a person will read it. Nothing is generated or sent automatically.</p>
+          <p class="ba__lead">Your answers are saved securely, and a person at Influzer will read them. Nothing is generated or sent automatically.</p>
+          <h2 class="ba__subhead">What happens next</h2>
           <ol class="ba__steps">
-            <li>We read your request and check that we can help responsibly.</li>
-            <li>We write and review a short assessment of your task.</li>
-            <li>We email it to the address you gave. If we can't help, we'll tell you that instead.</li>
+            <li>We read your request and check that we can advise on it responsibly.</li>
+            <li>We write your assessment and review it before it goes out.</li>
+            <li>We email it to the address you gave, usually within three business days. If your task is outside what we can advise on, we'll tell you that instead.</li>
           </ol>
-          <p>We review a small number of requests at a time and aim to reply within three business days. You don't need to do anything else, and there is nothing to pay.</p>
+          <p>There is nothing to pay and nothing else you need to do.</p>
           <% if (typeof followup !== 'undefined' && followup) { %><p>You said we may check in once, about a week after we reply. You can say no at any time.</p><% } %>
           <p><a href="/">Back to Influzer</a></p>
         </section>
@@ -42,21 +43,22 @@
           <% if (state === 'unavailable') { %>
             <p class="ba__lead">This page is not available just now. Please try again later.</p>
           <% } else { %>
-            <p class="ba__lead">We're working through the current requests and aren't taking new ones right now. Every request gets a person's attention, so we keep the queue short.</p>
-            <p>Please check back soon. No details have been asked for or stored.</p>
+            <p class="ba__lead">We're fully booked and aren't taking new ones right now. Every assessment is written by a person, so we take on a limited number of requests at a time to give each one proper attention.</p>
+            <p>Please check back in a few days. No details have been asked for or stored.</p>
           <% } %>
           <p><a href="/">Back to Influzer</a></p>
         </section>
       <% } else { %>
         <header class="ba__intro">
-          <p class="ba__eyebrow">Free early access</p>
+          <p class="ba__eyebrow">Free business assessment</p>
           <h1>Where could your business save time?</h1>
-          <p class="ba__lead">Tell us about one recurring task that takes more time than it should. A person reads every request and emails you a short assessment: where the time seems to go, what it is based on, and one proportionate first step, with a way to tell whether it worked.</p>
+          <p class="ba__lead">Tell us about one recurring task that takes more time than it should. We read your answers and email you a written assessment: where the time seems to go, what that view is based on, and one practical first step, with a simple way to tell whether it worked.</p>
           <ul class="ba__facts">
-            <li><strong>No account, no payment, no sales call.</strong></li>
-            <li><strong>Reviewed by a person</strong> before anything is sent. Nothing is generated instantly.</li>
-            <li><strong>By email,</strong> usually within three business days. We keep the queue small so every request gets proper attention.</li>
+            <li><strong>Written for your business.</strong> Every assessment is written and reviewed by a person at Influzer who has read your answers. No automated report, no generic checklist.</li>
+            <li><strong>One clear next step.</strong> A proportionate first step you can try. If it is too early for one, we ask the one question that matters, and if your process is fine as it is, we say so.</li>
+            <li><strong>By email,</strong> usually within three business days. Free, with no account, no payment and no sales call.</li>
           </ul>
+          <p class="ba__need"><strong>What you'll need:</strong> about ten minutes, and a recent example of the task. Please leave out names of customers or staff, and never include passwords.</p>
         </header>
 
         <aside class="ba__example" aria-labelledby="baExample">
@@ -167,7 +169,7 @@
             <h2 id="baPrivacy">How we use what you send</h2>
             <ul>
               <li><strong>What and why.</strong> We use your answers only to review your request and write your assessment. We use your email address only to send it and, if you tick the box, to check in once.</li>
-              <li><strong>Who.</strong> The founder of Influzer reads every request and writes or checks every assessment. It is stored in our database on our hosting provider's servers and sent by hand from our own mailbox. We don't sell or share it, and it isn't used to train any model.</li>
+              <li><strong>Who.</strong> The founder of Influzer reads every request and writes or checks every assessment. Your request is stored in our database on our hosting provider's servers, read only behind our secure sign-in, and your assessment is sent personally from our own mailbox. We don't sell or share it, and it isn't used to train any model.</li>
               <li><strong>How long.</strong> We delete your request, our notes and the assessment 90 days after we reply. A request we could not answer is deleted 120 days after we received it. We run deletion weekly, so it can take up to seven days longer. Backup copies of our database are kept for up to 30 days, so a deleted request can stay in a backup until that copy expires.</li>
               <li><strong>Sooner.</strong> To have it deleted at any time, or to withdraw your request, email <a href="mailto:support@influzer.ai">support@influzer.ai</a> from the address you used. We'll delete it and confirm when it's done.</li>
               <li><strong>Visiting this page.</strong> Like every page on our site, a visit is recorded in our basic visit statistics. The page also loads fonts from Google. Neither is linked to your answers. Details are in the <a href="/privacy#business-assessment">privacy policy</a>.</li>

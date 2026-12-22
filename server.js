@@ -47,8 +47,16 @@ registerCommercialWebhook(app);
     await initializeCore(app);
     const { registerCommercialApi } = require('./services/commercialRoutes');
     registerCommercialApi(app);
-    // Public business-assessment beta. Answers 404 unless BUSINESS_BETA is on. Separate from the commercial routes above.
-    require('./services/businessBeta/routes').registerBusinessBeta(app);
+    // Public business assessment. Answers 404 unless BUSINESS_BETA is on. Separate from the commercial routes above.
+    // A new request emails the founder an alert (reference and link only); the founder works through /admin/assessments.
+    // The $49 AI Business Blueprint takes over /business-assessment only while BUSINESS_BLUEPRINT is on; otherwise its
+    // handlers pass through to the free request routes below. Registered first so it can.
+    require('./services/businessBeta/blueprint/routes').registerBlueprintRoutes(app, {
+      databaseFor: async () => { const { getDatabase } = require('./database'); const database = await getDatabase(); await require('./services/businessBeta/db').applyBusinessBetaSchema(database.db); return database.db; },
+      provider: require('./services/businessBeta/blueprint/stripeProvider').createStripeProvider(process.env),
+    });
+    require('./services/businessBeta/routes').registerBusinessBeta(app, { notify: require('./services/businessBeta/notify').notifyNewRequest });
+    require('./services/businessBeta/admin').registerBusinessAssessmentAdmin(app);
 
     // 2. Analytics service (page views, service tracking) - must be early for tracking
     await initializeAnalyticsService(app);

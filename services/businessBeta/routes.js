@@ -1,9 +1,10 @@
 'use strict';
 
-// Public routes of the business-assessment beta. Anonymous, no login, no checkout, no generated preview.
+// Public routes of the business assessment. Anonymous, no login, no checkout, no generated preview.
 //   GET  /business-assessment   the offer and the form, or a full/paused message before any detail is asked
 //   POST /business-assessment   stores one request, then shows a confirmation that matches what was stored
 // Both answer 404 unless BUSINESS_BETA is on. There is no public result URL: the founder reviews and sends every note by hand.
+// A newly stored request triggers deps.notify (the founder's email alert, passed in by server.js). It is not awaited.
 const crypto = require('crypto');
 const express = require('express');
 const rateLimit = require('express-rate-limit');
@@ -33,11 +34,13 @@ function render(req, res, status, model) {
     req.app.set('view engine', 'ejs');
     req.app.set('views', require('path').join(__dirname, '..', '..', 'views'));
   }
-  // Private details may appear only in the visitor's own form after an error. Nothing is cached or indexed.
+  // Private details may appear only in the visitor's own form after an error. Nothing is cached.
+  // Only the plain offer page (a GET showing the empty form) may be indexed; every other state is not.
+  const indexable = Boolean(model.indexable);
   res.set('Cache-Control', 'no-store');
-  res.set('X-Robots-Tag', 'noindex');
+  if (!indexable) res.set('X-Robots-Tag', 'noindex');
   res.status(status).render('business-assessment', {
-    title: 'Where could your business save time? — Influzer.ai',
+    title: 'Free business assessment: where could your business save time? — Influzer.ai',
     cspNonce: res.locals.cspNonce || '',
     csrfToken: ensureCsrfToken(req) || '',
     frequencies: FREQUENCIES,
@@ -49,7 +52,19 @@ function render(req, res, status, model) {
     notice: '',
     idempotencyKey: newKey(),
     ...model,
+    indexable,
   });
+}
+
+// Fire and forget: the visitor's confirmation never waits for, or depends on, the founder's alert.
+function alertFounder(db, env, deps, reference) {
+  Promise.resolve()
+    .then(async () => {
+      const state = await intakeState(db, env).catch(() => ({}));
+      const outcome = await deps.notify({ reference, open: state.open, maxOpen: state.maxOpen }, { env });
+      await count(db, outcome && outcome.sent ? 'alert_sent' : 'alert_failed', deps.now);
+    })
+    .catch(() => console.error('business assessment alert failed'));
 }
 
 function registerBusinessBeta(app, deps = {}) {
@@ -69,7 +84,7 @@ function registerBusinessBeta(app, deps = {}) {
       const state = await intakeState(db, env);
       const shown = state.paused ? 'paused' : state.accepting ? 'form' : 'full';
       await count(db, `${shown === 'form' ? 'form' : shown}_shown`, deps.now);
-      return render(req, res, 200, { state: shown });
+      return render(req, res, 200, { state: shown, indexable: shown === 'form' });
     } catch (err) {
       console.error('business beta page failed');
       return render(req, res, 503, { state: 'unavailable' });
@@ -100,6 +115,7 @@ function registerBusinessBeta(app, deps = {}) {
     try {
       const result = await submitRequest(db, { idempotencyKey: key, intake: checked.intake, email: checked.email, followup: checked.followup }, { env, now: deps.now });
       if (!result.stored) return render(req, res, 503, { state: result.reason, notice: 'Your request was not stored.' });
+      if (!result.duplicate && deps.notify) alertFounder(db, env, deps, result.reference);
       return render(req, res, 200, { state: 'received', followup: checked.followup });
     } catch (err) {
       console.error('business beta submission failed');

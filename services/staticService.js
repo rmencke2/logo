@@ -659,6 +659,7 @@ async function renderHomepage(req, res) {
     promo: getSitePromo(),
     discoveryPromo: getDiscoveryPromo({ ref: 'home', serverCount: heroStats.totalServers }),
     businessBetaCta: require('./businessBeta/flags').businessBetaCtaShown(),
+    businessBlueprintCta: require('./businessBeta/blueprint/offer').businessBlueprintEnabled(),
     milestonePromo: getMilestonePromo(heroStats.totalServers),
     startHere: getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }),
     scoreboard: buildScoreboard(),
@@ -1583,6 +1584,7 @@ ${itemsXml}
       assetVersion: getHomeAssetVersion(),
       navPath: req.path,
       jsonLd: page.jsonLd || null,
+      businessBlueprint: require('./businessBeta/blueprint/offer').businessBlueprintEnabled(),
     });
   }
 
