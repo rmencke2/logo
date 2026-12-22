@@ -1,0 +1,458 @@
+{
+ "schema_version": 1,
+ "note": "General knowledge about kinds of work, written by Influzer. It contains no customer, vendor capability, price, or benchmark. Everything here is a hypothesis until a customer measures it.",
+ "causes": [
+  {
+   "id": "avoidable",
+   "label": "The {item} did not have to arise",
+   "metric": "avoidable_share",
+   "option": "prevent",
+   "plain": "avoidable {items}",
+   "signals": [
+    "\\b(ask|asks|asking) (again|twice|where)",
+    "\\brepeat(ed|s)?\\b",
+    "\\bduplicates?\\b",
+    "\\bsame (question|request|order|problem)",
+    "\\bunnecessar",
+    "\\bno longer needed",
+    "\\bcancel(s|led|lations?)?\\b",
+    "\\bno[- ]shows?\\b",
+    "\\bnot (at )?home\\b",
+    "\\b(nobody|no one) (can|could|was|is)\\b",
+    "\\bno access\\b",
+    "\\bfailed (visit|attempt|deliver)"
+   ],
+   "doubt": "Some {items} follow from real events that nobody can prevent."
+  },
+  {
+   "id": "find",
+   "label": "Finding and matching the facts takes the time",
+   "metric": "time_share.find",
+   "option": "native",
+   "plain": "finding facts",
+   "signals": [
+    "\\blook(s|ing)? (it |them |this )?up",
+    "\\bsearch(es|ing)?\\b",
+    "\\bcheck(s|ing)? (several|two|three|multiple|each)",
+    "\\bacross (several|two|three|multiple|different)",
+    "\\bscattered\\b",
+    "\\bcompar(e|es|ing)\\b",
+    "\\bmatch(es|ing)?\\b",
+    "\\bhunt(s|ing)?\\b"
+   ],
+   "doubt": "Experienced staff may already know where to look."
+  },
+  {
+   "id": "make",
+   "label": "Producing the output takes the time",
+   "metric": "time_share.make",
+   "option": "process",
+   "plain": "producing the output",
+   "signals": [
+    "\\bdraft(s|ing)?\\b",
+    "\\b(re)?writ(e|es|ing)\\b",
+    "\\bretyp(e|es|ing)\\b",
+    "\\bre-?key(s|ing)?\\b",
+    "\\btyp(e|es|ing)\\b",
+    "\\benter(s|ing)?\\b",
+    "\\bbuild(s|ing)?\\b",
+    "\\bprepar(e|es|ing)\\b"
+   ],
+   "doubt": "People often name the visible step, which is not always the slow one."
+  },
+  {
+   "id": "check",
+   "label": "Checking and approval take the time",
+   "metric": "time_share.check",
+   "option": "review",
+   "plain": "checking and approval",
+   "signals": [
+    "\\bapprov(e|es|al|als|ing)\\b",
+    "\\breview(s|ing)?\\b",
+    "\\bdouble[- ]check",
+    "\\bsign[- ]?off",
+    "\\binspect(s|ion|ions|ing)?\\b"
+   ],
+   "doubt": "Checking may be required, so the time cannot simply be removed."
+  },
+  {
+   "id": "fix",
+   "label": "Correcting earlier mistakes takes the time",
+   "metric": "time_share.fix",
+   "option": "quality",
+   "plain": "corrections",
+   "signals": [
+    "\\brework\\b",
+    "\\bre-?mak(e|es|ing)\\b",
+    "\\bcorrect(s|ing|ions?)\\b",
+    "\\berrors?\\b",
+    "\\bmistakes?\\b",
+    "\\bwrong\\b",
+    "\\bincomplete\\b",
+    "\\bmissing\\b",
+    "\\bmismatch",
+    "\\breject(s|ed|ions?)?\\b",
+    "\\bredo(ne|ing)?\\b"
+   ],
+   "doubt": "A few memorable mistakes can look like a pattern."
+  },
+  {
+   "id": "coordinate",
+   "label": "Chasing and agreeing with other people takes the time",
+   "metric": "time_share.coordinate",
+   "option": "cadence",
+   "plain": "chasing other people",
+   "signals": [
+    "\\bchas(e|es|ing)\\b",
+    "\\bwait(s|ing)?\\b",
+    "\\bcall(s|ing)? (back|around|each)",
+    "\\bback and forth\\b",
+    "\\bcoordinat(e|es|ing)\\b",
+    "\\bschedul(e|es|ing)\\b",
+    "\\bphone(s|d|ing)?\\b",
+    "\\bfollow(s|ing)? up\\b",
+    "\\bremind(s|ers?|ing)?\\b"
+   ],
+   "doubt": "Waiting is delay, not work. It only costs labor if someone is held up."
+  },
+  {
+   "id": "exceptions",
+   "label": "A few unusual {items} take most of the time",
+   "metric": "exception_time_share",
+   "option": "exceptions",
+   "plain": "unusual {items}",
+   "signals": [
+    "\\bexceptions?\\b",
+    "\\bunusual\\b",
+    "\\burgent\\b",
+    "\\bdisput",
+    "\\bescalat",
+    "\\bspecial cases?\\b",
+    "\\bcomplicated\\b"
+   ],
+   "doubt": "The work may be spread evenly, with no small group to target."
+  }
+ ],
+ "options": {
+  "keep": {
+   "name": "Keep the current process",
+   "kind": "Current practice",
+   "change": "Nothing changes.",
+   "effort": "None",
+   "fails": "The cost stays, and the cause stays unknown."
+  },
+  "process": {
+   "name": "A standard form or template for the output",
+   "kind": "Process change, no purchase",
+   "change": "People fill in a fixed form instead of starting from nothing.",
+   "effort": "Low",
+   "fails": "Saves nothing if producing the output was never the slow part.",
+   "steps": [
+    "Write one standard version for the most common {item}.",
+    "Use it for ten similar {items}, and handle ten others the current way. Alternate between them.",
+    "Record minutes for each step, and every correction."
+   ],
+   "needs": [
+    "Approved standard wording or form"
+   ],
+   "success": "The median {item} takes clearly less total time with the standard version, with no more corrections."
+  },
+  "prevent": {
+   "name": "Remove the reason for the avoidable {items}",
+   "kind": "Prevention or self-service",
+   "change": "The usual reason is dealt with before it turns into work.",
+   "effort": "Medium",
+   "fails": "The reason may lie outside your control, or the {items} may follow from real problems.",
+   "steps": [
+    "Take the most common avoidable reason{reason}.",
+    "Name one change that would have prevented it. Have a person make that change for a small group.",
+    "Compare {items} per {unit} for that group with a similar group where nothing changed."
+   ],
+   "needs": [
+    "The most common avoidable reason",
+    "A count of {units}, so that a change in volume is not mistaken for an effect"
+   ],
+   "success": "Fewer {items} per {unit} than in the comparison group, with no rise in complaints or corrections."
+  },
+  "native": {
+   "name": "Use what the current software already offers",
+   "kind": "Existing features",
+   "change": "One agreed path to the facts, using search, filters, or links the team already has.",
+   "effort": "Low",
+   "fails": "The current software may not hold every fact, or not for every case.",
+   "steps": [
+    "Write down the exact screens used to find the facts for ten recent {items}.",
+    "Agree on one path and use it for ten {items}. Handle ten others the current way. Alternate between them.",
+    "Record minutes for finding, and every {item} where the path failed."
+   ],
+   "needs": [
+    "Access for the people who do the work"
+   ],
+   "success": "Finding the facts takes clearly less time, and no {item} gets a wrong or missing fact."
+  },
+  "integrate": {
+   "name": "A read-only view that brings the facts together",
+   "kind": "Read-only retrieval or integration",
+   "change": "Facts from several places appear on one screen. Nothing is written back.",
+   "effort": "High",
+   "fails": "It costs setup time, and records may not match across systems.",
+   "later": "Only if finding facts is the main cost and existing features do not fix it."
+  },
+  "exceptions": {
+   "name": "A daily list of the {items} that need attention",
+   "kind": "Exception handling",
+   "change": "A person works the unusual cases first, before anyone asks.",
+   "effort": "Low",
+   "fails": "The list may miss cases or raise false alarms.",
+   "steps": [
+    "Agree on what makes {an_item} need attention.",
+    "Once a day for one week, a person builds the list and works it first.",
+    "Record cases caught early, cases missed, and false alarms."
+   ],
+   "needs": [
+    "A written rule for what needs attention",
+    "A named person who works the list"
+   ],
+   "success": "Problems are found earlier than today, with no missed critical case and few false alarms."
+  },
+  "quality": {
+   "name": "Stop incomplete or wrong inputs at the start",
+   "kind": "Process change, no purchase",
+   "change": "A short required list is checked before the work begins.",
+   "effort": "Low",
+   "fails": "The mistakes may come from inside the work, not from the inputs.",
+   "steps": [
+    "Take the most common reason for a correction{reason}.",
+    "Add one check for it before the work starts, for the next ten {items}. Handle ten others the current way.",
+    "Record corrections and total minutes for both groups."
+   ],
+   "needs": [
+    "The most common reason for corrections"
+   ],
+   "success": "Fewer corrections per {item}, without more total time."
+  },
+  "review": {
+   "name": "Match the checking to the risk",
+   "kind": "Process change, no purchase",
+   "change": "Routine {items} get a short check, and risky ones keep the full check.",
+   "effort": "Low",
+   "fails": "A short check may let a serious mistake through.",
+   "steps": [
+    "Agree on which {items} are routine. Leave out any that rules or contracts require you to check fully.",
+    "For ten routine {items}, do the short check first and then the full check.",
+    "Record everything the short check missed."
+   ],
+   "needs": [
+    "Agreement from the person responsible for errors"
+   ],
+   "success": "The short check misses nothing important on routine {items}."
+  },
+  "cadence": {
+   "name": "One owner and one agreed time for answers",
+   "kind": "Process change, no purchase",
+   "change": "Questions to others go out once, complete, with a time to answer.",
+   "effort": "Low",
+   "fails": "The other side may not agree, or may not answer sooner.",
+   "steps": [
+    "List who the team waits for, and for what.",
+    "For ten {items}, send one complete request with a time to answer. Handle ten others the current way.",
+    "Record contacts made, active minutes, and days waited."
+   ],
+   "needs": [
+    "A contact on the other side who agrees to try it"
+   ],
+   "success": "Fewer contacts and less active time per {item}."
+  },
+  "ai": {
+   "name": "An AI assistant that prepares the output",
+   "kind": "AI, with a person checking",
+   "change": "Software prepares a first version, and a person checks and finishes it.",
+   "effort": "Medium",
+   "fails": "Checking can take as long as doing the work.",
+   "later": "Only if producing the output is the main cost and a standard version does not fix it."
+  }
+ },
+ "patterns": [
+  {
+   "id": "status_question",
+   "match": "(status|where (is|are)|tracking|progress).*(ticket|email|message|question|inquir|enquir|call|request)|(answer|answering).*(status|progress)",
+   "item": "message",
+   "outcome": "Customers know what is happening to their {record} without having to ask, and staff spend their time on {records} that have a real problem.",
+   "framing": "The request treats answering {items} as the job to speed up.",
+   "output_words": 60,
+   "inferred": {
+    "avoidable": "Each {item} asks for a fact that a system already records. That makes it possible that some could be answered before anyone asks."
+   },
+   "options": {
+    "process": {
+     "name": "Saved replies",
+     "change": "One approved sentence for each status. A person sends it.",
+     "success": "The median {item} takes clearly less total time with a saved reply, with no more corrections and no more second questions.",
+     "steps": [
+      "Have the workflow owner approve one sentence for each status.",
+      "Look the {record} up first. If a stop rule applies, a person takes the {item} and no saved reply is used.",
+      "Use saved replies for ten {items}, and handle ten similar ones the current way. Alternate between them.",
+      "Record minutes for finding, writing, checking, and correcting, and every second question."
+     ],
+     "needs": [
+      "Approved wording",
+      "A completed lookup walkthrough"
+     ]
+    },
+    "prevent": {
+     "name": "Clearer {record} information before customers ask",
+     "change": "Customers can see the status, or are told about it, before they write.",
+     "fails": "People may ignore the information, or the {items} may follow from real problems.",
+     "needs": [
+      "The most common avoidable reason",
+      "A count of {units}, so that a change in volume is not mistaken for an effect",
+      "Your approval of the message"
+     ]
+    },
+    "ai": {
+     "name": "An AI assistant that drafts replies"
+    }
+   },
+   "sample": [
+    "Why the customer wrote",
+    "Whether the same {record} had an earlier {item}",
+    "What the customer had already been told or could already see",
+    "Whether the reply settled the question"
+   ],
+   "records": {
+    "order": {
+     "unit": "order",
+     "sample": [
+      "The stage of the order: not shipped, partly shipped, fully shipped, or delivered"
+     ],
+     "reasons": [
+      "Where is it",
+      "Only part of the order arrived",
+      "It is late",
+      "No message was received",
+      "The message was unclear"
+     ]
+    },
+    "shipment": {
+     "unit": "shipment",
+     "sample": [
+      "The carrier and the type of freight",
+      "The screen and the source of the latest event, with its date and time zone",
+      "Whether a scan was missing, old, or in conflict"
+     ],
+     "reasons": [
+      "Routine check, nothing wrong",
+      "No recent scan",
+      "Sources disagree",
+      "Delay or exception",
+      "Delivery disputed"
+     ],
+     "exceptions": {
+      "name": "A daily list of shipments that need attention",
+      "change": "A coordinator works shipments with a missing, old, or conflicting scan before the customer asks.",
+      "steps": [
+       "Agree on what needs attention: no scan within the age limit, two sources that disagree, or a carrier exception.",
+       "Once a day for one week, a coordinator builds the list and works it first. Record the screen, event source, time, time zone, and who takes over.",
+       "Record problems found before the customer asked, problems missed, and false alarms."
+      ]
+     }
+    }
+   },
+   "stack_check": "Which of your tools already send customers a message about their {record}, at which stage, and whether those messages arrive. Check each one: {stack}."
+  },
+  {
+   "id": "document_entry",
+   "match": "(retyp|re-?key|transcrib|(enter|copy|copies|entering|copying)\\b.*\\binto\\b)",
+   "item": "document",
+   "outcome": "The right figures are in the system once, with nobody typing them twice.",
+   "framing": "The request treats typing as the job to speed up.",
+   "inferred": {
+    "avoidable": "The figures already exist somewhere before they are typed. That makes it possible that some could arrive in a usable form."
+   },
+   "options": {
+    "process": {
+     "name": "A fixed entry order and saved defaults",
+     "change": "Each type of document is entered in the same order, with recurring details filled in already."
+    },
+    "prevent": {
+     "name": "Get the data in a usable form from the sender",
+     "change": "The largest senders supply a file or a direct feed instead of a page to retype.",
+     "steps": [
+      "List the five senders with the most {items}.",
+      "Ask one of them for a file or a standard form instead of a page to retype.",
+      "Compare minutes and corrections for that sender's next ten {items} with the ten before."
+     ],
+     "needs": [
+      "One sender who agrees to try it"
+     ],
+     "success": "Less time and no more corrections for that sender's {items}.",
+     "fails": "Senders may not agree, or their file may need as much work."
+    },
+    "native": {
+     "name": "Use the import the current software already offers",
+     "change": "Check for an upload, email, or recurring-entry feature before typing."
+    },
+    "ai": {
+     "name": "Software that reads the document",
+     "change": "It fills in a draft entry, and a person checks it before it counts."
+    }
+   },
+   "sample": [
+    "Who sent it, and in what form",
+    "Whether the same sender appears every month",
+    "Which details had to be looked up",
+    "Whether anything was corrected later"
+   ],
+   "unit": "document"
+  },
+  {
+   "id": "written_draft",
+   "match": "(draft|rewrit|write|writing)",
+   "item": "draft",
+   "outcome": "The reader gets what they need, and the author does not write the same thing twice.",
+   "framing": "The request treats writing as the job to speed up.",
+   "inferred": {
+    "avoidable": "Something written often is sometimes already written somewhere else. Nobody has checked how much."
+   },
+   "options": {
+    "process": {
+     "name": "Reusable parts for the most common text"
+    },
+    "prevent": {
+     "name": "Capture it once, where it is first said",
+     "change": "The facts are recorded in their final place the first time, so nobody rewrites them.",
+     "steps": [
+      "For ten {items}, record the facts in their final place the first time.",
+      "Handle ten others the current way.",
+      "Compare total minutes, and what the reader had to ask for."
+     ],
+     "needs": [
+      "Agreement on where the facts belong"
+     ],
+     "success": "Less total time, and the reader is missing nothing.",
+     "fails": "Notes made in the moment may be less clear."
+    }
+   },
+   "sample": [
+    "Who reads it, and what they do with it",
+    "How much was reused from an earlier text",
+    "Which facts had to be looked up",
+    "How much the reader or a reviewer changed"
+   ],
+   "unit": "draft"
+  }
+ ],
+ "generic": {
+  "id": "generic",
+  "item": "case",
+  "outcome": "The work behind \"{function}\" is finished correctly with less effort and less delay.",
+  "framing": "The request describes the time spent. It does not say what causes it.",
+  "sample": [
+   "What started it",
+   "Whether it could have been avoided, and how",
+   "Whether it was finished the first time, and if not, why",
+   "Who the team had to wait for"
+  ],
+  "unit": "job"
+ }
+}

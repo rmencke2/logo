@@ -61,6 +61,16 @@ data/mcp-promote-requests.json
 # Assessment stage checkpoints are local resume state
 data/assessment-checkpoints/
 
+# Intelligence enrichment queue is runtime state. The bounded pilot store is committed.
+data/intelligence/queue/
+data/intelligence/store.lock
+data/intelligence/store.json.bak
+data/intelligence/*.tmp
+data/intelligence/store.json.*.tmp
+data/intelligence/adaptive/jobs/
+data/intelligence/adaptive/budget.json
+data/intelligence/adaptive/*.tmp
+
 # Runtime handshake overlay from boot warm-probe
 data/mcp-handshake-warm.json
 

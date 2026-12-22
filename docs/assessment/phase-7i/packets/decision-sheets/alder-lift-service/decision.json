@@ -1,0 +1,728 @@
+{
+  "schema_version": 1,
+  "subject": "ae9aafe8d63365d160cd6a9e",
+  "workflow_id": "visit-rescheduling",
+  "status": "test",
+  "reason": "largest_measured_cause",
+  "option": "prevent",
+  "summary": "Test this first: remove the reason for the avoidable rescheduled visits. 69% of the time goes to avoidable rescheduled visits, and that is the largest cause measured.",
+  "outcome": "The work behind \"dispatch\" is finished correctly with less effort and less delay.",
+  "goal": "Reschedule visits faster",
+  "framing": "The request describes the time spent. It does not say what causes it.",
+  "pattern": "generic",
+  "words": {
+    "item": "rescheduled visit",
+    "items": "rescheduled visits",
+    "an_item": "a rescheduled visit",
+    "record": "job",
+    "records": "jobs",
+    "unit": "job",
+    "units": "jobs",
+    "function": "dispatch",
+    "reason": ""
+  },
+  "facts": [
+    {
+      "text": "Two dispatchers spend 14 hours a week rescheduling technician visits.",
+      "source": "Customer request"
+    },
+    {
+      "text": "Volume: about 90 rescheduled visits a month.",
+      "source": "Customer request"
+    },
+    {
+      "text": "That is about 40.4 minutes per rescheduled visit.",
+      "source": "Calculated from the request"
+    },
+    {
+      "text": "Technicians often arrive and nobody can open the machine room.",
+      "source": "dispatcher note"
+    },
+    {
+      "text": "Typing the new time into the calendar is quick.",
+      "source": "dispatcher note"
+    },
+    {
+      "text": "avoidable share: 70%, from 40 cases.",
+      "source": "Measured: timed tally of 40 rescheduled visits"
+    },
+    {
+      "text": "Share of active time, find: 15%, from 40 cases.",
+      "source": "Measured: timing of 40 rescheduled visits"
+    },
+    {
+      "text": "Share of active time, make: 10%, from 40 cases.",
+      "source": "Measured: timing of 40 rescheduled visits"
+    },
+    {
+      "text": "Share of active time, check: 5%, from 40 cases.",
+      "source": "Measured: timing of 40 rescheduled visits"
+    },
+    {
+      "text": "Share of active time, fix: 35%, from 40 cases.",
+      "source": "Measured: timing of 40 rescheduled visits"
+    },
+    {
+      "text": "Share of active time, coordinate: 35%, from 40 cases.",
+      "source": "Measured: timing of 40 rescheduled visits"
+    }
+  ],
+  "causes": [
+    {
+      "rank": 1,
+      "id": "avoidable",
+      "label": "The rescheduled visit did not have to arise",
+      "option": "prevent",
+      "plain": "avoidable rescheduled visits",
+      "status": "measured",
+      "share": 0.7,
+      "evidence": [
+        {
+          "kind": "measured",
+          "text": "Measured: 70%, from 40 cases. Source: timed tally of 40 rescheduled visits."
+        },
+        {
+          "kind": "stated",
+          "text": "\"Technicians often arrive and nobody can open the machine room.\" (dispatcher note)"
+        }
+      ],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "Some rescheduled visits follow from real events that nobody can prevent."
+        }
+      ],
+      "unknown": null
+    },
+    {
+      "rank": 2,
+      "id": "fix",
+      "label": "Correcting earlier mistakes takes the time",
+      "option": "quality",
+      "plain": "corrections",
+      "status": "measured",
+      "share": 0.35,
+      "evidence": [
+        {
+          "kind": "measured",
+          "text": "Measured: 35%, from 40 cases. Source: timing of 40 rescheduled visits."
+        }
+      ],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "A few memorable mistakes can look like a pattern."
+        }
+      ],
+      "unknown": null
+    },
+    {
+      "rank": 3,
+      "id": "coordinate",
+      "label": "Chasing and agreeing with other people takes the time",
+      "option": "cadence",
+      "plain": "chasing other people",
+      "status": "measured",
+      "share": 0.35,
+      "evidence": [
+        {
+          "kind": "measured",
+          "text": "Measured: 35%, from 40 cases. Source: timing of 40 rescheduled visits."
+        }
+      ],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "Waiting is delay, not work. It only costs labor if someone is held up."
+        }
+      ],
+      "unknown": null
+    },
+    {
+      "rank": 4,
+      "id": "exceptions",
+      "label": "A few unusual rescheduled visits take most of the time",
+      "option": "exceptions",
+      "plain": "unusual rescheduled visits",
+      "status": "no_evidence",
+      "share": null,
+      "evidence": [],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "The work may be spread evenly, with no small group to target."
+        }
+      ],
+      "unknown": "Nobody has measured unusual rescheduled visits."
+    },
+    {
+      "rank": 5,
+      "id": "find",
+      "label": "Finding and matching the facts takes the time",
+      "option": "native",
+      "plain": "finding facts",
+      "status": "measured",
+      "share": 0.15,
+      "evidence": [],
+      "contrary": [
+        {
+          "kind": "measured",
+          "text": "Measured: 15%, from 40 cases. Source: timing of 40 rescheduled visits."
+        },
+        {
+          "kind": "reason",
+          "text": "Experienced staff may already know where to look."
+        }
+      ],
+      "unknown": null
+    },
+    {
+      "rank": 6,
+      "id": "make",
+      "label": "Producing the output takes the time",
+      "option": "process",
+      "plain": "producing the output",
+      "status": "measured",
+      "share": 0.1,
+      "evidence": [
+        {
+          "kind": "stated",
+          "text": "\"Typing the new time into the calendar is quick.\" (dispatcher note)"
+        }
+      ],
+      "contrary": [
+        {
+          "kind": "measured",
+          "text": "Measured: 10%, from 40 cases. Source: timing of 40 rescheduled visits."
+        },
+        {
+          "kind": "reason",
+          "text": "People often name the visible step, which is not always the slow one."
+        }
+      ],
+      "unknown": null
+    },
+    {
+      "rank": 7,
+      "id": "check",
+      "label": "Checking and approval take the time",
+      "option": "review",
+      "plain": "checking and approval",
+      "status": "measured",
+      "share": 0.05,
+      "evidence": [],
+      "contrary": [
+        {
+          "kind": "measured",
+          "text": "Measured: 5%, from 40 cases. Source: timing of 40 rescheduled visits."
+        },
+        {
+          "kind": "reason",
+          "text": "Checking may be required, so the time cannot simply be removed."
+        }
+      ],
+      "unknown": null
+    }
+  ],
+  "pools": [
+    {
+      "cause": "avoidable",
+      "option": "prevent",
+      "share": 0.689655172413793,
+      "cases": 0.7,
+      "error": 0.1485092515578305,
+      "sample": 38,
+      "basis": "measured",
+      "complete": true
+    },
+    {
+      "cause": "fix",
+      "option": "quality",
+      "share": 0.35,
+      "cases": null,
+      "error": 0.1516543854676776,
+      "sample": 38,
+      "basis": "measured",
+      "complete": true
+    },
+    {
+      "cause": "coordinate",
+      "option": "cadence",
+      "share": 0.35,
+      "cases": null,
+      "error": 0.1516543854676776,
+      "sample": 38,
+      "basis": "measured",
+      "complete": true
+    },
+    {
+      "cause": "find",
+      "option": "native",
+      "share": 0.15,
+      "cases": null,
+      "error": 0.11353228152102124,
+      "sample": 38,
+      "basis": "measured",
+      "complete": true
+    },
+    {
+      "cause": "make",
+      "option": "process",
+      "share": 0.1,
+      "cases": null,
+      "error": 0.09538619562488837,
+      "sample": 38,
+      "basis": "measured",
+      "complete": true
+    },
+    {
+      "cause": "check",
+      "option": "review",
+      "share": 0.05,
+      "cases": null,
+      "error": 0.06929646455628166,
+      "sample": 38,
+      "basis": "measured",
+      "complete": true
+    }
+  ],
+  "question": {
+    "id": "exception_time_share",
+    "text": "Of the time spent on the next 30 rescheduled visits, how much went to the few unusual ones?",
+    "different_actions": 3,
+    "outcomes": [
+      {
+        "answers": {
+          "exception_time_share": 0.05
+        },
+        "status": "test",
+        "option": "prevent"
+      },
+      {
+        "answers": {
+          "exception_time_share": 0.5
+        },
+        "status": "measure_more",
+        "option": null
+      },
+      {
+        "answers": {
+          "exception_time_share": 0.95
+        },
+        "status": "test",
+        "option": "exceptions"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "exception_time_share",
+      "outcomes": [
+        {
+          "answers": {
+            "exception_time_share": 0.05
+          },
+          "status": "test",
+          "option": "prevent"
+        },
+        {
+          "answers": {
+            "exception_time_share": 0.5
+          },
+          "status": "measure_more",
+          "option": null
+        },
+        {
+          "answers": {
+            "exception_time_share": 0.95
+          },
+          "status": "test",
+          "option": "exceptions"
+        }
+      ],
+      "different_actions": 3
+    }
+  ],
+  "answers": [
+    {
+      "cause": "avoidable",
+      "finding": "avoidable rescheduled visits",
+      "option": "prevent",
+      "status": "test",
+      "action": "Remove the reason for the avoidable rescheduled visits"
+    },
+    {
+      "cause": "find",
+      "finding": "finding facts",
+      "option": "native",
+      "status": "test",
+      "action": "Use what the current software already offers"
+    },
+    {
+      "cause": "make",
+      "finding": "producing the output",
+      "option": "process",
+      "status": "test",
+      "action": "A standard form or template for the output"
+    },
+    {
+      "cause": "check",
+      "finding": "checking and approval",
+      "option": "review",
+      "status": "test",
+      "action": "Match the checking to the risk"
+    },
+    {
+      "cause": "fix",
+      "finding": "corrections",
+      "option": "quality",
+      "status": "test",
+      "action": "Stop incomplete or wrong inputs at the start"
+    },
+    {
+      "cause": "coordinate",
+      "finding": "chasing other people",
+      "option": "cadence",
+      "status": "test",
+      "action": "One owner and one agreed time for answers"
+    },
+    {
+      "cause": "exceptions",
+      "finding": "unusual rescheduled visits",
+      "option": "exceptions",
+      "status": "test",
+      "action": "A daily list of the rescheduled visits that need attention"
+    }
+  ],
+  "next_steps": {
+    "avoidable": {
+      "option": "prevent",
+      "name": "Remove the reason for the avoidable rescheduled visits",
+      "change": "The usual reason is dealt with before it turns into work.",
+      "steps": [
+        "Take the most common avoidable reason. In the sample it was: nobody could open the machine room.",
+        "Name one change that would have prevented it. Have a person make that change for a small group.",
+        "Compare rescheduled visits per job for that group with a similar group where nothing changed."
+      ],
+      "needs": [
+        "The most common avoidable reason",
+        "A count of jobs, so that a change in volume is not mistaken for an effect"
+      ],
+      "success": "Fewer rescheduled visits per job than in the comparison group, with no rise in complaints or corrections.",
+      "fails": "The reason may lie outside your control, or the rescheduled visits may follow from real problems."
+    },
+    "find": {
+      "option": "native",
+      "name": "Use what the current software already offers",
+      "change": "One agreed path to the facts, using search, filters, or links the team already has.",
+      "steps": [
+        "Write down the exact screens used to find the facts for ten recent rescheduled visits.",
+        "Agree on one path and use it for ten rescheduled visits. Handle ten others the current way. Alternate between them.",
+        "Record minutes for finding, and every rescheduled visit where the path failed."
+      ],
+      "needs": [
+        "Access for the people who do the work"
+      ],
+      "success": "Finding the facts takes clearly less time, and no rescheduled visit gets a wrong or missing fact.",
+      "fails": "The current software may not hold every fact, or not for every case."
+    },
+    "make": {
+      "option": "process",
+      "name": "A standard form or template for the output",
+      "change": "People fill in a fixed form instead of starting from nothing.",
+      "steps": [
+        "Write one standard version for the most common rescheduled visit.",
+        "Use it for ten similar rescheduled visits, and handle ten others the current way. Alternate between them.",
+        "Record minutes for each step, and every correction."
+      ],
+      "needs": [
+        "Approved standard wording or form"
+      ],
+      "success": "The median rescheduled visit takes clearly less total time with the standard version, with no more corrections.",
+      "fails": "Saves nothing if producing the output was never the slow part."
+    },
+    "check": {
+      "option": "review",
+      "name": "Match the checking to the risk",
+      "change": "Routine rescheduled visits get a short check, and risky ones keep the full check.",
+      "steps": [
+        "Agree on which rescheduled visits are routine. Leave out any that rules or contracts require you to check fully.",
+        "For ten routine rescheduled visits, do the short check first and then the full check.",
+        "Record everything the short check missed."
+      ],
+      "needs": [
+        "Agreement from the person responsible for errors"
+      ],
+      "success": "The short check misses nothing important on routine rescheduled visits.",
+      "fails": "A short check may let a serious mistake through."
+    },
+    "fix": {
+      "option": "quality",
+      "name": "Stop incomplete or wrong inputs at the start",
+      "change": "A short required list is checked before the work begins.",
+      "steps": [
+        "Take the most common reason for a correction from the sample.",
+        "Add one check for it before the work starts, for the next ten rescheduled visits. Handle ten others the current way.",
+        "Record corrections and total minutes for both groups."
+      ],
+      "needs": [
+        "The most common reason for corrections"
+      ],
+      "success": "Fewer corrections per rescheduled visit, without more total time.",
+      "fails": "The mistakes may come from inside the work, not from the inputs."
+    },
+    "coordinate": {
+      "option": "cadence",
+      "name": "One owner and one agreed time for answers",
+      "change": "Questions to others go out once, complete, with a time to answer.",
+      "steps": [
+        "List who the team waits for, and for what.",
+        "For ten rescheduled visits, send one complete request with a time to answer. Handle ten others the current way.",
+        "Record contacts made, active minutes, and days waited."
+      ],
+      "needs": [
+        "A contact on the other side who agrees to try it"
+      ],
+      "success": "Fewer contacts and less active time per rescheduled visit.",
+      "fails": "The other side may not agree, or may not answer sooner."
+    },
+    "exceptions": {
+      "option": "exceptions",
+      "name": "A daily list of the rescheduled visits that need attention",
+      "change": "A person works the unusual cases first, before anyone asks.",
+      "steps": [
+        "Agree on what makes a rescheduled visit need attention.",
+        "Once a day for one week, a person builds the list and works it first.",
+        "Record cases caught early, cases missed, and false alarms."
+      ],
+      "needs": [
+        "A written rule for what needs attention",
+        "A named person who works the list"
+      ],
+      "success": "Problems are found earlier than today, with no missed critical case and few false alarms.",
+      "fails": "The list may miss cases or raise false alarms."
+    }
+  },
+  "experiment": {
+    "title": "Remove the reason for the avoidable rescheduled visits",
+    "steps": [
+      "Take the most common avoidable reason. In the sample it was: nobody could open the machine room.",
+      "Name one change that would have prevented it. Have a person make that change for a small group.",
+      "Compare rescheduled visits per job for that group with a similar group where nothing changed."
+    ],
+    "prerequisites": [
+      "The most common avoidable reason",
+      "A count of jobs, so that a change in volume is not mistaken for an effect"
+    ],
+    "success": "Fewer rescheduled visits per job than in the comparison group, with no rise in complaints or corrections.",
+    "stop": "Stop if an error reaches a customer or a record, or if rescheduled visits take longer after ten tries.",
+    "reversal": "Change course if more than 69% of the time goes to unusual rescheduled visits. Then the first step is: a daily list of the rescheduled visits that need attention.",
+    "size": "Ten each way is a first look. It can show a large difference, not a small one.",
+    "today": [],
+    "owner": "The person responsible for dispatch",
+    "person_when_unsure": "A named person takes every rescheduled visit where a fact is missing, old, or in conflict."
+  },
+  "sample_fields": [
+    "What started it",
+    "Whether it could have been avoided, and how",
+    "Whether it was finished the first time, and if not, why",
+    "Who the team had to wait for"
+  ],
+  "reasons": [],
+  "upstream": {
+    "cause": "fix",
+    "option": "quality",
+    "title": "Stop incomplete or wrong inputs at the start",
+    "change": "A short required list is checked before the work begins.",
+    "why": [
+      "Measured: 35%, from 40 cases. Source: timing of 40 rescheduled visits."
+    ],
+    "support": "measured",
+    "levers": [],
+    "might_fail": "The mistakes may come from inside the work, not from the inputs. A few memorable mistakes can look like a pattern."
+  },
+  "comparison": [
+    {
+      "id": "keep",
+      "name": "Keep the current process",
+      "kind": "Current practice",
+      "change": "Nothing changes.",
+      "addresses": null,
+      "most_hours_month": null,
+      "effort": "None",
+      "added_cost_monthly_usd": 0,
+      "risk": "The cost stays, and the cause stays unknown.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": null,
+      "verdict": "The comparison for every test"
+    },
+    {
+      "id": "process",
+      "name": "A standard form or template for the output",
+      "kind": "Process change, no purchase",
+      "change": "People fill in a fixed form instead of starting from nothing.",
+      "addresses": "producing the output",
+      "most_hours_month": 6.1,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "Saves nothing if producing the output was never the slow part.",
+      "evidence": "measured",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Not now. Only 10% of the time"
+    },
+    {
+      "id": "prevent",
+      "name": "Remove the reason for the avoidable rescheduled visits",
+      "kind": "Prevention or self-service",
+      "change": "The usual reason is dealt with before it turns into work.",
+      "addresses": "avoidable rescheduled visits",
+      "most_hours_month": 41.9,
+      "effort": "Medium",
+      "added_cost_monthly_usd": 0,
+      "risk": "The reason may lie outside your control, or the rescheduled visits may follow from real problems.",
+      "evidence": "measured",
+      "levers": [],
+      "restricted": null,
+      "verdict": "First"
+    },
+    {
+      "id": "native",
+      "name": "Use what the current software already offers",
+      "kind": "Existing features",
+      "change": "One agreed path to the facts, using search, filters, or links the team already has.",
+      "addresses": "finding facts",
+      "most_hours_month": 9.1,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "The current software may not hold every fact, or not for every case.",
+      "evidence": "measured",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Not now. Only 15% of the time"
+    },
+    {
+      "id": "exceptions",
+      "name": "A daily list of the rescheduled visits that need attention",
+      "kind": "Exception handling",
+      "change": "A person works the unusual cases first, before anyone asks.",
+      "addresses": "unusual rescheduled visits",
+      "most_hours_month": null,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "The list may miss cases or raise false alarms.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Open. It depends on the sample"
+    },
+    {
+      "id": "quality",
+      "name": "Stop incomplete or wrong inputs at the start",
+      "kind": "Process change, no purchase",
+      "change": "A short required list is checked before the work begins.",
+      "addresses": "corrections",
+      "most_hours_month": 21.2,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "The mistakes may come from inside the work, not from the inputs.",
+      "evidence": "measured",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Next, if the first step fails"
+    },
+    {
+      "id": "review",
+      "name": "Match the checking to the risk",
+      "kind": "Process change, no purchase",
+      "change": "Routine rescheduled visits get a short check, and risky ones keep the full check.",
+      "addresses": "checking and approval",
+      "most_hours_month": 3,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "A short check may let a serious mistake through.",
+      "evidence": "measured",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Not now. Only 5% of the time"
+    },
+    {
+      "id": "cadence",
+      "name": "One owner and one agreed time for answers",
+      "kind": "Process change, no purchase",
+      "change": "Questions to others go out once, complete, with a time to answer.",
+      "addresses": "chasing other people",
+      "most_hours_month": 21.2,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "The other side may not agree, or may not answer sooner.",
+      "evidence": "measured",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Next, if the first step fails"
+    },
+    {
+      "id": "integrate",
+      "name": "A read-only view that brings the facts together",
+      "kind": "Read-only retrieval or integration",
+      "change": "Facts from several places appear on one screen. Nothing is written back.",
+      "addresses": "finding facts",
+      "most_hours_month": 9.1,
+      "effort": "High",
+      "added_cost_monthly_usd": null,
+      "risk": "It costs setup time, and records may not match across systems.",
+      "evidence": "measured",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Later. Only if finding facts is the main cost and existing features do not fix it."
+    },
+    {
+      "id": "ai",
+      "name": "An AI assistant that prepares the output",
+      "kind": "AI, with a person checking",
+      "change": "Software prepares a first version, and a person checks and finishes it.",
+      "addresses": "producing the output",
+      "most_hours_month": 6.1,
+      "effort": "Medium",
+      "added_cost_monthly_usd": null,
+      "risk": "Checking can take as long as doing the work.",
+      "evidence": "measured",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Not useful here. Producing the output is a small part"
+    }
+  ],
+  "unknowns": [
+    "How much of the work is unusual rescheduled visits. Nobody has measured it."
+  ],
+  "economics": {
+    "monthly_hours": 60.7,
+    "cases_per_month": 90,
+    "minutes_per_case": 40.44,
+    "minutes_to_save_per_case": 16.18,
+    "minutes_to_save_at_half": 32.36,
+    "hourly_rate_usd": 26,
+    "monthly_labor_usd": 1577.33,
+    "ai_monthly_usd": null,
+    "ai_break_even": null,
+    "measured_savings": null,
+    "cash_savings": null,
+    "setup_cost": null
+  },
+  "limits": [
+    "These stay off: automatic sending.",
+    "You ruled out automatic sending, so nothing here switches on an automatic message. A test uses messages a person sends, or pages people can already see.",
+    "Nothing here is a decision to buy software or to go live."
+  ],
+  "synthetic_observations": true,
+  "rules": {
+    "small_share": 0.2,
+    "close_share": 0.1,
+    "small_hours_month": 5,
+    "words_per_minute": [
+      20,
+      15
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales-note summarization prompt</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1,h2{font-family:sans-serif} .check{margin:4px 0} .nested{margin-left:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main><h1>Sales-note summarization prompt</h1>
+<p>Purpose: turn eligible conversation information into a structured CRM note draft. The seller reviews, corrects, and saves the note.</p>
+<p>Use only the supplied conversation text.</p>
+<p>Do not invent a company, contact, amount, date, commitment, or next step.</p>
+<p>If a field is missing, write unknown.</p>
+<p>Do not include payment data, refunds, or account secrets.</p>
+<p>If the conversation asks for a refund or includes payment data, return EXCEPTION and do not draft a saveable note.</p>
+<p>Return a draft. Do not save it to HubSpot.</p>
+<p>Conversation: {{synthetic_conversation}}</p>
+<p>Return:</p>
+<ul><li>Company:</li><li>Contact:</li><li>Need:</li><li>Objections or risks:</li><li>Commitments actually stated:</li><li>Next step:</li><li>Unknowns:</li></ul><p><a href="sales-index.html">Back to the toolkit index</a></p></main></body></html>

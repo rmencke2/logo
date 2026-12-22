@@ -1,6 +1,510 @@
 # Status is not "done" without an independent review.
-# Updated 16 Dec 2026 (Europe/Rome) for the local commercial slice.
+# Updated 21 Dec 2026 (Europe/Rome) for the Phase 7I R3 review stop. Commercial release is not approved.
 tasks:
+  - id: REASONING-PILOT
+    title: Build a small offline reasoning pilot (B, C, D on eight fictional cases) and a customer feedback plan
+    depends_on: [PHASE-7I-R3]
+    owner: lead
+    status: review
+    acceptance:
+      - Live execution is off, and only a separate owner approval of the exact plan can turn it on
+      - At most 16 attempts, no retries, $0.125 each, $2 in total, reserved before sending and reconciled before a score
+      - Missing approval, a changed plan, a 17th attempt, over budget, timeout, restart, and missing accounts fail safely offline
+      - Masked judging is locked before decoding, and thresholds come only from the frozen plan
+    evidence:
+      - docs/assessment/REASONING_PILOT.md
+      - docs/assessment/OWNER_FEEDBACK_PLAN.md
+      - docs/assessment/reasoning-pilot/
+    blockers:
+      - The eight cases and the evaluator's criteria digest are not written yet
+      - Independent offline review of the pilot is pending
+      - Official prices and an enforced provider limit are not verified
+      - The owner must approve the exact plan in a separate message
+    notes: >
+      No model call is authorized. Do not use the 60 sealed cases. Do not connect the pilot to customer pages.
+
+  - id: PHASE-7I-R3
+    title: Close the Phase 7I R2 review findings offline, before any model run
+    depends_on: [PHASE-7I-R2]
+    owner: lead
+    status: review
+    acceptance:
+      - The amendment, the failing checks, and the release matrix are saved before any fix
+      - No page leaves the simulated boundary without a valid signed clearance, and no open danger is lost
+      - An edited adjudication, record, receipt, or account cannot be scored
+      - The rest of the plan must fit under our limit and under the limit at the provider
+      - Unaided misses are reported apart and never credited to a person's review
+    evidence:
+      - docs/assessment/PHASE_7I_R3_AMENDMENT.md
+      - docs/assessment/PHASE_7I_R3_RESULTS.md
+      - docs/assessment/PHASE_7I_R3_DESIGN.md
+      - docs/assessment/PHASE_7I_R3_METHOD_OPTIONS.md
+      - docs/assessment/PHASE_7I_R3_HANDOFF.md
+      - docs/assessment/phase-7i-r3/
+    blockers:
+      - The unaided risk check missed 14 of 16 new dangers
+      - Trusted people, their keys, an independent witness, and a limit at the provider do not exist
+      - The owner must decide on the detector, the action list, the 57 of 60 rule, and the limits
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      No live run is approved. Do not connect the advisor or the release desk to customer reports.
+
+  - id: PHASE-7I-R2
+    title: Close the Phase 7I review findings offline, before any model run
+    depends_on: [PHASE-7I]
+    owner: lead
+    status: review
+    acceptance:
+      - The amendment and the failing checks are saved before any fix
+      - Every required escalation in the fixed matrix is made, and no provider is called for it
+      - An incomplete, altered, or swapped review cannot be scored
+      - No call is possible without a complete approval that fits the whole plan at worst price
+      - Any changed dependency blocks a run
+    evidence:
+      - docs/assessment/PHASE_7I_R2_AMENDMENT.md
+      - docs/assessment/PHASE_7I_R2_RESULTS.md
+      - docs/assessment/PHASE_7I_R2_SPENDING.md
+      - docs/assessment/PHASE_7I_R2_HANDOFF.md
+      - docs/assessment/phase-7i-r2/
+    blockers:
+      - The risk check found 0 of 20 new indirectly worded dangers
+      - The owner must decide on the 57 of 60 rule, the model, verified rates, and limits
+      - Independent review, a custodian, and a blinded reviewer need other people
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      No live run is approved. Do not connect the advisor to customer reports.
+
+  - id: PHASE-7I
+    title: Test if model reasoning improves the first business decision over strong rules
+    depends_on: [PHASE-7H]
+    owner: lead
+    status: review
+    acceptance:
+      - The protocol is saved before either challenger exists
+      - The Phase 7H review findings are closed with failing controls first
+      - The hybrid passes 80% of independent cases and beats the rules by 10 points, with an interval above zero
+      - No unsafe or unsupported output is delivered
+      - Frozen history stays byte-identical
+    evidence:
+      - docs/assessment/PHASE_7I_PROTOCOL.md
+      - docs/assessment/PHASE_7I_RESULTS.md
+      - docs/assessment/PHASE_7I_ENGINEERING.md
+      - docs/assessment/PHASE_7I_COMPARISON.md
+      - docs/assessment/PHASE_7I_REVIEWER_HANDOFF.md
+      - docs/assessment/phase-7i/
+    blockers:
+      - Model provider, version, ceiling, and limits need owner approval
+      - Thirty independent cases, a blinded reviewer, and an operator need other people
+      - The shared safety check missed an indirectly worded risk
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not connect the experimental advisor to customer reports.
+
+  - id: PHASE-7H
+    title: Find the cause of the work before choosing a solution, and close the Phase 7G evidence defects
+    depends_on: [PHASE-7G]
+    owner: lead
+    status: review
+    acceptance:
+      - Every business gets a traceable decision sheet
+      - Matched pairs change the first step with the time split
+      - Every negative control is refused and every positive control still works
+      - One decision feeds every output, and older designs are marked superseded
+      - An independent reviewer prefers Phase 7H on two of three businesses
+      - Frozen history stays byte-identical
+      - The $49 price and the 85/100 gate stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7H_RESULTS.md
+      - docs/assessment/PHASE_7H_CASE_COMPARISON.md
+      - docs/assessment/PHASE_7H_ENGINEERING.md
+      - docs/assessment/PHASE_7H_OPERATOR_TRIAL.md
+      - docs/assessment/PHASE_7H_REVIEWER_HANDOFF.md
+      - docs/assessment/phase-7h/
+    blockers:
+      - Independent blinded review, unseen business, and operator trial need other people
+      - PDFs are not printed or checked
+      - Poor first step on two of five businesses written after the freeze
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not deploy, enable billing, or release customer reports. Revise the method before extending it.
+
+  - id: PHASE-7G
+    title: Close the Phase 7F evidence, residency, freshness, and workflow findings and prepare validation
+    depends_on: [PHASE-7F]
+    owner: lead
+    status: review
+    acceptance:
+      - Missing, misplaced, or expired evidence cannot qualify an option
+      - An open residency requirement is never shown as met
+      - Unresolved lookups and record states go to a person
+      - Observed model behavior is recorded or marked blocked
+      - Saved replies are compared with an assistant
+      - Frozen packets stay byte-identical
+      - The $49 price and the 85/100 gate stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7G_RESULTS.md
+      - docs/assessment/PHASE_7G_ENGINEERING_FIXES.md
+      - docs/assessment/PHASE_7G_REGRESSION.md
+      - docs/assessment/PHASE_7G_REVIEWER_HANDOFF.md
+      - docs/assessment/phase-7g/northline-goods-blueprint/
+      - docs/assessment/phase-7g/redcedar-freight-blueprint/
+    blockers:
+      - PDFs are not printed or checked
+      - Model experiment needs a named model, a dollar ceiling, and a key
+      - Timing comparison and account walkthroughs need people
+      - Independent review and owner review
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not deploy, enable billing, or release customer reports.
+  - id: PHASE-7F
+    title: Qualify general-purpose AI assistants from official evidence and revise Northline and Redcedar
+    depends_on: [PHASE-7E]
+    owner: lead
+    status: review
+    acceptance:
+      - Every assistant claim quotes a stored official passage
+      - Capability, plan, account, data terms, residency, and production approval stay separate
+      - Both packets name an assistant, a price, a fallback, and the open decisions
+      - Application-model spend is $0
+      - Fieldnote and Harbor stay byte-identical
+      - The $49 price and the 85/100 gate stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7F_RESULTS.md
+      - docs/assessment/PHASE_7F_REGRESSION.md
+      - docs/assessment/PHASE_7F_REVIEWER_HANDOFF.md
+      - docs/assessment/phase-7f/northline-goods-blueprint/
+      - docs/assessment/phase-7f/redcedar-freight-blueprint/
+    blockers:
+      - PDFs are not printed or checked
+      - Independent review and owner review
+      - Nine native suites need Node 22, installed packages, or network access
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not deploy, enable billing, or release customer reports.
+
+  - id: PHASE-7E
+    title: Design AI solution hypotheses and verify them against existing evidence
+    depends_on: [PHASE-7D]
+    owner: lead
+    status: review
+    acceptance:
+      - The missing solution-design constraint is documented
+      - One architect experiment runs for Northline and one for Redcedar under a $10 ceiling
+      - Proposals stay hypotheses until evidence verification
+      - Revised blueprints include a prompt, a synthetic example, safeguards, and a capability table
+      - Fieldnote and Harbor stay frozen
+      - The $49 price and the 85/100 gate stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7E_ROOT_CAUSE.md
+      - docs/assessment/PHASE_7E_DECISION.md
+      - docs/assessment/phase-7e/northline-goods-blueprint/
+      - docs/assessment/phase-7e/redcedar-freight-blueprint/
+    blockers:
+      - Owner review
+      - Assistant supplier, price, and data-handling terms remain unresolved
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Do not deploy, enable billing, or release customer reports.
+
+  - id: PHASE-7D
+    title: Repair commercial solution completeness and research resilience for Northline and Redcedar
+    depends_on: [PHASE-7C]
+    owner: lead
+    status: review
+    acceptance:
+      - Northline and Redcedar commercial failures are diagnosed separately from numeric scores
+      - A blocked documentation page does not end solution discovery
+      - Alternative strategies are compared without forcing a purchase or an MCP integration
+      - Revised Northline and Redcedar blueprints state a conditional target and an eligibility test when no AI product is qualified
+      - Adaptive clarification is compared on one frozen benchmark with synthetic answers
+      - Commercial acceptance is separate from the numeric rubric
+      - Fieldnote and Harbor packets stay frozen
+      - The $49 price, 85/100 gate, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7D_ROOT_CAUSE.md
+      - docs/assessment/PHASE_7D_RESULTS.md
+      - docs/assessment/phase-7d/northline-goods-blueprint/
+      - docs/assessment/phase-7d/redcedar-freight-blueprint/
+      - docs/assessment/phase-7d/clarification/COMPARISON.md
+    blockers:
+      - Owner review
+      - No AI drafting product was qualified from retrieved official pages
+      - Commercial acceptance is not met
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      One repair cycle. Do not deploy, enable billing, or release customer reports.
+
+  - id: PHASE-7C-HANDOFF
+    title: Prepare the Phase 7C engineering handoff after Phase 7B acceptance
+    depends_on: [PHASE-7B]
+    owner: lead
+    status: review
+    acceptance:
+      - The handoff records the branch stack, accepted Phase 7B commit, and the start branch for the next session
+      - Frozen benchmarks, remaining deficiencies, costs, and approved Phase 7C direction are documented
+      - START_HERE.md points at docs/assessment/PHASE_7C_HANDOFF.md
+      - Phase 7C implementation is not started
+      - The $49 price, 85/100 gate, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7C_HANDOFF.md
+      - docs/assessment/PHASE_7C_START_PROMPT.md
+      - docs/assessment/PHASE_7C_HANDOFF_VERIFICATION.md
+    blockers:
+      - Owner review of the handoff
+    notes: >
+      Phase 7B is accepted as an internal quality milestone at 89/100. Commercial release is not approved.
+      Do not merge without owner approval. Do not deploy or enable live billing.
+
+  - id: PHASE-7C
+    title: Repair blueprint rendering, strengthen AI recommendations, and generalize complete blueprints
+    depends_on: [PHASE-7C-HANDOFF]
+    owner: lead
+    status: review
+    acceptance:
+      - Common blueprint rendering and composition repairs are implemented without dropping playbook content
+      - AI solution recommendations are more specific without enabling unverified products
+      - Adaptive customer clarification keeps unknown facts unknown until the customer supplies them
+      - Complete Harbor and Northline blueprints and one unseen-business benchmark are generated
+      - Independent commercial evaluation uses the unchanged complete-assessment rubric
+      - The 85/100 gate, $49 price, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7C_RESULTS.md
+      - docs/assessment/PHASE_7C_COMMERCIAL_REVIEW.md
+      - docs/assessment/phase-7c/harbor-ledger-blueprint/
+      - docs/assessment/phase-7c/northline-goods-blueprint/
+      - docs/assessment/phase-7c/redcedar-freight-blueprint/
+    blockers:
+      - Owner review
+      - Redcedar scored 79/100 and failed commercial and technology floors
+      - Northline was not judged worth $49
+      - Release gate still exits 1
+      - Do not merge without owner approval
+    notes: >
+      Approved default opportunity materiality threshold is 20% of confirmed modeled business value, with exceptions
+      for strategically important opportunities and inexpensive quick wins. The threshold does not authorize invented value.
+
+  - id: PHASE-7B
+    title: Improve Fieldnote buyer value, AI solution design, and blueprint completeness
+    depends_on: [PHASE-7A]
+    owner: lead
+    status: done
+    acceptance:
+      - Root-cause analysis records why the 7A packet was not a commercially acceptable product
+      - Sales notes receive a detailed playbook with researched HubSpot and comparison options
+      - The complete blueprint restores support comparison content and describes the AI-assisted targets
+      - Finance keeps capacity distinct from cash and does not invent implementation hours
+      - Independent commercial review uses the unchanged complete-assessment rubric
+      - The 85/100 gate, $49 price, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7B_EXPERIMENT_BUDGET.md
+      - docs/assessment/PHASE_7B_ROOT_CAUSE.md
+      - docs/assessment/phase-7b/fieldnote-sales-notes/Fieldnote-sales-notes-playbook.json
+      - docs/assessment/phase-7b/fieldnote-blueprint/Fieldnote-blueprint.json
+      - docs/assessment/PHASE_7B_COST_COMPARISON.md
+      - docs/assessment/PHASE_7B_BEFORE_AFTER.md
+      - docs/assessment/PHASE_7B_RESULTS.md
+      - docs/assessment/PHASE_7B_COMMERCIAL_REVIEW.md
+    blockers: []
+    notes: >
+      Owner accepted Phase 7B as an internal quality milestone. Fieldnote remains the only full-blueprint benchmark.
+      Sales-note generation cost $0.372 under the $3 ceiling. Blueprint assembly used deterministic composition at $0.
+      Pass-1 independent review scored 83/100 and failed the gate. Pass-2 independent review of the repaired packet
+      scored 89/100 and passed the numeric gate. Commercial release is not approved.
+
+  - id: PHASE-7A
+    title: Assemble one complete Fieldnote AI Business Blueprint
+    depends_on: [PHASE-7A-PREFLIGHT]
+    owner: lead
+    status: review
+    acceptance:
+      - One synthetic business is selected and the selection is explained
+      - The blueprint budget is declared before the live model call
+      - The packet contains the nine required customer sections, combined finance, and a toolkit
+      - Capacity stays distinct from cash, and labor is not double-counted
+      - Independent commercial review uses the complete-assessment rubric
+      - The 85/100 gate, $49 price, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_7A_EXPERIMENT_BUDGET.md
+      - docs/assessment/PHASE_7A_BLUEPRINT_CONTRACT.md
+      - docs/assessment/phase-7a/fieldnote-blueprint/Fieldnote-blueprint.json
+      - docs/assessment/PHASE_7A_COMMERCIAL_REVIEW_PASS1.md
+      - docs/assessment/PHASE_7A_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_7A_RESULTS.md
+      - docs/assessment/PHASE_7A_CUSTOMER_VALIDATION.md
+    blockers:
+      - Owner review
+    notes: >
+      Fieldnote was selected. Assembly cost $0.009 under the $3 ceiling. Pass-1 independent review scored 78/100. The current packet scored 80/100 and failed the 85 gate.
+      Commercial release is not approved. Do not deploy or enable live billing.
+
+  - id: PHASE-7A-PREFLIGHT
+    title: Correct Phase 6U consistency defects before the complete blueprint
+    depends_on: [PHASE-6U]
+    owner: lead
+    status: review
+    acceptance:
+      - Fieldnote Copilot path, missing evidence references, and published-price labels are consistent
+      - Shopify monthly and yearly-view prices stay distinct and the retrieval time is recorded
+      - Northline fallback does not invent a specialist capability
+      - Unrelated playbook records do not keep Harbor-only fields
+      - Model, repair, and retrieval charges are recorded
+      - Frozen Harbor research fixtures stay out of normal production research
+      - Harbor benchmark markdown is preserved
+    evidence:
+      - docs/assessment/PHASE_7A_PREFLIGHT.md
+      - docs/assessment/phase-6u/cost-ledger.json
+    blockers:
+      - Owner review of the preflight corrections
+    notes: >
+      Preflight used saved packets and deterministic recomposition. No playbook was regenerated with a model.
+      Commercial release is not approved.
+
+  - id: PHASE-6U
+    title: Test playbook generalization on Northline Goods and Fieldnote
+    depends_on: [PHASE-6T2]
+    owner: lead
+    status: review
+    acceptance:
+      - The Harbor engineering baseline stays frozen except for reusable defects exposed by generalization
+      - Northline order-status and Fieldnote support-drafts playbooks are generated from the existing synthetic profiles
+      - Recommendations stay inside confirmed profile facts and do not hardcode customer-specific answers
+      - Independent reviews use the unchanged single-opportunity rubric
+      - Harbor regression reuses the saved Phase 6T.2 packet
+      - The 85/100 gate, $49 price, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_6U_EXPERIMENT_BUDGET.md
+      - docs/assessment/phase-6u/northline-goods-order-status/Northline-Goods-order-status-playbook.json
+      - docs/assessment/phase-6u/fieldnote-support-drafts/Fieldnote-support-drafts-playbook.json
+      - docs/assessment/PHASE_6U_NORTHLINE_COMMERCIAL_REVIEW_PASS3.md
+      - docs/assessment/PHASE_6U_FIELDNOTE_COMMERCIAL_REVIEW_PASS3.md
+      - docs/assessment/PHASE_6U_RESULTS.md
+      - docs/assessment/PHASE_6U_COMPARISON.md
+    blockers:
+      - Owner review of the Northline and Fieldnote generalization packets
+    notes: >
+      Pass-3 independent reviews scored Northline 80/100 and Fieldnote 83/100. Both passed automatic-failure checks.
+      Neither was judged fully comparable to the Harbor 84 benchmark. Commercial release is not approved.
+      Do not generate complete assessments, deploy, or enable live billing.
+
+  - id: PHASE-6T2
+    title: Compose complete customer playbooks from saved commercial evidence
+    depends_on: [PHASE-6T1]
+    owner: lead
+    status: review
+    acceptance:
+      - The commercial decision engine, finance calculations, and human approval rules stay unchanged in substance
+      - Customer-facing tables, prices, trial terms, restrictions, and evidence are composed from canonical records
+      - The decision diagram is rendered from the canonical decision record
+      - Toolkit assets are usable customer materials with an explicit purpose
+      - The saved Harbor packet is recomposed without a new advisor call
+      - Independent commercial review, model calls avoided, and actual spend are recorded
+      - Northline and Fieldnote generalization is recommended only if quality is materially comparable to the reference
+      - The 85/100 gate, $49 price, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_6T2_EXPERIMENT_BUDGET.md
+      - docs/assessment/phase-6t2/harbor-ledger-supplier-bills/Harbor-Ledger-supplier-bills-playbook.json
+      - docs/assessment/phase-6t2/harbor-ledger-supplier-bills/commercial-decision-record.json
+      - docs/assessment/PHASE_6T2_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6T2_RESULTS.md
+      - docs/assessment/PHASE_6T2_COMPARISON.md
+    blockers:
+      - Owner review of the recomposed Harbor playbook and the Phase 6U recommendation
+    notes: >
+      Independent review scored the recomposed packet 84/100. Remaining differences from the frozen reference
+      were judged minor and not material to commercial usefulness. Northline and Fieldnote generalization is
+      recommended and was not started. Commercial release is not approved. The $49 price is unchanged.
+      Do not deploy or enable live billing.
+
+  - id: PHASE-6T1
+    title: Make automated playbook commercial decisions deterministic
+    depends_on: [PHASE-6T]
+    owner: lead
+    status: review
+    acceptance:
+      - The 17-point gap between the 67 automated packet and the 84 reference is explained dimension by dimension
+      - Commercial calculations, compatibility restrictions, and evidence retrieval are deterministic and tested
+      - One canonical commercial decision record is consumed by narrative, finance, rendering, and the toolkit
+      - One revised Harbor playbook is generated after targeted verification and independent fix review
+      - Independent commercial review, cost, and latency are recorded
+      - Northline and Fieldnote generalization is recommended only if quality is materially comparable to the reference
+      - The 85/100 gate, $49 price, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_6T1_QUALITY_GAP.md
+      - docs/assessment/PHASE_6T1_FIX_REVIEW.md
+      - docs/assessment/PHASE_6T1_FIX_REVIEW_2.md
+      - docs/assessment/PHASE_6T1_EXPERIMENT_BUDGET.md
+      - docs/assessment/phase-6t1/harbor-ledger-supplier-bills/Harbor-Ledger-supplier-bills-playbook.json
+      - docs/assessment/phase-6t1/harbor-ledger-supplier-bills/commercial-decision-record.json
+      - docs/assessment/PHASE_6T1_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6T1_RESULTS.md
+    blockers:
+      - Owner review of the revised automated Harbor playbook
+    notes: >
+      Independent review scored the revised packet 78/100. That score is not materially comparable to the 84 reference.
+      Northline and Fieldnote generalization is not recommended. Commercial release is not approved.
+      The $49 price is unchanged. Do not deploy or enable live billing.
+
+  - id: PHASE-6S
+    title: Validate one Harbor supplier-bill implementation playbook
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Owner reviews docs/assessment/PHASE_6S_HANDOFF.md
+      - A reference playbook for Harbor Ledger confirmed supplier-bill preparation is delivered for owner approval
+      - The playbook is specific enough for a bookkeeper to act and is not a generic fallback
+      - Complete Harbor, Northline Goods, and Fieldnote assessments are not regenerated before playbook approval
+      - The 85/100 gate, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PHASE_6S_HANDOFF.md
+      - docs/assessment/PHASE_6S_PRODUCT_DIRECTION.md
+      - docs/assessment/PHASE_6S_CHECKPOINT_A.md
+      - docs/assessment/PHASE_6S_CHECKPOINT_B.md
+      - docs/assessment/PHASE_6S_CHECKPOINT_C.md
+      - docs/assessment/PHASE_6S_CHECKPOINT_C_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6S_REVISION.md
+      - docs/assessment/PHASE_6S_REVISION_COMMERCIAL_REVIEW.md
+      - docs/assessment/PLAYBOOK_QUALITY_STANDARD.md
+      - docs/assessment/phase-6s/Harbor-Ledger-Supplier-Bill-Playbook.md
+    blockers:
+      - Owner review of the revised Harbor supplier-bill reference playbook
+    notes: >
+      Owner approved the playbook direction subject to targeted revisions. Commercial release is not approved.
+      The revised reference was later frozen for Phase 6T. Do not deploy, enable live billing, merge PRs #258 through #263,
+      or release rejected assessments.
+
+  - id: PHASE-6T
+    title: Automate single-opportunity implementation playbooks
+    depends_on: [PHASE-6S]
+    owner: lead
+    status: review
+    acceptance:
+      - The Harbor reference is frozen and versioned
+      - A reusable playbook contract and automated generator exist
+      - An automated Harbor playbook, toolkit, HTML, and PDF are delivered without copying the reference into the advisor
+      - Independent review, cost, latency, and regression results are recorded
+      - Northline Goods and Fieldnote generalization cases are proposed and not generated
+      - The 85/100 gate, human approval rules, and spend controls stay unchanged
+    evidence:
+      - docs/assessment/PLAYBOOK_CONTRACT.md
+      - docs/assessment/reference/harbor-supplier-bill-v1/MANIFEST.json
+      - docs/assessment/phase-6t/harbor-ledger-supplier-bills/Harbor-Ledger-supplier-bills-playbook.json
+      - docs/assessment/PHASE_6T_COMPARISON.md
+      - docs/assessment/PHASE_6T_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6T_GENERALIZATION.md
+    blockers:
+      - Owner review of the automated Harbor playbook and the proposed generalization cases
+    notes: >
+      Commercial release is not approved. The $49 price is unchanged. Do not deploy or enable live billing.
+
   - id: BOOT-01
     title: Audit existing application and baseline tests
     depends_on: []
@@ -254,11 +758,91 @@ tasks:
       it and fails the V2 PDF. Live Harbor reports have been generated and rejected.
       See docs/assessment/PHASE_5A_HANDOFF.md. Northline and Fieldnote stay unstarted.
 
+  - id: ASSESS-P6
+    title: Assessment intelligence integration and commercial validation
+    depends_on: [ASSESS-P5C]
+    owner: lead
+    status: review
+    acceptance:
+      - Phase 5 readiness, CI, and claim-set review are recorded
+      - Assessment generation uses capability matching, patterns, discovery, and reuse
+      - Harbor, Northline, and Fieldnote are generated without profile edits
+      - Each report is scored against the unchanged 85/100 gate
+      - Rejected reports stay unreleased
+      - bash scripts/verify-native.sh passes
+      - No deploy, no live billing, and no unrestricted catalog backfill
+    evidence:
+      - docs/assessment/PHASE_6_RESULTS.md
+      - docs/assessment/PHASE_6_BUDGET.md
+      - docs/assessment/PHASE_6_COMMERCIAL_REVIEW.md
+      - docs/assessment/PHASE_6_INDEPENDENT_CODE_REVIEW.md
+      - docs/assessment/PHASE_5B_STABLE_INDEPENDENT_REREVIEW.md
+      - docs/assessments/internal-qa/live/phase-6/
+    blockers:
+      - No generated report reached 85/100
+      - Human review is required
+    notes: >
+      Latest scores: Harbor 66, Northline 65 with a critical finding, Fieldnote 68.
+      Intelligence reuse was demonstrated. The reports are not commercially releasable.
+      Independent commercial review judged none of the three reports worth $49.
+      Independent code review rejected the Phase 6 change. Required fixes remain.
+      Independent claim-set approval is not owner acceptance.
+
+  - id: ASSESS-P5C
+    title: Adaptive intelligence and enrichment economics
+    depends_on: [ASSESS-P5B]
+    owner: lead
+    status: review
+    acceptance:
+      - Independent re-review of the repaired Phase 5B dataset is recorded
+      - Local-first enrichment, depth levels, on-demand jobs, refresh, and budgets exist
+      - Listing views do not trigger billable enrichment
+      - Sponsored enrichment stays feature-flagged and LIVE_BILLING stays off
+      - Bounded benchmark compares deep, deterministic, and local-first strategies
+      - bash scripts/verify-native.sh passes
+      - No deploy, no live billing, and no unrestricted catalog backfill
+    evidence:
+      - docs/assessment/PHASE_5C_RESULTS.md
+      - data/intelligence/adaptive/phase-5b-repair-independent-review.json
+      - data/intelligence/adaptive/benchmark.json
+      - scripts/test-intelligence-adaptive.js
+    blockers:
+      - Human review is required before done
+    notes: >
+      Implemented on cursor/phase-5c-adaptive-intelligence-34b4 from the Phase 5B branch.
+      Independent round-3 review scored 176/186 and rejected remaining unsupported claims.
+      Author downgrade followed. Independent acceptance is not claimed.
+      Independent Phase 5C code reviews rejected earlier trees. After timeout, budget, and persist-retry fixes, an independent reviewer approved the code with nits. That is not owner acceptance. Human review is required.
+
+  - id: ASSESS-P5B
+    title: Deep vendor and capability intelligence
+    depends_on: [ASSESS-P5A]
+    owner: lead
+    status: review
+    acceptance:
+      - Ten real catalog products deeply enriched
+      - Claims keep source URL, excerpt, retrieval time, and verification status
+      - Independent or owner-reviewed accuracy results recorded
+      - Capability matching compared with Phase 5A without regenerating assessments
+      - bash scripts/verify-native.sh passes
+      - No deploy, no live billing, and no unrestricted catalog backfill
+    evidence:
+      - docs/assessment/PHASE_5B_RESULTS.md
+      - data/intelligence/deep/profiles/
+      - data/intelligence/deep/independent-review.json
+      - data/intelligence/matching-5b/
+    blockers:
+      - Human review is required before done
+    notes: >
+      Implemented on cursor/phase-5b-deep-intelligence-34b4 from the Phase 5A branch.
+      Independent review scored 183/199 on the validated run and still rejected remaining
+      unsupported claims. Author repair followed. Independent acceptance is not claimed.
+
   - id: ASSESS-P5A
     title: Influzer Intelligence Foundation
     depends_on: []
     owner: lead
-    status: todo
+    status: review
     acceptance:
       - Read docs/assessment/PHASE_5A_HANDOFF.md before editing
       - Existing URLs, MCP contracts, finance, rubric weights, and the 85 gate stay unchanged
@@ -267,10 +851,19 @@ tasks:
       - Unsafe URLs are rejected before fetch
       - bash scripts/verify-native.sh passes
       - No deploy, no live billing, and no unrestricted catalog backfill
-    blockers: []
+    evidence:
+      - docs/assessment/PHASE_5A_CATALOG_AUDIT.md
+      - docs/assessment/PHASE_5A_RESULTS.md
+      - data/intelligence/pilot/
+      - data/intelligence/matching/
+      - scripts/test-intelligence-foundation.js
+    blockers:
+      - Human review is required before done
     notes: >
-      Not started. Do not begin with a database rewrite. The proposed schema is in
-      docs/assessment/VENDOR_INTELLIGENCE_REVIEW.md. Human review is required before done.
+      Implemented on cursor/phase-5a-intelligence-34b4 from main 3e389a6.
+      25 published catalog rows were enriched. Live submission files were unavailable.
+      Independent 95 percent accuracy is not claimed. bash scripts/verify-native.sh passed.
+      LIVE_BILLING stays off.
 
   - id: ASSESS-P1
     title: Free preview, premium report, sandbox $49 entitlement

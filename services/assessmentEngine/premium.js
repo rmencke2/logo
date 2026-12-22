@@ -4,6 +4,7 @@ const { runAssessment } = require('./pipeline');
 const { loadRegistry, loadPrompt } = require('./promptRegistry');
 const { validateWorkflows, validatePlans, interpretEvaluation } = require('./schemas');
 const { checkReport } = require('./quality');
+const { renderHtml } = require('./html');
 const { completionCeilingUsd, roundUsd } = require('./pricing');
 const { commercialTerms } = require('./finance');
 const { researchOpportunity } = require('./research');
@@ -15,6 +16,15 @@ const { reconcileRecommendation, alignNarrative, narrativeConflicts, explainReco
 const { reviewRecommendations, applyAdvisory } = require('./advisoryReview');
 const { writeCheckpoint, readCheckpoint, reusable, hash } = require('./checkpoints');
 const { loadResearchFixture } = require('./researchFixture');
+const { lookupStoredIntelligence, mergeResearch, needsLiveResearch } = require('../intelligence/lookup');
+const {
+  annotateOpportunity,
+  buildIntelligencePacket,
+  enrichAssessmentIntelligence,
+  candidateSlugsFromPacket,
+  applyMatchConstraints,
+  assetsFor,
+} = require('./intelligenceIntegration');
 
 const INPUT_ALLOWANCE_USD = 0.25;
 
@@ -42,7 +52,10 @@ function labeled(prefix, value) {
 }
 
 function titleFor(report, id) {
-  return report.opportunities.find((item) => item.id === id)?.title || id;
+  const item = (report.opportunities || []).find((entry) => entry.id === id);
+  if (!item) return id;
+  if (item.kind && item.kind !== 'confirmed') return `Hypothesis, not a confirmed customer fact: ${item.title}`;
+  return item.title;
 }
 
 function labelUnknownPrices(report, dropped) {
@@ -95,9 +108,11 @@ function composeMarkdown(report, prose) {
   lines.push('## Opportunities');
   lines.push('');
   for (const item of report.opportunities) {
-    lines.push(`### ${item.title}`);
+    lines.push(`### ${item.kind && item.kind !== 'confirmed' ? `Hypothesis, not a confirmed customer fact: ${item.title}` : item.title}`);
     lines.push('');
-    lines.push(item.hypothesis || '');
+    const hypothesis = item.hypothesis || '';
+    const labeled = /hypothesis, not a confirmed customer fact|did not confirm/i.test(hypothesis);
+    lines.push(item.kind && item.kind !== 'confirmed' && !labeled ? `Hypothesis, not a confirmed customer fact: ${hypothesis}` : hypothesis);
     if (item.problem) lines.push(item.problem);
     if (item.proposal) lines.push(item.proposal);
     if (item.oversight) lines.push(item.oversight);
@@ -111,6 +126,7 @@ function composeMarkdown(report, prose) {
     lines.push(design.canonical?.next_action || `Recommended path: ${design.recommended || 'none'}.`);
     lines.push('');
   }
+  appendOpportunityBriefs(lines, report);
   lines.push('## Workflow');
   lines.push('');
   lines.push(prose.workflow || '');
@@ -232,6 +248,82 @@ function composeMarkdown(report, prose) {
   }
   lines.push('');
   return lines.join('\n');
+}
+
+function appendOpportunityBriefs(lines, report) {
+  const rows = report.intelligence?.rows || [];
+  if (!rows.length) return;
+  lines.push('## Opportunity briefs');
+  lines.push('');
+  for (const id of report.priority_ids || []) {
+    const opportunity = (report.opportunities || []).find((item) => item.id === id);
+    const row = rows.find((item) => item.opportunity_id === id);
+    const design = (report.designs || []).find((item) => item.opportunity_id === id);
+    const plan = (report.plans || []).find((item) => item.opportunity_id === id);
+    const finance = (report.finance || []).find((item) => item.opportunity_id === id);
+    const graph = (report.workflows || []).find((item) => item.id === id);
+    if (!opportunity || !row) continue;
+    lines.push(`### ${opportunity.kind && opportunity.kind !== 'confirmed' ? `Hypothesis, not a confirmed customer fact: ${opportunity.title}` : opportunity.title}`);
+    lines.push('');
+    const hypothesis = opportunity.hypothesis || opportunity.title;
+    const labeled = /hypothesis, not a confirmed customer fact|did not confirm/i.test(hypothesis || '');
+    const problem = opportunity.kind && opportunity.kind !== 'confirmed'
+      ? (labeled ? hypothesis : `Hypothesis, not a confirmed customer fact: ${hypothesis}`)
+      : (opportunity.problem || opportunity.hypothesis || 'The customer described this workflow.');
+    lines.push(`Customer problem: ${problem}`);
+    lines.push(`Recommended path: ${design?.canonical?.next_action || design?.recommended || 'No canonical recommendation yet.'}`);
+    const alternatives = (row.match?.candidates || []).filter((item) => item.slug !== 'manual-process').slice(0, 4);
+    if (alternatives.length) {
+      lines.push('Suitability from stored evidence:');
+      for (const item of alternatives) {
+        const supported = (item.mandatory_supported || []).join(', ') || 'none verified';
+        const unknown = (item.mandatory_unknown || []).join(', ') || 'none';
+        const availability = item.availability === 'not_public' ? ' Not available for public use; do not send it customer data.' : '';
+        lines.push(`- ${item.name}: ${item.recommendation}. Supported: ${supported}. Unknown: ${unknown}.${availability}`);
+      }
+    } else {
+      lines.push('No stored product currently has documentation support for the mandatory capabilities.');
+    }
+    if ((row.match?.mandatory_gaps || []).length) {
+      lines.push(`Mandatory capability gaps: ${row.match.mandatory_gaps.join(', ')}.`);
+    }
+    lines.push('Process safeguard: a person approves every post, send, refund, or ledger write.');
+    const discovered = row.discovery?.discovered || [];
+    if (discovered.length) {
+      lines.push(`Candidates researched beyond the current stack: ${discovered.map((item) => item.name).join(', ')}. None is selected by listing status or enrichment depth.`);
+      for (const item of discovered.filter((entry) => entry.availability === 'not_public')) {
+        lines.push(`${item.name}: Not available for public use; do not send it customer data.`);
+      }
+    }
+    if (graph?.current_process) lines.push(`Current process: ${graph.current_process}`);
+    if (row.implementation_pattern) {
+      lines.push(`Proposed process: ${(row.implementation_pattern.steps || []).join(' → ')}.`);
+      lines.push(`Human approval: ${row.implementation_pattern.human_approval}`);
+    }
+    if (plan) {
+      lines.push(`Implementation effort: ${plan.horizon_days} days, owned by ${plan.role}.`);
+      lines.push('Implementation steps:');
+      for (const step of plan.steps || []) lines.push(`- ${step}`);
+    }
+    lines.push('Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.');
+    const terms = finance?.commercial;
+    if (terms) {
+      lines.push(`Costs: monthly software ${terms.incremental_monthly_software_usd == null ? 'unknown' : `$${terms.incremental_monthly_software_usd}`}; setup ${terms.one_time_setup_usd == null ? 'unpublished' : `$${terms.one_time_setup_usd}`}. Unknown prices stay unknown.`);
+      lines.push(`Financial scenarios use deterministic capacity figures. Realizable cash savings: ${terms.realizable_cash_savings_usd == null ? 'not established' : `$${terms.realizable_cash_savings_usd}`}.`);
+    }
+    if (plan?.acceptance) {
+      lines.push('Pilot success criteria:');
+      for (const item of plan.acceptance) lines.push(`- ${item}`);
+    }
+    const next = String(design?.canonical?.next_action || 'Confirm the missing customer facts before buying software.');
+    lines.push(`Immediate next action: ${next.split(' Why not the other paths:')[0]}`);
+    for (const asset of assetsFor(row.implementation_pattern, report.profile)) {
+      lines.push(`${asset.title}:`);
+      if (asset.text) lines.push(asset.text);
+      for (const item of asset.items || []) lines.push(`- ${item}`);
+    }
+    lines.push('');
+  }
 }
 
 function profileNameFor(stage) {
@@ -429,6 +521,7 @@ async function runPremiumAssessment(input, options = {}) {
       scenarios: item.pools[0]?.scenarios || [],
       commercial: item.commercial || null,
     }));
+    profilePacket.intelligence = report.intelligence || null;
   }
 
   function adoptProposals(raw) {
@@ -609,6 +702,11 @@ async function runPremiumAssessment(input, options = {}) {
       if (Array.isArray(options.resumeSnapshot.finance) && options.resumeSnapshot.finance.length) {
         report.finance = options.resumeSnapshot.finance;
       }
+      report.opportunities = (report.opportunities || []).map((item) => annotateOpportunity(item, report.profile));
+      report.intelligence = options.resumeSnapshot.intelligence || buildIntelligencePacket(
+        report.profile,
+        report.priority_ids.map((id) => report.opportunities.find((item) => item.id === id)).filter(Boolean),
+      );
       manifest.resumed = ['business-analysis', 'opportunity-discovery', 'external-research'];
       manifest.research_actions = [{
         action: 'external_research',
@@ -634,16 +732,23 @@ async function runPremiumAssessment(input, options = {}) {
         });
         continue;
       }
-      if (item.problem) target.problem = String(item.problem);
+      if (item.problem) {
+        const problem = String(item.problem);
+        target.problem = target.kind && target.kind !== 'confirmed' && !/hypothesis|not a confirmed|did not confirm/i.test(problem)
+          ? `Hypothesis, not a confirmed customer fact: ${problem}`
+          : problem;
+      }
       if (item.proposal) target.proposal = String(item.proposal);
       if (item.oversight) target.oversight = String(item.oversight);
     }
     adoptProposals((discovered?.opportunities || []).filter((item) => !item?.id || item.profile_facts || item.claims || item.relevance || item.objective));
     remember('opportunity-discovery', report.proposals, 'passed');
+    report.opportunities = report.opportunities.map((item) => annotateOpportunity(item, report.profile));
     manifest.research_actions = [];
     report.generation_state = 'awaiting_research';
     if (options.researchFixture) {
       const startedResearch = Date.now();
+      report.intelligence = buildIntelligencePacket(report.profile, report.priority_ids.map((id) => report.opportunities.find((item) => item.id === id)).filter(Boolean));
       report.external_research = loadResearchFixture(options.researchFixture);
       manifest.research_actions.push({
         action: 'external_research',
@@ -663,15 +768,38 @@ async function runPremiumAssessment(input, options = {}) {
         .filter(Boolean);
       const startedResearch = Date.now();
       try {
-        report.external_research = await investigatePriority(targets, report.profile, {
-          search: options.vendorSearch,
-          fetchPage: options.vendorFetch,
+        const timeoutMs = options.researchTimeoutMs || 20000;
+        const enriched = await enrichAssessmentIntelligence(report.profile, targets, {
+          assessmentId: options.assessmentId || report.profile.id || 'assessment',
+          timeoutMs,
+          allow_hosted: options.allow_hosted === true,
+          maxNewProducts: 4,
         });
+        report.intelligence = enriched.packet;
+        report.intelligence_enrichment = enriched.enrichment;
+        const annotatedTargets = targets.map((item) => {
+          const row = (report.intelligence.rows || []).find((entry) => entry.opportunity_id === item.id);
+          return { ...item, capability_questions: row?.capability_questions || [] };
+        });
+        const stored = lookupStoredIntelligence(report.profile, annotatedTargets, {
+          adaptiveGaps: true,
+          candidateSlugs: candidateSlugsFromPacket(report.intelligence),
+        });
+        const live = needsLiveResearch(stored)
+          ? await investigatePriority(annotatedTargets, report.profile, {
+            search: options.vendorSearch,
+            fetchPage: options.vendorFetch,
+          })
+          : [];
+        report.external_research = mergeResearch(stored, live);
         const outcomes = report.external_research.flatMap((bundle) => bundle.outcomes || []);
         manifest.research_actions.push({
           action: 'external_research',
           ok: true,
           pages: report.external_research.reduce((sum, bundle) => sum + (bundle.pages || []).length, 0),
+          intelligence_reused: enriched.enrichment.reused,
+          intelligence_researched: enriched.enrichment.researched,
+          enrichment_latency_ms: enriched.enrichment.latency_ms,
           failures: outcomes.filter((item) => item.failure).reduce((counts, item) => {
             counts[item.failure] = (counts[item.failure] || 0) + 1;
             return counts;
@@ -681,6 +809,7 @@ async function runPremiumAssessment(input, options = {}) {
         });
       } catch (error) {
         report.external_research = [];
+        report.intelligence = buildIntelligencePacket(report.profile, targets);
         manifest.research_actions.push({ action: 'external_research', ok: false, reason: error.message, billed: false });
       }
       remember('external-research', report.external_research, 'passed', {
@@ -688,6 +817,7 @@ async function runPremiumAssessment(input, options = {}) {
         latency_ms: manifest.research_actions.at(-1)?.latency_ms || null,
       });
     } else {
+      report.intelligence = buildIntelligencePacket(report.profile, report.priority_ids.map((id) => report.opportunities.find((item) => item.id === id)).filter(Boolean));
       report.external_research = [];
       manifest.research_actions.push({ action: 'external_research', ok: true, skipped: 'not_live', billed: false });
     }
@@ -703,7 +833,15 @@ async function runPremiumAssessment(input, options = {}) {
     const records = report.designs.map((item) => {
       const proposal = (research?.recommendations || []).find((entry) => entry.opportunity_id === item.opportunity_id);
       const evidence = (report.external_research || []).find((entry) => entry.opportunity_id === item.opportunity_id);
+      const opportunity = (report.opportunities || []).find((entry) => entry.id === item.opportunity_id);
+      const packetRow = (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id);
+      item.mandatory_capabilities = opportunity?.mandatory_capabilities || item.mandatory_capabilities || [];
+      item.candidate_names = [
+        ...(packetRow?.discovery?.discovered || []).map((entry) => entry.name || entry.slug),
+        ...(item.alternatives || []).map((entry) => entry.name || entry),
+      ].filter(Boolean);
       const record = reconcileRecommendation(item, proposal, evidence, retain, report.profile);
+      applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === item.opportunity_id), report.profile);
       item.canonical = record;
       item.recommended = record.path;
       return record;
@@ -736,6 +874,7 @@ async function runPremiumAssessment(input, options = {}) {
     applyAdvisory(records, report.advisory_review);
     for (const record of records) {
       if (record.advisory_changed) explainRecommendation(record, report.profile);
+      applyMatchConstraints(record, (report.intelligence?.rows || []).find((row) => row.opportunity_id === record.opportunity_id), report.profile);
     }
     for (const design of report.designs) {
       const record = records.find((item) => item.opportunity_id === design.opportunity_id);
@@ -816,7 +955,7 @@ async function runPremiumAssessment(input, options = {}) {
     report.methodology.prompts = manifest.prompts;
     const conflicts = narrativeConflicts(report.markdown, report.recommendations || []);
     manifest.recommendation_conflicts = conflicts;
-    const quality = checkReport(report);
+    const quality = checkReport(report, { renderedText: renderHtml(report) });
     if (conflicts.length) {
       quality.acceptable = false;
       quality.failures.push(...conflicts);

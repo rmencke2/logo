@@ -1,0 +1,838 @@
+{
+  "listing_slug": "gmail",
+  "product": {
+    "id": "gmail",
+    "name": "Gmail",
+    "protocol": "mcp"
+  },
+  "vendor": {
+    "id": "gmail",
+    "name": "Gmail",
+    "host": "developers.google.com"
+  },
+  "protocol": "mcp",
+  "tier": 2,
+  "generated_at": "2026-12-19T09:54:40.463Z",
+  "commercial_overview": {
+    "pricing_status": "unknown",
+    "plans": []
+  },
+  "business_capability_matrix": [
+    {
+      "capability_ids": [
+        "draft_email"
+      ],
+      "text": "Documentation mentions draft email.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "excerpt": "&lt;/h1&gt;&lt;p&gt;Just a reminder about our &lt;b&gt;meeting tomorrow&lt;/b&gt; at 10 AM.&lt;/p&gt;&lt;p&gt;Best regards&lt;/p&gt;&lt;/body&gt;&lt;/html&gt; \" } 2. Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments . { \"to\" : [ \" recipient@example.com \" ], \"subject\" : \" Draft Report \" , \"body\" : \" Here's the draft report f",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "send_email"
+      ],
+      "text": "Documentation mentions send email.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "excerpt": "t accessible, such as containerized applications or cloud servers. Available Tools The server provides the following tools that can be used through Claude Desktop: 1. Send Email ( send_email ) Sends a new email immediately. Supports plain text, HTML, or multipart emails with optional file attachments . Basic Email: { \"to\" : [ \" recipient@example.com \" ], \"subject\" : \"",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "read_email"
+      ],
+      "text": "Documentation mentions read email.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "excerpt": "local filesystem Support for HTML emails and multipart messages with both HTML and plain text versions Full support for international characters in subject lines and email content Read email messages by ID with advanced MIME structure handling Enhanced attachment display showing filenames, types, sizes, and download IDs Search emails with various criteria (subject, se",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "draft_email"
+      ],
+      "text": "Documentation describes draft email.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "excerpt": "&lt;b&gt;meeting tomorrow&lt;/b&gt; at 10 AM.&lt;/p&gt;&lt;p&gt;Best regards&lt;/p&gt;&lt;/body&gt;&lt;/html&gt; \" } 2. Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments . { \"to\" : [ \" recipient@example.co",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "read_email"
+      ],
+      "text": "Documentation describes read email.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "excerpt": "ges with both HTML and plain text versions Full support for international characters in subject lines and email content Read email messages by ID with advanced MIME structure handling Enhanced attachment display showing filenames, types, sizes, and d",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Google's Gmail MCP server supports searching threads, retrieving messages and drafts, and listing labels and filters.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "excerpt": "**Read data**: Search threads, retrieve messages and drafts, and list labels and filters.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Google's Gmail MCP server supports sending, replying to, and forwarding email; creating and updating drafts; managing labels and filters; and moving messages or threads to and from Trash or Spam.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "excerpt": "**Take action**: Send, reply to, and forward emails, create and update drafts, manage labels and filters, and move messages or threads to and from Trash or Spam.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Google's Gmail MCP server uses OAuth 2.0 for authentication and authorization.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "excerpt": "The Gmail MCP server uses OAuth 2.0 for authentication and authorization.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "The Gmail REST API provides mailbox access and programmatic email sending.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides",
+      "excerpt": "The Gmail API is a RESTful API that lets you access Gmail mailboxes and send mail.",
+      "scope": "product"
+    }
+  ],
+  "technical_capability_matrix": [
+    {
+      "text": "search_messages: Search inbox messages",
+      "capability_ids": [
+        "search_email",
+        "search_messages"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "send_email: Compose and send email",
+      "capability_ids": [
+        "send_email"
+      ],
+      "consequential": true,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "read_thread: Read an email thread",
+      "capability_ids": [
+        "read_email"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions human approval.",
+      "capability_ids": [
+        "human_approval"
+      ],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions draft email.",
+      "capability_ids": [
+        "draft_email"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions send email.",
+      "capability_ids": [
+        "send_email"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions read email.",
+      "capability_ids": [
+        "read_email"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation names the operation send_email.",
+      "capability_ids": [
+        "send_email"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes human approval.",
+      "capability_ids": [
+        "human_approval"
+      ],
+      "consequential": false,
+      "verification_status": "unverified",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes draft email.",
+      "capability_ids": [
+        "draft_email"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes read email.",
+      "capability_ids": [
+        "read_email"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "The third-party Gmail AutoAuth MCP Server documents send_email as a tool that sends a new email immediately.",
+      "capability_ids": [
+        "send_email"
+      ],
+      "consequential": true,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "The third-party Gmail AutoAuth MCP Server documents draft_email as a tool that creates an unsent draft.",
+      "capability_ids": [
+        "draft_email"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "The third-party Gmail AutoAuth MCP Server documents read_email as a tool that retrieves a specific message by ID.",
+      "capability_ids": [
+        "read_email"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "The third-party Gmail AutoAuth MCP Server documents search_emails as a tool that uses Gmail search syntax.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Official MCP documentation describes server-driven human-in-the-loop approvals through form elicitation.",
+      "capability_ids": [
+        "human_approval"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "scope": "mcp"
+    }
+  ],
+  "supported_integrations": [
+    {
+      "text": "Google documents Google Antigravity and Claude as hosts for its Gmail MCP server.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "Gmail API mailbox change notifications integrate with Google Cloud Pub/Sub.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "mcp_and_webmcp_operations": [
+    {
+      "text": "search_messages: Search inbox messages",
+      "capability_ids": [
+        "search_email",
+        "search_messages"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "scope": "mcp"
+    },
+    {
+      "text": "send_email: Compose and send email",
+      "capability_ids": [
+        "send_email"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "scope": "mcp"
+    },
+    {
+      "text": "read_thread: Read an email thread",
+      "capability_ids": [
+        "read_email"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "scope": "mcp"
+    },
+    {
+      "text": "Documentation names the operation send_email.",
+      "capability_ids": [
+        "send_email"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "mcp"
+    },
+    {
+      "text": "The third-party Gmail AutoAuth MCP Server documents send_email as a tool that sends a new email immediately.",
+      "capability_ids": [
+        "send_email"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "The third-party Gmail AutoAuth MCP Server documents draft_email as a tool that creates an unsent draft.",
+      "capability_ids": [
+        "draft_email"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "The third-party Gmail AutoAuth MCP Server documents read_email as a tool that retrieves a specific message by ID.",
+      "capability_ids": [
+        "read_email"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "The third-party Gmail AutoAuth MCP Server documents search_emails as a tool that uses Gmail search syntax.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "scope": "product"
+    },
+    {
+      "text": "Official MCP documentation describes server-driven human-in-the-loop approvals through form elicitation.",
+      "capability_ids": [
+        "human_approval"
+      ],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "scope": "mcp"
+    }
+  ],
+  "pricing_and_licensing": [],
+  "implementation_requirements": [
+    {
+      "text": "Google's Gmail MCP server uses OAuth 2.0 for authentication and authorization.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "excerpt": "The Gmail MCP server uses OAuth 2.0 for authentication and authorization.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "Google's Gmail MCP setup guide identifies the Gmail basic settings scope as required only for the create_filter tool.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "excerpt": "`https://www.googleapis.com/auth/gmail.settings.basic`. Required only when calling [`create_filter`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_filter.md.txt).",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "security_and_limitations": [
+    {
+      "text": "Google's Gmail MCP server inherits the user's permissions and data governance controls.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "excerpt": "Inherit the same permissions and data governance controls as the user.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "The owner archived the third-party Gmail AutoAuth MCP Server repository on March 3, 2026; it is read-only.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "excerpt": "This repository was archived by the owner on Mar 3, 2026. It is now read-only.",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "claim_id": "83a435e6f5b2814d",
+      "kind": "capability",
+      "text": "Documentation mentions draft email.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:45:16.031Z",
+      "excerpt": "&lt;/h1&gt;&lt;p&gt;Just a reminder about our &lt;b&gt;meeting tomorrow&lt;/b&gt; at 10 AM.&lt;/p&gt;&lt;p&gt;Best regards&lt;/p&gt;&lt;/body&gt;&lt;/html&gt; \" } 2. Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments . { \"to\" : [ \" recipient@example.com \" ], \"subject\" : \" Draft Report \" , \"body\" : \" Here's the draft report f",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "a5317c0f24229889",
+      "kind": "capability",
+      "text": "Documentation mentions send email.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:45:16.031Z",
+      "excerpt": "t accessible, such as containerized applications or cloud servers. Available Tools The server provides the following tools that can be used through Claude Desktop: 1. Send Email ( send_email ) Sends a new email immediately. Supports plain text, HTML, or multipart emails with optional file attachments . Basic Email: { \"to\" : [ \" recipient@example.com \" ], \"subject\" : \"",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "54e5900748c31e1b",
+      "kind": "capability",
+      "text": "Documentation mentions read email.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:45:16.031Z",
+      "excerpt": "local filesystem Support for HTML emails and multipart messages with both HTML and plain text versions Full support for international characters in subject lines and email content Read email messages by ID with advanced MIME structure handling Enhanced attachment display showing filenames, types, sizes, and download IDs Search emails with various criteria (subject, se",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "b1ae2b98769eda0f",
+      "kind": "operation",
+      "text": "Documentation names the operation send_email.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:45:16.031Z",
+      "excerpt": "t accessible, such as containerized applications or cloud servers. Available Tools The server provides the following tools that can be used through Claude Desktop: 1. Send Email ( send_email ) Sends a new email immediately. Supports plain text, HTML, or multipart emails with optional file attachments . Basic Email: { \"to\" : [ \" recipient@example.com \" ], \"subject\" : \"",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "5e8983e585de72fd",
+      "kind": "capability",
+      "text": "Documentation describes draft email.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:45:16.031Z",
+      "excerpt": "&lt;b&gt;meeting tomorrow&lt;/b&gt; at 10 AM.&lt;/p&gt;&lt;p&gt;Best regards&lt;/p&gt;&lt;/body&gt;&lt;/html&gt; \" } 2. Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments . { \"to\" : [ \" recipient@example.co",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "abf6744b5c51f7bb",
+      "kind": "capability",
+      "text": "Documentation describes read email.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:45:16.031Z",
+      "excerpt": "ges with both HTML and plain text versions Full support for international characters in subject lines and email content Read email messages by ID with advanced MIME structure handling Enhanced attachment display showing filenames, types, sizes, and d",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "17509c9bbf8efaec",
+      "kind": "identity",
+      "text": "Google offers a remote Gmail MCP server that lets AI agents interact with Gmail data.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "Gmail offers a remote [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction) server that allows AI agents to securely interact with Gmail data.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "638fff05e9e183a4",
+      "kind": "capability",
+      "text": "Google's Gmail MCP server supports searching threads, retrieving messages and drafts, and listing labels and filters.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "**Read data**: Search threads, retrieve messages and drafts, and list labels and filters.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This describes supported actions, not exact MCP tool names or inbox-only search."
+    },
+    {
+      "claim_id": "f8c09d0a8b61d3fc",
+      "kind": "capability",
+      "text": "Google's Gmail MCP server supports sending, replying to, and forwarding email; creating and updating drafts; managing labels and filters; and moving messages or threads to and from Trash or Spam.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "**Take action**: Send, reply to, and forward emails, create and update drafts, manage labels and filters, and move messages or threads to and from Trash or Spam.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This describes supported actions, not exact MCP tool names."
+    },
+    {
+      "claim_id": "0b57619fb582fff9",
+      "kind": "security",
+      "text": "Google's Gmail MCP server inherits the user's permissions and data governance controls.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "Inherit the same permissions and data governance controls as the user.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "f170f93dc3d3d276",
+      "kind": "implementation",
+      "text": "Google's Gmail MCP server uses OAuth 2.0 for authentication and authorization.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "The Gmail MCP server uses OAuth 2.0 for authentication and authorization.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "1012c5be26ca4d4b",
+      "kind": "permission",
+      "text": "Google's Gmail MCP setup guide identifies the Gmail basic settings scope as required only for the create_filter tool.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "`https://www.googleapis.com/auth/gmail.settings.basic`. Required only when calling [`create_filter`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_filter.md.txt).",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Applies to the Gmail MCP server."
+    },
+    {
+      "claim_id": "0d4656f862628628",
+      "kind": "integration",
+      "text": "Google documents Google Antigravity and Claude as hosts for its Gmail MCP server.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "By configuring the Gmail MCP server, you enable AI applications like Google Antigravity and Claude to perform actions in Gmail.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Requires Gmail MCP server configuration."
+    },
+    {
+      "claim_id": "acedfb94d2692425",
+      "kind": "segment",
+      "text": "Personal mode onboarding creates a single-account OAuth client without app verification or separate OAuth consent screen setup.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "Use **Personal mode onboarding** in the Google Cloud console to create an OAuth 2.0 client that works only for your Google Account and doesn't require app verification or separate OAuth consent screen setup:",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "The OAuth client works only for the user's own Google Account."
+    },
+    {
+      "claim_id": "bb29bca8afed8dcf",
+      "kind": "capability",
+      "text": "The Gmail REST API provides mailbox access and programmatic email sending.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "The Gmail API is a RESTful API that lets you access Gmail mailboxes and send mail.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This is a Gmail REST API capability, not an MCP tool definition."
+    },
+    {
+      "claim_id": "323c9a78909d31a1",
+      "kind": "integration",
+      "text": "Gmail API mailbox change notifications integrate with Google Cloud Pub/Sub.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "A server-side notification system integrating with Google Cloud Pub/Sub. Applications can \"watch\" a mailbox, and the Gmail API sends automatic webhooks or alerts whenever a change occurs (such as a new email arriving).",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Documented for the Gmail API, not for MCP."
+    },
+    {
+      "claim_id": "d4de4e2d7b41ac34",
+      "kind": "operation",
+      "text": "The third-party Gmail AutoAuth MCP Server documents send_email as a tool that sends a new email immediately.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "Send Email ( send_email ) Sends a new email immediately. Supports plain text, HTML, or multipart emails with optional file attachments .",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This is an archived third-party implementation, not Google's remote Gmail MCP server."
+    },
+    {
+      "claim_id": "82fffc40858b8fb5",
+      "kind": "operation",
+      "text": "The third-party Gmail AutoAuth MCP Server documents draft_email as a tool that creates an unsent draft.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments .",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This is an archived third-party implementation, not Google's remote Gmail MCP server."
+    },
+    {
+      "claim_id": "fe9177906363163d",
+      "kind": "operation",
+      "text": "The third-party Gmail AutoAuth MCP Server documents read_email as a tool that retrieves a specific message by ID.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "Read Email ( read_email ) Retrieves the content of a specific email by its ID.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This is a message-level tool in an archived third-party implementation, not a thread-reading tool on Google's remote Gmail MCP server."
+    },
+    {
+      "claim_id": "37b82af42fa77e7c",
+      "kind": "operation",
+      "text": "The third-party Gmail AutoAuth MCP Server documents search_emails as a tool that uses Gmail search syntax.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "Search Emails ( search_emails ) Searches for emails using Gmail search syntax.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This is an archived third-party implementation. The documented name is search_emails, not search_messages."
+    },
+    {
+      "claim_id": "9c7b2f69c9b72969",
+      "kind": "limitation",
+      "text": "The owner archived the third-party Gmail AutoAuth MCP Server repository on March 3, 2026; it is read-only.",
+      "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:46:53.494Z",
+      "excerpt": "This repository was archived by the owner on Mar 3, 2026. It is now read-only.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "The archive applies to the third-party GitHub repository, not Google's Gmail MCP server."
+    },
+    {
+      "claim_id": "2f391e143b4bbc2e",
+      "kind": "capability",
+      "text": "Official MCP documentation describes server-driven human-in-the-loop approvals through form elicitation.",
+      "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:45:15.982Z",
+      "excerpt": "Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    }
+  ],
+  "unknown_or_unresolved": [
+    "The supplied pages do not establish whether Google's Gmail MCP server exposes tools named search_messages, read_thread, or send_email. The send_email name is documented only for the third-party server in these excerpts.",
+    "The supplied pages do not establish a built-in human approval workflow for Gmail MCP actions. OAuth consent and unsent drafts do not establish per-action approval.",
+    "Gmail MCP pricing, billing terms, plan eligibility, and geographic availability are not documented in the supplied pages.",
+    "pricing_status:not_documented",
+    "1 extracted claims failed evidence validation.",
+    "No applicable commercial plan was verified from retrieved pages.",
+    "No published commercial plan was verified from retrieved pages."
+  ],
+  "sources": [
+    {
+      "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+      "retrieved_at": "2026-12-19T09:45:15.982Z",
+      "bytes": 34312,
+      "role": "api",
+      "excerpt": "> Documentation index: https://developers.google.com/workspace/gmail/llms.txt\n\nGmail offers a remote\n[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction)\nserver that allows AI agents to securely interact with Gmail\ndata. By configuring the Gmail MCP server, you enable AI\napplications like Google Antigravity and Claude to perform actions in\nGmail.\n\nThe Gmail MCP server provides a standardized way for AI agents\nto:\n\n- **Read data**: Search threads, retrieve messages and dra"
+    },
+    {
+      "url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+      "retrieved_at": "2026-12-19T09:45:16.031Z",
+      "bytes": 470733,
+      "role": "documentation",
+      "excerpt": "GitHub - GongRzhe/Gmail-MCP-Server: A Model Context Protocol (MCP) server for Gmail integration in Claude Desktop with auto authentication support. This server enables AI assistants to manage Gmail through natural language interactions. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship Actions CI/CD and automation Code Quality Quality analysis, f"
+    },
+    {
+      "url": "https://developers.google.com/workspace/gmail/api/guides",
+      "retrieved_at": "2026-12-19T09:45:16.331Z",
+      "bytes": 5427,
+      "role": "api",
+      "excerpt": "# Gmail API overview\n\nThe Gmail API is a RESTful API that lets you access Gmail\nmailboxes and send mail. For most web applications, the Gmail API is\nthe best choice for authorized access to a user's Gmail data and\nis suitable for various applications, such as:\n\n- Read-only mail extraction, indexing, and backup\n- Automated or programmatic message sending\n- Email account migration\n- Email organization including filtering and sorting of messages\n- Standardization of email signatures across an organ"
+    },
+    {
+      "url": "https://developers.google.com/workspace/docs",
+      "retrieved_at": "2026-12-19T09:45:17.402Z",
+      "bytes": 2209,
+      "role": "documentation",
+      "excerpt": "![](https://www.gstatic.com/images/branding/productlogos/docs_2026/v2/web-64dp/logo_docs_2026_color_2x_web_64dp.png)\n\n## Develop Google Docs solutions.\n\n### Enhance the Google Docs experience\n\nInsert interactive content, powered by your account data or an external service, with **add-ons** .\n\n- Add an interface to automate your custom style guide checks in Docs.\n- Build customized workflow improvements.\n- Connect users' Docs with a third-party service.\n[View documentation](http://developers.goog"
+    }
+  ],
+  "fetch_failures": [
+    {
+      "url": "https://developers.google.com/llms.txt",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://smithery.ai/llms.txt",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://smithery.ai/servers/gmail",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/GongRzhe/Gmail-MCP-Server/main/README.md",
+      "reason": "script_or_css_shell",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "script_or_css_shell"
+      }
+    },
+    {
+      "url": "https://raw.githubusercontent.com/GongRzhe/Gmail-MCP-Server/master/README.md",
+      "reason": "script_or_css_shell",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "script_or_css_shell"
+      }
+    },
+    {
+      "url": "https://developers.google.com/pricing",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://smithery.ai/pricing",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://smithery.ai/docs",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_27_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_13_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_36_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_25_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_34_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_6_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_14_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    },
+    {
+      "url": "https://developers.google.com/sitemap_9_of_40.xml",
+      "reason": 23,
+      "detail": "The operation was aborted due to timeout",
+      "classification": {
+        "status": "extraction_failure",
+        "reason": 23
+      }
+    }
+  ],
+  "model_cost_usd": 0.0469
+}

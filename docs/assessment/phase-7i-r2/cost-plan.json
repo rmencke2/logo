@@ -1,0 +1,99 @@
+{
+ "label": "PLANNING ONLY. Unverified saved list prices, request sizes of the exposed cases, and a guessed output length. Not an approval and not a quote.",
+ "initial_calls": {
+  "trial_one_pass": 9,
+  "primary": 60,
+  "more_runs_of_ten_cases": 20,
+  "paraphrases": 20,
+  "changed_facts": 20
+ },
+ "assumptions": {
+  "rates": "services/assessmentEngine/pricing.js, not verified",
+  "largest_request_bytes": 11317,
+  "typical_request_bytes": 10027,
+  "reserved_output_tokens": 6000,
+  "expected_output_tokens": 2500,
+  "expected_bytes_per_token": 4,
+  "retries_per_call": 1
+ },
+ "models": {
+  "gpt-6.2-sol": {
+   "worst_per_attempt_usd": 0.093293,
+   "worst_input_part_usd": 0.033303,
+   "expected_per_attempt_usd": 0.030014,
+   "plans": {
+    "holdout only": {
+     "initial_calls": 120,
+     "attempts_if_all_are_retried": 240,
+     "expected_usd": 3.6,
+     "worst_no_retries_usd": 11.2,
+     "worst_all_retried_usd": 22.39
+    },
+    "holdout and one trial pass": {
+     "initial_calls": 129,
+     "attempts_if_all_are_retried": 258,
+     "expected_usd": 3.87,
+     "worst_no_retries_usd": 12.03,
+     "worst_all_retried_usd": 24.07
+    },
+    "holdout and two trial passes": {
+     "initial_calls": 138,
+     "attempts_if_all_are_retried": 276,
+     "expected_usd": 4.14,
+     "worst_no_retries_usd": 12.87,
+     "worst_all_retried_usd": 25.75
+    }
+   },
+   "proposed_15_usd_and_216_attempts": [
+    "the plan may need 240 attempts and 216 are approved",
+    "the plan may cost $22.39 and $15.00 is approved",
+    "one decision may cost $0.1866 and $0.1 is approved"
+   ],
+   "retries_that_fit_15_usd_after_120_calls": 40,
+   "saved_if_policy_settles": {
+    "3 decisions": 0.56,
+    "6 decisions": 1.12,
+    "12 decisions": 2.24
+   }
+  },
+  "gpt-6.3-astra": {
+   "worst_per_attempt_usd": 0.37317,
+   "worst_input_part_usd": 0.13321,
+   "expected_per_attempt_usd": 0.120054,
+   "plans": {
+    "holdout only": {
+     "initial_calls": 120,
+     "attempts_if_all_are_retried": 240,
+     "expected_usd": 14.41,
+     "worst_no_retries_usd": 44.78,
+     "worst_all_retried_usd": 89.56
+    },
+    "holdout and one trial pass": {
+     "initial_calls": 129,
+     "attempts_if_all_are_retried": 258,
+     "expected_usd": 15.49,
+     "worst_no_retries_usd": 48.14,
+     "worst_all_retried_usd": 96.28
+    },
+    "holdout and two trial passes": {
+     "initial_calls": 138,
+     "attempts_if_all_are_retried": 276,
+     "expected_usd": 16.57,
+     "worst_no_retries_usd": 51.5,
+     "worst_all_retried_usd": 102.99
+    }
+   },
+   "proposed_15_usd_and_216_attempts": [
+    "the plan may need 240 attempts and 216 are approved",
+    "the plan may cost $89.56 and $15.00 is approved",
+    "one decision may cost $0.7463 and $0.1 is approved"
+   ],
+   "retries_that_fit_15_usd_after_120_calls": 0,
+   "saved_if_policy_settles": {
+    "3 decisions": 2.24,
+    "6 decisions": 4.48,
+    "12 decisions": 8.96
+   }
+  }
+ }
+}

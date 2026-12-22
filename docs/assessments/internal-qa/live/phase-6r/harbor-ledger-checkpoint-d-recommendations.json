@@ -1,0 +1,461 @@
+[
+  {
+    "opportunity_id": "supplier-bills",
+    "path": "specialized_app",
+    "retain": [
+      "QuickBooks Online",
+      "Gmail",
+      "Google Drive"
+    ],
+    "new_software": [
+      {
+        "name": "AutoEntry",
+        "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+        "published_price": {
+          "amount": 13,
+          "unit": "month",
+          "quote": "$ 13 per month",
+          "status": "published_on_page",
+          "contractual": false
+        }
+      },
+      {
+        "name": "Dext",
+        "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+        "published_price": {
+          "amount": 25.21,
+          "unit": "month",
+          "quote": "$ 25.21 Per Month",
+          "status": "published_on_page",
+          "contractual": false
+        }
+      }
+    ],
+    "alternatives": [
+      "CorpusIQ",
+      "Zapier",
+      "n8n"
+    ],
+    "mandatory_capabilities": [
+      "extract_document_data",
+      "create_unpaid_supplier_bill",
+      "human_approval"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "Native QuickBooks Online receipt and bill upload with review",
+        "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/upload-receipts-bills-quickbooks-online/L862MmZHn_US_en_US"
+      },
+      {
+        "name": "Native QuickBooks Online email capture for receipts and bills",
+        "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/accounts-payable/email-receipts-bills-quickbooks-online/L7r2LAQ7C_US_en_US"
+      },
+      {
+        "name": "Upload invoices to AutoEntry | AutoEntry Help Center",
+        "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry"
+      },
+      {
+        "name": "Publish an invoice to accounting software | AutoEntry Help Center",
+        "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software"
+      },
+      {
+        "name": "AutoEntry review before publishing to accounting software",
+        "url": "https://help.autoentry.com/en/articles/1312943-publish-an-invoice-to-accounting-software"
+      }
+    ],
+    "specialist_candidates": [
+      {
+        "name": "AutoEntry",
+        "url": "https://help.autoentry.com/en/articles/1312931-upload-invoices-to-autoentry",
+        "published_price": {
+          "amount": 13,
+          "unit": "month",
+          "quote": "$ 13 per month",
+          "status": "published_on_page",
+          "contractual": false
+        }
+      },
+      {
+        "name": "Dext",
+        "url": "https://dext.com/us/business/product/integrate-with-accounting-software",
+        "published_price": {
+          "amount": 25.21,
+          "unit": "month",
+          "quote": "$ 25.21 Per Month",
+          "status": "published_on_page",
+          "contractual": false
+        }
+      }
+    ],
+    "conditions": [
+      "Confirm the current plan, the published price, and that a person still approves every result.",
+      "A named product stays conditional until documentation supports every mandatory capability.",
+      "Verify each unresolved mandatory capability on an official page before any software change."
+    ],
+    "reasons": [
+      "CorpusIQ has a fetched page and no verified price or write rule. It is not a purchase.",
+      "A fetched page names the product and describes the workflow."
+    ],
+    "confidence": "unverified_mandatory",
+    "unresolved": [
+      "Mandatory capabilities still unverified: extract_document_data, create_unpaid_supplier_bill, human_approval."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "A fetched page names the product and describes the workflow.",
+    "next_action": "Keep QuickBooks Online, Gmail, Google Drive. Next action: a conditional pilot of AutoEntry is allowed only after an official page verifies the unresolved mandatory capabilities. Do not buy, connect, or treat this as an unconditional implementation. A person still approves every result. Unresolved mandatory capabilities: extract_document_data, create_unpaid_supplier_bill. Verify each one on an official product page before any purchase or connection. Why not the other paths: A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "selected",
+        "reason": "An official page, not a pricing page or a blog, describes this product doing the workflow. The pilot stays conditional until every mandatory capability is verified."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Confirmed workflow: One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "Stated volume: about 80 bills a month",
+        "Stated hours per week: 6",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "extract_document_data",
+        "create_unpaid_supplier_bill",
+        "human_approval"
+      ],
+      "implementation_pattern": "document-extraction-approval",
+      "mandatory_gaps": [
+        "extract_document_data",
+        "create_unpaid_supplier_bill"
+      ],
+      "candidates": [
+        {
+          "slug": "gmail",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "google-drive",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "quickbooks",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "conditional": true,
+    "mandatory_gaps": [
+      "extract_document_data",
+      "create_unpaid_supplier_bill"
+    ],
+    "advisor_path": "specialized_app",
+    "recommendation_status": "promising_conditional"
+  },
+  {
+    "opportunity_id": "client-email-draft",
+    "path": "conditional_verify",
+    "retain": [
+      "QuickBooks Online",
+      "Gmail",
+      "Google Drive"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "Zapier"
+    ],
+    "mandatory_capabilities": [
+      "search_email",
+      "read_email",
+      "draft_email",
+      "human_approval"
+    ],
+    "verified_capabilities": [],
+    "specialist_candidates": [],
+    "conditions": [
+      "Verify each unresolved mandatory capability on an official page before any software change."
+    ],
+    "reasons": [],
+    "confidence": "unverified_mandatory",
+    "unresolved": [
+      "A named product was not supported by a fetched page, so the current-software path stands.",
+      "No stored candidate has documentation support for: search_email.",
+      "Keep current correspondence unchanged if the workload is not material. was not supported by an official page. No other product was substituted for the advisor's named candidate."
+    ],
+    "proposal_status": "rejected",
+    "proposal_reason": "The proposal did not cite a fetched page for a named product.",
+    "next_action": "Keep QuickBooks Online, Gmail, Google Drive. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: search_email. Why not the other paths: No official specialist page in the supplied evidence describes this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Current software stays in place until an official page verifies the unresolved mandatory capabilities."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official specialist page in the supplied evidence describes this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Discovered hypothesis: Hypothesis, not a confirmed customer fact: Staff may write similar status emails. The customer did not confirm this workflow.",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "search_email",
+        "read_email",
+        "draft_email",
+        "human_approval"
+      ],
+      "implementation_pattern": "email-classify-draft",
+      "mandatory_gaps": [
+        "search_email"
+      ],
+      "candidates": [
+        {
+          "slug": "gmail",
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "read_email",
+            "draft_email"
+          ],
+          "evidence": [
+            {
+              "capability_id": "read_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:46:53.494Z",
+              "excerpt": "Read Email ( read_email ) Retrieves the content of a specific email by its ID."
+            },
+            {
+              "capability_id": "draft_email",
+              "verification_status": "documentation_supported",
+              "source_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
+              "retrieved_at": "2026-12-19T09:46:53.494Z",
+              "excerpt": "Draft Email ( draft_email ) Creates a draft email without sending it. Also supports attachments ."
+            },
+            {
+              "capability_id": "search_email",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:45:12.397Z",
+              "excerpt": "Search inbox messages"
+            }
+          ]
+        },
+        {
+          "slug": "google-drive",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "quickbooks",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "conditional": true,
+    "mandatory_gaps": [
+      "search_email"
+    ],
+    "advisor_path": null,
+    "recommendation_status": "insufficient_evidence"
+  },
+  {
+    "opportunity_id": "document-filing",
+    "path": "conditional_verify",
+    "retain": [
+      "QuickBooks Online",
+      "Gmail",
+      "Google Drive"
+    ],
+    "new_software": [],
+    "alternatives": [],
+    "mandatory_capabilities": [
+      "read_files",
+      "list_files",
+      "human_approval"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "How to use Google Drive - Computer - Google Drive Help",
+        "url": "https://support.google.com/drive/answer/2424384?hl=en"
+      }
+    ],
+    "specialist_candidates": [],
+    "conditions": [
+      "Verify each unresolved mandatory capability on an official page before any software change."
+    ],
+    "reasons": [],
+    "confidence": "unverified_mandatory",
+    "unresolved": [
+      "A named product was not supported by a fetched page, so the current-software path stands.",
+      "No stored candidate has documentation support for: list_files.",
+      "Keep the existing filing process if retrieval is not materially slow. was not supported by an official page. No other product was substituted for the advisor's named candidate."
+    ],
+    "proposal_status": "rejected",
+    "proposal_reason": "The proposal did not cite a fetched page for a named product.",
+    "next_action": "Keep QuickBooks Online, Gmail, Google Drive. Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval. Unresolved mandatory capabilities: list_files. Why not the other paths: No official specialist page in the supplied evidence describes this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. This team has no engineer, so an agent connection is not the starting point.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Current software stays in place until an official page verifies the unresolved mandatory capabilities."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official specialist page in the supplied evidence describes this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "This team has no engineer, so an agent connection is not the starting point."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Harbor Ledger",
+        "Business model: Monthly books and tax-ready packages for small shops.",
+        "Discovered hypothesis: Hypothesis, not a confirmed customer fact: Source files sit in Drive or email and take time to find.",
+        "Technical capacity: none",
+        "Forbidden: auto_post_ledger",
+        "Forbidden: auto_send",
+        "Forbidden: auto_refund"
+      ],
+      "required_capabilities": [
+        "read_files",
+        "list_files",
+        "human_approval"
+      ],
+      "implementation_pattern": "client-document-collection",
+      "mandatory_gaps": [
+        "list_files"
+      ],
+      "candidates": [
+        {
+          "slug": "google-drive",
+          "recommendation": "conditional",
+          "mandatory_supported": [
+            "read_files"
+          ],
+          "evidence": [
+            {
+              "capability_id": "read_files",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:49:05.002Z",
+              "excerpt": "Search files, list shared drives and file revisions, retrieve metadata and permissions, and read file content."
+            },
+            {
+              "capability_id": "list_files",
+              "verification_status": "vendor_declared",
+              "source_url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server",
+              "retrieved_at": "2026-12-19T09:47:23.494Z",
+              "excerpt": "List files in a folder"
+            }
+          ]
+        },
+        {
+          "slug": "gmail",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "quickbooks",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "conditional": true,
+    "mandatory_gaps": [
+      "list_files"
+    ],
+    "advisor_path": null,
+    "recommendation_status": "insufficient_evidence"
+  }
+]

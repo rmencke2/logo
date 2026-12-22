@@ -4,6 +4,7 @@ const { assertSafePublicUrl } = require('../webmcp/ssrf');
 const cache = require('./researchCache');
 const { diagnosePricingText, isPricingUrl, pricingQuestion } = require('./pricingResearch');
 const { recordsFromPages } = require('./vendorIntelligence');
+const { unrelatedHost } = require('./recommendation');
 
 const MAX_PAGES = 12;
 const MAX_PER_OPPORTUNITY = 4;
@@ -363,7 +364,10 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
   const search = deps.search || searchPublicWeb;
   const fetchPage = deps.fetchPage || fetchPublicPage;
   const useCache = !deps.fetchPage && deps.cache !== false;
-  const questions = deps.questions || questionsFor(opportunity, profile);
+  const questions = deps.questions || [
+    ...questionsFor(opportunity, profile).slice(0, 4),
+    ...(opportunity.capability_questions || []),
+  ].slice(0, 6);
   const pages = [];
   const rejected = [];
   const outcomes = [];
@@ -457,7 +461,7 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
           evidence_status: status,
           excerpt: String(page.text || page.excerpt || '').slice(0, 700),
           published_price: price,
-          suitable_for_recommendation: status === 'fetched_page',
+          suitable_for_recommendation: status === 'fetched_page' && !unrelatedHost({ url: page.url || hit.url }),
           compatibility: 'documented_on_page',
           execution_tested: false,
           cache_hit: Boolean(cached),
@@ -495,7 +499,7 @@ async function investigateOpportunity(opportunity, profile, deps = {}) {
         evidence_status: page.evidence_status,
         excerpt: page.text.slice(0, 700),
         published_price: page.price,
-        suitable_for_recommendation: page.evidence_status === 'fetched_page',
+        suitable_for_recommendation: page.evidence_status === 'fetched_page' && !unrelatedHost({ url: page.url }),
         compatibility: 'documented_on_page',
         execution_tested: false,
         links: [],

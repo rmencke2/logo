@@ -1,0 +1,45 @@
+control | [0, 0, 0, 0]
+caught | services/advisor/trust.js | if (!crypto.verify(null, bytesOf(payload), person.public_key | repeat kit refused: the verdict changed, and the digest in the receipt too: The input did not match the regula
+caught | services/advisor/trust.js | if (!person.roles.includes(role)) throw | repeat kit refused: the verdict changed, with a receipt signed by the implementer: The input did not match the
+caught | services/advisor/trust.js | if (sha(text) !== expected) throw | the list of trusted people cannot be swapped: Missing expected exception.
+caught | services/advisor/trust.js | if (person.revoked_on) throw | withdrawn authority closes the approval: The input did not match the regular expression /withdrawn/. Input:
+caught | services/advisor/trust.js | if (names.has(name) || byId.has(row.person_id)) throw | one person cannot be owner and independent reviewer: Missing expected exception.
+caught | services/advisor/trust.js | if (!Number.isFinite(at) || at > now) throw | matrix: future: The "string" argument must be of type string. Received type undefined (undefined)
+caught | services/advisor/clearance.js | if (state.open.length) return { release: false | matrix: indirect-hazard-paused: ["nobody has reviewed this"]
+caught | services/advisor/clearance.js | (BOUND.some((name) => payload[name] !== binding[name]) && no | matrix: changed-facts: Expected values to be strictly deep-equal:
+caught | services/advisor/clearance.js | (!(until > at) && no( | matrix: expired: Expected values to be strictly deep-equal:
+caught | services/advisor/clearance.js | (row.revoked && no( | matrix: revoked: Expected values to be strictly deep-equal:
+caught | services/advisor/clearance.js | if (row.revision !== state.revision) return | a stop from another process wins against clearances at the same moment: at most one clearance is taken from th
+caught | services/advisor/clearance.js | (state.concerns.some((item) => !(signed > Date.parse(item.re | matrix: reassessed-first: Expected values to be strictly deep-equal:
+caught | services/advisor/clearance.js | // Warnings are raised here too, so nobody can skip them by | a clearance that was signed without asking first cannot skip a warning: Expected values to be strictly equal:
+caught | services/advisor/clearance.js | if (concern.status !== 'accepted' || concern.to !== row.pers | a danger can be resolved only by the person who took it over: The "string" argument must be of type string. Re
+caught | services/advisor/clearance.js | already_released: state.released != null });     say | a warning after the release says that the page is already out: Expected values to be strictly equal:
+caught | services/advisor/witness.js | if (version !== (last?.version || 0) + 1) refuse | the witness refuses a receipt for another run, a repeated one, and a skipped version: Missing expected excepti
+caught | services/advisor/witness.js | if (statement.manifest_sha256 !== run) refuse | the witness refuses a receipt for another run, a repeated one, and a skipped version: The input did not match
+caught | services/advisor/accounting.js | if (!entry) { bad( | accounting blocked: an empty ledger: Expected values to be strictly equal:
+caught | services/advisor/accounting.js | if (ledger.has(row.id)) bad( | accounting blocked: an entry twice: Expected values to be strictly equal:
+caught | services/advisor/accounting.js | cost: (list) => (complete ? sum(rowsOf(list)) : null) | accounting blocked: an empty ledger: Expected values to be strictly equal:
+caught | services/advisor/authorization.js | if (rest > left) problems.push | the reviewer's case: one cent at the provider refuses the $22.20 plan:
+caught | services/advisor/authorization.js | const each = Math.min(settings.max_retries, pool); | the reviewer's case: without retries, $0.0925 fits $0.10. With one retry it does not: Expected values to be st
+caught | services/advisor/authorization.js | const pool = Math.max(0, limits.max_total_retries - retried) | retries that were already used are gone: Expected values to be strictly deep-equal:
+caught | services/advisor/authorization.js | need(age < BALANCE_MAX_AGE_MS, | approval refused: an old balance: []
+caught | services/advisor/authorization.js | need(terms.cost_basis_sha256 === envelopeSha(docs.cost_basis | approval refused: prices that the owner did not approve: []
+caught | services/advisor/authorization.js | if (envelopeSha(docs.approval) !== first) | another approval cannot be slipped in during the run: The input did not match the regular expression /changed
+caught | services/advisor/ledger.js | if (state.committed + micros > external.ceiling_micros) | the room at the provider is checked under the same lock: Expected values to be strictly equal:
+caught | services/advisor/hybrid.js | const micros = foreign ? null : bound.settle(usage); | another model has no known price, so its whole reservation stays: Expected values to be strictly deep-equal:
+caught | services/advisor/hybrid.js | if (!permit.ok && attempt === 1) throw | an approval that ends during a run stops it cleanly, and it can go on later: Missing expected rejection.
+caught | services/advisor/hybrid.js | same('outcome', made.outcome); | a saved record follows from its own reply, and any edit shows: new_choice outcome
+caught | scripts/phase-7i-run.js | < 57) throw new Error('Policy settles | four policy-only cases stop the comparison before any call: Missing expected rejection.
+caught | scripts/phase-7i-run.js | if (engine && witnessed.get(name) !== fileSha(file)) throw | an interrupted call is never repeated, and the comparison is incomplete: a changed page
+caught | scripts/phase-7i-run.js | if (!ledger.holds(row.head) || !rows.some( | an interrupted call is never repeated, and the comparison is incomplete: a ledger rebuilt without the open att
+caught | scripts/phase-7i-run.js | same(seal.adjudication_sha256 === fileSha(adjudicationFile), | repeat kit refused: the verdict changed right after the seal: Missing expected exception.
+caught | scripts/phase-7i-run.js | same(seen.steps.custodian_seal?.sha256 === envelopeSha(seale | no repeats before the receipt has reached the witness: The input did not match the regular expression /not the
+caught | scripts/phase-7i-run.js | if (custody.sha(canonical(accounting)) !== ran.accounting_sh | score refused: empty accounting after 118 attempts: The input did not match the regular expression /BLOCKED: t
+caught | scripts/phase-7i-run.js | seen.steps.repeat_lock?.sha256 !== envelopeSha(lockReceipt) | no score before the witness has the repeat lock: Missing expected exception.
+caught | scripts/phase-7i-run.js | signed.lock_sha256 !== fileSha(path.join(repeatDir, 'lock.js | score refused: a changed repeat sheet with a new local lock: Missing expected exception.
+caught | scripts/phase-7i-run.js | for (const [name, value] of Object.entries(bound)) same(seal | repeat kit refused: a receipt for another method: Missing expected exception.
+caught | scripts/phase-7i-run.js | if (!witness) refuse( | the live command refuses step by step, and nothing is sent or reserved: with every paper in order, it still st
+caught | scripts/custodian-7i.js | if (signed.lock_sha256 !== fileSha(path.join(dir, 'lock.json | repeat kit refused: the escalation changed right after the seal: Missing expected exception.
+caught | scripts/phase-7i-run.js | n.accounted === true; | a run without matching accounting is not complete, whatever the gates say: Expected values to be strictly equa
+caught | scripts/custodian-7i.js | locked.kit.people.custodian !== signer.person_id | another trusted custodian or judge, who is not in the plan, is refused: Missing expected exception.
+43 of 43 deliberate faults caught. Two of them were caught only after a test was added for each.

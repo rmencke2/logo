@@ -20,13 +20,17 @@ No foreign keys tie a listing to a user except claim files that store an email a
 
 ## Assessment intelligence
 
-Implemented assessment evidence today is per report: fetched page URL, excerpt, retrieval time, and price status. `services/assessmentEngine/data/evidence-claims.json` holds a small dated claim set. Submission rows can store `docs_url` and are not enriched.
+Implemented assessment evidence today is per report: fetched page URL, excerpt, retrieval time, and price status. `services/assessmentEngine/data/evidence-claims.json` holds a small dated claim set.
 
-Proposed, not created: versioned intelligence claims with extraction method, verification method, plan, version, confidence, and expiry. See `docs/assessment/VENDOR_INTELLIGENCE_REVIEW.md`. Do not add a graph database for that proposal.
+Phase 5A stores versioned intelligence in `data/intelligence/store.json`. Each claim keeps source URL, excerpt, retrieval time, extraction method, verification method, verification status, product, plan, version, geography, and refresh days. A verified claim cannot be stored without source, time, and evidence. Listings stay in the existing JSON catalogs and are linked by slug. See `docs/decisions/0013-intelligence-json-store.md`. Do not add a graph database.
+
+Phase 5B keeps that JSON store and adds lock, atomic replace, backup recovery, and content-hash idempotency. Deep profiles live under `data/intelligence/deep/profiles/`. See `docs/decisions/0014-keep-json-intelligence-store.md`.
+
+Phase 5C keeps the JSON store and adds adaptive job, budget, fingerprint, and benchmark files under `data/intelligence/adaptive/`. Intelligence depth is stored separately from claim verification status. See `docs/decisions/0015-adaptive-intelligence-local-first.md`.
 
 ## Commercial slice tables
 
-`scripts/migrations/001_commercial_slice.sql` and `scripts/migrations/002_assessment_versions.sql` define commercial providers, capabilities, evidence, pricing snapshots, organizations, assessments, reports, entitlements, and payment events. They are applied in tests or when `COMMERCIAL_ASSESSMENTS` is on. They are not the public JSON directory. Intelligence claim versions, extraction method, and expiry are still proposed.
+`scripts/migrations/001_commercial_slice.sql` and `scripts/migrations/002_assessment_versions.sql` define commercial providers, capabilities, evidence, pricing snapshots, organizations, assessments, reports, entitlements, and payment events. They are applied in tests or when `COMMERCIAL_ASSESSMENTS` is on. They are not the public JSON directory. Phase 5A did not migrate those tables. Intelligence versions live in the JSON store.
 
 ## Target entities still outside the first public product
 

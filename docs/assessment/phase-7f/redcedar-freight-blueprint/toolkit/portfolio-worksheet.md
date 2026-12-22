@@ -1,0 +1,14 @@
+# Portfolio worksheet
+
+Use this sheet to record the first decision for each opportunity. Do not start a held hypothesis.
+
+## 1. Read shipment status from the system the team already opens
+
+- Kind: confirmed
+- Depth: detailed_playbook
+- Next action: Record the current plan and permissions, time the current work, and run a supervised dry run before any assisted pilot.
+- Dependencies: Current plan recorded or left unknown; Human gate preserved; No purchase from this blueprint
+- Stop if: The human gate or required permissions cannot be shown.
+- Owner decision: ________
+- Date: ________
+

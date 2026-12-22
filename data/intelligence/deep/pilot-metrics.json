@@ -1,0 +1,793 @@
+{
+  "generated_at": "2026-12-19T09:51:51.891Z",
+  "budget": {
+    "products": 10,
+    "max_pages_per_product": 8,
+    "page_budget_ms_per_product": 90000,
+    "model": "gpt-6.2-sol",
+    "max_model_calls_per_product": 2,
+    "max_cost_usd_per_product": 0.5,
+    "max_cost_usd_total": 5,
+    "notes": "List-price ceiling, not an invoice. Retrieval stays HTTPS-only and does not bypass access controls."
+  },
+  "sample_size": 10,
+  "enriched": 10,
+  "retrieval_success": 10,
+  "documentation_supported_claims": 216,
+  "pricing_claims": 106,
+  "rejected_claims": 10,
+  "model_cost_usd": 0.7545,
+  "latency_ms": 620702,
+  "results": [
+    {
+      "slug": "quickbooks",
+      "ok": true,
+      "bucket": "accounting",
+      "pages": 8,
+      "claims": 60,
+      "documented_claims": 45,
+      "pricing_claims": 16,
+      "rejected_claims": 6,
+      "failures": [
+        {
+          "url": "https://developer.intuit.com/sitemap.xml",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/master/README.md",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://quickbooks.intuit.com/pricing/",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://quickbooks.intuit.com/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://developer.intuit.com/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://developer.intuit.com/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        }
+      ],
+      "latency_ms": 41728,
+      "model_cost_usd": 0.0863,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "xero",
+      "ok": true,
+      "bucket": "accounting",
+      "pages": 8,
+      "claims": 73,
+      "documented_claims": 31,
+      "pricing_claims": 16,
+      "rejected_claims": 3,
+      "failures": [
+        {
+          "url": "https://developer.xero.com/llms.txt",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://smithery.ai/llms.txt",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://developer.xero.com/documentation/guides/mcp/",
+          "reason": "empty_page",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "empty_page"
+          }
+        },
+        {
+          "url": "https://smithery.ai/servers/xero",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XeroAPI/xero-mcp-server/master/README.md",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://developer.xero.com/documentation/getting-started-guide/",
+          "reason": "script_or_css_shell",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "script_or_css_shell"
+          }
+        },
+        {
+          "url": "https://developer.xero.com/documentation/api/accounting/overview",
+          "reason": "script_or_css_shell",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "script_or_css_shell"
+          }
+        },
+        {
+          "url": "https://developer.xero.com/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://smithery.ai/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://smithery.ai/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://www.xero.com/us/pricing-plans/",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://www.xero.com/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        }
+      ],
+      "latency_ms": 103084,
+      "model_cost_usd": 0.1617,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "shopify",
+      "ok": true,
+      "bucket": "ecommerce",
+      "pages": 8,
+      "claims": 33,
+      "documented_claims": 18,
+      "pricing_claims": 21,
+      "rejected_claims": 0,
+      "failures": [
+        {
+          "url": "https://shopify.dev/docs/apps/build/orders",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://shopify.dev/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://www.shopify.com/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://shopify.dev/docs",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        }
+      ],
+      "latency_ms": 38980,
+      "model_cost_usd": 0.0645,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "klaviyo",
+      "ok": true,
+      "bucket": "ecommerce",
+      "pages": 8,
+      "claims": 32,
+      "documented_claims": 19,
+      "pricing_claims": 14,
+      "rejected_claims": 0,
+      "failures": [
+        {
+          "url": "https://developers.klaviyo.com/sitemap.xml",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://developers.klaviyo.com/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://www.klaviyo.com/",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://developers.klaviyo.com/.well-known/skills/index.json",
+          "reason": "script_or_css_shell",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "script_or_css_shell"
+          }
+        }
+      ],
+      "latency_ms": 36530,
+      "model_cost_usd": 0.0755,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "gmail",
+      "ok": true,
+      "bucket": "communication",
+      "pages": 4,
+      "claims": 26,
+      "documented_claims": 23,
+      "pricing_claims": 0,
+      "rejected_claims": 1,
+      "failures": [
+        {
+          "url": "https://developers.google.com/llms.txt",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://smithery.ai/llms.txt",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://smithery.ai/servers/gmail",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://raw.githubusercontent.com/GongRzhe/Gmail-MCP-Server/main/README.md",
+          "reason": "script_or_css_shell",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "script_or_css_shell"
+          }
+        },
+        {
+          "url": "https://raw.githubusercontent.com/GongRzhe/Gmail-MCP-Server/master/README.md",
+          "reason": "script_or_css_shell",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "script_or_css_shell"
+          }
+        },
+        {
+          "url": "https://developers.google.com/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://smithery.ai/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://smithery.ai/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_27_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_13_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_36_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_25_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_34_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_6_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_14_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_9_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        }
+      ],
+      "latency_ms": 130956,
+      "model_cost_usd": 0.0469,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "google-drive",
+      "ok": true,
+      "bucket": "professional-services",
+      "pages": 4,
+      "claims": 16,
+      "documented_claims": 13,
+      "pricing_claims": 0,
+      "rejected_claims": 0,
+      "failures": [
+        {
+          "url": "https://developers.google.com/llms.txt",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://github.com/modelcontextprotocol/servers/tree/main/src/gdrive",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://raw.githubusercontent.com/modelcontextprotocol/servers/master/README.md",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://developers.google.com/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_14_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_20_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_29_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_4_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_1_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_31_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_28_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        },
+        {
+          "url": "https://developers.google.com/sitemap_36_of_40.xml",
+          "reason": 23,
+          "detail": "The operation was aborted due to timeout",
+          "classification": {
+            "status": "extraction_failure",
+            "reason": 23
+          }
+        }
+      ],
+      "latency_ms": 120024,
+      "model_cost_usd": 0.0359,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "hubspot",
+      "ok": true,
+      "bucket": "professional-services",
+      "pages": 8,
+      "claims": 19,
+      "documented_claims": 16,
+      "pricing_claims": 0,
+      "rejected_claims": 0,
+      "failures": [
+        {
+          "url": "https://developers.hubspot.com/llms.txt",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://www.hubspot.com/pricing",
+          "reason": "empty_page",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "empty_page"
+          }
+        },
+        {
+          "url": "https://developers.hubspot.com/pricing/marketing",
+          "reason": "empty_page",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "empty_page"
+          }
+        },
+        {
+          "url": "https://www.hubspot.com/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        }
+      ],
+      "latency_ms": 38275,
+      "model_cost_usd": 0.0651,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "stripe",
+      "ok": true,
+      "bucket": "professional-services",
+      "pages": 8,
+      "claims": 31,
+      "documented_claims": 17,
+      "pricing_claims": 16,
+      "rejected_claims": 0,
+      "failures": [
+        {
+          "url": "https://stripe.com/sitemap.xml",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://raw.githubusercontent.com/stripe/agent-toolkit/master/README.md",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://docs.stripe.com/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        }
+      ],
+      "latency_ms": 41898,
+      "model_cost_usd": 0.0764,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "intercom",
+      "ok": true,
+      "bucket": "communication",
+      "pages": 8,
+      "claims": 41,
+      "documented_claims": 25,
+      "pricing_claims": 19,
+      "rejected_claims": 0,
+      "failures": [
+        {
+          "url": "https://developers.intercom.com/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://developers.intercom.com/index.html.md",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://developers.intercom.com/docs.md",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        }
+      ],
+      "latency_ms": 37201,
+      "model_cost_usd": 0.0731,
+      "extraction_method": "tier2_model"
+    },
+    {
+      "slug": "zapier",
+      "ok": true,
+      "bucket": "automation",
+      "pages": 8,
+      "claims": 13,
+      "documented_claims": 9,
+      "pricing_claims": 4,
+      "rejected_claims": 0,
+      "failures": [
+        {
+          "url": "https://platform.zapier.com/sitemap.xml",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://platform.zapier.com/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://docs.zapier.com/integrations",
+          "reason": "duplicate_content",
+          "classification": {
+            "status": "irrelevant",
+            "reason": "duplicate_content"
+          }
+        },
+        {
+          "url": "https://zapier.com/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://docs.zapier.com/pricing",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://docs.zapier.com/docs",
+          "reason": "http_404",
+          "detail": "Page returned 404",
+          "classification": {
+            "status": "unavailable",
+            "reason": "http_404"
+          }
+        },
+        {
+          "url": "https://mcp.zapier.com/",
+          "reason": "signin_redirect",
+          "detail": "Sign-in redirects are not documentation",
+          "classification": {
+            "status": "unavailable",
+            "reason": "signin_redirect"
+          }
+        }
+      ],
+      "latency_ms": 30377,
+      "model_cost_usd": 0.0691,
+      "extraction_method": "tier2_model"
+    }
+  ]
+}

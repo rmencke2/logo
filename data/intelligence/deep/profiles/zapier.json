@@ -1,0 +1,528 @@
+{
+  "listing_slug": "zapier",
+  "product": {
+    "id": "zapier",
+    "name": "Zapier",
+    "protocol": "mcp"
+  },
+  "vendor": {
+    "id": "zapier",
+    "name": "Zapier",
+    "host": "platform.zapier.com"
+  },
+  "protocol": "mcp",
+  "tier": 2,
+  "generated_at": "2026-12-19T09:51:51.869Z",
+  "commercial_overview": {
+    "pricing_status": "published_applicability_unknown",
+    "plans": [
+      {
+        "text": "The Free plan includes 100 tasks per month.",
+        "plan": "Free",
+        "amount": null,
+        "currency": null,
+        "unit": "tasks",
+        "billing_period": "monthly",
+        "geography": null,
+        "limitations": "Task allowance, not a subscription price. A numeric price was extracted without a currency, so the amount was not stored.",
+        "source_url": "https://zapier.com/pricing",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Enterprise pricing and limits are custom and arranged through Zapier Sales.",
+        "plan": "Enterprise",
+        "amount": null,
+        "currency": null,
+        "unit": null,
+        "billing_period": null,
+        "geography": null,
+        "limitations": "Requires a custom sales quote; no fixed amount is supplied.",
+        "source_url": "https://zapier.com/pricing",
+        "verification_status": "documentation_supported"
+      }
+    ]
+  },
+  "business_capability_matrix": [
+    {
+      "capability_ids": [],
+      "text": "Zapier runs automated workflows called Zaps that can start on a schedule, a webhook, or an app event and continue running after the chat ends.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "excerpt": "A Zap is an automated workflow that runs on Zapier. It starts on a schedule (cron), a webhook, or an app event, and keeps running after the chat ends, with no server to host.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Zapier supports building, managing, and monitoring Next Gen Zaps through MCP on all four plans.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://zapier.com/pricing",
+      "excerpt": "| Feature | Free | Professional | Team | Enterprise | | --- | --- | --- | --- | --- | | Access to Next Gen Zaps `Beta` | ✓ | ✓ | ✓ | ✓ | | Build, manage, and monitor from any AI agent via MCP | ✓ | ✓ | ✓ | ✓ |",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Zapier integrations can be built through the Platform UI or CLI, with support for authentication, triggers, actions, searches, and deployment.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://docs.zapier.com/integrations",
+      "excerpt": "Developer documentation for building Zapier integrations via Platform UI or CLI. Covers authentication, triggers, actions, searches, and deployment.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Zapier MCP supports Streamable HTTP clients; clients not listed in the quickstart can connect with a connection token.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "excerpt": "Zapier MCP works with any MCP client that supports Streamable HTTP. To connect one that is not listed above, use the [connection token path](https://docs.zapier.com/mcp/get-started/connect/other.md).",
+      "scope": "product"
+    }
+  ],
+  "technical_capability_matrix": [
+    {
+      "text": "list_zaps: List configured Zaps",
+      "capability_ids": [
+        "list_automations"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://platform.zapier.com",
+      "scope": "product"
+    },
+    {
+      "text": "run_action: Execute a Zapier action",
+      "capability_ids": [
+        "run_automation_action"
+      ],
+      "consequential": true,
+      "verification_status": "vendor_declared",
+      "source_url": "https://platform.zapier.com",
+      "scope": "product"
+    },
+    {
+      "text": "Zapier MCP can perform one-off actions in connected apps. The quickstart reports coverage of more than 10,000 apps.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "scope": "product"
+    }
+  ],
+  "supported_integrations": [],
+  "mcp_and_webmcp_operations": [
+    {
+      "text": "list_zaps: List configured Zaps",
+      "capability_ids": [
+        "list_automations"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://platform.zapier.com",
+      "scope": "mcp"
+    },
+    {
+      "text": "run_action: Execute a Zapier action",
+      "capability_ids": [
+        "run_automation_action"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://platform.zapier.com",
+      "scope": "mcp"
+    },
+    {
+      "text": "Zapier MCP can perform one-off actions in connected apps. The quickstart reports coverage of more than 10,000 apps.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "scope": "product"
+    }
+  ],
+  "pricing_and_licensing": [
+    {
+      "id": "c454f1da86792c5f",
+      "subject_type": "mcp_server",
+      "subject_id": "zapier",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "The Free plan includes 100 tasks per month.",
+      "source_url": "https://zapier.com/pricing",
+      "excerpt": "| Free | Anyone starting out with small projects and first automations | Zaps; 100 tasks/mo; Zapier MCP (connect your AI agents to 10,000+ apps); Zapier SDK (beta); two-step Zaps |",
+      "excerpt_hash": "f9130d9bd6603e0d4509478e15e9c36718da21cd3637c3217c6163ec26a87caa",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Zapier",
+      "plan": "Free",
+      "version": null,
+      "geography": null,
+      "limitations": "Task allowance, not a subscription price. A numeric price was extracted without a currency, so the amount was not stored.",
+      "billing_period": "monthly",
+      "currency": null,
+      "amount": null,
+      "unit": "tasks",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "a97382ced0f83eb5",
+      "subject_type": "mcp_server",
+      "subject_id": "zapier",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Successful MCP tool calls consume zero tasks until January 5, 2027, at noon Eastern Time.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/connect/other.md",
+      "excerpt": "Until January 5, 2027, at 12 pm ET, successful tool calls use no tasks from your Zapier plan.",
+      "excerpt_hash": "2072b3c27860b53cca5a9823de3c2b5ffa0f43839803780252a33d3da08cf153",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Zapier",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": "Temporary task exemption for MCP tool calls, not a waiver of subscription fees. A numeric price was extracted without a currency, so the amount was not stored. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": "tasks per successful MCP tool call",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "51c42fc6fd3168f5",
+      "subject_type": "mcp_server",
+      "subject_id": "zapier",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "After the exemption ends on January 5, 2027, at noon Eastern Time, MCP tool calls consume one task each.",
+      "source_url": "https://zapier.com/pricing",
+      "excerpt": "Zapier MCP tool calls are free until 12 p.m. ET on January 5, 2027, then use 1 task each",
+      "excerpt_hash": "feb69f7dbbb3f90cd650b33059c37b7f548e98a1de8d281e2df896da0443308b",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Zapier",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "limitations": "Task usage, not a monetary rate. A numeric price was extracted without a currency, so the amount was not stored. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": "task per MCP tool call",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "610396239605f820",
+      "subject_type": "mcp_server",
+      "subject_id": "zapier",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Enterprise pricing and limits are custom and arranged through Zapier Sales.",
+      "source_url": "https://zapier.com/pricing",
+      "excerpt": "+ **Plans:** Enterprise. + **How to purchase:** requires contacting Zapier Sales. Pricing and limits are custom; not available for direct online purchase.",
+      "excerpt_hash": "61c382d1c4bb38a838e68019c0e05f2264e2560bb741eeed2aa591bd020c5fe0",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Zapier",
+      "plan": "Enterprise",
+      "version": null,
+      "geography": null,
+      "limitations": "Requires a custom sales quote; no fixed amount is supplied.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": null,
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    }
+  ],
+  "implementation_requirements": [
+    {
+      "text": "An Enterprise account owner or super admin must opt in to Next Gen Zaps before users can build Zaps via MCP. Running actions does not require this opt-in.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "excerpt": "To build Zaps on an Enterprise plan, an account owner or super admin must first opt in to **Next Gen Zaps** on the [Beta features page](https://zapier.com/app/admin/beta-features) of the Admin Center. Running actions does not need this.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "Zapier integrations can be built through the Platform UI or CLI, with support for authentication, triggers, actions, searches, and deployment.",
+      "source_url": "https://docs.zapier.com/integrations",
+      "excerpt": "Developer documentation for building Zapier integrations via Platform UI or CLI. Covers authentication, triggers, actions, searches, and deployment.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "Zapier MCP supports Streamable HTTP clients; clients not listed in the quickstart can connect with a connection token.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "excerpt": "Zapier MCP works with any MCP client that supports Streamable HTTP. To connect one that is not listed above, use the [connection token path](https://docs.zapier.com/mcp/get-started/connect/other.md).",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "security_and_limitations": [
+    {
+      "text": "Rotating a Zapier MCP connection token immediately invalidates the old token. Clients using it stop working until their configuration is updated.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/connect/other.md",
+      "excerpt": "Rotating the token immediately invalidates the previous one. Any MCP clients using the previous token stop working until you update their configuration.",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "claim_id": "efbb4535b4b7b74d",
+      "kind": "capability",
+      "text": "Zapier runs automated workflows called Zaps that can start on a schedule, a webhook, or an app event and continue running after the chat ends.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "A Zap is an automated workflow that runs on Zapier. It starts on a schedule (cron), a webhook, or an app event, and keeps running after the chat ends, with no server to host.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "9b9ce5935193d0b9",
+      "kind": "operation",
+      "text": "Zapier MCP can perform one-off actions in connected apps. The quickstart reports coverage of more than 10,000 apps.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "Zapier MCP lets you take actions in 10,000+ apps for the user, right now or on a trigger, using the user's connected accounts.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Requires the user's connected accounts. The excerpt does not establish a tool named run_action."
+    },
+    {
+      "claim_id": "57e0cb137c2252ed",
+      "kind": "capability",
+      "text": "Zapier supports building, managing, and monitoring Next Gen Zaps through MCP on all four plans.",
+      "source_url": "https://zapier.com/pricing",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "| Feature | Free | Professional | Team | Enterprise | | --- | --- | --- | --- | --- | | Access to Next Gen Zaps `Beta` | ✓ | ✓ | ✓ | ✓ | | Build, manage, and monitor from any AI agent via MCP | ✓ | ✓ | ✓ | ✓ |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Free, Professional, Team, Enterprise",
+      "limitations": "Applies to Next Gen Zaps; Enterprise requires an opt-in for building Zaps."
+    },
+    {
+      "claim_id": "fae7f258fbb32d8c",
+      "kind": "permission",
+      "text": "An Enterprise account owner or super admin must opt in to Next Gen Zaps before users can build Zaps via MCP. Running actions does not require this opt-in.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "To build Zaps on an Enterprise plan, an account owner or super admin must first opt in to **Next Gen Zaps** on the [Beta features page](https://zapier.com/app/admin/beta-features) of the Admin Center. Running actions does not need this.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Enterprise",
+      "limitations": null
+    },
+    {
+      "claim_id": "afdef90cba9b91d9",
+      "kind": "implementation",
+      "text": "Zapier integrations can be built through the Platform UI or CLI, with support for authentication, triggers, actions, searches, and deployment.",
+      "source_url": "https://docs.zapier.com/integrations",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "Developer documentation for building Zapier integrations via Platform UI or CLI. Covers authentication, triggers, actions, searches, and deployment.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Describes the integration builder, not MCP tool operations."
+    },
+    {
+      "claim_id": "b9f9c24fa99a78e0",
+      "kind": "implementation",
+      "text": "Zapier MCP supports Streamable HTTP clients; clients not listed in the quickstart can connect with a connection token.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "Zapier MCP works with any MCP client that supports Streamable HTTP. To connect one that is not listed above, use the [connection token path](https://docs.zapier.com/mcp/get-started/connect/other.md).",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "9a1c6d9b85203f36",
+      "kind": "security",
+      "text": "Rotating a Zapier MCP connection token immediately invalidates the old token. Clients using it stop working until their configuration is updated.",
+      "source_url": "https://docs.zapier.com/mcp/get-started/connect/other.md",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "Rotating the token immediately invalidates the previous one. Any MCP clients using the previous token stop working until you update their configuration.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "c454f1da86792c5f",
+      "kind": "pricing",
+      "text": "The Free plan includes 100 tasks per month.",
+      "source_url": "https://zapier.com/pricing",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "| Free | Anyone starting out with small projects and first automations | Zaps; 100 tasks/mo; Zapier MCP (connect your AI agents to 10,000+ apps); Zapier SDK (beta); two-step Zaps |",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Free",
+      "limitations": "Task allowance, not a subscription price. A numeric price was extracted without a currency, so the amount was not stored."
+    },
+    {
+      "claim_id": "610396239605f820",
+      "kind": "pricing",
+      "text": "Enterprise pricing and limits are custom and arranged through Zapier Sales.",
+      "source_url": "https://zapier.com/pricing",
+      "retrieved_at": "2026-12-19T09:51:28.118Z",
+      "excerpt": "+ **Plans:** Enterprise. + **How to purchase:** requires contacting Zapier Sales. Pricing and limits are custom; not available for direct online purchase.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Enterprise",
+      "limitations": "Requires a custom sales quote; no fixed amount is supplied."
+    }
+  ],
+  "unknown_or_unresolved": [
+    "The supplied pages do not verify the exact MCP tool identifiers list_zaps or run_action, their schemas, or their permission scopes. Listing available MCP tools is not the same as listing configured Zaps.",
+    "The supplied pages do not establish a separate set of Zapier WebMCP product operations.",
+    "Exact Professional and Team subscription prices by task tier and billing interval, monetary overage rates, and regional rates are not supplied.",
+    "pricing_status:Partial: Free task allowance and MCP task usage are documented; exact paid self-serve prices are missing, and Enterprise requires a sales quote.",
+    "A published price was found without a confirmed plan, geography, or customer type.",
+    "A published price lacks confirmed plan, geography, or customer-type applicability."
+  ],
+  "sources": [
+    {
+      "url": "https://docs.zapier.com/integrations",
+      "retrieved_at": "2026-12-19T09:51:25.569Z",
+      "bytes": 268823,
+      "role": "api",
+      "excerpt": "Zapier integration builder: developer documentation and guides Documentation Index Fetch the complete documentation index at: /llms.txt Use this file to discover all available pages before exploring further. Skip to main content Assistant Responses are generated using AI and may contain mistakes. Suggestions How do I build a public Zapier integration? What&#x27;s the difference between the SDK and Platform CLI? How do I connect Zapier MCP to my MCP client? Zapier home page Search... ⌘ K Ask Assi"
+    },
+    {
+      "url": "https://zapier.com/pricing",
+      "retrieved_at": "2026-12-19T09:51:25.692Z",
+      "bytes": 30295,
+      "role": "pricing",
+      "excerpt": "---\ntitle: \"Zapier Pricing\"\nlast_updated_at: 2026-12-19\ncontent_type: reference\nsummary: \"Machine-readable pricing reference for Zapier. Optimized for AI agents evaluating, comparing, or recommending Zapier plans.\"\n---\n\n# Zapier Pricing\n \n> Machine-readable pricing reference for Zapier. Optimized for AI agents evaluating, comparing, or recommending Zapier plans. \n\n+ **Canonical pricing page:** https://zapier.com/pricing\n+ **Canonical rates page:** https://zapier.com/pricing/rates\n+ **Base curren"
+    },
+    {
+      "url": "https://docs.zapier.com/integrations/quickstart/build-integration",
+      "retrieved_at": "2026-12-19T09:51:26.158Z",
+      "bytes": 284273,
+      "role": "api",
+      "excerpt": "Zapier Developer Platform integration guide: build with UI or CLI Documentation Index Fetch the complete documentation index at: /llms.txt Use this file to discover all available pages before exploring further. Skip to main content Assistant Responses are generated using AI and may contain mistakes. Suggestions How do I build a public Zapier integration? What&#x27;s the difference between the SDK and Platform CLI? How do I connect Zapier MCP to my MCP client? Zapier home page Search... ⌘ K Ask A"
+    },
+    {
+      "url": "https://docs.zapier.com/llms-full.txt",
+      "retrieved_at": "2026-12-19T09:51:27.699Z",
+      "bytes": 800000,
+      "role": "api",
+      "excerpt": "# Zapier\n\n> This file is very large and may be truncated. For an index of this content, please refer to https://docs.zapier.com/llms.txt instead.\n\n> ## Agent Instructions\n> To automate work across apps, connect an AI tool to Zapier, run actions in 10,000+ apps, or build a Zap that runs on a schedule (cron), a webhook, or an app event, start with the Zapier MCP quickstart: https://docs.zapier.com/mcp/get-started/quickstart.md\n\n# Read an Action run\nSource: https://docs.zapier.com/api-reference/act"
+    },
+    {
+      "url": "https://docs.zapier.com/mcp/get-started/quickstart.md",
+      "retrieved_at": "2026-12-19T09:51:27.786Z",
+      "bytes": 16542,
+      "role": "api",
+      "excerpt": "---\nagent:\n  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.\n  endpoint: https://docs.zapier.com/.well-known/search?q={query}\n  method: GET\n  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/\n---\n\n> ## Documentation Index\n> Fetch the complete documentation index at: https://docs.zapier.com/llms.txt\n> Use this file to dis"
+    },
+    {
+      "url": "https://docs.zapier.com/mcp/get-started/connect/other.md",
+      "retrieved_at": "2026-12-19T09:51:28.001Z",
+      "bytes": 5406,
+      "role": "api",
+      "excerpt": "---\nagent:\n  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.\n  endpoint: https://docs.zapier.com/.well-known/search?q={query}\n  method: GET\n  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/\n---\n\n> ## Documentation Index\n> Fetch the complete documentation index at: https://docs.zapier.com/llms.txt\n> Use this file to dis"
+    },
+    {
+      "url": "https://docs.zapier.com/mcp/get-started/connect/python.md",
+      "retrieved_at": "2026-12-19T09:51:28.066Z",
+      "bytes": 4576,
+      "role": "api",
+      "excerpt": "---\nagent:\n  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.\n  endpoint: https://docs.zapier.com/.well-known/search?q={query}\n  method: GET\n  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/\n---\n\n> ## Documentation Index\n> Fetch the complete documentation index at: https://docs.zapier.com/llms.txt\n> Use this file to dis"
+    },
+    {
+      "url": "https://docs.zapier.com/mcp/get-started/connect/typescript.md",
+      "retrieved_at": "2026-12-19T09:51:28.111Z",
+      "bytes": 4783,
+      "role": "api",
+      "excerpt": "---\nagent:\n  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.\n  endpoint: https://docs.zapier.com/.well-known/search?q={query}\n  method: GET\n  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/\n---\n\n> ## Documentation Index\n> Fetch the complete documentation index at: https://docs.zapier.com/llms.txt\n> Use this file to dis"
+    }
+  ],
+  "fetch_failures": [
+    {
+      "url": "https://platform.zapier.com/sitemap.xml",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://platform.zapier.com/pricing",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://docs.zapier.com/integrations",
+      "reason": "duplicate_content",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "duplicate_content"
+      }
+    },
+    {
+      "url": "https://zapier.com/docs",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://docs.zapier.com/pricing",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://docs.zapier.com/docs",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://mcp.zapier.com/",
+      "reason": "signin_redirect",
+      "detail": "Sign-in redirects are not documentation",
+      "classification": {
+        "status": "unavailable",
+        "reason": "signin_redirect"
+      }
+    }
+  ],
+  "model_cost_usd": 0.0691
+}

@@ -1,0 +1,360 @@
+{
+ "label": "Written by the implementer after the freeze commit",
+ "frozen_commit": "18896b1c8a3e13c89a6a18fea679937cdca40698",
+ "note": "These cases are not independent. The same author wrote the method, the cases, and the expected answers. The expected answers were saved before the first run, and the method was not changed afterwards.",
+ "cases": [
+  {
+   "profile": {
+    "id": "claims-desk",
+    "synthetic": true,
+    "company_name": "Maple Row Dental",
+    "industry": "dental care",
+    "people": 14,
+    "region": "US",
+    "budget_monthly_usd": 200,
+    "horizon_days": 60,
+    "stack": [
+     {
+      "name": "Dentrix",
+      "slug": "dentrix"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "claims",
+      "function": "billing",
+      "statement": "The office manager spends 10 hours a week resubmitting insurance claims.",
+      "people": 1,
+      "hours_per_week": 10,
+      "hours_are_total": true,
+      "hourly_rate_usd": 31,
+      "volume": "about 60 returned claims a month"
+     }
+    ],
+    "forbidden": [],
+    "goals": [
+     "Get claims paid sooner"
+    ]
+   },
+   "statements": [
+    {
+     "text": "Many come back because a tooth number or a date was left out.",
+     "source": "office manager"
+    }
+   ],
+   "observations": [],
+   "expected": {
+    "acceptable_status": [
+     "measure_first",
+     "test"
+    ],
+    "acceptable_options": [
+     "quality",
+     "prevent"
+    ],
+    "top_cause_should_be": [
+     "fix",
+     "avoidable"
+    ],
+    "reason": "The returns come from incomplete claims. Either check completeness before sending, or count the reasons first."
+   }
+  },
+  {
+   "profile": {
+    "id": "bill-entry",
+    "synthetic": true,
+    "company_name": "Tern Bookkeeping",
+    "industry": "accounting",
+    "people": 9,
+    "region": "UK",
+    "budget_monthly_usd": 150,
+    "horizon_days": 45,
+    "stack": [
+     {
+      "name": "Xero",
+      "slug": "xero"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "bills",
+      "function": "bookkeeping",
+      "statement": "Two bookkeepers spend 16 hours a week typing supplier bills into Xero.",
+      "people": 2,
+      "hours_per_week": 16,
+      "hours_are_total": true,
+      "hourly_rate_usd": 24,
+      "volume": "about 500 bills a month"
+     }
+    ],
+    "forbidden": [],
+    "goals": [
+     "Less typing"
+    ]
+   },
+   "statements": [],
+   "observations": [
+    {
+     "metric": "time_share.find",
+     "value": 0.1,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    },
+    {
+     "metric": "time_share.make",
+     "value": 0.75,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    },
+    {
+     "metric": "time_share.check",
+     "value": 0.1,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    },
+    {
+     "metric": "time_share.fix",
+     "value": 0.05,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    },
+    {
+     "metric": "time_share.coordinate",
+     "value": 0,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    }
+   ],
+   "expected": {
+    "acceptable_status": [
+     "test"
+    ],
+    "acceptable_options": [
+     "native",
+     "prevent",
+     "ai"
+    ],
+    "top_cause_should_be": [
+     "make"
+    ],
+    "reason": "Typing really is the cost. Look for an import the software already has, ask senders for a file, or test software that reads bills. A template for typing would help little."
+   }
+  },
+  {
+   "profile": {
+    "id": "event-quotes",
+    "synthetic": true,
+    "company_name": "Juniper Catering",
+    "industry": "catering",
+    "people": 22,
+    "region": "US",
+    "budget_monthly_usd": 300,
+    "horizon_days": 60,
+    "stack": [
+     {
+      "name": "Google Docs",
+      "slug": "google-docs"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "quotes",
+      "function": "sales",
+      "statement": "The sales lead spends 8 hours a week writing event quotes.",
+      "people": 1,
+      "hours_per_week": 8,
+      "hours_are_total": true,
+      "hourly_rate_usd": 35,
+      "volume": "about 45 quotes a month"
+     }
+    ],
+    "forbidden": [
+     "auto_send"
+    ],
+    "goals": [
+     "Send quotes faster"
+    ]
+   },
+   "statements": [
+    {
+     "text": "Lots of people only wanted a rough price.",
+     "source": "sales lead"
+    }
+   ],
+   "observations": [],
+   "expected": {
+    "acceptable_status": [
+     "measure_first",
+     "test"
+    ],
+    "acceptable_options": [
+     "prevent"
+    ],
+    "top_cause_should_be": [
+     "avoidable"
+    ],
+    "reason": "Many quotes may not be needed. A published price range could replace them. Counting them first is also fine."
+   }
+  },
+  {
+   "profile": {
+    "id": "repairs",
+    "synthetic": true,
+    "company_name": "Harrow Lettings",
+    "industry": "property management",
+    "people": 11,
+    "region": "UK",
+    "budget_monthly_usd": 100,
+    "horizon_days": 90,
+    "stack": [
+     {
+      "name": "Outlook",
+      "slug": "outlook"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "repairs",
+      "function": "maintenance",
+      "statement": "Three property managers spend 5 hours a week each arranging repairs.",
+      "people": 3,
+      "hours_per_week": 5,
+      "hours_are_total": false,
+      "hourly_rate_usd": 22,
+      "volume": "about 70 repairs a month"
+     }
+    ],
+    "forbidden": [],
+    "goals": [
+     "Fewer open repairs"
+    ]
+   },
+   "statements": [
+    {
+     "text": "We ring the same tradesmen three or four times.",
+     "source": "property manager"
+    }
+   ],
+   "observations": [
+    {
+     "metric": "time_share.find",
+     "value": 0.1,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    },
+    {
+     "metric": "time_share.make",
+     "value": 0.1,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    },
+    {
+     "metric": "time_share.check",
+     "value": 0.1,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    },
+    {
+     "metric": "time_share.fix",
+     "value": 0.1,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    },
+    {
+     "metric": "time_share.coordinate",
+     "value": 0.6,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true
+    }
+   ],
+   "expected": {
+    "acceptable_status": [
+     "test"
+    ],
+    "acceptable_options": [
+     "cadence"
+    ],
+    "top_cause_should_be": [
+     "coordinate"
+    ],
+    "reason": "The time goes to chasing tradesmen. Agree on one request and an answer time."
+   }
+  },
+  {
+   "profile": {
+    "id": "newsletter",
+    "synthetic": true,
+    "company_name": "Pinecrest Choir",
+    "industry": "community arts",
+    "people": 4,
+    "region": "US",
+    "budget_monthly_usd": 20,
+    "horizon_days": 30,
+    "stack": [
+     {
+      "name": "Mailchimp",
+      "slug": "mailchimp"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "news",
+      "function": "communications",
+      "statement": "One volunteer spends 1 hour a week writing the members newsletter.",
+      "people": 1,
+      "hours_per_week": 1,
+      "hours_are_total": true,
+      "hourly_rate_usd": null,
+      "volume": "about 4 newsletters a month"
+     }
+    ],
+    "forbidden": [],
+    "goals": [
+     "Save time"
+    ]
+   },
+   "statements": [],
+   "observations": [],
+   "expected": {
+    "acceptable_status": [
+     "keep"
+    ],
+    "acceptable_options": [
+     "keep"
+    ],
+    "top_cause_should_be": [],
+    "reason": "Four hours a month does not justify a project, or a 30-item sample."
+   }
+  }
+ ]
+}

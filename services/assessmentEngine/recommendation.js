@@ -1,6 +1,7 @@
 'use strict';
 
 const { PATHS } = require('./architecture');
+const { capabilitiesInText } = require('../intelligence/capabilities');
 
 function names(values) {
   return (values || []).map((item) => String(item || '').trim()).filter(Boolean);
@@ -8,6 +9,122 @@ function names(values) {
 
 function usablePage(page) {
   return page && page.suitable_for_recommendation === true && page.evidence_status === 'fetched_page' && page.url;
+}
+
+function unrelatedHost(page) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { return true; }
+  return /(^|\.)(cnn\.com|yahoo\.com|bing\.com|duckduckgo\.com|win-rar\.com|invoice-generator\.com|invoicehome\.com|x\.com|twitter\.com)$/.test(host)
+    || host === 'google.com'
+    || host.startsWith('search.');
+}
+
+const CAPABILITY_EVIDENCE = {
+  extract_document_data: /extract|ocr|upload .{0,40}(invoice|receipt|bill|document)|capture .{0,40}(invoice|receipt|document)|purchase invoices?/i,
+  create_unpaid_supplier_bill: /unpaid (supplier )?bill|create (a )?(new )?bill|create_bill|publish (it|the invoice|an invoice)|review the invoice and publish/i,
+  search_email: /search(_| )?(email|mail|inbox)|find .{0,20}(email|message)/i,
+  list_files: /list(_| )?files|folder upload|file upload/i,
+  retrieve_orders: /retrieve orders?|get_order|order status|look up (an )?order/i,
+  query_crm_records: /query crm|crm records?|deal|contact record/i,
+};
+
+function pageSupportsRequiredCapabilities(page, design) {
+  const required = (design?.mandatory_capabilities || design?.required_capabilities || []).filter((cap) => cap && cap !== 'human_approval');
+  if (!required.length) return true;
+  const text = `${page?.name || ''} ${page?.excerpt || ''}`;
+  const found = capabilitiesInText(text);
+  return required.some((cap) => found.includes(cap) || (CAPABILITY_EVIDENCE[cap] && CAPABILITY_EVIDENCE[cap].test(text)));
+}
+
+function pageEligible(page, design) {
+  if (!usablePage(page) || pricingPage(page) || roundupPage(page) || accountGate(page) || unrelatedHost(page)) return false;
+  if (!describesWorkflow(page, design)) return false;
+  if (!pageSupportsRequiredCapabilities(page, design)) return false;
+  return true;
+}
+
+function pageSupportsLabels(page, labels, design) {
+  if (!pageEligible(page, design)) return false;
+  return names(labels).some((label) => pageMatches(page, label) || hostMatches(page, label));
+}
+
+function pageSupportsRetain(page, retain, design) {
+  if (!pageEligible(page, design)) return false;
+  return names(retain).some((label) => officialRetainHost(page, label));
+}
+
+function productNameFromPage(page) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { host = ''; }
+  const bare = host.replace(/^(help|support|docs)\./, '');
+  const base = bare.split('.')[0] || '';
+  const titled = String(page?.name || '').match(new RegExp(base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+  if (titled) return titled[0];
+  if (base.length >= 3) return base.charAt(0).toUpperCase() + base.slice(1);
+  return String(page?.name || '').split('|')[0].trim() || host;
+}
+
+function registrableLabel(page) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
+  const parts = host.split('.').filter(Boolean);
+  if (parts.length >= 2) return parts[parts.length - 2];
+  return parts[0] || '';
+}
+
+function officialRetainHost(page, label) {
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
+  const tokens = String(label || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 4 && word !== 'online');
+  if (tokens.some((token) => (DOC_HOSTS[token] || []).some((domain) => host === domain || host.endsWith(`.${domain}`)))) return true;
+  const registrable = registrableLabel(page);
+  const slug = String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return Boolean(registrable) && (registrable === slug || tokens.includes(registrable));
+}
+
+const PRODUCT_HOSTS = {
+  spark: ['sparkmailapp.com'],
+};
+
+function officialProductHost(page, label) {
+  if (officialRetainHost(page, label)) return true;
+  let host = '';
+  try { host = new URL(page?.url || '').hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
+  const tokens = String(label || '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length >= 4 && word !== 'online');
+  if (tokens.some((token) => (PRODUCT_HOSTS[token] || []).some((domain) => host === domain || host.endsWith(`.${domain}`)))) return true;
+  const registrable = registrableLabel(page);
+  const slug = String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return Boolean(registrable) && (registrable === slug || tokens.includes(registrable));
+}
+
+function officialForLabel(page, label) {
+  const product = String(label || '').trim();
+  if (product.length < 3) return false;
+  if (!(pageMatches(page, product) || hostMatches(page, product))) return false;
+  return officialProductHost(page, product);
+}
+
+function specialistPages(pages, retain, design) {
+  const known = names([
+    ...(design?.alternatives || []).map((item) => item.name || item),
+    ...(design?.candidate_names || []),
+  ]);
+  return (pages || []).filter((page) => {
+    if (!pageEligible(page, design) || names(retain).some((label) => officialRetainHost(page, label))) return false;
+    return known.some((label) => officialForLabel(page, label));
+  });
+}
+
+function publishedPriceFor(pages, name) {
+  const page = (pages || []).find((item) => pricingPage(item) && (pageMatches(item, name) || hostMatches(item, name)) && item.published_price);
+  return page?.published_price || null;
+}
+
+function capabilityCoverage(page, design) {
+  const required = (design?.mandatory_capabilities || design?.required_capabilities || []).filter((cap) => cap && cap !== 'human_approval');
+  const text = `${page?.name || ''} ${page?.excerpt || ''}`;
+  const found = capabilitiesInText(text);
+  return required.filter((cap) => found.includes(cap) || (CAPABILITY_EVIDENCE[cap] && CAPABILITY_EVIDENCE[cap].test(text))).length;
 }
 
 function pricingPage(page) {
@@ -24,7 +141,8 @@ function helpHost(page) {
 
 function roundupPage(page) {
   const url = String(page?.url || '');
-  if (/\/(blog|templates|magazine)\//i.test(url)) return true;
+  if (/\/(blog|templates|magazine|legal)\//i.test(url)) return true;
+  if (/report-an-issue|\/apps\.shopify\.com\//i.test(url)) return true;
   if (/\/resources\//i.test(url) && !helpHost(page)) return true;
   // Vendor help centers often publish capability articles under /articles/.
   if (/\/articles\//i.test(url) && !helpHost(page)) return true;
@@ -43,6 +161,7 @@ function describesWorkflow(page, design) {
   if (/email|draft|gmail/.test(title)) needles.push(/draft|email|inbox|reply|template/);
   if (/bill|receipt|invoice|supplier/.test(title)) needles.push(/bill|receipt|invoice|supplier|ledger/);
   if (/file|document|drive/.test(title)) needles.push(/file|document|folder|drive/);
+  if (/order|status|shopify|ticket/.test(title)) needles.push(/order status|fulfill|fulfil|track(?:ing)? (?:an )?order|look up (?:an )?order/);
   if (!needles.length) needles.push(/workflow|process|approve/);
   return needles.some((pattern) => pattern.test(text));
 }
@@ -76,11 +195,11 @@ function hostMatches(page, label) {
 
 function retainedPage(pages, retain, design) {
   const usable = (pages || []).filter((page) => usablePage(page) && !pricingPage(page) && !roundupPage(page));
-  const official = usable.filter((page) => !accountGate(page) && names(retain).some((name) => hostMatches(page, name)));
+  const official = usable.filter((page) => !accountGate(page) && names(retain).some((name) => officialRetainHost(page, name)));
   return official.find((page) => describesWorkflow(page, design)) || null;
 }
 
-function sentenceFor(path, retain, product, evidencePage) {
+function sentenceFor(path, retain, product, evidencePage, profile) {
   const kept = retain.length ? `Keep ${retain.join(', ')}.` : 'Keep the current system of record.';
   if ((path === 'configure_existing' || path === 'native_ai') && evidencePage && !product) {
     return `${kept} Next action: use the capability described on the fetched page "${evidencePage.name}". A person still approves the result. No separate product is selected. That page did not publish a price.`;
@@ -95,7 +214,16 @@ function sentenceFor(path, retain, product, evidencePage) {
     return `${kept} Next action: try ${product.name} only for the draft step, and only if a published price fits the stated budget. Sending and posting stay manual.`;
   }
   if (path === 'mcp_agent') {
-    return `${kept} Next action: do not start with an agent connection. An owner has to review scopes first, and this team has no engineer.`;
+    const staffing = profile?.technical === 'none'
+      ? 'this team has no engineer'
+      : 'An owner still has to review scopes and confirm who can operate the connection';
+    return `${kept} Next action: do not start with an agent connection. ${staffing}.`;
+  }
+  if (path === 'conditional_verify') {
+    return `${kept} Next action: do not configure or connect software for this workflow yet. Verify the unresolved mandatory capabilities on an official product page before any implementation. Keep the current manual process and a person on every approval.`;
+  }
+  if (path === 'conditional_pilot' && product) {
+    return `${kept} Next action: a conditional pilot of ${product.name} is allowed only after an official page verifies the unresolved mandatory capabilities. Do not buy, connect, or treat this as an unconditional implementation. A person still approves every result.`;
   }
   if (path === 'custom') {
     return `${kept} Next action: do not commission custom software for this workflow.`;
@@ -110,14 +238,18 @@ function comparisonFor(record, profile) {
     {
       id: 'configure_existing',
       stance: record.path === 'configure_existing' || record.path === 'native_ai' ? 'selected' : 'alternative',
-      reason: 'Use the software the customer already runs when a fetched page describes the workflow.',
+      reason: record.path === 'conditional_verify'
+        ? 'Current software stays in place until an official page verifies the unresolved mandatory capabilities.'
+        : 'Use the software the customer already runs when a fetched page describes the workflow.',
     },
     {
       id: 'specialized_app',
-      stance: record.path === 'specialized_app' && specialist ? 'selected' : 'not_selected',
+      stance: record.path === 'specialized_app' && specialist ? 'selected' : ((record.specialist_candidates || []).length ? 'alternative' : 'not_selected'),
       reason: specialist
-        ? 'An official page, not a pricing page or a blog, describes this product doing the workflow.'
-        : 'No official page shows a specialist product performing this workflow.',
+        ? 'An official page, not a pricing page or a blog, describes this product doing the workflow. The pilot stays conditional until every mandatory capability is verified.'
+        : ((record.specialist_candidates || []).length
+          ? 'An official specialist page describes part of this workflow. It is not an unconditional purchase.'
+          : 'No official specialist page in the supplied evidence describes this workflow.'),
     },
     {
       id: 'nocode',
@@ -142,21 +274,32 @@ function comparisonFor(record, profile) {
 function reconcileRecommendation(design, proposal, evidence, retainNames, profile) {
   const stackRetain = names(proposal?.retain).length ? names(proposal.retain) : names(retainNames);
   const pages = (evidence?.pages || []).filter(usablePage);
-  const capabilityPages = pages.filter((page) => !pricingPage(page) && !roundupPage(page) && !accountGate(page) && describesWorkflow(page, design));
   const requested = names(proposal?.consider || proposal?.new_software);
+  const retainPages = pages.filter((page) => pageSupportsRetain(page, stackRetain, design));
+  const requestedPages = pages.filter((page) => pageEligible(page, design) && requested.some((label) => officialForLabel(page, label)));
+  const specialists = specialistPages(pages, stackRetain, design)
+    .slice()
+    .sort((left, right) => capabilityCoverage(right, design) - capabilityCoverage(left, design) || String(left.url).localeCompare(String(right.url)));
+  const capabilityPages = [...retainPages, ...requestedPages, ...specialists.filter((page) => !retainPages.includes(page) && !requestedPages.includes(page))];
   const matched = [];
   for (const label of requested) {
-    const page = capabilityPages.find((item) => pageMatches(item, label));
-    if (page) matched.push({ name: label, url: page.url, published_price: page.published_price || null });
+    const page = requestedPages.find((item) => pageMatches(item, label) || hostMatches(item, label));
+    if (page) matched.push({ name: label, url: page.url, published_price: page.published_price || publishedPriceFor(evidence?.pages, label) });
   }
   const requestedPath = PATHS.includes(proposal?.path) ? proposal.path : null;
   const record = {
     opportunity_id: design?.opportunity_id || proposal?.opportunity_id || null,
-    path: design?.recommended || 'configure_existing',
+    path: design?.recommended === 'mcp_agent' ? 'configure_existing' : (design?.recommended || 'configure_existing'),
     retain: stackRetain,
     new_software: [],
     alternatives: (design?.alternatives || []).map((item) => item.name).filter(Boolean),
-    verified_capabilities: pages.map((page) => ({ name: page.name, url: page.url })),
+    mandatory_capabilities: design?.mandatory_capabilities || design?.required_capabilities || [],
+    verified_capabilities: capabilityPages.map((page) => ({ name: page.name, url: page.url })),
+    specialist_candidates: specialists.map((page) => ({
+      name: productNameFromPage(page),
+      url: page.url,
+      published_price: publishedPriceFor(evidence?.pages, productNameFromPage(page)),
+    })),
     conditions: [],
     reasons: [design?.paths?.find((item) => item.id === design.recommended)?.reason].filter(Boolean),
     confidence: 'design_default',
@@ -195,6 +338,9 @@ function reconcileRecommendation(design, proposal, evidence, retainNames, profil
     record.confidence = 'fetched_page';
     record.reasons.push(`A fetched page describes this workflow in ${record.retain.find((name) => pageMatches(evidencePage, name)) || 'the current software'}.`);
   }
+  if (design?.recommended === 'mcp_agent') {
+    record.unresolved.push('An agent connection stays unselected until scopes are documented and an owner can review them.');
+  }
   return explainRecommendation(record, profile, evidencePage);
 }
 
@@ -202,7 +348,18 @@ function explainRecommendation(record, profile, evidencePage) {
   record.comparison = comparisonFor(record, profile);
   const page = evidencePage || (record.evidence || []).find((item) => item.url && !/\/(blog|resources|templates|magazine|articles|pricing)\//i.test(item.url)) || null;
   const rejected = record.comparison.filter((item) => item.stance === 'not_selected').map((item) => item.reason);
-  record.next_action = `${sentenceFor(record.path, record.retain, record.new_software[0], page)} Why not the other paths: ${rejected.join(' ')}`;
+  if (record.conditional && (record.mandatory_gaps || []).length) {
+    const product = (record.new_software || [])[0] || null;
+    if (product && (record.path === 'specialized_app' || record.path === 'nocode')) {
+      record.next_action = `${sentenceFor('conditional_pilot', record.retain, product, null, profile)} Unresolved mandatory capabilities: ${record.mandatory_gaps.join(', ')}. Verify each one on an official product page before any purchase or connection. Why not the other paths: ${rejected.join(' ')}`;
+      return record;
+    }
+    record.path = 'conditional_verify';
+    record.new_software = [];
+    record.next_action = `${sentenceFor('conditional_verify', record.retain, null, null, profile)} Unresolved mandatory capabilities: ${record.mandatory_gaps.join(', ')}. Why not the other paths: ${rejected.join(' ')}`;
+    return record;
+  }
+  record.next_action = `${sentenceFor(record.path, record.retain, record.new_software[0], page, profile)} Why not the other paths: ${rejected.join(' ')}`;
   return record;
 }
 
@@ -239,4 +396,4 @@ function narrativeConflicts(markdown, records) {
   return failures;
 }
 
-module.exports = { reconcileRecommendation, alignNarrative, narrativeConflicts, comparisonFor, explainRecommendation };
+module.exports = { reconcileRecommendation, alignNarrative, narrativeConflicts, comparisonFor, explainRecommendation, pageSupportsLabels, unrelatedHost, productNameFromPage };

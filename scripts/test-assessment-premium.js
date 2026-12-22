@@ -293,12 +293,36 @@ async function main() {
     assert.equal(html.includes('<script>alert'), false);
     const parity = checkRenderedParity(result.report, html);
     assert.equal(parity.ok, true, JSON.stringify(parity.failures));
+    for (const item of result.report.opportunities || []) {
+      if (item.kind !== 'discovered' && item.kind !== 'strategic') continue;
+      const rendered = html.replace(/<[^>]+>/g, ' ');
+      let from = 0;
+      while (from < rendered.length) {
+        const index = rendered.indexOf(item.title, from);
+        if (index === -1) break;
+        const window = rendered.slice(Math.max(0, index - 280), index + item.title.length + 280);
+        assert.match(window, /hypothesis, not a confirmed customer fact|did not confirm/i);
+        from = index + item.title.length;
+      }
+    }
     const weekly = result.report.finance.find((item) => item.pools[0]?.weekly_usd != null);
     if (input.id === 'harbor-ledger') {
       assert.equal(weekly.pools[0].weekly_usd, 270);
       const quickbooks = result.report.research.flatMap((bundle) => bundle.vendors).find((vendor) => vendor.slug === 'quickbooks');
       assert.equal(quickbooks.business_catalog.official, 'Official OSS');
       assert.match(result.report.markdown, /business catalog/);
+      const bills = (result.report.recommendations || []).find((item) => item.opportunity_id === 'supplier-bills');
+      assert.ok(bills, 'Harbor premium generation stores a supplier-bill recommendation');
+      assert.notEqual(bills.path, 'configure_existing');
+      assert.ok((bills.mandatory_gaps || []).includes('extract_document_data'));
+      assert.doesNotMatch(bills.next_action || '', /Next action: configure the current software/);
+      assert.doesNotMatch(result.report.markdown, /supplier-bills:[^\n]*configure the current software/);
+      assert.match(result.report.markdown, /Hypothesis, not a confirmed customer fact/);
+      assert.doesNotMatch(result.report.markdown, /Hypothesis, not a confirmed customer fact: Hypothesis, not a confirmed customer fact:/);
+      const premiumSource = fs.readFileSync(path.join(__dirname, '..', 'services', 'assessmentEngine', 'premium.js'), 'utf8');
+      const advisoryAt = premiumSource.indexOf('applyAdvisory(records, report.advisory_review)');
+      assert.ok(advisoryAt >= 0, 'Premium generation still applies advisory review');
+      assert.match(premiumSource.slice(advisoryAt, advisoryAt + 700), /applyMatchConstraints\(/);
     }
     runs.push({
       id: input.id,

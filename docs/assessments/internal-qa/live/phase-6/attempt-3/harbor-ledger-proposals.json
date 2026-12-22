@@ -1,0 +1,305 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-prepare-supplier-bill-entries-for-bookkeeper-rev",
+      "title": "Prepare supplier bill entries for bookkeeper review",
+      "objective": "Reduce manual retyping without automating ledger posting.",
+      "proposal": "Extract invoice fields into a review queue alongside the source document. The bookkeeper checks vendor, invoice number, date, amount, and coding, then enters and posts the approved bill in QuickBooks Online.",
+      "approach": "Within 30 days, use a no-code review queue with no ledger write access. Compare total handling time per bill against manual entry, including review and corrections. Track extraction errors and missed duplicates before deciding whether to expand.",
+      "relevance": {
+        "fields": [
+          "goals.0",
+          "workflows.supplier-bills.statement",
+          "workflows.supplier-bills.volume",
+          "workflows.supplier-bills.human_gate",
+          "stack.0.name"
+        ],
+        "reason": "The stated goal and workflow identify supplier bill retyping as a pilot target, and the ledger posting gate makes the bookkeeper responsible for posting."
+      },
+      "context": [
+        "The current workflow covers supplier bills and client receipts. Its $270 weekly labor baseline is not a bill-only savings estimate."
+      ],
+      "assumptions": [
+        "A representative set of supplier bills is available for testing. Any reduction in handling time must be measured in the pilot."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "How much of the six weekly hours is spent on supplier bills rather than client receipts?",
+        "Which fields and exceptions require the most manual work?",
+        "What software spend already counts against the monthly budget?"
+      ],
+      "constraints": [
+        "A person must post each ledger entry.",
+        "No automatic posting, sending, or refunds.",
+        "Verify total recurring costs fit the $200 monthly budget before purchase.",
+        "Use only approved tools for client financial documents."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.supplier-bills.statement",
+            "value": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "goals.0",
+            "value": "Reduce retyping of supplier bills"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 270,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 1,
+              "hours_per_week": 6,
+              "hourly_rate_usd": 45
+            },
+            "workflow_id": "supplier-bills",
+            "result": 270
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+        "Reduce retyping of supplier bills"
+      ],
+      "problem": "The stated goal and workflow identify supplier bill retyping as a pilot target, and the ledger posting gate makes the bookkeeper responsible for posting.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 270,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "document-filing",
+      "title": "File source documents by client and month",
+      "objective": "Test whether consistent filing makes records easier to retrieve during monthly close.",
+      "proposal": "Pilot a Drive folder and naming convention using documents from one client. Have a reviewer confirm the client and accounting month before filing each document.",
+      "approach": "Time a few typical retrieval tasks before and after a manual filing pilot. Compare retrieval time and filing effort before considering automation.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.1.name",
+          "stack.2.name",
+          "workflows.supplier-bills.statement"
+        ],
+        "reason": "Monthly bookkeeping and tax-ready packages require working with source records. Given the stated bill and receipt workflow and the existing Gmail and Drive stack, it is worth checking whether a consistent filing convention would improve retrieval."
+      },
+      "context": [
+        "Current filing practices and retrieval time are unknown."
+      ],
+      "assumptions": [
+        "Confirm that the pilot client's records are approved for storage in Drive."
+      ],
+      "confidence": "medium",
+      "validation_questions": [
+        "Where do supplier bills and receipts arrive, and where are they stored today?",
+        "How much time do staff spend finding source documents during close?",
+        "What existing naming, retention, or access rules must the pilot preserve?"
+      ],
+      "constraints": [
+        "Keep access restricted to staff authorized for the client.",
+        "Do not bulk-move existing files or delete originals during the pilot."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.1.name",
+              "stack.2.name",
+              "workflows.supplier-bills.statement"
+            ],
+            "reason": "Monthly bookkeeping and tax-ready packages require working with source records. Given the stated bill and receipt workflow and the existing Gmail and Drive stack, it is worth checking whether a consistent filing convention would improve retrieval."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": "document-filing",
+      "profile_facts": [],
+      "problem": "Monthly bookkeeping and tax-ready packages require working with source records. Given the stated bill and receipt workflow and the existing Gmail and Drive stack, it is worth checking whether a consistent filing convention would improve retrieval.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "merged",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS"
+    },
+    {
+      "id": "proposed-prepare-client-follow-up-drafts-without-sending",
+      "title": "Prepare client follow-up drafts without sending",
+      "objective": "Test whether templates reduce effort on recurring client follow-ups.",
+      "proposal": "Start with a Gmail template for missing-document requests. Staff populate it from verified information, check the recipient and wording, and decide whether to send.",
+      "approach": "Review a small set of recent follow-ups with staff. If a repeatable pattern exists, pilot one template and compare drafting and review time with the current process.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.1.name",
+          "forbidden.1"
+        ],
+        "reason": "A monthly bookkeeping service may need recurring requests for missing records. Gmail offers a place to test reusable wording while keeping sending entirely manual."
+      },
+      "context": [
+        "The frequency and effort of client follow-ups have not been established."
+      ],
+      "assumptions": [
+        "Start with templates and avoid adding mailbox integrations until there is evidence of a recurring need."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "Which client messages, if any, recur often enough to warrant templates?",
+        "Who verifies missing items and approves each message before it is sent?"
+      ],
+      "constraints": [
+        "No automatic sending.",
+        "Verify recipients, client details, and any attachments before sending manually."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.1.name",
+              "forbidden.1"
+            ],
+            "reason": "A monthly bookkeeping service may need recurring requests for missing records. Gmail offers a place to test reusable wording while keeping sending entirely manual."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "A monthly bookkeeping service may need recurring requests for missing records. Gmail offers a place to test reusable wording while keeping sending entirely manual.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    }
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Prepare supplier bill entries for bookkeeper review"
+      },
+      {
+        "title": "Organize source documents by client and month"
+      },
+      {
+        "title": "Prepare client follow-up drafts without sending"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Prepare supplier bill entries for bookkeeper review",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Organize source documents by client and month",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Prepare client follow-up drafts without sending",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Prepare supplier bill entries for bookkeeper review",
+        "duplicate_of": null
+      },
+      {
+        "title": "Organize source documents by client and month",
+        "duplicate_of": "document-filing"
+      },
+      {
+        "title": "Prepare client follow-up drafts without sending",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Prepare supplier bill entries for bookkeeper review",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Organize source documents by client and month",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Prepare client follow-up drafts without sending",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Prepare supplier bill entries for bookkeeper review",
+        "priority": "candidate"
+      },
+      {
+        "title": "Organize source documents by client and month",
+        "priority": "candidate"
+      },
+      {
+        "title": "Prepare client follow-up drafts without sending",
+        "priority": "candidate"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Prepare supplier bill entries for bookkeeper review",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Organize source documents by client and month",
+        "classification": "discovered",
+        "status": "merged"
+      },
+      {
+        "title": "Prepare client follow-up drafts without sending",
+        "classification": "discovered",
+        "status": "accepted"
+      }
+    ]
+  }
+}

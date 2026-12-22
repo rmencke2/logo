@@ -17,6 +17,21 @@ const REQUIRED_HEADINGS = [
 
 const GENERIC_WORKFLOW = /a person, existing system|person keeps the system|person keeps the existing system/i;
 
+function titleAppearsUnlabeled(markdown, title) {
+  const text = String(markdown || '');
+  const needle = String(title || '');
+  if (!needle || !text.includes(needle)) return false;
+  let from = 0;
+  while (from < text.length) {
+    const index = text.indexOf(needle, from);
+    if (index === -1) return false;
+    const window = text.slice(Math.max(0, index - 280), Math.min(text.length, index + needle.length + 280));
+    if (!/hypothesis, not a confirmed customer fact|did not confirm/i.test(window)) return true;
+    from = index + needle.length;
+  }
+  return false;
+}
+
 function checkReport(report, extras = {}) {
   const failures = [];
   const markdown = String(report?.markdown || '');
@@ -81,6 +96,59 @@ function checkReport(report, extras = {}) {
     }
   }
 
+  for (const item of report?.opportunities || []) {
+    if (!item || (item.kind !== 'discovered' && item.kind !== 'strategic')) continue;
+    const blob = `${item.hypothesis || ''} ${item.problem || ''}`;
+    const labeled = /hypothesis, not a confirmed customer fact/i.test(blob) || /did not confirm/i.test(blob);
+    if (!labeled) {
+      failures.push({ code: 'unconfirmed_as_fact', detail: item.id || item.title || 'discovered opportunity' });
+    }
+    if (item.title && titleAppearsUnlabeled(markdown, item.title)) {
+      failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} is not labeled as a hypothesis in the report` });
+    }
+    if (item.title && extras.renderedText && titleAppearsUnlabeled(String(extras.renderedText).replace(/<[^>]+>/g, ' '), item.title)) {
+      failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} is not labeled as a hypothesis in the rendered assessment` });
+    }
+    if (/the company already sends marketing mail|staff write similar status emails from the books/i.test(blob)
+      && !/hypothesis|did not confirm/i.test(blob)) {
+      failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} states an unconfirmed workflow as fact` });
+    }
+  }
+  if (/(^|\n)[^\n]*(staff write similar status emails from the books|the company already sends marketing mail)/i.test(markdown)
+    && !/hypothesis, not a confirmed customer fact:[^\n]*(staff write similar status emails from the books|the company already sends marketing mail)/i.test(markdown)) {
+    failures.push({ code: 'unconfirmed_as_fact', detail: 'report states an unconfirmed workflow as fact' });
+  }
+
+  for (const record of report?.recommendations || []) {
+    const gaps = (record.mandatory_gaps || record.intelligence_trace?.mandatory_gaps || []).filter((gap) => gap && gap !== 'human_approval');
+    if (gaps.length && /next action: configure the current software/i.test(record.next_action || '')) {
+      failures.push({ code: 'unverified_mandatory_recommendation', detail: record.opportunity_id });
+    }
+    if (gaps.length && record.path === 'configure_existing') {
+      failures.push({ code: 'unverified_mandatory_recommendation', detail: `${record.opportunity_id} stored an unconditional path` });
+    }
+    if (gaps.length && (record.path === 'specialized_app' || record.path === 'nocode')
+      && !/unresolved mandatory capabilities/i.test(record.next_action || '')) {
+      failures.push({ code: 'unverified_mandatory_recommendation', detail: record.opportunity_id });
+    }
+    if (record.path === 'mcp_agent' && /do not start with an agent connection/i.test(record.next_action || '')) {
+      failures.push({ code: 'recommendation_conflict', detail: record.opportunity_id });
+    }
+    for (const capability of record.verified_capabilities || []) {
+      if (/win-rar\.com|cnn\.com|search\.yahoo\.com|invoice-generator\.com|invoicehome\.com/i.test(capability.url || '')) {
+        failures.push({ code: 'irrelevant_evidence', detail: capability.url });
+      }
+    }
+  }
+  for (const record of report?.recommendations || []) {
+    const gaps = (record.mandatory_gaps || record.intelligence_trace?.mandatory_gaps || []).filter((gap) => gap && gap !== 'human_approval');
+    if (!gaps.length || !record.opportunity_id) continue;
+    const conflict = new RegExp(`${record.opportunity_id}[^\\n]{0,240}configure the current software`, 'i');
+    if (conflict.test(markdown) || /next action: configure the current software/i.test(record.next_action || '')) {
+      failures.push({ code: 'recommendation_conflict', detail: `${record.opportunity_id} still tells the customer to configure current software while mandatory capabilities remain unverified` });
+    }
+  }
+
   for (const item of report?.finance || []) {
     for (const pool of item.pools || []) {
       const weekly = expectedWeekly(pool, report);
@@ -119,6 +187,9 @@ function checkRenderedParity(report, renderedText) {
   for (const item of report?.opportunities || []) {
     if (item.title && !norm.includes(item.title)) {
       failures.push({ code: 'pdf_missing_content', detail: item.title });
+    }
+    if (item.title && (item.kind === 'discovered' || item.kind === 'strategic') && titleAppearsUnlabeled(norm, item.title)) {
+      failures.push({ code: 'unconfirmed_as_fact', detail: `${item.id || item.title} is not labeled as a hypothesis in the rendered assessment` });
     }
   }
   const graphText = JSON.stringify(report?.workflows || []);

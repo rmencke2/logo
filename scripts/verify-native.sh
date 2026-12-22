@@ -68,11 +68,37 @@ node scripts/test-workflow-semantics.js
 echo "== recommendation consistency =="
 node scripts/test-recommendation-consistency.js
 
+echo "== senior advisor composition =="
+node scripts/test-senior-advisor.js
+node scripts/check-phase-6r-d-render.js
+
+echo "== implementation playbooks =="
+node scripts/test-playbook.js
+node scripts/test-playbook-commercial.js
+node scripts/test-playbook-completeness.js
+node scripts/test-playbook-generalization.js
+node scripts/test-blueprint.js
+
 echo "== commercial advisory =="
 node scripts/test-commercial-advisory.js
 
 echo "== intelligence experiment fixture =="
 node scripts/test-intelligence-experiment.js
+
+echo "== intelligence foundation =="
+node scripts/test-intelligence-foundation.js
+
+echo "== intelligence store =="
+node scripts/test-intelligence-store.js
+
+echo "== intelligence deep extraction =="
+node scripts/test-intelligence-deep.js
+
+echo "== intelligence adaptive architecture =="
+node scripts/test-intelligence-adaptive.js
+
+echo "== assessment intelligence integration =="
+node scripts/test-assessment-intelligence.js
 
 echo "== pricing research =="
 node scripts/test-pricing-research.js
@@ -91,5 +117,37 @@ node scripts/test-webmcp-mcp-apps.js
 
 echo "== webmcp trust score =="
 node scripts/test-webmcp-trust-score.js
+
+echo "== assistant qualification =="
+node scripts/test-assistant-qualification.js
+
+echo "== evidence qualification =="
+node scripts/test-evidence-qualification.js
+
+echo "== evidence freshness =="
+node scripts/test-evidence-freshness.js
+
+echo "== approved fields draft =="
+node scripts/test-approved-fields-draft.js
+
+echo "== phase 7g regression =="
+node scripts/test-phase-7g-regression.js
+
+echo "== phase 7h controls, discovery, regression =="
+node scripts/test-phase-7h-controls.js
+node scripts/test-discovery.js
+node scripts/test-phase-7h-regression.js
+
+echo "== phase 7i controls, packets, advisor, model boundary =="
+node scripts/test-phase-7i-controls.js
+node scripts/test-phase-7i-packets.js
+node scripts/test-advisor.js
+node scripts/test-model-boundary.js
+node scripts/test-phase-7i-safety.js
+node scripts/test-phase-7i-spending.js
+node scripts/test-phase-7i-evaluation.js
+node scripts/test-phase-7i-release.js
+node scripts/test-reasoning-pilot.js
+node scripts/test-business-beta.js
 
 echo "verify-native ok"

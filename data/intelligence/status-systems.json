@@ -1,0 +1,786 @@
+{
+ "schema_version": 2,
+ "note": "Vendor documentation, not account proof. Each claim holds a word-for-word excerpt. Each source holds the passage around it and a hash of the retrieved page text. The suggested wording is written by Influzer, not by the vendor.",
+ "sources": [
+  {
+   "id": "ss-tracking",
+   "url": "https://www.shipstation.com/fulfillment/shipping/tracking/",
+   "title": "ShipStation shipment tracking feature page",
+   "verification_method": "official_marketing_page",
+   "retrieved_at": "2026-12-21T08:41:36Z",
+   "text_sha256": "8ef96cd78518e89009cca0c95c3dc1c84d6a6b1053d03353fe96a1160f3e1364",
+   "passages": [
+    "ed Out for Delivery Delivered TO: OAKLAND, CA FROM: ONTARIO, CANADA See which shipments need your attention Understand overall shipment health without digging. ShipStation uses intuitive icons to show whether a package is status unknown, in transit, delivered, in delivery exception, or voided. Filters help you find which orders are still moving and which need immediate attention. Orders Order # Tracking Service Item Name Order Date Status SH-60286 19",
+    " picture Support teams don’t have time to jump between systems. With shipment tracking software built into the same platform you use to create shipping labels, reps can look up status, confirm delivery, and share branded tracking links fast. Calls get shorter. First-contact resolution improves. Your team spends less time hunting and more time helping. Shipments Created Date Order # Status 09/29/202",
+    " same page. Stop hunting for tracking numbers ShipStation surfaces tracking links anywhere you work—whether you’re reviewing orders or eyeing shipment details. Click once to open the carrier’s tracking page and see the latest scan events. Now, shipment tracking and customer service are working from the same source of truth instead of juggling multiple carrier sites. Order # Tracking Service Item",
+    "ng manual work. Auto tracking powers delayed shipment alerts, delivery notifications, and the branded tracking page so your shipping data is always up-to-date. If a carrier doesn’t support auto tracking, you can still refresh the status manually in seconds. Awaiting Shipment Order # Recipient Carrier Service Package Weight SH-59744 Sofia Vasquez AZ-44198 Edith Wong EB-82A10 Antonio Ellis SH-59743 Cecilia Edwards S",
+    " health without digging. ShipStation uses intuitive icons to show whether a package is status unknown, in transit, delivered, in delivery exception, or voided. Filters help you find which orders are still moving and which need immediate attention. Orders Order # Tracking Service Item Name Order Date Status SH-60286 192837474 International Standard Crew Neck Sweater 9/15/2024 Shipped SH-60285 029484725 UP",
+    " and more. Cut costs everywhere you ship. Fulfillment Automation Batch, route, and print labels automatically for fast, seamless order fulfillment. LTL Freight Automate, book, compare, and track LTL freight in the same platform as parcel—no separate tools required. Order Management Combine orders across channels and prioritize based on filters, tags, stores, and more. Inventory Management Optimize picking, packing, and sh",
+    "9374 USPS Priority Mail ® Hooded Sweatshirt 9/12/2024 Delivered SH-60277 792837298 International Standard Oversized T-Shirt 9/12/2024 In Transit Filter by Status Reduce manual work with auto-tracking Most major carriers send tracking events back to ShipStation, so shipment statuses update automatically, reducing manual work. Auto tracking powers delayed shipment alerts, delivery notifications, and the branded tracking page so your shipping data is always up-to-date. If a carrier doesn’t support aut"
+   ]
+  },
+  {
+   "id": "ss-api-track",
+   "url": "https://docs.shipstation.com/apis/openapi/tracking/get_tracking_log.md",
+   "title": "ShipStation GET /v2/tracking",
+   "verification_method": "official_developer_documentation",
+   "retrieved_at": "2026-12-21T08:41:35Z",
+   "text_sha256": "c151ede7fbe34c078b94c9cd0f211aa528b96a8898b77313a45bf6c8e8e1779d",
+   "passages": [
+    " Products Plans Formerly ShipEngine Free Advanced Enterprise Free Starter Standard Premium Learn about products and plans Retrieve package tracking information Endpoint: GET /v2/tracking Version: 2.0.0 Security: api_keys ## Query parameters: - `carrier_code` (string) A shipping carrier, such as fedex, dhl_express, stamps_com, etc. Example: \"stamps_com\" - `tracking_number` (stri",
+    "- `status_code` (string, required) The high-level tracking status codes |Value |Description |:--------- |:----------------------------------------------------- |UN | Unknown |AC | Accepted |IT | In Transit |DE | Delivered |EX | Exception |AT | Delivery Attempt |NY | Not Yet In System |SP | Delivered To Collection Location Enum: \"UN\", \"AC\", \"IT\", \"DE\", \"EX\", \"AT\", \"NY\", \"SP\" - `status_detail_code` (string) The tracking status detail codes |Value |Description |:--------- |:-------",
+    "exception_description` (string) Exception description Example: \"this is exception description\" - `events` (array, required) The events that have occured during the lifetime of this tracking number. - `events.occurred_at` (string, required) Timestamp for carrier event Example: \"2018-09-23T15:00:00.000Z\" - `events.carrier_occurred_at` (string) Carrier timestamp for the event, it is assumed to be the local time of where the event occurred. Example: \"2018-09-23T15:00"
+   ]
+  },
+  {
+   "id": "ss-api-list",
+   "url": "https://docs.shipstation.com/apis/openapi/shipments/list_shipments.md",
+   "title": "ShipStation GET /v2/shipments",
+   "verification_method": "official_developer_documentation",
+   "retrieved_at": "2026-12-21T08:41:51Z",
+   "text_sha256": "e8df689db4fc2da23285ca0c84496cc25193972a1117e71b57bb1bdef3d8fe1a",
+   "passages": [
+    "f Shipments Endpoint: GET /v2/shipments Version: 2.0.0 Security: api_keys ## Query parameters: - `shipment_status` (string) The possible shipment status values Enum: \"pending\", \"processing\", \"label_purchased\", \"cancelled\" - `batch_id` (string) Batch ID Example: \"se-28529731\" - `tag` (string) Filter shipments by tag name. Returns only shipments that have been assigned the specifi"
+   ]
+  },
+  {
+   "id": "shopify-status",
+   "url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderDisplayFulfillmentStatus",
+   "title": "Shopify order fulfillment status labels",
+   "verification_method": "official_developer_documentation",
+   "retrieved_at": "2026-12-21T08:43:38Z",
+   "text_sha256": "7353863531ba6fe88718120f3ef8137fc8f7a5e242514a6e75a25855c12d323e",
+   "passages": [
+    "NT_NOT_REQUIRED IN_PROGRESS ON_HOLD OPEN PARTIALLY_FULFILLED PENDING_FULFILLMENT REQUEST_DECLINED RESTOCKED SCHEDULED UNFULFILLED Anchor to FULFILLED FULFILLED Displayed as Fulfilled . All the items in the order have been fulfilled. Anchor to FULFILLMENT_NOT_REQUIRED FULFILLMENT_ NOT_ REQUIRED Displayed as Not required on the orders list and Fulfillment not required in the order details he",
+    "EN Displayed as Open . None of the items in the order have been fulfilled. Replaced by \"UNFULFILLED\" status. Anchor to PARTIALLY_FULFILLED PARTIALLY_ FULFILLED Displayed as Partially fulfilled . Some of the items in the order have been fulfilled. Anchor to PENDING_FULFILLMENT PENDING_ FULFILLMENT Displayed as Pending fulfillment . A request for fulfillment of some items awaits a response from the fulfil",
+    "ED SCHEDULED Displayed as Scheduled . All of the unfulfilled items in this order are scheduled for fulfillment at later time. Anchor to UNFULFILLED UNFULFILLED Displayed as Unfulfilled . None of the items in the order have been fulfilled. Was this section helpful? Yes No Anchor to Fields Fields Anchor to Order.displayFulfillmentStatus Order . displayFulfillmentStatus • OBJECT The Order object re",
+    "equired on the orders list and Fulfillment not required in the order details header. The order has no items to be fulfilled. Anchor to IN_PROGRESS IN_ PROGRESS Displayed as In progress . All of the items in the order have had a request for fulfillment sent to the fulfillment service or all of the items have been marked as in progress. Anchor to ON_HOLD ON_ HOLD Displayed as On hold . All of the unfulfilled items in this order are on hold. Anchor to OPEN OPEN Displayed as Open . None of the i",
+    "in the order have had a request for fulfillment sent to the fulfillment service or all of the items have been marked as in progress. Anchor to ON_HOLD ON_ HOLD Displayed as On hold . All of the unfulfilled items in this order are on hold. Anchor to OPEN OPEN Displayed as Open . None of the items in the order have been fulfilled. Replaced by \"UNFULFILLED\" status. Anchor to PARTIALLY_FULFILLED PAR",
+    "ESTOCKED RESTOCKED Displayed as Restocked . All the items in the order have been restocked. Replaced by the \"UNFULFILLED\" status. Anchor to SCHEDULED SCHEDULED Displayed as Scheduled . All of the unfulfilled items in this order are scheduled for fulfillment at later time. Anchor to UNFULFILLED UNFULFILLED Displayed as Unfulfilled . None of the items in the order have been fulfilled. Was this section helpful? Yes No Anchor to Fie",
+    "or fulfillment of some items awaits a response from the fulfillment service. Replaced by the \"IN_PROGRESS\" status. Anchor to REQUEST_DECLINED REQUEST_ DECLINED Displayed as Request declined . Some of the items in the order have been rejected for fulfillment by the fulfillment service. Anchor to RESTOCKED RESTOCKED Displayed as Restocked . All the items in the order have been restocked. Replaced by the \"UNFULFILLED\" status. Anchor to SCHEDULE"
+   ]
+  },
+  {
+   "id": "shopify-orders",
+   "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+   "title": "Shopify: Managing orders",
+   "verification_method": "official_help_page",
+   "retrieved_at": "2026-12-20T13:36:35.891Z",
+   "text_sha256": "7a74d66472fc129a030876ce6330c1bebba8b80b14bf27b007664b787848c59d",
+   "passages": [
+    "Managing orders You can manage your orders from the Orders page in your Shopify admin. When a customer places an order, you receive a notification and the customer receives an order confirmation email. Most orders move through 2 main stages: - Ca",
+    "r management includes viewing and tracking orders, processing payments, making changes to orders, and handling returns and refunds. Viewing and creating orders Search for orders by order number, customer name, or product details. Filter orders by fulfillment status, payment method, or date range. You can also create orders on behalf of customers for phone, in-person, or email sales. Draft orders let you add products, apply discounts, and send invoices w",
+    "s](https://help.shopify.com/en/manual/fulfillment/managing-orders/canceling-orders.md) entirely. You can set up return rules and activate self-serve returns so customers can submit return requests directly from their order status page. [Review high-risk orders](https://help.shopify.com/en/manual/fulfillment/managing-orders/protecting-orders.md) using Shopify's fraud analysis before fulfillin"
+   ]
+  },
+  {
+   "id": "shopify-orders-feature",
+   "url": "https://www.shopify.com/orders",
+   "title": "Shopify: Orders feature page",
+   "verification_method": "official_marketing_page",
+   "retrieved_at": "2026-12-20T13:36:35.713Z",
+   "text_sha256": "1b79043051c76363a7ea4615aece81150c9e4ad4693687c3b43ae0079ffba1e7",
+   "passages": [
+    "hts. Always know how many orders are placed, open, fulfilled, delivered, and returned. Order notifications Give customers real-time visibility of their orders. Send order updates to customers automatically with the Shop app or via email with branded order notification emails . Local delivery and in-store pickup Allow local customers to choose between local delivery or in-store pickup at checkout, and easily manage those orders dire"
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "ss-app-status",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "ShipStation shows status unknown, in transit, delivered, delivery exception, or voided for a package.",
+   "verification_status": "vendor_declared",
+   "verification_method": "official_marketing_page",
+   "source_id": "ss-tracking",
+   "source_url": "https://www.shipstation.com/fulfillment/shipping/tracking/",
+   "retrieved_at": "2026-12-21T08:41:36Z",
+   "excerpt": "ShipStation uses intuitive icons to show whether a package is status unknown, in transit, delivered, in delivery exception, or voided.",
+   "topic": "status"
+  },
+  {
+   "id": "ss-app-lookup",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "Support staff can look up status in ShipStation and confirm delivery.",
+   "verification_status": "vendor_declared",
+   "verification_method": "official_marketing_page",
+   "source_id": "ss-tracking",
+   "source_url": "https://www.shipstation.com/fulfillment/shipping/tracking/",
+   "retrieved_at": "2026-12-21T08:41:36Z",
+   "excerpt": "reps can look up status, confirm delivery, and share branded tracking links fast.",
+   "topic": "lookup"
+  },
+  {
+   "id": "ss-app-link",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "The tracking link on an order or shipment opens the carrier page with the latest scan events.",
+   "verification_status": "vendor_declared",
+   "verification_method": "official_marketing_page",
+   "source_id": "ss-tracking",
+   "source_url": "https://www.shipstation.com/fulfillment/shipping/tracking/",
+   "retrieved_at": "2026-12-21T08:41:36Z",
+   "excerpt": "Click once to open the carrier’s tracking page and see the latest scan events.",
+   "topic": "event"
+  },
+  {
+   "id": "ss-app-refresh",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "lookup",
+   "kind": "limitation",
+   "text": "Not every carrier updates automatically. A person can refresh the status by hand.",
+   "verification_status": "vendor_declared",
+   "verification_method": "official_marketing_page",
+   "source_id": "ss-tracking",
+   "source_url": "https://www.shipstation.com/fulfillment/shipping/tracking/",
+   "retrieved_at": "2026-12-21T08:41:36Z",
+   "excerpt": "If a carrier doesn’t support auto tracking, you can still refresh the status manually in seconds.",
+   "topic": "refresh"
+  },
+  {
+   "id": "ss-app-filter",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "Filters show which orders are still moving.",
+   "verification_status": "vendor_declared",
+   "verification_method": "official_marketing_page",
+   "source_id": "ss-tracking",
+   "source_url": "https://www.shipstation.com/fulfillment/shipping/tracking/",
+   "retrieved_at": "2026-12-21T08:41:36Z",
+   "excerpt": "Filters help you find which orders are still moving and which need immediate attention.",
+   "topic": "status"
+  },
+  {
+   "id": "ss-ltl",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "ShipStation states it can book and track LTL freight as well as parcel.",
+   "verification_status": "vendor_declared",
+   "verification_method": "official_marketing_page",
+   "source_id": "ss-tracking",
+   "source_url": "https://www.shipstation.com/fulfillment/shipping/tracking/",
+   "retrieved_at": "2026-12-21T08:41:36Z",
+   "excerpt": "Automate, book, compare, and track LTL freight in the same platform as parcel—no separate tools required.",
+   "topic": "coverage"
+  },
+  {
+   "id": "ss-api-track",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "api",
+   "kind": "operation",
+   "text": "GET /v2/tracking is a read endpoint for tracking. It needs an API key.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "ss-api-track",
+   "source_url": "https://docs.shipstation.com/apis/openapi/tracking/get_tracking_log.md",
+   "retrieved_at": "2026-12-21T08:41:35Z",
+   "excerpt": "Endpoint: GET /v2/tracking Version: 2.0.0 Security: api_keys",
+   "topic": "event"
+  },
+  {
+   "id": "ss-api-codes",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "api",
+   "kind": "operation",
+   "text": "The tracking endpoint defines eight status codes.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "ss-api-track",
+   "source_url": "https://docs.shipstation.com/apis/openapi/tracking/get_tracking_log.md",
+   "retrieved_at": "2026-12-21T08:41:35Z",
+   "excerpt": "|UN | Unknown |AC | Accepted |IT | In Transit |DE | Delivered |EX | Exception |AT | Delivery Attempt |NY | Not Yet In System |SP | Delivered To Collection Location",
+   "topic": "status"
+  },
+  {
+   "id": "ss-api-enum",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "api",
+   "kind": "limitation",
+   "text": "The shipment_status field on GET /v2/shipments holds only pending, processing, label_purchased, and cancelled. It is not tracking progress.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "ss-api-list",
+   "source_url": "https://docs.shipstation.com/apis/openapi/shipments/list_shipments.md",
+   "retrieved_at": "2026-12-21T08:41:51Z",
+   "excerpt": "Enum: \"pending\", \"processing\", \"label_purchased\", \"cancelled\"",
+   "topic": "record_state"
+  },
+  {
+   "id": "sh-fulfilled",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "Fulfilled means all items in the order have been fulfilled.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "shopify-status",
+   "source_url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderDisplayFulfillmentStatus",
+   "retrieved_at": "2026-12-21T08:43:38Z",
+   "excerpt": "Displayed as Fulfilled . All the items in the order have been fulfilled.",
+   "topic": "status"
+  },
+  {
+   "id": "sh-partial",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "Partially fulfilled means some items have been fulfilled.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "shopify-status",
+   "source_url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderDisplayFulfillmentStatus",
+   "retrieved_at": "2026-12-21T08:43:38Z",
+   "excerpt": "Displayed as Partially fulfilled . Some of the items in the order have been fulfilled.",
+   "topic": "status"
+  },
+  {
+   "id": "sh-unfulfilled",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "Unfulfilled means no items have been fulfilled.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "shopify-status",
+   "source_url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderDisplayFulfillmentStatus",
+   "retrieved_at": "2026-12-21T08:43:38Z",
+   "excerpt": "Displayed as Unfulfilled . None of the items in the order have been fulfilled.",
+   "topic": "status"
+  },
+  {
+   "id": "sh-progress",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "In progress means fulfillment was requested or items were marked as in progress.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "shopify-status",
+   "source_url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderDisplayFulfillmentStatus",
+   "retrieved_at": "2026-12-21T08:43:38Z",
+   "excerpt": "Displayed as In progress . All of the items in the order have had a request for fulfillment sent to the fulfillment service or all of the items have been marked as in progress.",
+   "topic": "status"
+  },
+  {
+   "id": "sh-hold",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "On hold means all unfulfilled items are on hold.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "shopify-status",
+   "source_url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderDisplayFulfillmentStatus",
+   "retrieved_at": "2026-12-21T08:43:38Z",
+   "excerpt": "Displayed as On hold . All of the unfulfilled items in this order are on hold.",
+   "topic": "status"
+  },
+  {
+   "id": "sh-scheduled",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "kind": "capability",
+   "text": "Scheduled means unfulfilled items are scheduled for a later time.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "shopify-status",
+   "source_url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderDisplayFulfillmentStatus",
+   "retrieved_at": "2026-12-21T08:43:38Z",
+   "excerpt": "Displayed as Scheduled . All of the unfulfilled items in this order are scheduled for fulfillment at later time.",
+   "topic": "status"
+  },
+  {
+   "id": "sh-declined",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "kind": "limitation",
+   "text": "Request declined means the fulfillment service rejected some items.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "shopify-status",
+   "source_url": "https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderDisplayFulfillmentStatus",
+   "retrieved_at": "2026-12-21T08:43:38Z",
+   "excerpt": "Displayed as Request declined . Some of the items in the order have been rejected for fulfillment by the fulfillment service.",
+   "topic": "status"
+  },
+  {
+   "id": "ss-auto",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "lookup",
+   "topic": "coverage",
+   "kind": "limitation",
+   "text": "Most major carriers send tracking events to ShipStation automatically. The page does not list them.",
+   "verification_status": "vendor_declared",
+   "verification_method": "official_marketing_page",
+   "source_id": "ss-tracking",
+   "source_url": "https://www.shipstation.com/fulfillment/shipping/tracking/",
+   "retrieved_at": "2026-12-21T08:41:36Z",
+   "excerpt": "Most major carriers send tracking events back to ShipStation, so shipment statuses update automatically"
+  },
+  {
+   "id": "ss-api-time",
+   "subject_type": "status_system",
+   "subject_id": "shipstation",
+   "dimension": "api",
+   "topic": "event",
+   "kind": "operation",
+   "text": "Each tracking event in the API carries a required timestamp.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_developer_documentation",
+   "source_id": "ss-api-track",
+   "source_url": "https://docs.shipstation.com/apis/openapi/tracking/get_tracking_log.md",
+   "retrieved_at": "2026-12-21T08:41:35Z",
+   "excerpt": "`events.occurred_at` (string, required) Timestamp for carrier event"
+  },
+  {
+   "id": "sh-orders-page",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "topic": "lookup",
+   "kind": "capability",
+   "text": "Orders are managed from the Orders page in the Shopify admin.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_help_page",
+   "source_id": "shopify-orders",
+   "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+   "retrieved_at": "2026-12-20T13:36:35.891Z",
+   "excerpt": "You can manage your orders from the Orders page in your Shopify admin."
+  },
+  {
+   "id": "sh-search",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "topic": "lookup",
+   "kind": "capability",
+   "text": "Orders can be searched by order number, customer name, or product details, and filtered by fulfillment status.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_help_page",
+   "source_id": "shopify-orders",
+   "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+   "retrieved_at": "2026-12-20T13:36:35.891Z",
+   "excerpt": "Search for orders by order number, customer name, or product details. Filter orders by fulfillment status, payment method, or date range."
+  },
+  {
+   "id": "sh-notify",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "topic": "notice",
+   "kind": "capability",
+   "text": "Shopify can send order updates to customers by email or in the Shop app.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_marketing_page",
+   "source_id": "shopify-orders-feature",
+   "source_url": "https://www.shopify.com/orders",
+   "retrieved_at": "2026-12-20T13:36:35.713Z",
+   "excerpt": "Send order updates to customers automatically with the Shop app or via email with branded order notification emails"
+  },
+  {
+   "id": "sh-status-page",
+   "subject_type": "status_system",
+   "subject_id": "shopify",
+   "dimension": "lookup",
+   "topic": "notice",
+   "kind": "capability",
+   "text": "Shopify has an order status page that customers can open.",
+   "verification_status": "documentation_supported",
+   "verification_method": "official_help_page",
+   "source_id": "shopify-orders",
+   "source_url": "https://help.shopify.com/en/manual/fulfillment/managing-orders",
+   "retrieved_at": "2026-12-20T13:36:35.891Z",
+   "excerpt": "customers can submit return requests directly from their order status page"
+  }
+ ],
+ "systems": [
+  {
+   "id": "shipstation",
+   "name": "ShipStation",
+   "record": "shipment",
+   "lookup": [
+    {
+     "text": "Find the shipment in ShipStation. The search steps are not documented in this packet. Record them in the walkthrough sheet.",
+     "claims": [],
+     "policy": true
+    },
+    {
+     "text": "Match the customer, the reference, and the carrier. Stop if more than one shipment matches.",
+     "claims": [],
+     "policy": true
+    },
+    {
+     "text": "Read the tracking status, not the shipment record state. Refresh it by hand if the carrier does not update automatically.",
+     "claims": [
+      "ss-app-status",
+      "ss-app-refresh"
+     ]
+    },
+    {
+     "text": "Open the tracking link. Read the latest carrier event and its date on the carrier page.",
+     "claims": [
+      "ss-app-link"
+     ]
+    },
+    {
+     "text": "Compare the two. If they disagree, or the event is older than the limit the workflow owner set, a person handles the message.",
+     "claims": [],
+     "policy": true
+    },
+    {
+     "text": "Write the internal case number in the pilot log only.",
+     "claims": [],
+     "policy": true
+    },
+    {
+     "text": "Copy only the status and the event date into the reply or the assistant fields.",
+     "claims": [],
+     "policy": true
+    }
+   ],
+   "later_integration": "If the pilot shows that lookup takes most of the time, GET /v2/tracking can return the same status for one tracking number. It needs an API key and a developer. It is not part of this pilot.",
+   "later_claims": [
+    "ss-api-track",
+    "ss-api-codes",
+    "ss-api-time"
+   ],
+   "wording": [
+    {
+     "status": "In transit",
+     "wording": "The carrier shows your shipment in transit as of [event date].",
+     "action": "draft",
+     "claim": "ss-app-status"
+    },
+    {
+     "status": "Delivered",
+     "wording": "The carrier shows your shipment as delivered on [event date].",
+     "action": "draft",
+     "claim": "ss-app-status"
+    },
+    {
+     "status": "Delivery exception",
+     "wording": "A coordinator is checking your shipment and will reply.",
+     "action": "person",
+     "claim": "ss-app-status"
+    },
+    {
+     "status": "Status unknown",
+     "wording": "We cannot confirm the current status yet. A coordinator is checking.",
+     "action": "person",
+     "claim": "ss-app-status"
+    },
+    {
+     "status": "Voided",
+     "wording": "No customer wording. A coordinator checks the shipment.",
+     "action": "person",
+     "claim": "ss-app-status"
+    }
+   ],
+   "provenance": [
+    {
+     "question": "How is the shipment found?",
+     "status": "unresolved",
+     "finding": "The feature page says staff can look up status. It does not show the search steps.",
+     "action": "The coordinator records the steps on this account.",
+     "claims": [
+      "ss-app-lookup"
+     ]
+    },
+    {
+     "question": "Which screen shows the tracking status?",
+     "status": "unresolved",
+     "finding": "Icons show the status, and tracking links appear on orders and shipments. The screen name is not given.",
+     "action": "The coordinator records the screen.",
+     "claims": [
+      "ss-app-status",
+      "ss-app-link"
+     ]
+    },
+    {
+     "question": "Where does the latest event come from?",
+     "status": "documented",
+     "finding": "The tracking link opens the carrier page with the latest scan events.",
+     "action": "Read it there.",
+     "claims": [
+      "ss-app-link"
+     ]
+    },
+    {
+     "question": "Where does the event date come from?",
+     "status": "unresolved",
+     "finding": "The API carries a timestamp for each event. No page shows that the app displays it.",
+     "action": "Copy the date from the carrier page. If it is not shown, a person handles the message.",
+     "claims": [
+      "ss-api-time"
+     ]
+    },
+    {
+     "question": "Which carriers and shipment types are covered?",
+     "status": "unresolved",
+     "finding": "Most major carriers update automatically, and ShipStation says it can track LTL freight. No list was retrieved.",
+     "action": "Test each carrier in use. An untested carrier goes to a person.",
+     "claims": [
+      "ss-auto",
+      "ss-ltl"
+     ]
+    },
+    {
+     "question": "How is an old or conflicting event handled?",
+     "status": "unresolved",
+     "finding": "No official rule was retrieved.",
+     "action": "A person handles it.",
+     "claims": []
+    }
+   ],
+   "record_states": {
+    "states": [
+     "Pending",
+     "Processing",
+     "Label purchased",
+     "Cancelled"
+    ],
+    "claims": [
+     "ss-api-enum"
+    ],
+    "text": "These describe the shipment record. They do not show that a carrier has the freight. A person handles the message."
+   },
+   "checks": [
+    "clear",
+    "no match",
+    "more than one match",
+    "old event",
+    "conflicting states",
+    "carrier not tested"
+   ],
+   "walkthrough_required": true,
+   "event_sources": [
+    "carrier page"
+   ],
+   "levers": [
+    {
+     "intervention": "exceptions",
+     "text": "ShipStation says its filters show which orders are still moving and which need attention.",
+     "claims": [
+      "ss-app-filter"
+     ],
+     "check": "Whether the filter covers each carrier and freight type in use, and what \"need attention\" includes.",
+     "quick_check": "Start a log that runs for one week. Each day, before reading new email, note the time and save what the ShipStation filter shows. At the end, mark ten shipments that went wrong and ten ordinary shipments. Count problems shown before the customer wrote, problems missed, and ordinary shipments shown by mistake. Today's view cannot show what was visible last week."
+    },
+    {
+     "intervention": "native",
+     "text": "The tracking link on a shipment opens the carrier page with the latest scan.",
+     "claims": [
+      "ss-app-link"
+     ],
+     "check": "Whether the link works for every carrier in use.",
+     "quick_check": "Open the tracking link on one shipment for each carrier in use. Write down whether it shows a scan with a date and time zone."
+    },
+    {
+     "intervention": "prevent",
+     "text": "ShipStation says staff can share tracking links with customers.",
+     "claims": [
+      "ss-app-lookup"
+     ],
+     "check": "Whether customers already get a link, and whether it covers freight.",
+     "quick_check": "Check on three recent shipments whether the customer had received a tracking link."
+    }
+   ],
+   "cause_evidence": [
+    {
+     "cause": "exceptions",
+     "text": "ShipStation says some carriers do not update automatically, and it has its own label for a delivery exception. Those shipments need a person, whatever the reply says.",
+     "claims": [
+      "ss-app-refresh",
+      "ss-app-status"
+     ]
+    },
+    {
+     "cause": "find",
+     "text": "The latest scan is on the carrier's page, not in ShipStation. Each answer needs at least two places.",
+     "claims": [
+      "ss-app-link"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shopify",
+   "name": "Shopify",
+   "record": "order",
+   "lookup": [
+    {
+     "text": "Open Orders in the Shopify admin and search by order number.",
+     "claims": [
+      "sh-orders-page",
+      "sh-search"
+     ]
+    },
+    {
+     "text": "Match the order to the customer who wrote. Stop if there is any doubt.",
+     "claims": [],
+     "policy": true
+    },
+    {
+     "text": "Read the fulfillment status. Do not edit the order.",
+     "claims": [
+      "sh-search"
+     ]
+    },
+    {
+     "text": "Write the internal case number in the pilot log only.",
+     "claims": [],
+     "policy": true
+    },
+    {
+     "text": "Copy only the status into the reply or the assistant fields.",
+     "claims": [],
+     "policy": true
+    }
+   ],
+   "later_integration": null,
+   "later_claims": [],
+   "wording": [
+    {
+     "status": "Fulfilled",
+     "wording": "All the items in your order have been fulfilled. We cannot confirm delivery from this status.",
+     "action": "draft",
+     "claim": "sh-fulfilled"
+    },
+    {
+     "status": "Partially fulfilled",
+     "wording": "Some of the items in your order have been fulfilled, but not all of them.",
+     "action": "draft",
+     "claim": "sh-partial"
+    },
+    {
+     "status": "Unfulfilled",
+     "wording": "Your order has not been fulfilled yet.",
+     "action": "draft",
+     "claim": "sh-unfulfilled"
+    },
+    {
+     "status": "In progress",
+     "wording": "Fulfillment of your order is in progress.",
+     "action": "draft",
+     "claim": "sh-progress"
+    },
+    {
+     "status": "Scheduled",
+     "wording": "Your order is scheduled for fulfillment at a later time.",
+     "action": "draft",
+     "claim": "sh-scheduled"
+    },
+    {
+     "status": "On hold",
+     "wording": "We are checking your order and will reply with an update.",
+     "action": "person",
+     "claim": "sh-hold"
+    },
+    {
+     "status": "Request declined",
+     "wording": "We are checking your order and will reply with an update.",
+     "action": "person",
+     "claim": "sh-declined"
+    }
+   ],
+   "provenance": [
+    {
+     "question": "How is the order found?",
+     "status": "documented",
+     "finding": "Search on the Orders page by order number, customer name, or product details.",
+     "action": "Follow the lookup steps.",
+     "claims": [
+      "sh-orders-page",
+      "sh-search"
+     ]
+    },
+    {
+     "question": "What does the status mean?",
+     "status": "documented",
+     "finding": "Shopify defines each label. Fulfilled means the items were fulfilled. It does not mean delivered.",
+     "action": "Use the approved wording.",
+     "claims": [
+      "sh-fulfilled",
+      "sh-partial"
+     ]
+    },
+    {
+     "question": "Can the pilot staff open Orders?",
+     "status": "unresolved",
+     "finding": "Documentation does not show staff permissions on this account.",
+     "action": "The administrator confirms access.",
+     "claims": []
+    }
+   ],
+   "record_states": null,
+   "checks": [
+    "clear",
+    "no match",
+    "more than one match",
+    "conflicting states"
+   ],
+   "walkthrough_required": false,
+   "levers": [
+    {
+     "intervention": "prevent",
+     "text": "Shopify can already tell customers about their order, by email, in the Shop app, and on an order status page.",
+     "claims": [
+      "sh-notify",
+      "sh-status-page"
+     ],
+     "check": "Which order messages are switched on, and what a customer with a split order sees. The settings on this account were not checked.",
+     "quick_check": "Open the customer's view of one partly shipped order and one late order: the last message sent and the order status page. Write down whether each one answers \"where is it?\" without contacting you."
+    },
+    {
+     "intervention": "native",
+     "text": "The Orders page can be searched, and filtered by fulfillment status.",
+     "claims": [
+      "sh-search"
+     ],
+     "check": "Whether everyone who answers can open Orders.",
+     "quick_check": "Have one person who answers messages find three orders by filter and by search. Write down the screens used."
+    }
+   ],
+   "cause_evidence": [
+    {
+     "cause": "avoidable",
+     "text": "Shopify treats \"fulfilled\" and \"delivered\" as different things, and an order can be partly fulfilled. A customer who sees only part of that has a reason to write.",
+     "claims": [
+      "sh-fulfilled",
+      "sh-partial"
+     ]
+    }
+   ]
+  }
+ ],
+ "retrieval": {
+  "as_of": "2026-12-21T09:26:00Z",
+  "date": "2026-12-21",
+  "visitor_region": "IT",
+  "cost_usd": 0
+ }
+}

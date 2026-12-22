@@ -19,9 +19,31 @@ function asArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
+const ROLE_ALIASES = Object.freeze({
+  process: 'action',
+  step: 'action',
+  task: 'action',
+  human_approval: 'approval',
+  'human-approval': 'approval',
+});
+
+function normalizeWorkflows(payload) {
+  return asArray(payload?.workflows).map((graph) => ({
+    ...graph,
+    nodes: asArray(graph.nodes).map((node) => {
+      const aliased = ROLE_ALIASES[node.role] || node.role;
+      const stopLike = /\b(exception|stop without|without posting|without sending|do not (?:post|send|refund))\b/i.test(String(node.label || ''));
+      return {
+        ...node,
+        role: aliased === 'action' && stopLike ? 'exception' : aliased,
+      };
+    }),
+  }));
+}
+
 function validateWorkflows(payload, context = {}) {
   const failures = [];
-  const workflows = asArray(payload?.workflows);
+  const workflows = normalizeWorkflows(payload);
   if (!workflows.length) failures.push('no workflow graph');
   const allowedIds = new Set(context.opportunityIds || []);
   for (const graph of workflows) {
@@ -89,6 +111,7 @@ module.exports = {
   ROLES,
   DIMENSIONS,
   validateWorkflows,
+  normalizeWorkflows,
   validatePlans,
   interpretEvaluation,
   workflowReachabilityFailures,

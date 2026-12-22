@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Northline Goods — Influzer</title>
+<style>
+@page { size: A4; margin: 18mm 14mm 16mm;
+  @top-left { content: "Influzer assessment"; font-size: 9px; color: #78716c; }
+  @top-right { content: "Northline Goods"; font-size: 9px; color: #78716c; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-size: 9px; color: #78716c; }
+}
+body { margin: 0; color: #1c1917; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
+.brand { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.brand svg { width: 28px; height: 28px; }
+.brand span { color: #C65D3B; }
+h1 { font-size: 28px; letter-spacing: -0.03em; margin: 8px 0; }
+h2 { border-top: 2px solid #C65D3B; padding-top: 8px; break-after: avoid; }
+h3 { break-after: avoid; }
+table, svg, pre { break-inside: avoid; max-width: 100%; }
+svg { height: auto; display: block; margin: 8px 0 8px; max-width: 100%; }
+.edge-note { font-size: 10pt; margin: 2px 0; }
+ul { margin: 6px 0 12px 18px; padding: 0; }
+li { margin: 0 0 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0 16px; }
+th, td { border-bottom: 1px solid #e7e5e4; text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
+.banner { background: #fff4ef; border: 1px solid #C65D3B; padding: 8px 10px; }
+</style></head><body>
+<header class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Influzer">
+  <!-- Brand: terracotta field, paper-white mark — "I" + influence ripples -->
+  <rect width="32" height="32" rx="8" fill="#C65D3B"/>
+  <g fill="#FFFDF9">
+    <circle cx="13.5" cy="9.5" r="3"/>
+    <rect x="10.75" y="13.5" width="5.5" height="13" rx="2.75"/>
+  </g>
+  <g fill="none" stroke="#FFFDF9" stroke-linecap="round">
+    <path stroke-width="2.4" d="M17.5 9.5c3.5 0 6.5 2.8 6.5 6.5"/>
+    <path stroke-width="2.4" opacity="0.55" d="M17.5 9.5c5.5 0 9.5 3.8 9.5 8.5"/>
+  </g>
+</svg>
+<div>influzer<span>.ai</span></div></header>
+<p class="banner">Internal QA. This live model output was rejected by the quality harness. Not publishable.</p>
+<h1>Northline Goods</h1>
+
+
+<h2>Executive overview</h2>
+
+<p>This week, baseline order-status handling and test staff-written drafts with sample cases using the existing Shopify workflow. Keep review and sending with staff; do not buy a tool or connect an agent. This path addresses a confirmed workload worth $336 per week in staff capacity without depending on unverified automated retrieval. The specialist path lacks official evidence of the full workflow; general automation lacks evidence of both workflow fit and a published price within budget; the agent path lacks documented, reviewable permissions for this use. No new software is selected, but current spend, applicable incremental costs, and setup effort are unconfirmed. Before using live cases, verify that staff can retrieve the needed status without editing orders, confirm whether Gmail is the support mailbox, and obtain vendor evidence that the proposed data flow meets EU residency requirements.</p>
+
+<h2>Business context</h2>
+
+<ul><li>Fact: Northline Goods is a synthetic profile of a 50-person EU-based ecommerce business with an online store and a small support team.</li>
+<li>Fact: EU data residency is required. The stated technical profile is ops.</li>
+<li>Fact: The budget is USD 800 per month, and the planning horizon is 60 days.</li>
+<li>Fact: The current stack lists Shopify, Klaviyo, Gmail, and Google Sheet.</li>
+<li>Fact: Four support staff spend a combined 12 hours per week on about 400 order-status tickets per month. The stated hourly rate is USD 28.</li>
+<li>Fact: The goal is to answer order-status questions without an agent that edits orders. Automated refunds, order edits, and sending are prohibited.</li>
+<li>Assumption: Planning assumption: savings shares of 25%, 40%, and 55% are scenarios, not measured results.</li>
+<li>Missing: Current monthly software spend is not stated.</li>
+<li>Missing: Engineering hourly rate and estimated setup hours are not stated.</li>
+<li>Missing: No overlap group is specified for the order-status workflow.</li>
+<li>Missing: No stack slug is provided for Google Sheet.</li>
+<li>Missing: The profile does not verify where workspace data is stored.</li>
+<li>Missing: The profile does not substantiate the proposed client-email drafting or marketing-mail workflows.</li>
+</ul>
+<p>Confirmed: Northline Goods is a 50-person EU online store with an operations-led team, an $800 monthly budget, and a 60-day horizon. Four support staff spend 12 hours per week combined on about 400 order-status tickets per month. Order retrieval and human approval are required; drafting is optional for the core workflow. Gmail is in the stack, but its role as the support mailbox is unconfirmed. Recurring non-status replies and active marketing campaigns are hypotheses, not established workloads.</p>
+
+<h2>Readiness</h2>
+
+<p>Blocker: The fetched page does not confirm the required processing region, so an agent connection stays blocked.</p>
+
+<ul><li>business: 2 of 3</li>
+<li>technology: 1 of 3</li>
+<li>data: 1 of 3</li>
+<li>employee: 1 of 3</li>
+<li>resources: 2 of 3</li>
+<li>security: 2 of 3</li>
+</ul>
+<h2>Opportunities</h2>
+
+<h3>Answer order-status questions from the store</h3>
+
+<p>Four support people spend 12 hours a week on order-status tickets.</p>
+
+<h3>Draft client email and leave Send off</h3>
+
+<p>Staff write similar status emails from the books.</p>
+
+<h3>Leave marketing mail on its current tool</h3>
+
+<p>The company already sends marketing mail.</p>
+
+<h3>Look up Shopify order status and draft a reply for review</h3>
+
+<p>The profile identifies order-status tickets as a recurring support task. Shopify is the candidate source for order data, and Gmail is a candidate for the agent review workflow.</p>
+<p>The profile identifies order-status tickets as a recurring support task. Shopify is the candidate source for order data, and Gmail is a candidate for the agent review workflow.</p>
+<p>Pilot a read-only Shopify lookup that shows verified order and fulfillment details and prepares a reply. The support agent checks the recipient and status, then sends the reply manually.</p>
+<p>A person approves the result.</p>
+
+<h3>Test reusable Gmail drafts for non-status support replies</h3>
+
+<p>A small online-store support team with Gmail in its stack is a plausible fit for reusable replies, and manual sending preserves the stated restriction. The profile does not establish that Gmail handles support or that non-status replies repeat.</p>
+<p>A small online-store support team with Gmail in its stack is a plausible fit for reusable replies, and manual sending preserves the stated restriction. The profile does not establish that Gmail handles support or that non-status replies repeat.</p>
+<p>Review a small sample of non-order-status support messages. If a recurring reply type emerges, test one manually reviewed template before adding any integration.</p>
+<p>A person approves the result.</p>
+
+<h3>Check whether Shopify and Google Sheet need reconciliation</h3>
+
+<p>For an ecommerce business using Shopify and a spreadsheet, overlap in product or inventory data is worth checking. The profile does not identify what the sheet contains or establish that discrepancies exist.</p>
+<p>For an ecommerce business using Shopify and a spreadsheet, overlap in product or inventory data is worth checking. The profile does not identify what the sheet contains or establish that discrepancies exist.</p>
+<p>Ask what the Google Sheet tracks. If it duplicates product or inventory records from Shopify and staff rely on both, compare a small sample using a stable product identifier and report differences for manual review.</p>
+<p>A person approves the result.</p>
+
+<h3>Defer changes to marketing email</h3>
+
+<p>Klaviyo is listed, but its presence does not establish that campaigns are active or that marketing needs new tooling. The stated goal concerns order-status support, and the pilot must not send messages automatically.</p>
+<p>Klaviyo is listed, but its presence does not establish that campaigns are active or that marketing needs new tooling. The stated goal concerns order-status support, and the pilot must not send messages automatically.</p>
+<p>Leave Klaviyo and any existing marketing processes unchanged during the pilot. Revisit only if the team confirms an active marketing workflow and identifies a specific improvement to make.</p>
+<p>A person approves the result.</p>
+
+<h2>Recommendations</h2>
+
+<h3>Answer order-status questions from the store</h3>
+
+<p>Keep Shopify, Human review and manual sending. Next action: use the capability described on the fetched page &quot;Issue with an order - Shopify&quot;. A person still approves the result. No separate product is selected. That page did not publish a price. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h3>Draft client email and leave Send off</h3>
+
+<p>Keep Gmail, Human review and manual sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h3>Leave marketing mail on its current tool</h3>
+
+<p>Keep Klaviyo. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h3>Look up Shopify order status and draft a reply for review</h3>
+
+<p>Keep Shopify, Gmail if confirmed as the support mailbox, Staff-only sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h2>Opportunity briefs</h2>
+
+<h3>Answer order-status questions from the store</h3>
+
+<p>Customer problem: Four support people spend 12 hours a week on order-status tickets.</p>
+<p>Recommended path: Keep Shopify, Human review and manual sending. Next action: use the capability described on the fetched page &quot;Issue with an order - Shopify&quot;. A person still approves the result. No separate product is selected. That page did not publish a price. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Shopify: conditional. Supported: none verified. Unknown: none.</li>
+<li>Gmail: alternative. Supported: none verified. Unknown: retrieve_orders.</li>
+</ul><p>Mandatory capability gaps: retrieve_orders.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Candidates researched beyond the current stack: io.github.AIWerk/mcp-server-shopify. None is selected by listing status or enrichment depth.</p>
+<p>Current process: Four support staff spend a combined 12 hours per week handling about 400 order-status tickets per month.</p>
+<p>Proposed process: Classify the request → Retrieve order status → Draft a reply → Escalate refunds and edits.</p>
+<p>Human approval: Refunds, order edits, and sends stay with a person.</p>
+<p>Implementation effort: 30 days, owned by Support lead.</p>
+<p>Implementation steps:</p>
+<ul><li>The support lead reviews Shopify&#39;s &#39;Issue with an order&#39; page (https://www.shopify.com/legal/tools/report-an-issue/order-issue) and confirms how it applies to the team&#39;s existing order-issue workflow. Do not treat the page as evidence of automated order lookup.</li>
+<li>When a ticket arrives, the support agent classifies the request. If the submitted document is not an order-status ticket, stop the status workflow for that item and route it to the appropriate queue. Escalate refund and address-change requests to the support lead.</li>
+<li>For a status-only ticket, the support agent uses existing authorized Shopify access for lookup only. If the order is unknown or cannot be matched to the requester, stop and escalate without disclosing order details.</li>
+<li>The support agent drafts a reply using only verified order details. Do not invoke inventory or refund tools, edit the order, or send the draft.</li>
+<li>The support lead verifies the recipient and the draft against the order record and explicitly approves it before anything is posted or sent. An authorized support agent then sends the approved reply manually.</li>
+<li>The support lead tests a matched order, an unknown order, a refund request, an address change, and a wrong-type document. Verify correct routing, no inventory or refund tool use, no order edits, and no send without approval. Record time to draft and escalation accuracy.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep Shopify, Human review and manual sending. Next action: use the capability described on the fetched page &quot;Issue with an order - Shopify&quot;. A person still approves the result. No separate product is selected. That page did not publish a price. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>support-classify-escalate process checklist:</p>
+<ul><li>Read-only order access</li>
+<li>Refunds, order edits, and sends stay with a person.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Acceptance tests:</p>
+<ul><li>Inventory or refund tools are not invoked</li>
+</ul><p>Exception handling:</p>
+<ul><li>Refund request</li>
+<li>Address change</li>
+<li>Unknown order</li>
+</ul><p>Drafting prompt:</p>
+<p>Help with: Classify support requests and escalate exceptions. Stop for a person: Refunds, order edits, and sends stay with a person. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_refund Forbidden: auto_order_edit Forbidden: auto_send</p>
+
+<h3>Draft client email and leave Send off</h3>
+
+<p>Customer problem: Staff write similar status emails from the books.</p>
+<p>Recommended path: Keep Gmail, Human review and manual sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>Suitability from stored evidence:</p>
+<ul><li>Gmail: conditional. Supported: read_email, draft_email. Unknown: none.</li>
+</ul><p>Mandatory capability gaps: search_email.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Candidates researched beyond the current stack: Anjal. None is selected by listing status or enrichment depth.</p>
+<p>Current process: Staff may write recurring client status emails. The source of those updates and the volume are not confirmed.</p>
+<p>Proposed process: Classify intent → Retrieve context → Draft a reply → Hold for send approval.</p>
+<p>Human approval: A person sends every email.</p>
+<p>Implementation effort: 30 days, owned by Operations lead.</p>
+<p>Implementation steps:</p>
+<ul><li>The operations lead sets up a manual review workflow in the existing Gmail mailbox and defines how staff will label routine status requests, legal or payment requests, and messages with missing context. Do not add a connector or automated sending.</li>
+<li>When a new message arrives, the mailbox owner classifies its intent. If the submitted document is the wrong type for a client status reply, stop processing it in this workflow and route it to the appropriate owner.</li>
+<li>The mailbox owner reads the message and checks the relevant thread history manually. Route legal or payment requests to the appropriate owner; hold cases with missing context rather than guessing.</li>
+<li>The mailbox owner saves a reply based on verified context as an unsent Gmail draft and hands it to the reviewer.</li>
+<li>The reviewer checks the recipient, facts, and wording and explicitly approves the draft before anything is posted or sent. An authorized staff member sends it manually only after approval.</li>
+<li>The operations lead tests a routine message, a wrong-type document, a legal or payment request, and a message with missing context. Confirm that exceptions do not proceed to routine drafting and that Send is never automated. Record draft acceptance rate and time to first draft.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep Gmail, Human review and manual sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>email-classify-draft process checklist:</p>
+<ul><li>Mailbox read</li>
+<li>Draft create</li>
+<li>Send remains a person</li>
+<li>A person sends every email.</li>
+<li>Do not treat this checklist as vendor click-path instructions.</li>
+</ul><p>Acceptance tests:</p>
+<ul><li>Send is not an automated step</li>
+</ul><p>Exception handling:</p>
+<ul><li>Legal or payment request</li>
+<li>Missing context</li>
+</ul><p>Drafting prompt:</p>
+<p>Help with: Classify inbound email and draft a reply without sending it. Stop for a person: A person sends every email. Do not invent a price, a product setting, or a tool that the assessment did not evidence. Forbidden: auto_refund Forbidden: auto_order_edit Forbidden: auto_send</p>
+<p>Unsent draft template:</p>
+<p>Subject: [person completes]</p>
+
+<p>Hello,</p>
+
+<p>[Draft only. A person reviews and sends.]</p>
+
+<p>Thank you</p>
+
+<h3>Leave marketing mail on its current tool</h3>
+
+<p>Customer problem: The company already sends marketing mail.</p>
+<p>Recommended path: Keep Klaviyo. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>No stored product currently has documentation support for the mandatory capabilities.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Candidates researched beyond the current stack: Ask AI. None is selected by listing status or enrichment depth.</p>
+<p>Current process: Klaviyo is the retained marketing email tool. Active campaigns and send volume are not confirmed.</p>
+<p>Implementation effort: 30 days, owned by Marketing lead.</p>
+<p>Implementation steps:</p>
+<ul><li>The marketing lead confirms whether staff currently send marketing mail and retains Klaviyo as the tool. If there is no active workflow, do not create a campaign just to test it.</li>
+<li>For any existing campaign, the marketing owner checks the source document before preparing the email. If it is the wrong document type, stop work on that item and return it to its owner.</li>
+<li>The marketing owner prepares any in-scope campaign for review in the existing Klaviyo workspace. Do not migrate it to another product or set up an automated send.</li>
+<li>The marketing lead checks the intended audience and content and explicitly approves the final version before anything is posted or sent. Hold unapproved material.</li>
+<li>An authorized marketing staff member manually sends only the approved version of an existing campaign, if a send is due.</li>
+<li>The marketing lead checks that Klaviyo remains the marketing tool, wrong-type and unapproved material did not proceed, and the workflow added no automated sending.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep Klaviyo. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h3>Look up Shopify order status and draft a reply for review</h3>
+
+<p>Customer problem: The profile identifies order-status tickets as a recurring support task. Shopify is the candidate source for order data, and Gmail is a candidate for the agent review workflow.</p>
+<p>Recommended path: Keep Shopify, Gmail if confirmed as the support mailbox, Staff-only sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+<p>No stored product currently has documentation support for the mandatory capabilities.</p>
+<p>Process safeguard: a person approves every post, send, refund, or ledger write.</p>
+<p>Current process: This is a proposed drafting pilot for the existing order-status workload, not a separate workload. Shopify is the order source; Gmail use for support still needs confirmation.</p>
+<p>Implementation effort: 30 days, owned by Support operations lead.</p>
+<p>Implementation steps:</p>
+<ul><li>The support operations lead confirms whether Gmail is the support mailbox. Use Gmail for drafts only if confirmed; otherwise keep drafts in the existing support workflow. Do not add a connector or a new product.</li>
+<li>The support agent classifies each incoming request. If the submitted document is not an order-status ticket, stop this workflow for that item and route it separately.</li>
+<li>The support agent looks up the order manually in Shopify without changing it. If the order cannot be matched to the requester, or the ticket asks for a refund or an order edit, stop the status-only workflow and route the case to the support lead.</li>
+<li>The support agent writes an unsent reply using verified Shopify status and leaves it for staff review.</li>
+<li>The support lead checks the recipient and status against Shopify and explicitly approves the reply before anything is posted or sent. Authorized staff send it manually only after approval.</li>
+<li>The support operations lead tests a matched order, an unmatched order, a wrong-type document, and a refund or edit request. Verify that only the matched status-only case reaches drafting, the draft reflects Shopify, and nothing is sent automatically or changes an order or refund.</li>
+</ul><p>Permissions and safeguards: a person approves every post, send, refund, or ledger write. Forbidden actions stay off.</p>
+<p>Costs: monthly software unknown; setup unpublished. Unknown prices stay unknown.</p>
+<p>Financial scenarios use deterministic capacity figures. Realizable cash savings: not established.</p>
+<p>Pilot success criteria:</p>
+<ul><li>A person can finish one real item with the new step and undo it.</li>
+<li>No denied tool is available to the assistant.</li>
+</ul><p>Immediate next action: Keep Shopify, Gmail if confirmed as the support mailbox, Staff-only sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<h2>Workflow</h2>
+
+<p>Use a classify-and-escalate pattern for status-only requests. Staff verify the requester and matching order, read the status in Shopify, and draft from verified details only. Staff check the recipient and facts before any manual send; the drafting pilot itself leaves replies unsent. Hold and route uncertain matches, failed lookups, refunds, and order changes to staff rather than guessing or acting. The drafting pilot tests the same order-status workload, not a second source of capacity.</p>
+
+<h3>order-status</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="order-status" viewBox="0 0 760 600"><defs><marker id="arrow-order-status" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-order-status)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Ticket is triaged</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-order-status)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Yes</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-order-status)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Requester and order match are verified</text><line x1="374" y1="364" x2="374" y2="396" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-order-status)"/><text x="220" y="378" font-size="11" font-family="sans-serif" fill="#44403c">Reply is ready for review</text><line x1="374" y1="460" x2="374" y2="492" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-order-status)"/><text x="220" y="474" font-size="11" font-family="sans-serif" fill="#44403c">Explicitly approved</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">A support ticket arrives</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">decision</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Is this a status-only request?</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Staff verify the requester and check the matching order in Shopify without</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">editing it</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Prepare a reply using only verified order details</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">approval</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Staff check the recipient and order details and explicitly approve or withhold</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">the reply</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Staff manually send the approved reply</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="408" role="img" aria-label="order-status continued" viewBox="0 0 760 408"><defs><marker id="arrow-order-status-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Route an unavailable lookup, unverified requester, or missing or ambiguous</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">order match to staff</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Staff check delivery status before considering a manual retry</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Status reply sent by staff</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">No reply sent by this workflow; staff handle follow-up, refunds, and order</text><text x="36" y="348" font-size="12" font-family="sans-serif" fill="#1c1917">edits separately</text></svg><p class="edge-note">decision → outcome: No, including refund or order-edit requests</p><p class="edge-note">action → exception: Lookup fails or verification is incomplete</p><p class="edge-note">exception → outcome: Handed off to staff</p><p class="edge-note">approval → outcome: Approval withheld</p><p class="edge-note">action → outcome: Manual send confirmed</p><p class="edge-note">action → exception: Send fails or confirmation is missing</p>
+
+<p>Four support staff spend a combined 12 hours per week handling about 400 order-status tickets per month.</p>
+<p>Bottleneck: Staff repeatedly look up order details and write similar replies. Automated order retrieval is not verified, so staff use Shopify directly without changing orders.</p>
+<p>Metrics: Baseline: 12 staff hours per week and about 400 tickets per month. Track handling time per ticket, first-response time, and escalation accuracy. Automated sends, refunds, and order edits: zero.</p>
+
+<p>trigger: A support ticket arrives → decision: Is this a status-only request? → action: Staff verify the requester and check the matching order in Shopify without editing it → action: Prepare a reply using only verified order details → approval: Staff check the recipient and order details and explicitly approve or withhold the reply → action: Staff manually send the approved reply → exception: Route an unavailable lookup, unverified requester, or missing or ambiguous order match to staff → exception: Staff check delivery status before considering a manual retry → outcome: Status reply sent by staff → outcome: No reply sent by this workflow; staff handle follow-up, refunds, and order edits separately</p>
+
+<h3>client-email-draft</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="client-email-draft" viewBox="0 0 760 600"><defs><marker id="arrow-client-email-draft" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Draft requested</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Verified context is available and the request is</text><text x="220" y="199" font-size="11" font-family="sans-serif" fill="#44403c">routine</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-client-email-draft)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Draft created</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Staff request a client email draft</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Staff select the Gmail thread and provide verified facts for the reply</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Prepare a Gmail draft without sending it</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Staff check the facts, recipient, and wording</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Hand missing context, sensitive requests, or draft errors back to staff</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Reviewed draft remains unsent; only staff may send it outside this workflow</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="120" role="img" aria-label="client-email-draft continued" viewBox="0 0 760 120"><defs><marker id="arrow-client-email-draft-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Drafting stops without sending</text></svg><p class="edge-note">action → exception: Context is missing or the request needs separate staff handling</p><p class="edge-note">action → exception: Draft creation fails</p><p class="edge-note">action → outcome: Review complete</p><p class="edge-note">exception → outcome: Handed off to staff</p>
+
+<p>Staff may write recurring client status emails. The source of those updates and the volume are not confirmed.</p>
+<p>Bottleneck: Repeated drafting may take time, but automated email search is not verified. Staff select the relevant Gmail thread and provide confirmed context.</p>
+<p>Metrics: During a small trial, measure time to first draft and the share accepted without substantive edits. Baseline unknown; no messages sent by the workflow.</p>
+
+<p>trigger: Staff request a client email draft → action: Staff select the Gmail thread and provide verified facts for the reply → action: Prepare a Gmail draft without sending it → action: Staff check the facts, recipient, and wording → exception: Hand missing context, sensitive requests, or draft errors back to staff → outcome: Reviewed draft remains unsent; only staff may send it outside this workflow → outcome: Drafting stops without sending</p>
+
+<h3>marketing-mail</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="312" role="img" aria-label="marketing-mail" viewBox="0 0 760 312"><defs><marker id="arrow-marketing-mail" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-marketing-mail)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Pilot scope is documented</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-marketing-mail)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Marketing is excluded from pilot changes</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Order-status pilot scope is reviewed</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Keep Klaviyo outside the pilot and leave its configuration unchanged</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Marketing remains separate; this workflow changes no campaigns and sends no</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">messages</text></svg>
+
+<p>Klaviyo is the retained marketing email tool. Active campaigns and send volume are not confirmed.</p>
+<p>Bottleneck: No marketing bottleneck has been established. Marketing changes are outside the order-status pilot.</p>
+<p>Metrics: No campaign or automation changes and no sends from this workflow. No marketing savings assumed.</p>
+
+<p>trigger: Order-status pilot scope is reviewed → action: Keep Klaviyo outside the pilot and leave its configuration unchanged → outcome: Marketing remains separate; this workflow changes no campaigns and sends no messages</p>
+
+<h3>proposed-look-up-shopify-order-status-and-draft-a-reply-f</h3><svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" role="img" aria-label="proposed-look-up-shopify-order-status-and-draft-a-reply-f" viewBox="0 0 760 600"><defs><marker id="arrow-proposed-look-up-shopify-order-status-and-draft-a-reply-f" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><line x1="374" y1="76" x2="374" y2="108" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-look-up-shopify-order-status-and-draft-a-reply-f)"/><text x="220" y="90" font-size="11" font-family="sans-serif" fill="#44403c">Status-only case</text><line x1="374" y1="172" x2="374" y2="204" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-look-up-shopify-order-status-and-draft-a-reply-f)"/><text x="220" y="186" font-size="11" font-family="sans-serif" fill="#44403c">Requester and order match are verified</text><line x1="374" y1="268" x2="374" y2="300" stroke="#C65D3B" stroke-width="1.6" marker-end="url(#arrow-proposed-look-up-shopify-order-status-and-draft-a-reply-f)"/><text x="220" y="282" font-size="11" font-family="sans-serif" fill="#44403c">Draft available</text><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">trigger</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Staff select an order-status case for the pilot after verifying EU residency</text><text x="36" y="60" font-size="12" font-family="sans-serif" fill="#1c1917">for live data</text><rect x="24" y="108" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="124" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="142" font-size="12" font-family="sans-serif" fill="#1c1917">Staff verify the requester and read the matching order status in Shopify</text><text x="36" y="156" font-size="12" font-family="sans-serif" fill="#1c1917">without changing it</text><rect x="24" y="204" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="220" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="238" font-size="12" font-family="sans-serif" fill="#1c1917">Draft from verified status only; use Gmail only if confirmed as the support</text><text x="36" y="252" font-size="12" font-family="sans-serif" fill="#1c1917">mailbox</text><rect x="24" y="300" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="316" font-size="10" font-family="sans-serif" fill="#C65D3B">action</text><text x="36" y="334" font-size="12" font-family="sans-serif" fill="#1c1917">Staff compare the draft with Shopify and correct or withhold it as needed</text><rect x="24" y="396" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="412" font-size="10" font-family="sans-serif" fill="#C65D3B">exception</text><text x="36" y="430" font-size="12" font-family="sans-serif" fill="#1c1917">Return failed lookups, unverified orders, draft errors, and refund or edit</text><text x="36" y="444" font-size="12" font-family="sans-serif" fill="#1c1917">requests to staff</text><rect x="24" y="492" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="508" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="526" font-size="12" font-family="sans-serif" fill="#1c1917">Reviewed draft remains unsent; only staff may send it outside the pilot</text></svg><svg xmlns="http://www.w3.org/2000/svg" width="760" height="120" role="img" aria-label="proposed-look-up-shopify-order-status-and-draft-a-reply-f continued" viewBox="0 0 760 120"><defs><marker id="arrow-proposed-look-up-shopify-order-status-and-draft-a-reply-f-next" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#C65D3B"/></marker></defs><rect x="24" y="12" width="700" height="64" rx="6" fill="#fffdf9" stroke="#C65D3B"/><text x="36" y="28" font-size="10" font-family="sans-serif" fill="#C65D3B">outcome</text><text x="36" y="46" font-size="12" font-family="sans-serif" fill="#1c1917">Case leaves the pilot without a send, refund, or order edit</text></svg><p class="edge-note">trigger → exception: Refund or order edit requested</p><p class="edge-note">action → exception: Lookup fails or verification is incomplete</p><p class="edge-note">action → exception: Draft creation fails</p><p class="edge-note">action → outcome: Staff complete the review and retain the draft</p><p class="edge-note">action → outcome: Staff withhold the draft</p><p class="edge-note">exception → outcome: Handed off to staff</p>
+
+<p>This is a proposed drafting pilot for the existing order-status workload, not a separate workload. Shopify is the order source; Gmail use for support still needs confirmation.</p>
+<p>Bottleneck: The pilot tests whether drafting from verified Shopify status saves time. Staff perform lookups; confirm Gmail&#39;s support role and verify EU data residency before using live customer data.</p>
+<p>Metrics: Over the 60-day pilot, compare staff handling time and draft accuracy with the existing process, and track the share of drafts needing substantive edits. Do not count savings separately from order-status. Automated sends, refunds, and order edits: zero.</p>
+
+<p>trigger: Staff select an order-status case for the pilot after verifying EU residency for live data → action: Staff verify the requester and read the matching order status in Shopify without changing it → action: Draft from verified status only; use Gmail only if confirmed as the support mailbox → action: Staff compare the draft with Shopify and correct or withhold it as needed → exception: Return failed lookups, unverified orders, draft errors, and refund or edit requests to staff → outcome: Reviewed draft remains unsent; only staff may send it outside the pilot → outcome: Case leaves the pilot without a send, refund, or order edit</p>
+
+<h2>Financial model</h2>
+
+<p>Figures below are computed by the deterministic finance module. They are capacity, not guaranteed cash savings.</p>
+
+<h3>Answer order-status questions from the store</h3>
+
+<p>Gross monthly productivity value: $582.4. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: $582.4.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+<p>If monthly software equals the stated budget of $800, first-year spend would be $9600. That is a planning assumption, not a vendor price.</p>
+<p>Weekly labor: $336.</p>
+<ul><li>conservative: assumed share 0.25, annual capacity $4368, monthly $364. Not measured savings.</li>
+<li>base: assumed share 0.4, annual capacity $6988.8, monthly $582.4. Not measured savings.</li>
+<li>optimistic: assumed share 0.55, annual capacity $9609.6, monthly $800.8. Not measured savings.</li>
+</ul>
+<h3>Draft client email and leave Send off</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h3>Leave marketing mail on its current tool</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h3>Look up Shopify order status and draft a reply for review</h3>
+
+<p>Gross monthly productivity value: unknown. This is capacity, not cash, and not a revenue forecast.</p>
+<p>Monthly incremental software: unknown.</p>
+<p>One-time setup: unpublished.</p>
+<p>First-year investment: conditional until a published price is known.</p>
+<p>First-year modeled net productivity: conditional.</p>
+<p>Recurring break-even software cost: unknown.</p>
+<p>First-year break-even software cost: unknown until setup is known.</p>
+<p>Realizable cash savings: not established.</p>
+<p>Indicative payback: not calculated.</p>
+
+<h2>Roadmap</h2>
+
+<h3>Answer order-status questions from the store</h3>
+
+<p>Role: Support lead. Horizon: 30 days.</p>
+
+<h3>Draft client email and leave Send off</h3>
+
+<p>Role: Operations lead. Horizon: 30 days.</p>
+
+<h3>Leave marketing mail on its current tool</h3>
+
+<p>Role: Marketing lead. Horizon: 30 days.</p>
+
+<h3>Look up Shopify order status and draft a reply for review</h3>
+
+<p>Role: Support operations lead. Horizon: 30 days.</p>
+
+<h2>Implementation playbook</h2>
+
+<p>This week, have the support lead collect a handling-time baseline and test routine cases, ambiguous matches, and refund or address-change requests with sample data. Have operations confirm the support mailbox and demonstrate the staff lookup without any order change. Once live-data checks pass, run a limited draft-only trial and compare it with the baseline over the 60-day horizon. For any separate client-email trial, first confirm that replies actually repeat; have staff select the thread and provide verified context until automated search is verified. Leave Klaviyo unchanged during the pilot.</p>
+
+<ul><li>The support lead reviews Shopify&#39;s &#39;Issue with an order&#39; page (https://www.shopify.com/legal/tools/report-an-issue/order-issue) and confirms how it applies to the team&#39;s existing order-issue workflow. Do not treat the page as evidence of automated order lookup.</li>
+<li>When a ticket arrives, the support agent classifies the request. If the submitted document is not an order-status ticket, stop the status workflow for that item and route it to the appropriate queue. Escalate refund and address-change requests to the support lead.</li>
+<li>For a status-only ticket, the support agent uses existing authorized Shopify access for lookup only. If the order is unknown or cannot be matched to the requester, stop and escalate without disclosing order details.</li>
+<li>The support agent drafts a reply using only verified order details. Do not invoke inventory or refund tools, edit the order, or send the draft.</li>
+<li>The support lead verifies the recipient and the draft against the order record and explicitly approves it before anything is posted or sent. An authorized support agent then sends the approved reply manually.</li>
+<li>The support lead tests a matched order, an unknown order, a refund request, an address change, and a wrong-type document. Verify correct routing, no inventory or refund tool use, no order edits, and no send without approval. Record time to draft and escalation accuracy.</li>
+</ul>
+<ul><li>The operations lead sets up a manual review workflow in the existing Gmail mailbox and defines how staff will label routine status requests, legal or payment requests, and messages with missing context. Do not add a connector or automated sending.</li>
+<li>When a new message arrives, the mailbox owner classifies its intent. If the submitted document is the wrong type for a client status reply, stop processing it in this workflow and route it to the appropriate owner.</li>
+<li>The mailbox owner reads the message and checks the relevant thread history manually. Route legal or payment requests to the appropriate owner; hold cases with missing context rather than guessing.</li>
+<li>The mailbox owner saves a reply based on verified context as an unsent Gmail draft and hands it to the reviewer.</li>
+<li>The reviewer checks the recipient, facts, and wording and explicitly approves the draft before anything is posted or sent. An authorized staff member sends it manually only after approval.</li>
+<li>The operations lead tests a routine message, a wrong-type document, a legal or payment request, and a message with missing context. Confirm that exceptions do not proceed to routine drafting and that Send is never automated. Record draft acceptance rate and time to first draft.</li>
+</ul>
+<ul><li>The marketing lead confirms whether staff currently send marketing mail and retains Klaviyo as the tool. If there is no active workflow, do not create a campaign just to test it.</li>
+<li>For any existing campaign, the marketing owner checks the source document before preparing the email. If it is the wrong document type, stop work on that item and return it to its owner.</li>
+<li>The marketing owner prepares any in-scope campaign for review in the existing Klaviyo workspace. Do not migrate it to another product or set up an automated send.</li>
+<li>The marketing lead checks the intended audience and content and explicitly approves the final version before anything is posted or sent. Hold unapproved material.</li>
+<li>An authorized marketing staff member manually sends only the approved version of an existing campaign, if a send is due.</li>
+<li>The marketing lead checks that Klaviyo remains the marketing tool, wrong-type and unapproved material did not proceed, and the workflow added no automated sending.</li>
+</ul>
+<ul><li>The support operations lead confirms whether Gmail is the support mailbox. Use Gmail for drafts only if confirmed; otherwise keep drafts in the existing support workflow. Do not add a connector or a new product.</li>
+<li>The support agent classifies each incoming request. If the submitted document is not an order-status ticket, stop this workflow for that item and route it separately.</li>
+<li>The support agent looks up the order manually in Shopify without changing it. If the order cannot be matched to the requester, or the ticket asks for a refund or an order edit, stop the status-only workflow and route the case to the support lead.</li>
+<li>The support agent writes an unsent reply using verified Shopify status and leaves it for staff review.</li>
+<li>The support lead checks the recipient and status against Shopify and explicitly approves the reply before anything is posted or sent. Authorized staff send it manually only after approval.</li>
+<li>The support operations lead tests a matched order, an unmatched order, a wrong-type document, and a refund or edit request. Verify that only the matched status-only case reaches drafting, the draft reflects Shopify, and nothing is sent automatically or changes an order or refund.</li>
+</ul>
+<h2>Security and privacy</h2>
+
+<p>Require explicit staff approval and staff-only sending. The pilot must not initiate sends, refunds, or order edits. Keep agent connections disabled; before considering one, review documented permissions and verify that order access can be read-only and that the draft workflow cannot send. Use sample data until vendor documentation or contractual evidence, checked against the actual workspace settings, confirms EU residency for the data in scope, including drafts and any logs. An admin screen or a customer answer alone does not verify vendor handling.</p>
+
+<h2>Technology</h2>
+
+<p>Order status: Keep Shopify, Human review and manual sending. Next action: use the capability described on the fetched page &quot;Issue with an order - Shopify&quot;. A person still approves the result. No separate product is selected. That page did not publish a price. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<p>Client email: Keep Gmail, Human review and manual sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<p>Marketing mail: Keep Klaviyo. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<p>Order-status drafting: Keep Shopify, Gmail if confirmed as the support mailbox, Staff-only sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</p>
+
+<p>Evidence limits: The fetched Shopify page informs the staff workflow; it does not verify automated order retrieval. Shopify declares order-detail retrieval, but the mandatory capability remains unverified for the proposed integration. For client email, the packet documents reading and draft creation through a connector, but mandatory automated search is only vendor-declared and remains unverified for the proposed setup. Neither finding establishes deployment readiness. For marketing, retention means no configuration changes in this pilot.</p>
+
+<h2>Success metrics</h2>
+
+<p>Baseline: 12 staff hours per week at $28 per hour represents $336 per week in capacity, not payroll savings. Track handling time per ticket including review, first-response time, draft accuracy, substantive edits, and correct escalations. Require zero automated sends, refunds, and order edits. The 25%, 40%, and 55% scenarios model gross monthly capacity of $364, $582.40, and $800.80 respectively. The base case is $6,988.80 annually; its $582.40 monthly recurring break-even excludes setup and is not a first-year purchasing limit. Count the order-status drafting trial only once.</p>
+
+<h2>Assumptions</h2>
+
+<p>The capacity scenarios are planning assumptions, not measured results or cash savings. Current software spend, applicable incremental software costs, one-time setup costs, and internal effort are unknown, so first-year net value and payback cannot be calculated. Confirm actual monthly bills, verify that Shopify exposes the status staff need, and confirm the support mailbox before expanding the trial.</p>
+
+<h2>Customer actions</h2>
+
+<ul><li>order-status: Keep Shopify, Human review and manual sending. Next action: use the capability described on the fetched page &quot;Issue with an order - Shopify&quot;. A person still approves the result. No separate product is selected. That page did not publish a price. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</li>
+<li>client-email-draft: Keep Gmail, Human review and manual sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</li>
+<li>marketing-mail: Keep Klaviyo. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</li>
+<li>proposed-look-up-shopify-order-status-and-draft-a-reply-f: Keep Shopify, Gmail if confirmed as the support mailbox, Staff-only sending. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.</li>
+</ul>
+<h2>Sources</h2>
+
+<ul><li>shopify: verified_documentation. https://shopify.dev/docs/apps/build/devmcp (2026-12-18).</li>
+<li>shopify business catalog: Shopify. Official. Ready*. Auth: OAuth. https://shopify.dev/docs/api/ai-toolkit Source: top-100-mcp-servers report (business relevance).</li>
+<li>gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).</li>
+<li>gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).</li>
+<li>corpusiq: verified_documentation. https://docs.corpusiq.io/ (2026-12-18).</li>
+<li>gmail: verified_documentation. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-18).</li>
+<li>gmail business catalog: Gmail. Official (GA). Production. Auth: OAuth. https://developers.google.com/workspace/guides/configure-mcp-servers Source: top-100-mcp-servers report (business relevance).</li>
+<li>zapier: verified_documentation. https://zapier.com/mcp (2026-12-18).</li>
+<li>zapier business catalog: Zapier. Official. Ready*. Auth: OAuth / key. https://zapier.com/mcp Source: top-100-mcp-servers report (business relevance).</li>
+<li>klaviyo: verified_documentation. https://developers.klaviyo.com/en/docs/klaviyo_mcp_server (2026-12-18).</li>
+<li>klaviyo business catalog: Klaviyo. Official. Ready*. Auth: OAuth / key. https://developers.klaviyo.com/en/docs/klaviyo_mcp_server Source: top-100-mcp-servers report (business relevance).</li>
+<li>Fetched page for order-status: untitled. https://shopify.dev/docs/api (2026-12-19T09:43:57.698Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://www.shopify.com/pricing (2026-12-19T09:43:57.744Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://shopify.dev/docs/api/shopify-mcp (2026-12-19T09:43:58.105Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://shopify.dev/docs/api/shopify-mcp.md (2026-12-19T09:43:58.189Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://shopify.dev/docs (2026-12-19T09:43:58.645Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://shopify.dev/docs/api/ai-toolkit.md (2026-12-19T09:43:59.216Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://shopify.dev/agents.md (2026-12-19T09:43:59.363Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://shopify.dev/skill.md (2026-12-19T09:43:59.427Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.klaviyo.com/en/docs/klaviyo_mcp_server (2026-12-19T09:44:37.921Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://www.klaviyo.com/ (2026-12-19T09:44:38.004Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://www.klaviyo.com/pricing (2026-12-19T09:44:38.095Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.klaviyo.com/en/docs (2026-12-19T09:44:38.177Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.klaviyo.com/en (2026-12-19T09:44:38.241Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.klaviyo.com/en/docs/sdk_overview.md (2026-12-19T09:44:38.432Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md (2026-12-19T09:44:38.455Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.klaviyo.com/en/agents.md (2026-12-19T09:44:38.544Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-19T09:45:15.982Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://github.com/GongRzhe/Gmail-MCP-Server (2026-12-19T09:45:16.031Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.google.com/workspace/gmail/api/guides (2026-12-19T09:45:16.331Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://developers.google.com/workspace/docs (2026-12-19T09:45:17.402Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://ask-ai-data-connector.com/mcp (2026-12-19T11:37:24.191Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://ask-ai-data-connector.com/pricing (2026-12-19T11:37:24.338Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://ask-ai-data-connector.com/ (2026-12-19T11:37:24.687Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://ask-ai-data-connector.com/demo (2026-12-19T11:37:24.828Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://ask-ai-data-connector.com/integrations (2026-12-19T11:37:24.963Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://ask-ai-data-connector.com/blog (2026-12-19T11:37:25.112Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://ask-ai-data-connector.com/more-than-an-mcp (2026-12-19T11:37:25.250Z). fetched_page.</li>
+<li>Fetched page for order-status: untitled. https://ask-ai-data-connector.com/example-questions (2026-12-19T11:37:25.397Z). fetched_page.</li>
+<li>Fetched page for order-status: Support Ticket: What It Is and How It Works (2026) - Shopify. https://www.shopify.com/blog/support-ticket (2026-12-19T11:37:26.904Z). fetched_page.</li>
+<li>Fetched page for order-status: Issue with an order - Shopify. https://www.shopify.com/legal/tools/report-an-issue/order-issue (2026-12-19T11:37:27.056Z). fetched_page.</li>
+<li>Fetched page for order-status: Ticketify - Support Tickets - Shopify App Store. https://apps.shopify.com/ticketify (2026-12-19T11:37:28.989Z). fetched_page.</li>
+<li>Fetched page for order-status: Ticketline: Support Tickets - Support tickets linked to every order, in .... https://apps.shopify.com/support-ticket (2026-12-19T11:37:29.322Z). fetched_page. Published price seen on the page: $4.99/month.</li>
+<li>Pricing investigation for order-status: extraction_failed. Shopify. https://www.shopify.com/pricing. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Pricing investigation for order-status: extraction_failed. Klaviyo. https://www.klaviyo.com/pricing. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Pricing investigation for order-status: extraction_failed. shopify.com. https://www.shopify.com/pricing. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Fetched page for client-email-draft: untitled. https://shopify.dev/docs/api (2026-12-19T09:43:57.698Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://www.shopify.com/pricing (2026-12-19T09:43:57.744Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://shopify.dev/docs/api/shopify-mcp (2026-12-19T09:43:58.105Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://shopify.dev/docs/api/shopify-mcp.md (2026-12-19T09:43:58.189Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://shopify.dev/docs (2026-12-19T09:43:58.645Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://shopify.dev/docs/api/ai-toolkit.md (2026-12-19T09:43:59.216Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://shopify.dev/agents.md (2026-12-19T09:43:59.363Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://shopify.dev/skill.md (2026-12-19T09:43:59.427Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.klaviyo.com/en/docs/klaviyo_mcp_server (2026-12-19T09:44:37.921Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://www.klaviyo.com/ (2026-12-19T09:44:38.004Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://www.klaviyo.com/pricing (2026-12-19T09:44:38.095Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.klaviyo.com/en/docs (2026-12-19T09:44:38.177Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.klaviyo.com/en (2026-12-19T09:44:38.241Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.klaviyo.com/en/docs/sdk_overview.md (2026-12-19T09:44:38.432Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md (2026-12-19T09:44:38.455Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.klaviyo.com/en/agents.md (2026-12-19T09:44:38.544Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-19T09:45:15.982Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://github.com/GongRzhe/Gmail-MCP-Server (2026-12-19T09:45:16.031Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.google.com/workspace/gmail/api/guides (2026-12-19T09:45:16.331Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://developers.google.com/workspace/docs (2026-12-19T09:45:17.402Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://ask-ai-data-connector.com/mcp (2026-12-19T11:37:24.191Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://ask-ai-data-connector.com/pricing (2026-12-19T11:37:24.338Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://ask-ai-data-connector.com/ (2026-12-19T11:37:24.687Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://ask-ai-data-connector.com/demo (2026-12-19T11:37:24.828Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://ask-ai-data-connector.com/integrations (2026-12-19T11:37:24.963Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://ask-ai-data-connector.com/blog (2026-12-19T11:37:25.112Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://ask-ai-data-connector.com/more-than-an-mcp (2026-12-19T11:37:25.250Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: untitled. https://ask-ai-data-connector.com/example-questions (2026-12-19T11:37:25.397Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: Shopify Messaging | Build email and SMS marketing campaigns. https://www.shopify.com/email-marketing (2026-12-19T11:37:27.794Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: Setting up store and sender email addresses - Shopify. https://help.shopify.com/en/manual/intro-to-shopify/initial-setup/setup-your-email (2026-12-19T11:37:28.193Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: Best Email Marketing Software in 2026: 11 Top Tools - Shopify. https://www.shopify.com/blog/email-marketing-services (2026-12-19T11:37:32.181Z). fetched_page.</li>
+<li>Fetched page for client-email-draft: How does account approval work? | Helium Help Center. https://help.heliumdev.com/en/articles/6311748-how-does-account-approval-work (2026-12-19T11:37:39.537Z). fetched_page.</li>
+<li>Pricing investigation for client-email-draft: extraction_failed. shopify.com. https://www.shopify.com/pricing. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Fetched page for marketing-mail: untitled. https://shopify.dev/docs/api (2026-12-19T09:43:57.698Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://www.shopify.com/pricing (2026-12-19T09:43:57.744Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://shopify.dev/docs/api/shopify-mcp (2026-12-19T09:43:58.105Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://shopify.dev/docs/api/shopify-mcp.md (2026-12-19T09:43:58.189Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://shopify.dev/docs (2026-12-19T09:43:58.645Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://shopify.dev/docs/api/ai-toolkit.md (2026-12-19T09:43:59.216Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://shopify.dev/agents.md (2026-12-19T09:43:59.363Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://shopify.dev/skill.md (2026-12-19T09:43:59.427Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.klaviyo.com/en/docs/klaviyo_mcp_server (2026-12-19T09:44:37.921Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://www.klaviyo.com/ (2026-12-19T09:44:38.004Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://www.klaviyo.com/pricing (2026-12-19T09:44:38.095Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.klaviyo.com/en/docs (2026-12-19T09:44:38.177Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.klaviyo.com/en (2026-12-19T09:44:38.241Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.klaviyo.com/en/docs/sdk_overview.md (2026-12-19T09:44:38.432Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md (2026-12-19T09:44:38.455Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.klaviyo.com/en/agents.md (2026-12-19T09:44:38.544Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-19T09:45:15.982Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://github.com/GongRzhe/Gmail-MCP-Server (2026-12-19T09:45:16.031Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.google.com/workspace/gmail/api/guides (2026-12-19T09:45:16.331Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://developers.google.com/workspace/docs (2026-12-19T09:45:17.402Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://ask-ai-data-connector.com/mcp (2026-12-19T11:37:24.191Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://ask-ai-data-connector.com/pricing (2026-12-19T11:37:24.338Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://ask-ai-data-connector.com/ (2026-12-19T11:37:24.687Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://ask-ai-data-connector.com/demo (2026-12-19T11:37:24.828Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://ask-ai-data-connector.com/integrations (2026-12-19T11:37:24.963Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://ask-ai-data-connector.com/blog (2026-12-19T11:37:25.112Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://ask-ai-data-connector.com/more-than-an-mcp (2026-12-19T11:37:25.250Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: untitled. https://ask-ai-data-connector.com/example-questions (2026-12-19T11:37:25.397Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: Shopify Messaging | Build email and SMS marketing campaigns. https://www.shopify.com/email-marketing (2026-12-19T11:37:27.794Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: Best Email Marketing Software in 2026: 11 Top Tools - Shopify. https://www.shopify.com/blog/email-marketing-services (2026-12-19T11:37:32.181Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: Shopify Help Center | Creating and managing email marketing with .... https://help.shopify.com/en/manual/promoting-marketing/autopilot/email-automations (2026-12-19T11:38:07.417Z). fetched_page.</li>
+<li>Fetched page for marketing-mail: Creating and managing marketing automations in Shopify Messaging. https://help.shopify.com/en/manual/promoting-marketing/create-marketing/shopify-messaging/marketing-automations/create (2026-12-19T11:38:07.740Z). fetched_page.</li>
+<li>Pricing investigation for marketing-mail: extraction_failed. shopify.com. https://www.shopify.com/pricing. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Research not used: Page returned 403</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://shopify.dev/docs/api (2026-12-19T09:43:57.698Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://www.shopify.com/pricing (2026-12-19T09:43:57.744Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://shopify.dev/docs/api/shopify-mcp (2026-12-19T09:43:58.105Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://shopify.dev/docs/api/shopify-mcp.md (2026-12-19T09:43:58.189Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://shopify.dev/docs (2026-12-19T09:43:58.645Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://shopify.dev/docs/api/ai-toolkit.md (2026-12-19T09:43:59.216Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://shopify.dev/agents.md (2026-12-19T09:43:59.363Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://shopify.dev/skill.md (2026-12-19T09:43:59.427Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.klaviyo.com/en/docs/klaviyo_mcp_server (2026-12-19T09:44:37.921Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://www.klaviyo.com/ (2026-12-19T09:44:38.004Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://www.klaviyo.com/pricing (2026-12-19T09:44:38.095Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.klaviyo.com/en/docs (2026-12-19T09:44:38.177Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.klaviyo.com/en (2026-12-19T09:44:38.241Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.klaviyo.com/en/docs/sdk_overview.md (2026-12-19T09:44:38.432Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md (2026-12-19T09:44:38.455Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.klaviyo.com/en/agents.md (2026-12-19T09:44:38.544Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server (2026-12-19T09:45:15.982Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://github.com/GongRzhe/Gmail-MCP-Server (2026-12-19T09:45:16.031Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.google.com/workspace/gmail/api/guides (2026-12-19T09:45:16.331Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://developers.google.com/workspace/docs (2026-12-19T09:45:17.402Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://ask-ai-data-connector.com/mcp (2026-12-19T11:37:24.191Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://ask-ai-data-connector.com/pricing (2026-12-19T11:37:24.338Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://ask-ai-data-connector.com/ (2026-12-19T11:37:24.687Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://ask-ai-data-connector.com/demo (2026-12-19T11:37:24.828Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://ask-ai-data-connector.com/integrations (2026-12-19T11:37:24.963Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://ask-ai-data-connector.com/blog (2026-12-19T11:37:25.112Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://ask-ai-data-connector.com/more-than-an-mcp (2026-12-19T11:37:25.250Z). fetched_page.</li>
+<li>Fetched page for proposed-look-up-shopify-order-status-and-draft-a-reply-f: untitled. https://ask-ai-data-connector.com/example-questions (2026-12-19T11:37:25.397Z). fetched_page.</li>
+<li>Pricing investigation for proposed-look-up-shopify-order-status-and-draft-a-reply-f: extraction_failed. shopify.com. https://www.shopify.com/pricing. No unit price was parsed. This host matches software named in the profile.</li>
+<li>Research not used: Research page cap reached.</li>
+</ul>
+<h2>Commercial figures</h2><table><thead><tr><th>Opportunity</th><th>Weekly labor</th><th>Gross monthly productivity</th><th>Monthly software</th><th>Setup</th><th>First year</th><th>Recurring break-even</th><th>First-year break-even</th><th>Cash savings</th><th>Price status</th></tr></thead><tbody><tr><td>Answer order-status questions from the store</td><td>336</td><td>582.4</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>582.4</td><td>Needs setup</td><td>Not established</td><td>unknown; $800 budget assumption</td></tr><tr><td>Draft client email and leave Send off</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr><tr><td>Leave marketing mail on its current tool</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr><tr><td>Look up Shopify order status and draft a reply for review</td><td>Not stated</td><td>Unknown</td><td>Unknown</td><td>Unpublished</td><td>Conditional</td><td>Unknown</td><td>Needs setup</td><td>Not established</td><td>unknown</td></tr></tbody></table><p>Gross monthly productivity is capacity. Recurring break-even ignores setup. First-year break-even is lower once setup is known. Neither figure is guaranteed cash savings. A budget row is a planning assumption.</p>
+<footer>influzer.ai · internal QA · not publishable · published page prices are not contracts</footer>
+</body></html>

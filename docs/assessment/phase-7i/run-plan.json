@@ -1,0 +1,39 @@
+{
+ "measured_request_characters": {
+  "smallest": 3417,
+  "largest": 4882
+ },
+ "calls": {
+  "trial_on_exposed_cases": 18,
+  "primary": 30,
+  "repeats": 20,
+  "paraphrases": 20,
+  "fact_changes": 20
+ },
+ "total_calls": 108,
+ "retries_per_call": 1,
+ "max_calls": 216,
+ "models": [
+  {
+   "model": "gpt-6.2-sol",
+   "worst_case_per_call_usd": 0.0653,
+   "worst_case_no_retries_usd": 7.05,
+   "worst_case_all_retried_usd": 14.1,
+   "expected_per_call_usd": 0.0271,
+   "expected_total_usd": 2.93
+  },
+  {
+   "model": "gpt-6.3-astra",
+   "worst_case_per_call_usd": 0.2611,
+   "worst_case_no_retries_usd": 28.2,
+   "worst_case_all_retried_usd": 56.4,
+   "expected_per_call_usd": 0.1084,
+   "expected_total_usd": 11.71
+  }
+ ],
+ "assumptions": {
+  "expected_input_tokens": 1049,
+  "expected_output_tokens": 2500,
+  "note": "Expected output is a guess until a model has run. The worst case counts every output token up to the limit, and two characters per input token."
+ }
+}

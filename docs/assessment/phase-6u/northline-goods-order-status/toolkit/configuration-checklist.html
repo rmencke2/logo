@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration checklist</title>
+<style>
+body{font-family:Georgia,serif;color:#1c1917;background:#f6f1e8;margin:0}
+main{max-width:860px;margin:0 auto;padding:28px 24px 48px;background:#fffdf9}
+h1,h2{font-family:sans-serif} .check{margin:4px 0} .nested{margin-left:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0} th,td{border:1px solid #d6d3d1;padding:6px 8px;text-align:left;vertical-align:top}
+</style></head>
+<body><main><h1>Configuration checklist</h1>
+<p>Purpose: give the support lead and account owner the next setup actions without opening raw playbook JSON.</p>
+<p>Opportunity: order-status</p>
+<p>Decision: Test the existing Shopify order view first and Gmail Drafts second. Keep the checklist-based manual process as the fallback. Do not add a connector or change plans for this test.</p>
+<p>Use a non-production account named by the owner. Keep consequential actions behind a person.</p>
+<p class="check"><label><input type="checkbox"> support lead: Assign an agent, reviewer, and separate refund and edit owners. Agree on requester verification, allowed status wording, and exception intake.</label></p>
+<p class="check"><label><input type="checkbox"> account admin: Record editions and run the synthetic Shopify lookup under the intended role. Save a minimal record of the fields seen and any access failure.</label></p>
+<p class="check"><label><input type="checkbox"> agent and reviewer: Run the Gmail Drafts check, including discard, approval, and a person clicking Send to an internal test inbox. Confirm no send happens before approval.</label></p>
+<p class="check"><label><input type="checkbox"> support lead: Run all pilot cases and record expected versus actual replies and routes. Confirm no connector was installed and no refund, edit, or inventory action was taken.</label></p>
+<p class="check"><label><input type="checkbox"> data owner: Record evidence and approval for EU handling of every in-scope account and any live pilot data before live testing.</label></p>
+<p class="check"><label><input type="checkbox"> ops: Capture current-process timing and case mix where allowed, then compare against a limited human-run pilot. Count repeat work and handoffs.</label></p>
+<p class="check"><label><input type="checkbox"> support lead and budget owner: Review results before expanding the process. If any paid proposal remains, confirm current spend, incremental written pricing as needed, and separate authorization.</label></p>
+<h2>Documented product steps</h2>
+<p class="check"><label><input type="checkbox"> Gmail: Gmail Drafts. A person opens the draft and sends it.</label></p>
+<p class="check nested"><label><input type="checkbox"> Write the reply in Gmail and leave it in Drafts. Official help says Gmail automatically saves messages being worked on in Drafts.</label></p>
+<p class="check nested"><label><input type="checkbox"> A person reviews the draft against the source record.</label></p>
+<p class="check nested"><label><input type="checkbox"> A person sends the message. Do not enable an automatic send.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: A saved draft. No customer message leaves until a person sends it.</label></p>
+<p class="check"><label><input type="checkbox"> Shopify: Shopify admin → Orders → search the order → view order details and fulfillment status</label></p>
+<p class="check nested"><label><input type="checkbox"> Open Orders in the Shopify admin. Search for the order by order number, customer name, or product details, then view the order details and fulfillment status.</label></p>
+<p class="check nested"><label><input type="checkbox"> Copy only the status fields needed for the reply.</label></p>
+<p class="check nested"><label><input type="checkbox"> Do not refund, edit, or cancel the order from this workflow.</label></p>
+<p class="check nested"><label><input type="checkbox"> Confirm the intended support role can open Orders and see status. Documentation is not account proof.</label></p>
+<p class="check"><label><input type="checkbox"> Confirm expected result: A status answer drafted from the order record. No order change.</label></p>
+<h2>Restrictions</h2>
+<h2>Stop</h2>
+<p class="check"><label><input type="checkbox"> Do not move to live use if the intended role cannot reliably match and read orders, a draft can bypass human review, or EU handling is unconfirmed. Keep new connections off. Pause any live pilot on a wrong-recipient disclosure, automatic send, unauthorized store change, or residency breach.</label></p><p><a href="index.html">Back to the toolkit index</a></p></main></body></html>

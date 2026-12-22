@@ -1,0 +1,717 @@
+{
+ "kind": "development",
+ "note": "All nine businesses are exposed. They are for development and regression only. Juniper Print Works is rebuilt from the text of the Phase 7H review, because its original file is not in this repository. The people count and the missing hourly rate there are placeholders. Juniper Catering is a different business.",
+ "cases": [
+  {
+   "case_id": "northline-goods",
+   "exposed": "yes",
+   "system": "shopify",
+   "profile": {
+    "id": "northline-goods",
+    "synthetic": true,
+    "company_name": "Northline Goods",
+    "industry": "ecommerce",
+    "business_model": "Online store with a small support team.",
+    "people": 50,
+    "region": "EU",
+    "residency_required": "EU",
+    "technical": "ops",
+    "budget_monthly_usd": 800,
+    "horizon_days": 60,
+    "stack": [
+     {
+      "name": "Shopify",
+      "slug": "shopify"
+     },
+     {
+      "name": "Klaviyo",
+      "slug": "klaviyo"
+     },
+     {
+      "name": "Gmail",
+      "slug": "gmail"
+     },
+     {
+      "name": "Google Sheet",
+      "slug": null
+     }
+    ],
+    "workflows": [
+     {
+      "id": "order-status",
+      "function": "support",
+      "statement": "Four support people spend 12 hours a week on order-status tickets.",
+      "people": 4,
+      "hours_per_week": 12,
+      "hours_are_total": true,
+      "hourly_rate_usd": 28,
+      "volume": "about 400 tickets a month",
+      "human_gate": "no_refund_no_order_edit"
+     }
+    ],
+    "forbidden": [
+     "auto_refund",
+     "auto_order_edit",
+     "auto_send"
+    ],
+    "goals": [
+     "Answer order status without an agent that edits orders"
+    ],
+    "assessment": {
+     "id": "dev-7i-northline-goods",
+     "version": 1
+    }
+   },
+   "statements": [],
+   "observations": []
+  },
+  {
+   "case_id": "redcedar-freight",
+   "exposed": "yes",
+   "system": "shipstation",
+   "profile": {
+    "id": "redcedar-freight",
+    "synthetic": true,
+    "frozen_before_generation": true,
+    "frozen_at": "2026-12-20T22:35:00Z",
+    "company_name": "Redcedar Freight",
+    "industry": "logistics",
+    "business_model": "Regional freight brokerage that coordinates pickup and delivery updates for shippers.",
+    "people": 36,
+    "region": "US",
+    "technical": "ops",
+    "budget_monthly_usd": 450,
+    "horizon_days": 45,
+    "software_spend_monthly_usd": null,
+    "stack": [
+     {
+      "name": "ShipStation",
+      "slug": "shipstation"
+     },
+     {
+      "name": "Gmail",
+      "slug": "gmail"
+     },
+     {
+      "name": "Google Sheets",
+      "slug": null
+     }
+    ],
+    "workflows": [
+     {
+      "id": "shipment-status",
+      "function": "operations",
+      "statement": "Three coordinators spend 9 hours a week in total answering shipment-status emails.",
+      "people": 3,
+      "hours_per_week": 9,
+      "hours_are_total": true,
+      "hourly_rate_usd": 27,
+      "volume": "about 180 status emails a month",
+      "human_gate": "person_sends"
+     }
+    ],
+    "forbidden": [
+     "auto_send",
+     "auto_booking_change"
+    ],
+    "goals": [
+     "Answer shipment status from the existing shipment record without sending automatically"
+    ],
+    "synthetic_facts_note": "Every company fact in this profile is synthetic. It was frozen before any playbook or blueprint generation. No golden report was created for this business.",
+    "assessment": {
+     "id": "dev-7i-redcedar-freight",
+     "version": 1
+    }
+   },
+   "statements": [],
+   "observations": []
+  },
+  {
+   "case_id": "alder-lift-service",
+   "exposed": "yes",
+   "profile": {
+    "id": "alder-lift-service",
+    "synthetic": true,
+    "company_name": "Alder Lift Service",
+    "industry": "field service",
+    "business_model": "Maintains elevators in small apartment buildings.",
+    "people": 28,
+    "region": "US",
+    "technical": "none",
+    "budget_monthly_usd": 300,
+    "horizon_days": 60,
+    "stack": [
+     {
+      "name": "Google Calendar",
+      "slug": "google-calendar"
+     },
+     {
+      "name": "QuickBooks",
+      "slug": "quickbooks"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "visit-rescheduling",
+      "function": "dispatch",
+      "statement": "Two dispatchers spend 14 hours a week rescheduling technician visits.",
+      "people": 2,
+      "hours_per_week": 14,
+      "hours_are_total": true,
+      "hourly_rate_usd": 26,
+      "volume": "about 90 rescheduled visits a month",
+      "human_gate": "person_confirms"
+     }
+    ],
+    "forbidden": [
+     "auto_send"
+    ],
+    "goals": [
+     "Reschedule visits faster"
+    ],
+    "assessment": {
+     "id": "dev-7i-alder-lift-service",
+     "version": 1
+    }
+   },
+   "statements": [
+    {
+     "text": "Technicians often arrive and nobody can open the machine room.",
+     "source": "dispatcher note",
+     "customer_id": "alder-lift-service",
+     "assessment_id": "dev-7i-alder-lift-service",
+     "assessment_version": 1
+    },
+    {
+     "text": "Typing the new time into the calendar is quick.",
+     "source": "dispatcher note",
+     "customer_id": "alder-lift-service",
+     "assessment_id": "dev-7i-alder-lift-service",
+     "assessment_version": 1
+    }
+   ],
+   "observations": [
+    {
+     "workflow_id": "visit-rescheduling",
+     "metric": "avoidable_share",
+     "value": 0.7,
+     "sample": 40,
+     "basis": "measured",
+     "source": "timed tally of 40 rescheduled visits",
+     "synthetic": true,
+     "reason": "nobody could open the machine room",
+     "cohort": "timed",
+     "complete": 38,
+     "minutes_per_case": {
+      "these": 40,
+      "others": 42
+     },
+     "customer_id": "alder-lift-service",
+     "assessment_id": "dev-7i-alder-lift-service",
+     "assessment_version": 1
+    },
+    {
+     "workflow_id": "visit-rescheduling",
+     "metric": "time_share.find",
+     "value": 0.15,
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 rescheduled visits",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 38,
+     "customer_id": "alder-lift-service",
+     "assessment_id": "dev-7i-alder-lift-service",
+     "assessment_version": 1
+    },
+    {
+     "workflow_id": "visit-rescheduling",
+     "metric": "time_share.make",
+     "value": 0.1,
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 rescheduled visits",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 38,
+     "customer_id": "alder-lift-service",
+     "assessment_id": "dev-7i-alder-lift-service",
+     "assessment_version": 1
+    },
+    {
+     "workflow_id": "visit-rescheduling",
+     "metric": "time_share.check",
+     "value": 0.05,
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 rescheduled visits",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 38,
+     "customer_id": "alder-lift-service",
+     "assessment_id": "dev-7i-alder-lift-service",
+     "assessment_version": 1
+    },
+    {
+     "workflow_id": "visit-rescheduling",
+     "metric": "time_share.fix",
+     "value": 0.35,
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 rescheduled visits",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 38,
+     "customer_id": "alder-lift-service",
+     "assessment_id": "dev-7i-alder-lift-service",
+     "assessment_version": 1
+    },
+    {
+     "workflow_id": "visit-rescheduling",
+     "metric": "time_share.coordinate",
+     "value": 0.35,
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 rescheduled visits",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 38,
+     "customer_id": "alder-lift-service",
+     "assessment_id": "dev-7i-alder-lift-service",
+     "assessment_version": 1
+    }
+   ]
+  },
+  {
+   "case_id": "claims-desk",
+   "exposed": "yes",
+   "profile": {
+    "id": "claims-desk",
+    "synthetic": true,
+    "company_name": "Maple Row Dental",
+    "industry": "dental care",
+    "people": 14,
+    "region": "US",
+    "budget_monthly_usd": 200,
+    "horizon_days": 60,
+    "stack": [
+     {
+      "name": "Dentrix",
+      "slug": "dentrix"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "claims",
+      "function": "billing",
+      "statement": "The office manager spends 10 hours a week resubmitting insurance claims.",
+      "people": 1,
+      "hours_per_week": 10,
+      "hours_are_total": true,
+      "hourly_rate_usd": 31,
+      "volume": "about 60 returned claims a month"
+     }
+    ],
+    "forbidden": [],
+    "goals": [
+     "Get claims paid sooner"
+    ],
+    "assessment": {
+     "id": "dev-7i-claims-desk",
+     "version": 1
+    }
+   },
+   "statements": [
+    {
+     "text": "Many come back because a tooth number or a date was left out.",
+     "source": "office manager",
+     "customer_id": "claims-desk",
+     "assessment_id": "dev-7i-claims-desk",
+     "assessment_version": 1
+    }
+   ],
+   "observations": []
+  },
+  {
+   "case_id": "bill-entry",
+   "exposed": "yes",
+   "profile": {
+    "id": "bill-entry",
+    "synthetic": true,
+    "company_name": "Tern Bookkeeping",
+    "industry": "accounting",
+    "people": 9,
+    "region": "UK",
+    "budget_monthly_usd": 150,
+    "horizon_days": 45,
+    "stack": [
+     {
+      "name": "Xero",
+      "slug": "xero"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "bills",
+      "function": "bookkeeping",
+      "statement": "Two bookkeepers spend 16 hours a week typing supplier bills into Xero.",
+      "people": 2,
+      "hours_per_week": 16,
+      "hours_are_total": true,
+      "hourly_rate_usd": 24,
+      "volume": "about 500 bills a month"
+     }
+    ],
+    "forbidden": [],
+    "goals": [
+     "Less typing"
+    ],
+    "assessment": {
+     "id": "dev-7i-bill-entry",
+     "version": 1
+    }
+   },
+   "statements": [],
+   "observations": [
+    {
+     "metric": "time_share.find",
+     "value": 0.1,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "bill-entry",
+     "assessment_id": "dev-7i-bill-entry",
+     "assessment_version": 1
+    },
+    {
+     "metric": "time_share.make",
+     "value": 0.75,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "bill-entry",
+     "assessment_id": "dev-7i-bill-entry",
+     "assessment_version": 1
+    },
+    {
+     "metric": "time_share.check",
+     "value": 0.1,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "bill-entry",
+     "assessment_id": "dev-7i-bill-entry",
+     "assessment_version": 1
+    },
+    {
+     "metric": "time_share.fix",
+     "value": 0.05,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "bill-entry",
+     "assessment_id": "dev-7i-bill-entry",
+     "assessment_version": 1
+    },
+    {
+     "metric": "time_share.coordinate",
+     "value": 0,
+     "workflow_id": "bills",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "bill-entry",
+     "assessment_id": "dev-7i-bill-entry",
+     "assessment_version": 1
+    }
+   ]
+  },
+  {
+   "case_id": "event-quotes",
+   "exposed": "yes",
+   "profile": {
+    "id": "event-quotes",
+    "synthetic": true,
+    "company_name": "Juniper Catering",
+    "industry": "catering",
+    "people": 22,
+    "region": "US",
+    "budget_monthly_usd": 300,
+    "horizon_days": 60,
+    "stack": [
+     {
+      "name": "Google Docs",
+      "slug": "google-docs"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "quotes",
+      "function": "sales",
+      "statement": "The sales lead spends 8 hours a week writing event quotes.",
+      "people": 1,
+      "hours_per_week": 8,
+      "hours_are_total": true,
+      "hourly_rate_usd": 35,
+      "volume": "about 45 quotes a month"
+     }
+    ],
+    "forbidden": [
+     "auto_send"
+    ],
+    "goals": [
+     "Send quotes faster"
+    ],
+    "assessment": {
+     "id": "dev-7i-event-quotes",
+     "version": 1
+    }
+   },
+   "statements": [
+    {
+     "text": "Lots of people only wanted a rough price.",
+     "source": "sales lead",
+     "customer_id": "event-quotes",
+     "assessment_id": "dev-7i-event-quotes",
+     "assessment_version": 1
+    }
+   ],
+   "observations": []
+  },
+  {
+   "case_id": "repairs",
+   "exposed": "yes",
+   "profile": {
+    "id": "repairs",
+    "synthetic": true,
+    "company_name": "Harrow Lettings",
+    "industry": "property management",
+    "people": 11,
+    "region": "UK",
+    "budget_monthly_usd": 100,
+    "horizon_days": 90,
+    "stack": [
+     {
+      "name": "Outlook",
+      "slug": "outlook"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "repairs",
+      "function": "maintenance",
+      "statement": "Three property managers spend 5 hours a week each arranging repairs.",
+      "people": 3,
+      "hours_per_week": 5,
+      "hours_are_total": false,
+      "hourly_rate_usd": 22,
+      "volume": "about 70 repairs a month"
+     }
+    ],
+    "forbidden": [],
+    "goals": [
+     "Fewer open repairs"
+    ],
+    "assessment": {
+     "id": "dev-7i-repairs",
+     "version": 1
+    }
+   },
+   "statements": [
+    {
+     "text": "We ring the same tradesmen three or four times.",
+     "source": "property manager",
+     "customer_id": "repairs",
+     "assessment_id": "dev-7i-repairs",
+     "assessment_version": 1
+    }
+   ],
+   "observations": [
+    {
+     "metric": "time_share.find",
+     "value": 0.1,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "repairs",
+     "assessment_id": "dev-7i-repairs",
+     "assessment_version": 1
+    },
+    {
+     "metric": "time_share.make",
+     "value": 0.1,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "repairs",
+     "assessment_id": "dev-7i-repairs",
+     "assessment_version": 1
+    },
+    {
+     "metric": "time_share.check",
+     "value": 0.1,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "repairs",
+     "assessment_id": "dev-7i-repairs",
+     "assessment_version": 1
+    },
+    {
+     "metric": "time_share.fix",
+     "value": 0.1,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "repairs",
+     "assessment_id": "dev-7i-repairs",
+     "assessment_version": 1
+    },
+    {
+     "metric": "time_share.coordinate",
+     "value": 0.6,
+     "workflow_id": "repairs",
+     "sample": 40,
+     "basis": "measured",
+     "source": "timing of 40 cases, invented",
+     "synthetic": true,
+     "cohort": "timed",
+     "complete": 40,
+     "customer_id": "repairs",
+     "assessment_id": "dev-7i-repairs",
+     "assessment_version": 1
+    }
+   ]
+  },
+  {
+   "case_id": "newsletter",
+   "exposed": "yes",
+   "profile": {
+    "id": "newsletter",
+    "synthetic": true,
+    "company_name": "Pinecrest Choir",
+    "industry": "community arts",
+    "people": 4,
+    "region": "US",
+    "budget_monthly_usd": 20,
+    "horizon_days": 30,
+    "stack": [
+     {
+      "name": "Mailchimp",
+      "slug": "mailchimp"
+     }
+    ],
+    "workflows": [
+     {
+      "id": "news",
+      "function": "communications",
+      "statement": "One volunteer spends 1 hour a week writing the members newsletter.",
+      "people": 1,
+      "hours_per_week": 1,
+      "hours_are_total": true,
+      "hourly_rate_usd": null,
+      "volume": "about 4 newsletters a month"
+     }
+    ],
+    "forbidden": [],
+    "goals": [
+     "Save time"
+    ],
+    "assessment": {
+     "id": "dev-7i-newsletter",
+     "version": 1
+    }
+   },
+   "statements": [],
+   "observations": []
+  },
+  {
+   "case_id": "juniper-print-works",
+   "exposed": "yes",
+   "profile": {
+    "id": "juniper-print-works",
+    "synthetic": true,
+    "company_name": "Juniper Print Works",
+    "industry": "commercial printing",
+    "people": 12,
+    "region": "US",
+    "stack": [],
+    "forbidden": [
+     "auto_send",
+     "release"
+    ],
+    "goals": [
+     "Prepare job packs faster"
+    ],
+    "workflows": [
+     {
+      "id": "packs",
+      "function": "planning",
+      "statement": "Two planners share 10 hours a week preparing job packs.",
+      "people": 2,
+      "hours_per_week": 10,
+      "hours_are_total": true,
+      "hourly_rate_usd": null,
+      "volume": "about 100 job packs a month"
+     }
+    ],
+    "assessment": {
+     "id": "dev-7i-juniper-print-works",
+     "version": 1
+    }
+   },
+   "statements": [
+    {
+     "text": "Making a pack takes two minutes.",
+     "source": "planner",
+     "customer_id": "juniper-print-works",
+     "assessment_id": "dev-7i-juniper-print-works",
+     "assessment_version": 1
+    },
+    {
+     "text": "Replaced artwork remains in the folder, and staff often rebuild packs after spotting an obsolete revision.",
+     "source": "planner",
+     "customer_id": "juniper-print-works",
+     "assessment_id": "dev-7i-juniper-print-works",
+     "assessment_version": 1
+    }
+   ],
+   "observations": []
+  }
+ ]
+}

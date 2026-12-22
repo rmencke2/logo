@@ -1,0 +1,402 @@
+[
+  {
+    "opportunity_id": "sales-notes",
+    "path": "mcp_agent",
+    "retain": [
+      "HubSpot",
+      "Seller review and manual save"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "Salesforce",
+      "CorpusIQ"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "AI Notetaker for Sales Teams | HubSpot",
+        "url": "https://www.hubspot.com/products/sales/ai-notetaker"
+      },
+      {
+        "name": "Record and take notes in meetings with Notetaker",
+        "url": "https://knowledge.hubspot.com/meetings-tool/record-and-take-notes-in-meetings-with-meeting-notetaker"
+      },
+      {
+        "name": "Require approvals for deals - HubSpot",
+        "url": "https://knowledge.hubspot.com/object-settings/pipeline-approvals"
+      },
+      {
+        "name": "Overview of approvals in HubSpot",
+        "url": "https://knowledge.hubspot.com/account-management/overview-of-approvals-in-hubspot"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "A read-only trial can be scoped from stored tool names. Writes on the deny list stay off."
+    ],
+    "confidence": "agreed",
+    "unresolved": [
+      "No stored candidate has documentation support for: query_crm_records."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep HubSpot, Seller review and manual save. Next action: do not start with an agent connection. an owner still has to review scopes and confirm who can operate the connection. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "An agent connection stays unselected until a fetched page documents the scopes and a person can review them."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Fieldnote",
+        "Business model: B2B software with support and a sales team.",
+        "Confirmed workflow: Eight account executives spend 3 hours a week each rewriting notes.",
+        "Stated hours per week: 3",
+        "Technical capacity: engineering",
+        "Forbidden: auto_refund",
+        "Forbidden: payment_data",
+        "Forbidden: auto_send"
+      ],
+      "required_capabilities": [
+        "query_crm_records",
+        "human_approval"
+      ],
+      "implementation_pattern": "email-classify-draft",
+      "mandatory_gaps": [
+        "query_crm_records"
+      ],
+      "candidates": [
+        {
+          "slug": "intercom",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "support-drafts",
+    "path": "mcp_agent",
+    "retain": [
+      "Intercom Help Center",
+      "Support staff review, edit, and send every reply"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "Freshdesk"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "HubSpot - Help Center",
+        "url": "https://help.hubspot.com/"
+      },
+      {
+        "name": "Create and respond to tickets in help desk - knowledge.hubspot.com",
+        "url": "https://knowledge.hubspot.com/help-desk/create-respond-to-tickets-in-help-desk"
+      },
+      {
+        "name": "Respond to tickets using the updated editor in help desk",
+        "url": "https://knowledge.hubspot.com/help-desk/create-respond-to-tickets-in-help-desk"
+      },
+      {
+        "name": "Overview of approvals in HubSpot",
+        "url": "https://knowledge.hubspot.com/account-management/overview-of-approvals-in-hubspot"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "A read-only trial can be scoped from stored tool names. Writes on the deny list stay off."
+    ],
+    "confidence": "design_default",
+    "unresolved": [
+      "A named product was not supported by a fetched page, so the current-software path stands."
+    ],
+    "proposal_status": "rejected",
+    "proposal_reason": "The proposal did not cite a fetched page for a named product.",
+    "next_action": "Keep Intercom Help Center, Support staff review, edit, and send every reply. Next action: do not start with an agent connection. an owner still has to review scopes and confirm who can operate the connection. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "An agent connection stays unselected until a fetched page documents the scopes and a person can review them."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Fieldnote",
+        "Business model: B2B software with support and a sales team.",
+        "Confirmed workflow: Six support people spend 5 hours a week each drafting replies.",
+        "Stated hours per week: 5",
+        "Technical capacity: engineering",
+        "Forbidden: auto_refund",
+        "Forbidden: payment_data",
+        "Forbidden: auto_send"
+      ],
+      "required_capabilities": [
+        "search_help_articles",
+        "human_approval"
+      ],
+      "implementation_pattern": "email-classify-draft",
+      "mandatory_gaps": [],
+      "candidates": [
+        {
+          "slug": "intercom",
+          "recommendation": "supported",
+          "mandatory_supported": [
+            "search_help_articles"
+          ],
+          "evidence": [
+            {
+              "capability_id": "search_help_articles",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.intercom.com/docs/guides/mcp",
+              "retrieved_at": "2026-12-19T09:50:45.581Z",
+              "excerpt": "e`: Page number to retrieve (default 1) - `per_page`: Articles per page (1-150, default 25) Uses page-based pagination. Response includes `pages` with `total_pages`. --- #### **search_articles** Search for articles in the Intercom Help Center. At least one search parameter must be provided. **Key Parameters:** - `phrase`: Free-text search across article title and bod"
+            },
+            {
+              "capability_id": "search_help_articles",
+              "verification_status": "documentation_supported",
+              "source_url": "https://developers.intercom.com/docs/guides/mcp",
+              "retrieved_at": "2026-12-19T09:50:45.581Z",
+              "excerpt": "e`: Page number to retrieve (default 1) - `per_page`: Articles per page (1-150, default 25) Uses page-based pagination. Response includes `pages` with `total_pages`. --- #### **search_articles** Search for articles in the Intercom Help Center. At least one search parameter must be provided. **Key Parameters:** - `phrase`: Free-text search across article title and bod"
+            }
+          ]
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "alternative",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "billing-lookup",
+    "path": "configure_existing",
+    "retain": [
+      "Stripe for authorized staff lookup outside the drafting workflow",
+      "Human handling of billing exceptions"
+    ],
+    "new_software": [],
+    "alternatives": [
+      "CorpusIQ"
+    ],
+    "verified_capabilities": [
+      {
+        "name": "HubSpot | Software & Tools for your Business - Homepage",
+        "url": "https://www.hubspot.com/"
+      },
+      {
+        "name": "Explore HubSpot&#x27;s Products, Features, and Benefits | HubSpot",
+        "url": "https://www.hubspot.com/products"
+      },
+      {
+        "name": "Require approvals for deals - HubSpot",
+        "url": "https://knowledge.hubspot.com/object-settings/pipeline-approvals"
+      }
+    ],
+    "conditions": [],
+    "reasons": [
+      "Keep Stripe. No new system is required for a person to keep doing the work."
+    ],
+    "confidence": "agreed",
+    "unresolved": [
+      "No stored candidate has documentation support for: retrieve_subscriptions."
+    ],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep Stripe for authorized staff lookup outside the drafting workflow, Human handling of billing exceptions. Next action: configure the current software. No new product is selected. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "selected",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "An agent connection stays unselected until a fetched page documents the scopes and a person can review them."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Fieldnote",
+        "Business model: B2B software with support and a sales team.",
+        "Discovered hypothesis: Support or finance staff leave the helpdesk to check a subscription.",
+        "Technical capacity: engineering",
+        "Forbidden: auto_refund",
+        "Forbidden: payment_data",
+        "Forbidden: auto_send"
+      ],
+      "required_capabilities": [
+        "retrieve_subscriptions",
+        "human_approval"
+      ],
+      "implementation_pattern": "support-classify-escalate",
+      "mandatory_gaps": [
+        "retrieve_subscriptions"
+      ],
+      "candidates": [
+        {
+          "slug": "stripe",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": [
+            {
+              "capability_id": "retrieve_subscriptions",
+              "verification_status": "vendor_declared",
+              "source_url": "https://stripe.com/docs",
+              "retrieved_at": "2026-12-19T09:50:02.087Z",
+              "excerpt": "List active subscriptions"
+            }
+          ]
+        },
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  },
+  {
+    "opportunity_id": "proposed-draft-hubspot-notes-for-sellers-to-review-and-sa",
+    "path": "mcp_agent",
+    "retain": [
+      "HubSpot as the candidate destination",
+      "Seller review, editing, and manual save"
+    ],
+    "new_software": [],
+    "alternatives": [],
+    "verified_capabilities": [],
+    "conditions": [],
+    "reasons": [
+      "A read-only trial can be scoped from stored tool names. Writes on the deny list stay off."
+    ],
+    "confidence": "agreed",
+    "unresolved": [],
+    "proposal_status": "accepted",
+    "proposal_reason": "The proposal keeps the current software.",
+    "next_action": "Keep HubSpot as the candidate destination, Seller review, editing, and manual save. Next action: do not start with an agent connection. an owner still has to review scopes and confirm who can operate the connection. Why not the other paths: No official page shows a specialist product performing this workflow. A general automation tool needs a published price inside the stated budget and a page that shows the workflow. An agent connection stays unselected until a fetched page documents the scopes and a person can review them.",
+    "comparison": [
+      {
+        "id": "configure_existing",
+        "stance": "alternative",
+        "reason": "Use the software the customer already runs when a fetched page describes the workflow."
+      },
+      {
+        "id": "specialized_app",
+        "stance": "not_selected",
+        "reason": "No official page shows a specialist product performing this workflow."
+      },
+      {
+        "id": "nocode",
+        "stance": "not_selected",
+        "reason": "A general automation tool needs a published price inside the stated budget and a page that shows the workflow."
+      },
+      {
+        "id": "mcp_agent",
+        "stance": "not_selected",
+        "reason": "An agent connection stays unselected until a fetched page documents the scopes and a person can review them."
+      },
+      {
+        "id": "manual",
+        "stance": "oversight",
+        "reason": "A person still approves every post, send, or refund."
+      }
+    ],
+    "intelligence_trace": {
+      "customer_facts": [
+        "Company: Fieldnote",
+        "Business model: B2B software with support and a sales team.",
+        "Discovered hypothesis: Fieldnote reports recurring note rewriting and specifies that the seller saves the note. HubSpot is already in the software stack, making it a candidate destination if sellers confirm that is where the notes belong.",
+        "Technical capacity: engineering",
+        "Forbidden: auto_refund",
+        "Forbidden: payment_data",
+        "Forbidden: auto_send"
+      ],
+      "required_capabilities": [
+        "human_approval"
+      ],
+      "implementation_pattern": null,
+      "mandatory_gaps": [],
+      "candidates": [
+        {
+          "slug": "manual-process",
+          "recommendation": "conditional",
+          "mandatory_supported": [],
+          "evidence": []
+        }
+      ]
+    },
+    "advisory_changed": false
+  }
+]

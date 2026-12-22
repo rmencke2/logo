@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-19T11:30:17+01:00",
+  "independent": true,
+  "reviewer_role": "independent_agent_not_extractor_author",
+  "owner_review_required": true,
+  "rounds": [
+    {
+      "round": 1,
+      "subject": "first validated deep pilot before page-storage and excerpt repairs",
+      "claims_checked": 187,
+      "accurate": 124,
+      "inaccurate": 63,
+      "accuracy": 0.663,
+      "verdict": "reject",
+      "note": "Systematic failures: truncated stored pages, excerpts missing from stored text, amount-only prices promoted to named plans."
+    },
+    {
+      "round": 2,
+      "subject": "rerun with fuller stored pages and excerpt validation",
+      "claims_checked": 199,
+      "accurate": 183,
+      "inaccurate": 16,
+      "accuracy": 0.92,
+      "verdict": "reject",
+      "note": "All 199 excerpts were present in stored pages. Sixteen documentation-supported claims still used excerpts that did not support the specific claim. False unknowns and omitted documented prices remained."
+    },
+    {
+      "round": 3,
+      "subject": "repaired Phase 5B deep intelligence dataset, re-reviewed in Phase 5C",
+      "claims_checked": 186,
+      "accurate": 176,
+      "inaccurate": 10,
+      "accuracy": 0.946,
+      "excerpt_present": 186,
+      "pricing_checked": 31,
+      "pricing_applicable": 28,
+      "downgrades_confirmed": 15,
+      "downgrades_incorrect": 0,
+      "verdict": "reject",
+      "independent_acceptance_claimed": false,
+      "note": "Independent re-review checked all 186 remaining documentation-supported claims. Ten excerpts did not support the specific claim, plan, or product name. Full record: data/intelligence/adaptive/phase-5b-repair-independent-review.json."
+    }
+  ],
+  "after_review_repair": {
+    "independent": false,
+    "note": "After round 3, the author downgraded the 10 flagged claims and one additional $1 Klaviyo promotional price. That later repair was not independently re-reviewed. Independent acceptance is not claimed."
+  }
+}

@@ -15,4 +15,4 @@ The generator must not read this directory. A future Harbor candidate is produce
 
 The separately supplied PDF has the same 14 pages and the same 3,604 words. Its file hash differs from the pack copy. The pack copy is the file the checker was written against, so that copy is the one stored here.
 
-Northline Goods and Fieldnote stay on hold until the owner approves a publishable Harbor candidate. Live Harbor reports have been generated and rejected. The best rejected fixture score is 77/100. See `docs/assessment/PHASE_5A_HANDOFF.md`. The golden prices and vendor choices must not be copied into the generator.
+The golden Harbor pack remains a quality reference. Live complete assessments generated before Phase 7B were rejected. The Fieldnote Phase 7B complete blueprint scored 89/100 and is not commercial release approval. See `docs/assessment/PHASE_7C_HANDOFF.md`. The golden prices and vendor choices must not be copied into the generator. The in-repo golden engineering pack is `docs/assessment/golden/`. Frozen reference playbooks must not be copied into the generator either.

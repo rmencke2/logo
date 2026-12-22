@@ -1,0 +1,36 @@
+{
+  "id": "redcedar-freight",
+  "synthetic": true,
+  "frozen_before_generation": true,
+  "frozen_at": "2026-12-20T22:35:00Z",
+  "company_name": "Redcedar Freight",
+  "industry": "logistics",
+  "business_model": "Regional freight brokerage that coordinates pickup and delivery updates for shippers.",
+  "people": 36,
+  "region": "US",
+  "technical": "ops",
+  "budget_monthly_usd": 450,
+  "horizon_days": 45,
+  "software_spend_monthly_usd": null,
+  "stack": [
+    { "name": "ShipStation", "slug": "shipstation" },
+    { "name": "Gmail", "slug": "gmail" },
+    { "name": "Google Sheets", "slug": null }
+  ],
+  "workflows": [
+    {
+      "id": "shipment-status",
+      "function": "operations",
+      "statement": "Three coordinators spend 9 hours a week in total answering shipment-status emails.",
+      "people": 3,
+      "hours_per_week": 9,
+      "hours_are_total": true,
+      "hourly_rate_usd": 27,
+      "volume": "about 180 status emails a month",
+      "human_gate": "person_sends"
+    }
+  ],
+  "forbidden": ["auto_send", "auto_booking_change"],
+  "goals": ["Answer shipment status from the existing shipment record without sending automatically"],
+  "synthetic_facts_note": "Every company fact in this profile is synthetic. It was frozen before any playbook or blueprint generation. No golden report was created for this business."
+}

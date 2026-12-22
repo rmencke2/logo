@@ -1,0 +1,753 @@
+{
+ "schema_version": 1,
+ "note": "General knowledge about kinds of work, written by Influzer. It names no customer, vendor, price, or benchmark. A match is a hypothesis to check, not a finding.",
+ "mechanisms": [
+  {
+   "id": "wrong_version",
+   "stage": "fix",
+   "cause": "People work from an old or unapproved version, so finished {items} are made again.",
+   "notes": [
+    "\\b(obsolete|outdated|out[- ]of[- ]date|superseded|old(er)?|previous|earlier|wrong|stale|replaced)\\b[^.]{0,30}\\b(version|revision|file|copy|copies|artwork|drawing|template|price list|spreadsheet|sheet|document|spec)",
+    "\\b(which|what) (version|file|copy|revision)\\b[^.]{0,40}\\b(current|latest|right|approved|final)",
+    "\\b(version|revision|artwork|drawing|file)s?\\b[^.]{0,40}\\b(chang|updat|replac|supersed)"
+   ],
+   "request": [],
+   "action": "Trace the last five {items} that had to be redone. For each one, note which version was used, which one was approved, and how the person could have told them apart.",
+   "where": "The folder or system where the versions are kept, and the approval message for each",
+   "cases": 5,
+   "minutes": 45,
+   "if_true": "mark one approved version that everyone opens, and have a person release it. Keep the older files",
+   "if_false": "time where the rest of the work goes on the next five {items}",
+   "question": "How does someone tell the approved version from an old one today?",
+   "success": "Fewer {items} are redone because of a wrong version, counted per {item} over the next month.",
+   "remedies": [
+    [
+     "process",
+     "One pointer to the approved version, released by a person",
+     "low"
+    ],
+    [
+     "native",
+     "Version or approval marking in the software already in use, if this account has it",
+     "low"
+    ],
+    [
+     "keep",
+     "Leave it, if wrong versions turn out to be rare",
+     "none"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "missing_input",
+   "stage": "fix",
+   "cause": "{Items} start or go out with something missing, so they come back.",
+   "notes": [
+    "\\b(left|leave|leaves|leaving) (out|off|blank|empty)\\b",
+    "\\b(forg[eo]t|forgets|omit|omits|omitted|skipp?(ed|s)?)\\b",
+    "\\b(missing|incomplete|unfilled|not filled|half[- ]filled|lacks?|lacking)\\b",
+    "\\b(without|doesn't have|don't have|did not include|do not include|didn't include|does not include|never gives?|not (given|supplied|provided|included))\\b[^.]{0,40}\\b(number|date|code|name|address|detail|details|signature|photo|size|information|info|field|form|reference)",
+    "\\bblank (field|box|line|space)s?\\b",
+    "\\b(come|comes|came|sent|bounce[sd]?|kicked|get|gets) back\\b[^.]{0,50}\\bbecause\\b"
+   ],
+   "request": [
+    "\\bre-?submit",
+    "\\brejected\\b",
+    "\\breturned\\b"
+   ],
+   "action": "Open the last ten {items} that came back. Count which detail was missing or wrong in each one.",
+   "where": "The returned {items} and the reason given for each",
+   "cases": 10,
+   "minutes": 45,
+   "if_true": "check that one detail before the next {items} go out",
+   "if_false": "look at who has to answer before {an_item} can be finished",
+   "question": "Which one or two details cause most of the returns?",
+   "success": "Fewer {items} come back for that reason.",
+   "remedies": [
+    [
+     "process",
+     "A short check of the most common missing details before sending",
+     "low"
+    ],
+    [
+     "native",
+     "Required fields in the current form or software, if this account allows them",
+     "low"
+    ],
+    [
+     "ai",
+     "Software that flags gaps, with a person deciding",
+     "medium"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "tentative_demand",
+   "stage": "avoidable",
+   "cause": "Many {items} go to people who are not ready to buy or only want a rough idea.",
+   "notes": [
+    "\\b(rough|ballpark|approximate|indicative|general|estimated|idea of (the |a )?)\\s*(price|cost|idea|figure|estimate|number|quote)",
+    "\\b(just|only) (want|wanted|wants|looking|browsing|curious|checking|shopping|comparing)",
+    "\\b(never|don't|do not|didn't|rarely) (buy|bought|book|booked|order|ordered|go ahead|went ahead|reply|replied|hear back|come back)",
+    "\\b(price|tyre|tire)[- ](shopp|kick)",
+    "\\bgo(es)? nowhere\\b",
+    "\\bwhat (it|we|this) (would |might )?(roughly )?(costs?|charges?)\\b"
+   ],
+   "request": [],
+   "action": "Look at the last ten {items} and the first message for each. Mark who needed the full version and who only wanted a rough answer.",
+   "where": "The first message behind each of the last ten {items}",
+   "cases": 10,
+   "minutes": 40,
+   "if_true": "offer a price range or one short question first, and do the full version only for people who want to go ahead",
+   "if_false": "look at which part of a full {item} takes longest",
+   "question": "What did the person ask for before the full {item} was started?",
+   "success": "Fewer full {items} for people who never needed one, with no loss of real orders.",
+   "remedies": [
+    [
+     "prevent",
+     "A price range or guide that people can see first",
+     "low"
+    ],
+    [
+     "process",
+     "One qualifying question before the full version",
+     "low"
+    ],
+    [
+     "process",
+     "A standard version for the common cases",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "unused_output",
+   "stage": "avoidable",
+   "cause": "Part of this work may go to nobody who uses it.",
+   "notes": [
+    "\\b(nobody|no one|not sure (who|anyone|if anyone)|never) (actually )?(reads?|uses?|opens?|looks?|asks? for)\\b",
+    "\\b(don't|do not|doesn't) know (who|if anyone)\\b[^.]{0,20}\\b(read|use|need|look)",
+    "\\bjust in case\\b",
+    "\\b(always|we've always) (done|sent|made) (it|this|them)\\b"
+   ],
+   "request": [],
+   "action": "Ask the people who receive the last three {items} what they did with each one. Skip or shorten one {item} for a reader who does not need it.",
+   "where": "The list of people who receive the {items}",
+   "cases": 3,
+   "minutes": 30,
+   "if_true": "stop or shorten the {items} that nobody uses",
+   "if_false": "look at which part takes longest to prepare",
+   "question": "Who would notice if the next {item} were not made?",
+   "success": "Fewer {items}, and nobody asks for the ones that stopped.",
+   "remedies": [
+    [
+     "prevent",
+     "Stop the unused part",
+     "none"
+    ],
+    [
+     "process",
+     "A shorter version",
+     "low"
+    ],
+    [
+     "keep",
+     "Keep it where a rule requires it",
+     "none"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "no_access",
+   "stage": "avoidable",
+   "cause": "People arrive and cannot get in or cannot start.",
+   "notes": [
+    "\\b(nobody|no one|no-one)\\b[^.]{0,25}\\b(home|there|in|available|open|answer|let)",
+    "\\b(locked|no access|could not get in|can\\'t get in|cannot get in|access code|keyholder|no key)\\b",
+    "\\b(turn(s|ed)? up|arriv(e|es|ed))\\b[^.]{0,50}\\b(closed|locked|not ready|nobody|no one|empty|away)"
+   ],
+   "request": [],
+   "action": "Look at the last ten failed visits. Note who should have given access and whether anyone confirmed it the day before. For the next ten, name the person with the key and confirm before leaving.",
+   "where": "The visit notes and the last message before each visit",
+   "cases": 10,
+   "minutes": 45,
+   "if_true": "make a confirmed access contact part of every booking",
+   "if_false": "look at which other reason comes up most often",
+   "question": "Who can open the site, and when was that last confirmed?",
+   "success": "Fewer failed visits out of every ten bookings.",
+   "remedies": [
+    [
+     "prevent",
+     "Confirm access and a named contact before leaving",
+     "low"
+    ],
+    [
+     "native",
+     "A reminder from the calendar in use, sent by a person",
+     "low"
+    ],
+    [
+     "process",
+     "A rule for what happens when nobody confirms",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "no_show",
+   "stage": "avoidable",
+   "cause": "People cancel late or do not come, and the slot has to be filled again.",
+   "notes": [
+    "\\bno[- ]?shows?\\b",
+    "\\b(don't|do not|didn't|doesn't|did not|never) (show|turn) up\\b",
+    "\\bcancel(s|led|ling|lations?)?\\b[^.]{0,40}\\b(last[- ]minute|late|same day|day before|short notice|on the day)",
+    "\\b(last[- ]minute|late|same[- ]day)\\b[^.]{0,20}\\bcancel",
+    "\\bforg[eo]t\\b[^.]{0,25}\\b(appointment|booking|slot|lesson|class|visit)"
+   ],
+   "request": [],
+   "action": "Look at the last ten late cancellations or missed bookings. Note when each person was last reminded and what they said.",
+   "where": "The booking list and the last message to each person",
+   "cases": 10,
+   "minutes": 40,
+   "if_true": "have a person confirm the next ten bookings a day or two ahead",
+   "if_false": "look at how the empty slot is refilled",
+   "question": "When was the person last asked to confirm?",
+   "success": "Fewer missed bookings out of every ten.",
+   "remedies": [
+    [
+     "prevent",
+     "A confirmation a day or two ahead, sent by a person",
+     "low"
+    ],
+    [
+     "process",
+     "A short waiting list for free slots",
+     "low"
+    ],
+    [
+     "process",
+     "A clear cancellation rule",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "status_visibility",
+   "stage": "avoidable",
+   "cause": "People ask because they cannot see what is happening.",
+   "notes": [
+    "\\b(ask|asks|asking|asked|call|calls|calling|email|emails|write|writes|phone|phones|ring|rings)\\b[^.]{0,40}\\b(where|whether|when|what is happening|status|progress|update|ready|arriv)",
+    "\\b(same|repeat(ed)?|second|again)\\b[^.]{0,20}\\b(question|call|email|message|enquir|inquir)"
+   ],
+   "request": [
+    "\\b(status|tracking|where is|where are|progress|order updates?)\\b"
+   ],
+   "action": "Take one late case and one case that is only partly finished. Look at the last message each person received and at what they can see themselves. Note whether it answers their question.",
+   "where": "The customer's own view: the last message sent, and the page they can open",
+   "cases": 2,
+   "minutes": 20,
+   "if_true": "make that message or page answer the question before people write",
+   "if_false": "time the lookup on the next ten {items}",
+   "question": "What could the person already see when they asked?",
+   "success": "Fewer second questions per case, with no rise in complaints.",
+   "remedies": [
+    [
+     "prevent",
+     "Clearer information at the stage where people ask",
+     "low"
+    ],
+    [
+     "native",
+     "Notices the current software may already send, if switched on for this account",
+     "low"
+    ],
+    [
+     "process",
+     "Approved wording for the common answers",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "reentry",
+   "stage": "make",
+   "cause": "The same details are typed again although they already exist somewhere.",
+   "notes": [
+    "\\b(re-?typ|re-?key|re-?enter|typ(e|es|ing) (it|them|everything|the same))",
+    "\\b(copy|copies|copying|copied)\\b[^.]{0,40}\\b(into|from|across|over)\\b",
+    "\\b(twice|two places|both systems|two systems|second time|again by hand|by hand)\\b",
+    "\\bprint(s|ed)?\\b[^.]{0,40}\\b(type|enter|key)"
+   ],
+   "request": [
+    "\\b(typ(e|es|ing)|enter(s|ing)?|key(s|ing)?|copy(ing)?|transcrib(e|ing))\\b[^.]{0,40}\\b(into|to|from|in)\\b",
+    "\\b(data entry|re-?typ|re-?key)"
+   ],
+   "action": "Check whether {stack} on this account can take a file, an upload, or a forwarded document. Then ask the sender with the most {items} for one file, and try it on five finished {items}, without posting anything.",
+   "where": "The import or upload screen, and five finished {items} to compare with",
+   "cases": 5,
+   "minutes": 60,
+   "if_true": "use that route for one sender, with a person checking every entry",
+   "if_false": "compare software that reads the document, checked by a person, with today's typing. Use a template last",
+   "question": "Do the details already exist in a file that could be loaded?",
+   "success": "Less total time per {item} including checks, with no more corrections.",
+   "remedies": [
+    [
+     "native",
+     "An import or upload the current software may already have",
+     "low"
+    ],
+    [
+     "prevent",
+     "A file from the largest senders",
+     "medium"
+    ],
+    [
+     "ai",
+     "Software that reads the document, with a person checking",
+     "medium"
+    ],
+    [
+     "process",
+     "A fixed entry order and saved defaults",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "scattered",
+   "stage": "find",
+   "cause": "The facts sit in several places, so each {item} starts with a search.",
+   "notes": [
+    "\\b(look|looks|looking|check|checks|checking|search|searches|searching|hunt|hunts|hunting|dig|digs|digging|go|goes|going)\\b[^.]{0,30}\\b(through|in|across|for|several|three|four|two|many|different|old|every)\\b",
+    "\\b(spread|scattered|split|kept|stored)\\b[^.]{0,30}\\b(across|between|over|in (several|different|two|three|many))",
+    "\\b(can't|cannot|can not|hard to|never) find\\b",
+    "\\b(different|separate|several|multiple) (places|systems|folders|spreadsheets|inboxes|tabs|tools)\\b"
+   ],
+   "request": [
+    "\\b(look(ing|s)? up|find(ing|s)?|search(ing|es)?|track(ing|s)? down|match(ing|es)?|reconcil)"
+   ],
+   "action": "Sit with the person who does this for five {items}. Write down each screen or place they open, in order, and which fact came from it.",
+   "where": "The screens and folders opened for five {items}",
+   "cases": 5,
+   "minutes": 60,
+   "if_true": "agree one path, or one saved search, for the two facts looked up most",
+   "if_false": "look at whether the {items} could have been avoided",
+   "question": "Which two facts take the longest to find?",
+   "success": "Less time to find the facts, with no wrong ones.",
+   "remedies": [
+    [
+     "native",
+     "A saved search, filter, or link in the current software",
+     "low"
+    ],
+    [
+     "process",
+     "One agreed place for the two most-used facts",
+     "low"
+    ],
+    [
+     "integrate",
+     "A read-only view across systems",
+     "high"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "chasing",
+   "stage": "coordinate",
+   "cause": "Staff wait for answers and ask again.",
+   "notes": [
+    "\\b(chas(e|es|ing|ed)|remind(s|ed|ing|ers?)?|nudg(e|es|ing)|follow(s|ed|ing)?[- ]up)\\b",
+    "\\b(ring|rings|rang|call|calls|phone|phones|email|emails|text|texts|message|messages|ask|asks)\\b[^.]{0,40}\\b(two|three|four|five|several|many|again|times|twice|over and over)\\b",
+    "\\b(don't|do not|doesn't|never|nobody|no one|slow to|days to) (answer|answers|reply|replies|respond|responds|get back|gets back|pick up)\\b",
+    "\\bwait(s|ing)?\\b[^.]{0,40}\\b(for|on|days|weeks)\\b",
+    "\\bback and forth\\b"
+   ],
+   "request": [
+    "\\b(chas(e|es|ing)|arrang(e|es|ing)|coordinat(e|es|ing)|schedul(e|es|ing))\\b"
+   ],
+   "action": "Take the last ten {items} that needed more than one contact. Note who was asked, what the first message left out, and how long the answer took.",
+   "where": "The messages and call notes for ten {items}",
+   "cases": 10,
+   "minutes": 60,
+   "if_true": "send one complete request with a time to answer to the person who is slowest, and try it on five {items}",
+   "if_false": "look at who else has to agree before {an_item} can move",
+   "question": "What did the first request leave out?",
+   "success": "Fewer contacts per {item}.",
+   "remedies": [
+    [
+     "process",
+     "One complete request with a time to answer",
+     "low"
+    ],
+    [
+     "process",
+     "A named backup when nobody answers",
+     "low"
+    ],
+    [
+     "native",
+     "A shared list of what is waiting, in the current tools",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "approval",
+   "stage": "check",
+   "cause": "Work stands still or is checked twice while someone approves it.",
+   "notes": [
+    "\\b(approv(e|es|ed|al|als|ing)|sign[- ]?(s|ed|ing)?[- ]?off|authori[sz])\\b[^.]{0,60}\\b(wait|slow|days|late|every|all|only|stuck|before|holiday|away)",
+    "\\b(wait(s|ing)?|stuck|held up|sits?)\\b[^.]{0,40}\\b(approv|sign|manager|owner|boss|partner|director)",
+    "\\b(checked|reviewed|checks|reviews)\\b[^.]{0,20}\\b(twice|again|two people|three people|every (single )?(one|line))",
+    "\\b(everything|every one|all of them)\\b[^.]{0,30}\\b(goes|go|has to go) (to|through)\\b"
+   ],
+   "request": [
+    "\\b(approv(e|ing|als?)|review(ing)?|check(ing)?|inspect(ing)?)\\b"
+   ],
+   "action": "List the last ten {items} that waited for approval. Note how long each waited and whether the approver changed anything.",
+   "where": "The approval messages or records for ten {items}",
+   "cases": 10,
+   "minutes": 40,
+   "if_true": "agree a limit under which routine {items} need only a short check. Leave out anything a rule or contract requires",
+   "if_false": "look at what arrives incomplete for approval",
+   "question": "How often does the approver change anything?",
+   "success": "Less waiting, and nothing important slips through.",
+   "remedies": [
+    [
+     "process",
+     "A limit for routine {items}, set by the approver",
+     "low"
+    ],
+    [
+     "process",
+     "A named deputy",
+     "low"
+    ],
+    [
+     "process",
+     "One fixed time a day for approvals",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "exceptions",
+   "stage": "exceptions",
+   "cause": "A few unusual {items} take most of the time.",
+   "notes": [
+    "\\b(few|handful|couple|one or two|some)\\b[^.]{0,50}\\b(take|takes|took|eat|eats|need|needs|cause|causes)\\b[^.]{0,40}\\b(most|hours?|all|days?|half|ages|forever|longest)",
+    "\\b(odd|unusual|tricky|complicated|awkward|special|difficult|messy|non-?standard)\\b[^.]{0,25}\\b(one|ones|case|cases|order|orders|job|jobs|request|requests|customer|customers)",
+    "\\b(most|normal|routine|usual|standard) (ones |of them )?[^.]{0,20}\\b(quick|easy|fast|minutes?|straightforward|fine|no trouble)\\b"
+   ],
+   "request": [],
+   "action": "Name the last five {items} that took far longer than usual. Write down what they had in common and at what point someone could have noticed.",
+   "where": "The five slowest recent {items}",
+   "cases": 5,
+   "minutes": 40,
+   "if_true": "agree one warning sign, and give {items} that show it to one named person first",
+   "if_false": "time the ordinary {items}, because the slow ones may not explain the total",
+   "question": "What did the slow ones have in common?",
+   "success": "The unusual {items} are found earlier, with few false alarms.",
+   "remedies": [
+    [
+     "process",
+     "A warning sign and a named person",
+     "low"
+    ],
+    [
+     "prevent",
+     "Remove the most common cause of the unusual ones",
+     "medium"
+    ],
+    [
+     "process",
+     "A separate route for routine {items}",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "one_person",
+   "stage": "coordinate",
+   "cause": "Only one person knows how to do it, so others wait or guess.",
+   "notes": [
+    "\\bonly (one person|[A-Z][a-z]+|the (owner|manager|founder|boss)|he|she|I|they) (knows?|can|understands?|does)\\b",
+    "\\b(in (his|her|their|my|someone's) head|nobody else (knows|can)|no one else (knows|can))\\b",
+    "\\b(off sick|on holiday|on leave|away)\\b[^.]{0,40}\\b(stop|stuck|wait|nobody|no one|nothing)"
+   ],
+   "request": [],
+   "action": "Ask the person who knows to talk through the next three {items} while someone else writes the steps. The second person then does one, with help close by.",
+   "where": "Three real {items}, done side by side",
+   "cases": 3,
+   "minutes": 90,
+   "if_true": "keep the written steps in one place and let the second person take the routine {items}",
+   "if_false": "note which decisions still need the first person, and why",
+   "question": "Which step could a second person not do from the notes?",
+   "success": "A second person finishes a routine {item} without help.",
+   "remedies": [
+    [
+     "process",
+     "Written steps and a second trained person",
+     "low"
+    ],
+    [
+     "process",
+     "Keep only the hard decisions with the first person",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "scope_change",
+   "stage": "fix",
+   "cause": "The request changes after the work starts, so parts are done again.",
+   "notes": [
+    "\\b(chang(e|es|ed|ing)) (their|his|her) minds?\\b",
+    "\\b(customers?|clients?|they|sales|buyers?)\\b[^.]{0,30}\\b(change|changes|changed|add|adds|added|want)\\b[^.]{0,40}\\b(after|later|halfway|again|something else|at the last)",
+    "\\b(revisions?|rounds? of (changes|edits|corrections)|re-?quot|redraw|amend(s|ed|ments?)?)\\b"
+   ],
+   "request": [],
+   "action": "Take the last five {items} that changed after they started. Note what changed and whether one question at the start would have found it.",
+   "where": "The first request and the final version of five {items}",
+   "cases": 5,
+   "minutes": 45,
+   "if_true": "ask that question, and confirm the answer in writing, before work starts",
+   "if_false": "look at how a change reaches the person doing the work",
+   "question": "What changed most often, and who knew it at the start?",
+   "success": "Fewer changes after the start, counted per {item}.",
+   "remedies": [
+    [
+     "process",
+     "One confirmation of the points that change most",
+     "low"
+    ],
+    [
+     "process",
+     "A cut-off point, with a person deciding on exceptions",
+     "low"
+    ],
+    [
+     "prevent",
+     "Examples people can choose from first",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "unclear_owner",
+   "stage": "coordinate",
+   "cause": "It is not clear whose job a step is, so it is done twice or not at all.",
+   "notes": [
+    "\\b(thought|assumed|assumes?) (that )?(the other|someone else|somebody else|he|she|they|sales|the office)\\b",
+    "\\b(not clear|unclear|nobody knows|no one knows|don't know) (who|whose)\\b",
+    "\\b(both|two) (of us|people|teams|departments)\\b[^.]{0,30}\\b(do|did|answer|enter|call|same)",
+    "\\bfall(s|ing)? (through|between)\\b"
+   ],
+   "request": [],
+   "action": "Take the last five {items} that were done twice or missed. Write down who had each one at every step.",
+   "where": "The messages and records for five {items}",
+   "cases": 5,
+   "minutes": 40,
+   "if_true": "name one owner for the step where they were lost, and show it where everyone looks",
+   "if_false": "look at whether the information arrived late",
+   "question": "At which step did nobody, or two people, own it?",
+   "success": "No {item} is done twice or missed in the next month.",
+   "remedies": [
+    [
+     "process",
+     "One named owner per step",
+     "low"
+    ],
+    [
+     "native",
+     "An assignee field in the current tool, if there is one",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "location",
+   "stage": "find",
+   "cause": "Things are not where the record says they are.",
+   "notes": [
+    "\\b(can't|cannot|couldn't|could not) (find|locate)\\b[^.]{0,40}\\b(stock|part|parts|item|items|tool|tools|box|boxes|pallet|sample)",
+    "\\b(stock|count|system|record|spreadsheet)\\b[^.]{0,30}\\b(says|shows|wrong|different|does not match|doesn\\'t match|off)\\b",
+    "\\b(put|left|stored) (in )?(the )?(wrong|different|any) (place|shelf|bin|bay)"
+   ],
+   "request": [],
+   "action": "Take the last five items that were not where the record said. Trace when each one last moved and who recorded it.",
+   "where": "The stock record and the shelf for five items",
+   "cases": 5,
+   "minutes": 45,
+   "if_true": "fix the one movement that goes unrecorded most often",
+   "if_false": "count a small group of items to see whether the record is wrong elsewhere",
+   "question": "Which movement is not recorded?",
+   "success": "Items are where the record says, in a spot check of ten.",
+   "remedies": [
+    [
+     "process",
+     "Record that one movement when it happens",
+     "low"
+    ],
+    [
+     "native",
+     "Locations in the current stock tool, if this account has them",
+     "low"
+    ],
+    [
+     "process",
+     "A short weekly spot check",
+     "low"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "batching",
+   "stage": "coordinate",
+   "cause": "The work arrives in a rush, not evenly.",
+   "notes": [
+    "\\b(end of (the )?(month|week|quarter|day)|month[- ]end|quarter[- ]end|every monday|on mondays|first of the month|deadline|all at once|same (day|time|week))\\b",
+    "\\b(rush|pile(s|d)? up|backlog|bottleneck|swamped)\\b"
+   ],
+   "request": [],
+   "action": "List when the last twenty {items} arrived and when each was needed. Mark the ones that could have been done earlier.",
+   "where": "Arrival and due dates for twenty {items}",
+   "cases": 20,
+   "minutes": 30,
+   "if_true": "move the {items} that can be done early to a quiet day",
+   "if_false": "look at which step slows down in the rush",
+   "question": "Which {items} really have to be done in the rush?",
+   "success": "Fewer {items} are left for the busy days.",
+   "remedies": [
+    [
+     "process",
+     "Do the early ones on a quiet day",
+     "none"
+    ],
+    [
+     "process",
+     "An earlier cut-off for senders",
+     "low"
+    ],
+    [
+     "keep",
+     "Accept the peak if the dates cannot move",
+     "none"
+    ]
+   ],
+   "against": []
+  },
+  {
+   "id": "reuse",
+   "stage": "make",
+   "cause": "Similar text or documents are made from nothing each time.",
+   "notes": [
+    "\\b(same|similar|identical)\\b[^.]{0,30}\\b(text|wording|paragraphs?|answers?|document|proposal|report|email|letter|content|description)",
+    "\\b(from scratch|start(s|ed|ing)? (from )?(fresh|again|over|blank)|blank page)\\b",
+    "\\b(cop(y|ies)|paste)\\b[^.]{0,25}\\b(old|last|previous)\\b"
+   ],
+   "request": [
+    "\\b(writ(e|es|ing)|draft(s|ing)?|prepar(e|es|ing)|creat(e|es|ing))\\b[^.]{0,40}\\b(proposal|report|letter|email|description|quote|listing|post|contract|document|summar)"
+   ],
+   "action": "Put the last five {items} side by side. Mark what was the same, what changed, and which facts had to be looked up.",
+   "where": "Five finished {items}",
+   "cases": 5,
+   "minutes": 45,
+   "if_true": "turn the parts that never change into one approved starting version, and use it for the next five",
+   "if_false": "look at where the changing facts come from",
+   "question": "How much of a finished {item} was already in an earlier one?",
+   "success": "Less total time per {item}, with no more corrections.",
+   "remedies": [
+    [
+     "process",
+     "One approved starting version",
+     "low"
+    ],
+    [
+     "ai",
+     "A drafting assistant, with a person checking",
+     "medium"
+    ],
+    [
+     "prevent",
+     "Send an existing document instead, where one answers the question",
+     "low"
+    ]
+   ],
+   "against": []
+  }
+ ],
+ "harm": {
+  "note": "A person with authority handles these before any improvement work.",
+  "patterns": [
+   [
+    "\\b(injur|hurt|burn(ed|t)|electrocut|fell from|near miss|unsafe|gas leak|carbon monoxide|smell of gas)",
+    "someone may be hurt"
+   ],
+   [
+    "\\b(wrong|missed|double|expired) (dose|doses|medication|medicine|drug|prescription)|\\ballerg(y|ic|ies|en)\\b[^.]{0,40}\\b(miss|wrong|not|left|forg|reaction)|\\b(miss|wrong|not|left|forg)\\w*\\b[^.]{0,40}\\ballerg",
+    "a health risk"
+   ],
+   [
+    "\\b(child|children|minor|resident|patient)s?\\b[^.]{0,40}\\b(alone|unsupervised|missing|harm|abuse|neglect)",
+    "a person in care may be at risk"
+   ],
+   [
+    "\\b(fraud|stolen|theft|embezzl|forged|money (is )?missing|bank details (were |was )?changed|changed (the |their )?bank details)",
+    "possible fraud or theft"
+   ],
+   [
+    "\\b(data breach|hacked|leaked|sent to the wrong (person|customer|patient|client)|password(s)? (shared|exposed))",
+    "personal data may be exposed"
+   ],
+   [
+    "\\b(lawsuit|sued|subpoena|court (date|order)|regulator|inspector|audit finding|license (suspended|at risk)|licence (suspended|at risk))",
+    "a legal or regulatory duty"
+   ]
+  ]
+ },
+ "stakes": [
+  "\\b(lost|lose|losing|loses)\\b[^.]{0,30}\\b(customers?|orders?|sales?|money|clients?|deals?|bookings?|contracts?)",
+  "\\b(fine|fined|penalt|late fee|refund|complain|legal|claim against)"
+ ],
+ "fallback": {
+  "cause": "The notes say how long the work takes, not why.",
+  "action": "Go through the last five {items} with the person who did them. For each one, write down the step that took longest and what was missing at that moment.",
+  "where": "Five recent {items}, with the person who handled them",
+  "cases": 5,
+  "minutes": 60,
+  "if_true": "work on the step that comes up in at least three of the five",
+  "if_false": "keep the current process, and look again if the work grows",
+  "question": "In the last five {items}, which single step took the longest, and why?",
+  "success": "One step comes up in at least three of the five.",
+  "remedies": [
+   [
+    "process",
+    "Fix the step that comes up most",
+    "low"
+   ],
+   [
+    "keep",
+    "Keep the current process",
+    "none"
+   ]
+  ]
+ }
+}

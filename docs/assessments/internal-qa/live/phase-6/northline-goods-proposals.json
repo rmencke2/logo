@@ -1,0 +1,306 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-look-up-shopify-order-status-and-draft-a-reply-f",
+      "title": "Look up Shopify order status and draft a reply for review",
+      "objective": "Reduce the time support spends answering order-status tickets without letting the automation edit orders, issue refunds, or send replies.",
+      "proposal": "Pilot a workflow that verifies the requester is entitled to see the order, retrieves only the necessary status information from Shopify, and prepares a reply for an agent to review and send manually.",
+      "approach": "Within 60 days, test a narrow set of status questions against historical tickets, then run an agent-reviewed pilot. Record status accuracy, handling time including review, and the share routed to agents because the order match or status is unclear.",
+      "relevance": {
+        "fields": [
+          "workflows.order-status.statement",
+          "workflows.order-status.volume",
+          "goals.0",
+          "stack.0.name"
+        ],
+        "reason": "Order-status support is a stated workload. Shopify is in the stack, so a read-only lookup is a concrete way to test whether agents can answer these tickets faster without giving the automation order-edit access."
+      },
+      "context": [
+        "The 12 hours per week are a team total, not 12 hours per person. Use that total as the baseline and measure actual time saved in the pilot."
+      ],
+      "assumptions": [
+        "Some tickets can be answered from Shopify status data alone; the share is not yet known."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "How do agents verify that a requester is entitled to see an order?",
+        "Which common ticket types can be answered from Shopify alone, and which require carrier data or agent judgment?",
+        "What does the current process cost in handling time per eligible ticket, including lookup and reply writing?"
+      ],
+      "constraints": [
+        "Use read-only Shopify access. Do not grant refund or order-edit permissions.",
+        "Keep sending manual and withhold order details when requester verification fails.",
+        "Verify EU data residency for any component that handles ticket or order data, including logs, before using live data.",
+        "Confirm recurring pilot costs fit within the USD 800 monthly budget before committing."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.order-status.statement",
+            "value": "Four support people spend 12 hours a week on order-status tickets."
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.order-status.volume",
+            "value": "about 400 tickets a month"
+          }
+        },
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "goals.0",
+            "value": "Answer order status without an agent that edits orders"
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Four support people spend 12 hours a week on order-status tickets.",
+        "about 400 tickets a month",
+        "Answer order status without an agent that edits orders"
+      ],
+      "problem": "Order-status support is a stated workload. Shopify is in the stack, so a read-only lookup is a concrete way to test whether agents can answer these tickets faster without giving the automation order-edit access.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "proposed-test-draft-assistance-for-a-separate-support-ema",
+      "title": "Test draft assistance for a separate support email category",
+      "objective": "Find out whether drafting can reduce work on a recurring non-order-status email without duplicating the first pilot.",
+      "proposal": "Ask support to identify one repetitive email category outside order status. If the examples show a consistent approved answer, test a template or draft suggestion before adding an inbox integration.",
+      "approach": "Review a small set of redacted examples with the support lead. Compare an approved template or draft suggestion with the existing process, including the time needed to review and correct it. Stop if there is no repeatable category.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.2.name",
+          "forbidden.2"
+        ],
+        "reason": "A small ecommerce support team with Gmail in its stack has a plausible place to try draft assistance. The profile does not establish that Gmail is the support inbox or that another repetitive category exists."
+      },
+      "context": [
+        "Track this separately from order-status tickets so any measured savings are not counted twice."
+      ],
+      "assumptions": [
+        "A recurring non-order-status category with an approved answer may exist."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "Does the support team handle customer replies in Gmail?",
+        "Which non-order-status category repeats often enough to test, and what source should agents use to verify the answer?"
+      ],
+      "constraints": [
+        "No automatic sending.",
+        "Leave benefits unquantified until category volume and handling time are measured."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.2.name",
+              "forbidden.2"
+            ],
+            "reason": "A small ecommerce support team with Gmail in its stack has a plausible place to try draft assistance. The profile does not establish that Gmail is the support inbox or that another repetitive category exists."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "A small ecommerce support team with Gmail in its stack has a plausible place to try draft assistance. The profile does not establish that Gmail is the support inbox or that another repetitive category exists.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-defer-changes-to-marketing-mail",
+      "title": "Defer changes to marketing mail",
+      "objective": "Keep the order-status pilot focused and avoid adding a marketing integration without a verified need.",
+      "proposal": "Leave Klaviyo out of the support pilot. Revisit marketing mail only if the team confirms an active workflow and identifies a specific manual step worth improving.",
+      "approach": "Confirm ownership and current use before evaluating changes. Do not add marketing permissions or connectors to the support pilot.",
+      "relevance": {
+        "fields": [
+          "industry",
+          "stack.1.name",
+          "goals.0",
+          "forbidden.2"
+        ],
+        "reason": "Klaviyo in an ecommerce stack makes marketing mail a plausible adjacent workflow, but it does not establish active sending or manual work. The stated goal is order-status support, and automatic sending is out of scope."
+      },
+      "context": [],
+      "assumptions": [
+        "Klaviyo may be used for marketing mail; active use is unverified."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "Is Klaviyo currently used for marketing mail?",
+        "If so, is there a recurring preparation or approval step the team wants to improve without automating sending?"
+      ],
+      "constraints": [
+        "No automatic sending.",
+        "Do not assume current marketing volume, software spend, or savings."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "stack.1.name",
+            "value": "Klaviyo"
+          }
+        },
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "industry",
+              "stack.1.name",
+              "goals.0",
+              "forbidden.2"
+            ],
+            "reason": "Klaviyo in an ecommerce stack makes marketing mail a plausible adjacent workflow, but it does not establish active sending or manual work. The stated goal is order-status support, and automatic sending is out of scope."
+          }
+        }
+      ],
+      "classification": "deferred",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Klaviyo"
+      ],
+      "problem": "Klaviyo in an ecommerce stack makes marketing mail a plausible adjacent workflow, but it does not establish active sending or manual work. The stated goal is order-status support, and automatic sending is out of scope.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_deferred",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "CUSTOMER_FACT",
+      "reason": "Deferred. The business question stays open."
+    }
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review"
+      },
+      {
+        "title": "Test draft assistance for a separate support email category"
+      },
+      {
+        "title": "Defer changes to marketing mail"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Test draft assistance for a separate support email category",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Defer changes to marketing mail",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "duplicate_of": null
+      },
+      {
+        "title": "Test draft assistance for a separate support email category",
+        "duplicate_of": null
+      },
+      {
+        "title": "Defer changes to marketing mail",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Test draft assistance for a separate support email category",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Defer changes to marketing mail",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "priority": "candidate"
+      },
+      {
+        "title": "Test draft assistance for a separate support email category",
+        "priority": "candidate"
+      },
+      {
+        "title": "Defer changes to marketing mail",
+        "priority": "later"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Look up Shopify order status and draft a reply for review",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Test draft assistance for a separate support email category",
+        "classification": "discovered",
+        "status": "accepted"
+      },
+      {
+        "title": "Defer changes to marketing mail",
+        "classification": "deferred",
+        "status": "accepted"
+      }
+    ]
+  }
+}

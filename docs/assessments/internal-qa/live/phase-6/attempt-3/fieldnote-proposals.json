@@ -1,0 +1,399 @@
+{
+  "accepted": [
+    {
+      "id": "proposed-draft-hubspot-notes-for-sellers-to-review-and-sa",
+      "title": "Draft HubSpot notes for sellers to review and save",
+      "objective": "Reduce the time account executives spend rewriting notes without giving the assistant permission to write to the CRM.",
+      "proposal": "Turn approved seller notes into a structured draft covering the discussion, open questions, and next steps. The seller checks the draft against the source and saves it to the correct HubSpot record.",
+      "approach": "Pilot one note template with a small seller cohort. Compare end-to-end editing time and check for invented commitments, missing next steps, and notes saved to the wrong record.",
+      "relevance": {
+        "fields": [
+          "workflows.sales-notes.statement",
+          "workflows.sales-notes.human_gate",
+          "stack.hubspot.name",
+          "goals.0"
+        ],
+        "reason": "Fieldnote reports a recurring note-rewriting workflow, uses HubSpot, and wants drafts with a seller-controlled save step."
+      },
+      "context": [
+        "The reported rewriting workload represents $2,160 per week in labor at the stated rate. This is baseline workload value, not projected savings."
+      ],
+      "assumptions": [
+        "Sellers can provide source notes that pass the pre-prompt data checks."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "Where do sellers capture their first-pass notes, and which HubSpot fields do they routinely update?",
+        "How much time does drafting plus review take compared with rewriting the same kind of note manually?"
+      ],
+      "constraints": [
+        "Only the seller saves the note.",
+        "Exclude payment data before prompt construction.",
+        "Do not infer dates, owners, or commitments absent from the source."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.sales-notes.statement",
+            "value": "Eight account executives spend 3 hours a week each rewriting notes."
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 2160,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 8,
+              "hours_per_week": 3,
+              "hourly_rate_usd": 90
+            },
+            "workflow_id": "sales-notes",
+            "result": 2160
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Eight account executives spend 3 hours a week each rewriting notes."
+      ],
+      "problem": "Fieldnote reports a recurring note-rewriting workflow, uses HubSpot, and wants drafts with a seller-controlled save step.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 2160,
+      "fact_basis": "CUSTOMER_FACT"
+    },
+    {
+      "id": "proposed-draft-intercom-replies-from-approved-sources",
+      "title": "Draft Intercom replies from approved sources",
+      "objective": "Reduce support drafting time while keeping agents responsible for what customers receive.",
+      "proposal": "For selected ticket types, draft replies using approved ticket fields and support guidance. Show the agent which guidance was used and withhold a draft when the available material does not support an answer.",
+      "approach": "Start with one ticket category and sanitized historical examples. In a live pilot, compare drafting plus review time with manual drafting, and track unsupported statements and drafts agents discard.",
+      "relevance": {
+        "fields": [
+          "workflows.support-drafts.statement",
+          "workflows.support-drafts.human_gate",
+          "stack.intercom.name",
+          "goals.0",
+          "forbidden.2"
+        ],
+        "reason": "Fieldnote reports time spent drafting replies and uses Intercom. A draft-only pilot targets that work while preserving the agent's send decision."
+      },
+      "context": [
+        "The reported drafting workload represents $2,400 per week in labor at the stated rate. This is baseline workload value, not projected savings."
+      ],
+      "assumptions": [
+        "Support can identify a narrow ticket category with current, approved guidance and a safe set of input fields."
+      ],
+      "confidence": "high",
+      "validation_questions": [
+        "Which ticket category is frequent enough to test and has guidance an agent can verify quickly?",
+        "Which ticket fields, free-text excerpts, or attachments must be excluded to keep payment data out of prompts?"
+      ],
+      "constraints": [
+        "No automatic sending or refunds.",
+        "Do not pass raw ticket threads or attachments to the model by default.",
+        "Exclude payment data before prompt construction."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "CUSTOMER_FACT",
+          "provenance": {
+            "field": "workflows.support-drafts.statement",
+            "value": "Six support people spend 5 hours a week each drafting replies."
+          }
+        },
+        {
+          "ok": true,
+          "category": "DERIVED_FACT",
+          "result": 2400,
+          "provenance": {
+            "formula": "people * hours_per_week * hourly_rate_usd",
+            "inputs": {
+              "people": 6,
+              "hours_per_week": 5,
+              "hourly_rate_usd": 80
+            },
+            "workflow_id": "support-drafts",
+            "result": 2400
+          }
+        }
+      ],
+      "classification": "confirmed",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [
+        "Six support people spend 5 hours a week each drafting replies."
+      ],
+      "problem": "Fieldnote reports time spent drafting replies and uses Intercom. A draft-only pilot targets that work while preserving the agent's send decision.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": true,
+      "finance_status": "calculated",
+      "derived_result": 2400,
+      "fact_basis": "CUSTOMER_FACT",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-test-whether-support-needs-an-internal-plan-look",
+      "title": "Test whether support needs an internal plan lookup",
+      "objective": "Determine whether showing agents an approved plan or entitlement label would remove a recurring lookup step.",
+      "proposal": "If ticket sampling confirms the need, show an authorized agent the minimum approved plan information in an internal view outside the model prompt. Keep account matching and any customer-facing wording under agent control.",
+      "approach": "Review a sample of plan-related tickets with support. Build a read-only pilot only if the sample shows repeated manual checks and the team can verify access and account matching.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "stack.intercom.name",
+          "stack.stripe.name",
+          "forbidden.0",
+          "forbidden.1"
+        ],
+        "reason": "Fieldnote supports B2B software customers and uses both Intercom and Stripe, so plan questions are a plausible support use case. The profile does not establish that agents check Stripe or that those checks create friction."
+      },
+      "context": [],
+      "assumptions": [
+        "An approved plan or entitlement label may be available from a source support is authorized to use."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "How often do agents need to verify a plan or entitlement, and how do they do it today?",
+        "What source is authoritative, and how can an agent verify the account match without viewing unrelated billing details?"
+      ],
+      "constraints": [
+        "Keep lookup results outside model prompts.",
+        "Do not expose payment data, grant billing write access, or enable refunds.",
+        "Do not display a result when the account match is ambiguous."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "stack.intercom.name",
+              "stack.stripe.name",
+              "forbidden.0",
+              "forbidden.1"
+            ],
+            "reason": "Fieldnote supports B2B software customers and uses both Intercom and Stripe, so plan questions are a plausible support use case. The profile does not establish that agents check Stripe or that those checks create friction."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "Fieldnote supports B2B software customers and uses both Intercom and Stripe, so plan questions are a plausible support use case. The profile does not establish that agents check Stripe or that those checks create friction.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    },
+    {
+      "id": "proposed-draft-a-support-to-engineering-escalation-brief",
+      "title": "Draft a support-to-engineering escalation brief",
+      "objective": "Test whether a consistent handoff reduces the clarification needed before engineering can triage a product issue.",
+      "proposal": "Create an internal draft with the observed behavior, expected behavior, known impact, missing information, and a permission-appropriate ticket reference. Let the agent decide whether and where to post it.",
+      "approach": "Review recent escalations with both teams. If recurring gaps emerge, pilot a single template and track follow-up clarification requests and agent review time.",
+      "relevance": {
+        "fields": [
+          "business_model",
+          "technical",
+          "stack.intercom.name",
+          "stack.slack.name",
+          "stack.github.name"
+        ],
+        "reason": "Fieldnote has a B2B software support function and engineering capability, and uses tools that could support a handoff between them. The profile does not say how escalations are routed or whether triage requires repeated clarification."
+      },
+      "context": [],
+      "assumptions": [
+        "Support and engineering can agree on a short set of required handoff fields if escalation samples show repeated gaps."
+      ],
+      "confidence": "low",
+      "validation_questions": [
+        "Where are product issues escalated today, and what information does engineering most often request after the first handoff?",
+        "Which customer details may cross from the helpdesk into an engineering channel or issue tracker?"
+      ],
+      "constraints": [
+        "No automatic posting or issue creation.",
+        "Keep payment data and unnecessary customer details out of drafts and prompts.",
+        "Mark unknowns rather than inventing cause, severity, or scope."
+      ],
+      "claims": [
+        {
+          "ok": true,
+          "category": "DISCOVERED_HYPOTHESIS",
+          "provenance": {
+            "fields": [
+              "business_model",
+              "technical",
+              "stack.intercom.name",
+              "stack.slack.name",
+              "stack.github.name"
+            ],
+            "reason": "Fieldnote has a B2B software support function and engineering capability, and uses tools that could support a handoff between them. The profile does not say how escalations are routed or whether triage requires repeated clarification."
+          }
+        }
+      ],
+      "classification": "discovered",
+      "implementation_status": "unresearched",
+      "implementation_block": null,
+      "vendor_required": false,
+      "duplicate_of": null,
+      "profile_facts": [],
+      "problem": "Fieldnote has a B2B software support function and engineering capability, and uses tools that could support a handoff between them. The profile does not say how escalations are routed or whether triage requires repeated clarification.",
+      "benefit": null,
+      "capabilities": [],
+      "status": "accepted_not_prioritized",
+      "quantified": false,
+      "finance_status": "insufficient_inputs",
+      "derived_result": null,
+      "fact_basis": "DISCOVERED_HYPOTHESIS",
+      "reason": "Accepted, and kept off the priority list so the same labor pool is not counted twice."
+    }
+  ],
+  "rejected": [],
+  "stages": {
+    "candidates": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save"
+      },
+      {
+        "title": "Draft Intercom replies from approved sources"
+      },
+      {
+        "title": "Test whether support needs an internal plan lookup"
+      },
+      {
+        "title": "Draft a support-to-engineering escalation brief"
+      }
+    ],
+    "relevance": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Test whether support needs an internal plan lookup",
+        "accepted": true,
+        "reasons": []
+      },
+      {
+        "title": "Draft a support-to-engineering escalation brief",
+        "accepted": true,
+        "reasons": []
+      }
+    ],
+    "duplicates": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "duplicate_of": null
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "duplicate_of": null
+      },
+      {
+        "title": "Test whether support needs an internal plan lookup",
+        "duplicate_of": null
+      },
+      {
+        "title": "Draft a support-to-engineering escalation brief",
+        "duplicate_of": null
+      }
+    ],
+    "feasibility": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Test whether support needs an internal plan lookup",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      },
+      {
+        "title": "Draft a support-to-engineering escalation brief",
+        "implementation_status": "unresearched",
+        "vendor_required": false,
+        "reason": null
+      }
+    ],
+    "priority": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "priority": "candidate"
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "priority": "candidate"
+      },
+      {
+        "title": "Test whether support needs an internal plan lookup",
+        "priority": "candidate"
+      },
+      {
+        "title": "Draft a support-to-engineering escalation brief",
+        "priority": "candidate"
+      }
+    ],
+    "classification": [
+      {
+        "title": "Draft HubSpot notes for sellers to review and save",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Draft Intercom replies from approved sources",
+        "classification": "confirmed",
+        "status": "accepted"
+      },
+      {
+        "title": "Test whether support needs an internal plan lookup",
+        "classification": "discovered",
+        "status": "accepted"
+      },
+      {
+        "title": "Draft a support-to-engineering escalation brief",
+        "classification": "discovered",
+        "status": "accepted"
+      }
+    ]
+  }
+}

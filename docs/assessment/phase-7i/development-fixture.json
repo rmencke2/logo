@@ -1,0 +1,132 @@
+{
+ "label": "Development fixture",
+ "note": "Synthetic. Written by the implementer while building the generator. It is not an unseen case and does not show that the method generalizes. Phase 7I added invented minutes and row counts, because a share of visits is not a share of time.",
+ "profile": {
+  "id": "alder-lift-service",
+  "synthetic": true,
+  "company_name": "Alder Lift Service",
+  "industry": "field service",
+  "business_model": "Maintains elevators in small apartment buildings.",
+  "people": 28,
+  "region": "US",
+  "technical": "none",
+  "budget_monthly_usd": 300,
+  "horizon_days": 60,
+  "stack": [
+   {
+    "name": "Google Calendar",
+    "slug": "google-calendar"
+   },
+   {
+    "name": "QuickBooks",
+    "slug": "quickbooks"
+   }
+  ],
+  "workflows": [
+   {
+    "id": "visit-rescheduling",
+    "function": "dispatch",
+    "statement": "Two dispatchers spend 14 hours a week rescheduling technician visits.",
+    "people": 2,
+    "hours_per_week": 14,
+    "hours_are_total": true,
+    "hourly_rate_usd": 26,
+    "volume": "about 90 rescheduled visits a month",
+    "human_gate": "person_confirms"
+   }
+  ],
+  "forbidden": [
+   "auto_send"
+  ],
+  "goals": [
+   "Reschedule visits faster"
+  ],
+  "assessment": {
+   "id": "replay-7i-alder-lift-service",
+   "version": 1
+  }
+ },
+ "statements": [
+  {
+   "text": "Technicians often arrive and nobody can open the machine room.",
+   "source": "dispatcher note"
+  },
+  {
+   "text": "Typing the new time into the calendar is quick.",
+   "source": "dispatcher note"
+  }
+ ],
+ "observations": [
+  {
+   "workflow_id": "visit-rescheduling",
+   "metric": "avoidable_share",
+   "value": 0.7,
+   "sample": 40,
+   "basis": "measured",
+   "source": "timed tally of 40 rescheduled visits",
+   "synthetic": true,
+   "reason": "nobody could open the machine room",
+   "cohort": "timed",
+   "complete": 38,
+   "minutes_per_case": {
+    "these": 40,
+    "others": 42
+   }
+  },
+  {
+   "workflow_id": "visit-rescheduling",
+   "metric": "time_share.find",
+   "value": 0.15,
+   "sample": 40,
+   "basis": "measured",
+   "source": "timing of 40 rescheduled visits",
+   "synthetic": true,
+   "cohort": "timed",
+   "complete": 38
+  },
+  {
+   "workflow_id": "visit-rescheduling",
+   "metric": "time_share.make",
+   "value": 0.1,
+   "sample": 40,
+   "basis": "measured",
+   "source": "timing of 40 rescheduled visits",
+   "synthetic": true,
+   "cohort": "timed",
+   "complete": 38
+  },
+  {
+   "workflow_id": "visit-rescheduling",
+   "metric": "time_share.check",
+   "value": 0.05,
+   "sample": 40,
+   "basis": "measured",
+   "source": "timing of 40 rescheduled visits",
+   "synthetic": true,
+   "cohort": "timed",
+   "complete": 38
+  },
+  {
+   "workflow_id": "visit-rescheduling",
+   "metric": "time_share.fix",
+   "value": 0.35,
+   "sample": 40,
+   "basis": "measured",
+   "source": "timing of 40 rescheduled visits",
+   "synthetic": true,
+   "cohort": "timed",
+   "complete": 38
+  },
+  {
+   "workflow_id": "visit-rescheduling",
+   "metric": "time_share.coordinate",
+   "value": 0.35,
+   "sample": 40,
+   "basis": "measured",
+   "source": "timing of 40 rescheduled visits",
+   "synthetic": true,
+   "cohort": "timed",
+   "complete": 38
+  }
+ ]
+}

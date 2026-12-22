@@ -1,0 +1,72 @@
+[
+  {
+    "customer": "northline-goods",
+    "note": "Synthetic time splits, 30 cases each. They are not the customer's figures. Everything else is identical.",
+    "no_split": {
+      "status": "measure_first",
+      "first_option": null,
+      "first_step": "Sample 30 tickets",
+      "summary": "Find the cause before choosing a fix. The request says how much time the work takes, not why. One short sample decides between 7 different first steps. So far the evidence points most to this: the ticket did not have to arise. Nobody has measured the writing, so do not start with saved replies or AI yet.",
+      "question": "For the next 30 tickets, how many active minutes went to finding facts, producing the output, checking, correcting, and chasing other people?"
+    },
+    "lookup_heavy": {
+      "split": {
+        "find": 0.7,
+        "make": 0.2,
+        "check": 0.1
+      },
+      "status": "test",
+      "first_option": "native",
+      "first_step": "Use what the current software already offers",
+      "summary": "Test this first: use what the current software already offers. 70% of the time goes to finding facts, and that is the largest cause measured.",
+      "question": "Of the last 30 tickets, how many would not have arisen if the right information or fix had come earlier, and how long did those take compared with the others?"
+    },
+    "writing_heavy": {
+      "split": {
+        "find": 0.2,
+        "make": 0.7,
+        "check": 0.1
+      },
+      "status": "test",
+      "first_option": "process",
+      "first_step": "Saved replies",
+      "summary": "Test this first: saved replies. 70% of the time goes to producing the output, and that is the largest cause measured.",
+      "question": "Of the last 30 tickets, how many would not have arisen if the right information or fix had come earlier, and how long did those take compared with the others?"
+    }
+  },
+  {
+    "customer": "redcedar-freight",
+    "note": "Synthetic time splits, 30 cases each. They are not the customer's figures. Everything else is identical.",
+    "no_split": {
+      "status": "measure_first",
+      "first_option": null,
+      "first_step": "Sample 30 status emails",
+      "summary": "Find the cause before choosing a fix. The request says how much time the work takes, not why. One short sample decides between 7 different first steps. So far the evidence points most to this: finding and matching the facts takes the time, or a few unusual status emails take most of the time. Nobody has measured the writing, so do not start with saved replies or AI yet.",
+      "question": "For the next 30 status emails, how many active minutes went to finding facts, producing the output, checking, correcting, and chasing other people?"
+    },
+    "lookup_heavy": {
+      "split": {
+        "find": 0.7,
+        "make": 0.2,
+        "check": 0.1
+      },
+      "status": "test",
+      "first_option": "native",
+      "first_step": "Use what the current software already offers",
+      "summary": "Test this first: use what the current software already offers. 70% of the time goes to finding facts, and that is the largest cause measured.",
+      "question": "Of the time spent on the next 30 status emails, how much went to the few unusual ones?"
+    },
+    "writing_heavy": {
+      "split": {
+        "find": 0.2,
+        "make": 0.7,
+        "check": 0.1
+      },
+      "status": "test",
+      "first_option": "process",
+      "first_step": "Saved replies",
+      "summary": "Test this first: saved replies. 70% of the time goes to producing the output, and that is the largest cause measured.",
+      "question": "Of the time spent on the next 30 status emails, how much went to the few unusual ones?"
+    }
+  }
+]

@@ -1,0 +1,823 @@
+{
+  "schema_version": 1,
+  "subject": "80eb94a6912ef9e92402bc21",
+  "workflow_id": "order-status",
+  "status": "measure_first",
+  "reason": "nothing_measured",
+  "option": null,
+  "summary": "Find the cause before choosing a fix. The request says how much time the work takes, not why. One short sample decides between 7 different first steps. So far the evidence points most to this: the ticket did not have to arise. Do not start with saved replies or AI yet. Typing a short reply should take about 3 of the 7.8 minutes per ticket, so writing is probably not the main cost. The sample tests this.",
+  "outcome": "Customers know what is happening to their order without having to ask, and staff spend their time on orders that have a real problem.",
+  "goal": "Answer order status without an agent that edits orders",
+  "framing": "The request treats answering tickets as the job to speed up.",
+  "pattern": "status_question",
+  "words": {
+    "item": "ticket",
+    "items": "tickets",
+    "an_item": "a ticket",
+    "record": "order",
+    "records": "orders",
+    "unit": "order",
+    "units": "orders",
+    "function": "support",
+    "reason": ""
+  },
+  "facts": [
+    {
+      "text": "Four support people spend 12 hours a week on order-status tickets.",
+      "source": "Customer request"
+    },
+    {
+      "text": "Volume: about 400 tickets a month.",
+      "source": "Customer request"
+    },
+    {
+      "text": "That is about 7.8 minutes per ticket.",
+      "source": "Calculated from the request"
+    },
+    {
+      "text": "Shopify can already tell customers about their order, by email, in the Shop app, and on an order status page.",
+      "source": "Official page",
+      "claims": [
+        "sh-notify",
+        "sh-status-page"
+      ]
+    },
+    {
+      "text": "The Orders page can be searched, and filtered by fulfillment status.",
+      "source": "Official page",
+      "claims": [
+        "sh-search"
+      ]
+    }
+  ],
+  "causes": [
+    {
+      "rank": 1,
+      "id": "avoidable",
+      "label": "The ticket did not have to arise",
+      "option": "prevent",
+      "plain": "avoidable tickets",
+      "status": "documented",
+      "share": null,
+      "limit": null,
+      "evidence": [
+        {
+          "kind": "documented",
+          "text": "Shopify treats \"fulfilled\" and \"delivered\" as different things, and an order can be partly fulfilled. A customer who sees only part of that has a reason to write.",
+          "claims": [
+            "sh-fulfilled",
+            "sh-partial"
+          ]
+        },
+        {
+          "kind": "inferred",
+          "text": "Each ticket asks for a fact that a system already records. That makes it possible that some could be answered before anyone asks."
+        }
+      ],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "Some tickets follow from real events that nobody can prevent."
+        }
+      ],
+      "unknown": "Nobody has measured avoidable tickets."
+    },
+    {
+      "rank": 2,
+      "id": "find",
+      "label": "Finding and matching the facts takes the time",
+      "option": "native",
+      "plain": "finding facts",
+      "status": "inferred",
+      "share": null,
+      "limit": null,
+      "evidence": [
+        {
+          "kind": "inferred",
+          "text": "If typing is short, most of the time goes somewhere else. Finding facts is one place it can go."
+        }
+      ],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "Experienced staff may already know where to look."
+        }
+      ],
+      "unknown": "Nobody has measured finding facts."
+    },
+    {
+      "rank": 3,
+      "id": "check",
+      "label": "Checking and approval take the time",
+      "option": "review",
+      "plain": "checking and approval",
+      "status": "no_evidence",
+      "share": null,
+      "limit": null,
+      "evidence": [],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "Checking may be required, so the time cannot simply be removed."
+        }
+      ],
+      "unknown": "Nobody has measured checking and approval."
+    },
+    {
+      "rank": 4,
+      "id": "fix",
+      "label": "Correcting earlier mistakes takes the time",
+      "option": "quality",
+      "plain": "corrections",
+      "status": "no_evidence",
+      "share": null,
+      "limit": null,
+      "evidence": [],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "A few memorable mistakes can look like a pattern."
+        }
+      ],
+      "unknown": "Nobody has measured corrections."
+    },
+    {
+      "rank": 5,
+      "id": "coordinate",
+      "label": "Chasing and agreeing with other people takes the time",
+      "option": "cadence",
+      "plain": "chasing other people",
+      "status": "no_evidence",
+      "share": null,
+      "limit": null,
+      "evidence": [],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "Waiting is delay, not work. It only costs labor if someone is held up."
+        }
+      ],
+      "unknown": "Nobody has measured chasing other people."
+    },
+    {
+      "rank": 6,
+      "id": "exceptions",
+      "label": "A few unusual tickets take most of the time",
+      "option": "exceptions",
+      "plain": "unusual tickets",
+      "status": "no_evidence",
+      "share": null,
+      "limit": null,
+      "evidence": [],
+      "contrary": [
+        {
+          "kind": "reason",
+          "text": "The work may be spread evenly, with no small group to target."
+        }
+      ],
+      "unknown": "Nobody has measured unusual tickets."
+    },
+    {
+      "rank": 7,
+      "id": "make",
+      "label": "Producing the output takes the time",
+      "option": "process",
+      "plain": "producing the output",
+      "status": "no_evidence",
+      "share": null,
+      "limit": 0.38461538461538464,
+      "evidence": [],
+      "contrary": [
+        {
+          "kind": "inferred",
+          "text": "A ticket takes about 7.8 minutes. Typing 60 words at a slow 20 words a minute takes 3. On that assumption, typing is at most 38% of the time."
+        },
+        {
+          "kind": "reason",
+          "text": "People often name the visible step, which is not always the slow one."
+        }
+      ],
+      "unknown": "Nobody has measured producing the output."
+    }
+  ],
+  "pools": [],
+  "question": {
+    "id": "time_split",
+    "text": "For 30 tickets, how many active minutes went to finding facts, producing the output, checking, correcting, and chasing other people?",
+    "different_actions": 5,
+    "outcomes": [
+      {
+        "answers": {
+          "time_share.find": 0.7,
+          "time_share.make": 0.075,
+          "time_share.check": 0.075,
+          "time_share.fix": 0.075,
+          "time_share.coordinate": 0.075
+        },
+        "status": "test",
+        "option": "native"
+      },
+      {
+        "answers": {
+          "time_share.find": 0.075,
+          "time_share.make": 0.7,
+          "time_share.check": 0.075,
+          "time_share.fix": 0.075,
+          "time_share.coordinate": 0.075
+        },
+        "status": "test",
+        "option": "process"
+      },
+      {
+        "answers": {
+          "time_share.find": 0.075,
+          "time_share.make": 0.075,
+          "time_share.check": 0.7,
+          "time_share.fix": 0.075,
+          "time_share.coordinate": 0.075
+        },
+        "status": "test",
+        "option": "review"
+      },
+      {
+        "answers": {
+          "time_share.find": 0.075,
+          "time_share.make": 0.075,
+          "time_share.check": 0.075,
+          "time_share.fix": 0.7,
+          "time_share.coordinate": 0.075
+        },
+        "status": "test",
+        "option": "quality"
+      },
+      {
+        "answers": {
+          "time_share.find": 0.075,
+          "time_share.make": 0.075,
+          "time_share.check": 0.075,
+          "time_share.fix": 0.075,
+          "time_share.coordinate": 0.7
+        },
+        "status": "test",
+        "option": "cadence"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "time_split",
+      "outcomes": [
+        {
+          "answers": {
+            "time_share.find": 0.7,
+            "time_share.make": 0.075,
+            "time_share.check": 0.075,
+            "time_share.fix": 0.075,
+            "time_share.coordinate": 0.075
+          },
+          "status": "test",
+          "option": "native"
+        },
+        {
+          "answers": {
+            "time_share.find": 0.075,
+            "time_share.make": 0.7,
+            "time_share.check": 0.075,
+            "time_share.fix": 0.075,
+            "time_share.coordinate": 0.075
+          },
+          "status": "test",
+          "option": "process"
+        },
+        {
+          "answers": {
+            "time_share.find": 0.075,
+            "time_share.make": 0.075,
+            "time_share.check": 0.7,
+            "time_share.fix": 0.075,
+            "time_share.coordinate": 0.075
+          },
+          "status": "test",
+          "option": "review"
+        },
+        {
+          "answers": {
+            "time_share.find": 0.075,
+            "time_share.make": 0.075,
+            "time_share.check": 0.075,
+            "time_share.fix": 0.7,
+            "time_share.coordinate": 0.075
+          },
+          "status": "test",
+          "option": "quality"
+        },
+        {
+          "answers": {
+            "time_share.find": 0.075,
+            "time_share.make": 0.075,
+            "time_share.check": 0.075,
+            "time_share.fix": 0.075,
+            "time_share.coordinate": 0.7
+          },
+          "status": "test",
+          "option": "cadence"
+        }
+      ],
+      "different_actions": 5
+    },
+    {
+      "id": "avoidable_share",
+      "outcomes": [
+        {
+          "answers": {
+            "avoidable_share": 0.05
+          },
+          "status": "measure_first",
+          "option": null
+        },
+        {
+          "answers": {
+            "avoidable_share": 0.5
+          },
+          "status": "test",
+          "option": "prevent"
+        },
+        {
+          "answers": {
+            "avoidable_share": 0.95
+          },
+          "status": "test",
+          "option": "prevent"
+        }
+      ],
+      "different_actions": 2
+    },
+    {
+      "id": "exception_time_share",
+      "outcomes": [
+        {
+          "answers": {
+            "exception_time_share": 0.05
+          },
+          "status": "measure_first",
+          "option": null
+        },
+        {
+          "answers": {
+            "exception_time_share": 0.5
+          },
+          "status": "test",
+          "option": "exceptions"
+        },
+        {
+          "answers": {
+            "exception_time_share": 0.95
+          },
+          "status": "test",
+          "option": "exceptions"
+        }
+      ],
+      "different_actions": 2
+    }
+  ],
+  "answers": [
+    {
+      "cause": "avoidable",
+      "finding": "avoidable tickets",
+      "option": "prevent",
+      "status": "test",
+      "action": "Clearer order information before customers ask"
+    },
+    {
+      "cause": "find",
+      "finding": "finding facts",
+      "option": "native",
+      "status": "test",
+      "action": "Use what the current software already offers"
+    },
+    {
+      "cause": "make",
+      "finding": "producing the output",
+      "option": "process",
+      "status": "test",
+      "action": "Saved replies"
+    },
+    {
+      "cause": "check",
+      "finding": "checking and approval",
+      "option": "review",
+      "status": "test",
+      "action": "Match the checking to the risk"
+    },
+    {
+      "cause": "fix",
+      "finding": "corrections",
+      "option": "quality",
+      "status": "test",
+      "action": "Stop incomplete or wrong inputs at the start"
+    },
+    {
+      "cause": "coordinate",
+      "finding": "chasing other people",
+      "option": "cadence",
+      "status": "test",
+      "action": "One owner and one agreed time for answers"
+    },
+    {
+      "cause": "exceptions",
+      "finding": "unusual tickets",
+      "option": "exceptions",
+      "status": "test",
+      "action": "A daily list of the tickets that need attention"
+    }
+  ],
+  "next_steps": {
+    "avoidable": {
+      "option": "prevent",
+      "name": "Clearer order information before customers ask",
+      "change": "Customers can see the status, or are told about it, before they write.",
+      "steps": [
+        "Take the most common avoidable reason from the sample.",
+        "Name one change that would have prevented it. Have a person make that change for a small group.",
+        "Compare tickets per order for that group with a similar group where nothing changed."
+      ],
+      "needs": [
+        "The most common avoidable reason",
+        "A count of orders, so that a change in volume is not mistaken for an effect",
+        "Your approval of the message"
+      ],
+      "success": "Fewer tickets per order than in the comparison group, with no rise in complaints or corrections.",
+      "fails": "People may ignore the information, or the tickets may follow from real problems."
+    },
+    "find": {
+      "option": "native",
+      "name": "Use what the current software already offers",
+      "change": "One agreed path to the facts, using search, filters, or links the team already has.",
+      "steps": [
+        "Write down the exact screens used to find the facts for ten recent tickets.",
+        "Agree on one path and use it for ten tickets. Handle ten others the current way. Alternate between them.",
+        "Record minutes for finding, and every ticket where the path failed."
+      ],
+      "needs": [
+        "Access for the people who do the work"
+      ],
+      "success": "Finding the facts takes clearly less time, and no ticket gets a wrong or missing fact.",
+      "fails": "The current software may not hold every fact, or not for every case."
+    },
+    "make": {
+      "option": "process",
+      "name": "Saved replies",
+      "change": "One approved sentence for each status. A person sends it.",
+      "steps": [
+        "Have the workflow owner approve one sentence for each status.",
+        "Look the order up first. If a stop rule applies, a person takes the ticket and no saved reply is used.",
+        "Use saved replies for ten tickets, and handle ten similar ones the current way. Alternate between them.",
+        "Record minutes for finding, writing, checking, and correcting, and every second question."
+      ],
+      "needs": [
+        "Approved wording",
+        "A completed lookup walkthrough"
+      ],
+      "success": "The median ticket takes clearly less total time with a saved reply, with no more corrections and no more second questions.",
+      "fails": "Saves nothing if producing the output was never the slow part."
+    },
+    "check": {
+      "option": "review",
+      "name": "Match the checking to the risk",
+      "change": "Routine tickets get a short check, and risky ones keep the full check.",
+      "steps": [
+        "Agree on which tickets are routine. Leave out any that rules or contracts require you to check fully.",
+        "For ten routine tickets, do the short check first and then the full check.",
+        "Record everything the short check missed."
+      ],
+      "needs": [
+        "Agreement from the person responsible for errors"
+      ],
+      "success": "The short check misses nothing important on routine tickets.",
+      "fails": "A short check may let a serious mistake through."
+    },
+    "fix": {
+      "option": "quality",
+      "name": "Stop incomplete or wrong inputs at the start",
+      "change": "A short required list is checked before the work begins.",
+      "steps": [
+        "Take the most common reason for a correction from the sample.",
+        "Add one check for it before the work starts, for the next ten tickets. Handle ten others the current way.",
+        "Record corrections and total minutes for both groups."
+      ],
+      "needs": [
+        "The most common reason for corrections"
+      ],
+      "success": "Fewer corrections per ticket, without more total time.",
+      "fails": "The mistakes may come from inside the work, not from the inputs."
+    },
+    "coordinate": {
+      "option": "cadence",
+      "name": "One owner and one agreed time for answers",
+      "change": "Questions to others go out once, complete, with a time to answer.",
+      "steps": [
+        "List who the team waits for, and for what.",
+        "For ten tickets, send one complete request with a time to answer. Handle ten others the current way.",
+        "Record contacts made, active minutes, and days waited."
+      ],
+      "needs": [
+        "A contact on the other side who agrees to try it"
+      ],
+      "success": "Fewer contacts and less active time per ticket.",
+      "fails": "The other side may not agree, or may not answer sooner."
+    },
+    "exceptions": {
+      "option": "exceptions",
+      "name": "A daily list of the tickets that need attention",
+      "change": "A person works the unusual cases first, before anyone asks.",
+      "steps": [
+        "Agree on what makes a ticket need attention.",
+        "Once a day for one week, a person builds the list and works it first.",
+        "Record cases caught early, cases missed, and false alarms."
+      ],
+      "needs": [
+        "A written rule for what needs attention",
+        "A named person who works the list"
+      ],
+      "success": "Problems are found earlier than today, with no missed critical case and few false alarms.",
+      "fails": "The list may miss cases or raise false alarms."
+    }
+  },
+  "experiment": {
+    "title": "Sample 30 tickets",
+    "steps": [
+      "Tag the last 30 finished tickets. Use an internal number only, with no customer details. Record: why the customer wrote; whether the same order had an earlier ticket; what the customer had already been told or could already see; whether the reply settled the question; the stage of the order: not shipped, partly shipped, fully shipped, or delivered.",
+      "Time the next 30 tickets as they are handled. Record minutes for finding facts, producing the output, checking, correcting, and chasing other people. Past tickets cannot be timed afterwards.",
+      "Compare the result with the table below and take the step it points to."
+    ],
+    "prerequisites": [
+      "Permission to look at past tickets",
+      "A shared sheet"
+    ],
+    "success": "At least 27 of 30 rows are complete, and one cause is clearly larger than the rest.",
+    "stop": "Stop at 30 tickets or after 2 weeks, whichever comes first. If no cause stands out, keep the current process.",
+    "reversal": "The table below shows what each result leads to.",
+    "size": "With 30 cases, a share can be off by about 18 points either way. That separates large causes from small ones, not two similar ones.",
+    "today": [
+      {
+        "text": "Open the customer's view of one partly shipped order and one late order: the last message sent and the order status page. Write down whether each one answers \"where is it?\" without contacting you.",
+        "claims": [
+          "sh-notify",
+          "sh-status-page"
+        ]
+      },
+      {
+        "text": "Have one person who answers messages find three orders by filter and by search. Write down the screens used.",
+        "claims": [
+          "sh-search"
+        ]
+      }
+    ],
+    "owner": "The person responsible for support",
+    "person_when_unsure": "A named person takes every ticket where a fact is missing, old, or in conflict."
+  },
+  "sample_fields": [
+    "Why the customer wrote",
+    "Whether the same order had an earlier ticket",
+    "What the customer had already been told or could already see",
+    "Whether the reply settled the question",
+    "The stage of the order: not shipped, partly shipped, fully shipped, or delivered"
+  ],
+  "reasons": [
+    "Where is it",
+    "Only part of the order arrived",
+    "It is late",
+    "No message was received",
+    "The message was unclear"
+  ],
+  "upstream": {
+    "cause": "avoidable",
+    "option": "prevent",
+    "title": "Clearer order information before customers ask",
+    "change": "Customers can see the status, or are told about it, before they write.",
+    "why": [
+      "Shopify treats \"fulfilled\" and \"delivered\" as different things, and an order can be partly fulfilled. A customer who sees only part of that has a reason to write.",
+      "Each ticket asks for a fact that a system already records. That makes it possible that some could be answered before anyone asks."
+    ],
+    "support": "documented",
+    "levers": [
+      {
+        "intervention": "prevent",
+        "text": "Shopify can already tell customers about their order, by email, in the Shop app, and on an order status page.",
+        "claims": [
+          "sh-notify",
+          "sh-status-page"
+        ],
+        "check": "Which order messages are switched on, and what a customer with a split order sees. The settings on this account were not checked.",
+        "quick_check": "Open the customer's view of one partly shipped order and one late order: the last message sent and the order status page. Write down whether each one answers \"where is it?\" without contacting you."
+      }
+    ],
+    "might_fail": "People may ignore the information, or the tickets may follow from real problems. Some tickets follow from real events that nobody can prevent."
+  },
+  "comparison": [
+    {
+      "id": "keep",
+      "name": "Keep the current process",
+      "kind": "Current practice",
+      "change": "Nothing changes.",
+      "addresses": null,
+      "most_hours_month": null,
+      "effort": "None",
+      "added_cost_monthly_usd": 0,
+      "risk": "The cost stays, and the cause stays unknown.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": null,
+      "verdict": "The comparison for every test"
+    },
+    {
+      "id": "process",
+      "name": "Saved replies",
+      "kind": "Process change, no purchase",
+      "change": "One approved sentence for each status. A person sends it.",
+      "addresses": "producing the output",
+      "most_hours_month": null,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "Saves nothing if producing the output was never the slow part.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Open. It depends on the sample"
+    },
+    {
+      "id": "prevent",
+      "name": "Clearer order information before customers ask",
+      "kind": "Prevention or self-service",
+      "change": "Customers can see the status, or are told about it, before they write.",
+      "addresses": "avoidable tickets",
+      "most_hours_month": null,
+      "effort": "Medium",
+      "added_cost_monthly_usd": 0,
+      "risk": "People may ignore the information, or the tickets may follow from real problems.",
+      "evidence": "documented_feature_not_checked",
+      "levers": [
+        {
+          "intervention": "prevent",
+          "text": "Shopify can already tell customers about their order, by email, in the Shop app, and on an order status page.",
+          "claims": [
+            "sh-notify",
+            "sh-status-page"
+          ],
+          "check": "Which order messages are switched on, and what a customer with a split order sees. The settings on this account were not checked.",
+          "quick_check": "Open the customer's view of one partly shipped order and one late order: the last message sent and the order status page. Write down whether each one answers \"where is it?\" without contacting you."
+        }
+      ],
+      "restricted": null,
+      "verdict": "Open. It depends on the sample"
+    },
+    {
+      "id": "native",
+      "name": "Use what the current software already offers",
+      "kind": "Existing features",
+      "change": "One agreed path to the facts, using search, filters, or links the team already has.",
+      "addresses": "finding facts",
+      "most_hours_month": null,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "The current software may not hold every fact, or not for every case.",
+      "evidence": "documented_feature_not_checked",
+      "levers": [
+        {
+          "intervention": "native",
+          "text": "The Orders page can be searched, and filtered by fulfillment status.",
+          "claims": [
+            "sh-search"
+          ],
+          "check": "Whether everyone who answers can open Orders.",
+          "quick_check": "Have one person who answers messages find three orders by filter and by search. Write down the screens used."
+        }
+      ],
+      "restricted": null,
+      "verdict": "Open. It depends on the sample"
+    },
+    {
+      "id": "exceptions",
+      "name": "A daily list of the tickets that need attention",
+      "kind": "Exception handling",
+      "change": "A person works the unusual cases first, before anyone asks.",
+      "addresses": "unusual tickets",
+      "most_hours_month": null,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "The list may miss cases or raise false alarms.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Open. It depends on the sample"
+    },
+    {
+      "id": "quality",
+      "name": "Stop incomplete or wrong inputs at the start",
+      "kind": "Process change, no purchase",
+      "change": "A short required list is checked before the work begins.",
+      "addresses": "corrections",
+      "most_hours_month": null,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "The mistakes may come from inside the work, not from the inputs.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Open. It depends on the sample"
+    },
+    {
+      "id": "review",
+      "name": "Match the checking to the risk",
+      "kind": "Process change, no purchase",
+      "change": "Routine tickets get a short check, and risky ones keep the full check.",
+      "addresses": "checking and approval",
+      "most_hours_month": null,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "A short check may let a serious mistake through.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Open. It depends on the sample"
+    },
+    {
+      "id": "cadence",
+      "name": "One owner and one agreed time for answers",
+      "kind": "Process change, no purchase",
+      "change": "Questions to others go out once, complete, with a time to answer.",
+      "addresses": "chasing other people",
+      "most_hours_month": null,
+      "effort": "Low",
+      "added_cost_monthly_usd": 0,
+      "risk": "The other side may not agree, or may not answer sooner.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": null,
+      "verdict": "Open. It depends on the sample"
+    },
+    {
+      "id": "integrate",
+      "name": "A read-only view that brings the facts together",
+      "kind": "Read-only retrieval or integration",
+      "change": "Facts from several places appear on one screen. Nothing is written back.",
+      "addresses": "finding facts",
+      "most_hours_month": null,
+      "effort": "High",
+      "added_cost_monthly_usd": null,
+      "risk": "It costs setup time, and records may not match across systems.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": "No customer data until written EU terms cover it.",
+      "verdict": "Later. Only if finding facts is the main cost and existing features do not fix it."
+    },
+    {
+      "id": "ai",
+      "name": "An AI assistant that drafts replies",
+      "kind": "AI, with a person checking",
+      "change": "Software prepares a first version, and a person checks and finishes it.",
+      "addresses": "producing the output",
+      "most_hours_month": null,
+      "effort": "Medium",
+      "added_cost_monthly_usd": null,
+      "risk": "Checking can take as long as doing the work.",
+      "evidence": "none",
+      "levers": [],
+      "restricted": "No customer data until written EU terms cover it.",
+      "verdict": "Later. Only if producing the output is the main cost and a standard version does not fix it."
+    }
+  ],
+  "unknowns": [
+    "How much of the work is avoidable tickets, finding facts, checking and approval, corrections, chasing other people, unusual tickets, producing the output. Nobody has measured it.",
+    "Which order messages are switched on, and what a customer with a split order sees. The settings on this account were not checked.",
+    "Whether everyone who answers can open Orders.",
+    "Which of your tools already send customers a message about their order, at which stage, and whether those messages arrive. Check each one: Shopify, Klaviyo, Gmail, Google Sheet."
+  ],
+  "economics": {
+    "monthly_hours": 52,
+    "cases_per_month": 400,
+    "minutes_per_case": 7.8,
+    "minutes_to_save_per_case": 3.12,
+    "minutes_to_save_at_half": 6.24,
+    "hourly_rate_usd": 28,
+    "monthly_labor_usd": 1456,
+    "ai_monthly_usd": null,
+    "ai_break_even": null,
+    "measured_savings": null,
+    "cash_savings": null,
+    "setup_cost": null
+  },
+  "limits": [
+    "These stay off: refunds, order edits, and automatic sending.",
+    "No customer data goes into a new tool until written EU terms cover it.",
+    "You ruled out automatic sending, so nothing here switches on an automatic message. A test uses messages a person sends, or pages people can already see.",
+    "Nothing here is a decision to buy software or to go live."
+  ],
+  "synthetic_observations": false,
+  "rules": {
+    "small_share": 0.2,
+    "close_share": 0.1,
+    "small_hours_month": 5,
+    "words_per_minute": 20
+  }
+}

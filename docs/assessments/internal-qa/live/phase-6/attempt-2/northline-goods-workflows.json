@@ -1,0 +1,322 @@
+[
+  {
+    "id": "order-status",
+    "current_process": "Four support staff spend a combined 12 hours per week handling about 400 order-status tickets per month.",
+    "bottleneck": "Staff repeatedly look up order details and write similar replies. Automated order retrieval is not verified, so staff use Shopify directly without changing orders.",
+    "metrics": "Baseline: 12 staff hours per week and about 400 tickets per month. Track handling time per ticket, first-response time, and escalation accuracy. Automated sends, refunds, and order edits: zero.",
+    "nodes": [
+      {
+        "id": "ticket",
+        "role": "trigger",
+        "label": "A support ticket arrives"
+      },
+      {
+        "id": "scope",
+        "role": "decision",
+        "label": "Is this a status-only request?"
+      },
+      {
+        "id": "lookup",
+        "role": "action",
+        "label": "Staff verify the requester and check the matching order in Shopify without editing it"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Prepare a reply using only verified order details"
+      },
+      {
+        "id": "approve",
+        "role": "approval",
+        "label": "Staff check the recipient and order details and explicitly approve or withhold the reply"
+      },
+      {
+        "id": "send",
+        "role": "action",
+        "label": "Staff manually send the approved reply"
+      },
+      {
+        "id": "lookup_exception",
+        "role": "exception",
+        "label": "Route an unavailable lookup, unverified requester, or missing or ambiguous order match to staff"
+      },
+      {
+        "id": "send_exception",
+        "role": "exception",
+        "label": "Staff check delivery status before considering a manual retry"
+      },
+      {
+        "id": "sent",
+        "role": "outcome",
+        "label": "Status reply sent by staff"
+      },
+      {
+        "id": "held",
+        "role": "outcome",
+        "label": "No reply sent by this workflow; staff handle follow-up, refunds, and order edits separately"
+      }
+    ],
+    "edges": [
+      {
+        "from": "ticket",
+        "to": "scope",
+        "when": "Ticket is triaged"
+      },
+      {
+        "from": "scope",
+        "to": "lookup",
+        "when": "Yes"
+      },
+      {
+        "from": "scope",
+        "to": "held",
+        "when": "No, including refund or order-edit requests"
+      },
+      {
+        "from": "lookup",
+        "to": "draft",
+        "when": "Requester and order match are verified"
+      },
+      {
+        "from": "lookup",
+        "to": "lookup_exception",
+        "when": "Lookup fails or verification is incomplete"
+      },
+      {
+        "from": "lookup_exception",
+        "to": "held",
+        "when": "Handed off to staff"
+      },
+      {
+        "from": "draft",
+        "to": "approve",
+        "when": "Reply is ready for review"
+      },
+      {
+        "from": "approve",
+        "to": "send",
+        "when": "Explicitly approved"
+      },
+      {
+        "from": "approve",
+        "to": "held",
+        "when": "Approval withheld"
+      },
+      {
+        "from": "send",
+        "to": "sent",
+        "when": "Manual send confirmed"
+      },
+      {
+        "from": "send",
+        "to": "send_exception",
+        "when": "Send fails or confirmation is missing"
+      }
+    ]
+  },
+  {
+    "id": "client-email-draft",
+    "current_process": "Staff may write recurring client status emails. The source of those updates and the volume are not confirmed.",
+    "bottleneck": "Repeated drafting may take time, but automated email search is not verified. Staff select the relevant Gmail thread and provide confirmed context.",
+    "metrics": "During a small trial, measure time to first draft and the share accepted without substantive edits. Baseline unknown; no messages sent by the workflow.",
+    "nodes": [
+      {
+        "id": "request",
+        "role": "trigger",
+        "label": "Staff request a client email draft"
+      },
+      {
+        "id": "context",
+        "role": "action",
+        "label": "Staff select the Gmail thread and provide verified facts for the reply"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Prepare a Gmail draft without sending it"
+      },
+      {
+        "id": "review",
+        "role": "action",
+        "label": "Staff check the facts, recipient, and wording"
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Hand missing context, sensitive requests, or draft errors back to staff"
+      },
+      {
+        "id": "ready",
+        "role": "outcome",
+        "label": "Reviewed draft remains unsent; only staff may send it outside this workflow"
+      },
+      {
+        "id": "held",
+        "role": "outcome",
+        "label": "Drafting stops without sending"
+      }
+    ],
+    "edges": [
+      {
+        "from": "request",
+        "to": "context",
+        "when": "Draft requested"
+      },
+      {
+        "from": "context",
+        "to": "draft",
+        "when": "Verified context is available and the request is routine"
+      },
+      {
+        "from": "context",
+        "to": "exception",
+        "when": "Context is missing or the request needs separate staff handling"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft created"
+      },
+      {
+        "from": "draft",
+        "to": "exception",
+        "when": "Draft creation fails"
+      },
+      {
+        "from": "review",
+        "to": "ready",
+        "when": "Review complete"
+      },
+      {
+        "from": "exception",
+        "to": "held",
+        "when": "Handed off to staff"
+      }
+    ]
+  },
+  {
+    "id": "marketing-mail",
+    "current_process": "Klaviyo is the retained marketing email tool. Active campaigns and send volume are not confirmed.",
+    "bottleneck": "No marketing bottleneck has been established. Marketing changes are outside the order-status pilot.",
+    "metrics": "No campaign or automation changes and no sends from this workflow. No marketing savings assumed.",
+    "nodes": [
+      {
+        "id": "review_start",
+        "role": "trigger",
+        "label": "Order-status pilot scope is reviewed"
+      },
+      {
+        "id": "retain",
+        "role": "action",
+        "label": "Keep Klaviyo outside the pilot and leave its configuration unchanged"
+      },
+      {
+        "id": "unchanged",
+        "role": "outcome",
+        "label": "Marketing remains separate; this workflow changes no campaigns and sends no messages"
+      }
+    ],
+    "edges": [
+      {
+        "from": "review_start",
+        "to": "retain",
+        "when": "Pilot scope is documented"
+      },
+      {
+        "from": "retain",
+        "to": "unchanged",
+        "when": "Marketing is excluded from pilot changes"
+      }
+    ]
+  },
+  {
+    "id": "proposed-look-up-shopify-order-status-and-draft-a-reply-f",
+    "current_process": "This is a proposed drafting pilot for the existing order-status workload, not a separate workload. Shopify is the order source; Gmail use for support still needs confirmation.",
+    "bottleneck": "The pilot tests whether drafting from verified Shopify status saves time. Staff perform lookups; confirm Gmail's support role and verify EU data residency before using live customer data.",
+    "metrics": "Over the 60-day pilot, compare staff handling time and draft accuracy with the existing process, and track the share of drafts needing substantive edits. Do not count savings separately from order-status. Automated sends, refunds, and order edits: zero.",
+    "nodes": [
+      {
+        "id": "sample",
+        "role": "trigger",
+        "label": "Staff select an order-status case for the pilot after verifying EU residency for live data"
+      },
+      {
+        "id": "lookup",
+        "role": "action",
+        "label": "Staff verify the requester and read the matching order status in Shopify without changing it"
+      },
+      {
+        "id": "draft",
+        "role": "action",
+        "label": "Draft from verified status only; use Gmail only if confirmed as the support mailbox"
+      },
+      {
+        "id": "review",
+        "role": "action",
+        "label": "Staff compare the draft with Shopify and correct or withhold it as needed"
+      },
+      {
+        "id": "exception",
+        "role": "exception",
+        "label": "Return failed lookups, unverified orders, draft errors, and refund or edit requests to staff"
+      },
+      {
+        "id": "unsent",
+        "role": "outcome",
+        "label": "Reviewed draft remains unsent; only staff may send it outside the pilot"
+      },
+      {
+        "id": "held",
+        "role": "outcome",
+        "label": "Case leaves the pilot without a send, refund, or order edit"
+      }
+    ],
+    "edges": [
+      {
+        "from": "sample",
+        "to": "lookup",
+        "when": "Status-only case"
+      },
+      {
+        "from": "sample",
+        "to": "exception",
+        "when": "Refund or order edit requested"
+      },
+      {
+        "from": "lookup",
+        "to": "draft",
+        "when": "Requester and order match are verified"
+      },
+      {
+        "from": "lookup",
+        "to": "exception",
+        "when": "Lookup fails or verification is incomplete"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "when": "Draft available"
+      },
+      {
+        "from": "draft",
+        "to": "exception",
+        "when": "Draft creation fails"
+      },
+      {
+        "from": "review",
+        "to": "unsent",
+        "when": "Staff complete the review and retain the draft"
+      },
+      {
+        "from": "review",
+        "to": "held",
+        "when": "Staff withhold the draft"
+      },
+      {
+        "from": "exception",
+        "to": "held",
+        "when": "Handed off to staff"
+      }
+    ]
+  }
+]

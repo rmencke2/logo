@@ -1,0 +1,1013 @@
+{
+  "listing_slug": "klaviyo",
+  "product": {
+    "id": "klaviyo",
+    "name": "Klaviyo",
+    "protocol": "mcp"
+  },
+  "vendor": {
+    "id": "klaviyo",
+    "name": "Klaviyo",
+    "host": "developers.klaviyo.com"
+  },
+  "protocol": "mcp",
+  "tier": 2,
+  "generated_at": "2026-12-19T09:45:12.205Z",
+  "commercial_overview": {
+    "pricing_status": "published_applicability_unknown",
+    "plans": [
+      {
+        "text": "Klaviyo lists a free plan for up to 250 active profiles and 500 emails per month.",
+        "plan": "Free",
+        "amount": 0,
+        "currency": "USD",
+        "unit": "plan",
+        "billing_period": "plan",
+        "geography": "United States pricing display",
+        "limitations": "Up to 250 active profiles and 500 emails per month. This is platform pricing, not a separate MCP price.",
+        "source_url": "https://www.klaviyo.com/pricing",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "The displayed Email tier is $20 per month for 500 active profiles and up to 5,000 monthly email sends.",
+        "plan": "Email",
+        "amount": 20,
+        "currency": "USD",
+        "unit": "plan",
+        "billing_period": "month",
+        "geography": "United States pricing display",
+        "limitations": "Price applies to the displayed tier; other tier prices are not established by this excerpt.",
+        "source_url": "https://www.klaviyo.com/pricing",
+        "verification_status": "documentation_supported"
+      },
+      {
+        "text": "Klaviyo offers Custom plans for high-volume or multi-brand customers through sales.",
+        "plan": "Custom",
+        "amount": null,
+        "currency": null,
+        "unit": "plan",
+        "billing_period": "plan",
+        "geography": null,
+        "limitations": "Requires a sales quote; no fixed amount is published in the supplied text.",
+        "source_url": "https://www.klaviyo.com/pricing",
+        "verification_status": "documentation_supported"
+      }
+    ]
+  },
+  "business_capability_matrix": [
+    {
+      "capability_ids": [
+        "human_approval"
+      ],
+      "text": "Documentation mentions human approval.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "paigns with your brand's context, and keeps the work moving with recommendations you can act on. You set the goals and review the work. Built-in control: nothing goes live without human approval. Every plan includes a monthly Composer allowance: $10 of usage on the free and Email plans. A quick question uses less of it than building and checking a full campaign. Your allo",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [
+        "human_approval"
+      ],
+      "text": "Documentation describes human approval.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "with recommendations you can act on. You set the goals and review the work. Built-in control: nothing goes live without human approval. Every plan includes a monthly Composer allowance: $10 of usage on the free and Email plans. A quick question uses less",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "The Klaviyo platform unifies customer data and automates marketing across email, SMS, RCS, WhatsApp, and mobile push.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://www.klaviyo.com/",
+      "excerpt": "unifies customer data and automates email, SMS, RCS, WhatsApp, and mobile push",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Klaviyo Data Platform unifies behavioral, transactional, and engagement data in real time.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://www.klaviyo.com/",
+      "excerpt": "Klaviyo Data Platform (KDP) unifies your customer data—behavioral, transactional, and engagement—in real-time",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Composer plans and launches personalized campaigns with user approval at each step.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://www.klaviyo.com/",
+      "excerpt": "then plans and launches personalized campaigns across every channel. You approve every step, and every result is measured.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "Klaviyo offers remote-hosted and local MCP servers.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "excerpt": "Configure your MCP client to connect to Klaviyo's remote-hosted or local MCP server.",
+      "scope": "product"
+    },
+    {
+      "capability_ids": [],
+      "text": "The remote MCP server uses Streamable HTTP and OAuth, without an API key in the client configuration.",
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "excerpt": "The server is at https://mcp.klaviyo.com/mcp. It uses the Streamable HTTP transport and signs in with OAuth, so no API key goes in the configuration.",
+      "scope": "product"
+    }
+  ],
+  "technical_capability_matrix": [
+    {
+      "text": "list_profiles: List Klaviyo profiles",
+      "capability_ids": [
+        "list_marketing_profiles"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "product"
+    },
+    {
+      "text": "get_campaign: Get a campaign",
+      "capability_ids": [
+        "read_campaign"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "product"
+    },
+    {
+      "text": "list_flows: List flows",
+      "capability_ids": [
+        "list_marketing_flows"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "product"
+    },
+    {
+      "text": "query_metrics: Query metrics",
+      "capability_ids": [
+        "query_metrics"
+      ],
+      "consequential": false,
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation mentions human approval.",
+      "capability_ids": [
+        "human_approval"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "scope": "product"
+    },
+    {
+      "text": "Documentation describes human approval.",
+      "capability_ids": [
+        "human_approval"
+      ],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "scope": "product"
+    },
+    {
+      "text": "Klaviyo documents read-only MCP reporting for metric aggregates, campaigns, flows, forms, segments, and profiles.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.klaviyo.com/en/agents.md",
+      "scope": "product"
+    },
+    {
+      "text": "Klaviyo documents email campaign creation as an example MCP task.",
+      "capability_ids": [],
+      "consequential": false,
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "product"
+    }
+  ],
+  "supported_integrations": [
+    {
+      "text": "Klaviyo offers a native Shopify integration and connectors for payment, CRM, analytics, and messaging platforms.",
+      "source_url": "https://www.klaviyo.com/",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "mcp_and_webmcp_operations": [
+    {
+      "text": "list_profiles: List Klaviyo profiles",
+      "capability_ids": [
+        "list_marketing_profiles"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "mcp"
+    },
+    {
+      "text": "get_campaign: Get a campaign",
+      "capability_ids": [
+        "read_campaign"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "mcp"
+    },
+    {
+      "text": "list_flows: List flows",
+      "capability_ids": [
+        "list_marketing_flows"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "mcp"
+    },
+    {
+      "text": "query_metrics: Query metrics",
+      "capability_ids": [
+        "query_metrics"
+      ],
+      "verification_status": "vendor_declared",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "mcp"
+    },
+    {
+      "text": "Klaviyo documents read-only MCP reporting for metric aggregates, campaigns, flows, forms, segments, and profiles.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.klaviyo.com/en/agents.md",
+      "scope": "product"
+    },
+    {
+      "text": "Klaviyo documents email campaign creation as an example MCP task.",
+      "capability_ids": [],
+      "verification_status": "documentation_supported",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "scope": "product"
+    }
+  ],
+  "pricing_and_licensing": [
+    {
+      "id": "ad2fd8d243127057",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $20 /month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$20 /month",
+      "excerpt_hash": "118c1ae5da6f585442d0f2dbc6d77be189a91712716f43797bb77a66f1efbca8",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Klaviyo",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 20,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "42f35de7e95cc513",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $1 /month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$1 /month",
+      "excerpt_hash": "4e2771e4d1357bb153b6bb0b2ffb3975b31f61342c5b4700de6921d9b26b8310",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Klaviyo",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 1,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "b2b3ed4d649309ef",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $4 per month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$4 per month",
+      "excerpt_hash": "5900d5e0339e8999452b48ab2059a711e07b2c60942a5af973b2366020a41b3c",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Klaviyo",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 4,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "bcb8607776839b00",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $50 per month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$50 per month",
+      "excerpt_hash": "94a33367a03b474d90410a448995a47fd21ea31a450c58e32c660810e96e3c77",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Klaviyo",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 50,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "6497e27bab81e4ad",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $25 per month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$25 per month",
+      "excerpt_hash": "f5a68c83e957ee0582f82ab6275b5465da24dd1421901f240da052d7007c01ab",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Klaviyo",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 25,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "9107bfa4d4d8418f",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $40 per month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$40 per month",
+      "excerpt_hash": "93f027dde935cbf96568db39fa0686f50681ff870b40d6fd62282a3852cc1d48",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Klaviyo",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 40,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "0571711dbd357506",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $100 per month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$100 per month",
+      "excerpt_hash": "f8365c9995b4c0198db70f28b1b8d3d09f7525f275e3ced49ecab904a14e22f2",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Klaviyo",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 100,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "b498ffa2f39c9264",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price fragment $500 per month. Plan applicability is unknown, so this is not a verified commercial plan.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$500 per month",
+      "excerpt_hash": "36048723845a81db73071b97a045759551c1e6d7b9869eb8f730a7bd16641b5b",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "low",
+      "product": "Klaviyo",
+      "plan": "unknown",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 500,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "02946abc2d970095",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Published price $1,800 per month for plan Enterprise. This is not a customer contract.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "$1,800 per month",
+      "excerpt_hash": "9fb5ec3f6eb34f5b095acab06ace6894e9d15afd47dbdee34eda437106977acf",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "extraction_method": "deterministic_price",
+      "verification_method": "documentation_fetch",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Klaviyo",
+      "plan": "Enterprise",
+      "version": null,
+      "geography": "US",
+      "currency": "USD",
+      "amount": 1800,
+      "unit": "month",
+      "usage_limit": null,
+      "commitment": "annual_mentioned",
+      "contractual": false,
+      "refresh_days": 14,
+      "independent_verification": false
+    },
+    {
+      "id": "73884b3edbb2945e",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Klaviyo lists a free plan for up to 250 active profiles and 500 emails per month.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "Klaviyo free plan Up to 250 active profiles and 500 emails per month Start for free",
+      "excerpt_hash": "6f517c38407936d5725695a2d09bfb56ef5d82df7140117eed7ccae3d443d009",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Klaviyo",
+      "plan": "Free",
+      "version": null,
+      "geography": "United States pricing display",
+      "limitations": "Up to 250 active profiles and 500 emails per month. This is platform pricing, not a separate MCP price.",
+      "billing_period": null,
+      "currency": "USD",
+      "amount": 0,
+      "unit": "plan",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "d41d122bde0ce998",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "The displayed Email tier is $20 per month for 500 active profiles and up to 5,000 monthly email sends.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "Email Grow with email. Automate campaigns and build subscribers. $20 /month Get started How many active profiles? Any contact in your database that you can market to 500 profiles Up to 5,000 email sends / mo",
+      "excerpt_hash": "b9e57aed2f94ea5c0ff074dfbc67e4d9901524b0cb03ef37ebf3c2c4dd65e88b",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Klaviyo",
+      "plan": "Email",
+      "version": null,
+      "geography": "United States pricing display",
+      "limitations": "Price applies to the displayed tier; other tier prices are not established by this excerpt.",
+      "billing_period": "month",
+      "currency": "USD",
+      "amount": 20,
+      "unit": "plan",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    },
+    {
+      "id": "6657e5ab2b401b40",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "The Marketing plan card displays $25 alongside its $1 first-month promotional price.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "Marketing Scale across channels. Turn traffic into repeat customers. $25 $1 /month",
+      "excerpt_hash": "a9445085468f6f7bab05af9d496c8e20a9f1fdff6c7b8712372a3e9fb69cd251",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Klaviyo",
+      "plan": "Marketing",
+      "version": null,
+      "geography": "United States pricing display",
+      "limitations": "The $25 figure is the displayed reference price for the selected tier, not a rate verified for all tiers or a customer contract. Downgraded after independent Phase 5C re-review: Excerpt shows $25 and $1/month but does not say first-month promotional pricing.",
+      "billing_period": "month",
+      "currency": "USD",
+      "amount": 25,
+      "unit": "plan",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
+    },
+    {
+      "id": "240c5d5c285f16d9",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Eligible Marketing plans are advertised at $1 for the first month, for up to 5,000 active profiles.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "Limited time: Get your first month of an eligible Klaviyo Marketing Plan for just $1 , for up to 5,000 active profiles. Full terms .",
+      "excerpt_hash": "8d83520c88348462ad2f9bfe6e9e9a661c59813762c85a9eec5ed012735406ce",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "unverified",
+      "confidence": "medium",
+      "product": "Klaviyo",
+      "plan": "Marketing",
+      "version": null,
+      "geography": "United States pricing display",
+      "limitations": "Limited-time promotion for eligible plans only; the supplied text does not include the full terms or expiration date. Downgraded after independent Phase 5C re-review: A $1 first-month promotional price is not a fully verified commercial plan.",
+      "billing_period": "first month only",
+      "currency": "USD",
+      "amount": 1,
+      "unit": "plan",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product",
+      "validation_failures": [
+        "independent_review_round3_excerpt_does_not_support_claim"
+      ]
+    },
+    {
+      "id": "9b62ff03012cbf3a",
+      "subject_type": "mcp_server",
+      "subject_id": "klaviyo",
+      "kind": "pricing",
+      "capability_ids": [],
+      "text": "Klaviyo offers Custom plans for high-volume or multi-brand customers through sales.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "excerpt": "Custom Running at scale, or several brands? Talk to sales to build your custom plan. Custom Talk to sales Over 150,000 active profiles",
+      "excerpt_hash": "b0df31fa355085981be466def3675e0497b57f729d18f144efdfbff752655c2d",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "extraction_method": "model_structured_extraction",
+      "verification_method": "excerpt_in_retrieved_source",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "Klaviyo",
+      "plan": "Custom",
+      "version": null,
+      "geography": null,
+      "limitations": "Requires a sales quote; no fixed amount is published in the supplied text.",
+      "billing_period": null,
+      "currency": null,
+      "amount": null,
+      "unit": "plan",
+      "contractual": false,
+      "refresh_days": 14,
+      "consequential": false,
+      "independent_verification": false,
+      "scope": "product"
+    }
+  ],
+  "implementation_requirements": [
+    {
+      "text": "Klaviyo offers remote-hosted and local MCP servers.",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "excerpt": "Configure your MCP client to connect to Klaviyo's remote-hosted or local MCP server.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "Remote-hosted MCP access requires a Klaviyo Owner, Admin, or Manager role.",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "excerpt": "This feature is only available to Klaviyo users with an Owner, Admin, or Manager role.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "The remote MCP server uses Streamable HTTP and OAuth, without an API key in the client configuration.",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "excerpt": "The server is at https://mcp.klaviyo.com/mcp. It uses the Streamable HTTP transport and signs in with OAuth, so no API key goes in the configuration.",
+      "verification_status": "documentation_supported"
+    },
+    {
+      "text": "Remote MCP clients can restrict available tools to those that do not modify Klaviyo data by setting read-only=true.",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "excerpt": "To enable only the tools that do not modify any Klaviyo data, add the query parameter `read-only=true` to the URL in your MCP client’s configuration file.",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "security_and_limitations": [
+    {
+      "text": "Klaviyo advertises SOC 2 Type II certification and EU and US data residency.",
+      "source_url": "https://www.klaviyo.com/",
+      "excerpt": "SOC 2 TYPE II CERTIFIED 2.5B AVERAGE EVENTS PROCESSED DAILY GDPR EU + US DATA RESIDENCY",
+      "verification_status": "documentation_supported"
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "claim_id": "96be328525f83f1e",
+      "kind": "capability",
+      "text": "Documentation mentions human approval.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "excerpt": "paigns with your brand's context, and keeps the work moving with recommendations you can act on. You set the goals and review the work. Built-in control: nothing goes live without human approval. Every plan includes a monthly Composer allowance: $10 of usage on the free and Email plans. A quick question uses less of it than building and checking a full campaign. Your allo",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "9d6073fd0c272cbc",
+      "kind": "capability",
+      "text": "Documentation describes human approval.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "excerpt": "with recommendations you can act on. You set the goals and review the work. Built-in control: nothing goes live without human approval. Every plan includes a monthly Composer allowance: $10 of usage on the free and Email plans. A quick question uses less",
+      "verification_status": "documentation_supported",
+      "verification_method": "documentation_fetch",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "a87c01d685e01a68",
+      "kind": "identity",
+      "text": "Klaviyo is a B2C CRM and AI marketing platform.",
+      "source_url": "https://www.klaviyo.com/",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "Klaviyo is the autonomous B2C CRM and AI marketing platform",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "30436fbc99fa3ecd",
+      "kind": "capability",
+      "text": "The Klaviyo platform unifies customer data and automates marketing across email, SMS, RCS, WhatsApp, and mobile push.",
+      "source_url": "https://www.klaviyo.com/",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "unifies customer data and automates email, SMS, RCS, WhatsApp, and mobile push",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Platform capability; does not establish MCP tool coverage."
+    },
+    {
+      "claim_id": "440870884a3b53aa",
+      "kind": "capability",
+      "text": "Klaviyo Data Platform unifies behavioral, transactional, and engagement data in real time.",
+      "source_url": "https://www.klaviyo.com/",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "Klaviyo Data Platform (KDP) unifies your customer data—behavioral, transactional, and engagement—in real-time",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "2e283d9a78b809cd",
+      "kind": "capability",
+      "text": "Composer plans and launches personalized campaigns with user approval at each step.",
+      "source_url": "https://www.klaviyo.com/",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "then plans and launches personalized campaigns across every channel. You approve every step, and every result is measured.",
+      "verification_status": "unverified",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Describes Composer, not a universal MCP approval requirement."
+    },
+    {
+      "claim_id": "69a3635e3426191e",
+      "kind": "integration",
+      "text": "Klaviyo offers a native Shopify integration and connectors for payment, CRM, analytics, and messaging platforms.",
+      "source_url": "https://www.klaviyo.com/",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "Klaviyo offers native integrations with ecommerce platforms like Shopify , plus connectors for payment providers, CRMs, analytics tools, and messaging platforms.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "70d97d8367dd7a29",
+      "kind": "security",
+      "text": "Klaviyo advertises SOC 2 Type II certification and EU and US data residency.",
+      "source_url": "https://www.klaviyo.com/",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "SOC 2 TYPE II CERTIFIED 2.5B AVERAGE EVENTS PROCESSED DAILY GDPR EU + US DATA RESIDENCY",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "The excerpt does not specify certification scope or residency eligibility."
+    },
+    {
+      "claim_id": "615e2cb3190c9240",
+      "kind": "implementation",
+      "text": "Klaviyo offers remote-hosted and local MCP servers.",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "Configure your MCP client to connect to Klaviyo's remote-hosted or local MCP server.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": null
+    },
+    {
+      "claim_id": "70c7db5e0b79f7cb",
+      "kind": "permission",
+      "text": "Remote-hosted MCP access requires a Klaviyo Owner, Admin, or Manager role.",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "This feature is only available to Klaviyo users with an Owner, Admin, or Manager role.",
+      "verification_status": "unverified",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "The role restriction is documented for the remote-hosted server."
+    },
+    {
+      "claim_id": "548050f7edc3f11c",
+      "kind": "implementation",
+      "text": "The remote MCP server uses Streamable HTTP and OAuth, without an API key in the client configuration.",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "The server is at https://mcp.klaviyo.com/mcp. It uses the Streamable HTTP transport and signs in with OAuth, so no API key goes in the configuration.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "Applies to the documented remote connection."
+    },
+    {
+      "claim_id": "8f1e1750faf1cb19",
+      "kind": "permission",
+      "text": "Remote MCP clients can restrict available tools to those that do not modify Klaviyo data by setting read-only=true.",
+      "source_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "To enable only the tools that do not modify any Klaviyo data, add the query parameter `read-only=true` to the URL in your MCP client’s configuration file.",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This is an optional setting, not a statement that all MCP tools are read-only."
+    },
+    {
+      "claim_id": "b8bbaf9e18f61b4e",
+      "kind": "operation",
+      "text": "Klaviyo documents read-only MCP reporting for metric aggregates, campaigns, flows, forms, segments, and profiles.",
+      "source_url": "https://developers.klaviyo.com/en/agents.md",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "read-only reporting through the Klaviyo MCP server (metric aggregates, campaign, flow, form and segment reports, profiles)",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "This excerpt describes the reporting workflow, not exact tool names or schemas."
+    },
+    {
+      "claim_id": "d8a9e229ac91ea8d",
+      "kind": "operation",
+      "text": "Klaviyo documents email campaign creation as an example MCP task.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "“Create an email campaign promoting our Memorial Day sale.”",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": null,
+      "limitations": "The example does not establish scheduling or sending support."
+    },
+    {
+      "claim_id": "73884b3edbb2945e",
+      "kind": "pricing",
+      "text": "Klaviyo lists a free plan for up to 250 active profiles and 500 emails per month.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "Klaviyo free plan Up to 250 active profiles and 500 emails per month Start for free",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Free",
+      "limitations": "Up to 250 active profiles and 500 emails per month. This is platform pricing, not a separate MCP price."
+    },
+    {
+      "claim_id": "d41d122bde0ce998",
+      "kind": "pricing",
+      "text": "The displayed Email tier is $20 per month for 500 active profiles and up to 5,000 monthly email sends.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "Email Grow with email. Automate campaigns and build subscribers. $20 /month Get started How many active profiles? Any contact in your database that you can market to 500 profiles Up to 5,000 email sends / mo",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Email",
+      "limitations": "Price applies to the displayed tier; other tier prices are not established by this excerpt."
+    },
+    {
+      "claim_id": "9b62ff03012cbf3a",
+      "kind": "pricing",
+      "text": "Klaviyo offers Custom plans for high-volume or multi-brand customers through sales.",
+      "source_url": "https://www.klaviyo.com/pricing",
+      "retrieved_at": "2026-12-19T09:44:38.550Z",
+      "excerpt": "Custom Running at scale, or several brands? Talk to sales to build your custom plan. Custom Talk to sales Over 150,000 active profiles",
+      "verification_status": "documentation_supported",
+      "verification_method": "excerpt_in_retrieved_source",
+      "plan": "Custom",
+      "limitations": "Requires a sales quote; no fixed amount is published in the supplied text."
+    }
+  ],
+  "unknown_or_unresolved": [
+    "The supplied page text does not verify the exact MCP tool names list_profiles, get_campaign, list_flows, or query_metrics, their schemas, or their required scopes.",
+    "The full MCP tool catalog, per-tool remote versus local availability, and any WebMCP support are not established by the supplied excerpts.",
+    "Whether MCP enforces human approval for individual write operations or supports scheduling and sending campaigns is not established.",
+    "Separate MCP fees, Klaviyo plan requirements for MCP access, and local MCP authentication requirements are not established.",
+    "The prior $4, $50, $25, $40, $100, and $500 monthly fragments are not independently tied to additional plans or add-ons by the supplied pages. The supported $25 display is for the Marketing plan.",
+    "The prior $1,800 monthly Enterprise price is not supported by the supplied pages.",
+    "Other paid profile-tier prices, non-US rates, and the complete Marketing promotion terms are not provided.",
+    "pricing_status:Published US platform pricing includes a free plan, a displayed Email tier, and a limited-time Marketing promotion. Custom pricing requires a sales quote. Separate MCP pricing is not established.",
+    "A published price was found without a confirmed plan, geography, or customer type.",
+    "A published price lacks confirmed plan, geography, or customer-type applicability."
+  ],
+  "sources": [
+    {
+      "url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
+      "retrieved_at": "2026-12-19T09:44:37.921Z",
+      "bytes": 2611,
+      "role": "documentation",
+      "excerpt": "---\ntitle: \"Klaviyo MCP server\"\ndescription: \"Get AI assistance with your Klaviyo data using Klaviyo's MCP server.\"\nurl: \"https://developers.klaviyo.com/en/docs/klaviyo_mcp_server\"\ncategory: \"Developer SDKS & tools\"\nlastUpdated: \"2026-09-04\"\nrelated: [\"https://developers.klaviyo.com/en/docs/llms.txt\",\"https://developers.klaviyo.com/en/docs/klaviyo_mcp_server_available_tools.md\",\"https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md\"]\n---\n\n# Klaviyo MCP server\n\n> This is the"
+    },
+    {
+      "url": "https://www.klaviyo.com/",
+      "retrieved_at": "2026-12-19T09:44:38.004Z",
+      "bytes": 684665,
+      "role": "documentation",
+      "excerpt": "Klaviyo: AI Email Marketing & SMS | B2C CRM Skip to main content Products The Autonomous B2C CRM Composer (AI Marketing Agent) Customer Agent Explore the full platform Marketing Composer (Marketing Agent) Email SMS RCS for Business WhatsApp Social Mobile app Customer Hub Featured Reviews Campaigns Flows Segmentation Forms Service Customer Agent Helpdesk FEATURED Agent builder APIs & connectors Auto-training Guardrails Data & personalization Klaviyo Data Platform Advanced Data Platform Personaliz"
+    },
+    {
+      "url": "https://www.klaviyo.com/pricing",
+      "retrieved_at": "2026-12-19T09:44:38.095Z",
+      "bytes": 800000,
+      "role": "pricing",
+      "excerpt": "Klaviyo Pricing | Start Free with Email & SMS Skip to main content Products The Autonomous B2C CRM Composer (AI Marketing Agent) Customer Agent Explore the full platform Marketing Composer (Marketing Agent) Email SMS RCS for Business WhatsApp Social Mobile app Customer Hub Featured Reviews Campaigns Flows Segmentation Forms Service Customer Agent Helpdesk FEATURED Agent builder APIs & connectors Auto-training Guardrails Data & personalization Klaviyo Data Platform Advanced Data Platform Personal"
+    },
+    {
+      "url": "https://developers.klaviyo.com/en/docs",
+      "retrieved_at": "2026-12-19T09:44:38.177Z",
+      "bytes": 24334,
+      "role": "documentation",
+      "excerpt": "---\ntitle: \"Developer guides\"\ndescription: \"Developer guides for building with Klaviyo's APIs, SDKs and developer tools.\"\nurl: \"https://developers.klaviyo.com/en/docs\"\n---\n\n# Developer guides\n\n> Klaviyo's developer guides: how to authenticate, use the JSON:API features, integrate a platform, build an app, and more. Each link below is the Markdown version of one guide.\n\nEvery guide in one file: https://developers.klaviyo.com/en/docs/llms-full.txt\n\n## Changelog\n\n- [Changelog](https://developers.kl"
+    },
+    {
+      "url": "https://developers.klaviyo.com/en",
+      "retrieved_at": "2026-12-19T09:44:38.241Z",
+      "bytes": 4037,
+      "role": "documentation",
+      "excerpt": "---\ntitle: \"Klaviyo Developers\"\ndescription: \"Guides, API reference and developer tools for building apps and integrations with Klaviyo.\"\nurl: \"https://developers.klaviyo.com/en\"\nrevision: \"2026-10-15\"\nllmsTxt: \"https://developers.klaviyo.com/llms.txt\"\nopenApi: \"https://raw.githubusercontent.com/klaviyo/openapi/2026-10-15/openapi/stable.json\"\n---\n\n# Build your customer growth engine with agents\n\nCreate apps and integrations with Klaviyo's API, SDKs and MCP server that help businesses grow.\n\n## G"
+    },
+    {
+      "url": "https://developers.klaviyo.com/en/docs/sdk_overview.md",
+      "retrieved_at": "2026-12-19T09:44:38.432Z",
+      "bytes": 3863,
+      "role": "documentation",
+      "excerpt": "---\ntitle: \"Web and Mobile SDKs\"\ndescription: \"Klaviyo offers SDKs for server-side languages (Python, PHP, Ruby, Node) and mobile platforms (iOS, Android, React Native, Flutter).\"\nurl: \"https://developers.klaviyo.com/en/docs/sdk_overview\"\ncategory: \"Developer SDKS & tools\"\nlastUpdated: \"2026-11-10\"\nrelated: [\"https://developers.klaviyo.com/en/docs/llms.txt\"]\n---\n\n# Web and Mobile SDKs\n\n> This is the Markdown version of https://developers.klaviyo.com/en/docs/sdk_overview\n\nKlaviyo offers SDKs for "
+    },
+    {
+      "url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server.md",
+      "retrieved_at": "2026-12-19T09:44:38.455Z",
+      "bytes": 25131,
+      "role": "documentation",
+      "excerpt": "---\ntitle: \"Connect to the MCP server\"\ndescription: \"Configure your MCP client to connect to Klaviyo's remote-hosted or local MCP server.\"\nurl: \"https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server\"\ncategory: \"Developer SDKS & tools\"\nlastUpdated: \"2026-12-18\"\nrelated: [\"https://developers.klaviyo.com/en/docs/llms.txt\",\"https://developers.klaviyo.com/en/docs/klaviyo_mcp_server.md\"]\n---\n\n# Connect to the MCP server\n\n> This is the Markdown version of https://developers.klaviyo.c"
+    },
+    {
+      "url": "https://developers.klaviyo.com/en/agents.md",
+      "retrieved_at": "2026-12-19T09:44:38.544Z",
+      "bytes": 10765,
+      "role": "documentation",
+      "excerpt": "# Build with an AI agent\n\n> Connect Claude Code, Cursor, Codex or another coding agent to Klaviyo: give it the docs as Markdown, connect it to your account through the MCP server, and point it at a skill for the task.\n\n## Set up your agent\n\nPaste this into your agent. It reads Klaviyo's docs, connects the MCP server and installs the CLI, asking you before anything touches your account.\n\n```text\nSet me up to build with the Klaviyo API. Read https://developers.klaviyo.com/llms.txt for Klaviyo's de"
+    }
+  ],
+  "fetch_failures": [
+    {
+      "url": "https://developers.klaviyo.com/sitemap.xml",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://developers.klaviyo.com/pricing",
+      "reason": "http_404",
+      "detail": "Page returned 404",
+      "classification": {
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    },
+    {
+      "url": "https://www.klaviyo.com/",
+      "reason": "duplicate_content",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "duplicate_content"
+      }
+    },
+    {
+      "url": "https://developers.klaviyo.com/.well-known/skills/index.json",
+      "reason": "script_or_css_shell",
+      "classification": {
+        "status": "irrelevant",
+        "reason": "script_or_css_shell"
+      }
+    }
+  ],
+  "model_cost_usd": 0.0755
+}

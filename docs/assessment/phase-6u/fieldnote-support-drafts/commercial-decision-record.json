@@ -1,0 +1,435 @@
+{
+  "schema_version": "commercial-decision-1",
+  "opportunity_id": "support-drafts",
+  "customer_plan": null,
+  "customer_plan_status": "unknown",
+  "applicable_product_options": [
+    {
+      "product": "Intercom",
+      "rank_class": "incumbent",
+      "incumbent_order": 0,
+      "status": "promising_conditional",
+      "reason": "Current support inbox. Draft in the existing conversation and keep a person on send.",
+      "rationale": "Preferred starting path because Intercom is already on the customer stack and official help documents Inbox replies."
+    },
+    {
+      "product": "Notion",
+      "rank_class": "incumbent",
+      "incumbent_order": 1,
+      "status": "promising_conditional",
+      "reason": "Current Notion path. Test it after the first incumbent path.",
+      "rationale": "Second incumbent path. Notion is already on the customer stack and is tested after the first path."
+    },
+    {
+      "product": "Fin automatic customer replies",
+      "rank_class": "held_later",
+      "status": "held_later",
+      "reason": "Documented automatic customer answers conflict with a person-sends gate until a draft-only setting is shown.",
+      "rationale": "Held because official Intercom pages document Fin answering customers and the profile forbids automatic send."
+    },
+    {
+      "product": "Improved manual process",
+      "rank_class": "manual",
+      "status": "available",
+      "reason": "Fallback that needs no new software.",
+      "rationale": "Fallback when a product, permission, plan, or commercial gate fails. It needs no new software."
+    }
+  ],
+  "calculated_commercial_scenarios": {
+    "credit_product": null,
+    "other_products": [
+      {
+        "product": "Intercom pricing evidence",
+        "source_url": "https://www.intercom.com/pricing",
+        "model": "subscription",
+        "currency": "USD",
+        "geography": "US",
+        "plans": [
+          {
+            "name": "Essential",
+            "monthly_amount": 29,
+            "promotional_monthly_amount": 19,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "pay_annually_display",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          },
+          {
+            "name": "Advanced",
+            "monthly_amount": 85,
+            "promotional_monthly_amount": null,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "pay_annually_display",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          },
+          {
+            "name": "Expert",
+            "monthly_amount": 132,
+            "promotional_monthly_amount": null,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "pay_annually_display",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          }
+        ],
+        "additional_costs": [
+          "Fin AI Agent: $0.99 per outcome. This is not the seat price and is not a recommendation to turn automatic answers on.",
+          "Copilot unlimited usage: $29 per teammate/month on the retrieved display, or $35 per agent/month billed monthly. Free included usage is stated separately on the same page."
+        ]
+      },
+      {
+        "product": "Notion pricing evidence",
+        "source_url": "https://www.notion.com/pricing",
+        "model": "subscription",
+        "currency": "USD",
+        "geography": "US",
+        "plans": [
+          {
+            "name": "Free",
+            "monthly_amount": 0,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          },
+          {
+            "name": "Plus",
+            "monthly_amount": 10,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          },
+          {
+            "name": "Business",
+            "monthly_amount": 20,
+            "currency": "USD",
+            "geography": "US",
+            "billing_period": "month",
+            "seats": 1,
+            "status": "published_page_reference_not_a_contract"
+          }
+        ],
+        "additional_costs": []
+      }
+    ],
+    "volume_note": "Volume is unknown."
+  },
+  "mandatory_compatibility_constraints": [
+    {
+      "id": "automatic-customer-reply",
+      "product": "Intercom",
+      "integration": "native",
+      "required_subscription_plan": null,
+      "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+      "required_permissions": "A person reviews and sends every customer reply.",
+      "source_url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+      "excerpt": "View demo Start free trial Português do Brasil English Français Deutsch 日本語 Español English Search ⌘ K Overview Getting Started Operator Fin AI Agent Channels Inbox Workflows Knowledge Reports Outbound Contacts Workforce Management Apps & Integrations Mobile SDKs Community Fin Academy Security & Privacy All Collections Fin AI Agent Fin AI Agent explained Fin AI Agent explained Learn about Fin&#x27",
+      "verification_status": "documentation_retrieved",
+      "capability": "human_approval"
+    },
+    {
+      "id": "automatic-customer-reply",
+      "product": "Intercom",
+      "integration": "native",
+      "required_subscription_plan": null,
+      "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+      "required_permissions": "A person reviews and sends every customer reply.",
+      "source_url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+      "excerpt": "an you edit/influence the clarifying questions that Fin AI Agent asks? Clarifying questions from Fin AI Agent are built into the AI conversation experience and cannot be edited. If you ask Fin AI Agent the same question twice, why does the answer vary? If you ask the same question twice to the Fin AI Agent and receive different answers, it&#x27;s because the system uses a variety of AI models and ",
+      "verification_status": "documentation_retrieved",
+      "capability": "human_approval"
+    }
+  ],
+  "conditional_requirements": [
+    "Customer subscription plan is unknown. Published plan prices are references, not a recommendation to change plan.",
+    "Account behavior is untested. Documentation is not account proof."
+  ],
+  "relevant_limitations": [
+    "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+    "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown."
+  ],
+  "excluded_options": [],
+  "supporting_evidence": [
+    {
+      "url": "https://www.intercom.com/pricing",
+      "claim": "Intercom published seat plans",
+      "role": "pricing"
+    },
+    {
+      "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+      "claim": "Intercom Inbox reply and assignment",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+      "claim": "Intercom Inbox Copilot draft features",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+      "claim": "Intercom Help Center articles",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+      "claim": "Intercom Fin automatic customer answers",
+      "role": "restriction"
+    },
+    {
+      "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+      "claim": "Intercom Fin handover and channel limits",
+      "role": "restriction"
+    },
+    {
+      "url": "https://www.notion.com/pricing",
+      "claim": "Notion published seat plans",
+      "role": "pricing"
+    },
+    {
+      "url": "https://www.notion.com/help/search",
+      "claim": "Notion page and content search",
+      "role": "supporting"
+    },
+    {
+      "url": "https://www.notion.com/help/notion-ai-faqs",
+      "claim": "Notion AI workspace limits",
+      "role": "supporting"
+    }
+  ],
+  "capability_traces": [
+    {
+      "applicable_product": "Intercom",
+      "integration": "native",
+      "capability": "search_help_articles",
+      "required_subscription_plan": null,
+      "documented_restrictions": [
+        "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+        "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown."
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.intercom.com/pricing",
+        "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+        "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+        "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+        "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+        "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs"
+      ],
+      "verification_status": "conditional_unknown_plan",
+      "supporting_evidence": [
+        {
+          "url": "https://www.intercom.com/pricing",
+          "claim": "Intercom pricing evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+          "claim": "Intercom supporting evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+          "claim": "Intercom supporting evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+          "claim": "Intercom supporting evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+          "claim": "Intercom restriction evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+          "claim": "Intercom restriction evidence"
+        }
+      ],
+      "conflicting_evidence": [
+        {
+          "id": "automatic-customer-reply",
+          "product": "Intercom",
+          "integration": "native",
+          "required_subscription_plan": null,
+          "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+          "required_permissions": "A person reviews and sends every customer reply.",
+          "source_url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+          "excerpt": "View demo Start free trial Português do Brasil English Français Deutsch 日本語 Español English Search ⌘ K Overview Getting Started Operator Fin AI Agent Channels Inbox Workflows Knowledge Reports Outbound Contacts Workforce Management Apps & Integrations Mobile SDKs Community Fin Academy Security & Privacy All Collections Fin AI Agent Fin AI Agent explained Fin AI Agent explained Learn about Fin&#x27",
+          "verification_status": "documentation_retrieved",
+          "capability": "human_approval"
+        },
+        {
+          "id": "automatic-customer-reply",
+          "product": "Intercom",
+          "integration": "native",
+          "required_subscription_plan": null,
+          "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+          "required_permissions": "A person reviews and sends every customer reply.",
+          "source_url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+          "excerpt": "an you edit/influence the clarifying questions that Fin AI Agent asks? Clarifying questions from Fin AI Agent are built into the AI conversation experience and cannot be edited. If you ask Fin AI Agent the same question twice, why does the answer vary? If you ask the same question twice to the Fin AI Agent and receive different answers, it&#x27;s because the system uses a variety of AI models and ",
+          "verification_status": "documentation_retrieved",
+          "capability": "human_approval"
+        }
+      ],
+      "unknown_applicability": true,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Intercom",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [
+        "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+        "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown."
+      ],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.intercom.com/pricing",
+        "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+        "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+        "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+        "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+        "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+        "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs"
+      ],
+      "verification_status": "conditional_unknown_plan",
+      "supporting_evidence": [
+        {
+          "url": "https://www.intercom.com/pricing",
+          "claim": "Intercom pricing evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+          "claim": "Intercom supporting evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox",
+          "claim": "Intercom supporting evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/56640-help-center-explained",
+          "claim": "Intercom supporting evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+          "claim": "Intercom restriction evidence"
+        },
+        {
+          "url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+          "claim": "Intercom restriction evidence"
+        }
+      ],
+      "conflicting_evidence": [
+        {
+          "id": "automatic-customer-reply",
+          "product": "Intercom",
+          "integration": "native",
+          "required_subscription_plan": null,
+          "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+          "required_permissions": "A person reviews and sends every customer reply.",
+          "source_url": "https://www.intercom.com/help/en/articles/7120684-fin-ai-agent-explained",
+          "excerpt": "View demo Start free trial Português do Brasil English Français Deutsch 日本語 Español English Search ⌘ K Overview Getting Started Operator Fin AI Agent Channels Inbox Workflows Knowledge Reports Outbound Contacts Workforce Management Apps & Integrations Mobile SDKs Community Fin Academy Security & Privacy All Collections Fin AI Agent Fin AI Agent explained Fin AI Agent explained Learn about Fin&#x27",
+          "verification_status": "documentation_retrieved",
+          "capability": "human_approval"
+        },
+        {
+          "id": "automatic-customer-reply",
+          "product": "Intercom",
+          "integration": "native",
+          "required_subscription_plan": null,
+          "documented_restriction": "The page documents Fin answering customers. Automatic customer replies conflict with a person-sends gate until a draft-only or hold setting is shown.",
+          "required_permissions": "A person reviews and sends every customer reply.",
+          "source_url": "https://www.intercom.com/help/en/articles/7837535-fin-ai-agent-faqs",
+          "excerpt": "an you edit/influence the clarifying questions that Fin AI Agent asks? Clarifying questions from Fin AI Agent are built into the AI conversation experience and cannot be edited. If you ask Fin AI Agent the same question twice, why does the answer vary? If you ask the same question twice to the Fin AI Agent and receive different answers, it&#x27;s because the system uses a variety of AI models and ",
+          "verification_status": "documentation_retrieved",
+          "capability": "human_approval"
+        }
+      ],
+      "unknown_applicability": true,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Notion",
+      "integration": "native",
+      "capability": "search_help_articles",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.notion.com/pricing",
+        "https://www.notion.com/help/search",
+        "https://www.notion.com/help/notion-ai-faqs"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://www.notion.com/pricing",
+          "claim": "Notion pricing evidence"
+        },
+        {
+          "url": "https://www.notion.com/help/search",
+          "claim": "Notion supporting evidence"
+        },
+        {
+          "url": "https://www.notion.com/help/notion-ai-faqs",
+          "claim": "Notion supporting evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    },
+    {
+      "applicable_product": "Notion",
+      "integration": "native",
+      "capability": "human_approval",
+      "required_subscription_plan": null,
+      "documented_restrictions": [],
+      "required_permissions": "A person reviews and completes the consequential action.",
+      "source_evidence": [
+        "https://www.notion.com/pricing",
+        "https://www.notion.com/help/search",
+        "https://www.notion.com/help/notion-ai-faqs"
+      ],
+      "verification_status": "documentation_supported_account_untested",
+      "supporting_evidence": [
+        {
+          "url": "https://www.notion.com/pricing",
+          "claim": "Notion pricing evidence"
+        },
+        {
+          "url": "https://www.notion.com/help/search",
+          "claim": "Notion supporting evidence"
+        },
+        {
+          "url": "https://www.notion.com/help/notion-ai-faqs",
+          "claim": "Notion supporting evidence"
+        }
+      ],
+      "conflicting_evidence": [],
+      "unknown_applicability": false,
+      "confirmed_incompatibility": false
+    }
+  ],
+  "documented_implementation_path": {
+    "product": "Intercom",
+    "path": "Open the conversation in the Intercom Inbox, prepare a reply in the composer, and let a person send it. Leave Copilot off for the first dry run.",
+    "source_url": "https://www.intercom.com/help/en/articles/6258745-the-inbox-explained",
+    "verification_status": "documentation_retrieved"
+  },
+  "finance": {
+    "weekly_labor_usd": 2400,
+    "base_recoverable_monthly_usd": 4160,
+    "capacity_is_not_cash": true
+  },
+  "purchase_authorized": false,
+  "advisor_must_not_recalculate_tiers": true
+}

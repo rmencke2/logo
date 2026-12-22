@@ -1,0 +1,267 @@
+{
+  "schema_version": "phase-6s-playbook-2",
+  "status": "internal_candidate_for_owner_review",
+  "customer_deliverable": false,
+  "commercial_release_approved": false,
+  "company_name": "Harbor Ledger",
+  "opportunity_id": "supplier-bills",
+  "synthetic_profile": true,
+  "retrieved_at": "2026-12-20",
+  "recommendation_status": "promising_conditional",
+  "verified_ready": false,
+  "purchase_authorized": false,
+  "preferred_product": null,
+  "product_contract": {
+    "sells": "personalized research, recommendations, and implementation guidance",
+    "does_not_sell": [
+      "completed consulting engagement",
+      "live account configuration",
+      "negotiated vendor contract",
+      "guaranteed production implementation"
+    ],
+    "playbook_role": "quality benchmark and component of the complete $49 blueprint",
+    "must_independently_justify_49": false
+  },
+  "strategy": {
+    "decision": "Keep QuickBooks Online as the ledger and keep a person on every ledger write. Separate unpaid supplier bills from paid receipts and sales invoices before any capture tool is chosen. Test native QuickBooks Online bill upload first as the baseline, not as the preferred vendor. If native capture cannot create a reviewable unpaid bill, evaluate Dext first among specialists. Keep AutoEntry as the alternative with a published commercial model. If no option meets the requirements, keep the improved manual process.",
+    "first_action": "This week, the bookkeeper classifies a redacted sample into unpaid supplier bills, sales invoices, and paid receipts, times one normal bill batch, and records each client company's QuickBooks Online plan.",
+    "why": "The confirmed problem is retyping. The expensive mistake is posting the wrong document type or writing to the ledger without review. Native QuickBooks already documents bill upload and review. Specialist products document extraction and publishing. None of those pages prove Harbor Ledger account behavior.",
+    "outcome_sought": "Less retyping of unpaid supplier bills, with the same human posting control, without exceeding the $200 monthly new-software ceiling.",
+    "expected_effort": "About two weeks of supervised pilot work by the bookkeeper and practice lead. No engineer required.",
+    "trial_rule": "Do not buy a paid subscription yet. An authorized non-production trial connection is allowed after the practice lead names the test company.",
+    "stop_condition": "Stop a candidate if an unapproved item reaches the ledger, a paid receipt or sales invoice becomes a bill, the wrong client company is used, auto-publish cannot be turned off, setup needs an engineer, or the applicable recurring cost exceeds the confirmed remaining budget."
+  },
+  "clarification_questions": [
+    {
+      "id": "qbo-plan",
+      "question": "What QuickBooks Online plan is on each client company in the pilot?",
+      "harbor_answer": null,
+      "why": "Dext and AutoEntry official pages say Simple Start cannot publish unpaid bills."
+    },
+    {
+      "id": "client-count",
+      "question": "How many client companies would use capture?",
+      "harbor_answer": null,
+      "why": "Dext practice pricing has a 10-client minimum. Hubdoc is $12 per client. AutoEntry publishes unlimited clients."
+    },
+    {
+      "id": "bill-receipt-split",
+      "question": "Of the 6 hours, how much is unpaid supplier bills versus receipts?",
+      "harbor_answer": null,
+      "why": "The $270 pool covers both. Bill value depends on the split."
+    },
+    {
+      "id": "line-items",
+      "question": "Must line items be extracted?",
+      "harbor_answer": null,
+      "why": "AutoEntry uses 2 credits instead of 1 when line items are extracted."
+    },
+    {
+      "id": "current-spend",
+      "question": "What is current monthly software spend?",
+      "harbor_answer": null,
+      "why": "$200 is the ceiling for new software. Remaining budget is unknown."
+    }
+  ],
+  "customer_facts": {
+    "company_name": "Harbor Ledger",
+    "people": 15,
+    "region": "US",
+    "industry": "accounting",
+    "business_model": "Monthly books and tax-ready packages for small shops.",
+    "stack": ["QuickBooks Online", "Gmail", "Google Drive"],
+    "technical": "none",
+    "budget_monthly_usd": 200,
+    "horizon_days": 30,
+    "workflow": "One bookkeeper retypes supplier bills and client receipts into QuickBooks Online.",
+    "hours_per_week": 6,
+    "hourly_rate_usd": 45,
+    "volume": "about 80 bills a month",
+    "human_gate": "ledger_post",
+    "forbidden": ["auto_post_ledger", "auto_send", "auto_refund"],
+    "goal": "Reduce retyping of supplier bills"
+  },
+  "candidates": [
+    {
+      "id": "manual-control",
+      "name": "Improved manual process",
+      "role": "fallback_if_no_capture_path_passes",
+      "status": "baseline_test"
+    },
+    {
+      "id": "qbo-native",
+      "name": "QuickBooks Online native bill upload",
+      "role": "first_baseline",
+      "status": "baseline_test",
+      "preferred_vendor": false
+    },
+    {
+      "id": "dext",
+      "name": "Dext",
+      "role": "conditional_specialist_if_native_fails",
+      "status": "promising_conditional"
+    },
+    {
+      "id": "autoentry",
+      "name": "AutoEntry",
+      "role": "published_price_alternative",
+      "status": "promising_conditional"
+    },
+    {
+      "id": "hubdoc",
+      "name": "Hubdoc",
+      "role": "later_comparison",
+      "status": "promising_conditional"
+    }
+  ],
+  "deprioritized": [
+    {
+      "name": "QuickBooks Online MCP server or other agent connection",
+      "status": "unsuitable_for_this_pilot",
+      "reason": "Harbor Ledger has no engineer. This is not a claim that an agent path can never work."
+    },
+    {
+      "name": "Zapier, n8n, or a custom integration",
+      "status": "unsuitable_for_this_pilot",
+      "reason": "These need technical setup the profile says the firm does not have."
+    },
+    {
+      "name": "Replace QuickBooks Online",
+      "status": "out_of_scope",
+      "reason": "The confirmed goal is to reduce retyping into the current ledger."
+    }
+  ],
+  "rejected": [
+    {
+      "name": "Auto-publish or automatic ledger post",
+      "status": "confirmed_incompatible",
+      "reason": "The profile forbids automatic ledger posting."
+    },
+    {
+      "name": "Dext or AutoEntry on QuickBooks Online Simple Start, for unpaid bills",
+      "status": "confirmed_incompatible",
+      "reason": "Official AutoEntry and Dext pages say Simple Start cannot publish unpaid bills."
+    }
+  ],
+  "pricing": {
+    "native_qbo": {
+      "incremental_monthly_usd": 0,
+      "status": "included_if_already_subscribed"
+    },
+    "autoentry_usd": {
+      "bronze": { "credits": 50, "monthly_usd": 13 },
+      "silver": { "credits": 100, "monthly_usd": 24 },
+      "gold": { "credits": 200, "monthly_usd": 46 },
+      "platinum": { "credits": 500, "monthly_usd": 103 },
+      "invoice_credits": 1,
+      "invoice_with_line_items_credits": 2,
+      "trial_credits": 25,
+      "trial_card_required": false,
+      "trial_expires_months": 3,
+      "status": "published_page_reference_not_a_contract"
+    },
+    "dext_business_example": {
+      "monthly_usd": 25.21,
+      "annual_billed_usd": 302.5,
+      "documents": 250,
+      "users": 5,
+      "status": "published_business_example_not_a_practice_quote"
+    },
+    "dext_practice": {
+      "core_plan_monthly_usd": null,
+      "minimum_clients": 10,
+      "published_addons": [
+        { "name": "Dext AI Assist", "usd_per_client": 7 },
+        { "name": "Data health and insights", "usd_per_client_month": 7.5 },
+        { "name": "Commerce Lite", "usd_per_client_month": 7.5 }
+      ],
+      "trial_days": 14,
+      "trial_payment_details_required": false,
+      "status": "core_plan_price_unpublished_quote_required",
+      "note": "The practice page shows Essentials and Advanced as From, per client per month, with a 10-client minimum. The core plan dollar amount is unpublished. Add-on dollar amounts are published."
+    },
+    "hubdoc": {
+      "standalone_monthly_usd": 12,
+      "client_monthly_usd": 12,
+      "trial_days": 30,
+      "status": "published_page_reference_not_a_contract"
+    }
+  },
+  "finance": {
+    "combined_weekly_labor_usd": 270,
+    "combined_annual_labor_capacity_usd": 14040,
+    "combined_scenarios": [
+      { "id": "conservative", "share": 0.25, "monthly_usd": 292.5, "annual_usd": 3510 },
+      { "id": "base", "share": 0.4, "monthly_usd": 468, "annual_usd": 5616 },
+      { "id": "optimistic", "share": 0.55, "monthly_usd": 643.5, "annual_usd": 7722 }
+    ],
+    "eligible_workload_assumption": {
+      "status": "planning_assumption_not_a_measurement",
+      "note": "The profile does not split the 6 hours between unpaid bills and receipts.",
+      "cases": [
+        { "id": "conservative", "eligible_share": 0.4, "weekly_usd": 108, "annual_usd": 5616 },
+        { "id": "base", "eligible_share": 0.6, "weekly_usd": 162, "annual_usd": 8424 },
+        { "id": "optimistic", "eligible_share": 0.8, "weekly_usd": 216, "annual_usd": 11232 }
+      ]
+    },
+    "recoverable_bill_capacity": [
+      { "id": "conservative", "eligible_share": 0.4, "recovery_share": 0.25, "monthly_usd": 117, "annual_usd": 1404 },
+      { "id": "base", "eligible_share": 0.6, "recovery_share": 0.4, "monthly_usd": 280.8, "annual_usd": 3369.6 },
+      { "id": "optimistic", "eligible_share": 0.8, "recovery_share": 0.55, "monthly_usd": 514.8, "annual_usd": 6177.6 }
+    ],
+    "modeled_net_capacity_base_monthly_usd": {
+      "native_qbo": 280.8,
+      "autoentry_silver": 256.8,
+      "autoentry_gold": 234.8,
+      "dext_practice": null,
+      "hubdoc": null
+    },
+    "budget": {
+      "new_software_ceiling_monthly_usd": 200,
+      "current_spend_usd": null,
+      "remaining_budget_usd": null,
+      "interpretation": "$200 is the ceiling for new software. It is not remaining budget."
+    },
+    "capacity_is_not_cash": true,
+    "realizable_cash_savings_usd": null,
+    "payback_months": null
+  },
+  "workflow": {
+    "id": "supplier-bills",
+    "nodes": [
+      { "id": "t", "role": "trigger", "label": "A client document arrives in Gmail or Google Drive for Harbor Ledger" },
+      { "id": "c", "role": "action", "label": "Bookkeeper classifies the document as an unpaid supplier bill, a sales invoice, or a paid expense, and names the client company" },
+      { "id": "d", "role": "decision", "label": "Is this an unpaid supplier bill for the named client, and not a sales invoice or paid expense?" },
+      { "id": "x", "role": "action", "label": "Extract or type vendor, bill number, dates, and total. Flag duplicates. Do not write the ledger yet." },
+      { "id": "p", "role": "approval", "label": "Bookkeeper reviews the draft unpaid supplier bill and approves or rejects the ledger write" },
+      { "id": "o", "role": "outcome", "label": "Bookkeeper saves the approved unpaid supplier bill in that client's QuickBooks Online company" },
+      { "id": "e", "role": "exception", "label": "Hold sales invoices, paid expenses, duplicates, unreadable files, and wrong-client documents off the bill ledger" }
+    ],
+    "edges": [
+      { "from": "t", "to": "c", "when": "received" },
+      { "from": "c", "to": "d", "when": "classified" },
+      { "from": "d", "to": "x", "when": "yes" },
+      { "from": "x", "to": "p", "when": "draft ready" },
+      { "from": "p", "to": "o", "when": "approved" },
+      { "from": "d", "to": "e", "when": "no" },
+      { "from": "p", "to": "e", "when": "rejected" }
+    ]
+  },
+  "toolkit": [
+    "docs/assessment/phase-6s/toolkit/synthetic-pilot-documents.html",
+    "docs/assessment/phase-6s/toolkit/measurement-worksheet.csv",
+    "docs/assessment/phase-6s/toolkit/configuration-checklist.md",
+    "docs/assessment/phase-6s/toolkit/product-demo-questionnaire.md",
+    "docs/assessment/phase-6s/toolkit/vendor-quotation-request.md",
+    "docs/assessment/phase-6s/toolkit/go-no-go-worksheet.md"
+  ],
+  "customer_effort_eliminated": {
+    "products_evaluated": ["QuickBooks Online native capture", "Dext", "AutoEntry", "Hubdoc", "Improved manual process"],
+    "remaining_customer_actions": [
+      "Classify and time a real sample",
+      "Answer or confirm the five clarification questions",
+      "Run the supervised non-production account test",
+      "Obtain a written Dext practice quote if native capture fails"
+    ]
+  }
+}
