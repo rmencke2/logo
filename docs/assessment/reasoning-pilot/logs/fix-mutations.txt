@@ -1,0 +1,20 @@
+Deliberate faults for the review fixes, 22 Dec 2026. Each fault was put into scripts/reasoning-pilot.js alone, the suite was run, and the file was restored.
+All 12 were caught. Two survived at first, and the tests were strengthened before this log was written.
+
+caught  the provider limit is no longer compared with the approved total     approval refused: a provider limit of $200
+caught  the room check is removed                                           backstop: a $0.01 provider limit sends nothing
+caught  unexplained usage at the provider is no longer refused              backstop: a valid limit with too little room left sends nothing
+caught  the old double-counting room (limit - used, ours = 0) is restored   backstop: a restart counts earlier reservations and the provider usage once
+        (survived first: the test harness built its own room and stub charges were small. The harness now uses externalOf, and the restart charges close to the worst case)
+caught  the authorizer skips the backstop                                   the authorizer reads the approval again before every attempt
+caught  export no longer checks the binding                                 integrity: an edited note under the same id is refused at export
+caught  the lock no longer checks the binding                               integrity: changes after the export are refused at the lock and at the score
+caught  the score no longer compares the binding with the lock              integrity: changes after the export are refused at the lock and at the score
+caught  a halted comparison is treated as complete                          interpretation: a halted comparison is inconclusive for advancement
+caught  the secondary view credits judged-useful answers                    interpretation: a secondary view of model-eligible cases ...
+        (survived first: no fallback was in the eligible cases. The test now has one C fallback)
+
+Unknown final charge, 22 Dec 2026, second pass. The score now uses the runner's own halt rule and also refuses advancement on any unknown charge.
+caught  the unknown-charge failure reason is removed                         interpretation: a valid final answer whose charge is unknown ...
+caught  both guards removed together (narrow outcome list, unknown charges ignored)   same test
+note    either guard removed alone is not caught, because the other still marks the run inconclusive. They are deliberate defense in depth.

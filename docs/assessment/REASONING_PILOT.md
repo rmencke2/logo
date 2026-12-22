@@ -14,6 +14,8 @@ The pilot asks a narrow question: **does a model help an owner decide what to do
 
 An independent evaluator writes the cases, keeps their criteria private, and judges 24 masked answers before anyone sees which arm wrote what. The R3 comparison, its sealed cases, the release desk, and every customer path stay untouched.
 
+**Update, 22 December 2026.** The independent offline review's three findings are fixed offline: the provider backstop, the input binding, and an inconclusive status with a secondary view. See `docs/assessment/REASONING_PILOT_FIXES.md`. A second pass made an unknown charge block advancement. The method digest is now `b687c4e6…`, so no earlier review or approval carries over.
+
 **What is still needed before a run:** the eight cases, the evaluator's digest of their criteria, an independent offline review, a person's check of the official prices, and a hard limit on a separate provider project. Each one is marked BLOCKED below.
 
 ## How it works
@@ -74,7 +76,7 @@ The evaluator should know about these clues. They cannot be removed without rewr
 
 **Approval.** The approval is a file that a person writes after the owner's separate message. It must quote that message and name the exact plan digest and limits. It must also hold:
 - an independent review of the same plan by someone other than the operator and the approver;
-- a check of an enforced hard limit on a dedicated project, less than 24 hours old.
+- a check of an enforced hard limit on a dedicated project, less than 24 hours old, giving `hard_limit_micros` (at most the approved total and never above $2) and `used_micros`. The room left must cover every reservation the plan may still make, checked before the first request and before every attempt.
 
 It lasts at most 72 hours. It is read again before every attempt, together with the plan and the method freeze. A changed plan needs a new approval. A flag, a key, or an old approval is not enough.
 
@@ -82,7 +84,7 @@ It lasts at most 72 hours. It is read again before every attempt, together with 
 
 ## What was tested offline, and what is assumed
 
-`node scripts/test-reasoning-pilot.js` passes 70 checks with stubs, offline, and makes 0 network attempts. It shows that each of these fails safely:
+`node scripts/test-reasoning-pilot.js` passes 95 checks with stubs, offline, and makes 0 network attempts. The 25 checks added for the review are listed in `REASONING_PILOT_FIXES.md`. It shows that each of these fails safely:
 
 | Area | Situations tested |
 | --- | --- |
@@ -135,7 +137,7 @@ It lasts at most 72 hours. It is read again before every attempt, together with 
 ## Commands, all offline
 
 ```bash
-node scripts/test-reasoning-pilot.js                 # 70 checks
+node scripts/test-reasoning-pilot.js                 # 95 checks
 node -r ./scripts/offline-guard.js scripts/reasoning-pilot.js rehearse
 node scripts/reasoning-pilot.js check                # the method matches the freeze
 node scripts/reasoning-pilot.js plan                 # worst-case cost and every open problem
@@ -145,7 +147,7 @@ node scripts/reasoning-pilot.js plan                 # worst-case cost and every
 
 **It cannot be issued yet.** It depends on the cases, the review and the price check, all still pending. When they are done, the request will name these:
 - the plan digest that `plan` prints;
-- the method digest `798bc78af155fc5ca83078988850fd21a5a91f271cf31462a2401b0aba2faaa0`, unless the review changes code;
+- the method digest `b687c4e615e84897bd190ea4abebf8117bf30d9834c283b23ae40b2fa6841bec`, unless the review changes code. The earlier digests `798bc78a…` and `1e4f034f…` are kept in `reasoning-pilot/freeze-history/` and are no longer valid;
 - `gpt-6.2-sol` at the verified prices;
 - 16 attempts at most, no retries, one at a time, 60 seconds each;
 - $0.125 an attempt and $2 in total;

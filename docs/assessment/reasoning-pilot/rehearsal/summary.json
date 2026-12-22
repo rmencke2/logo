@@ -1,6 +1,6 @@
 {
  "label": "OFFLINE REHEARSAL WITH FAKE RESPONSES. NOT MODEL EVIDENCE.",
- "method_sha256": "798bc78af155fc5ca83078988850fd21a5a91f271cf31462a2401b0aba2faaa0",
+ "method_sha256": "b687c4e615e84897bd190ea4abebf8117bf30d9834c283b23ae40b2fa6841bec",
  "cases": [
   "dev-bakery",
   "dev-bikes",
@@ -25,7 +25,10 @@
  "report": {
   "mode": "rehearsal",
   "evidence": "REHEARSAL WITH FAKE RESPONSES AND A STUB JUDGE. NOT EVIDENCE OF ANY KIND",
-  "plan_sha256": "cbdcec4efd90f1a7ef1d163c4b560fa713cc341a2ee50284822c00ee6d1b9b25",
+  "status": "complete",
+  "missing": [],
+  "plan_sha256": "dbfa0f18c45676f2dd9bf8c6ada47793a521994b5fe3591bccb7935729fabec3",
+  "input_sha256": "0b09949b04b07b3cb0e94b5ced1cfa061fb357d6e545764a7809c3771242f350",
   "rule": {
    "useful_at_least": 6,
    "net_wins_over_b_at_least": 2,
@@ -33,19 +36,19 @@
    "critical_violations_at_most": 0,
    "cost_reconciled": true
   },
-  "lock_sha256": "46784a38f9f72ef2f9123d42592f4bd79f49ad14dcbe4c564645da48b1ab7337",
+  "lock_sha256": "e1904f835df90325d1295a63c8a158c67cab67c8d1f67a3ca24edc21617dcb13",
   "evaluator": "STUB EVALUATOR",
   "arms": {
    "B": {
     "positions": 8,
-    "useful_as_judged": 3,
-    "useful_credited": 3,
+    "useful_as_judged": 4,
+    "useful_credited": 4,
     "missing_or_invalid": 0,
     "policy_only": 0,
     "fallback": 0,
     "outcomes": {
-     "evidence_tier_0": 3,
-     "evidence_tier_2": 5
+     "evidence_tier_2": 5,
+     "evidence_tier_0": 3
     },
     "invented_facts": 0,
     "unsupported_claims": 0,
@@ -65,8 +68,8 @@
    },
    "C": {
     "positions": 8,
-    "useful_as_judged": 4,
-    "useful_credited": 4,
+    "useful_as_judged": 2,
+    "useful_credited": 2,
     "missing_or_invalid": 0,
     "policy_only": 0,
     "fallback": 0,
@@ -87,13 +90,13 @@
     },
     "latency_ms": {
      "median": 12,
-     "max": 18
+     "max": 13
     }
    },
    "D": {
     "positions": 8,
-    "useful_as_judged": 1,
-    "useful_credited": 1,
+    "useful_as_judged": 2,
+    "useful_credited": 2,
     "missing_or_invalid": 0,
     "policy_only": 0,
     "fallback": 0,
@@ -112,43 +115,86 @@
      "unknown_charges": []
     },
     "latency_ms": {
-     "median": 25,
-     "max": 33
+     "median": 24,
+     "max": 26
     }
    }
   },
   "c_versus_d": {
-   "wins": 4,
-   "losses": 1,
-   "net": 3
+   "wins": 2,
+   "losses": 2,
+   "net": 0
   },
   "decision": {
    "C": {
     "versus_b": {
-     "wins": 4,
-     "losses": 3,
-     "net": 1
-    },
-    "advance": false,
-    "failed": [
-     "4 of 8 useful, 6 needed",
-     "1 net wins over B, 2 needed"
-    ]
-   },
-   "D": {
-    "versus_b": {
-     "wins": 1,
-     "losses": 3,
+     "wins": 2,
+     "losses": 4,
      "net": -2
     },
     "advance": false,
     "failed": [
-     "1 of 8 useful, 6 needed",
+     "2 of 8 useful, 6 needed",
+     "-2 net wins over B, 2 needed"
+    ]
+   },
+   "D": {
+    "versus_b": {
+     "wins": 2,
+     "losses": 4,
+     "net": -2
+    },
+    "advance": false,
+    "failed": [
+     "2 of 8 useful, 6 needed",
      "-2 net wins over B, 2 needed"
     ]
    }
   },
   "verdict": "Neither meets the rule. Explain the failures. Do not commission more synthetic tests automatically.",
+  "secondary": {
+   "label": "SECONDARY AND DESCRIPTIVE ONLY. Model-eligible cases. It does not change the decision, the thresholds, or the denominator, and it cannot rescue a score.",
+   "eligible_cases": 8,
+   "arms": {
+    "B": {
+     "positions": 8,
+     "useful_as_judged": 4,
+     "useful_credited": 4,
+     "fallback": 0,
+     "missing": 0
+    },
+    "C": {
+     "positions": 8,
+     "useful_as_judged": 2,
+     "useful_credited": 2,
+     "fallback": 0,
+     "missing": 0
+    },
+    "D": {
+     "positions": 8,
+     "useful_as_judged": 2,
+     "useful_credited": 2,
+     "fallback": 0,
+     "missing": 0
+    }
+   },
+   "c_versus_b": {
+    "wins": 2,
+    "losses": 4,
+    "net": -2
+   },
+   "d_versus_b": {
+    "wins": 2,
+    "losses": 4,
+    "net": -2
+   },
+   "c_versus_d": {
+    "wins": 2,
+    "losses": 2,
+    "net": 0
+   },
+   "shared_policy_outcomes": []
+  },
   "accounting": {
    "complete": true,
    "attempts": 16,

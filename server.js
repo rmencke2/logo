@@ -47,6 +47,8 @@ registerCommercialWebhook(app);
     await initializeCore(app);
     const { registerCommercialApi } = require('./services/commercialRoutes');
     registerCommercialApi(app);
+    // Public business-assessment beta. Answers 404 unless BUSINESS_BETA is on. Separate from the commercial routes above.
+    require('./services/businessBeta/routes').registerBusinessBeta(app);
 
     // 2. Analytics service (page views, service tracking) - must be early for tracking
     await initializeAnalyticsService(app);

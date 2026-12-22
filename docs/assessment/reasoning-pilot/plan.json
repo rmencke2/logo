@@ -21,7 +21,8 @@
  "provider_stop": {
   "documented": "developers.openai.com/api/docs/guides/spend-limits describes a hard spend limit per project that returns HTTP 429 once reached, and warns that enforcement can lag, so spend can slightly exceed it",
   "verified": false,
-  "note": "The local ledger is the real cap. The provider limit is a backstop on a project used only for this pilot. Nobody has set or checked it, and this work changed no account setting"
+  "note": "The local ledger is the real cap. The provider limit is a backstop on a project used only for this pilot. Nobody has set or checked it, and this work changed no account setting",
+  "required_in_the_approval": "provider_stop.hard_limit_micros: a whole number, at most the approved total and never above 2000000. provider_stop.used_micros: what the provider shows as used on that project. The room left must cover every reservation the plan may still make. Enforcement can lag, so this is not a guaranteed dollar ceiling"
  },
  "framing_tokens_allowance": 2000,
  "cases_file": "docs/assessment/reasoning-pilot/cases/pilot-cases.json",
