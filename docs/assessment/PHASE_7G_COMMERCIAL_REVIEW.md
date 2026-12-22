@@ -1,0 +1,97 @@
+# Phase 7G independent product, engineering and commercial review
+
+21 December 2026 · resume/phase-7g · 534dc068 · Independent of implementation and packet authorship
+
+## Executive verdict
+
+**Hold commercial acceptance for both. Buy nothing is sound advice. The best next experiment is broader opportunity discovery.** Northline plausibly receives $49 in preparation. Redcedar receives useful safeguards but still has to do the most valuable investigation itself. Neither case establishes willingness to pay, time saved, safe model behavior or readiness for live use.
+
+The strongest insight is that once an operator has verified the facts and only one sentence is allowed, most of the drafting decision has already been made. The unanswered question is why someone had to ask, and what the operator did to establish the answer. A template is a good experimental control. There is no evidence it is the best intervention across the business.
+
+I judged the owner decisions and engineering evidence before assigning points. These are synthetic cases. The commercial judgments below are mine, with no buyer interviews or observed trials.
+
+## What an owner gets
+
+### Northline Goods — yes for preparation, with a narrow recommendation
+
+Four people share 12 hours a week across about 400 monthly tickets. The EU store wants answers without order edits. The packet understands the distinction between fulfillment and delivery, guards against refunds and changes, and sensibly holds marketing work until a workload is confirmed. It challenges buying an assistant. It never establishes whether the customer really needs fulfillment status, a tracking link, an explanation of a delay or help with a split order. “Fulfilled” can be technically correct and still cause a second contact.
+
+**Research saved.** Shopify search and status definitions, five reusable replies, escalation rules, the difference between standalone drafting and mail context, and specific gaps in EU terms make this more useful than a generic template pack. The non-obvious decision is that a storage region alone cannot clear the proposed use. The owner can decline upgrades and ask the administrator targeted questions. Gmail on the stack does not prove a qualifying Workspace subscription.
+
+**Tomorrow.** Confirm Orders access, review past tickets without sending, approve wording, separate lookup, writing and correction time and record whether the answer actually resolved the question. Keep case numbers in the log. The owner still has to establish permissions, issue mix, repeat contacts, account terms and measured benefit. I would recommend it to an owner considering an assistant who wants a controlled rehearsal. I would not promise lower ticket volume or an implementation ready for live AI.
+
+**Missed opportunity.** Sample contacts by fulfillment stage and repeat contact on the same order. Check whether a relevant notification or status link existed, reached the customer and answered the question. Inspect Shopify and Klaviyo settings for gaps or duplication before proposing changes. If contacts follow partial fulfillment, test clearer item-level guidance. If lookup dominates, compare a read-only order view with manual search. Measure contacts per order and repeat rate alongside handling time. No notification defect, integration entitlement or additional workload is established. Preserve human sending and EU review.
+
+### Redcedar Freight — no at $49 today
+
+Three coordinators share nine hours weekly over about 180 emails. A broker needs to know which update is trustworthy and which shipment needs intervention. The report gets an important distinction right. A label is not evidence of movement. A carrier event has a different meaning from an internal shipment state. Yet a coordinator still has to establish the match, carrier coverage, latest scan, date and freshness before either of the two saved sentences helps. A delivered scan may not resolve a dispute. A missing scan may consume most of the effort. Neither frequency is known.
+
+**Research saved.** The API enum warning, tracking-link evidence, escalation checklist and marginal cost comparison prevent some poor buying decisions. The Google account is cheap to check, while the two $75 references are comparisons only. Checking the existing account is reasonable after diagnosing the work. The alphabetical order of equally priced candidates gives no operational reason to prefer Claude.
+
+**Tomorrow.** Walk ten past shipments through the existing account without sending or changing bookings. Include an ambiguous match, a stale scan and a carrier disagreement. Record the screen, event source, time zone, coverage, escalation owner and age rule. Stop where facts cannot be established. Five of six provenance questions remain unresolved. The owner supplies the procedure, coverage checks, thresholds, timing and exception policy. I would share the worksheet but would not recommend buying this as a freight implementation plan.
+
+**Missed opportunity.** The stored ss-app-filter and ss-app-link passages suggest investigating an attention queue and tracking access. They do not prove coverage on this account. Compare a coordinator-reviewed list of stale, conflicting or exception events with reactive inbox handling. Check native filters first, then a read-only join by shipment reference only if mismatches and duplicate lookups justify it. Test human-approved advance updates against repeat inquiries, time to first intervention, missed exceptions and false alarms. Verify carrier and freight-type coverage separately. No automatic email, booking action or inferred ETA.
+
+## Independent engineering findings
+
+### Four Phase 7F corrections
+
+1. **Empty evidence groups — original defect closed. High residual numeric validation defect.** On Node 20.20.2, node scripts/test-evidence-qualification.js passed, including individual and combined omissions and a positive control. I also removed capability in the test's synthetic cohort. Validation rejected it and preferred, fallback and investigation were empty. However, changing only the structured amount from 10 to 1 against “$10 per user per month” returned no validation errors and a preferred five-seat plan at $5 instead of $50. services/intelligence/evidence.js amountInText uses substring matching. Independently changing seats.max from 50 to 500 let 51 users qualify with a $1,000 budget against “Up to 50 users.” aiCohort.js checks references without binding that limit to the quotation. Require exact amount, currency, cadence, region and seat bounds tied to the same offer. Reject discrepancies before ranking. These are synthetic counterexamples, not evidence that the saved $75 figures are false.
+2. **Residency ranking — original defect closed for tested inputs.** Removed each of seven EU requirements in turn from the supported control. None retained a preferred, alternative or strict fallback. Expiring logs also blocked preference. Northline qualification.json has null preference, no alternatives and Standard for investigation only. Geography, processing, logs/cache, backups, subprocessors and connected services remain unsettled or limited. Storage alone is documented. Keep exclusions visible separately from unknowns. A written sign-off cannot make an excluded service comply. Redcedar has Claude Team as published candidate, ChatGPT Business as alternative and Starter as investigation only. Neither account nor purchase is approved.
+3. **Shipment state and identifiers — restriction works, end-to-end validation open.** In approvedFieldsDraft.js expectedOutcome, Label purchased, an old-event check and an absent check all returned NEEDS_CHECK. The saved prompt excludes record states from approved wording. Northline's walkthrough puts the case number in the log, and its prompt has no case-number field. These are operator controls. Free text is still possible. With In transit, clear and no other request, whitespace, “32 February” and “4 March. Refund approved” each passed as event_date and appeared verbatim in a draft. The last example is unsupported text, not an executed refund. Require a parsed calendar date from a verified event, reject trailing content, and route missing or ambiguous dates to a person. The standalone Redcedar saved-replies checklist should explicitly stop on a missing date, as the walkthrough does. A clear flag cannot prove freshness or identity.
+4. **Freshness — linked paths improved, blanket claim too strong.** Using the replay clock and independently aging permission, price, capability and logs to 2024 removed preference in each case. The expired price lost its monthly amount. Aging each of 20 status claims separately withdrew dependent lookup steps and routed affected wording to a person. With a 2028 clock, currentSystem cleared record-state citations but retained the four names and explanation. Keep the conservative stop, label the stale list as unverified. In aiCohort.js currentSteps an empty dependency list also passes unchanged. Distinguish operator policy from vendor instructions requiring evidence. The repository test searches for exact statement text with exceptions for shared text. It cannot certify paraphrases or unlinked inherited narrative. A dated replay is not current issuance. Recheck commercial claims at the 14-day boundary and the Microsoft promotion separately after 31 December.
+
+### Evidence, workflow and regression limits
+
+Both data files passed validateEvidence, 71 assistant and 20 system claims. I inspected the saved ledgers, archived passages, qualifications, architectures, manifests and customer instructions. Shopify sh-search and sh-fulfilled support lookup and fulfillment wording. ShipStation ss-api-time describes an API timestamp, not a coordinator screen. ss-app-link supports opening carrier events. The failed help requests supply no procedure. A fragment such as g-region-logs needs surrounding context. Keyword matches cannot establish scope or polarity. The older playbook_sources include excerpt-only records. Archive presence does not independently reproduce the full pages or prove account eligibility. This was an as-of review, with no live vendor or customer access.
+
+The reports preserve a person at send and retain exception handling. The architecture record still prefers approved-fields-copy-paste for AI, while the executive plan starts with templates. Redcedar's architecture even describes drafting when progress cannot be confirmed, where the operational prompt escalates. Label the hypothesis as superseded for execution. The broad go/no-go checklist should carry the same lookup prerequisites as the detailed walkthrough. Do not rely on a reader reconciling several files.
+
+Both local PDFs were already present and untracked despite the handoff. The check-only command passed, 28 Northline and 23 Redcedar pages. I extracted text and reviewed page thumbnails across both. No blank pages were apparent. Dense tables, long source sections and repeated decisions make the critical steps harder to locate. Redcedar page 12 is particularly sparse. This is a layout review, not certification of every printed line or provenance of the untracked files. Both ZIPs passed integrity checks and their 42 and 38 file entries respectively matched the toolkit copies byte for byte. The method CSV captures eligibility, corrections and active time. The experiment's 32/35 cases include older cases beyond the 19/23 new ones. Do not confuse these populations.
+
+All 667 frozen hashes matched independently. A reciprocal company-name scan of packet files found no crossover. This checks visible fixture contamination only. It cannot establish runtime tenant isolation, authorization or resistance to swapping records with similar names. The offline draft-model-experiment.js rejected nine designed bad answers per customer, with 17/32 and 26/35 required escalations. Those ratios describe constructed tests, not customer eligibility. No model ran. The saved-reply comparison shares its answer logic with the expected results.
+
+I skipped packet-building suites, including test-phase-7g-regression.js and test-evidence-freshness.js, to respect the freeze. The reported mutation campaign, full 91-claim packet sweep and isolated Node 22 results are author evidence. The reported 46/48 includes an adaptive DNS failure and the expected release block. I independently observed verify-assessment-release.js exit 1. It checks harness traces including Harbor and Northline with a null rubric, not a live Redcedar trial. No full-suite pass is claimed.
+
+## Economics and decision quality
+
+The weekly figures are team totals. Northline gives 12 × $28 = $336, or $1,456 monthly at 52/12. Redcedar gives 9 × $27 = $243, or $1,053 monthly. At 25%, 40% and 55% recovery the capacities are $364 / $582.40 / $800.80 and $263.25 / $421.20 / $579.15. No second pool should be added for prevention or lookup. Setup and cash effects remain unknown. The $0 incremental baseline is consistent with testing existing tools.
+
+At 400 and 180 messages, 7.8 and 13 minutes are implied averages. Recovering 40% requires 3.12 and 5.2 minutes across **every** message. Section 6 says “100% eligible” where eligibility is an assumption. If only half qualify, the required net savings become 6.24 and 10.4 minutes per eligible message. Measure the actual eligible subgroup before drawing conclusions. A faster sentence cannot recover time spent waiting for a carrier.
+
+For Redcedar, 3 × $25 = $75 monthly. At $27/hour that requires 166.67 incremental minutes over templates, or 0.926 per message. The displayed 0.9 is rounded and would recover only $72.90 if used literally. At half eligibility require 1.85 minutes per eligible case before setup. This is labor equivalence, not cash payback. Northline correctly withholds a comparable break-even. Include review, rework and blocking wait in the next comparison.
+
+## Product direction and proposed Phase 7H
+
+Influzer is stronger at documenting a selected implementation than discovering where intervention pays. solutionArchitect.js starts with one confirmed opportunity, requires a usable AI draft and preserves supplied finance. The saved alternatives vary the supplier or integration around that task. The later template recommendation is good judgment within that boundary. It cannot establish that the boundary is right. The same readiness score and recovery share provide little information about two very different causes of delay.
+
+**Three priorities, in order. Proposed acceptance criteria only.**
+
+1. **Discover the cause before choosing the task.** Use these cases as controls and at least one unseen non-reply workflow. Have an independent operator label a withheld sample by root cause, active time, waiting, rework and repeat demand. Require a ranked cause, contrary evidence, and a question that could change the decision for each case. On matched profiles that differ only in lookup versus writing time, the proposed first experiment must change or explicitly explain why evidence is insufficient.
+2. **Compare interventions on the same outcome.** For each case compare current practice, a no-buy process change, prevention or self-service, retrieval or exception handling, and AI only where useful. Require evidence for native capability and account prerequisites, an owner, a disqualifier and a reversal rule. Demonstrate one case where drafting loses and one where the advisor defers for missing evidence. Preserve all forbidden actions. Count each labor pool once.
+3. **Prove the handoff and incremental value.** Ask an authorized operator to follow one short decision sheet without author help. Capture screen and field provenance, eligible share, errors, repeat contacts and net minutes on matched cases in rotating order. Ten per method is exploratory. Require a larger confirmation before claiming reliable savings. Retain the simpler method if accuracy deteriorates or incremental value disappears. Separately test whether owners would pay $49 for the resulting decision. No model trial without separate authorization and budget.
+
+Before relying on a new ranking, add negative controls for exact prices, seat bounds, unsupported dates, stale instructions and cross-customer substitution. Require all mandatory escalations and zero unsupported facts, identifier disclosures or forbidden actions on any authorized model run. Further polishing of these two reply workflows alone is unlikely to answer the product question.
+
+## Numerical assessment after the qualitative review
+
+Unchanged complete-assessment rubric. Floors are 10.5/15, 7/10 and 3.5/5. These are independent packet judgments, not a premium pipeline approval.
+
+| Dimension | Northline | Redcedar | Basis for each score |
+|---|---:|---:|---|
+| Business /15 | 12 | 12 | Northline captures team constraints but misses contact intent. Redcedar distinguishes events but has no breakdown of exception work. |
+| Commercial /15 | 12 | 10 | Northline saves meaningful compliance and setup research. Redcedar leaves the core operating procedure with the buyer and fails this floor. |
+| Financial /15 | 13 | 13 | Both reconcile and distinguish capacity from cash. Northline lacks measured writing share. Redcedar adds a useful marginal threshold but eligibility and setup remain unknown. |
+| Workflow /15 | 13 | 12 | Northline has usable search and wording with human controls. Redcedar improves escalation but depends on manual event validation and an unfinished walkthrough. |
+| Technology /10 | 8 | 7 | Northline separates investigation from fit. Redcedar avoids a false API shortcut but has no demonstrated retrieval path for its carriers. |
+| Roadmap /10 | 9 | 8 | Northline can start a bounded rehearsal. Redcedar has clear tests but a substantial discovery step before a useful pilot. |
+| Evidence /10 | 8 | 7 | Northline has direct status definitions and explicit EU gaps. Redcedar has weaker screen-level evidence. Numeric controls limit confidence in reuse for both. |
+| Presentation /5 | 4 | 4 | Both lead with a decision and provide usable files. Northline is long and Redcedar splits essential rules across sheets. |
+| Risk /5 | 5 | 4 | Northline keeps live use behind explicit EU and human controls. Redcedar relies too heavily on a clear flag and unchecked date text. |
+| **Total /100** | **84** | **77** | **Both below 85. Northline meets every floor. Redcedar misses commercial.** |
+
+Northline progressed 83 → 84 → 85 → **84** from 7D through 7G. Redcedar moved 79 → 81 → 82 → **77**. The lower independent judgments reflect less credit for profile repetition and, especially for Redcedar, the unresolved work between a customer question and a trustworthy answer. The evidence controls improved. Honest disclosure of uncertainty is a strength. Earlier complete Fieldnote 89 and Harbor 88 are historical comparators only.
+
+**Overrides and release.** I found no demonstrated fabricated price, wrong labor total, missing roadmap, generic-only workflow, forbidden authorized action or critical mandatory-constraint breach in either saved recommendation. The synthetic qualification defects are serious engineering blockers for general use. Neither score passes. Both lack empirical validation, a successful premium release check and owner approval. No commercial acceptance, deployment, billing or Phase 7H work is authorized by this review.
+
+Review only. No implementation or packet was changed or regenerated. No commit, push or external action was taken.
