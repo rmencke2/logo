@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <meta name="description" content="Tell us about one recurring task. A person reviews your request and emails you a short assessment with a first step. Free early access." />
+    <meta name="robots" content="noindex" />
+    <%# The shared favicon partial also loads Google Analytics. This page loads no third-party analytics during the beta, so the icons are listed here instead. %>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/site-header.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/business-assessment.css" />
+  </head>
+  <body class="home-page">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <%- include('partials/site-header', { navPath: path }) %>
+    <script nonce="<%= cspNonce %>" src="/js/site-header.js" defer></script>
+    <main class="ba" id="main">
+      <% if (state === 'received') { %>
+        <section class="ba__panel ba__panel--done" aria-labelledby="baDone">
+          <h1 id="baDone">Thanks, your request has arrived</h1>
+          <p class="ba__lead">It is saved, and a person will read it. Nothing is generated or sent automatically.</p>
+          <ol class="ba__steps">
+            <li>We read your request and check that we can help responsibly.</li>
+            <li>We write and review a short assessment of your task.</li>
+            <li>We email it to the address you gave. If we can't help, we'll tell you that instead.</li>
+          </ol>
+          <p>We review a small number of requests at a time and aim to reply within three business days. You don't need to do anything else, and there is nothing to pay.</p>
+          <% if (typeof followup !== 'undefined' && followup) { %><p>You said we may check in once, about a week after we reply. You can say no at any time.</p><% } %>
+          <p><a href="/">Back to Influzer</a></p>
+        </section>
+      <% } else if (state === 'full' || state === 'paused' || state === 'unavailable') { %>
+        <section class="ba__panel" aria-labelledby="baFull">
+          <h1 id="baFull">Where could your business save time?</h1>
+          <% if (notice) { %><p class="ba__notice" role="alert"><%= notice %></p><% } %>
+          <% if (state === 'unavailable') { %>
+            <p class="ba__lead">This page is not available just now. Please try again later.</p>
+          <% } else { %>
+            <p class="ba__lead">We're working through the current requests and aren't taking new ones right now. Every request gets a person's attention, so we keep the queue short.</p>
+            <p>Please check back soon. No details have been asked for or stored.</p>
+          <% } %>
+          <p><a href="/">Back to Influzer</a></p>
+        </section>
+      <% } else { %>
+        <header class="ba__intro">
+          <p class="ba__eyebrow">Free early access</p>
+          <h1>Where could your business save time?</h1>
+          <p class="ba__lead">Tell us about one recurring task that takes more time than it should. A person reads every request and emails you a short assessment: where the time seems to go, what it is based on, and one proportionate first step, with a way to tell whether it worked.</p>
+          <ul class="ba__facts">
+            <li><strong>No account, no payment, no sales call.</strong></li>
+            <li><strong>Reviewed by a person</strong> before anything is sent. Nothing is generated instantly.</li>
+            <li><strong>By email,</strong> usually within three business days. We keep the queue small so every request gets proper attention.</li>
+          </ul>
+        </header>
+
+        <aside class="ba__example" aria-labelledby="baExample">
+          <h2 id="baExample">An example <span>(fictional)</span></h2>
+          <p class="ba__example-who">A five-person picture-framing shop spends about six hours a week chasing customers to approve quotes.</p>
+          <dl>
+            <dt>Where the time seems to go</dt>
+            <dd>Quotes go out as PDFs, and most questions come back by phone about mount colours that the quote doesn't show.</dd>
+            <dt>A first step to try</dt>
+            <dd>For two weeks, add a photo of the two most likely mount colours to every quote, and keep a tally of follow-up calls.</dd>
+            <dt>How you'll know</dt>
+            <dd>If follow-up calls fall by about half, keep it. If not, ask the next five customers what held them up.</dd>
+          </dl>
+        </aside>
+
+        <form class="ba__form" method="post" action="<%= path %>" novalidate data-ba-form>
+          <% if (notice) { %><p class="ba__notice" role="alert" id="baNotice"><%= notice %></p><% } %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
+          <div class="ba__trap" aria-hidden="true">
+            <label for="baTrap">Leave this empty</label>
+            <input id="baTrap" type="text" name="<%= honeypot %>" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <%
+            const field = (name) => (values && values[name] != null ? values[name] : '');
+            const err = (name) => (errors && errors[name] ? errors[name] : '');
+          %>
+          <fieldset>
+            <legend>Your business</legend>
+            <div class="ba__field<%= err('business') ? ' has-error' : '' %>">
+              <label for="baBusiness">What does your business do? <span class="ba__req">Required</span></label>
+              <textarea id="baBusiness" name="business" rows="2" maxlength="300" required aria-describedby="baBusinessHelp<%= err('business') ? ' baBusinessErr' : '' %>"<%= err('business') ? ' aria-invalid=true' : '' %>><%= field('business') %></textarea>
+              <p class="ba__help" id="baBusinessHelp">One or two sentences, for example "a five-person sign shop making shop fronts and vehicle wraps".</p>
+              <% if (err('business')) { %><p class="ba__error" id="baBusinessErr"><%= err('business') %></p><% } %>
+            </div>
+            <div class="ba__field<%= err('team_size') ? ' has-error' : '' %>">
+              <label for="baTeam">How many people work there? <span class="ba__opt">Optional</span></label>
+              <select id="baTeam" name="team_size">
+                <option value="">Choose</option>
+                <% teamSizes.forEach(([value, text]) => { %><option value="<%= value %>"<%= field('team_size') === value ? ' selected' : '' %>><%= text %></option><% }) %>
+              </select>
+              <% if (err('team_size')) { %><p class="ba__error"><%= err('team_size') %></p><% } %>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>The task</legend>
+            <div class="ba__field<%= err('task') ? ' has-error' : '' %>">
+              <label for="baTask">Which recurring task takes more time than it should? <span class="ba__req">Required</span></label>
+              <textarea id="baTask" name="task" rows="3" maxlength="600" required<%= err('task') ? ' aria-invalid=true aria-describedby=baTaskErr' : '' %>><%= field('task') %></textarea>
+              <% if (err('task')) { %><p class="ba__error" id="baTaskErr"><%= err('task') %></p><% } %>
+            </div>
+            <div class="ba__field<%= err('example') ? ' has-error' : '' %>">
+              <label for="baExampleText">Describe the last time it happened <span class="ba__req">Required</span></label>
+              <textarea id="baExampleText" name="example" rows="4" maxlength="800" required aria-describedby="baExampleHelp<%= err('example') ? ' baExampleErr' : '' %>"<%= err('example') ? ' aria-invalid=true' : '' %>><%= field('example') %></textarea>
+              <p class="ba__help" id="baExampleHelp">What happened, step by step, and what it cost you. Please leave out names of customers or staff.</p>
+              <% if (err('example')) { %><p class="ba__error" id="baExampleErr"><%= err('example') %></p><% } %>
+            </div>
+            <div class="ba__row">
+              <div class="ba__field<%= err('frequency') ? ' has-error' : '' %>">
+                <label for="baFrequency">How often does it happen? <span class="ba__req">Required</span></label>
+                <select id="baFrequency" name="frequency" required<%= err('frequency') ? ' aria-invalid=true aria-describedby=baFrequencyErr' : '' %>>
+                  <option value="">Choose</option>
+                  <% frequencies.forEach(([value, text]) => { %><option value="<%= value %>"<%= field('frequency') === value ? ' selected' : '' %>><%= text %></option><% }) %>
+                </select>
+                <% if (err('frequency')) { %><p class="ba__error" id="baFrequencyErr"><%= err('frequency') %></p><% } %>
+              </div>
+              <div class="ba__field<%= err('hours_per_week') ? ' has-error' : '' %>">
+                <label for="baHours">Roughly how many hours a week? <span class="ba__opt">Optional</span></label>
+                <input id="baHours" name="hours_per_week" type="text" inputmode="decimal" maxlength="5" value="<%= field('hours_per_week') %>"<%= err('hours_per_week') ? ' aria-invalid=true aria-describedby=baHoursErr' : '' %> />
+                <% if (err('hours_per_week')) { %><p class="ba__error" id="baHoursErr"><%= err('hours_per_week') %></p><% } %>
+              </div>
+            </div>
+            <div class="ba__field<%= err('tools') ? ' has-error' : '' %>">
+              <label for="baTools">How do you handle it today? <span class="ba__opt">Optional</span></label>
+              <textarea id="baTools" name="tools" rows="2" maxlength="400" aria-describedby="baToolsHelp"><%= field('tools') %></textarea>
+              <p class="ba__help" id="baToolsHelp">Tools, spreadsheets or workarounds. Never send passwords or logins.</p>
+              <% if (err('tools')) { %><p class="ba__error"><%= err('tools') %></p><% } %>
+            </div>
+            <div class="ba__field<%= err('tried') ? ' has-error' : '' %>">
+              <label for="baTried">What have you tried, or what do you already know about why it happens? <span class="ba__opt">Optional</span></label>
+              <textarea id="baTried" name="tried" rows="2" maxlength="600"><%= field('tried') %></textarea>
+              <% if (err('tried')) { %><p class="ba__error"><%= err('tried') %></p><% } %>
+            </div>
+            <div class="ba__field<%= err('decision') ? ' has-error' : '' %>">
+              <label for="baDecision">Is there a decision you're facing about it? <span class="ba__opt">Optional</span></label>
+              <textarea id="baDecision" name="decision" rows="2" maxlength="400" aria-describedby="baDecisionHelp"><%= field('decision') %></textarea>
+              <p class="ba__help" id="baDecisionHelp">For example "whether to hire someone" or "whether new software is worth it".</p>
+              <% if (err('decision')) { %><p class="ba__error"><%= err('decision') %></p><% } %>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Where to send it</legend>
+            <div class="ba__field<%= err('email') ? ' has-error' : '' %>">
+              <label for="baEmail">Your email <span class="ba__req">Required</span></label>
+              <input id="baEmail" name="email" type="email" autocomplete="email" maxlength="200" required value="<%= field('email') %>"<%= err('email') ? ' aria-invalid=true aria-describedby=baEmailErr' : '' %> />
+              <% if (err('email')) { %><p class="ba__error" id="baEmailErr"><%= err('email') %></p><% } %>
+            </div>
+            <div class="ba__check">
+              <input id="baFollowup" name="followup" type="checkbox" value="yes"<%= values && values.followup ? ' checked' : '' %> />
+              <label for="baFollowup">You may check in with me once, about a week after you reply. <span class="ba__opt">Optional</span></label>
+            </div>
+          </fieldset>
+
+          <section class="ba__privacy" aria-labelledby="baPrivacy">
+            <h2 id="baPrivacy">How we use what you send</h2>
+            <ul>
+              <li><strong>What and why.</strong> We use your answers only to review your request and write your assessment. We use your email address only to send it and, if you tick the box, to check in once.</li>
+              <li><strong>Who.</strong> The founder of Influzer reads every request and writes or checks every assessment. It is stored in our database on our hosting provider's servers and sent by hand from our own mailbox. We don't sell or share it, and it isn't used to train any model.</li>
+              <li><strong>How long.</strong> We delete your request, our notes and the assessment 90 days after we reply. A request we could not answer is deleted 120 days after we received it. We run deletion weekly, so it can take up to seven days longer. Backup copies of our database are kept for up to 30 days, so a deleted request can stay in a backup until that copy expires.</li>
+              <li><strong>Sooner.</strong> To have it deleted at any time, or to withdraw your request, email <a href="mailto:support@influzer.ai">support@influzer.ai</a> from the address you used. We'll delete it and confirm when it's done.</li>
+              <li><strong>Visiting this page.</strong> Like every page on our site, a visit is recorded in our basic visit statistics. The page also loads fonts from Google. Neither is linked to your answers. Details are in the <a href="/privacy#business-assessment">privacy policy</a>.</li>
+            </ul>
+          </section>
+
+          <div class="ba__submit">
+            <button type="submit" class="ba__button" data-ba-send>Send my request</button>
+            <p class="ba__help" aria-live="polite" data-ba-status></p>
+          </div>
+        </form>
+        <script nonce="<%= cspNonce %>">
+          (function () {
+            var form = document.querySelector('[data-ba-form]');
+            if (!form) return;
+            var button = form.querySelector('[data-ba-send]');
+            var status = form.querySelector('[data-ba-status]');
+            var notice = document.getElementById('baNotice');
+            if (notice) { notice.setAttribute('tabindex', '-1'); notice.focus(); }
+            // A second click while sending does nothing. The server also ignores a repeat of the same form.
+            form.addEventListener('submit', function (event) {
+              if (button.disabled) { event.preventDefault(); return; }
+              button.disabled = true;
+              button.textContent = 'Sending…';
+              status.textContent = 'Sending your request. Please keep this page open.';
+            });
+            // Coming back to the page (for example after a lost connection) makes the button usable again.
+            window.addEventListener('pageshow', function () {
+              button.disabled = false;
+              button.textContent = 'Send my request';
+              status.textContent = '';
+            });
+          })();
+        </script>
+      <% } %>
+    </main>
+  </body>
+</html>

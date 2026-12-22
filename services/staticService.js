@@ -658,6 +658,7 @@ async function renderHomepage(req, res) {
     jsonLd,
     promo: getSitePromo(),
     discoveryPromo: getDiscoveryPromo({ ref: 'home', serverCount: heroStats.totalServers }),
+    businessBetaCta: require('./businessBeta/flags').businessBetaCtaShown(),
     milestonePromo: getMilestonePromo(heroStats.totalServers),
     startHere: getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }),
     scoreboard: buildScoreboard(),

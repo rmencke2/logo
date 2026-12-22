@@ -1,0 +1,74 @@
+Run against the original implementation (store, db, routes and operator command from commit c44dfda9; the site-wide parsers exactly as services/core.js mounted them). 2026-12-22T18:03Z
+Database: python-sqlite3 bridge (test only). Views: mini-ejs stand-in (test only).
+FAIL 1a export, then a recipient change: the change is refused or the stale note cannot be confirmed
+     a note exported for the old recipient was confirmed after the recipient changed
+     
+     true !== false
+     
+FAIL 1b export, then a content change: the edit is refused or the stale note cannot be confirmed
+     version 2 was confirmed as delivered after version 3 replaced it
+     
+     true !== false
+     
+FAIL 1c export, then a new concern: the concern is refused or the note cannot be confirmed with it open
+     a note was confirmed as delivered while a concern added after its export was open
+     
+     true !== false
+     
+FAIL 1d confirmation re-checks the approval: version, content, recipient, status and concerns changed around the store
+     Missing expected rejection: confirmed after the recipient changed
+PASS 1e recovery: an invalidated export is recorded as not sent, corrected, re-approved and delivered, and the slot is released
+FAIL 1f recovery: a request already stuck with a stale confirmed delivery can be closed, releasing its slot and keeping history
+     there is a close operation
+     + actual - expected
+     
+     + 'undefined'
+PASS 1g duplicate delivery: one export at a time, on two connections at once, and nothing after a confirmed delivery
+FAIL 1h while a note is exported, every change it was built from is refused with the way forward, and nothing changes
+     Missing expected rejection: recipient
+FAIL 2a approval and a new concern at the same moment, on two connections: never approved with the concern open
+     round 0: approved with 1 open concern
+FAIL 2b export re-checks open concerns, even when an approval exists beside one
+     Missing expected rejection.
+FAIL 2c two concerns added at the same moment are both kept
+     Expected values to be strictly deep-equal:
+     + actual - expected
+     
+       [
+FAIL 3a a nonexistent path is refused for every operational command, and no file is created
+     pause succeeded on a missing database
+FAIL 3b an existing database without the beta tables is refused, and no table is added
+     Expected "actual" to be strictly unequal to: 0
+FAIL 3c a folder is refused
+     The input did not match the regular expression /No database file/. Input:
+     
+     ''
+     
+FAIL 3d pause, resume, review and delivery commands name the database they changed
+     pause: first line was Intake paused. The page now shows the full message before asking for anything.
+FAIL 3e init adds the beta tables only on purpose, and creates a file only with --create
+     Expected values to be strictly equal:
+     
+     true !== false
+     
+FAIL 4a saving a draft made from an older version is refused, and the newer version is kept
+     the stale save went through
+FAIL 4b two saves from the same version at the same moment: exactly one is kept, the other gets a clear conflict
+     unclear: SQLITE_ERROR: UNIQUE constraint failed: business_beta_versions.request_id, business_beta_versions.version
+FAIL 4c a save that does not say which version it was based on is refused
+     Missing expected rejection.
+FAIL 5a a submission at exactly 32 KB is stored; one byte more is refused with nothing stored
+     one byte over: 200
+     
+     200 !== 413
+     
+FAIL 5b a repeated field is refused, not stored
+     Expected values to be strictly equal:
+     
+     200 !== 400
+     
+PASS 5c other routes keep the site-wide 1 MB extended parsing
+PASS 5d the site mounts the parsers from that module, before the beta routes
+PASS end to end: visit, store, review, edit, approve, deliver once, feedback, release, pause
+
+business beta pre-launch checks: 5 passed, 19 failed. Network outside loopback: 0.

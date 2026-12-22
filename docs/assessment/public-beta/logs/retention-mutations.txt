@@ -1,0 +1,24 @@
+Retention suite, deliberate faults (22 Dec 2026). Each fault was applied to a throwaway copy of the tree, then
+`node scripts/test-business-beta-retention.js` was run with real node-sqlite3 6.0.1 and ejs 4.0.1.
+R16 also failed in every faulty copy only because that copy left out server.js; the unmodified copy with server.js passes 16/16.
+
+fault                                         checks that failed (besides R16)
+secure_delete off                             R3 R4
+due one tick late (> instead of >=)           R2 R5
+purge ignores the due date                    R1 R3 R5
+recorded files removed without ref check      R10
+events not deleted                            R2 R3 R4 R5 R8 R9 R10 R11 R12 R13 R14 R15
+destructive command allowed via env-only db   R7
+summary drops deleted requests' counts        R12
+verify-deletion ignores manual steps          R4
+files left in place (database-only deletion)  R4 R9 R10
+open requests deleted after 90, not 120 days  R5 R12
+delete-request without --confirm deletes      R4 R6
+
+Unmodified tree: 16 passed, 0 failed (node-sqlite3, ejs). Stand-in mode (python sqlite bridge, mini-ejs): 16 passed.
+fault: Google Analytics include restored on the page   -> R11 fails ("no Google Analytics on the form")
+
+After the independent review (two more faults):
+fault: exported-but-unrecorded requests use the 120-day arrival clock   -> R17 fails
+fault: deletion log keeps the founder-typed file path                    -> R18 fails
+Final suite: 18 passed, 0 failed (node-sqlite3, ejs).
