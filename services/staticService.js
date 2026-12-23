@@ -75,6 +75,7 @@ const {
   listRecipesForServer,
   getSitemapRecipeEntries,
 } = require('./mcpRecipeService');
+const { keepFresh } = require('../utils/keepFresh');
 const { getHomeTopServersByTraffic, getDirectoryAudienceStats, getListingViewCounts } = require('./mcpListingTrafficService');
 const { readHomePreviewSync } = require('./webmcp/homePreview');
 const { LIST_ORDER, DIRECTORY_SORT_CAPTIONS, homeListCaption, presentSponsorAudience } = require('./mcpListOrder');
@@ -458,9 +459,19 @@ function formatWeeklyViews(n) {
   return `${value} view${value === 1 ? '' : 's'}`;
 }
 
+// Both count weeks of page views, which takes seconds on the live database and holds up every other query meanwhile.
+const HOME_STATS_TTL_MS = 10 * 60 * 1000;
+const homeTrafficTop = keepFresh(() => getHomeTopServersByTraffic(6, { days: 7 }), { ttlMs: HOME_STATS_TTL_MS, version: getAllMcpServers, name: 'home traffic ranking' });
+const homeAudience = keepFresh(() => getDirectoryAudienceStats({ days: 30 }), { ttlMs: HOME_STATS_TTL_MS, keep: (stats) => stats.available, name: 'home audience figures' });
+
+/** Called once at startup, so not even the first visitor waits. */
+async function warmHomeStats() {
+  await Promise.allSettled([homeTrafficTop(), homeAudience()]);
+}
+
 async function getHomeTopServers(limit = 6) {
   try {
-    const { items, trafficCount } = await getHomeTopServersByTraffic(limit, { days: 7 });
+    const { items, trafficCount } = limit === 6 ? await homeTrafficTop() : await getHomeTopServersByTraffic(limit, { days: 7 });
     const dynamic = trafficCount > 0;
     return {
       servers: items.map((item) =>
@@ -665,7 +676,7 @@ async function renderHomepage(req, res) {
     scoreboard: buildScoreboard(),
     promoteOffer: getPromoteOffer(),
     sponsorAudience: presentSponsorAudience({
-      ...(await getDirectoryAudienceStats({ days: 30 })),
+      ...(await homeAudience()),
       slotsRemaining: getPromoteOffer().remaining,
     }),
     sponsorRail: presentSponsorRail(),
@@ -1839,6 +1850,7 @@ ${urls
 
 module.exports = {
   initializeStaticService,
+  warmHomeStats,
   getAllBlogPosts,
   findBlogPostBySlug,
 };
