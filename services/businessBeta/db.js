@@ -10,6 +10,8 @@ const MIGRATION = ['003_business_beta', path.join(__dirname, '..', '..', 'script
 const RETENTION_MIGRATION = ['004_business_beta_retention', path.join(__dirname, '..', '..', 'scripts', 'migrations', '004_business_beta_retention.sql')];
 // Additive: Blueprint orders, checkouts, payment events and founder alerts. Applied with 003 and 004.
 const BLUEPRINT_MIGRATION = ['005_business_blueprint', path.join(__dirname, '..', '..', 'scripts', 'migrations', '005_business_blueprint.sql')];
+// Additive: the AI-written first draft of a paid Blueprint, for the founder. Applied with the others.
+const AI_DRAFT_MIGRATION = ['006_blueprint_ai_drafts', path.join(__dirname, '..', '..', 'scripts', 'migrations', '006_blueprint_ai_drafts.sql')];
 const TABLES = Object.freeze(['business_beta_migrations', 'business_beta_settings', 'business_beta_requests', 'business_beta_versions', 'business_beta_deliveries', 'business_beta_events', 'business_beta_counts']);
 const BUSY_MS = 5000;
 
@@ -26,6 +28,8 @@ async function applyBusinessBetaSchema(db) {
   await applyRetentionSchema(db);
   await exec(db, fs.readFileSync(BLUEPRINT_MIGRATION[1], 'utf8'));
   await run(db, 'INSERT INTO business_beta_migrations (id, applied_at) VALUES (?, ?) ON CONFLICT(id) DO NOTHING', [BLUEPRINT_MIGRATION[0], new Date().toISOString()]);
+  await exec(db, fs.readFileSync(AI_DRAFT_MIGRATION[1], 'utf8'));
+  await run(db, 'INSERT INTO business_beta_migrations (id, applied_at) VALUES (?, ?) ON CONFLICT(id) DO NOTHING', [AI_DRAFT_MIGRATION[0], new Date().toISOString()]);
   applied.add(db);
 }
 
@@ -83,4 +87,4 @@ function openFile(file, { create = false } = {}) {
   });
 }
 
-module.exports = { run, get, all, exec, applyBusinessBetaSchema, applyRetentionSchema, checkBusinessBetaSchema, transaction, openFile, MIGRATION, RETENTION_MIGRATION, BLUEPRINT_MIGRATION, TABLES, BUSY_MS };
+module.exports = { run, get, all, exec, applyBusinessBetaSchema, applyRetentionSchema, checkBusinessBetaSchema, transaction, openFile, MIGRATION, RETENTION_MIGRATION, BLUEPRINT_MIGRATION, AI_DRAFT_MIGRATION, TABLES, BUSY_MS };

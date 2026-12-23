@@ -94,12 +94,12 @@ const USERS = { founder: { id: 1, is_admin: 1 }, member: { id: 2, is_admin: 0 } 
 let commercialRoutes = null;
 try { commercialRoutes = require('../services/commercialRoutes'); } catch { commercialRoutes = null; } // needs the real sqlite3 package
 
-async function startApp({ db, env = ON, clock, box, engineRunner, provider }) {
+async function startApp({ db, env = ON, clock, box, engineRunner, provider, aiFetch }) {
   const app = express();
   app.engine('ejs', view.engine); app.set('view engine', 'ejs'); app.set('views', path.join(root, 'views'));
   app.use(sessions());
   const now = clock ? () => clock.at : undefined;
-  const deps = { env, now, mailer: box && box.mailer, engineRunner };
+  const deps = { env, now, mailer: box && box.mailer, engineRunner, aiFetch };
   // The real webhook endpoint first, as in server.js (it reads the raw body). Without the sqlite3 package the same
   // Blueprint handler is mounted on the same path.
   if (commercialRoutes) commercialRoutes.registerCommercialWebhook(app, { ...deps, blueprintDb: async () => db });
@@ -197,6 +197,12 @@ function pdfIsWellFormed(buffer) {
     assert.ok(price > 0 && price < html.indexOf('<fieldset'), 'the price comes before the first question');
     assert.ok(!/free early access|early access|no payment|nothing to pay|\bbeta\b|pilot/i.test(html.replace(/<[^>]+>/g, ' ')), 'no free, beta or pilot claim about the product');
     assert.match(html, /Nothing is charged at this step/);
+    // Every answer the server reads has a question on the page, and the page works as one form without its script.
+    const task = ['description', 'type', 'example', 'frequency', 'people', 'hours', 'hours_basis', 'hourly_cost', 'handoffs', 'problems', 'system'];
+    const names = ['company_name', 'business', 'customers', 'industry', 'people', 'region', 'goals', 'constraints', 'forbidden', 'technical', 'tools', 'other_tools', 'software_spend', 'budget', 'data', 'tried', 'email', 'followup', ...[1, 2, 3].flatMap((n) => task.map((name) => `w${n}_${name}`))];
+    for (const name of names) assert.ok(html.includes(` name="${name}"`), `a question for ${name}`);
+    assert.ok(!/<fieldset[^>]*data-bp-step[^>]*hidden/.test(html), 'no step is hidden before the script runs');
+    assert.ok(!/<button[^>]*data-bp-submit[^>]*hidden/.test(html), 'the submit button shows without the script');
     assert.equal(page.headers['cache-control'], 'no-store');
     assert.ok(!page.headers['x-robots-tag'], 'the offer page may be indexed');
     await app.close();
@@ -388,6 +394,117 @@ function pdfIsWellFormed(buffer) {
     assert.equal(JSON.parse(res.text).outcome, 'paid_twice');
     assert.equal((await get(db, 'SELECT payment_intent FROM business_blueprint_orders WHERE id = ?', [order.id])).payment_intent, order.payment_intent);
     assert.equal((await get(db, 'SELECT COUNT(*) AS n FROM business_beta_requests')).n, 1);
+  });
+
+  await test('the draft covers only the work the customer described; engine guesses stay in the internal notes', async () => {
+    const { runAssessment } = require('../services/assessmentEngine/pipeline');
+    const { loadConfig } = require('../services/assessmentEngine/config');
+    const q = require('../services/businessBeta/blueprint/questionnaire');
+    const draftOf = (answers) => { const read = q.readQuestionnaire(answers); assert.deepEqual(read.errors, {}); return doc.fromEngine(runAssessment(q.engineInput(read.intake, 'BA-TEST'), { config: loadConfig({}) }), read.intake); };
+    const own = { company_name: 'Fictional Civic Desk', business: 'IT services', customers: 'Public offices', industry: 'saas', people: '100', region: 'EU', goals: 'Accept work requests in one place', technical: 'engineering', w1_type: 'other', w1_description: 'An intake form for work requests', w1_example: 'Last week three requests arrived on paper and one was lost for two days.', w1_frequency: 'daily', w1_hours: '20', w1_hours_basis: 'total', w1_hourly_cost: '30', email: 'a@example.test' };
+    const custom = draftOf(own);
+    const customer = doc.SECTIONS.map(([name]) => custom[name]).join('\n');
+    assert.ok(!/stripe|corpusiq|github|repository|wiki|saas business/i.test(customer), 'nothing the customer did not mention');
+    assert.match(custom.opportunities, /1\. An intake form for work requests[\s\S]*Last week three requests[\s\S]*about 20 hours a week \(about 87 a month\)/);
+    assert.match(custom.investment, /\$2,600 a month/, '20 h a week × $30 × 52 / 12');
+    assert.match(custom.internal_notes, /left out: .*plan/i);
+    assert.equal(doc.problems(custom).length, doc.SECTIONS.length, 'nothing the engine did not assess can be approved unwritten');
+    // Two tasks of one kind: the engine reads the first, and the second still reaches the founder.
+    const twice = draftOf({ ...PINECREST, w2_type: 'supplier-bills', w2_description: 'Chasing missing bills by phone' });
+    assert.match(twice.opportunities, /1\. [\s\S]*2\. Chasing missing bills by phone/);
+    // A task the engine knows keeps its analysis and its stored sources.
+    const known = draftOf(PINECREST);
+    assert.match(known.stack_and_tools, /\| Path \| Status \| Why \|/);
+    assert.match(known.sources_and_unknowns, /https:/);
+  });
+
+  await test('the AI draft: off by default, sends no identity, keeps invented claims from approval, and never replaces the founder', async () => {
+    const ai = require('../services/businessBeta/blueprint/aiDraft');
+    const AI_ON = { ...ON, BUSINESS_BLUEPRINT_AI: ai.MODEL, ASSESSMENT_ALLOW_MODEL_SPEND: '1', OPENAI_API_KEY: 'test-only' };
+    for (const env of [ON, { ...AI_ON, BUSINESS_BLUEPRINT_AI: '1' }, { ...AI_ON, ASSESSMENT_ALLOW_MODEL_SPEND: '' }, { ...AI_ON, OPENAI_API_KEY: '' }]) assert.equal(ai.enabled(env), false);
+    const long = 'Task 1: put one shared form in front of every request, and have one person read it each morning.';
+    const answer = { opportunities: `${long}\nThis saves 40% of the time.`, stack_and_tools: `${long}\nThe tool costs $12 a month, see https://vendor.example/pricing.`, roadmap: `Days 1–30\n- ${long}\nDays 31–60\n- Review it.\nDays 61–90\n- Decide.`, playbooks: `${long}\nIt takes 10 hours a week today, and would take 3 hours a week. [[FOUNDER: x]]`, decision: 'Start with one shared form for Task 1.\nIt is where requests get lost.\nDo not buy software yet.', readiness: long, setup_effort: `${long} About two days, a rough estimate.`, targets: `- ${long}` };
+    const calls = []; let mode = 'ok'; let release = null;
+    const aiFetch = async (url, options) => {
+      calls.push({ url, body: options.body, headers: options.headers });
+      if (mode === 'hold') await new Promise((resolve) => { release = resolve; });
+      if (mode === 'down') return { ok: false, status: 503, json: async () => ({ error: { message: 'secret provider text' } }) };
+      return { ok: true, status: 200, json: async () => ({ model: ai.MODEL, usage: { prompt_tokens: 1200, completion_tokens: 800 }, choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(answer) } }] }) };
+    };
+    const aiDb = await freshDb();
+    const setup = await startApp({ db: aiDb, env: AI_ON, box: mailbox(), aiFetch });
+    const order = async (answers) => {
+      const c = client(setup.base);
+      const page = await c.get(PATH);
+      const notice = field(page.text, 'ai_notice');
+      const { res } = await buy(c, { ...answers, ...(answers.ai_notice === '' ? {} : { ai_notice: notice }) });
+      await payBySimulatedCheckout(c, res.headers.location);
+      return { page, notice, ref: (await get(aiDb, 'SELECT reference FROM business_blueprint_orders ORDER BY id DESC LIMIT 1')).reference };
+    };
+    const rowOf = (ref) => get(aiDb, 'SELECT * FROM business_blueprint_ai_drafts WHERE reference = ?', [ref]);
+
+    const first = await order(HARBOR);
+    assert.equal(first.notice, ai.NOTICE);
+    assert.match(first.page.text, /your answers go to OpenAI/);
+    assert.ok(await waitFor(async () => (await rowOf(first.ref))?.state === 'complete'));
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://api.openai.com/v1/chat/completions');
+    for (const secret of [HARBOR.email, HARBOR.company_name, first.ref, 'example.test']) assert.ok(!calls[0].body.includes(secret), `not sent: ${secret}`);
+    assert.equal(JSON.parse(calls[0].body).store, false);
+
+    const draft = JSON.parse((await rowOf(first.ref)).content_json);
+    for (const [name, claim] of [['opportunities', 'saves 40%'], ['stack_and_tools', '$12 a month'], ['playbooks', '3 hours a week']]) assert.match(draft[name], new RegExp(`\\[\\[FOUNDER: the AI wrote something here that needs a source[^\\]]*${claim.replace('$', '\\$')}`), `${name}: flagged`);
+    assert.match(draft.investment, /\$1,213/, 'the figures stay the engine\'s');
+    assert.match(draft.executive_summary, /Do not buy software yet\.$/);
+    assert.ok(!doc.MARKER.test(draft.executive_summary + draft.readiness + draft.investment + draft.roadmap), 'clean sections are complete');
+    assert.match(draft.sources_and_unknowns, /\[\[FOUNDER: the AI looked nothing up/);
+
+    const boss = client(setup.base, { user: 'founder' });
+    const url = `${BASE}/${first.ref}`;
+    const page = await boss.get(url);
+    assert.match(page.text, /ready for your review/);
+    const csrf = csrfOf(page.text);
+    await boss.post(url, { _csrf: csrf, do: 'accept' });
+    assert.match((await boss.get(url)).text, /An AI wrote this first draft/);
+    const send = (content) => ({ ...Object.fromEntries(doc.SECTIONS.map(([name]) => [name, content[name]])), internal_notes: '' });
+    await boss.post(url, { _csrf: csrf, do: 'save', based_on: '', ...send(draft) });
+    const v1 = field((await boss.get(url)).text, 'version');
+    assert.match((await boss.post(url, { _csrf: csrf, do: 'approve', version: v1, read_all: 'yes' })).text, /Not ready to approve yet/);
+    await boss.post(url, { _csrf: csrf, do: 'save', based_on: v1, ...send(finished(draft, 'Checked')) });
+    const v2 = field((await boss.get(url)).text, 'version');
+    const unread = await boss.post(url, { _csrf: csrf, do: 'approve', version: v2 });
+    assert.equal(unread.status, 409); assert.match(unread.text, /read and checked every section/);
+    assert.equal((await boss.post(url, { _csrf: csrf, do: 'approve', version: v2, read_all: 'yes' })).status, 303);
+    assert.equal((await boss.post(url, { _csrf: csrf, do: 'ai_draft' })).status, 409, 'a finished draft is not bought again');
+    assert.equal(calls.length, 1);
+
+    // An order from a page without the notice is never sent.
+    const quiet = await order({ ...PINECREST, ai_notice: '' });
+    assert.ok(await waitFor(async () => (await get(aiDb, 'SELECT engine_status FROM business_blueprint_orders WHERE reference = ?', [quiet.ref])).engine_status === 'complete'));
+    assert.deepEqual(await ai.writeDraft(aiDb, quiet.ref, { env: AI_ON, fetchImpl: aiFetch }), { status: 'skipped' });
+    assert.match((await boss.get(`${BASE}/${quiet.ref}`)).text, /before customers were told about AI drafts/);
+    assert.equal(calls.length, 1);
+
+    // A provider failure keeps the engine draft, says why without the provider's text, and stops after three tries.
+    mode = 'down';
+    const broken = await order(TWO_OAKS);
+    assert.ok(await waitFor(async () => (await rowOf(broken.ref))?.state === 'failed'));
+    const failed = await boss.get(`${BASE}/${broken.ref}`);
+    assert.match(failed.text, /status 503/); assert.ok(!/secret provider text/.test(failed.text)); assert.match(failed.text, /Try the AI draft again/);
+    for (let i = 0; i < 4; i += 1) await ai.writeDraft(aiDb, broken.ref, { env: AI_ON, fetchImpl: aiFetch });
+    assert.equal((await rowOf(broken.ref)).attempts, ai.MAX_ATTEMPTS);
+    assert.equal(calls.length, 1 + ai.MAX_ATTEMPTS);
+
+    // Two callers at once pay once, and an order deleted while the AI is writing keeps nothing.
+    mode = 'hold';
+    await run(aiDb, 'DELETE FROM business_blueprint_ai_drafts WHERE reference = ?', [broken.ref]);
+    const before = calls.length;
+    const both = [ai.writeDraft(aiDb, broken.ref, { env: AI_ON, fetchImpl: aiFetch }), ai.writeDraft(aiDb, broken.ref, { env: AI_ON, fetchImpl: aiFetch })];
+    assert.ok(await waitFor(() => release)); await require('../services/businessBeta/retention').deleteRequest(aiDb, broken.ref, { reason: 'customer_request', by: 'test' });
+    release(); await Promise.all(both);
+    assert.equal(calls.length, before + 1);
+    assert.equal(await rowOf(broken.ref), null);
+    await setup.close();
   });
 
   let founder;

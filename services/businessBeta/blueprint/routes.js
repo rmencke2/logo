@@ -47,6 +47,9 @@ async function afterPaymentEvent(db, result, deps = {}) {
       const draft = await require('./generate').generateDraft(db, result.reference, { now: deps.now, runner: deps.engineRunner });
       const extra = draft.status === 'complete' ? `The engine draft is ready.${result.outcome === 'paid_late' ? ' It was paid after its reservation ran out, so it may be over your capacity.' : ''}` : 'The engine draft failed. Open the order to run it again or write the Blueprint yourself.';
       await sendAlert(db, { reference: result.reference, kind: 'blueprint_paid', extra }, opts);
+      // Up to two minutes, so nothing waits for it. The founder's page shows how it went and can start it again.
+      const ai = require('./aiDraft');
+      if (ai.enabled(opts.env)) ai.writeDraft(db, result.reference, { env: opts.env, now: deps.now, fetchImpl: deps.aiFetch }).catch(() => console.error('blueprint AI draft failed'));
     } else {
       await sendAlert(db, { reference: result.reference, kind: result.alert, extra: result.detail || '' }, opts);
     }
@@ -70,7 +73,7 @@ function registerBlueprintRoutes(app, deps = {}) {
     res.status(status).render(view, {
       title: 'AI Business Blueprint: where could AI and automation create the most value in your business? — Influzer.ai',
       cspNonce: res.locals.cspNonce || '', csrfToken: ensureCsrfToken(req) || '', path: PATH, honeypot: HONEYPOT, offer: OFFER, q,
-      values: {}, errors: {}, notice: '', idempotencyKey: newKey(), simulated: simulatedPayments(env), ...model, indexable,
+      values: {}, errors: {}, notice: '', idempotencyKey: newKey(), simulated: simulatedPayments(env), aiNotice: require('./aiDraft').enabled(env) ? require('./aiDraft').NOTICE : '', ...model, indexable,
     });
   }
   const notFound = (res) => res.status(404).type('text/plain').send('Not found');
@@ -109,6 +112,8 @@ function registerBlueprintRoutes(app, deps = {}) {
     if (String(body[HONEYPOT] || '').trim()) return render(req, res, 400, { state: 'form', notice: 'This request could not be sent.' });
     for (const [name, value] of Object.entries(body)) if (typeof value !== 'string' && !['forbidden', 'tools'].includes(name)) return back(400, { notice: 'This request could not be read. Nothing was stored.' });
     const read = q.readQuestionnaire(body);
+    // Only answers given on a page that named the AI provider may be sent to it (aiDraft.js).
+    if (require('./aiDraft').enabled(env) && body.ai_notice === require('./aiDraft').NOTICE) read.intake.ai_notice = body.ai_notice;
     if (body.action === 'edit') return back(200, {});
     if (!read.ok) return back(422, { errors: read.errors, notice: 'Please check the highlighted answers.' });
     const check = q.readiness(read.intake);

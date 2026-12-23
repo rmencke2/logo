@@ -142,6 +142,7 @@ Found while preparing the $49 launch. The simulated checkout could not show the 
 | Stripe's local-currency pricing could make a payment differ from 4900 usd | Turned off for each checkout session. A tax-exclusive price would have the same effect, so the price must include any tax |
 | The private link vanished on the refresh the page asks for | Shown until the payment is confirmed |
 | No refund terms at the point of sale | The review page links to the site's terms, whose section 6 covers refunds |
+| Found with the founder's own purchase: for a task outside the researched patterns, the draft was filled with tasks guessed from the industry (Stripe refunds, GitHub, a wiki) and the customer's own task was a footnote. A second task of the same kind was dropped | The draft covers only described work, every described task has its own entry, and guesses are listed in the internal notes. Tested |
 
 An independent agent reviewed these corrections and found no blockers. Its findings, all fixed:
 
@@ -155,3 +156,15 @@ An independent agent reviewed these corrections and found no blockers. Its findi
 | Found in the 23 December test-mode rehearsal: with the payment event late, the order page sold the same order again and the card was charged twice | An earlier checkout must be closed before a new one opens. If Stripe says it was already paid, the customer sees that the payment is being confirmed. Two tabs opening a checkout at once leave one payable. Tested |
 
 Not proven by any test here: that Stripe accepts the request, and the live endpoint's secret, events and key permissions. The rehearsal and the founder's own purchase cover those.
+
+## 10. AI-written drafts, reviewed by the founder (23 December 2026)
+
+The owner chose "AI drafts, I review". Built and tested with a stand-in provider only. **Off, and never run against the real provider.**
+
+- `blueprint/aiDraft.js`: one request to OpenAI per paid order, after the engine draft. The model writes the advice; labor math, readiness scores and sources stay the engine's. The request shape, model and data limits come from `product/blueprint-fulfillment`. That branch's automatic sending was not brought over, because the offer promises a person's review.
+- **Switch:** `BUSINESS_BLUEPRINT_AI` set to exactly `gpt-5.4-mini-2026-03-17`, with `ASSESSMENT_ALLOW_MODEL_SPEND=1` and `OPENAI_API_KEY` (or `ASSESSMENT_MODEL_API_KEY`). Any one missing keeps it off. Rollback: unset it.
+- **Limits:** at most 3 requests per order, 9,000 output tokens and two minutes each. Never repeated once a draft exists.
+- **Privacy:** the questionnaire and the privacy page name OpenAI only while the switch is on. Only orders placed from a page with that notice are sent. Email, business name and reference are not sent.
+- **Checks:** a line with a price, percentage, link, address or weekly hours the customer never gave becomes a `[[FOUNDER: …]]` note, which blocks approval. The sources section always keeps one. Approving also needs a tick that every section was read. These checks cannot prove advice right; the founder's reading does that.
+- **Storage:** migration `006_blueprint_ai_drafts.sql`, one new table. Deleted with the order's answers.
+- **Before turning it on:** run `node scripts/try-blueprint-ai.js <new folder>` (three made-up businesses, three paid calls), judge the drafts, and confirm data sharing for training is off in the OpenAI account. This is not a premium report in the sense of `MASTER_PRODUCT_SPEC.md`: `verify-assessment-release.js` still exits 1.
