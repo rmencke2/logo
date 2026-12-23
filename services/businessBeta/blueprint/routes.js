@@ -4,6 +4,7 @@
 // every handler passes to the free request routes, which are unchanged.
 //
 //   GET  /business-assessment                              the offer, the price and the questionnaire
+//   GET  /business-assessment/examples                     four made-up examples of a filled-in form
 //   POST /business-assessment          action=review       checks the answers and shows them back with the free preview
 //                                      action=edit         returns to the questionnaire with the answers kept
 //                                      action=buy          checks scope, sufficiency and a free place, stores the order,
@@ -99,6 +100,11 @@ function registerBlueprintRoutes(app, deps = {}) {
       const shown = state.paused ? 'paused' : state.accepting ? 'form' : 'full';
       return render(req, res, 200, { state: shown, indexable: shown === 'form' });
     } catch { console.error('blueprint page failed'); return render(req, res, 503, { state: 'unavailable' }); }
+  });
+
+  app.get(`${PATH}/examples`, (req, res, next) => {
+    if (!on()) return next();
+    return res.render('business-blueprint-examples', { path: PATH, cspNonce: res.locals.cspNonce || '', offer: OFFER, examples: require('./formExamples') });
   });
 
   const limited = (req, res, next) => (on() ? limiter(req, res, next) : next()); // the free routes keep their own limit
