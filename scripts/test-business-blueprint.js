@@ -417,6 +417,8 @@ function pdfIsWellFormed(buffer) {
     assert.match(known.stack_and_tools, /\| Path \| Status \| Why \|/);
     assert.match(known.sources_and_unknowns, /https:/);
     // The customer reads their own words, never the engine's titles, ids or form-completeness scores.
+    const titles = require('../services/assessmentEngine/data/taxonomy.json').opportunities.map((item) => item.title);
+    assert.ok(q.WORKFLOW_TYPES.every(([, name]) => !titles.includes(name)), 'every task choice has a plain name');
     const pottery = draftOf({ ...TWO_OAKS, w1_hourly_cost: '' });
     for (const text of [known, pottery].map((draft) => doc.SECTIONS.map(([name]) => draft[name]).join('\n'))) assert.ok(!/inventory-count|supplier-bills|writing stock from an agent|let a person post them|\d of 3/.test(text));
     assert.match(pottery.investment, /none, so the first step must work without new spending[\s\S]*Task 1: Counting clay and glaze stock\n- Staff time today: about 1 hour a month[\s\S]*because you did not give the hourly cost/);

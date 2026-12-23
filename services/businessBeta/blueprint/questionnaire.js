@@ -29,7 +29,16 @@ const HOURS_BASIS = Object.freeze([['total', 'Hours for the whole team together'
 const DATA = Object.freeze([['organized', 'In one or two systems, fairly tidy'], ['scattered', 'Spread across email, files and apps'], ['paper', 'Mostly on paper or in people\'s heads'], ['unknown', 'Not sure']]);
 const FORBIDDEN = Object.freeze([['auto_send', 'Software must never send messages to customers on its own'], ['auto_refund', 'Software must never issue refunds or change orders'], ['auto_post_ledger', 'Software must never post to the accounts on its own']]);
 // The engine's researched task patterns, plus "other", which the engine cannot analyze and the founder handles.
-const WORKFLOW_TYPES = Object.freeze([...TAXONOMY.opportunities.map((item) => [item.id, item.title, item.function]), ['other', 'Something else (we will read your description)', 'other']]);
+// The engine's own titles are advice in its internal wording, so customers (and the AI) get these plain names.
+const TASK_NAMES = Object.freeze({
+  'supplier-bills': 'Entering supplier bills', 'document-filing': 'Filing documents', 'client-email-draft': 'Writing emails to clients',
+  'order-status': 'Answering order-status questions', 'marketing-mail': 'Sending marketing emails', 'support-drafts': 'Answering customer support questions',
+  'sales-notes': 'Writing sales notes in a CRM', 'billing-lookup': 'Looking up plans and billing', 'knowledge-search': 'Finding internal information',
+  'code-read': 'Looking things up in code', 'appointment-faq': 'Answering appointment questions', 'contract-review': 'Checking contracts',
+  'shipment-status': 'Checking shipment status', 'campaign-copy': 'Writing campaign copy', 'inventory-count': 'Counting stock',
+  'student-faq': 'Answering student questions', 'donor-receipts': 'Preparing donor receipts',
+});
+const WORKFLOW_TYPES = Object.freeze([...TAXONOMY.opportunities.map((item) => [item.id, TASK_NAMES[item.id] || item.title, item.function]), ['other', 'Something else (we will read your description)', 'other']]);
 // Tools the engine has stored evidence for. Anything else is typed in and kept by name.
 const KNOWN_TOOLS = Object.freeze([
   ['quickbooks', 'QuickBooks'], ['xero', 'Xero'], ['gmail', 'Gmail or Google Workspace'], ['google-drive', 'Google Drive'], ['shopify', 'Shopify'],
