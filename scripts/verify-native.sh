@@ -97,5 +97,6 @@ node scripts/test-business-beta-prelaunch.js
 node scripts/test-business-beta-retention.js
 node scripts/test-business-assessment-founder.js
 node scripts/test-business-blueprint.js
+bash scripts/test-watchdog-deploy-pause.sh
 
 echo "verify-native ok"
