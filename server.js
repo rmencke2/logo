@@ -39,6 +39,10 @@ const { registerCommercialWebhook } = require('./services/commercialRoutes');
 registerHealthRoutes(app);
 // Webhook must see the raw body, so it is registered before the JSON parser in core.
 registerCommercialWebhook(app);
+// Everything registered below waits until startup is finished.
+const { createStartupGate, warmDirectoryData } = require('./services/startupGate');
+const startupGate = createStartupGate();
+app.use(startupGate.middleware);
 
 // Initialize all services
 (async () => {
@@ -154,6 +158,8 @@ registerCommercialWebhook(app);
       res.status(500).json({ error: 'Internal Server Error' });
     });
     
+    await warmDirectoryData();
+    startupGate.open();
     console.log('✅ All services initialized');
     const { startWarmHandshakeProbe } = require('./services/mcpHandshakeOverlay');
     startWarmHandshakeProbe().catch((err) => {
