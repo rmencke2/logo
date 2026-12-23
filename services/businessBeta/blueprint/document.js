@@ -8,7 +8,7 @@
 // customer unwritten. Every founder version is stored, and changedFields() shows what the founder changed from the engine.
 const crypto = require('crypto');
 const { OFFER } = require('./offer');
-const { INDUSTRIES, REGIONS, FREQUENCIES, teamHours } = require('./questionnaire');
+const { INDUSTRIES, REGIONS, FREQUENCIES, TECHNICAL, DATA, FORBIDDEN, teamHours, readiness } = require('./questionnaire');
 
 const KIND = 'blueprint';
 const SECTIONS = Object.freeze([
@@ -62,7 +62,6 @@ const lines = (items) => items.filter(Boolean).join('\n');
 function fromEngine(job, intake) {
   const report = job.report;
   const byId = (list, id) => (list || []).find((item) => item.opportunity_id === id || item.id === id);
-  const hoursOf = (id) => (report.profile.workflows.find((workflow) => workflow.id === id) || {}).hours_per_week ?? null;
   const poolsOf = (id) => (byId(report.finance, id) || {}).pools || [];
   const shortlisted = report.opportunities.filter((item) => report.priority_ids.includes(item.id));
   const priority = shortlisted.filter((item) => item.kind === 'confirmed');
@@ -73,17 +72,30 @@ function fromEngine(job, intake) {
   const label = (options, key) => (options.find(([value]) => value === key) || [null, key])[1];
   const monthly = (hours) => Math.round(hours * 52 / 12);
   const valueOf = (workflow) => (teamHours(workflow) != null && workflow.hourly_cost_usd != null ? teamHours(workflow) * workflow.hourly_cost_usd * 52 / 12 : null);
+  const often = (workflow) => ['daily', 'weekly'].includes(workflow.frequency);
+  // The customer's own words and number for a task. The engine's titles are internal wording.
+  const taskOf = (item) => intake.workflows.find((workflow) => workflow.type === item.id);
+  const named = (workflow) => `Task ${intake.workflows.indexOf(workflow) + 1}: ${workflow.description}`;
+  const count = (hours) => `${hours} hour${hours === 1 ? '' : 's'}`;
+  const time = (workflow) => {
+    const hours = teamHours(workflow);
+    if (hours == null) return 'not stated';
+    return often(workflow) || monthly(hours) < 1 ? `about ${count(hours)} a week (about ${monthly(hours)} a month), from your figures` : `about ${count(monthly(hours))} a month, from your figures`;
+  };
+  const valueLine = (workflow) => {
+    if (valueOf(workflow) != null) return `- Value of that time: about ${money(valueOf(workflow))} a month at the hourly cost you gave. This is time value, not cash saved.`;
+    const missing = [workflow.hours == null ? 'the hours' : teamHours(workflow) == null ? 'how many people do it' : '', workflow.hourly_cost_usd == null ? 'the hourly cost' : ''].filter(Boolean).join(' or ');
+    return `- Value of that time: unknown, because you did not give ${missing}`;
+  };
   const blockers = [...new Set((report.blockers || []).filter((blocker) => priority.some((item) => item.id === blocker.id)).map((blocker) => blocker.reason))];
 
   const opportunities = lines([
     ...priority.map((item, index) => {
       const design = byId(report.designs, item.id) || {};
-      const hours = hoursOf(item.id);
       return lines([
-        `${index + 1}. ${item.title}`,
-        `- What you told us: ${item.hypothesis}`,
+        `${index + 1}. ${taskOf(item).description}`,
         design.recommended ? `- Recommended path from the comparison: ${design.recommended.replace(/_/g, ' ')}` : '',
-        hours != null ? `- Time involved: about ${hours} hours a week (about ${Math.round(hours * 52 / 12)} a month), from your figures` : '- Time involved: not stated',
+        `- Time involved: ${time(taskOf(item))}`,
         item.risks && item.risks.length ? `- Risks: ${item.risks.join('; ')}` : '',
         `- Human checkpoint: ${item.human_gate || 'to agree with the team'}`,
         '',
@@ -93,7 +105,7 @@ function fromEngine(job, intake) {
       `${priority.length + index + 1}. ${workflow.description}`,
       workflow.example ? `- The last time it happened: ${workflow.example}` : '',
       `- How often: ${label(FREQUENCIES, workflow.frequency).toLowerCase()}`,
-      teamHours(workflow) != null ? `- Time involved: about ${teamHours(workflow)} hours a week (about ${monthly(teamHours(workflow))} a month), from your figures` : '- Time involved: not stated',
+      `- Time involved: ${time(workflow)}`,
       workflow.system ? `- Where it is done today: ${workflow.system}` : '',
       workflow.handoffs ? `- Where it waits or changes hands: ${workflow.handoffs}` : '',
       workflow.problems ? `- What goes wrong: ${workflow.problems}` : '',
@@ -111,21 +123,21 @@ function fromEngine(job, intake) {
       const research = byId(report.research, item.id) || {};
       const paths = (design.paths || []).map((path) => `| ${String(path.id || '').replace(/_/g, ' ')} | ${String(path.status || '').replace(/_/g, ' ')} | ${String(path.reason || '').replace(/\|/g, '/')} |`);
       const alternatives = (research.vendors || []).slice(0, 5).map((vendor) => `- ${vendor.name}: ${vendor.in_stack ? 'already in your tools' : 'an alternative'}; evidence: ${((vendor.claims || [])[0] || {}).state ? String(vendor.claims[0].state).replace(/_/g, ' ') : 'none stored'}. Price: not verified.`);
-      return lines([`${item.title}`, paths.length ? '| Path | Status | Why |\n| --- | --- | --- |' : '', ...paths, ...alternatives, '']);
+      return lines([named(taskOf(item)), paths.length ? '| Path | Status | Why |\n| --- | --- | --- |' : '', ...paths, ...alternatives, '']);
     }),
-    ...other.map((workflow) => lines([workflow.description, '[[FOUNDER: the realistic ways to do this, including the simplest one, and what each needs]]', ''])),
+    ...other.map((workflow) => lines([named(workflow), '[[FOUNDER: the realistic ways to do this, including the simplest one, and what each needs]]', ''])),
     'No vendor price in this section is verified. Prices must be checked on the vendor\'s own pricing page before any purchase.',
     '[[FOUNDER: name the realistic options for this business and say which to reject and why]]',
   ]);
 
   const finance = lines([
+    intake.budget_monthly_usd == null ? '' : `Your monthly budget for improvements: ${intake.budget_monthly_usd === 0 ? 'none, so the first step must work without new spending' : money(intake.budget_monthly_usd)}`,
     ...priority.map((item) => {
-      const hours = hoursOf(item.id);
       const pool = poolsOf(item.id)[0];
       return lines([
-        `${item.title}`,
-        hours != null ? `- Staff time today: ${hours} hours a week` : '- Staff time today: not stated',
-        pool && pool.weekly_usd != null ? `- Value of that time: about ${money(pool.weekly_usd * 52 / 12)} a month at the hourly cost you gave. This is time value, not cash saved.` : '- Value of that time: unknown, because the hours or the hourly cost were not given',
+        named(taskOf(item)),
+        `- Staff time today: ${time(taskOf(item))}`,
+        valueLine(taskOf(item)),
         pool && pool.scenarios ? `- If 25%, 40% or 55% of the time were freed (planning assumptions, not measurements): ${pool.scenarios.map((scenario) => `${Math.round(scenario.share * 100)}%: ${money(scenario.monthly_usd)} a month`).join('; ')}` : '',
         '- Setup cost: unknown until a path is chosen and priced',
         '- Recurring cost: unknown; no vendor price is verified',
@@ -133,9 +145,9 @@ function fromEngine(job, intake) {
       ]);
     }),
     ...other.map((workflow) => lines([
-      workflow.description,
-      teamHours(workflow) != null ? `- Staff time today: ${teamHours(workflow)} hours a week` : '- Staff time today: not stated',
-      valueOf(workflow) != null ? `- Value of that time: about ${money(valueOf(workflow))} a month at the hourly cost you gave. This is time value, not cash saved.` : '- Value of that time: unknown, because the hours or the hourly cost were not given',
+      named(workflow),
+      `- Staff time today: ${time(workflow)}`,
+      valueLine(workflow),
       '- Setup cost: unknown until a path is chosen and priced',
       '- Recurring cost: unknown; no vendor price is verified',
       '',
@@ -148,7 +160,7 @@ function fromEngine(job, intake) {
   const roadmap = lines([
     'Days 1–30',
     ...priority.slice(0, 1).flatMap((item) => (byId(plans, item.id)?.steps || []).map((step) => `- ${typeof step === 'string' ? step : step.text || step.title}`)),
-    '- Time one normal week of the work before changing anything, so you have a baseline.',
+    intake.workflows.some(often) ? '- Time one normal week of the work before changing anything, so you have a baseline.' : '- Time the work once, the next time it comes round, before changing anything, so you have a baseline.',
     priority.length ? '' : '[[FOUNDER: the first step after the baseline, its owner and the effort]]',
     '',
     'Days 31–60',
@@ -162,41 +174,43 @@ function fromEngine(job, intake) {
     ...priority.map((item) => {
       const plan = byId(plans, item.id) || {};
       return lines([
-        `${item.title}`,
+        named(taskOf(item)),
         ...(plan.steps || []).map((step, index) => `${index + 1}. ${typeof step === 'string' ? step : step.text || step.title}`),
-        plan.prompt ? `Prompt to start from:\n${plan.prompt}` : '',
+        plan.prompt ? `Prompt to start from:\n${plan.prompt.replace(item.title, () => taskOf(item).description.replace(/[.\s]+$/, ''))}` : '',
         `Rule that stays in place: ${item.human_gate || 'a person approves the result'}`,
         '',
       ]);
     }),
-    ...other.map((workflow) => lines([workflow.description, '[[FOUNDER: the steps to put this in place, in order, and who does each one]]', ''])),
+    ...other.map((workflow) => lines([named(workflow), '[[FOUNDER: the steps to put this in place, in order, and who does each one]]', ''])),
     '[[FOUNDER: check every step against this business and remove anything that does not apply]]',
   ]);
 
   const measurement = lines([
-    ...priority.map((item) => `- ${item.title}: hours a week spent on it, measured the same way before and after. Keep the change only if the time falls and errors do not rise.`),
-    ...other.map((workflow) => `- ${workflow.description}: hours a week spent on it, measured the same way before and after.`),
-    '- Stop condition: if the hours have not fallen after four weeks, return to the baseline process.',
+    ...intake.workflows.map((workflow) => `- ${named(workflow).replace(/[.\s]+$/, '')}: hours spent on it ${often(workflow) ? 'each week' : 'each time'}, measured the same way before and after. Keep the change only if the time falls and errors do not rise.`),
+    `- Stop condition: if the hours have not fallen after ${[intake.workflows.some(often) ? 'four weeks' : '', intake.workflows.every(often) ? '' : `${intake.workflows.some(often) ? 'for work that is not weekly, ' : ''}three rounds the new way`].filter(Boolean).join(' (')}${intake.workflows.some(often) && !intake.workflows.every(often) ? ')' : ''}, return to the way you work now.`,
     '[[FOUNDER: set the target number for each measure]]',
   ]);
 
-  const cited = [...new Map((report.research || []).filter((item) => priority.some((entry) => entry.id === item.opportunity_id)).flatMap((item) => (item.vendors || []).flatMap((vendor) => (vendor.claims || []).map((claim) => [claim.url, `- ${vendor.name}: ${claim.url} (${String(claim.state || '').replace(/_/g, ' ')}, retrieved ${String(claim.retrieved_at || 'date unknown').slice(0, 10)})`])))).values()].slice(0, 15);
+  const cited = [...new Map((report.research || []).filter((item) => priority.some((entry) => entry.id === item.opportunity_id)).flatMap((item) => (item.vendors || []).slice(0, 5).flatMap((vendor) => (vendor.claims || []).map((claim) => [claim.url, `- ${vendor.name}: ${claim.url} (${String(claim.state || '').replace(/_/g, ' ')}, retrieved ${String(claim.retrieved_at || 'date unknown').slice(0, 10)})`])))).values()].slice(0, 15);
+  // From the customer's own answers: the engine's gaps and questions use its internal names.
+  const gaps = readiness(intake).unknown.map((gap) => gap[0].toUpperCase() + gap.slice(1));
+  const questions = [
+    ...intake.workflows.flatMap((workflow, index) => [
+      teamHours(workflow) == null ? `How many hours does task ${index + 1} take in total ${often(workflow) ? 'in a normal week' : 'each time'}?` : '',
+      workflow.hourly_cost_usd == null ? `What does an hour cost for the people who do task ${index + 1}? It is needed to put a value on their time.` : '',
+    ]),
+    intake.software_spend_monthly_usd == null && report.profile.stack.length ? 'What do you pay each month for the software you use now?' : '',
+  ].filter(Boolean);
   const sources = lines([
     cited.length ? 'Sources used (with the date each was retrieved):' : 'Sources used:',
     ...cited,
     other.length || !cited.length ? '[[FOUNDER: list the sources you used, with links and dates, or say that none were needed]]' : '',
     '',
     'What we do not know yet:',
-    ...report.profile.gaps.map((gap) => `- ${gap}`),
-    '',
-    'Questions to answer before acting:',
-    // "The software named here" makes no sense when the customer named none.
-    ...report.profile.questions.filter((question) => report.profile.stack.length || !/software named here/.test(question)).map((question) => `- ${question}`),
+    ...(gaps.length ? gaps.map((gap) => `- ${gap}`) : ['- Nothing you left empty changes this advice.']),
+    questions.length ? '\nQuestions to answer before acting:' : '',
+    ...questions.map((question) => `- ${question}`),
   ]);
-
-  const dimensions = Object.entries(report.readiness?.dimensions || {});
-  const scored = dimensions.filter(([, value]) => value != null);
-  const unscored = dimensions.filter(([, value]) => value == null);
 
   return {
     kind: KIND,
@@ -209,8 +223,13 @@ function fromEngine(job, intake) {
       '[[FOUNDER: write the decision in three sentences: what to do first, why, and what not to do yet]]',
     ]),
     readiness: lines([
-      ...scored.map(([name, value]) => `- ${name}: ${value} of 3`),
-      unscored.length ? `- Not assessed (not enough information): ${unscored.map(([name]) => name).join(', ')}` : '',
+      // Facts, not scores: the engine's readiness numbers count which questions were answered.
+      `- Setting up software: ${label(TECHNICAL, intake.technical)}`,
+      `- Software you use: ${report.profile.stack.map((item) => item.name).join(', ') || 'none named'}`,
+      `- Where the information is: ${intake.data ? label(DATA, intake.data) : 'not stated'}`,
+      intake.constraints ? `- Limits you set: ${intake.constraints}` : '',
+      ...intake.forbidden.map((key) => `- Your rule: ${label(FORBIDDEN, key)}`),
+      intake.tried ? `- Already tried: ${intake.tried}` : '',
       ...blockers.map((reason) => `- Blocker: ${reason}`),
       '[[FOUNDER: one paragraph on whether this business is ready to change these processes now]]',
     ]),
