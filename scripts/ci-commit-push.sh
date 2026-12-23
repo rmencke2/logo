@@ -39,8 +39,7 @@ abort_rebase_if_needed() {
   fi
 }
 
-# npm ci / build steps often dirty tracked paths (notably committed node_modules
-# bins). Rebase refuses to start with unstaged changes — discard that noise
+# npm ci / build steps can dirty tracked paths. Rebase refuses to start with unstaged changes — discard that noise
 # after our payload commit so push retries can proceed.
 clean_working_tree_for_rebase() {
   if [[ -z "$(git status --porcelain)" ]]; then
