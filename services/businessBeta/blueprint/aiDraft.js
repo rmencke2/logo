@@ -10,12 +10,12 @@
 // Off unless all three are set. The privacy page and the questionnaire name OpenAI only while it is on, and only orders
 // placed with that notice on the page are ever sent (intake.ai_notice). The customer's email address, business name and
 // order reference are not sent. Labor math, readiness scores and sources stay the engine's.
-const { run, get } = require('../db');
+const { run, get, transaction } = require('../db');
 const { FIELDS } = require('./document');
 const { FREQUENCIES, FORBIDDEN, KNOWN_TOOLS, WORKFLOW_TYPES, REGIONS, INDUSTRIES, TECHNICAL, DATA, teamHours } = require('./questionnaire');
 
 const MODEL = 'gpt-5.4-mini-2026-03-17';
-const PROMPT_VERSION = 'blueprint-founder-draft-1';
+const PROMPT_VERSION = 'blueprint-founder-draft-2';
 const NOTICE = 'openai-1';
 const MAX_ATTEMPTS = 3;
 const TIMEOUT_MS = 120000;
@@ -39,7 +39,7 @@ Prefer the simplest thing that works: a changed process, a shared form or the to
 Respect their technical ability, constraints, budget and region. Never propose anything on their "never" list; keep those steps with a person.
 
 Never state a price, a currency amount, a percentage, a saving, a statistic, a link or an email address. Never claim that a named product has a feature, a certification or an integration. You may name a well-known product as a candidate, always with the exact thing to check on its own site first.
-Hours in the data are per week. Use only the hours given. Estimates of setup effort are yours: call them rough estimates.
+Hours in the data are per week. Use only the hours given, and give no other time per day, week or month, not even for a task you suggest. Estimates of setup effort are yours: call them rough estimates.
 Give no legal, medical, tax or investment advice.
 
 Fields:
@@ -58,14 +58,25 @@ const enabled = (env = process.env) => String(env.BUSINESS_BLUEPRINT_AI || '').t
 const label = (options, key) => (options.find(([value]) => value === key) || [null, key])[1];
 const refuse = (code, message) => Object.assign(new Error(message), { code });
 
+// The business name as given, without its legal form, and as a web address. A short single word is matched only as written,
+// so a business called "Ink" does not change "ink" in the answers. A name written some other way is not caught: the form asks
+// customers to leave it out.
+const LEGAL = /[\s,]+(?:ltd|limited|llc|llp|inc|incorporated|corp|corporation|co|company|plc|gmbh|ag|kg|ab|aps|a\/s|as|oy|b\.?v|n\.?v|s\.?r\.?l|s\.?p\.?a|s\.?a\.?s?|sarl)\.?$/i;
+function namePatterns(value) {
+  const full = String(value || '').trim();
+  const short = full.replace(LEGAL, '').trim();
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&').replace(/\s+/g, '\\s+');
+  const patterns = [];
+  const squashed = short.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  if (squashed.length > 2) patterns.push(new RegExp(`(?:https?:\\/\\/)?(?:[a-z0-9-]+\\.)*${[...squashed].map(escape).join('-?')}(?:\\.[a-z]{2,})+(?:\\/\\S*)?`, 'giu'));
+  for (const name of new Set([full, short])) if (name.length > 1) patterns.push(new RegExp(`(?<![\\p{L}\\p{N}])${escape(name)}(?![\\p{L}\\p{N}])`, /\s/.test(name) || name.length > 5 ? 'giu' : 'gu'));
+  return patterns;
+}
+
 // What the model is told. No email address, business name or reference.
 function modelInput(intake) {
-  const name = String(intake.company_name || '').trim();
-  const hide = (value) => {
-    let out = String(value || '').replace(/[^\s"@]+@[^\s"@]+/g, '[removed]');
-    if (name.length > 2) out = out.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), 'the business');
-    return out || null;
-  };
+  const hidden = namePatterns(intake.company_name);
+  const hide = (value) => hidden.reduce((out, pattern) => out.replace(pattern, 'the business'), String(value || '').replace(/[^\s"@]+@[^\s"@]+/g, '[removed]')) || null;
   return {
     sells: hide(intake.business), customers: hide(intake.customers), industry: label(INDUSTRIES, intake.industry), people: intake.people, region: label(REGIONS, intake.region),
     goal: hide(intake.goals), constraints: hide(intake.constraints), never: intake.forbidden.map((key) => label(FORBIDDEN, key)),
@@ -106,23 +117,47 @@ async function ask(intake, env, fetchImpl = globalThis.fetch) {
 
 // ---------- From the model's answer to the founder's editor ----------
 const MARKERS = /\[\[FOUNDER:[^\]]*\]\]/g;
-const plain = (value) => String(value).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\[\[/g, '(').replace(/\]\]/g, ')').replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
-const UNSUPPORTED = /https?:|www\.|\S@\S|[$€£¥]\s*\d|\b(?:USD|EUR|GBP|dollars?|euros?)\b|\d\s*(?:%|per ?cent\b)/i;
-const WEEKLY = /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\s*(?:\w+\s+)?(?:a|per|\/|each|every)\s*(?:day|week|month)/gi;
+const plain = (value) => String(value).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/\[\[/g, '(').replace(/\]\]/g, ')').replace(/\*\*/g, '').replace(/^#+\s*/gm, '')
+  // Characters the PDF fonts do not have.
+  .replace(/[\u2010\u2011\u2212]/g, '-').replace(/[\u2000-\u200a\u202f]/g, ' ').replace(/[\u200b-\u200d\u2060\ufeff]/g, '').replace(/[→⇒➜]/g, '->').replace(/≤/g, 'at most ').replace(/≥/g, 'at least ').trim();
+const NUMBER = '(?:\\d+(?:[.,]\\d+)?|half an?|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|(?:a |one )?hundred)';
+const UNSUPPORTED = [
+  /https?:|www\.|\S@\S|(?<![\w.])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|ai|app|dev|co|eu|uk|de|dk|se|no|fi|nl|be|fr|it|es|ie|ch|at|pl|us|ca|au|info|biz|cloud|tech|shop|store)(?![\w-])/i,
+  /[$€£¥]|\b(?:USD|EUR|GBP|CHF|CAD|AUD|NZD|JPY|SEK|NOK|DKK|PLN|dollars?|euros?|bucks|quid|francs?|kron(?:a|or|er)|pence)\b/i,
+  new RegExp(`\\b${NUMBER}\\s*(?:pounds|cents)\\b`, 'i'),
+  /%|\bper\s?cent\b|\bpercentage\b/i,
+  /\b(?:cut|reduc|sav|drop|fall|lower|shrink|increas|grow|improv|rais)\w*\b[^.]{0,60}\b(?:half|thirds?|quarters?)\b|\bhalv(?:e|es|ed|ing)\b|\b(?:twice|\d+ times) (?:as|the|faster|quicker|more|fewer|less)\b|\b\d+(?:\.\d+)?x\b/i,
+];
+const DURATION = new RegExp(`(?<![\\w.])(${NUMBER})(?:\\s*(?:-|–|to|or)\\s*(${NUMBER}))?[\\s-]*(hours?|hrs?|h|minutes?|mins?)\\b`, 'gi');
+const PERIOD = /\b(?:(?:a|an|per|each|every|the)\s+|\/\s*)?(day|week|month|year|daily|weekly|monthly|yearly|annually)\b|\/\s*(day|week|month|year)\b/gi;
+const PERIODS = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year', annually: 'year' };
 
-// A line with a price, a percentage, a link, an address, or weekly hours the customer never gave, becomes a note to the
-// founder. Approval is refused while any note remains, so no such claim can pass unread.
-function checkLines(value, hours) {
+// Hours or minutes tied to a day, week or month, where the customer never gave that figure for that period.
+function inventedHours(line, given) {
+  return line.split(/(?<=[.!?;])\s+/).some((sentence) => {
+    const periods = [...sentence.matchAll(PERIOD)].map((match) => ({ at: match.index, name: (match[1] || match[2]).toLowerCase() }));
+    if (!periods.length) return false;
+    return [...sentence.matchAll(DURATION)].some((match) => {
+      const period = periods.find((item) => item.at >= match.index) || periods[periods.length - 1];
+      const known = given[PERIODS[period.name] || period.name] || [];
+      return !/^h/i.test(match[3]) || [match[1], match[2]].filter(Boolean).some((value) => !known.includes(Number(value.replace(',', '.'))));
+    });
+  });
+}
+
+// A line with a price, a percentage, a link, an address, or regular hours the customer never gave becomes a note to the
+// founder. Approval is refused while any note remains. This catches common forms, not every one: the founder reads it all.
+function checkLines(value, given) {
   return plain(value).split('\n').map((line) => {
-    const invented = [...line.matchAll(WEEKLY)].some((match) => !hours.has(Number(match[1])));
-    if (!UNSUPPORTED.test(line) && !invented) return line;
+    if (!UNSUPPORTED.some((pattern) => pattern.test(line)) && !inventedHours(line, given)) return line;
     return `[[FOUNDER: the AI wrote something here that needs a source. Correct it or delete it: ${line.replace(/[[\]]/g, '').trim()}]]`;
   }).join('\n');
 }
 
 function merge(base, answer, intake) {
-  const hours = new Set(intake.workflows.flatMap((task) => { const total = teamHours(task); return [total, task.hours, total == null ? null : Math.round(total * 52 / 12)]; }).filter((value) => value != null));
-  const read = (key) => (typeof answer?.[key] === 'string' && plain(answer[key]).length >= 40 ? checkLines(answer[key], hours) : null);
+  const totals = intake.workflows.map(teamHours);
+  const given = { week: [...totals, ...intake.workflows.map((task) => task.hours)].filter((value) => value != null), month: totals.filter((value) => value != null).map((value) => Math.round(value * 52 / 12)) };
+  const read = (key) => (typeof answer?.[key] === 'string' && plain(answer[key]).length >= 40 ? checkLines(answer[key], given) : null);
   const draft = { ...base };
   let written = 0;
   const fit = (name, value) => { if (value.length <= FIELDS[name]) { draft[name] = value; written += 1; } };
@@ -163,22 +198,28 @@ async function status(db, order, { env = process.env, now } = {}) {
 // Writes the draft once. The row is claimed before the request, so two callers never pay for the same order twice.
 async function writeDraft(db, reference, { env = process.env, now, fetchImpl } = {}) {
   const clock = () => (now ? now() : Date.now());
-  const order = await get(db, 'SELECT * FROM business_blueprint_orders WHERE reference = ?', [reference]);
-  if (!(await status(db, order, { env, now })).can_start) return { status: 'skipped' };
   const at = clock();
-  const claimed = await run(db, `INSERT INTO business_blueprint_ai_drafts (reference, state, started_at, model, prompt_version) VALUES (?, 'running', ?, ?, ?)
-    ON CONFLICT(reference) DO UPDATE SET state = 'running', attempts = attempts + 1, started_at = excluded.started_at, finished_at = NULL, error = NULL, model = excluded.model, prompt_version = excluded.prompt_version
-    WHERE attempts < ? AND (state = 'failed' OR (state = 'running' AND started_at < ?))`, [reference, new Date(at).toISOString(), MODEL, PROMPT_VERSION, MAX_ATTEMPTS, new Date(at - STALE_MS).toISOString()]);
-  if (!claimed.changes) return { status: 'skipped' };
+  // Claiming and finishing each run in a transaction of their own, never held across the request. A plain write could
+  // join another caller's transaction on this shared connection and be undone with it, and the order paid for again.
+  // The order is read inside the claim, so one deleted a moment earlier is never sent.
+  const order = await transaction(db, async () => {
+    const current = await get(db, 'SELECT * FROM business_blueprint_orders WHERE reference = ?', [reference]);
+    if (!(await status(db, current, { env, now })).can_start) return null;
+    const claimed = await run(db, `INSERT INTO business_blueprint_ai_drafts (reference, state, started_at, model, prompt_version) VALUES (?, 'running', ?, ?, ?)
+      ON CONFLICT(reference) DO UPDATE SET state = 'running', attempts = attempts + 1, started_at = excluded.started_at, finished_at = NULL, error = NULL, model = excluded.model, prompt_version = excluded.prompt_version
+      WHERE attempts < ? AND (state = 'failed' OR (state = 'running' AND started_at < ?))`, [reference, new Date(at).toISOString(), MODEL, PROMPT_VERSION, MAX_ATTEMPTS, new Date(at - STALE_MS).toISOString()]);
+    return claimed.changes ? current : null;
+  });
+  if (!order) return { status: 'skipped' };
   const startedAt = new Date(at).toISOString();
   // Only the run that holds the claim may finish it. If the order was deleted meanwhile, the row is gone and nothing is kept.
-  const finish = (set, params) => run(db, `UPDATE business_blueprint_ai_drafts SET ${set}, finished_at = ? WHERE reference = ? AND state = 'running' AND started_at = ?`, [...params, new Date(clock()).toISOString(), reference, startedAt]);
+  const finish = (set, params) => transaction(db, () => run(db, `UPDATE business_blueprint_ai_drafts SET ${set}, finished_at = ? WHERE reference = ? AND state = 'running' AND started_at = ?`, [...params, new Date(clock()).toISOString(), reference, startedAt]));
   try {
     const intake = JSON.parse(order.intake_json);
     const result = await ask(intake, env, fetchImpl);
     const draft = merge(JSON.parse(order.engine_json), result.answer, intake);
-    await finish("state = 'complete', content_json = ?, input_tokens = ?, output_tokens = ?", [JSON.stringify(draft), result.input_tokens, result.output_tokens]);
-    return { status: 'complete' };
+    const saved = await finish("state = 'complete', content_json = ?, input_tokens = ?, output_tokens = ?", [JSON.stringify(draft), result.input_tokens, result.output_tokens]);
+    return { status: saved.changes ? 'complete' : 'discarded' };
   } catch (err) {
     const why = err.code && err.message.length < 120 && !/SQLITE/.test(err.code) ? err.message : 'the draft could not be saved';
     await finish("state = 'failed', error = ?", [why]).catch(() => {});
@@ -187,4 +228,4 @@ async function writeDraft(db, reference, { env = process.env, now, fetchImpl } =
   }
 }
 
-module.exports = { MODEL, PROMPT_VERSION, NOTICE, MAX_ATTEMPTS, enabled, modelInput, ask, merge, status, writeDraft };
+module.exports = { checkLines, MODEL, PROMPT_VERSION, NOTICE, MAX_ATTEMPTS, enabled, modelInput, ask, merge, status, writeDraft };

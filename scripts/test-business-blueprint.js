@@ -473,6 +473,7 @@ function pdfIsWellFormed(buffer) {
     await boss.post(url, { _csrf: csrf, do: 'save', based_on: v1, ...send(finished(draft, 'Checked')) });
     const v2 = field((await boss.get(url)).text, 'version');
     const unread = await boss.post(url, { _csrf: csrf, do: 'approve', version: v2 });
+    await assert.rejects(require('../services/businessBeta/store').approve(aiDb, first.ref, { version: Number(v2), recipient: HARBOR.email, by: 'Founder' }), /--read-all/, 'the command line asks too');
     assert.equal(unread.status, 409); assert.match(unread.text, /read and checked every section/);
     assert.equal((await boss.post(url, { _csrf: csrf, do: 'approve', version: v2, read_all: 'yes' })).status, 303);
     assert.equal((await boss.post(url, { _csrf: csrf, do: 'ai_draft' })).status, 409, 'a finished draft is not bought again');
@@ -494,6 +495,37 @@ function pdfIsWellFormed(buffer) {
     for (let i = 0; i < 4; i += 1) await ai.writeDraft(aiDb, broken.ref, { env: AI_ON, fetchImpl: aiFetch });
     assert.equal((await rowOf(broken.ref)).attempts, ai.MAX_ATTEMPTS);
     assert.equal(calls.length, 1 + ai.MAX_ATTEMPTS);
+
+    // The findings of the independent review.
+    const flagged = (text) => /FOUNDER/.test(ai.checkLines(text, { week: [10, 8], month: [43] }));
+    for (const text of ['It costs 30 €.', 'About 30$.', '20 CHF', '20 bucks', '15 percentage points', 'twenty percent', 'This cuts time by half.', 'See zapier.com/pricing.', '9 hours weekly', '9h a week', 'nine hours a week', '6 hours of work per week', '90 minutes a day', '10 hours a day', 'Every week it takes 6 hours.']) assert.ok(flagged(text), text);
+    for (const text of ['You told us 10 hours a week.', '43 hours a month', 'Setup takes about 6 hours, a rough estimate.', 'Double-check the total each day.', 'Count open requests each week.', 'Days 1–30', 'Export orders.csv every week.']) assert.ok(!flagged(text), text);
+    assert.equal(ai.checkLines('Form → list, ≤ two non\u2011urgent', { week: [] }), 'Form -> list, at most  two non-urgent');
+    const intakeOf = (company, goals) => ai.modelInput({ company_name: company, goals, forbidden: [], tools: [], workflows: [] }).goal;
+    assert.equal(intakeOf('Harbor Lane Goods Ltd', 'Harbor Lane Goods and harborlanegoods.com should grow'), 'the business and the business should grow');
+    assert.equal(intakeOf('JB', 'JB needs jobs'), 'the business needs jobs');
+    assert.equal(intakeOf('Ink', 'We think ink matters at Ink'), 'We think ink matters at the business');
+
+    // A rolled-back transaction on the same connection undoes neither the claim nor the finished draft.
+    const { transaction } = require('../services/businessBeta/db');
+    const rollback = () => transaction(aiDb, async () => { await new Promise((resolve) => setTimeout(resolve, 15)); throw new Error('refused'); }).catch(() => {});
+    mode = 'ok';
+    const paidBefore = calls.length;
+    await run(aiDb, 'DELETE FROM business_blueprint_ai_drafts WHERE reference = ?', [broken.ref]);
+    const undone = rollback();
+    const outcome = ai.writeDraft(aiDb, broken.ref, { env: AI_ON, fetchImpl: async (...args) => { const answered = await aiFetch(...args); rollback(); return answered; } });
+    await undone; assert.deepEqual(await outcome, { status: 'complete' });
+    assert.equal((await rowOf(broken.ref)).state, 'complete');
+    assert.deepEqual(await ai.writeDraft(aiDb, broken.ref, { env: AI_ON, fetchImpl: aiFetch }), { status: 'skipped' });
+    assert.equal(calls.length, paidBefore + 1);
+    // Content removed just before the claim: the order is read again inside it, and nothing is sent.
+    await run(aiDb, 'DELETE FROM business_blueprint_ai_drafts WHERE reference = ?', [broken.ref]);
+    const kept = (await get(aiDb, 'SELECT intake_json FROM business_blueprint_orders WHERE reference = ?', [broken.ref])).intake_json;
+    const removing = transaction(aiDb, () => run(aiDb, 'UPDATE business_blueprint_orders SET intake_json = NULL WHERE reference = ?', [broken.ref]));
+    assert.deepEqual(await ai.writeDraft(aiDb, broken.ref, { env: AI_ON, fetchImpl: aiFetch }), { status: 'skipped' });
+    await removing;
+    assert.equal(await rowOf(broken.ref), null); assert.equal(calls.length, paidBefore + 1);
+    await run(aiDb, 'UPDATE business_blueprint_orders SET intake_json = ? WHERE reference = ?', [kept, broken.ref]);
 
     // Two callers at once pay once, and an order deleted while the AI is writing keeps nothing.
     mode = 'hold';
