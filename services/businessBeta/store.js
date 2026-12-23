@@ -248,7 +248,7 @@ async function requirePaid(db, row) {
 }
 
 // ---------- Approval: bound to one exact version, its content, one recipient, and no open concern ----------
-async function approve(db, ref, { version, recipient, by, now } = {}) {
+async function approve(db, ref, { version, recipient, by, now, readAll = false } = {}) {
   if (!by) throw fail('no_reviewer', 'An approval needs the reviewer\'s name');
   return transaction(db, async () => {
     const row = await byReference(db, ref);
@@ -264,6 +264,7 @@ async function approve(db, ref, { version, recipient, by, now } = {}) {
     const incomplete = draftProblems(JSON.parse(latest.content_json));
     if (incomplete.length) throw fail('bad_draft', `The draft is not complete: ${incomplete.join('; ')}`);
     await requirePaid(db, row);
+    if (!readAll && await get(db, "SELECT 1 FROM business_blueprint_ai_drafts WHERE reference = ? AND state = 'complete'", [row.reference])) throw fail('unread', 'An AI wrote the first draft. Confirm that you have read and checked every section: tick the box, or add --read-all on the command line. Nothing was changed.');
     const done = await run(db, "UPDATE business_beta_requests SET status = 'approved', approved_version = ?, approved_sha256 = ?, approved_recipient = ?, approved_at = ?, approved_by = ? WHERE id = ? AND status = 'accepted'", [latest.version, latest.sha256, row.email, nowIso(now), by, row.id]);
     if (!done.changes) throw fail('bad_state', 'The request changed while it was being approved');
     await event(db, row.id, 'approved', { by, version: latest.version }, now);

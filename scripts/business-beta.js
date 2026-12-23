@@ -27,7 +27,7 @@ const HELP = `Usage: node scripts/business-beta.js --db <file> <command> [...]
   concern <ref> <text> --by <name>         record a concern. It blocks approval until resolved
   resolve <ref> <id> --how <text> --by <name>
   recipient <ref> <email> --by <name>      change the recipient. It withdraws any approval
-  approve <ref> --version <n> --recipient <email> --by <name>
+  approve <ref> --version <n> --recipient <email> --by <name> [--read-all]   --read-all: you read every section of an AI-written draft
   export <ref> --outbox <dir>              prepare the approved note once, as a file. It is NOT sent
   delivered <ref> confirmed|uncertain|not_sent --by <name> [--note <text>]
   response <ref> feedback|followup|conversation|no_response <text> --by <name>
@@ -52,7 +52,7 @@ Retention (90 days after the reply; see docs/assessment/PUBLIC_BETA_RETENTION.md
 function parse(argv) {
   const flags = {}; const rest = [];
   for (let i = 0; i < argv.length; i += 1) {
-    if (['--all', '--create', '--dry-run', '--confirm'].includes(argv[i])) flags[argv[i].slice(2)] = true;
+    if (['--all', '--create', '--dry-run', '--confirm', '--read-all'].includes(argv[i])) flags[argv[i].slice(2)] = true;
     else if (argv[i].startsWith('--')) { flags[argv[i].slice(2)] = argv[i + 1]; i += 1; } else rest.push(argv[i]);
   }
   return { flags, rest };
@@ -144,7 +144,7 @@ async function main(argv, { openDb, out = console.log, now } = {}) {
     case 'concern': await store.addConcern(db, ref, args[1], { by, now }); show('Concern recorded. Approval is blocked until it is resolved.'); return 0;
     case 'resolve': await store.resolveConcern(db, ref, args[1], { by, how: flags.how, now }); show('Concern resolved.'); return 0;
     case 'recipient': await store.setRecipient(db, ref, args[1], { by, now }); show('Recipient changed. Any approval was withdrawn.'); return 0;
-    case 'approve': show(await store.approve(db, ref, { version: Number(flags.version), recipient: flags.recipient, by, now })); return 0;
+    case 'approve': show(await store.approve(db, ref, { version: Number(flags.version), recipient: flags.recipient, by, now, readAll: Boolean(flags['read-all']) })); return 0;
     case 'export': {
       if (!flags.outbox) { out('export needs --outbox <dir>'); return 1; }
       const prepared = await store.prepareDelivery(db, ref, { now });

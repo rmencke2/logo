@@ -283,11 +283,7 @@ function registerBusinessAssessmentAdmin(app, deps = {}) {
         }
         case 'approve': {
           const row = await store.byReference(db, ref);
-          if (isBlueprintIntake(row.intake)) {
-            const order = await get(db, 'SELECT * FROM business_blueprint_orders WHERE request_id = ?', [row.id]);
-            if ((await require('./blueprint/aiDraft').status(db, order, { env, now })).draft && body.read_all !== 'yes') throw Object.assign(new Error('Tick the box to confirm you have read and checked every section. Nothing was changed.'), { code: 'unread' });
-          }
-          await store.approve(db, ref, { version: Number(body.version), recipient: row.email, by: BY, now });
+          await store.approve(db, ref, { version: Number(body.version), recipient: row.email, by: BY, now, readAll: body.read_all === 'yes' });
           await store.prepareDelivery(db, ref, { now });
           break;
         }

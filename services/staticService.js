@@ -1576,7 +1576,8 @@ ${itemsXml}
     const page = legalPages[req.path];
     if (!page) return res.status(404).end();
     if (tryMarkdown(req, res)) return;
-    res.setHeader('Cache-Control', 'public, max-age=3600');
+    // The privacy page follows switches, so no visitor may keep reading an older version of it.
+    res.setHeader('Cache-Control', req.path === '/privacy' ? 'no-cache' : 'public, max-age=3600');
     return res.render(page.view, {
       pageTitle: page.pageTitle,
       metaDescription: page.metaDescription,
