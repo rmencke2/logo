@@ -417,6 +417,14 @@ function pdfIsWellFormed(buffer) {
     await site.close(); await off.close();
   });
 
+  await test('the home page promotion names the price and links to the form and the examples', async () => {
+    const file = path.join(root, 'views/partials/business-assessment-cta.ejs');
+    const app = express(); app.engine('ejs', view.engine);
+    const html = await new Promise((resolve, reject) => app.render(file, { businessBlueprintCta: true }, (err, out) => (err ? reject(err) : resolve(out))));
+    assert.match(html, /\$49 USD, one-time payment/); assert.match(html, /href="\/business-assessment"/); assert.match(html, /href="\/business-assessment\/examples"/);
+    assert.ok(!/\bfree assessment\b/i.test(html));
+  });
+
   await test('the draft covers only the work the customer described; engine guesses stay in the internal notes', async () => {
     const { runAssessment } = require('../services/assessmentEngine/pipeline');
     const { loadConfig } = require('../services/assessmentEngine/config');
