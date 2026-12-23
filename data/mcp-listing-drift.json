@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-15T01:10:25.922Z",
+  "generated_at": "2026-12-21T14:05:20.457Z",
   "note": "Server-card differences for manual remote listings. The catalog was not changed.",
-  "checked": 166,
-  "ok": 10,
-  "no_card": 105,
+  "checked": 175,
+  "ok": 12,
+  "no_card": 109,
   "drift": [
     {
       "slug": "agentseo",
@@ -67,7 +67,6 @@
         "check_mcp_setup",
         "history",
         "seller_self_check",
-        "seller_announce",
         "pin",
         "verify_pin",
         "spec_support",
@@ -150,31 +149,6 @@
       "tools_removed": [],
       "description_differs": false,
       "live_description": ""
-    },
-    {
-      "slug": "sitepatent-directory",
-      "name": "SitePatent Directory",
-      "endpoint": "https://sitepatent.com/api/mcp",
-      "cardUrl": "https://sitepatent.com/.well-known/mcp/server-card.json",
-      "kind": "drift",
-      "price": {
-        "stored": [],
-        "live": [],
-        "changed": false
-      },
-      "tools_changed": [
-        "search_listings",
-        "get_listing",
-        "find_alternatives",
-        "browse_category",
-        "list_categories",
-        "get_trending",
-        "get_site_of_the_day"
-      ],
-      "tools_added": [],
-      "tools_removed": [],
-      "description_differs": true,
-      "live_description": "Read-only MCP server for the SitePatent directory of SaaS, AI and developer tools: search listings, find alternatives to a product, fetch listing profiles, browse categories and read trending leaderboards. Free and anonymous, no API key or authentication required."
     },
     {
       "slug": "product-page-extractor",
@@ -266,6 +240,31 @@
       "tools_removed": [],
       "description_differs": true,
       "live_description": "Pay / review / hold verdict for an invoice payee: cross-checks IBAN, BIC, VAT (+ live VIES) and EIN against each other and the supplier country. Plus single-ID validators. Stateless."
+    },
+    {
+      "slug": "sitepatent-directory",
+      "name": "SitePatent Directory",
+      "endpoint": "https://sitepatent.com/api/mcp",
+      "cardUrl": "https://sitepatent.com/.well-known/mcp/server-card.json",
+      "kind": "drift",
+      "price": {
+        "stored": [],
+        "live": [],
+        "changed": false
+      },
+      "tools_changed": [
+        "search_listings",
+        "get_listing",
+        "find_alternatives",
+        "browse_category",
+        "list_categories",
+        "get_trending",
+        "get_site_of_the_day"
+      ],
+      "tools_added": [],
+      "tools_removed": [],
+      "description_differs": true,
+      "live_description": "Read-only MCP server for the SitePatent directory of SaaS, AI and developer tools: search listings, find alternatives to a product, fetch listing profiles, browse categories and read trending leaderboards. Free and anonymous, no API key or authentication required."
     },
     {
       "slug": "codetrendy-directory",
@@ -1017,6 +1016,22 @@
   ],
   "errors": [
     {
+      "slug": "posthog",
+      "name": "PostHog",
+      "endpoint": "https://mcp.posthog.com/mcp",
+      "cardUrl": "https://mcp.posthog.com/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "HTTP 401"
+    },
+    {
+      "slug": "mailchimp",
+      "name": "Mailchimp",
+      "endpoint": "https://mcp.mailchimp.com/mcp",
+      "cardUrl": "https://mcp.mailchimp.com/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "HTTP 403"
+    },
+    {
       "slug": "connectmachine",
       "name": "ConnectMachine",
       "endpoint": "https://mcp.connectmachine.ai/mcp",
@@ -1041,6 +1056,14 @@
       "error": "Hostname could not be resolved"
     },
     {
+      "slug": "weir",
+      "name": "Weir",
+      "endpoint": "https://api.weirapp.io/mcp",
+      "cardUrl": "https://api.weirapp.io/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "timeout"
+    },
+    {
       "slug": "memeswap-mcp",
       "name": "MemeSwap MCP",
       "endpoint": "https://mcp.memeswap.fun/mcp",
@@ -1057,28 +1080,12 @@
       "error": "bad_card"
     },
     {
-      "slug": "unsora",
-      "name": "Unsora",
-      "endpoint": "https://mcp.tryunsora.com/mcp",
-      "cardUrl": "https://mcp.tryunsora.com/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "timeout"
-    },
-    {
       "slug": "lamdis-exchange",
       "name": "Lamdis Exchange",
       "endpoint": "https://exchange.lamdis.ai/mcp",
       "cardUrl": "https://exchange.lamdis.ai/.well-known/mcp/server-card.json",
       "kind": "error",
       "error": "Hostname could not be resolved"
-    },
-    {
-      "slug": "truth-bear-gauge",
-      "name": "Truth Bear (GAUGE)",
-      "endpoint": "https://www.npmjs.com/package/mcp-gauge-x402",
-      "cardUrl": "https://www.npmjs.com/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "HTTP 403"
     },
     {
       "slug": "melaya",
@@ -1089,12 +1096,28 @@
       "error": "HTTP 503"
     },
     {
+      "slug": "truth-bear-gauge",
+      "name": "Truth Bear (GAUGE)",
+      "endpoint": "https://www.npmjs.com/package/mcp-gauge-x402",
+      "cardUrl": "https://www.npmjs.com/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "HTTP 403"
+    },
+    {
       "slug": "vend-api-merchant",
       "name": "Vend API Merchant",
       "endpoint": "https://extract.paypercall.dev",
       "cardUrl": "https://extract.paypercall.dev/.well-known/mcp/server-card.json",
       "kind": "error",
       "error": "timeout"
+    },
+    {
+      "slug": "agentcloud-ios-simulator",
+      "name": "AgentCloud Hosted iOS Simulator",
+      "endpoint": "https://api.agentcloud.so/mcp",
+      "cardUrl": "https://api.agentcloud.so/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "HTTP 503"
     },
     {
       "slug": "gpt55-x402-model-gateway",
@@ -1161,14 +1184,6 @@
       "error": "HTTP 401"
     },
     {
-      "slug": "google-sheets",
-      "name": "Google Sheets",
-      "endpoint": "https://sheetsmcp.googleapis.com/mcp/v1",
-      "cardUrl": "https://sheetsmcp.googleapis.com/.well-known/mcp/server-card.json",
-      "kind": "error",
-      "error": "HTTP 400"
-    },
-    {
       "slug": "monday",
       "name": "Monday.com",
       "endpoint": "https://mcp.monday.com/mcp",
@@ -1177,12 +1192,20 @@
       "error": "HTTP 401"
     },
     {
+      "slug": "google-sheets",
+      "name": "Google Sheets",
+      "endpoint": "https://sheetsmcp.googleapis.com/mcp/v1",
+      "cardUrl": "https://sheetsmcp.googleapis.com/.well-known/mcp/server-card.json",
+      "kind": "error",
+      "error": "HTTP 400"
+    },
+    {
       "slug": "mercado-libre",
       "name": "Mercado Libre",
       "endpoint": "https://mcp.mercadolibre.com/mcp",
       "cardUrl": "https://mcp.mercadolibre.com/.well-known/mcp/server-card.json",
       "kind": "error",
-      "error": "HTTP 429"
+      "error": "bad_card"
     },
     {
       "slug": "dropbox",
@@ -1198,7 +1221,7 @@
       "endpoint": "https://mcp.granola.ai/mcp",
       "cardUrl": "https://mcp.granola.ai/.well-known/mcp/server-card.json",
       "kind": "error",
-      "error": "HTTP 405"
+      "error": "HTTP 401"
     }
   ]
 }
