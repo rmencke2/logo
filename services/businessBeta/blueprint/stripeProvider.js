@@ -10,6 +10,7 @@ function createStripeProvider(env = process.env, fetchImpl = globalThis.fetch) {
       method,
       headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/x-www-form-urlencoded' },
       body: params ? params.toString() : undefined,
+      signal: AbortSignal.timeout(15000),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error('The payment provider refused the request'), { code: 'provider_error', status: res.status });
@@ -18,6 +19,7 @@ function createStripeProvider(env = process.env, fetchImpl = globalThis.fetch) {
   return {
     getPrice: (priceId) => call('GET', `/prices/${encodeURIComponent(priceId)}`),
     expireSession: (sessionId) => call('POST', `/checkout/sessions/${encodeURIComponent(sessionId)}/expire`),
+    getSession: (sessionId) => call('GET', `/checkout/sessions/${encodeURIComponent(sessionId)}`),
     async createSession({ priceId, metadata, origin, reference }) {
       const params = new URLSearchParams();
       params.set('mode', 'payment');

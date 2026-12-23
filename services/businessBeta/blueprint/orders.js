@@ -77,13 +77,32 @@ function hasAccess(order, token) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// Closes every earlier hosted checkout of an order before another may open. The provider refuses to expire a checkout that
+// was already paid; its event may simply not have arrived yet, so that must stop a new checkout, or the customer pays twice.
+async function closeEarlierCheckouts(db, reference, provider) {
+  const earlier = await all(db, "SELECT checkout_id, provider_session_id FROM business_blueprint_checkouts WHERE reference = ? AND provider_session_id IS NOT NULL AND state IN ('open', 'superseded')", [reference]);
+  for (const item of earlier) {
+    try { await provider.expireSession(item.provider_session_id); } catch {
+      const { status } = await provider.getSession(item.provider_session_id);
+      if (status === 'complete') throw fail('payment_confirming', 'This order was already paid; its confirmation has not arrived yet');
+      if (status !== 'expired') throw fail('checkout_unavailable', 'An earlier checkout could not be closed');
+    }
+    await run(db, "UPDATE business_blueprint_checkouts SET state = 'expired' WHERE checkout_id = ? AND state IN ('open', 'superseded')", [item.checkout_id]);
+  }
+}
+
 // Opens a checkout for an unpaid order. If its reservation has run out, a place must be free again first.
 // `provider` is the hosted checkout (see stripeProvider.js); the simulated mode needs none.
 async function openCheckout(db, reference, { env = process.env, now, provider, origin = '' } = {}) {
   const mode = checkoutMode(env);
   if (mode.mode === 'unavailable') throw fail('checkout_unavailable', `Checkout is not available: ${mode.why}`);
   const checkoutId = `co_${crypto.randomBytes(12).toString('hex')}`;
-  const superseded = await transaction(db, async () => {
+  if (mode.mode === 'stripe' && provider) {
+    // Before the capacity check, so a customer who already paid is never told the queue is full.
+    const order = await orderByReference(db, reference);
+    if (order && order.state === 'awaiting_payment') await closeEarlierCheckouts(db, reference, provider);
+  }
+  await transaction(db, async () => {
     const order = await get(db, 'SELECT * FROM business_blueprint_orders WHERE reference = ?', [reference]);
     if (!order) throw fail('not_found', 'No such order');
     if (order.state !== 'awaiting_payment') throw fail('not_payable', `This order is ${order.state === 'paid' ? 'already paid' : order.state}`);
@@ -97,10 +116,8 @@ async function openCheckout(db, reference, { env = process.env, now, provider, o
     const cap = Date.parse(order.created_at) + RESERVATION_LIFETIME_HOURS * 3600000;
     const until = Math.min(at + OFFER.reservation_minutes * 60000, cap);
     await run(db, 'UPDATE business_blueprint_orders SET reserved_until = ? WHERE id = ?', [iso(Math.max(until, at)), order.id]);
-    const old = await all(db, "SELECT checkout_id, provider_session_id FROM business_blueprint_checkouts WHERE reference = ? AND state = 'open'", [reference]);
     await run(db, "UPDATE business_blueprint_checkouts SET state = 'superseded' WHERE reference = ? AND state = 'open'", [reference]);
     await run(db, "INSERT INTO business_blueprint_checkouts (checkout_id, reference, created_at, state, provider) VALUES (?, ?, ?, 'open', ?)", [checkoutId, reference, iso(at), mode.mode]);
-    return old;
   });
   const metadata = { product: OFFER.product_tag, offer: OFFER.id, order_ref: reference, checkout_id: checkoutId };
   if (mode.mode === 'simulated') return { url: `/business-assessment/checkout/simulated/${checkoutId}`, checkout_id: checkoutId, mode: 'simulated' };
@@ -109,9 +126,15 @@ async function openCheckout(db, reference, { env = process.env, now, provider, o
   try {
     const problems = priceProblems(await provider.getPrice(env.STRIPE_BLUEPRINT_PRICE_ID), env);
     if (problems.length) throw fail('price_mismatch', `The configured price does not match the Blueprint offer: ${problems.join('; ')}`);
-    for (const item of superseded) if (item.provider_session_id) await provider.expireSession(item.provider_session_id).catch(() => {});
+    await closeEarlierCheckouts(db, reference, provider); // again: another tab may have opened one meanwhile
     const session = await provider.createSession({ priceId: env.STRIPE_BLUEPRINT_PRICE_ID, metadata, origin, reference });
     await run(db, 'UPDATE business_blueprint_checkouts SET provider_session_id = ? WHERE checkout_id = ?', [session.id, checkoutId]);
+    // Another tab may have replaced this checkout, or the order been paid, while the provider was creating it. Then this
+    // one is closed and never shown. (A replacement that starts after this check sees the saved session id and closes it.)
+    if ((await get(db, 'SELECT state FROM business_blueprint_checkouts WHERE checkout_id = ?', [checkoutId])).state !== 'open') {
+      await provider.expireSession(session.id).catch(() => {});
+      throw fail('superseded', 'A newer checkout replaced this one');
+    }
     return { url: session.url, checkout_id: checkoutId, mode: 'stripe' };
   } catch (err) {
     await run(db, "UPDATE business_blueprint_checkouts SET state = 'failed' WHERE checkout_id = ?", [checkoutId]);

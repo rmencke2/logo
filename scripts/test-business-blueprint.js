@@ -682,10 +682,16 @@ function pdfIsWellFormed(buffer) {
     // The real provider code, with Stripe's answers stubbed at fetch: nothing leaves this machine.
     appClock = null; // this app runs on the real clock
     const sent = [];
+    const sessions = {}; // provider session id -> status
+    let stripeDown = false;
     const fetchStub = async (url, init) => {
       const at = new URL(url).pathname;
+      if (stripeDown) throw new TypeError('fetch failed');
       if (init.method === 'GET' && at === '/v1/prices/price_bp') return { ok: true, json: async () => ({ id: 'price_bp', unit_amount: 4900, currency: 'usd', type: 'one_time', recurring: null, product: 'prod_bp', active: true }) };
-      if (at === '/v1/checkout/sessions') { sent.push(new URLSearchParams(init.body)); return { ok: true, json: async () => ({ id: 'cs_test_1', url: 'https://checkout.stripe.com/c/pay/cs_test_1' }) }; }
+      if (at === '/v1/checkout/sessions') { sent.push(new URLSearchParams(init.body)); const id = `cs_test_${sent.length}`; sessions[id] = 'open'; return { ok: true, json: async () => ({ id, url: `https://checkout.stripe.com/c/pay/${id}` }) }; }
+      const [, id, expire] = at.match(/^\/v1\/checkout\/sessions\/(cs_test_\d+)(\/expire)?$/) || [];
+      if (id && !expire) return { ok: true, json: async () => ({ id, status: sessions[id] }) };
+      if (id && sessions[id] === 'open') { sessions[id] = 'expired'; return { ok: true, json: async () => ({ id, status: 'expired' }) }; }
       return { ok: false, status: 404, json: async () => ({}) };
     };
     const provider = require('../services/businessBeta/blueprint/stripeProvider').createStripeProvider(rehearsal, fetchStub);
@@ -703,6 +709,46 @@ function pdfIsWellFormed(buffer) {
     assert.equal(sent[0].get('success_url'), `https://www.example.test${PATH}/order/${ref}?returned=1`);
     // The private link survives the refresh the page asks for, and goes once the payment is confirmed and it was shown.
     for (let i = 0; i < 2; i += 1) assert.match((await c.get(`${PATH}/order/${ref}?returned=1`)).text, /\?access=/, 'the link stays while the payment is pending');
+    // Paid, but the event is late: buying again must not open a second checkout, however often it is tried.
+    sessions.cs_test_1 = 'complete';
+    const unpaidPage = (await c.get(`${PATH}/order/${ref}`)).text;
+    for (let i = 0; i < 2; i += 1) {
+      const retry = await c.post(`${PATH}/order/${ref}/pay`, { _csrf: csrfOf(unpaidPage) });
+      assert.equal(retry.headers.location, `${PATH}/order/${ref}?returned=1`, 'shown as being confirmed, not sold again');
+    }
+    assert.equal(sent.length, 1, 'no second checkout');
+    // An order that really is unpaid still gets a fresh checkout, and the old one can no longer be paid.
+    const other = client(app.base);
+    await buy(other, TWO_OAKS);
+    const otherRef = sent[1].get('metadata[order_ref]');
+    const reopened = await other.post(`${PATH}/order/${otherRef}/pay`, { _csrf: csrfOf((await other.get(`${PATH}/order/${otherRef}`)).text) });
+    assert.equal(reopened.headers.location, 'https://checkout.stripe.com/c/pay/cs_test_3');
+    assert.equal(sessions.cs_test_2, 'expired');
+    // Two tabs at the same moment: however they interleave, at most one checkout can be paid.
+    const { openCheckout } = require('../services/businessBeta/blueprint/orders');
+    const tab = (from) => openCheckout(db, otherRef, { env: rehearsal, provider: from, origin: 'https://www.example.test' });
+    await Promise.allSettled([tab(provider), tab(provider)]);
+    assert.equal(Object.values(sessions).filter((status) => status === 'open').length, 1, 'one payable checkout');
+    // The worst case: the first tab's checkout is still being created while the second tab opens its own.
+    let creating; let release;
+    const reached = new Promise((resolve) => { creating = resolve; });
+    const held = new Promise((resolve) => { release = resolve; });
+    const slow = tab({ ...provider, createSession: async (params) => { creating(); await held; return provider.createSession(params); } });
+    const refused = assert.rejects(slow, { code: 'superseded' });
+    await reached;
+    const winner = await tab(provider);
+    release();
+    await refused;
+    assert.deepEqual(Object.keys(sessions).filter((id) => sessions[id] === 'open'), [winner.url.split('/').pop()], 'only the newer checkout can be paid');
+    // The provider is down: nothing new opens, and the customer is not told that nothing was charged.
+    const opened = sent.length;
+    stripeDown = true;
+    const down = await other.post(`${PATH}/order/${otherRef}/pay`, { _csrf: csrfOf((await other.get(`${PATH}/order/${otherRef}`)).text) });
+    stripeDown = false;
+    assert.equal(sent.length, opened);
+    const downPage = (await other.get(down.headers.location)).text;
+    assert.match(downPage, /already paid, please don't pay again/);
+    assert.ok(!/Nothing was charged/.test(downPage));
     const event = { id: 'evt_rehearsal_1', type: 'checkout.session.completed', livemode: false, data: { object: { id: 'cs_test_1', mode: 'payment', payment_status: 'paid', amount_total: 4900, currency: 'usd', payment_intent: 'pi_test_1', metadata: { product: 'ai_blueprint', offer: 'blueprint_49_v1', order_ref: ref, checkout_id: sent[0].get('metadata[checkout_id]') } } } };
     // Sales were switched off while the customer was on Stripe's page: the payment still counts.
     const off = await startApp({ db, env: { ...rehearsal, BUSINESS_BLUEPRINT: '' }, box: { mailer: { isEmailConfigured: () => false } } });

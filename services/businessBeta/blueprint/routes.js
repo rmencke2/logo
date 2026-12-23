@@ -171,7 +171,10 @@ function registerBlueprintRoutes(app, deps = {}) {
     try {
       const checkout = await orders.openCheckout(found.db, ref, { env, now: deps.now, provider: deps.provider, origin: ownerUrl(req) });
       return res.redirect(303, checkout.url);
-    } catch { return res.redirect(303, `${PATH}/order/${ref}?checkout=unavailable`); }
+    } catch (err) {
+      if (err && err.code === 'payment_confirming') console.warn(`blueprint order ${ref}: the provider says it is paid, but no payment event has arrived. Check the webhook.`);
+      return res.redirect(303, `${PATH}/order/${ref}?${err && err.code === 'payment_confirming' ? 'returned=1' : 'checkout=unavailable'}`);
+    }
   });
 
   // ---------- The local simulated checkout (clearly labelled; refused unless the simulated mode is on) ----------

@@ -152,5 +152,6 @@ An independent agent reviewed these corrections and found no blockers. Its findi
 | A dispute inquiry closed without a dispute left the order on hold | `warning_closed` restores it |
 | Bank debits could leave an order looking unpaid and invite a second payment | Cards only |
 | A padded webhook secret passed the settings check but failed every signature | Trimmed |
+| Found in the 23 December test-mode rehearsal: with the payment event late, the order page sold the same order again and the card was charged twice | An earlier checkout must be closed before a new one opens. If Stripe says it was already paid, the customer sees that the payment is being confirmed. Two tabs opening a checkout at once leave one payable. Tested |
 
 Not proven by any test here: that Stripe accepts the request, and the live endpoint's secret, events and key permissions. The rehearsal and the founder's own purchase cover those.

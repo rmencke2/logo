@@ -46,11 +46,11 @@
           <% if (request && ['declined', 'closed'].includes(request.status)) { %><p>We have emailed you about this order. If you have questions, write to <a href="mailto:support@influzer.ai">support@influzer.ai</a>.</p><% } %>
         <% } else if (returned) { %>
           <h1>We're confirming your payment</h1>
-          <p class="ba__lead">This usually takes a few seconds. Refresh this page in a moment. You will not be charged twice.</p>
+          <p class="ba__lead">This usually takes a few seconds. Refresh this page in a moment. You don't need to pay again. If it still says this after an hour, email us at the address below.</p>
         <% } else { %>
           <h1>Your order is not paid yet</h1>
           <% if (canceled) { %><p class="ba__notice" role="status">The checkout was canceled. Nothing was charged.</p><% } %>
-          <% if (checkoutProblem) { %><p class="ba__notice" role="alert">The checkout could not be opened just now. Nothing was charged. Please try again in a few minutes.</p><% } %>
+          <% if (checkoutProblem) { %><p class="ba__notice" role="alert">The checkout could not be opened just now. If you have already paid, please don't pay again: your payment will be confirmed here. Otherwise, try again in a few minutes.</p><% } %>
           <p class="ba__lead">Your answers are saved. <%= holding ? 'Your review place is held for a little while.' : 'Your review place is no longer held, but you can still pay if a place is free.' %></p>
           <form method="post" action="<%= path %>/order/<%= order.reference %>/pay">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
