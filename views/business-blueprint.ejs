@@ -81,7 +81,7 @@
             <% Object.keys(values).forEach((name) => { if (['_csrf', 'idempotency_key', 'action'].includes(name)) return; [].concat(values[name]).forEach((v) => { %><input type="hidden" name="<%= name %>" value="<%= v %>" /><% }) }) %>
             <div class="bp__price"><strong><%= offer.name %></strong> · <%= offer.price_label %> · One-time payment. No subscription, no sales call.</div>
             <p class="ba__help">You pay on a secure checkout page. Your Blueprint is prepared after payment, reviewed by a person and emailed to <strong><%= email %></strong> <%= offer.turnaround %>.<%= simulated ? ' (Local test mode: the checkout is simulated and no money moves.)' : '' %></p>
-            <p class="ba__help">Orders are covered by our <a href="/terms">terms</a>, including the section on payment and refunds.</p>
+            <p class="ba__help"><strong>Made for you, so the sale is final.</strong> Once we send your Blueprint, it is yours to keep and we do not refund it. If we cannot deliver it, you get your money back. See our <a href="/terms#blueprint-refunds">terms</a>.</p>
             <div class="bp__actions">
               <button type="submit" name="action" value="buy" class="ba__button">Buy my Blueprint — $49</button>
               <button type="submit" name="action" value="edit" class="bp__secondary">Edit my answers</button>

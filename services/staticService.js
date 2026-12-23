@@ -1719,7 +1719,7 @@ ${urls
       { loc: `${SITE_BASE_URL}/modelspend`, lastmod: latestPostDate, changefreq: 'weekly', priority: '0.87' },
       { loc: `${SITE_BASE_URL}/recipes`, lastmod: latestPostDate, changefreq: 'weekly', priority: '0.86' },
       { loc: `${SITE_BASE_URL}/logo-generator`, lastmod: '2025-01-16', changefreq: 'monthly', priority: '0.7' },
-      { loc: `${SITE_BASE_URL}/terms`, lastmod: '2026-10-24', changefreq: 'yearly', priority: '0.5' },
+      { loc: `${SITE_BASE_URL}/terms`, lastmod: '2026-12-23', changefreq: 'yearly', priority: '0.5' },
       { loc: `${SITE_BASE_URL}/privacy`, lastmod: '2026-10-24', changefreq: 'yearly', priority: '0.5' },
       { loc: `${SITE_BASE_URL}/cookie`, lastmod: '2026-10-24', changefreq: 'yearly', priority: '0.5' },
       { loc: `${SITE_BASE_URL}/support`, lastmod: '2026-10-24', changefreq: 'yearly', priority: '0.5' },
