@@ -160,6 +160,7 @@ app.use(startupGate.middleware);
     
     await warmDirectoryData();
     startupGate.open();
+    require('./services/staticService').warmHomeStats(); // in the background: it can take seconds
     console.log('✅ All services initialized');
     const { startWarmHandshakeProbe } = require('./services/mcpHandshakeOverlay');
     startWarmHandshakeProbe().catch((err) => {
