@@ -82,6 +82,7 @@
     </header>
 
     <main id="main">
+    <% if (typeof businessBetaCta !== 'undefined' && businessBetaCta) { %><%- include('partials/business-assessment-cta') %><% } %>
     <div class="home-lead">
       <% if (webmcpPreview && webmcpPreview.featuredSites && webmcpPreview.featuredSites.length) { %>
         <section class="home-section home-webmcp" aria-labelledby="homeWebmcpHeading">
@@ -116,7 +117,6 @@
 
       <%- include('partials/mcp-start-here', { startHere: typeof startHere !== 'undefined' ? startHere : null }) %>
       <%- include('partials/mcp-business-band') %>
-      <% if (typeof businessBetaCta !== 'undefined' && businessBetaCta) { %><%- include('partials/business-assessment-cta') %><% } %>
 
       <section class="home-section" aria-labelledby="homeServersHeading">
         <div class="home-section__head">

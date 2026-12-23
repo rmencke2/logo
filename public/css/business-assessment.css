@@ -60,22 +60,26 @@
 
 /* Home page call to action */
 .ba-cta { margin: 32px auto; width: min(1100px, calc(100% - 32px)); }
+.home-page.dark .ba-cta { --hp-accent-tint: #22263c; --hp-accent-fg: #b9c5ff; } /* the shared tint stays light in dark mode */
 .ba-cta__inner {
   display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
   background: var(--hp-accent-tint); border-radius: 18px; padding: 22px 26px;
 }
 .ba-cta__title { margin: 0 0 6px; font-size: 1.35rem; }
 .ba-cta__lead { margin: 0; color: var(--hp-near); max-width: 60ch; line-height: 1.5; }
-.ba-cta__button {
+.ba-cta__terms { margin: 8px 0 0; font-weight: 600; }
+.ba-cta__actions { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ba-cta .ba-cta__more { display: inline-flex; align-items: center; min-height: 44px; color: var(--hp-accent-fg); text-decoration: underline; text-underline-offset: 3px; }
+.ba-cta .ba-cta__button {
   display: inline-block; font-weight: 600; color: #fff; background: var(--hp-accent); border-radius: 999px;
   padding: 13px 22px; text-decoration: none; min-height: 48px; box-sizing: border-box;
 }
-.ba-cta__button:hover { background: var(--hp-accent-hover); color: #fff; }
+.ba-cta .ba-cta__button:hover { background: var(--hp-accent-hover); color: #fff; }
 
 @media (max-width: 640px) {
   .ba { margin-top: 20px; }
   .ba__row { grid-template-columns: 1fr; }
-  .ba__button, .ba-cta__button { width: 100%; text-align: center; }
+  .ba__button, .ba-cta__button, .ba-cta__actions { width: 100%; text-align: center; }
   .ba__example, .ba__panel, .ba__privacy { padding: 16px; }
 }
 .ba__need { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--hp-accent); background: rgba(127, 127, 127, 0.06); font-size: 0.98rem; }

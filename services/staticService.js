@@ -526,6 +526,7 @@ function getHomeAssetVersion() {
       'mcp-setup-page.css',
       'legal.css',
       'briefs-page.css',
+      'business-assessment.css',
       'site-header.css',
     ];
     let latest = 0;
