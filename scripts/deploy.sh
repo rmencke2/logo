@@ -117,6 +117,12 @@ if [[ "${SERVER_MODE}" == 1 ]] && [[ -x "${SCRIPT_DIR}/ensure-swap.sh" ]]; then
   bash "${SCRIPT_DIR}/ensure-swap.sh" || echo "WARN: ensure-swap failed"
 fi
 
+if [[ "${SERVER_MODE}" == 1 ]]; then
+  # Until this script exits, the watchdog leaves the app alone.
+  source "${SCRIPT_DIR}/deploy-marker.sh"
+  deploy_marker_begin
+fi
+
 echo "==> Installing dependencies"
 if ! command -v npm >/dev/null 2>&1; then
   echo "ERROR: npm not found."
@@ -213,16 +219,10 @@ fi
 echo "==> Restarting PM2 app: ${PM2_APP_NAME}"
 if [[ -f "${PROJECT_ROOT}/ecosystem.config.cjs" ]]; then
   if pm2 describe "${PM2_APP_NAME}" >/dev/null 2>&1; then
-    # Prefer in-place restart when deps were skipped (faster, less disruption).
-    if [[ "${skip_npm_install}" == 1 ]]; then
-      pm2 restart "${PM2_APP_NAME}" --update-env
-    else
-      pm2 delete "${PM2_APP_NAME}" >/dev/null 2>&1 || true
-      pm2 start "${PROJECT_ROOT}/ecosystem.config.cjs"
-    fi
-  else
-    pm2 start "${PROJECT_ROOT}/ecosystem.config.cjs"
+    # A restart by name can keep the old settings, such as the memory limit. Start from the file every time.
+    pm2 delete "${PM2_APP_NAME}" >/dev/null 2>&1 || true
   fi
+  pm2 start "${PROJECT_ROOT}/ecosystem.config.cjs"
 else
   if pm2 describe "${PM2_APP_NAME}" >/dev/null 2>&1; then
     pm2 restart "${PM2_APP_NAME}"

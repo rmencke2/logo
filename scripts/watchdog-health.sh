@@ -89,6 +89,13 @@ send_alert() {
   fi
 }
 
+# Skip while a deploy has the app stopped on purpose (see deploy-marker.sh)
+source "${SCRIPT_DIR}/deploy-marker.sh"
+if deploy_in_progress; then
+  write_fail_count 0
+  exit 0
+fi
+
 # Skip while cooling down after a restart (app may still be booting)
 if in_cooldown; then
   exit 0
@@ -118,12 +125,12 @@ pm2_status="$(
 )"
 pm2_status="$(printf '%s' "${pm2_status}" | tr -d '\r' | head -n 1)"
 
-# Always probe healthz. Stale /tmp bodies from prior runs must not decide status alone.
-: > /tmp/watchdog-healthz.body
+# Always probe healthz. Stale bodies from prior runs must not decide status alone.
+: > "${STATE_DIR}/healthz.body"
 http_code="000"
 set +e
 http_code="$(
-  curl -sS -o /tmp/watchdog-healthz.body -w '%{http_code}' \
+  curl -sS -o "${STATE_DIR}/healthz.body" -w '%{http_code}' \
     --connect-timeout "${TIMEOUT_S}" \
     --max-time "${TIMEOUT_S}" \
     "${HEALTH_URL}" 2>/dev/null
@@ -151,7 +158,7 @@ fi
 fails="$(read_fail_count)"
 fails=$((fails + 1))
 write_fail_count "${fails}"
-body="$(head -c 400 /tmp/watchdog-healthz.body 2>/dev/null || true)"
+body="$(head -c 400 "${STATE_DIR}/healthz.body" 2>/dev/null || true)"
 log "FAIL ${fails}/${CONSECUTIVE_FAILS} status=${http_code} pm2=${pm2_status} url=${HEALTH_URL} body=${body}"
 
 if (( fails < CONSECUTIVE_FAILS )); then
