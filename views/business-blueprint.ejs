@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <meta name="description" content="A personalized AI Business Blueprint: what to improve first, what it could cost and how to measure the results. Reviewed by a person before delivery. $49 USD, one-time payment." />
+    <% if (indexable) { %><link rel="canonical" href="https://www.influzer.ai/business-assessment" /><% } else { %><meta name="robots" content="noindex" /><% } %>
+    <%# No third-party analytics on this page: the icons are listed here instead of the shared favicon partial. %>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/site-header.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/business-assessment.css" />
+  </head>
+  <body class="home-page">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <%- include('partials/site-header', { navPath: path }) %>
+    <script nonce="<%= cspNonce %>" src="/js/site-header.js" defer></script>
+<%
+  const field = (name) => (values && values[name] != null && typeof values[name] === 'string' ? values[name] : '');
+  const list = (name) => (values && values[name] != null ? [].concat(values[name]) : []);
+  const err = (name) => (errors && errors[name] ? errors[name] : '');
+  const label = (options, key) => (options.find(([value]) => value === key) || [null, key || ''])[1];
+  const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+%>
+    <main class="ba" id="main">
+      <% if (state === 'full' || state === 'paused' || state === 'unavailable') { %>
+        <section class="ba__panel">
+          <p class="ba__eyebrow"><%= offer.name %> · <%= offer.price_label %> · One-time payment</p>
+          <h1>Where could AI and automation create the most value in your business?</h1>
+          <% if (notice) { %><p class="ba__notice" role="alert"><%= notice %></p><% } %>
+          <% if (state === 'unavailable') { %>
+            <p class="ba__lead">This page is not available just now. Please try again later.</p>
+          <% } else { %>
+            <p class="ba__lead">We're fully booked and aren't taking new orders right now. Every Blueprint is reviewed by a person, so we take on a limited number at a time.</p>
+            <p>Please check back in a few days. No details have been asked for or stored, and nothing has been charged.</p>
+          <% } %>
+          <p><a href="/">Back to Influzer</a></p>
+        </section>
+      <% } else if (state === 'review') { %>
+        <section class="ba__panel">
+          <p class="ba__eyebrow"><%= offer.name %> · <%= offer.price_label %> · One-time payment</p>
+          <h1>Check your answers and your free preview</h1>
+          <% if (notice) { %><p class="ba__notice" role="alert"><%= notice %></p><% } %>
+
+          <h2 class="ba__subhead">Your free preview</h2>
+          <div class="bp__preview">
+            <% if (preview.total_hours_week != null) { %>
+              <p class="bp__big">About <strong><%= preview.total_hours_week %> hours a week</strong> (about <%= preview.total_monthly_hours %> a month) go into the <%= preview.tasks.length === 1 ? 'task' : preview.tasks.length + ' tasks' %> you described<%= preview.tasks.some((t) => t.hours_week == null) ? ', not counting the ones without hours' : '' %>.</p>
+              <% if (preview.total_monthly_time_value != null) { %><p>At the hourly cost you gave, that staff time is worth about <strong><%= money(preview.total_monthly_time_value) %> a month</strong><%= preview.valued_all ? '' : ' for the tasks with a cost' %>. This is time value, not cash you would save.</p><% } %>
+              <% if (preview.largest && preview.tasks.length > 1) { %><p>The largest is task <%= preview.largest.n %>, “<%= preview.largest.title %>”, at <%= preview.largest.hours_week %> hours a week.</p><% } %>
+            <% } else { %>
+              <p class="bp__big">You did not give hours for these tasks yet, so the time involved is unknown. The Blueprint will ask for a baseline before suggesting changes.</p>
+            <% } %>
+            <table class="bp__table">
+              <tr><th>Task</th><th>Kind of work</th><th>How often</th><th>Hours a week</th></tr>
+              <% preview.tasks.forEach((t) => { %><tr><td><%= t.title %></td><td><%= t.kind %></td><td><%= t.frequency %></td><td><%= t.hours_week == null ? 'not given' : t.hours_week %></td></tr><% }) %>
+            </table>
+            <% if (preview.unknown.length) { %><p><strong>Still unknown:</strong> <%= preview.unknown.join('; ') %>. That is fine: the Blueprint marks these as open questions instead of guessing.</p><% } %>
+            <% if (preview.researched < preview.tasks.length) { %><p><%= preview.tasks.length - preview.researched %> of your tasks don't match a pattern we have researched in depth. A person will still read and assess them.</p><% } %>
+            <p class="ba__help"><%= preview.note %> The preview makes no recommendation: that is what the Blueprint is for.</p>
+          </div>
+
+          <h2 class="ba__subhead">What the $49 Blueprint adds</h2>
+          <ul class="ba__facts">
+            <li>Which of these to improve first, and what to leave alone, with the reasons and the alternatives, including doing nothing.</li>
+            <li>Your current tools compared with realistic options, and why poor fits are rejected.</li>
+            <li>The setup effort, any recurring cost and the time value, with every assumption stated and unknown prices left as unknown.</li>
+            <li>A 30/60/90-day roadmap with owners, measures and a point to stop, plus playbooks, prompts and a measurement sheet.</li>
+          </ul>
+
+          <% if (check.in_scope && !(typeof unavailable !== 'undefined' && unavailable)) { %>
+          <form method="post" action="<%= path %>" class="bp__buy" data-bp-buy>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
+            <% Object.keys(values).forEach((name) => { if (['_csrf', 'idempotency_key', 'action'].includes(name)) return; [].concat(values[name]).forEach((v) => { %><input type="hidden" name="<%= name %>" value="<%= v %>" /><% }) }) %>
+            <div class="bp__price"><strong><%= offer.name %></strong> · <%= offer.price_label %> · One-time payment. No subscription, no sales call.</div>
+            <p class="ba__help">You pay on a secure checkout page. Your Blueprint is prepared after payment, reviewed by a person and emailed to <strong><%= email %></strong> <%= offer.turnaround %>.<%= simulated ? ' (Local test mode: the checkout is simulated and no money moves.)' : '' %></p>
+            <p class="ba__help">Orders are covered by our <a href="/terms">terms</a>, including the section on payment and refunds.</p>
+            <div class="bp__actions">
+              <button type="submit" name="action" value="buy" class="ba__button">Buy my Blueprint — $49</button>
+              <button type="submit" name="action" value="edit" class="bp__secondary">Edit my answers</button>
+            </div>
+          </form>
+          <script nonce="<%= cspNonce %>">
+            (function () {
+              // Opening the checkout takes a moment. A second click would cancel the first and lose its access cookie.
+              // The buttons are not disabled: a disabled button's action is not sent.
+              var form = document.querySelector('[data-bp-buy]');
+              var sent = false;
+              form.addEventListener('submit', function (event) { if (sent) event.preventDefault(); sent = true; });
+              window.addEventListener('pageshow', function () { sent = false; });
+            })();
+          </script>
+          <% } else { %>
+            <form method="post" action="<%= path %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <% Object.keys(values).forEach((name) => { if (['_csrf', 'action'].includes(name)) return; [].concat(values[name]).forEach((v) => { %><input type="hidden" name="<%= name %>" value="<%= v %>" /><% }) }) %>
+              <button type="submit" name="action" value="edit" class="bp__secondary">Edit my answers</button>
+            </form>
+          <% } %>
+
+          <h2 class="ba__subhead">Your answers</h2>
+          <dl class="bp__answers">
+            <dt>Business</dt><dd><%= intake.company_name ? intake.company_name + ': ' : '' %><%= intake.business %></dd>
+            <dt>Customers</dt><dd><%= intake.customers %></dd>
+            <dt>Size and place</dt><dd><%= intake.people %> people · <%= label(q.REGIONS, intake.region) %> · <%= label(q.INDUSTRIES, intake.industry) %></dd>
+            <dt>Goal</dt><dd><%= intake.goals %></dd>
+            <% if (intake.constraints) { %><dt>Constraints</dt><dd><%= intake.constraints %></dd><% } %>
+            <% intake.workflows.forEach((w, i) => { %><dt>Task <%= i + 1 %></dt><dd><%= w.description %><% if (w.example) { %><br /><span class="ba__help">Last time: <%= w.example %></span><% } %></dd><% }) %>
+            <dt>Tools</dt><dd><%= [...intake.tools.map((t) => label(q.KNOWN_TOOLS, t)), intake.other_tools].filter(Boolean).join(', ') || 'none named' %></dd>
+            <dt>Budget</dt><dd><%= intake.budget_monthly_usd == null ? 'not given' : money(intake.budget_monthly_usd) + ' a month' %></dd>
+            <dt>Send to</dt><dd><%= email %></dd>
+          </dl>
+        </section>
+      <% } else { %>
+        <header class="ba__intro">
+          <p class="ba__eyebrow"><%= offer.name %></p>
+          <h1>Where could AI and automation create the most value in your business?</h1>
+          <p class="ba__lead">Get a personalized plan for what to improve first, what it could cost and how to measure the results. Every Blueprint is reviewed by a person before delivery.</p>
+          <div class="bp__price bp__price--top"><strong><%= offer.name %></strong> · <%= offer.price_label %> · One-time payment</div>
+          <p><a class="ba__button" href="#bpForm">Start my assessment</a></p>
+          <ol class="ba__steps">
+            <li><strong>Answer the questions</strong> about your business and the work that takes the most time (about 15 minutes).</li>
+            <li><strong>See your free preview</strong>: your own figures added up, and what is still unknown.</li>
+            <li><strong>Pay $49 only if you want the full Blueprint.</strong> Payment happens after the preview, on a secure checkout page.</li>
+            <li><strong>Receive your Blueprint by email</strong> <%= offer.turnaround %>, after a person has reviewed every section.</li>
+          </ol>
+          <h2 class="ba__subhead">What the $49 Blueprint includes</h2>
+          <ul class="ba__facts">
+            <li>A decision summary and an honest view of how ready your business is to change these processes.</li>
+            <li>Up to three prioritized opportunities, the evidence behind them, and the alternatives, including doing nothing.</li>
+            <li>Your current tools compared with realistic options, what they would need to connect, and why poor fits are rejected.</li>
+            <li>Setup effort, recurring cost and time value, with assumptions and uncertainty stated. Prices we have not verified stay marked unknown.</li>
+            <li>A 30/60/90-day roadmap with owners, effort, dependencies, success measures and a point to stop.</li>
+            <li>Implementation playbooks and a toolkit: checklists, prompts and a measurement sheet.</li>
+            <li>The sources used, with dates, and the questions to settle before you act.</li>
+          </ul>
+          <p class="ba__need">Delivered as a PDF and a toolkit (zip). No subscription and no sales call. It is a written plan, not a setup service, and it does not promise particular savings.</p>
+        </header>
+
+        <form class="ba__form" id="bpForm" method="post" action="<%= path %>" novalidate data-bp-form>
+          <% if (notice) { %><p class="ba__notice" role="alert" id="baNotice"><%= notice %></p><% } %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
+          <div class="ba__trap" aria-hidden="true"><label for="baTrap">Leave this empty</label><input id="baTrap" type="text" name="<%= honeypot %>" tabindex="-1" autocomplete="off" /></div>
+          <p class="bp__progress" data-bp-progress aria-live="polite"></p>
+
+          <fieldset data-bp-step>
+            <legend>1. Your business</legend>
+            <div class="ba__field<%= err('company_name') ? ' has-error' : '' %>"><label for="bpCompany">Business name <span class="ba__opt">Optional</span></label><input id="bpCompany" name="company_name" type="text" maxlength="120" value="<%= field('company_name') %>" /><% if (err('company_name')) { %><p class="ba__error"><%= err('company_name') %></p><% } %></div>
+            <div class="ba__field<%= err('business') ? ' has-error' : '' %>"><label for="bpBusiness">What do you sell? <span class="ba__req">Required</span></label><textarea id="bpBusiness" name="business" rows="2" maxlength="400"><%= field('business') %></textarea><p class="ba__help">For example "repairs and sells bikes from one shop".</p><% if (err('business')) { %><p class="ba__error"><%= err('business') %></p><% } %></div>
+            <div class="ba__field<%= err('customers') ? ' has-error' : '' %>"><label for="bpCustomers">Who are your customers? <span class="ba__req">Required</span></label><input id="bpCustomers" name="customers" type="text" maxlength="300" value="<%= field('customers') %>" /><% if (err('customers')) { %><p class="ba__error"><%= err('customers') %></p><% } %></div>
+            <div class="ba__row">
+              <div class="ba__field<%= err('industry') ? ' has-error' : '' %>"><label for="bpIndustry">Closest industry <span class="ba__req">Required</span></label><select id="bpIndustry" name="industry"><option value="">Choose</option><% q.INDUSTRIES.forEach(([v, t]) => { %><option value="<%= v %>"<%= field('industry') === v ? ' selected' : '' %>><%= t %></option><% }) %></select><% if (err('industry')) { %><p class="ba__error"><%= err('industry') %></p><% } %></div>
+              <div class="ba__field<%= err('people') ? ' has-error' : '' %>"><label for="bpPeople">People in the business <span class="ba__req">Required</span></label><input id="bpPeople" name="people" type="text" inputmode="numeric" maxlength="6" value="<%= field('people') %>" /><% if (err('people')) { %><p class="ba__error"><%= err('people') %></p><% } %></div>
+            </div>
+            <div class="ba__field<%= err('region') ? ' has-error' : '' %>"><label for="bpRegion">Where do you operate? <span class="ba__req">Required</span></label><select id="bpRegion" name="region"><option value="">Choose</option><% q.REGIONS.forEach(([v, t]) => { %><option value="<%= v %>"<%= field('region') === v ? ' selected' : '' %>><%= t %></option><% }) %></select><% if (err('region')) { %><p class="ba__error"><%= err('region') %></p><% } %></div>
+            <div class="ba__field<%= err('goals') ? ' has-error' : '' %>"><label for="bpGoals">What do you most want to improve in the next few months? <span class="ba__req">Required</span></label><textarea id="bpGoals" name="goals" rows="2" maxlength="600"><%= field('goals') %></textarea><% if (err('goals')) { %><p class="ba__error"><%= err('goals') %></p><% } %></div>
+            <div class="ba__field<%= err('constraints') ? ' has-error' : '' %>"><label for="bpConstraints">Any rules or limits we should respect? <span class="ba__opt">Optional</span></label><textarea id="bpConstraints" name="constraints" rows="2" maxlength="600"><%= field('constraints') %></textarea><p class="ba__help">For example "customer data must stay in the EU" or "no new monthly subscriptions".</p><% if (err('constraints')) { %><p class="ba__error"><%= err('constraints') %></p><% } %></div>
+            <fieldset class="bp__checks"><legend>Things software must never do on its own <span class="ba__opt">Optional</span></legend><% q.FORBIDDEN.forEach(([v, t]) => { %><label><input type="checkbox" name="forbidden" value="<%= v %>"<%= list('forbidden').includes(v) ? ' checked' : '' %> /> <%= t %></label><% }) %></fieldset>
+          </fieldset>
+
+          <fieldset data-bp-step>
+            <legend>2. The work that takes the most time</legend>
+            <p class="ba__help">Describe up to three recurring tasks, across sales, delivery, admin or support. Start with the one that costs the most time. Leave out names of customers or staff.</p>
+            <% for (let i = 1; i <= q.MAX_WORKFLOWS; i += 1) { const k = (n) => 'w' + i + '_' + n; const open = i === 1 || field(k('description')) || field(k('type')); %>
+              <% if (i > 1) { %><details class="bp__more"<%= open ? ' open' : '' %>><summary>Add task <%= i %> <span class="ba__opt">Optional</span></summary><% } %>
+              <div class="bp__task">
+                <% if (i === 1) { %><h3 class="ba__subhead">Task 1</h3><% } %>
+                <div class="ba__field<%= err(k('description')) ? ' has-error' : '' %>"><label for="bp<%= k('description') %>">What is the task? <%= i === 1 ? '' : '' %><span class="ba__req">Required<%= i > 1 ? ' if you add this task' : '' %></span></label><textarea id="bp<%= k('description') %>" name="<%= k('description') %>" rows="2" maxlength="600"><%= field(k('description')) %></textarea><% if (err(k('description'))) { %><p class="ba__error"><%= err(k('description')) %></p><% } %></div>
+                <div class="ba__field<%= err(k('type')) ? ' has-error' : '' %>"><label for="bp<%= k('type') %>">Which is closest? <span class="ba__req">Required</span></label><select id="bp<%= k('type') %>" name="<%= k('type') %>"><option value="">Choose</option><% q.WORKFLOW_TYPES.forEach(([v, t]) => { %><option value="<%= v %>"<%= field(k('type')) === v ? ' selected' : '' %>><%= t %></option><% }) %></select><% if (err(k('type'))) { %><p class="ba__error"><%= err(k('type')) %></p><% } %></div>
+                <div class="ba__field<%= err(k('example')) ? ' has-error' : '' %>"><label for="bp<%= k('example') %>">Describe the last time it happened <span class="<%= i === 1 ? 'ba__req' : 'ba__opt' %>"><%= i === 1 ? 'Required' : 'Optional' %></span></label><textarea id="bp<%= k('example') %>" name="<%= k('example') %>" rows="3" maxlength="800"><%= field(k('example')) %></textarea><p class="ba__help">What happened, step by step, and what it cost.</p><% if (err(k('example'))) { %><p class="ba__error"><%= err(k('example')) %></p><% } %></div>
+                <div class="ba__row">
+                  <div class="ba__field<%= err(k('frequency')) ? ' has-error' : '' %>"><label for="bp<%= k('frequency') %>">How often? <span class="ba__req">Required</span></label><select id="bp<%= k('frequency') %>" name="<%= k('frequency') %>"><option value="">Choose</option><% q.FREQUENCIES.forEach(([v, t]) => { %><option value="<%= v %>"<%= field(k('frequency')) === v ? ' selected' : '' %>><%= t %></option><% }) %></select><% if (err(k('frequency'))) { %><p class="ba__error"><%= err(k('frequency')) %></p><% } %></div>
+                  <div class="ba__field<%= err(k('people')) ? ' has-error' : '' %>"><label for="bp<%= k('people') %>">People who do it <span class="ba__opt">Optional</span></label><input id="bp<%= k('people') %>" name="<%= k('people') %>" type="text" inputmode="numeric" maxlength="6" value="<%= field(k('people')) %>" /><% if (err(k('people'))) { %><p class="ba__error"><%= err(k('people')) %></p><% } %></div>
+                </div>
+                <div class="ba__row">
+                  <div class="ba__field<%= err(k('hours')) ? ' has-error' : '' %>"><label for="bp<%= k('hours') %>">Hours a week <span class="ba__opt">Optional, a rough guess is fine</span></label><input id="bp<%= k('hours') %>" name="<%= k('hours') %>" type="text" inputmode="decimal" maxlength="8" value="<%= field(k('hours')) %>" /><% if (err(k('hours'))) { %><p class="ba__error"><%= err(k('hours')) %></p><% } %></div>
+                  <div class="ba__field<%= err(k('hours_basis')) ? ' has-error' : '' %>"><label for="bp<%= k('hours_basis') %>">Those hours are for…</label><select id="bp<%= k('hours_basis') %>" name="<%= k('hours_basis') %>"><option value="">Choose</option><% q.HOURS_BASIS.forEach(([v, t]) => { %><option value="<%= v %>"<%= field(k('hours_basis')) === v ? ' selected' : '' %>><%= t %></option><% }) %></select><% if (err(k('hours_basis'))) { %><p class="ba__error"><%= err(k('hours_basis')) %></p><% } %></div>
+                </div>
+                <div class="ba__field<%= err(k('hourly_cost')) ? ' has-error' : '' %>"><label for="bp<%= k('hourly_cost') %>">Rough hourly cost of that time, in US dollars <span class="ba__opt">Optional</span></label><input id="bp<%= k('hourly_cost') %>" name="<%= k('hourly_cost') %>" type="text" inputmode="decimal" maxlength="8" value="<%= field(k('hourly_cost')) %>" /><p class="ba__help">Used only to show what the time is worth. Leave it empty if you'd rather not say.</p><% if (err(k('hourly_cost'))) { %><p class="ba__error"><%= err(k('hourly_cost')) %></p><% } %></div>
+                <div class="ba__field"><label for="bp<%= k('handoffs') %>">Where does it wait, or pass between people? <span class="ba__opt">Optional</span></label><textarea id="bp<%= k('handoffs') %>" name="<%= k('handoffs') %>" rows="2" maxlength="400"><%= field(k('handoffs')) %></textarea><% if (err(k('handoffs'))) { %><p class="ba__error"><%= err(k('handoffs')) %></p><% } %></div>
+                <div class="ba__field"><label for="bp<%= k('problems') %>">What goes wrong: errors, rework, complaints? <span class="ba__opt">Optional</span></label><textarea id="bp<%= k('problems') %>" name="<%= k('problems') %>" rows="2" maxlength="400"><%= field(k('problems')) %></textarea><% if (err(k('problems'))) { %><p class="ba__error"><%= err(k('problems')) %></p><% } %></div>
+                <div class="ba__field"><label for="bp<%= k('system') %>">Which system or tool is it done in? <span class="ba__opt">Optional</span></label><input id="bp<%= k('system') %>" name="<%= k('system') %>" type="text" maxlength="200" value="<%= field(k('system')) %>" /><% if (err(k('system'))) { %><p class="ba__error"><%= err(k('system')) %></p><% } %></div>
+              </div>
+              <% if (i > 1) { %></details><% } %>
+            <% } %>
+          </fieldset>
+
+          <fieldset data-bp-step>
+            <legend>3. Your tools and resources</legend>
+            <fieldset class="bp__checks"><legend>Software you use today <span class="ba__opt">Optional</span></legend><% q.KNOWN_TOOLS.forEach(([v, t]) => { %><label><input type="checkbox" name="tools" value="<%= v %>"<%= list('tools').includes(v) ? ' checked' : '' %> /> <%= t %></label><% }) %></fieldset>
+            <div class="ba__field<%= err('other_tools') ? ' has-error' : '' %>"><label for="bpOtherTools">Other software, separated by commas <span class="ba__opt">Optional</span></label><input id="bpOtherTools" name="other_tools" type="text" maxlength="300" value="<%= field('other_tools') %>" /><% if (err('other_tools')) { %><p class="ba__error"><%= err('other_tools') %></p><% } %></div>
+            <div class="ba__row">
+              <div class="ba__field<%= err('software_spend') ? ' has-error' : '' %>"><label for="bpSpend">Software spend a month, USD <span class="ba__opt">Optional</span></label><input id="bpSpend" name="software_spend" type="text" inputmode="decimal" maxlength="10" value="<%= field('software_spend') %>" /><% if (err('software_spend')) { %><p class="ba__error"><%= err('software_spend') %></p><% } %></div>
+              <div class="ba__field<%= err('budget') ? ' has-error' : '' %>"><label for="bpBudget">Budget a month for improvements, USD <span class="ba__opt">Optional</span></label><input id="bpBudget" name="budget" type="text" inputmode="decimal" maxlength="10" value="<%= field('budget') %>" /><% if (err('budget')) { %><p class="ba__error"><%= err('budget') %></p><% } %></div>
+            </div>
+            <div class="ba__field<%= err('technical') ? ' has-error' : '' %>"><label for="bpTechnical">Who could set new things up? <span class="ba__req">Required</span></label><select id="bpTechnical" name="technical"><option value="">Choose</option><% q.TECHNICAL.forEach(([v, t]) => { %><option value="<%= v %>"<%= field('technical') === v ? ' selected' : '' %>><%= t %></option><% }) %></select><% if (err('technical')) { %><p class="ba__error"><%= err('technical') %></p><% } %></div>
+            <div class="ba__field<%= err('data') ? ' has-error' : '' %>"><label for="bpData">Where does the information for this work live? <span class="ba__opt">Optional</span></label><select id="bpData" name="data"><option value="">Choose</option><% q.DATA.forEach(([v, t]) => { %><option value="<%= v %>"<%= field('data') === v ? ' selected' : '' %>><%= t %></option><% }) %></select><% if (err('data')) { %><p class="ba__error"><%= err('data') %></p><% } %></div>
+            <div class="ba__field<%= err('tried') ? ' has-error' : '' %>"><label for="bpTried">What have you already tried? <span class="ba__opt">Optional</span></label><textarea id="bpTried" name="tried" rows="2" maxlength="600"><%= field('tried') %></textarea><% if (err('tried')) { %><p class="ba__error"><%= err('tried') %></p><% } %></div>
+          </fieldset>
+
+          <fieldset data-bp-step>
+            <legend>4. Where to send it</legend>
+            <div class="ba__field<%= err('email') ? ' has-error' : '' %>"><label for="bpEmail">Your email <span class="ba__req">Required</span></label><input id="bpEmail" name="email" type="email" autocomplete="email" maxlength="200" value="<%= field('email') %>" /><% if (err('email')) { %><p class="ba__error"><%= err('email') %></p><% } %></div>
+            <div class="ba__check"><input id="bpFollowup" name="followup" type="checkbox" value="yes"<%= field('followup') === 'yes' ? ' checked' : '' %> /><label for="bpFollowup">You may check in with me once, about a week after delivery. <span class="ba__opt">Optional</span></label></div>
+            <section class="ba__privacy" aria-labelledby="bpPrivacy">
+              <h2 id="bpPrivacy">How we use what you send</h2>
+              <ul>
+                <li><strong>What and why.</strong> Your answers are used only to prepare your preview and Blueprint. Your email is used to send it and, if you tick the box, to check in once.</li>
+                <li><strong>Who.</strong> A person at Influzer reviews every Blueprint before it is sent. Your answers are stored in our database on our hosting provider's servers and read only behind our secure sign-in. We don't sell or share them, and they aren't used to train any model.</li>
+                <li><strong>Payment.</strong> You pay on our payment provider's checkout page. We never see or store your card details. We keep a record of the payment, without your answers.</li>
+                <li><strong>How long.</strong> Your answers, our drafts and the Blueprint are deleted about 90 days after delivery. An order that is never paid is deleted 120 days after it was started. Backups are kept for up to 30 days.</li>
+                <li><strong>Sooner.</strong> Email <a href="mailto:support@influzer.ai">support@influzer.ai</a> from the address you used and we'll delete it. Details are in the <a href="/privacy#business-assessment">privacy policy</a>.</li>
+              </ul>
+            </section>
+          </fieldset>
+
+          <div class="ba__submit">
+            <button type="submit" name="action" value="review" class="ba__button" data-bp-submit>Review my answers and see my free preview</button>
+            <p class="ba__help">Nothing is charged at this step.</p>
+          </div>
+        </form>
+        <script nonce="<%= cspNonce %>">
+          (function () {
+            var form = document.querySelector('[data-bp-form]');
+            if (!form) return;
+            var steps = Array.prototype.slice.call(form.querySelectorAll('[data-bp-step]'));
+            var progress = form.querySelector('[data-bp-progress]');
+            var submit = form.querySelector('[data-bp-submit]').parentNode;
+            var notice = document.getElementById('baNotice');
+            var first = form.querySelector('.has-error');
+            var at = 0;
+            if (first) { for (var s = 0; s < steps.length; s += 1) { if (steps[s].contains(first)) { at = s; break; } } }
+            function show() {
+              steps.forEach(function (step, i) { step.hidden = i !== at; });
+              submit.hidden = at !== steps.length - 1;
+              progress.textContent = 'Step ' + (at + 1) + ' of ' + steps.length;
+              nav.querySelector('[data-back]').hidden = at === 0;
+              nav.querySelector('[data-next]').hidden = at === steps.length - 1;
+            }
+            var nav = document.createElement('div');
+            nav.className = 'bp__nav';
+            nav.innerHTML = '<button type="button" class="bp__secondary" data-back>Back</button> <button type="button" class="ba__button" data-next>Next</button>';
+            form.insertBefore(nav, submit);
+            nav.querySelector('[data-back]').addEventListener('click', function () { at -= 1; show(); window.scrollTo(0, form.offsetTop); });
+            nav.querySelector('[data-next]').addEventListener('click', function () { at += 1; show(); window.scrollTo(0, form.offsetTop); });
+            show();
+            if (notice) { notice.setAttribute('tabindex', '-1'); notice.focus(); }
+          })();
+        </script>
+      <% } %>
+    </main>
+  </body>
+</html>

@@ -95,5 +95,7 @@ node scripts/test-webmcp-trust-score.js
 node scripts/test-business-beta.js
 node scripts/test-business-beta-prelaunch.js
 node scripts/test-business-beta-retention.js
+node scripts/test-business-assessment-founder.js
+node scripts/test-business-blueprint.js
 
 echo "verify-native ok"

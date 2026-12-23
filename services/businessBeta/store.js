@@ -13,7 +13,7 @@
 // While an exported note waits for its outcome, nothing it was built from can change.
 const crypto = require('crypto');
 const { run, get, all, applyBusinessBetaSchema, transaction } = require('./db');
-const { intakeSheet, draftProblems, renderNote, changedFields, sha } = require('./draft');
+const { intakeSheet, draftProblems, saveProblems, renderNote, changedFields, sha, isBlueprintIntake } = require('./draft');
 const { defaultMaxOpen } = require('./flags');
 const { deletedTotals } = require('./retention');
 
@@ -36,13 +36,20 @@ async function setSetting(db, key, value, now) {
   await run(db, `INSERT INTO business_beta_settings (key, value, updated_at) VALUES (?, ?, ?)
     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`, [key, String(value), nowIso(now)]);
 }
-async function intakeState(db, env = process.env) {
+// A Blueprint order waiting for payment holds a place until its reservation ends, so a paid order always has a reviewer.
+const RESERVED_SQL = "(SELECT COUNT(*) FROM business_blueprint_orders WHERE state = 'awaiting_payment' AND reserved_until > ?)";
+async function reservedCount(db, now) {
+  if (!(await get(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'business_blueprint_orders'"))) return 0;
+  return (await get(db, `SELECT ${RESERVED_SQL} AS n`, [nowIso(now)])).n;
+}
+async function intakeState(db, env = process.env, now) {
   await applyBusinessBetaSchema(db);
   const paused = (await setting(db, 'paused')) === '1';
   const stored = await setting(db, 'max_open');
   const maxOpen = stored == null ? defaultMaxOpen(env) : Number(stored);
   const open = (await get(db, `SELECT COUNT(*) AS n FROM business_beta_requests WHERE status IN (${OPEN.map(() => '?').join(',')})`, OPEN)).n;
-  return { paused, maxOpen, open, accepting: !paused && open < maxOpen };
+  const reserved = await reservedCount(db, now);
+  return { paused, maxOpen, open, reserved, accepting: !paused && open + reserved < maxOpen };
 }
 const pause = (db, now) => setSetting(db, 'paused', '1', now);
 const resume = (db, now) => setSetting(db, 'paused', '0', now);
@@ -67,8 +74,8 @@ async function submitRequest(db, { idempotencyKey, intake, email, followup }, { 
     result = await run(db, `INSERT INTO business_beta_requests (reference, idempotency_key, created_at, status, intake_json, email, followup_ok)
       SELECT ?, ?, ?, 'received', ?, ?, ?
       WHERE COALESCE((SELECT value FROM business_beta_settings WHERE key = 'paused'), '0') != '1'
-        AND (SELECT COUNT(*) FROM business_beta_requests WHERE status IN (${OPEN.map(() => '?').join(',')})) < ?`,
-    [ref, idempotencyKey, nowIso(now), JSON.stringify(intake), email, followup ? 1 : 0, ...OPEN, maxOpen]);
+        AND (SELECT COUNT(*) FROM business_beta_requests WHERE status IN (${OPEN.map(() => '?').join(',')})) + ${RESERVED_SQL} < ?`,
+    [ref, idempotencyKey, nowIso(now), JSON.stringify(intake), email, followup ? 1 : 0, ...OPEN, nowIso(now), maxOpen]);
   } catch (err) {
     if (/UNIQUE/.test(err.message)) {
       const same = await get(db, 'SELECT id, reference FROM business_beta_requests WHERE idempotency_key = ?', [idempotencyKey]);
@@ -202,7 +209,7 @@ async function saveDraft(db, ref, draft, { by, basedOn, now } = {}) {
     if (!['accepted', 'approved'].includes(row.status)) throw fail('bad_state', `A ${row.status} request cannot be drafted. Screen it first`);
     if (!by) throw fail('no_reviewer', 'A draft needs its author');
     if (basedOn === undefined) throw fail('no_base', `A draft must say which version it is based on. Nothing was saved. Make a fresh file with: draft ${row.reference} --out <file>`);
-    const problems = draftProblems(draft);
+    const problems = saveProblems(draft);
     if (problems.length) throw fail('bad_draft', `The draft is not complete: ${problems.join('; ')}`);
     await refuseWhileExported(db, row, 'saving a new version');
     const previous = await latestFounder(db, row.id);
@@ -232,6 +239,14 @@ async function setRecipient(db, ref, email, { by, now } = {}) {
   });
 }
 
+// A Blueprint is released only for an order whose payment is verified and has not been refunded or disputed.
+// Requests made under the earlier free offer have no order row and are never asked to pay.
+async function requirePaid(db, row) {
+  if (!isBlueprintIntake(row.intake)) return;
+  const order = await get(db, 'SELECT payment_state FROM business_blueprint_orders WHERE request_id = ?', [row.id]);
+  if (!order || order.payment_state !== 'paid') throw fail('not_paid', `This Blueprint order's payment is ${order ? order.payment_state : 'not recorded'}, so it cannot be approved or released`);
+}
+
 // ---------- Approval: bound to one exact version, its content, one recipient, and no open concern ----------
 async function approve(db, ref, { version, recipient, by, now } = {}) {
   if (!by) throw fail('no_reviewer', 'An approval needs the reviewer\'s name');
@@ -246,7 +261,9 @@ async function approve(db, ref, { version, recipient, by, now } = {}) {
     if (String(recipient || '').toLowerCase() !== row.email) throw fail('wrong_recipient', 'The recipient does not match the request');
     const open = openConcerns(row);
     if (open.length) throw fail('open_concerns', `${open.length} concern(s) are not resolved`);
-    if (draftProblems(JSON.parse(latest.content_json)).length) throw fail('bad_draft', 'The latest draft is not complete');
+    const incomplete = draftProblems(JSON.parse(latest.content_json));
+    if (incomplete.length) throw fail('bad_draft', `The draft is not complete: ${incomplete.join('; ')}`);
+    await requirePaid(db, row);
     const done = await run(db, "UPDATE business_beta_requests SET status = 'approved', approved_version = ?, approved_sha256 = ?, approved_recipient = ?, approved_at = ?, approved_by = ? WHERE id = ? AND status = 'accepted'", [latest.version, latest.sha256, row.email, nowIso(now), by, row.id]);
     if (!done.changes) throw fail('bad_state', 'The request changed while it was being approved');
     await event(db, row.id, 'approved', { by, version: latest.version }, now);
@@ -262,6 +279,7 @@ async function prepareDelivery(db, ref, { now } = {}) {
     if (row.status !== 'approved') throw fail('not_approved', `A ${row.status} request cannot be delivered`);
     const { found, latest } = await approvalProblems(db, row);
     if (found.length) throw fail('stale_approval', `The approval no longer holds: ${found.join('; ')}. Nothing was prepared`);
+    await requirePaid(db, row);
     const live = await get(db, "SELECT state FROM business_beta_deliveries WHERE request_id = ? AND state IN ('prepared', 'confirmed', 'uncertain')", [row.id]);
     if (live) throw fail('already_released', `A delivery is already ${live.state}. ${live.state === 'uncertain' ? 'Reconcile it before preparing another' : 'It cannot be prepared twice'}`);
     let inserted;
@@ -273,7 +291,7 @@ async function prepareDelivery(db, ref, { now } = {}) {
     }
     await event(db, row.id, 'delivery_prepared', { version: latest.version }, now);
     const draft = JSON.parse(latest.content_json);
-    return { delivery_id: inserted.lastID, recipient: row.email, subject: 'Your business assessment from Influzer', body: renderNote(draft, { followup: Boolean(row.followup_ok) }), version: latest.version, reference: row.reference };
+    return { delivery_id: inserted.lastID, recipient: row.email, subject: draft.kind === 'blueprint' ? require('./blueprint/document').SUBJECT : 'Your business assessment from Influzer', body: renderNote(draft, { followup: Boolean(row.followup_ok) }), version: latest.version, reference: row.reference };
   });
 }
 // A confirmation is accepted only while the approval still holds and matches the exported note exactly.
@@ -350,6 +368,6 @@ async function summary(db) {
 }
 
 module.exports = {
-  OPEN, intakeState, pause, resume, setCapacity, submitRequest, count, byReference, versionsOf, latestFounder, listQueue,
+  OPEN, RESERVED_SQL, intakeState, pause, resume, setCapacity, submitRequest, count, byReference, versionsOf, latestFounder, listQueue,
   screen, closeRequest, addConcern, resolveConcern, saveDraft, setRecipient, approve, prepareDelivery, recordDelivery, recordResponse, logEffort, recordFile, summary,
 };

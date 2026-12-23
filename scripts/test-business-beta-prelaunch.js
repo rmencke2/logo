@@ -388,7 +388,7 @@ function sized(v, bytes) {
     assert.match(core, /require\('\.\.\/middleware\/bodyParsers'\)\.mountBodyParsers\(app\)/);
     assert.ok(!/express\.(json|urlencoded)\(/.test(core), 'no other site-wide body parser in core.js');
     const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-    assert.ok(server.indexOf('initializeCore(app)') < server.indexOf('registerBusinessBeta(app)'));
+    assert.ok(server.indexOf('initializeCore(app)') > 0 && server.indexOf('initializeCore(app)') < server.indexOf('registerBusinessBeta(app'));
   });
 
   // =====================================================================

@@ -138,8 +138,40 @@ const loggable = (files, reference) => files.map((item) => (path.basename(item.f
 async function findByEmail(db, email) {
   const address = String(email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+$/.test(address)) throw fail('bad_email', 'find needs --email <address>');
-  return all(db, `SELECT r.reference, r.status, r.created_at FROM business_beta_requests r WHERE lower(r.email) = ?
+  const found = await all(db, `SELECT r.reference, r.status, r.created_at FROM business_beta_requests r WHERE lower(r.email) = ?
     OR EXISTS (SELECT 1 FROM business_beta_deliveries d WHERE d.request_id = r.id AND lower(d.recipient) = ?) ORDER BY r.created_at`, [address, address]);
+  if (!(await hasOrders(db))) return found;
+  const unpaid = await all(db, "SELECT reference, 'unpaid order' AS status, created_at FROM business_blueprint_orders WHERE request_id IS NULL AND lower(email) = ?", [address]);
+  return [...found, ...unpaid];
+}
+
+// ---------- AI Business Blueprint orders ----------
+// An order's answers, address, access link and engine draft are customer content and are cleared with the request (or,
+// for an order never paid, ABANDONED_DAYS after it was started). The payment fields stay: amount, currency, dates and the
+// provider's payment id, which carry no answers. How long those must be kept (tax, chargebacks) is the owner's decision.
+// An unpaid order is also canceled, so it can never be paid into: a later payment is recorded and the founder refunds it.
+const ORDER_SCRUB = `UPDATE business_blueprint_orders SET intake_json = NULL, email = NULL, access_hash = NULL, engine_json = NULL,
+  engine_sha256 = NULL, engine_error = NULL, followup_ok = 0, reserved_until = NULL,
+  state = CASE WHEN state = 'awaiting_payment' THEN 'canceled' ELSE state END, content_deleted_at = ? WHERE reference = ? AND content_deleted_at IS NULL`;
+async function hasOrders(db) {
+  return Boolean(await get(db, "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'business_blueprint_orders'"));
+}
+async function scrubOrder(db, reference, now) {
+  if (!(await hasOrders(db))) return 0;
+  const changed = (await run(db, ORDER_SCRUB, [iso(nowMs(now)), reference])).changes;
+  await run(db, 'DELETE FROM business_beta_notifications WHERE reference = ?', [reference]);
+  return changed;
+}
+// Unpaid orders older than ABANDONED_DAYS: content cleared. Never touches an order that became a request.
+async function purgeUnpaidOrders(db, { now, dryRun = false } = {}) {
+  if (!(await hasOrders(db))) return { due: 0, done: [] };
+  const cutoff = iso(nowMs(now) - ABANDONED_DAYS * DAY);
+  const due = await all(db, 'SELECT reference FROM business_blueprint_orders WHERE request_id IS NULL AND content_deleted_at IS NULL AND created_at <= ?', [cutoff]);
+  if (dryRun) return { due: due.length, done: [] };
+  await run(db, 'PRAGMA secure_delete = ON');
+  const done = [];
+  for (const item of due) if (await scrubOrder(db, item.reference, now)) done.push(item.reference);
+  return { due: due.length, done };
 }
 
 // ---------- Deleting one request ----------
@@ -154,6 +186,16 @@ async function deleteRequest(db, ref, { reason, by, now, dryRun = false, require
   if (!row) {
     const done = await get(db, 'SELECT deleted_at, reason FROM business_beta_deletions WHERE reference = ? ORDER BY id DESC LIMIT 1', [reference]);
     if (done) return { reference, already: true, deleted_at: done.deleted_at, reason: done.reason };
+    if (['customer_request', 'withdrawn'].includes(reason) && await hasOrders(db) && await get(db, 'SELECT 1 FROM business_blueprint_orders WHERE reference = ? AND request_id IS NULL', [reference])) {
+      if (dryRun) return { reference, dry_run: true, status: 'unpaid order', reason };
+      await run(db, 'PRAGMA secure_delete = ON');
+      await transaction(db, async () => {
+        await scrubOrder(db, reference, now);
+        await run(db, 'INSERT INTO business_beta_deletions (reference, deleted_at, reason, final_status, deleted_by, metrics_json, files_json) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [reference, iso(nowMs(now)), reason, 'unpaid_order', String(by).slice(0, 80), '{}', '[]']);
+      });
+      return { reference, deleted: true, status: 'unpaid order', reason, removed: { business_blueprint_orders_content: 1 }, files: [] };
+    }
     throw fail('not_found', `No request ${reference}, and no record of deleting one. Nothing was changed. Check the reference with queue --all or retention-status.`);
   }
   if (requireDue) {
@@ -174,6 +216,7 @@ async function deleteRequest(db, ref, { reason, by, now, dryRun = false, require
     const removed = {};
     for (const table of ['business_beta_events', 'business_beta_versions', 'business_beta_deliveries']) removed[table] = (await run(db, `DELETE FROM ${table} WHERE request_id = ?`, [current.id])).changes;
     removed.business_beta_requests = (await run(db, 'DELETE FROM business_beta_requests WHERE id = ?', [current.id])).changes;
+    removed.business_blueprint_orders_content = await scrubOrder(db, reference, now);
     await run(db, 'INSERT INTO business_beta_deletions (reference, deleted_at, reason, final_status, deleted_by, metrics_json, files_json) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [reference, iso(nowMs(now)), reason, current.status, String(by).slice(0, 80), JSON.stringify(metrics), JSON.stringify(loggable(files, reference))]);
     if (hooks.beforeCommit) await hooks.beforeCommit();
@@ -191,6 +234,7 @@ async function deleteRequest(db, ref, { reason, by, now, dryRun = false, require
 async function remaining(db, reference, id) {
   const left = [];
   if (await get(db, 'SELECT 1 FROM business_beta_requests WHERE reference = ?', [reference])) left.push('business_beta_requests');
+  if (await hasOrders(db) && await get(db, 'SELECT 1 FROM business_blueprint_orders WHERE reference = ? AND (intake_json IS NOT NULL OR email IS NOT NULL OR engine_json IS NOT NULL OR access_hash IS NOT NULL)', [reference])) left.push('business_blueprint_orders (content)');
   if (id != null) {
     for (const table of ['business_beta_versions', 'business_beta_deliveries', 'business_beta_events']) {
       if (await get(db, `SELECT 1 FROM ${table} WHERE request_id = ?`, [id])) left.push(table);
@@ -208,7 +252,8 @@ async function purge(db, { by = 'retention purge', now, dryRun = false, hooks, f
     try { done.push(await deleteRequest(db, item.reference, { reason: item.reason, by, now, dryRun, requireDue: true, hooks, fsImpl })); }
     catch (err) { failed.push({ reference: item.reference, error: err.message }); }
   }
-  return { dry_run: dryRun, due: due.length, done, failed };
+  const orders = await purgeUnpaidOrders(db, { now, dryRun });
+  return { dry_run: dryRun, due: due.length, done, failed, unpaid_orders: orders };
 }
 
 // ---------- Checking that a deletion happened ----------
@@ -221,6 +266,7 @@ async function verifyDeletion(db, ref, { email, dbFile, now } = {}) {
   const problems = []; const notes = [];
   const live = await get(db, 'SELECT id, status FROM business_beta_requests WHERE reference = ?', [reference]);
   if (live) problems.push(`${reference} is still in the database (status ${live.status})`);
+  if (await hasOrders(db) && await get(db, 'SELECT 1 FROM business_blueprint_orders WHERE reference = ? AND (intake_json IS NOT NULL OR email IS NOT NULL OR engine_json IS NOT NULL OR access_hash IS NOT NULL)', [reference])) problems.push(`the Blueprint order ${reference} still holds the customer's answers or address`);
   for (const table of ['business_beta_versions', 'business_beta_deliveries', 'business_beta_events']) {
     const orphans = (await get(db, `SELECT COUNT(*) AS n FROM ${table} t WHERE t.request_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM business_beta_requests r WHERE r.id = t.request_id)`)).n;
     if (orphans) problems.push(`${orphans} row(s) in ${table} belong to no request`);
@@ -237,6 +283,7 @@ async function verifyDeletion(db, ref, { email, dbFile, now } = {}) {
       OR EXISTS (SELECT 1 FROM business_beta_events e WHERE e.request_id = r.id AND lower(e.detail_json) LIKE ?)
       OR EXISTS (SELECT 1 FROM business_beta_versions v WHERE v.request_id = r.id AND lower(v.content_json) LIKE ?)
       OR lower(r.intake_json) LIKE ? OR lower(r.concerns_json) LIKE ? OR lower(COALESCE(r.screening_note, '')) LIKE ?`, [address, address, like, like, like, like, like]);
+    if (await hasOrders(db)) for (const item of await all(db, 'SELECT reference FROM business_blueprint_orders WHERE lower(email) = ? OR lower(intake_json) LIKE ?', [address, like])) if (!others.some((o) => o.reference === item.reference)) others.push(item);
     if (others.length) problems.push(`the address is still held by other request(s): ${others.map((item) => item.reference).join(', ')}. Delete those too if the person asked for everything`);
     else if (dbFile) {
       const found = [dbFile, `${dbFile}-wal`, `${dbFile}-journal`].filter((file) => scanFile(file, address));
@@ -278,6 +325,7 @@ async function deletedTotals(db) {
 }
 
 module.exports = {
+  purgeUnpaidOrders, scrubOrder,
   RETENTION_DAYS, STALE_OPEN_DAYS, ABANDONED_DAYS, BACKUP_DAYS, REASONS, MANUAL_STEPS,
   planFor, retentionPlan, retentionStatus, deleteRequest, purge, verifyDeletion, confirmManual, deletedTotals, findByEmail,
 };

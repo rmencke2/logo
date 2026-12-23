@@ -47,14 +47,28 @@
       </section>
 
       <section class="legal-block" id="business-assessment">
-        <h2>5. Business assessment requests (early access)</h2>
+        <h2>5. Business assessment requests</h2>
+        <% if (typeof businessBlueprint !== 'undefined' && businessBlueprint) { %>
+        <p>When you order an AI Business Blueprint at <a href="/business-assessment">/business-assessment</a>, no account is needed. Requests made earlier for a free assessment are handled as described in the list after this one.</p>
+        <ul>
+          <li><strong>What we collect.</strong> Your answers on the questionnaire, your email address, whether you ticked the one-time check-in box, and when you sent it. We do not ask for names of customers or staff, logins or card details.</li>
+          <li><strong>Payment.</strong> You pay $49 on our payment provider's checkout page. The provider handles your card details; we never see or store them. The provider tells us the payment succeeded, the amount and currency, and a payment reference. We keep that payment record separately from your answers.</li>
+          <li><strong>How the Blueprint is prepared.</strong> After payment, our server prepares a first draft from your answers and our own research catalog, without any AI model. The founder of Influzer then reviews, rewrites and approves every section. Nothing is sent to you automatically: we email the approved Blueprint to you personally, and you can also download it from your private order page.</li>
+          <li><strong>Alerts to us.</strong> When an order is submitted or paid, we receive an email with its reference number only, not your answers or your address.</li>
+          <li><strong>Your private order page.</strong> A cookie in your browser, and a private link we show you once, let you return to your order. Anyone with that link can see the order page, so keep it private.</li>
+          <li><strong>How long.</strong> We delete your answers, our drafts and notes, the Blueprint and our email copies 90 days after we deliver it or close the order. An order that is never paid is cleared 120 days after it was started. The payment record (amount, currency, dates and the provider's reference, without your answers or address) is kept for as long as we must keep payment records. Backups are kept for up to 30 days.</li>
+          <li><strong>Deleting it sooner.</strong> Email <a href="mailto:support@influzer.ai?subject=Delete%20my%20Blueprint%20order">support@influzer.ai</a> from the address you used, with your order reference.</li>
+        </ul>
+        <p>For a free assessment requested before the Blueprint was offered:</p>
+        <% } else { %>
         <p>When you ask for a free business assessment at <a href="/business-assessment">/business-assessment</a>, no account is needed.</p>
+        <% } %>
         <ul>
           <li><strong>What we collect.</strong> Your answers on the form, your email address, whether you ticked the one-time check-in box, and when you sent it. We do not ask for names of customers or staff, logins or payment details.</li>
           <li><strong>Why.</strong> To review your request, write a short assessment, and email it to you. If you ticked the box, we may email you once, about a week after we reply. We also keep plain counts, such as how many requests arrived and how many were answered, which do not identify you.</li>
-          <li><strong>Who reviews it.</strong> The founder of Influzer reads every request and writes or checks every assessment before it is sent. Nothing is generated or sent automatically. We do not sell or share your request, and it is not used to train any model.</li>
-          <li><strong>Where it is kept.</strong> In our database on our hosting provider’s servers, and, for the emails, in our mailbox with our email provider. We prepare the assessment as a file on our server and send it by hand from that mailbox.</li>
-          <li><strong>How long.</strong> We delete your request, our drafts and notes, the assessment file and our email copies 90 days after we reply to you or close the request. A request we could not answer is deleted 120 days after we received it. Deletion runs weekly, so it can take up to seven days longer. We keep only a record that a request with a random reference number was deleted, when, and plain counts, with no contact details or answers.</li>
+          <li><strong>Who reviews it.</strong> The founder of Influzer reads every request and writes or checks every assessment before it is sent. Nothing is generated or sent to you automatically. When a request arrives, we receive an email alert with its reference number only, not your answers or your address. We do not sell or share your request, and it is not used to train any model.</li>
+          <li><strong>Where it is kept.</strong> In our database on our hosting provider’s servers, where it can be read only behind our secure sign-in, and, for the emails, in our mailbox with our email provider. We prepare the assessment on our server and send it personally from that mailbox.</li>
+          <li><strong>How long.</strong> We delete your request, our drafts and notes, the assessment and our email copies 90 days after we reply to you or close the request. A request we could not answer is deleted 120 days after we received it. Deletion runs weekly, so it can take up to seven days longer. We keep only a record that a request with a random reference number was deleted, when, and plain counts, with no contact details or answers.</li>
           <li><strong>Backups.</strong> We keep backup copies of our database for up to 30 days. A deleted request can remain in a backup until that copy expires. If we ever restore a backup, we delete such requests again before using it.</li>
           <li><strong>Deleting it sooner or withdrawing.</strong> Email <a href="mailto:support@influzer.ai?subject=Delete%20my%20assessment%20request">support@influzer.ai</a> from the address you used. We will delete your request and tell you when it is done.</li>
           <li><strong>Visiting the page.</strong> Like every page, a visit to the form is recorded in our visit statistics (see section 3). The page also loads fonts from Google Fonts, which receives your IP address. It does not load Google Analytics. A session cookie protects the form against forged submissions (see section 8). None of this is linked to your answers.</li>

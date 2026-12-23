@@ -106,7 +106,9 @@ const cspDirectives = {
   frameSrc: ["'self'", 'https://challenges.cloudflare.com'],
   objectSrc: ["'none'"],
   baseUri: ["'self'"],
-  formAction: ["'self'"],
+  // Browsers apply form-action to the redirect after a form post too, and the Blueprint's Buy button posts here and is
+  // then redirected to Stripe's hosted checkout.
+  formAction: ["'self'", 'https://checkout.stripe.com'],
   // Inline handlers (onclick and similar) cannot carry a nonce.
   scriptSrcAttr: ["'none'"],
 };

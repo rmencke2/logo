@@ -1,13 +1,21 @@
 <%#
-  Call to action for the public business-assessment beta. Rendered only when BUSINESS_BETA and BUSINESS_BETA_CTA are both on.
+  Call to action for the business assessment. Rendered only when BUSINESS_BETA and BUSINESS_BETA_CTA are both on. With BUSINESS_BLUEPRINT also on, it offers the $49 Blueprint.
   It links to the intake page. It shows no counts and asks for nothing here.
 %>
 <section class="ba-cta" aria-labelledby="baCtaHeading">
   <div class="ba-cta__inner">
+  <% if (typeof businessBlueprintCta !== 'undefined' && businessBlueprintCta) { %>
+    <div>
+      <h2 class="ba-cta__title" id="baCtaHeading">Where could AI and automation create the most value in your business?</h2>
+      <p class="ba-cta__lead">Get a personalized AI Business Blueprint: what to improve first, what it could cost and how to measure the results. Reviewed by a person before delivery. $49 USD, one-time payment.</p>
+    </div>
+    <a class="ba-cta__button" href="/business-assessment">Start my assessment</a>
+  <% } else { %>
     <div>
       <h2 class="ba-cta__title" id="baCtaHeading">Where could your business save time?</h2>
-      <p class="ba-cta__lead">Tell us about one task that eats your week. A person reviews it and emails you a short assessment with a first step to try. Free early access, no account needed.</p>
+      <p class="ba-cta__lead">Tell us about one task that eats into your week. We read it and email you a written assessment with a practical first step, usually within three business days. Free, and no account needed.</p>
     </div>
-    <a class="ba-cta__button" href="/business-assessment">Request a free assessment</a>
+    <a class="ba-cta__button" href="/business-assessment">Get your free assessment</a>
+  <% } %>
   </div>
 </section>

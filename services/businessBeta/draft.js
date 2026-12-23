@@ -20,8 +20,14 @@ const SCREENING_CHECKLIST = Object.freeze([
   'Would leaving the process alone be the honest answer?',
 ]);
 
+// A Blueprint order (services/businessBeta/blueprint) uses its own document and questionnaire. Every function below sends a
+// Blueprint to that module and keeps the first-step note for requests made under the earlier free offer.
+const blueprint = () => require('./blueprint/document');
+const isBlueprintIntake = (intake) => Boolean(intake) && intake.schema === 'blueprint-intake-1';
+
 // Version 1 of every request. Deterministic: the same intake always gives the same sheet.
 function intakeSheet(intake) {
+  if (isBlueprintIntake(intake)) return blueprintSheet(intake);
   const facts = [];
   const add = (text) => facts.push({ id: `F${facts.length + 1}`, text });
   add(`The business: ${intake.business}`);
@@ -39,6 +45,29 @@ function intakeSheet(intake) {
   const missing = [['team_size', 'team size'], ['hours_per_week', 'hours a week'], ['tools', 'current tools or workaround'], ['tried', 'what was tried'], ['decision', 'the decision they face']]
     .filter(([name]) => intake[name] == null).map(([, words]) => words);
   return { kind: 'intake_sheet', facts, figures, missing, screening_checklist: [...SCREENING_CHECKLIST], note: 'Built by Influzer from the intake. It restates the owner\'s words and computes one figure. It contains no advice.' };
+}
+
+// The Blueprint's intake sheet: the customer's own answers as numbered facts. No advice.
+function blueprintSheet(intake) {
+  const { teamHours, WORKFLOW_TYPES } = require('./blueprint/questionnaire');
+  const facts = [];
+  const add = (text) => { if (text) facts.push({ id: `F${facts.length + 1}`, text }); };
+  add(`The business sells: ${intake.business}`);
+  add(`Customers: ${intake.customers}`);
+  add(`People: ${intake.people}. Region: ${intake.region}. Industry: ${intake.industry}.`);
+  add(`Goal: ${intake.goals}`);
+  if (intake.constraints) add(`Constraints: ${intake.constraints}`);
+  intake.workflows.forEach((workflow, index) => {
+    const kind = (WORKFLOW_TYPES.find(([value]) => value === workflow.type) || [null, workflow.type])[1];
+    add(`Task ${index + 1} (${kind}): ${workflow.description}`);
+    if (workflow.example) add(`Task ${index + 1}, last time: ${workflow.example}`);
+    const hours = teamHours(workflow);
+    add(`Task ${index + 1}, effort: ${hours == null ? 'hours not stated' : `${hours} team hours a week`}${workflow.hourly_cost_usd == null ? ', hourly cost not stated' : ` at $${workflow.hourly_cost_usd} an hour`}.`);
+    if (workflow.handoffs) add(`Task ${index + 1}, handoffs and delays: ${workflow.handoffs}`);
+    if (workflow.problems) add(`Task ${index + 1}, errors and rework: ${workflow.problems}`);
+  });
+  if (intake.tried) add(`Tried before: ${intake.tried}`);
+  return { kind: 'intake_sheet', facts, figures: [], missing: [], screening_checklist: [...SCREENING_CHECKLIST], note: 'Built by Influzer from the Blueprint questionnaire. It restates the customer\'s words. It contains no advice.' };
 }
 
 // The founder's assessment. `kind` chooses one of three honest answers.
@@ -66,7 +95,14 @@ function founderTemplate(sheet) {
 }
 
 // Returns a list of problems. An empty list means the draft can be saved.
+// What blocks saving a version. A Blueprint may be saved part-written (approval still needs draftProblems to be empty).
+function saveProblems(draft) {
+  if (draft && draft.kind === 'blueprint') return blueprint().shapeProblems(draft);
+  return draftProblems(draft);
+}
+
 function draftProblems(draft) {
+  if (draft && draft.kind === 'blueprint') return blueprint().problems(draft);
   const found = [];
   if (!draft || typeof draft !== 'object' || Array.isArray(draft)) return ['the draft is not an object'];
   const extra = Object.keys(draft).filter((key) => !(key in FIELDS));
@@ -90,6 +126,7 @@ const FEEDBACK_QUESTION = 'What, if anything, will you do differently after read
 
 // The note the visitor receives. Internal notes and concerns are never part of it.
 function renderNote(draft, { followup }) {
+  if (draft && draft.kind === 'blueprint') return blueprint().coverNote(draft, { followup });
   const block = (title, body) => (body && body.trim() ? `${title}\n${body.trim()}\n` : '');
   const answer = draft.kind === 'first_action'
     ? `${block('A first step to try', draft.first_action)}\n${block('How you will know whether it worked', draft.decision_criterion)}`
@@ -97,7 +134,7 @@ function renderNote(draft, { followup }) {
       ? block('One question before suggesting a step', draft.clarifying_question)
       : block('My suggestion: leave this as it is for now', draft.leave_alone_reason);
   return [
-    'Your business assessment from Influzer (early access)',
+    'Your business assessment from Influzer',
     '',
     'This note is based only on what you told us. A person read your request and wrote or checked every line. Please check it against what you know about your business.',
     '',
@@ -118,7 +155,8 @@ function renderNote(draft, { followup }) {
 
 // Fields that differ between two founder versions, so significant edits can be counted.
 function changedFields(before, after) {
+  if ((after && after.kind === 'blueprint') || (before && before.kind === 'blueprint')) return blueprint().changedFields(before, after);
   return Object.keys(FIELDS).filter((name) => name !== 'internal_notes' && (before?.[name] || '').trim() !== (after?.[name] || '').trim());
 }
 
-module.exports = { SCREENING_CHECKLIST, KINDS, FIELDS, FEEDBACK_QUESTION, intakeSheet, founderTemplate, draftProblems, renderNote, changedFields, sha };
+module.exports = { saveProblems, isBlueprintIntake, SCREENING_CHECKLIST, KINDS, FIELDS, FEEDBACK_QUESTION, intakeSheet, founderTemplate, draftProblems, renderNote, changedFields, sha };

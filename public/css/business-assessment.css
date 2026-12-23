@@ -77,3 +77,34 @@
   .ba__button, .ba-cta__button { width: 100%; text-align: center; }
   .ba__example, .ba__panel, .ba__privacy { padding: 16px; }
 }
+.ba__need { margin: 0 0 24px; padding: 12px 14px; border-left: 3px solid var(--hp-accent); background: rgba(127, 127, 127, 0.06); font-size: 0.98rem; }
+.ba__subhead { font-size: 1.05rem; margin: 20px 0 8px; }
+
+/* AI Business Blueprint ($49) */
+.bp__price { border: 1px solid currentColor; border-radius: 8px; padding: 0.75rem 1rem; margin: 1rem 0; font-size: 1.05rem; }
+.bp__price--top { display: inline-block; }
+.bp__progress { font-weight: 600; margin: 0 0 0.5rem; }
+.bp__nav, .bp__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0; }
+.bp__secondary { display: inline-block; padding: 0.7rem 1.1rem; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
+.bp__checks { border: 0; padding: 0; margin: 1rem 0; }
+.bp__checks label { display: block; margin: 0.35rem 0; }
+.bp__more { margin: 1rem 0; border-top: 1px solid rgba(127, 127, 127, 0.35); padding-top: 0.75rem; }
+.bp__more summary { cursor: pointer; font-weight: 600; }
+.bp__preview { margin: 0.5rem 0 1.5rem; }
+.bp__big { font-size: 1.15rem; }
+.bp__table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+.bp__table th, .bp__table td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid rgba(127, 127, 127, 0.35); vertical-align: top; }
+.bp__answers dt { font-weight: 600; margin-top: 0.6rem; }
+.bp__answers dd { margin: 0.1rem 0 0; }
+.bp__simulated { background: #fff3c4; color: #4a3b00; border: 2px dashed #b38f00; padding: 0.6rem 0.9rem; font-weight: 700; border-radius: 6px; }
+.bp__link code { word-break: break-all; }
+@media (max-width: 600px) {
+  .bp__table th:nth-child(2), .bp__table td:nth-child(2) { display: none; }
+  .bp__actions .ba__button, .bp__actions .bp__secondary { width: 100%; text-align: center; }
+}
+/* home.css colours every link on the page (.home-page a), which would hide the label of a link drawn as a button. */
+.home-page a.ba__button, .home-page a.ba__button:hover,
+.home-page .site-header-subscribe, .home-page .site-header-subscribe:hover,
+.home-page .site-header-auth-btn--primary, .home-page .site-header-auth-btn--primary:hover { color: #fff; }
+a.ba__button { display: inline-block; min-height: 0; text-decoration: none; }
+.ba__panel form + .ba__subhead { margin-top: 28px; }

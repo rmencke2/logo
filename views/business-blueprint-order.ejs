@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your AI Business Blueprint order — Influzer.ai</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/site-header.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/business-assessment.css" />
+  </head>
+  <body class="home-page">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <%- include('partials/site-header', { navPath: path }) %>
+    <script nonce="<%= cspNonce %>" src="/js/site-header.js" defer></script>
+    <main class="ba" id="main">
+      <section class="ba__panel">
+      <% if (state === 'simulated') { %>
+        <p class="bp__simulated">SIMULATED PAYMENT · local test mode · no money moves and no card is asked for</p>
+        <h1>Checkout</h1>
+        <div class="bp__price"><strong><%= offer.name %></strong> · <%= offer.price_label %> · One-time payment</div>
+        <p>Order <%= order.reference %>.</p>
+        <form method="post" action="<%= path %>/checkout/simulated/<%= checkout.checkout_id %>" class="bp__actions">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" name="action" value="pay" class="ba__button">Simulate paying $49</button>
+          <button type="submit" name="action" value="cancel" class="bp__secondary">Cancel</button>
+        </form>
+      <% } else { %>
+        <p class="ba__eyebrow"><%= offer.name %> · order <%= order.reference %></p>
+        <% if (order.state === 'paid' && ['refunded', 'disputed'].includes(order.payment_state)) { %>
+          <h1>This order is on hold</h1>
+          <p class="ba__lead">The payment for this order was <%= order.payment_state %>. If you have questions, email <a href="mailto:support@influzer.ai">support@influzer.ai</a> with your order reference.</p>
+        <% } else if (order.state === 'paid' && delivered) { %>
+          <h1>Your Blueprint is ready</h1>
+          <p class="ba__lead">We emailed it to you. You can also download it here.</p>
+          <p class="bp__actions"><a class="ba__button" href="<%= path %>/order/<%= order.reference %>/blueprint.pdf">Download the Blueprint (PDF)</a> <a class="bp__secondary" href="<%= path %>/order/<%= order.reference %>/toolkit.zip">Download the toolkit (zip)</a></p>
+        <% } else if (order.state === 'paid') { %>
+          <h1>Thank you. Your payment is confirmed.</h1>
+          <p class="ba__lead">Your Blueprint is being prepared and a person will review every section before it is sent. It will arrive by email <%= offer.turnaround %>.</p>
+          <% if (request && request.status === 'held') { %><p>We may email you a question about your answers first.</p><% } %>
+          <% if (request && ['declined', 'closed'].includes(request.status)) { %><p>We have emailed you about this order. If you have questions, write to <a href="mailto:support@influzer.ai">support@influzer.ai</a>.</p><% } %>
+        <% } else if (returned) { %>
+          <h1>We're confirming your payment</h1>
+          <p class="ba__lead">This usually takes a few seconds. Refresh this page in a moment. You don't need to pay again. If it still says this after an hour, email us at the address below.</p>
+        <% } else { %>
+          <h1>Your order is not paid yet</h1>
+          <% if (canceled) { %><p class="ba__notice" role="status">The checkout was canceled. Nothing was charged.</p><% } %>
+          <% if (checkoutProblem) { %><p class="ba__notice" role="alert">The checkout could not be opened just now. If you have already paid, please don't pay again: your payment will be confirmed here. Otherwise, try again in a few minutes.</p><% } %>
+          <p class="ba__lead">Your answers are saved. <%= holding ? 'Your review place is held for a little while.' : 'Your review place is no longer held, but you can still pay if a place is free.' %></p>
+          <form method="post" action="<%= path %>/order/<%= order.reference %>/pay">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <div class="bp__price"><strong><%= offer.name %></strong> · <%= offer.price_label %> · One-time payment</div>
+            <button type="submit" class="ba__button">Buy my Blueprint — $49</button>
+          </form>
+        <% } %>
+        <% if (privateLink) { %>
+          <h2 class="ba__subhead">Keep this private link</h2>
+          <p>Use it to come back to this order from another browser. Anyone with the link can see this page, so don't share it. <%= order.state === 'paid' ? 'It is shown only once, so save it now.' : 'Save it now.' %></p>
+          <p class="bp__link"><code><%= privateLink %></code></p>
+        <% } %>
+        <p class="ba__help">Questions or a deletion request: <a href="mailto:support@influzer.ai">support@influzer.ai</a>, with your order reference.</p>
+      <% } %>
+      </section>
+    </main>
+  </body>
+</html>

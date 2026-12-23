@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title><%= mode === 'detail' ? row.reference + ' — ' : '' %>Assessment requests — Influzer admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root { color-scheme: light dark; --line: rgba(127,127,127,.28); --soft: rgba(127,127,127,.08); --accent: #2f6fed; --warn: #b4540a; --bad: #c0392b; --ok: #1e8449; }
+      * { box-sizing: border-box; }
+      body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 24px 16px 64px; }
+      main { max-width: 980px; margin: 0 auto; }
+      a { color: var(--accent); }
+      h1 { font-size: 1.5rem; margin: 0 0 4px; } h2 { font-size: 1.1rem; margin: 28px 0 10px; } h3 { font-size: 1rem; margin: 18px 0 6px; }
+      .muted { opacity: .7; } .small { font-size: .88rem; }
+      .bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+      .notice, .error { padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+      .notice { background: rgba(30,132,73,.12); border: 1px solid rgba(30,132,73,.4); }
+      .error { background: rgba(192,57,43,.1); border: 1px solid rgba(192,57,43,.45); }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+      .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+      .card h2 { margin-top: 0; font-size: 1rem; }
+      .big { font-size: 1.35rem; font-weight: 650; }
+      .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+      table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; opacity: .7; }
+      .badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .8rem; background: var(--soft); border: 1px solid var(--line); white-space: nowrap; }
+      .badge.received { background: rgba(47,111,237,.14); border-color: rgba(47,111,237,.5); }
+      .badge.approved { background: rgba(180,84,10,.14); border-color: rgba(180,84,10,.5); }
+      .badge.delivered { background: rgba(30,132,73,.12); border-color: rgba(30,132,73,.45); }
+      form.inline { display: inline; }
+      button, .button { font: inherit; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--line); background: var(--soft); color: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+      button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.danger { border-color: var(--bad); color: var(--bad); background: transparent; }
+      input[type=text], input[type=number], textarea, select { font: inherit; width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: inherit; }
+      input[type=number] { width: 90px; }
+      textarea { min-height: 70px; resize: vertical; }
+      label { display: block; font-weight: 600; margin: 12px 0 4px; } label .muted { font-weight: 400; }
+      .radio label { display: inline-flex; gap: 6px; font-weight: 400; margin-right: 18px; }
+      dl.answers { display: grid; grid-template-columns: 220px 1fr; gap: 6px 16px; margin: 0; } dl.answers dt { font-weight: 600; } dl.answers dd { margin: 0; white-space: pre-wrap; }
+      @media (max-width: 640px) { dl.answers { grid-template-columns: 1fr; } dl.answers dd { margin-bottom: 8px; } }
+      .next { border: 2px solid var(--accent); border-radius: 10px; padding: 14px 16px; margin: 16px 0; }
+      .next h2 { margin-top: 0; }
+      pre.mail { white-space: pre-wrap; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: 14px/1.5 ui-monospace, Menlo, monospace; max-height: 420px; overflow: auto; }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+      details { margin-top: 12px; } summary { cursor: pointer; font-weight: 600; }
+      .facts li { margin-bottom: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+<%
+  const STATUS = { received: 'New', held: 'On hold', accepted: 'Writing', approved: 'Ready to send', delivered: 'Sent', declined: 'Declined', closed: 'Closed' };
+  const date = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }) : '');
+%>
+<% if (mode === 'list') { %>
+      <div class="bar">
+        <div>
+          <h1>Assessment requests</h1>
+          <div class="muted small">Requests from <a href="/business-assessment">/business-assessment</a>. You get an email when a new one arrives.</div>
+        </div>
+        <a href="/admin" class="small">Back to admin</a>
+      </div>
+      <% if (notice) { %><p class="notice" role="status"><%= notice %></p><% } %>
+      <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+
+      <div class="cards">
+        <section class="card">
+          <h2>New requests</h2>
+          <% if (state.accepting) { %>
+            <div class="big ok">Open</div>
+          <% } else if (state.paused) { %>
+            <div class="big warn">Paused</div>
+          <% } else { %>
+            <div class="big warn">Full</div>
+          <% } %>
+          <p class="small"><strong><%= state.open %></strong> of <strong><%= state.maxOpen %></strong> places in use. A place frees up when you send, decline or close a request. When all are in use, the page tells visitors you are fully booked.</p>
+          <div class="actions">
+            <form class="inline" method="post" action="<%= base %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <% if (state.paused) { %><button name="do" value="resume" class="primary">Resume new requests</button><% } else { %><button name="do" value="pause">Pause new requests</button><% } %>
+            </form>
+            <form class="inline" method="post" action="<%= base %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <input type="hidden" name="do" value="capacity" />
+              <input type="number" name="capacity" min="0" max="100" value="<%= state.maxOpen %>" aria-label="Places" />
+              <button>Set places</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Email alerts to you</h2>
+          <% if (alerts.configured) { %>
+            <div class="big ok">On</div>
+            <p class="small">Sent: <%= alerts.sent %>. Failed: <span class="<%= alerts.failed ? 'bad' : '' %>"><%= alerts.failed %></span>.<% if (alerts.failed) { %> Check this page daily until the cause is fixed.<% } %></p>
+          <% } else { %>
+            <div class="big bad">Not configured</div>
+            <p class="small">The server has no email settings, so no alerts are sent. Check this page every working day.</p>
+          <% } %>
+        </section>
+
+        <section class="card">
+          <h2>So far</h2>
+          <p class="small">Requests received: <strong><%= totals.submissions %></strong><br />Assessments sent: <strong><%= totals.delivered %></strong><br />Customers who replied: <strong><%= totals.responses %></strong><br />Turned away while full: <strong><%= totals.full %></strong><br />Form views: <strong><%= totals.page_views %></strong></p>
+        </section>
+      </div>
+
+      <% if (blueprint && (blueprint.problems.length || blueprint.failedAlerts.length)) { %>
+        <h2>Blueprint payments and alerts</h2>
+        <% if (blueprint.problems.length) { %>
+          <div class="card">
+            <p><strong>Payment events to check.</strong> A refund, dispute or second payment is handled in the payment provider's dashboard, by hand.</p>
+            <ul class="small"><% blueprint.problems.forEach((item) => { %><li><a href="<%= base %>/<%= item.reference %>"><%= item.reference %></a>: <%= { mismatch: 'the payment did not match the order, so no place was granted', paid_twice: 'paid twice: refund the second payment', refunded: 'refunded: do not deliver', disputed: 'disputed: hold delivery and answer the dispute', paid_late: 'paid after its reservation ran out: may be over capacity' }[item.outcome] %><%= item.detail && item.outcome === 'mismatch' ? ' (' + item.detail + ')' : '' %> · <%= date(item.processed_at) %></li><% }) %></ul>
+          </div>
+        <% } %>
+        <% if (blueprint.failedAlerts.length) { %>
+          <div class="card">
+            <p><strong>Alerts that did not reach you.</strong> Open the order to send the alert again.</p>
+            <ul class="small"><% blueprint.failedAlerts.forEach((item) => { %><li><a href="<%= base %>/<%= item.reference %>"><%= item.reference %></a>: <%= item.kind.replace(/_/g, ' ') %>, <%= item.attempts %> attempt<%= item.attempts === 1 ? '' : 's' %></li><% }) %></ul>
+          </div>
+        <% } %>
+      <% } %>
+      <% if (blueprint && blueprint.unpaid.length) { %>
+        <details class="card"><summary><strong><%= blueprint.unpaid.length %></strong> Blueprint order<%= blueprint.unpaid.length === 1 ? '' : 's' %> started but not paid</summary>
+          <p class="small muted">Not in your queue. An unpaid order holds a place for an hour, then lets it go. It is deleted 120 days after it was started.</p>
+          <ul class="small"><% blueprint.unpaid.forEach((item) => { %><li><%= item.reference %> · <%= date(item.created_at) %> · <%= item.holding_place ? 'holding a place' : item.state === 'awaiting_payment' ? 'not holding a place' : item.state %></li><% }) %></ul>
+        </details>
+      <% } %>
+      <% if (kept.due_now.length || kept.overdue_replies.length || kept.manual_steps_outstanding.length) { %>
+        <h2>Needs attention</h2>
+        <% if (kept.overdue_replies.length) { %>
+          <p class="warn"><strong>Waiting more than 14 days for a reply:</strong>
+          <% kept.overdue_replies.forEach((item, i) => { %><a href="<%= base %>/<%= item.reference %>"><%= item.reference %></a><%= i < kept.overdue_replies.length - 1 ? ', ' : '' %><% }) %></p>
+        <% } %>
+        <% if (kept.due_now.length) { %>
+          <form method="post" action="<%= base %>" class="card">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <p><strong><%= kept.due_now.length %></strong> request<%= kept.due_now.length === 1 ? ' has' : 's have' %> reached the deletion date promised to customers (90 days after the reply, or 120 days after arrival if never answered).</p>
+            <button name="do" value="purge" class="primary">Delete <%= kept.due_now.length === 1 ? 'it' : 'them' %> now</button>
+            <span class="small muted">Then delete the matching Gmail threads.</span>
+          </form>
+        <% } %>
+        <% if (kept.manual_steps_outstanding.length) { %>
+          <h3>Finish these deletions in Gmail</h3>
+          <p class="small muted">Search Gmail for the reference or the customer's address. Delete the threads, then empty them from Sent and Trash.</p>
+          <table>
+            <tr><th>Reference</th><th>Deleted</th><th></th></tr>
+            <% kept.manual_steps_outstanding.forEach((item) => { %>
+              <tr>
+                <td><%= item.reference %></td>
+                <td class="small"><%= date(item.deleted_at) %></td>
+                <td>
+                  <% item.missing.forEach((step) => { %>
+                    <form class="inline" method="post" action="<%= base %>">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <input type="hidden" name="do" value="manual" /><input type="hidden" name="ref" value="<%= item.reference %>" /><input type="hidden" name="step" value="<%= step %>" />
+                      <button><%= step === 'mailbox' ? 'Gmail threads deleted' : 'No other copies left' %></button>
+                    </form>
+                  <% }) %>
+                </td>
+              </tr>
+            <% }) %>
+          </table>
+        <% } %>
+      <% } %>
+
+      <%
+        const open = requests.filter((item) => item.open);
+        const done = requests.filter((item) => !item.open);
+      %>
+      <h2>Open requests (<%= open.length %>)</h2>
+      <% if (!open.length) { %>
+        <p class="muted">Nothing waiting. New requests appear here, and you get an email.</p>
+      <% } else { %>
+        <table>
+          <tr><th>Received</th><th>Status</th><th>Business and task</th><th></th></tr>
+          <% open.slice().reverse().forEach((item) => { %>
+            <tr>
+              <td class="small"><%= date(item.created_at) %><br /><span class="<%= item.days >= 3 ? 'warn' : 'muted' %>"><%= item.days === 0 ? 'today' : item.days + (item.days === 1 ? ' day' : ' days') + ' ago' %></span></td>
+              <td><span class="badge <%= item.status %>"><%= STATUS[item.status] || item.status %></span></td>
+              <td><span class="small muted"><%= item.offer %><%= item.order ? ' · payment ' + item.order.payment_state + (item.order.engine_status === 'failed' ? ' · engine draft failed' : '') : '' %></span><br /><strong><%= item.business %></strong><br /><span class="small"><%= item.task %></span></td>
+              <td><a class="button" href="<%= base %>/<%= item.reference %>">Open</a></td>
+            </tr>
+          <% }) %>
+        </table>
+      <% } %>
+
+      <% if (done.length) { %>
+        <details>
+          <summary>Finished requests (<%= done.length %>)</summary>
+          <table>
+            <tr><th>Received</th><th>Status</th><th>Business</th><th></th></tr>
+            <% done.forEach((item) => { %>
+              <tr>
+                <td class="small"><%= date(item.created_at) %></td>
+                <td><span class="badge <%= item.status %>"><%= STATUS[item.status] || item.status %></span></td>
+                <td><%= item.business %></td>
+                <td><a href="<%= base %>/<%= item.reference %>">Open</a></td>
+              </tr>
+            <% }) %>
+          </table>
+        </details>
+      <% } %>
+<% } else { %>
+<%
+  const status = row.status;
+  const live = delivery && ['prepared', 'uncertain'].includes(delivery.state);
+  const canEdit = (status === 'accepted' || status === 'approved') && !live;
+  const isOpen = ['received', 'accepted', 'held', 'approved'].includes(status);
+%>
+      <div class="bar">
+        <div>
+          <h1><%= row.reference %> <span class="badge <%= status %>"><%= STATUS[status] || status %></span></h1>
+          <div class="muted small">Received <%= date(row.created_at) %> · Reply to <strong><%= row.email %></strong> · Follow-up check-in: <%= row.followup_ok ? 'yes, once' : 'no' %></div>
+        </div>
+        <a href="<%= base %>">All requests</a>
+      </div>
+      <% if (notice) { %><p class="notice" role="status"><%= notice %></p><% } %>
+      <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+      <% if (openConcerns.length) { %><p class="error">Open concern (from the command line): <%= openConcerns.map((item) => item.text).join(' · ') %></p><% } %>
+      <% const isBp = typeof blueprint !== 'undefined' && blueprint === true; %>
+      <% if (isBp) { %>
+        <% if (order && ['refunded', 'disputed'].includes(order.payment_state)) { %><p class="error" role="alert">The payment was <%= order.payment_state %>. This Blueprint cannot be approved or sent. <%= order.payment_state === 'disputed' ? 'Answer the dispute in the payment provider\'s dashboard.' : '' %></p><% } %>
+        <section class="card">
+          <h2>AI Business Blueprint order</h2>
+          <% if (order) { %>
+            <p class="small"><strong>$<%= (order.amount_cents / 100).toFixed(2) %> <%= String(order.currency).toUpperCase() %></strong> · offer <%= order.offer %> · payment <strong class="<%= order.payment_state === 'paid' ? '' : 'bad' %>"><%= order.payment_state %></strong><%= order.paid_at ? ' on ' + date(order.paid_at) : '' %><%= order.paid_late ? ' · paid after the reservation ran out' : '' %></p>
+            <p class="small">Engine draft: <strong><%= order.engine_status === 'complete' ? 'ready' : order.engine_status === 'failed' ? 'failed' : 'not run' %></strong><%= order.engine_error ? ' (' + order.engine_error + ')' : '' %>. It runs without any AI model, from the customer's answers and the researched catalog only.</p>
+            <% if (order.engine_status !== 'complete' && order.payment_state === 'paid') { %>
+              <form method="post" action="<%= base %>/<%= row.reference %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button name="do" value="generate">Run the engine draft again</button></form>
+              <span class="small muted">Or write the Blueprint yourself below.</span>
+            <% } %>
+            <% if (payments.length) { %><details><summary class="small">Payment events (<%= payments.length %>)</summary><ul class="small"><% payments.forEach((item) => { %><li><%= date(item.processed_at) %> · <%= item.event_type %> · <%= item.outcome %><%= item.detail ? ' (' + item.detail + ')' : '' %></li><% }) %></ul></details><% } %>
+          <% } else { %><p class="error">No order is linked to this request.</p><% } %>
+          <% if (alerts.length) { %>
+            <p class="small">Alerts to you: <% alerts.forEach((item, i) => { %><%= i ? ' · ' : '' %><%= item.kind.replace(/_/g, ' ') %> <strong class="<%= item.state === 'sent' ? '' : 'bad' %>"><%= item.state %></strong><% if (item.state !== 'sent') { %> <form method="post" action="<%= base %>/<%= row.reference %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="kind" value="<%= item.kind %>" /><button name="do" value="retry_alert">Send again</button></form><% } %><% }) %></p>
+          <% } %>
+        </section>
+        <% if (engineText && (status === 'received' || status === 'held')) { %>
+          <details><summary><strong>The engine draft</strong> (private, not reviewed, never sent as it is)</summary><pre class="mail"><%= engineText %></pre></details>
+        <% } %>
+      <% } %>
+
+      <section class="next">
+        <h2>Next step</h2>
+        <% if (status === 'received' || status === 'held') { %>
+          <p>Read the answers below. Accept if you can help responsibly. Put it on hold while you ask them something by email. Decline if it is outside what you can advise on (health, legal, money advice, safety, anything urgent).</p>
+          <form method="post" action="<%= base %>/<%= row.reference %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label for="note">Note to yourself <span class="muted">(optional, never sent)</span></label>
+            <input type="text" id="note" name="note" maxlength="400" />
+            <div class="actions">
+              <button name="do" value="accept" class="primary">Accept</button>
+              <% if (status === 'received') { %><button name="do" value="hold">Put on hold</button><% } %>
+              <button name="do" value="decline">Decline</button>
+            </div>
+          </form>
+          <p class="small muted">If you decline, send them a short, kind note from Gmail to say you can't help with this one.</p>
+        <% } else if (canEdit && status === 'accepted') { %>
+          <p>Write the assessment below and save it. Then approve it: that prepares the email for you to send from Gmail.</p>
+        <% } else if (live) { %>
+          <p>Send this email from Gmail, then come back and press <strong>I've sent it</strong>.</p>
+        <% } else if (status === 'approved') { %>
+          <p>Approved. Prepare the email to send it.</p>
+          <form method="post" action="<%= base %>/<%= row.reference %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button name="do" value="prepare" class="primary">Prepare the email</button></form>
+        <% } else if (status === 'delivered') { %>
+          <p>Sent. When they reply, note what they said below. That reply is the most useful thing you can learn from.</p>
+        <% } else { %>
+          <p>This request is <%= (STATUS[status] || status).toLowerCase() %>. Nothing more to do. About 90 days from now it appears under "Needs attention" on the main page, for deletion.</p>
+        <% } %>
+      </section>
+
+      <% if (email) { %>
+        <section>
+          <h2><%= delivery.state === 'confirmed' ? 'The email you sent' : 'The email to send' %></h2>
+          <p class="small">To: <strong><%= email.to %></strong> · Subject: <strong><%= email.subject %></strong></p>
+          <pre class="mail" id="mailBody"><%= email.body %></pre>
+          <% if (live) { %>
+            <div class="actions">
+              <a class="button primary" href="<%= email.gmail %>" target="_blank" rel="noopener noreferrer">Open in Gmail</a>
+              <button type="button" data-copy="mailBody">Copy the text</button>
+              <span class="small muted" data-copy-status aria-live="polite"></span>
+            </div>
+            <p class="small muted">Send it to this address only, as a new email. Check it once more in Gmail before you press Send. If Gmail opens an empty email, use "Copy the text" instead.</p>
+            <% if (typeof files !== 'undefined' && files) { %>
+              <p><strong>Attach both files</strong> (approved version <%= files.version %>): <a class="button" href="<%= files.pdf %>">Download the Blueprint PDF</a> <a class="button" href="<%= files.zip %>">Download the toolkit zip</a></p>
+            <% } else if (isBp) { %><p class="error">The approved files could not be built from the approved version. Do not send. Press "I didn't send it" and approve again.</p><% } %>
+            <form method="post" action="<%= base %>/<%= row.reference %>" class="actions">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <button name="do" value="sent" class="primary">I've sent it</button>
+              <button name="do" value="not_sent">I didn't send it (edit again)</button>
+            </form>
+          <% } %>
+        </section>
+      <% } %>
+
+      <h2>Their answers</h2>
+      <dl class="answers">
+        <% answers.forEach(([name, value]) => { if (!value) return; %>
+          <dt><%= name %></dt><dd><%= value %></dd>
+        <% }) %>
+      </dl>
+      <% if (sheet.figures && sheet.figures.length) { %><p class="small"><strong>Figure:</strong> <%= sheet.figures.map((item) => item.text).join(' ') %></p><% } %>
+      <% if (sheet.missing && sheet.missing.length) { %><p class="small"><strong>Not given:</strong> <%= sheet.missing.join(', ') %></p><% } %>
+
+      <% if (canEdit && isBp) { %>
+        <h2>The Blueprint</h2>
+        <p class="small">Each section starts from the engine draft. Replace every <code>[[FOUNDER: …]]</code> note with your own text, check every figure and source, and remove anything you cannot stand behind. Unknown prices stay "unknown". You can save part-written versions; approval needs every section complete.</p>
+        <% if (remaining.length) { %><p class="small warn">Still to do before approval: <%= remaining.join('; ') %>.</p><% } %>
+        <form method="post" action="<%= base %>/<%= row.reference %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="based_on" value="<%= basedOn %>" />
+          <% sections.forEach(([name, title]) => { %>
+            <label for="f_<%= name %>"><%= title %></label>
+            <textarea id="f_<%= name %>" name="<%= name %>" maxlength="<%= bpLimits[name] %>" rows="10"><%= draft[name] || '' %></textarea>
+          <% }) %>
+          <label for="f_internal_notes">Internal notes <span class="muted">(never sent)</span></label>
+          <textarea id="f_internal_notes" name="internal_notes" maxlength="<%= bpLimits.internal_notes %>" rows="3"><%= draft.internal_notes || '' %></textarea>
+          <div class="actions"><button name="do" value="save" class="primary">Save</button><span class="small muted"><%= latest ? 'Saved version ' + latest.version + ', ' + date(latest.created_at) : 'Not saved yet: this is the engine draft' %></span></div>
+        </form>
+        <% if (fullText) { %><details><summary class="small">Read saved version <%= latest.version %> as the customer will</summary><pre class="mail"><%= fullText %></pre></details><% } %>
+        <% if (latest && status === 'accepted') { %>
+          <form method="post" action="<%= base %>/<%= row.reference %>" class="next">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="version" value="<%= latest.version %>" />
+            <p><strong>Ready?</strong> This approves the saved version <%= latest.version %> (save your latest edits first), for <strong><%= row.email %></strong> only. The PDF and toolkit are then built from exactly that version.</p>
+            <button name="do" value="approve" class="primary">Approve and prepare the email</button>
+          </form>
+        <% } %>
+      <% } else if (canEdit) { %>
+        <h2>The assessment</h2>
+        <details>
+          <summary>Before you write: checklist and fact numbers</summary>
+          <ul class="facts small"><% checklist.forEach((item) => { %><li><%= item %></li><% }) %></ul>
+          <ul class="facts small"><% sheet.facts.forEach((fact) => { %><li><strong><%= fact.id %></strong> <%= fact.text %></li><% }) %></ul>
+        </details>
+        <form method="post" action="<%= base %>/<%= row.reference %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="based_on" value="<%= basedOn %>" />
+          <label>What kind of answer?</label>
+          <div class="radio">
+            <label><input type="radio" name="kind" value="first_action" <%= draft.kind === 'first_action' ? 'checked' : '' %> /> A first step to try</label>
+            <label><input type="radio" name="kind" value="clarifying_question" <%= draft.kind === 'clarifying_question' ? 'checked' : '' %> /> One question first</label>
+            <label><input type="radio" name="kind" value="leave_alone" <%= draft.kind === 'leave_alone' ? 'checked' : '' %> /> Leave it as it is</label>
+          </div>
+          <%
+            const fields = [
+              ['bottleneck', 'Always'], ['known', 'Always'], ['assumptions', 'Always'], ['upstream', 'Optional'],
+              ['first_action', 'For "a first step"'], ['decision_criterion', 'For "a first step"'], ['clarifying_question', 'For "one question"'],
+              ['leave_alone_reason', 'For "leave it"'], ['effort_tradeoffs', 'Optional'], ['evidence', 'Internal: fact numbers, e.g. F3, F4'], ['internal_notes', 'Internal, never sent'],
+            ];
+          %>
+          <% fields.forEach(([name, hint]) => { %>
+            <label for="f_<%= name %>"><%= labels[name] %> <span class="muted">(<%= hint %>)</span></label>
+            <textarea id="f_<%= name %>" name="<%= name %>" maxlength="<%= limits[name] %>" rows="<%= name === 'evidence' ? 1 : 3 %>"><%= draft[name] || '' %></textarea>
+          <% }) %>
+          <div class="actions"><button name="do" value="save" class="primary">Save</button><span class="small muted"><%= latest ? 'Saved version ' + latest.version + ', ' + date(latest.created_at) : 'Not saved yet' %></span></div>
+        </form>
+        <% if (latest && status === 'accepted') { %>
+          <form method="post" action="<%= base %>/<%= row.reference %>" class="next">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="version" value="<%= latest.version %>" />
+            <p><strong>Ready?</strong> This approves the saved version <%= latest.version %> (save your latest edits first) and prepares the email to <strong><%= row.email %></strong>.</p>
+            <button name="do" value="approve" class="primary">Approve and prepare the email</button>
+          </form>
+        <% } %>
+      <% } %>
+
+      <% if (status === 'delivered' || status === 'closed') { %>
+        <h2>Their reply</h2>
+        <p class="small muted">The email asked: "<%= feedbackQuestion %>"</p>
+        <% responses.forEach((item) => { %><p class="small"><strong><%= date(item.at) %></strong> (<%= item.kind.replace('_', ' ') %>): <%= item.text %></p><% }) %>
+        <form method="post" action="<%= base %>/<%= row.reference %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="do" value="feedback" />
+          <label for="fbText">What they said</label>
+          <textarea id="fbText" name="text" maxlength="1000"></textarea>
+          <div class="actions">
+            <select name="kind" aria-label="Kind"><option value="feedback">Feedback</option><option value="conversation">A call or conversation</option><option value="no_response">No reply after the check-in</option></select>
+            <button>Save</button>
+          </div>
+        </form>
+      <% } %>
+
+      <% if (isOpen && !live) { %>
+        <details>
+          <summary>Change the stage</summary>
+          <form method="post" action="<%= base %>/<%= row.reference %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label for="stageNote">Why <span class="muted">(needed to close; never sent)</span></label>
+            <input type="text" id="stageNote" name="note" maxlength="400" />
+            <div class="actions">
+              <% if (status === 'accepted' || status === 'approved') { %><button name="do" value="hold">Put on hold</button><button name="do" value="decline">Decline</button><% } %>
+              <button name="do" value="close">Close without an assessment</button>
+            </div>
+            <p class="small muted">Close a duplicate, a test, or a request where the customer never answered your question. It frees the place in the queue.</p>
+          </form>
+        </details>
+      <% } %>
+
+      <details>
+        <summary>Delete this request now</summary>
+        <form method="post" action="<%= base %>/<%= row.reference %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <p class="small">Use this when the customer asks for deletion or withdraws. It permanently removes their answers, address, drafts and history. Only an anonymous record that a request was deleted is kept.</p>
+          <select name="reason" aria-label="Reason"><option value="customer_request">The customer asked for deletion</option><option value="withdrawn">The customer withdrew the request</option></select>
+          <label><input type="checkbox" name="confirm" value="yes" /> I understand this cannot be undone</label>
+          <button name="do" value="delete" class="danger">Delete permanently</button>
+        </form>
+      </details>
+<% } %>
+    </main>
+    <script nonce="<%= cspNonce %>">
+      document.querySelectorAll('[data-copy]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var text = document.getElementById(button.getAttribute('data-copy')).textContent;
+          var status = document.querySelector('[data-copy-status]');
+          navigator.clipboard.writeText(text).then(function () { if (status) status.textContent = 'Copied.'; }, function () { if (status) status.textContent = 'Copy failed. Select the text and copy it.'; });
+        });
+      });
+    </script>
+  </body>
+</html>
