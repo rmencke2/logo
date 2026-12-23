@@ -122,7 +122,17 @@ function getServersForTopic(topicSlug, opts = {}) {
   };
 }
 
+// Scoring the whole directory for every topic takes about a quarter of a second and blocks every other request, so the
+// result is kept for as long as the directory itself: getAllMcpServers returns a new list when the directory changes.
+const summariesByCatalog = new WeakMap();
+
 function getTopicSummaries() {
+  const catalog = getAllMcpServers();
+  if (!summariesByCatalog.has(catalog)) summariesByCatalog.set(catalog, computeTopicSummaries());
+  return summariesByCatalog.get(catalog).map((summary) => ({ ...summary }));
+}
+
+function computeTopicSummaries() {
   return getAllMcpTopics().map((topic) => {
     const { total } = getServersForTopic(topic.slug, { limit: 0, minScore: 10 });
     return {
@@ -138,5 +148,6 @@ function getTopicSummaries() {
 module.exports = {
   getServersForTopic,
   getTopicSummaries,
+  computeTopicSummaries,
   scoreServerForTopic,
 };
