@@ -23,7 +23,7 @@ function stripeTestPayments(env = process.env) {
   if (!enabled('BUSINESS_BLUEPRINT_STRIPE_TEST', env)) return false;
   return String(env.NODE_ENV || '').toLowerCase() !== 'production' && !liveBilling(env);
 }
-const webhookSecret = (env = process.env) => String(env.COMMERCIAL_WEBHOOK_SECRET || '');
+const webhookSecret = (env = process.env) => String(env.COMMERCIAL_WEBHOOK_SECRET || '').trim();
 
 // Which checkout may run. Fails closed: anything missing or inconsistent means no checkout and no charge.
 function checkoutMode(env = process.env) {

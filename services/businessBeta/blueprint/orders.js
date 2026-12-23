@@ -174,8 +174,8 @@ async function decide(db, event, at) {
       if (order.payment_state === 'paid') await run(db, "UPDATE business_blueprint_orders SET payment_state = 'disputed' WHERE id = ?", [order.id]);
       return { outcome: 'disputed', reference: order.reference, alert: 'payment_disputed', detail: 'disputed' };
     }
-    // A dispute closed in our favour restores the order; a lost one leaves it withheld.
-    if (object.status === 'won' && order.payment_state === 'disputed') {
+    // A dispute closed in our favour, or an inquiry that never became one, restores the order; a lost one leaves it withheld.
+    if (['won', 'warning_closed'].includes(object.status) && order.payment_state === 'disputed') {
       await run(db, "UPDATE business_blueprint_orders SET payment_state = 'paid' WHERE id = ?", [order.id]);
       return { outcome: 'dispute_won', reference: order.reference, alert: null };
     }

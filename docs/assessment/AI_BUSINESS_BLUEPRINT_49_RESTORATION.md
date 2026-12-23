@@ -142,3 +142,15 @@ Found while preparing the $49 launch. The simulated checkout could not show the 
 | Stripe's local-currency pricing could make a payment differ from 4900 usd | Turned off for each checkout session. A tax-exclusive price would have the same effect, so the price must include any tax |
 | The private link vanished on the refresh the page asks for | Shown until the payment is confirmed |
 | No refund terms at the point of sale | The review page links to the site's terms, whose section 6 covers refunds |
+
+An independent agent reviewed these corrections and found no blockers. Its findings, all fixed:
+
+| Finding | Fix |
+| --- | --- |
+| With `BUSINESS_BLUEPRINT` unset, a checkout still open could be paid and the payment ignored | Blueprint payment, refund and dispute events are handled whatever that switch says. Keep `LIVE_BILLING` and the webhook secret set when rolling back. Order pages are still off while it is unset, so prefer **Pause new requests** |
+| A double click on Buy could lose the access cookie and end in a 404 | A second submit is ignored |
+| A dispute inquiry closed without a dispute left the order on hold | `warning_closed` restores it |
+| Bank debits could leave an order looking unpaid and invite a second payment | Cards only |
+| A padded webhook secret passed the settings check but failed every signature | Trimmed |
+
+Not proven by any test here: that Stripe accepts the request, and the live endpoint's secret, events and key permissions. The rehearsal and the founder's own purchase cover those.

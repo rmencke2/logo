@@ -75,7 +75,7 @@
           </ul>
 
           <% if (check.in_scope && !(typeof unavailable !== 'undefined' && unavailable)) { %>
-          <form method="post" action="<%= path %>" class="bp__buy">
+          <form method="post" action="<%= path %>" class="bp__buy" data-bp-buy>
             <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
             <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
             <% Object.keys(values).forEach((name) => { if (['_csrf', 'idempotency_key', 'action'].includes(name)) return; [].concat(values[name]).forEach((v) => { %><input type="hidden" name="<%= name %>" value="<%= v %>" /><% }) }) %>
@@ -87,6 +87,16 @@
               <button type="submit" name="action" value="edit" class="bp__secondary">Edit my answers</button>
             </div>
           </form>
+          <script nonce="<%= cspNonce %>">
+            (function () {
+              // Opening the checkout takes a moment. A second click would cancel the first and lose its access cookie.
+              // The buttons are not disabled: a disabled button's action is not sent.
+              var form = document.querySelector('[data-bp-buy]');
+              var sent = false;
+              form.addEventListener('submit', function (event) { if (sent) event.preventDefault(); sent = true; });
+              window.addEventListener('pageshow', function () { sent = false; });
+            })();
+          </script>
           <% } else { %>
             <form method="post" action="<%= path %>">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>" />

@@ -697,13 +697,22 @@ function pdfIsWellFormed(buffer) {
     assert.equal(bought.res.headers.location, 'https://checkout.stripe.com/c/pay/cs_test_1');
     assert.equal(sent.length, 1);
     assert.equal(sent[0].get('adaptive_pricing[enabled]'), 'false', 'always charged in usd');
+    assert.equal(sent[0].get('payment_method_types[0]'), 'card', 'no delayed payment methods');
     assert.equal(sent[0].get('line_items[0][price]'), 'price_bp');
     const ref = sent[0].get('metadata[order_ref]');
     assert.equal(sent[0].get('success_url'), `https://www.example.test${PATH}/order/${ref}?returned=1`);
     // The private link survives the refresh the page asks for, and goes once the payment is confirmed and it was shown.
     for (let i = 0; i < 2; i += 1) assert.match((await c.get(`${PATH}/order/${ref}?returned=1`)).text, /\?access=/, 'the link stays while the payment is pending');
     const event = { id: 'evt_rehearsal_1', type: 'checkout.session.completed', livemode: false, data: { object: { id: 'cs_test_1', mode: 'payment', payment_status: 'paid', amount_total: 4900, currency: 'usd', payment_intent: 'pi_test_1', metadata: { product: 'ai_blueprint', offer: 'blueprint_49_v1', order_ref: ref, checkout_id: sent[0].get('metadata[checkout_id]') } } } };
-    assert.equal(JSON.parse((await postEvent(c, event)).text).outcome, 'paid');
+    // Sales were switched off while the customer was on Stripe's page: the payment still counts.
+    const off = await startApp({ db, env: { ...rehearsal, BUSINESS_BLUEPRINT: '' }, box: { mailer: { isEmailConfigured: () => false } } });
+    assert.equal(JSON.parse((await postEvent(client(off.base), event)).text).outcome, 'paid');
+    // An inquiry that closes without becoming a dispute releases the order again.
+    const charge = async (type, status) => JSON.parse((await postEvent(client(off.base), { id: `evt_${type}_${status}`, type, livemode: false, data: { object: { payment_intent: 'pi_test_1', status } } })).text).outcome;
+    assert.equal(await charge('charge.dispute.created', 'warning_needs_response'), 'disputed');
+    await charge('charge.dispute.closed', 'warning_closed');
+    assert.equal((await get(db, 'SELECT payment_state FROM business_blueprint_orders WHERE reference = ?', [ref])).payment_state, 'paid');
+    await off.close();
     const paidPage = (await c.get(`${PATH}/order/${ref}?returned=1`)).text;
     assert.match(paidPage, /payment is confirmed/);
     assert.match(paidPage, /\?access=/);

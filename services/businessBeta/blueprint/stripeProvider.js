@@ -23,6 +23,8 @@ function createStripeProvider(env = process.env, fetchImpl = globalThis.fetch) {
       params.set('mode', 'payment');
       params.set('line_items[0][price]', priceId);
       params.set('line_items[0][quantity]', '1');
+      // Cards only: a delayed method (a bank debit) would leave the order looking unpaid for days, inviting a second payment.
+      params.set('payment_method_types[0]', 'card');
       // Always charge exactly 4900 usd: a converted local-currency amount would not match the order.
       params.set('adaptive_pricing[enabled]', 'false');
       params.set('success_url', `${origin}/business-assessment/order/${reference}?returned=1`);

@@ -39,7 +39,7 @@ function registerCommercialWebhook(app, deps = {}) {
     express.raw({ type: 'application/json', limit: '256kb' }),
     async (req, res) => {
       // AI Business Blueprint events (services/businessBeta/blueprint) share this endpoint and its signature check.
-      // They are handled only while BUSINESS_BLUEPRINT is on; every other event keeps the behaviour below, unchanged.
+      // They are handled even while BUSINESS_BLUEPRINT is off, so no payment is lost; every other event keeps the behaviour below, unchanged.
       if (deps.blueprint !== false && await require('./businessBeta/blueprint/webhook').handle(req, res, deps)) return undefined;
       if (!commercialAssessmentsEnabled()) return notFound(res);
       try {

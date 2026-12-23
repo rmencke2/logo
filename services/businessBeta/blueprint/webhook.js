@@ -3,7 +3,6 @@
 // Blueprint payment events on the shared webhook endpoint (/api/v1/billing/webhook). Returns true when it answered the
 // request, false to leave it to the existing commercial handler. Raw body, signature verification and idempotency are the
 // same as for every other event: orders.applyEvent verifies the signature before it reads anything else.
-const { businessBlueprintEnabled } = require('./offer');
 
 async function databaseFor(deps) {
   if (deps.blueprintDb) return deps.blueprintDb();
@@ -16,7 +15,8 @@ async function databaseFor(deps) {
 
 async function handle(req, res, deps = {}) {
   const env = deps.env || process.env;
-  if (!businessBlueprintEnabled(env)) return false;
+  // Deliberately not gated by BUSINESS_BLUEPRINT: that switch stops new sales, but a checkout opened before it was turned
+  // off can still be paid, and refunds and disputes still arrive.
   const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from('');
   let event;
   try { event = JSON.parse(raw.toString('utf8')); } catch { return false; }
