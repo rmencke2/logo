@@ -190,6 +190,8 @@ mkdir -p ~/logo/logs
 
 `sync-mcp-catalog.sh` only `git pull --ff-only` + `pm2 restart` — fast when catalog JSON changed. Use full `./scripts/deploy.sh main logo-generator --server` when `package.json` or app code changed.
 
+A full deploy reinstalls packages only when `package-lock.json` changed or a native package fails to load. Otherwise the app is down for a few seconds only. `node_modules` is not in Git: a new checkout, or one that just pulled its removal (December 2026), needs `npm ci`.
+
 **One-time deploy** (Webnode, SEO, validator script — after `git push`):
 
 ```bash
