@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/site-header.css" />
     <link rel="stylesheet" href="/css/home.css" />
-    <link rel="stylesheet" href="/css/business-assessment.css?v=5" />
+    <link rel="stylesheet" href="/css/business-assessment.css?v=6" />
   </head>
   <body class="home-page">
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -170,6 +170,7 @@
               <p class="ba__help">You see a free preview first, and pay only if you want the full Blueprint.</p>
               <a class="ba__button" href="#bpForm">Start my assessment</a>
               <p class="ba__help">About 15 minutes. No account, no subscription and no sales call.</p>
+              <p class="ba__help"><a href="<%= path %>/examples">See four filled-in examples</a></p>
             </div>
           </div>
           <h2 class="ba__subhead">How it works</h2>
@@ -209,7 +210,7 @@
 
           <fieldset class="bp__step" data-bp-step>
             <legend tabindex="-1">Your business</legend>
-            <p class="ba__help bp__step-help">A few basics, so the plan fits a business like yours. Please answer everything that isn't marked optional.</p>
+            <p class="ba__help bp__step-help">A few basics, so the plan fits a business like yours. Please answer everything that isn't marked optional. <a href="<%= path %>/examples" target="_blank" rel="noopener">See four filled-in examples (opens in a new tab)</a></p>
             <% text('business', 'What do you sell?', { rows: 2, max: 400, need: 'Please tell us what your business sells.', help: 'For example "repairs and sells bikes from one shop".' }); %>
             <% text('customers', 'Who are your customers?', { max: 300, need: 'Please tell us who your customers are.' }); %>
             <div class="ba__row">
@@ -228,7 +229,7 @@
 
           <fieldset class="bp__step" data-bp-step>
             <legend tabindex="-1">Your tasks</legend>
-            <p class="ba__help bp__step-help">Describe one to three recurring tasks, starting with the one that takes the most time. Please answer everything that isn't marked optional, and leave out names of customers or staff.</p>
+            <p class="ba__help bp__step-help">Describe one to three recurring tasks, starting with the one that takes the most time. Please answer everything that isn't marked optional, and leave out names of customers or staff. <a href="<%= path %>/examples" target="_blank" rel="noopener">See examples (opens in a new tab)</a></p>
             <% for (let i = 1; i <= q.MAX_WORKFLOWS; i += 1) { const k = (n) => 'w' + i + '_' + n;
               const open = has(['description', 'type', 'example', 'frequency', 'people', 'hours', 'hours_basis', 'hourly_cost', 'handoffs', 'problems', 'system'].map(k)); %>
               <% if (i > 1) { %><details class="bp__more" data-bp-task="<%= i %>"<%= open ? ' open' : '' %>><summary>Add <%= i === 2 ? 'a second' : 'a third' %> task <%- optional %></summary><% } %>

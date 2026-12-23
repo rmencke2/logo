@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to fill out the AI Business Blueprint form: four examples — Influzer.ai</title>
+    <meta name="description" content="Four made-up businesses with every answer filled in: a plumbing company, an online shop, a bookkeeping firm and a marketing agency." />
+    <link rel="canonical" href="https://www.influzer.ai/business-assessment/examples" />
+    <%# No third-party analytics here either, as on the form. %>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/site-header.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/business-assessment.css?v=6" />
+  </head>
+  <body class="home-page">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <%- include('partials/site-header', { navPath: path }) %>
+    <script nonce="<%= cspNonce %>" src="/js/site-header.js" defer></script>
+    <main class="ba ba--wide" id="main">
+      <p class="ba__eyebrow"><%= offer.name %></p>
+      <h1>How to fill out the form</h1>
+      <p class="ba__lead">Write as you would explain it to a new colleague. The most useful answer is the story of the last time the task happened: what came in, who did what, where it waited and how it ended.</p>
+      <div class="bx__pair">
+        <div class="ba__panel"><h2>Too vague</h2><p>“We are slow at sending quotes and want to use AI.”</p></div>
+        <div class="ba__example"><h2>Useful</h2><p>“<%= examples[0].answers.w1_example %>”</p></div>
+      </div>
+      <h2 class="ba__subhead">Five things that help</h2>
+      <ul class="bx__tips">
+        <li>Pick the task that takes the most time, and describe one real day.</li>
+        <li>Use rough numbers. “About 12 hours a week” is enough. For monthly work, divide the hours in a month by four.</li>
+        <li>Say what must stay with a person, and what your budget is, even if it is zero.</li>
+        <li>Tell us what you already tried and why it did not last.</li>
+        <li>Leave your business name out of these answers, and the names of customers and staff.</li>
+      </ul>
+      <h2 class="ba__subhead">Four examples</h2>
+      <p class="ba__help">All four businesses are made up.</p>
+      <nav class="bx__nav" aria-label="Examples"><% examples.forEach((e) => { %><a href="#<%= e.id %>"><%= e.name %></a><% }) %></nav>
+      <% examples.forEach((e) => { %>
+        <section class="bx__example" id="<%= e.id %>" aria-labelledby="<%= e.id %>-title">
+          <h2 id="<%= e.id %>-title"><%= e.name %></h2>
+          <p class="ba__lead"><%= e.point %>. <%= e.why %></p>
+          <% e.parts.forEach((part) => { %>
+            <h3><%= part.title %></h3>
+            <dl class="bx__answers"><% part.rows.forEach((row) => { %><div<% if (row.story) { %> class="is-story"<% } %>><dt><%= row.label %></dt><dd><%= row.value %></dd></div><% }) %></dl>
+          <% }) %>
+        </section>
+      <% }) %>
+      <h2 class="ba__subhead">Ready to describe your own?</h2>
+      <p>It takes about 15 minutes. You see a free preview first, and pay <%= offer.price_label %> only if you want the full Blueprint.</p>
+      <p><a class="ba__button bx__start" href="<%= path %>#bpForm">Start my assessment</a></p>
+    </main>
+  </body>
+</html>

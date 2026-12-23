@@ -396,6 +396,27 @@ function pdfIsWellFormed(buffer) {
     assert.equal((await get(db, 'SELECT COUNT(*) AS n FROM business_beta_requests')).n, 1);
   });
 
+  await test('the filled-in examples pass the form, show its own labels and are linked from it', async () => {
+    const q = require('../services/businessBeta/blueprint/questionnaire');
+    const examples = require('../services/businessBeta/blueprint/formExamples');
+    const site = await startApp({ db: await freshDb(), env: ON, box: mailbox() });
+    const form = (await client(site.base).get(PATH)).text;
+    const page = await client(site.base).get(`${PATH}/examples`);
+    assert.equal(page.status, 200); assert.match(page.text, /All four businesses are made up/); assert.ok(!/noindex/.test(page.text));
+    assert.match(form, /href="\/business-assessment\/examples" target="_blank" rel="noopener"/, 'a new tab, so no answer is lost');
+    assert.equal(examples.length, 4);
+    const plain = (text) => text.replace(/&#39;/g, "'");
+    for (const example of examples) {
+      const read = q.readQuestionnaire({ ...example.answers, email: 'example@example.test' });
+      assert.deepEqual(read.errors, {}, example.id); assert.deepEqual(q.conflicts(read.intake), []);
+      const check = q.readiness(read.intake); assert.ok(check.in_scope && check.sufficient, example.id);
+      for (const row of example.parts.flatMap((part) => part.rows)) assert.ok(plain(form).includes(row.label), `the form asks: ${row.label}`);
+    }
+    const off = await startApp({ db: await freshDb(), env: { ...ON, BUSINESS_BLUEPRINT: '' }, box: mailbox() });
+    assert.equal((await client(off.base).get(`${PATH}/examples`)).status, 404);
+    await site.close(); await off.close();
+  });
+
   await test('the draft covers only the work the customer described; engine guesses stay in the internal notes', async () => {
     const { runAssessment } = require('../services/assessmentEngine/pipeline');
     const { loadConfig } = require('../services/assessmentEngine/config');
