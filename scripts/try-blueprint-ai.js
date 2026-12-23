@@ -22,7 +22,7 @@ const CASES = {
   const offline = process.argv.includes('--offline');
   const folder = process.argv.slice(2).find((item) => !item.startsWith('--'));
   if (!folder) { console.error('Give a new folder to write the drafts to.'); process.exit(2); }
-  if (!offline && !ai.enabled(process.env)) { console.error(`No call was made. Set BUSINESS_BLUEPRINT_AI=${ai.MODEL}, ASSESSMENT_ALLOW_MODEL_SPEND=1 and OPENAI_API_KEY for this one command.`); process.exit(2); }
+  if (!offline && !ai.enabled(process.env)) { console.error(`No call was made. Set BUSINESS_BLUEPRINT_AI to ${ai.MODELS.join(' or ')}, ASSESSMENT_ALLOW_MODEL_SPEND=1 and OPENAI_API_KEY for this one command.`); process.exit(2); }
   if (fs.existsSync(folder)) { console.error('That folder exists already. Give a new one.'); process.exit(2); }
   fs.mkdirSync(folder, { recursive: true });
   let failed = 0;
@@ -32,7 +32,7 @@ const CASES = {
     const base = fromEngine(runAssessment(q.engineInput(read.intake, 'BA-00000000'), { config: loadConfig({}) }), read.intake);
     try {
       let draft = base; let used = 'engine draft only, no call';
-      if (!offline) { const result = await ai.ask(read.intake, process.env); draft = ai.merge(base, result.answer, read.intake); used = `${result.input_tokens} tokens in, ${result.output_tokens} out`; }
+      if (!offline) { const result = await ai.ask(read.intake, process.env); draft = ai.merge(base, result.answer, read.intake, ai.modelOf(process.env)); used = `${result.input_tokens} tokens in, ${result.output_tokens} out`; }
       fs.writeFileSync(path.join(folder, `${name}.md`), toText(draft, { reference: 'TEST', version: 'draft, not reviewed', company: answers.company_name }));
       console.log(`${name}: ${used}. Left for you: ${problems(draft).length} of 9 sections.`);
     } catch (err) { failed += 1; console.error(`${name}: ${err.message}`); }

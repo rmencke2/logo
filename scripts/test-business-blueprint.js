@@ -508,6 +508,10 @@ function pdfIsWellFormed(buffer) {
     for (const text of ['It costs 30 €.', 'About 30$.', '20 CHF', '20 bucks', '15 percentage points', 'twenty percent', 'This cuts time by half.', 'See zapier.com/pricing.', '9 hours weekly', '9h a week', 'nine hours a week', '6 hours of work per week', '90 minutes a day', '10 hours a day', 'Every week it takes 6 hours.']) assert.ok(flagged(text), text);
     for (const text of ['You told us 10 hours a week.', '43 hours a month', 'Setup takes about 6 hours, a rough estimate.', 'Double-check the total each day.', 'Count open requests each week.', 'Days 1–30', 'Export orders.csv every week.']) assert.ok(!flagged(text), text);
     const claims = (text, said) => /FOUNDER/.test(ai.checkLines(text, { week: [], said }));
+    assert.ok(!claims('A spreadsheet app you already use, if you already know one.', 'on paper'));
+    assert.ok(!/FOUNDER/.test(ai.checkLines('You told us last month took about an hour.', { week: [0.25], month: [1] })), 'the customer said an hour a month');
+    assert.ok(/FOUNDER/.test(ai.checkLines('This takes an hour a week.', { week: [10], month: [43] })));
+    assert.equal(ai.modelOf({ BUSINESS_BLUEPRINT_AI: 'gpt-6.2-sol' }), 'gpt-6.2-sol'); assert.equal(ai.modelOf({ BUSINESS_BLUEPRINT_AI: 'gpt-6' }), null);
     assert.ok(claims('What they have: paper requests plus a shared spreadsheet.', 'requests arrive on paper'));
     assert.ok(!claims('You already use a shared spreadsheet.', 'done in a spreadsheet'), 'the customer said so');
     assert.ok(!claims('Check whether you already have a shared spreadsheet.', 'on paper') && !claims('Set up one shared spreadsheet.', 'on paper'), 'advice is not a claim');

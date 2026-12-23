@@ -3,7 +3,7 @@
 // The AI-written first draft of a paid Blueprint, for the founder to review. Nothing here is ever sent to a customer:
 // the text opens in the founder's editor, and approval is still the founder's.
 //
-//   BUSINESS_BLUEPRINT_AI         set to exactly the model id below. Naming the model is the owner's approval of it.
+//   BUSINESS_BLUEPRINT_AI         set to exactly one of the model ids below. Naming the model is the owner's approval of it.
 //   ASSESSMENT_ALLOW_MODEL_SPEND  must be 1, as for every model call in this repository.
 //   OPENAI_API_KEY                or ASSESSMENT_MODEL_API_KEY.
 //
@@ -15,10 +15,11 @@ const { FIELDS } = require('./document');
 const { FREQUENCIES, FORBIDDEN, KNOWN_TOOLS, WORKFLOW_TYPES, REGIONS, INDUSTRIES, TECHNICAL, DATA, teamHours } = require('./questionnaire');
 
 const MODEL = 'gpt-5.4-mini-2026-03-17';
-const PROMPT_VERSION = 'blueprint-founder-draft-3';
+const MODELS = Object.freeze([MODEL, 'gpt-6.2-sol']); // the second has no dated version, so the provider may change it
+const PROMPT_VERSION = 'blueprint-founder-draft-4';
 const NOTICE = 'openai-1';
 const MAX_ATTEMPTS = 3;
-const TIMEOUT_MS = 120000;
+const TIMEOUT_MS = 240000; // shorter than STALE_MS, so a run is never started twice
 const STALE_MS = 5 * 60000; // a run cut off by a restart may be started again after this
 const MAX_INPUT_BYTES = 24000;
 const MAX_OUTPUT_TOKENS = 14000; // includes the model's own reasoning
@@ -42,7 +43,10 @@ What you know
 What to advise
 - Write about the tasks the customer described and nothing else. Refer to them as Task 1, Task 2 and so on, with their own words. Use the details in "last_time" and "goes_wrong".
 - Before writing, list for yourself every separate thing the goal and the task descriptions ask for. Answer each one with something concrete. If they mention estimates, approvals, overviews or reorder points, say how to do that part.
-- Look at causes in this order: can the work be prevented or not needed at all, can the person who asks help themselves, can it be made simpler, can the tools they named do more of it, and only then is new software worth it. Custom work comes last. For example, questions that customers ask again and again may be prevented by telling them earlier.
+- Look at causes in this order: can the work be prevented or not needed at all, can the person who asks help themselves, can it be made simpler, can the tools they named do more of it, and only then is new software worth it. Custom work comes last. For example, questions that customers ask again and again may be prevented by telling them earlier. When prevention is possible, it belongs in the first 30 days, not at the end.
+- When a step needs a number, a level or an estimate, such as when to reorder or how to price a request, give the method: which figures to collect, how to combine them, and one worked example with made-up values.
+- Do not promise a result. Write what to watch for, not "this will cut" or "fastest".
+- Do not add a check by a second person where one person already does the work and nothing on the "never" list is involved.
 - Do not add a new place to copy information into unless it removes more work than it creates. Say what it replaces.
 - For every task, say in one line starting "Where AI fits:" what AI could do here, on which input, and who checks it, or that it is not worth it and why.
 - Respect their technical ability, constraints, budget and region. Refer to "your monthly budget" without the amount, and say whether the first step needs any of it. A budget of 0 means no new spending. Never propose anything on their "never" list; keep those steps with a person.
@@ -60,11 +64,12 @@ opportunities: every task, ranked. For each: what is likely causing the time, wh
 stack_and_tools: for each task, two to four realistic ways to do it, starting with the simplest. What each needs, when to reject it, and which you would try first.
 setup_effort: rough effort in hours or days for the recommended first step, who does it, and what could make it longer.
 roadmap: three parts titled "Days 1–30", "Days 31–60" and "Days 61–90". Lines starting with "- ", each with who does it and the result. Start by measuring how the work goes today. Each part must do something the earlier one made possible, specific to these tasks. End with a condition to continue or stop.
-playbooks: for each task, headed "Task 1:" and so on, numbered steps someone could follow the next time the work happens, the inputs, the output, what to do when it goes wrong, and one finished item they can copy and use at once, such as the full text of a message, a form with its fields, or a worked estimate sheet. Mark example values as made up.
+playbooks: for each task, headed "Task 1:" and so on, numbered steps someone could follow the next time the work happens, the inputs, the output, what to do when it goes wrong, and one finished item they can copy and use at once, such as the full text of a message, a form with its fields, or a worked estimate sheet. Mark example values as made up. Before you finish, use the item once in your head: it must not ask for something already known, and if the steps name several cases, write the text for each.
 targets: one line per task starting with "- ": what to count, how, and the result that means keep it, compared with how it goes today.`;
 
 const apiKey = (env) => String(env.OPENAI_API_KEY || env.ASSESSMENT_MODEL_API_KEY || '').trim();
-const enabled = (env = process.env) => String(env.BUSINESS_BLUEPRINT_AI || '').trim() === MODEL && env.ASSESSMENT_ALLOW_MODEL_SPEND === '1' && Boolean(apiKey(env));
+const modelOf = (env) => MODELS.find((id) => id === String(env.BUSINESS_BLUEPRINT_AI || '').trim()) || null;
+const enabled = (env = process.env) => modelOf(env) !== null && env.ASSESSMENT_ALLOW_MODEL_SPEND === '1' && Boolean(apiKey(env));
 
 const label = (options, key) => (options.find(([value]) => value === key) || [null, key])[1];
 const refuse = (code, message) => Object.assign(new Error(message), { code });
@@ -110,12 +115,12 @@ async function ask(intake, env, fetchImpl = globalThis.fetch) {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: { Authorization: `Bearer ${apiKey(env)}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: MODEL, reasoning_effort: 'medium', store: false, max_completion_tokens: MAX_OUTPUT_TOKENS,
+        model: modelOf(env), reasoning_effort: 'medium', store: false, max_completion_tokens: MAX_OUTPUT_TOKENS,
         messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content }],
         response_format: { type: 'json_schema', json_schema: { name: 'blueprint_draft', strict: true, schema: SCHEMA } },
       }),
     });
-  } catch { throw refuse('no_answer', 'the AI provider did not answer in time'); }
+  } catch (err) { throw refuse('no_answer', err?.name === 'TimeoutError' ? 'the AI provider did not answer in time' : 'the AI provider could not be reached'); }
   // The provider's own error text may repeat the request, so only the status is kept.
   if (!response.ok) throw refuse('provider', `the AI provider refused the request (status ${response.status})`);
   let result; let answer;
@@ -152,7 +157,7 @@ function inventedHours(line, given) {
     return [...sentence.matchAll(DURATION)].some((match) => {
       const period = periods.find((item) => item.at >= match.index) || periods[periods.length - 1];
       const known = given[PERIODS[period.name] || period.name] || [];
-      return !/^h/i.test(match[3]) || [match[1], match[2]].filter(Boolean).some((value) => !known.includes(Number(value.replace(',', '.'))));
+      return !/^h/i.test(match[3]) || [match[1], match[2]].filter(Boolean).some((value) => !known.includes(/^(?:an?|one)$/i.test(value) ? 1 : Number(value.replace(',', '.'))));
     });
   });
 }
@@ -161,7 +166,7 @@ function inventedHours(line, given) {
 const CLAIMS_TO_KNOW = /\b(?:you told us|(?:you|they) (?:already |currently )?(?:have|use|keep)|you already|your (?:current|existing)|what (?:you|they) (?:already )?have)\b/i;
 const THINGS = ['spreadsheet', 'google sheet', 'excel', 'shared document', 'shared folder', 'shared drive', 'shared inbox', 'shared mailbox', 'ticket', 'helpdesk', 'help desk', 'crm', 'database', 'intranet', 'sharepoint', 'microsoft teams', 'microsoft 365', 'slack', 'trello', 'jira', 'notion', 'accounting software', 'inventory system', 'online form', 'web form', 'phone app'];
 function inventedThing(line, said) {
-  return line.split(/(?<=[.!?;])\s+/).some((sentence) => CLAIMS_TO_KNOW.test(sentence) && !/\bcheck (?:whether|if)\b/i.test(sentence)
+  return line.split(/(?<=[.!?;])\s+/).some((sentence) => CLAIMS_TO_KNOW.test(sentence) && !/\b(?:check whether|if (?:you|they))\b/i.test(sentence)
     && THINGS.some((thing) => new RegExp(`\\b${thing}`, 'i').test(sentence) && !said.includes(thing)));
 }
 
@@ -174,7 +179,7 @@ function checkLines(value, given) {
   }).join('\n');
 }
 
-function merge(base, answer, intake) {
+function merge(base, answer, intake, model = MODEL) {
   const totals = intake.workflows.map(teamHours);
   const given = { week: [...totals, ...intake.workflows.map((task) => task.hours)].filter((value) => value != null), month: totals.filter((value) => value != null).map((value) => Math.round(value * 52 / 12)) };
   given.said = JSON.stringify(modelInput(intake)).toLowerCase();
@@ -196,7 +201,7 @@ function merge(base, answer, intake) {
   const open = base.sources_and_unknowns.replace(MARKERS, '').replace(/^Sources used:\n+(?=What we do not know)/, '');
   const unused = open.startsWith('Sources used') && draft.stack_and_tools !== base.stack_and_tools && open.includes('What we do not know yet:');
   draft.sources_and_unknowns = `${(unused ? open.slice(open.indexOf('What we do not know yet:')) : open).trim()}\n[[FOUNDER: the AI looked nothing up. Check each product it names on that product's own site and list the links with today's date, or remove the product names]]`;
-  draft.internal_notes = `${base.internal_notes.replace('No model was called.', '')} First draft written by ${MODEL} (${PROMPT_VERSION}). It had no access to the web.`.replace(/ {2,}/g, ' ').slice(0, FIELDS.internal_notes);
+  draft.internal_notes = `${base.internal_notes.replace('No model was called.', '')} First draft written by ${model} (${PROMPT_VERSION}). It had no access to the web.`.replace(/ {2,}/g, ' ').slice(0, FIELDS.internal_notes);
   return draft;
 }
 
@@ -214,7 +219,7 @@ async function status(db, order, { env = process.env, now } = {}) {
     error: item ? (stale(item, at) ? 'it was interrupted' : item.error) : null,
     draft: item && item.state === 'complete' ? JSON.parse(item.content_json) : null,
     tokens: item && item.input_tokens != null ? { input: item.input_tokens, output: item.output_tokens } : null,
-    model: MODEL, enabled: enabled(env), allowed,
+    model: modelOf(env) || MODEL, enabled: enabled(env), allowed,
     can_start: enabled(env) && allowed && (!item || ((item.state === 'failed' || stale(item, at)) && item.attempts < MAX_ATTEMPTS)),
   };
 }
@@ -231,7 +236,7 @@ async function writeDraft(db, reference, { env = process.env, now, fetchImpl } =
     if (!(await status(db, current, { env, now })).can_start) return null;
     const claimed = await run(db, `INSERT INTO business_blueprint_ai_drafts (reference, state, started_at, model, prompt_version) VALUES (?, 'running', ?, ?, ?)
       ON CONFLICT(reference) DO UPDATE SET state = 'running', attempts = attempts + 1, started_at = excluded.started_at, finished_at = NULL, error = NULL, model = excluded.model, prompt_version = excluded.prompt_version
-      WHERE attempts < ? AND (state = 'failed' OR (state = 'running' AND started_at < ?))`, [reference, new Date(at).toISOString(), MODEL, PROMPT_VERSION, MAX_ATTEMPTS, new Date(at - STALE_MS).toISOString()]);
+      WHERE attempts < ? AND (state = 'failed' OR (state = 'running' AND started_at < ?))`, [reference, new Date(at).toISOString(), modelOf(env), PROMPT_VERSION, MAX_ATTEMPTS, new Date(at - STALE_MS).toISOString()]);
     return claimed.changes ? current : null;
   });
   if (!order) return { status: 'skipped' };
@@ -241,7 +246,7 @@ async function writeDraft(db, reference, { env = process.env, now, fetchImpl } =
   try {
     const intake = JSON.parse(order.intake_json);
     const result = await ask(intake, env, fetchImpl);
-    const draft = merge(JSON.parse(order.engine_json), result.answer, intake);
+    const draft = merge(JSON.parse(order.engine_json), result.answer, intake, modelOf(env));
     const saved = await finish("state = 'complete', content_json = ?, input_tokens = ?, output_tokens = ?", [JSON.stringify(draft), result.input_tokens, result.output_tokens]);
     return { status: saved.changes ? 'complete' : 'discarded' };
   } catch (err) {
@@ -252,4 +257,4 @@ async function writeDraft(db, reference, { env = process.env, now, fetchImpl } =
   }
 }
 
-module.exports = { checkLines, MODEL, PROMPT_VERSION, NOTICE, MAX_ATTEMPTS, enabled, modelInput, ask, merge, status, writeDraft };
+module.exports = { checkLines, MODEL, MODELS, modelOf, PROMPT_VERSION, NOTICE, MAX_ATTEMPTS, enabled, modelInput, ask, merge, status, writeDraft };
