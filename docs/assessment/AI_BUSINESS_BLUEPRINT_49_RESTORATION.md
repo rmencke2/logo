@@ -102,11 +102,11 @@ The real server's existing startup probe of MCP servers tried to reach the netwo
 ## 7. Cutover plan (not executed; each step needs explicit approval)
 
 1. Commit on a branch, open a PR, independent review.
-2. Stripe (test mode first): create the Blueprint product and a one-time $49 USD price; set `STRIPE_BLUEPRINT_PRODUCT_ID`, `STRIPE_BLUEPRINT_PRICE_ID`; add `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created` to the existing webhook endpoint.
-3. Staging with Stripe test keys: run the boot check against staging, then one test-card purchase end to end, then a refund.
+2. Stripe (test mode first): create the Blueprint product and a one-time $49 USD price; set `STRIPE_BLUEPRINT_PRODUCT_ID`, `STRIPE_BLUEPRINT_PRICE_ID`; add `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed` to the existing webhook endpoint (`https://www.influzer.ai/api/v1/billing/webhook`).
+3. Rehearsal with Stripe test keys, on staging or a laptop, never production: `BUSINESS_BLUEPRINT_STRIPE_TEST=1`, `NODE_ENV` not `production`, `LIVE_BILLING` unset, a `sk_test_` key, the test price and product, `BASE_URL`, and the webhook secret from `stripe listen --forward-to localhost:4000/api/v1/billing/webhook`. One test-card purchase end to end, then a refund.
 4. Confirm transactional mail works (alerts reach the founder's Gmail).
 5. Production deploy with `BUSINESS_BLUEPRINT` **off**; migration 005 applies on start; check the free page and existing requests are unchanged.
-6. With approval for live charges: set the live Stripe settings and `LIVE_BILLING`, leave `BUSINESS_BLUEPRINT_SIMULATED_PAYMENTS` unset, turn on `BUSINESS_BLUEPRINT`, make one real purchase by the founder, refund it.
+6. First check that `STRIPE_ASSESSMENT_PRICE_ID` is unset: `/assessments` is on in production, and `LIVE_BILLING` with that price would also open the older commercial checkout. With approval for live charges: set the live Stripe settings and `LIVE_BILLING`, leave `BUSINESS_BLUEPRINT_SIMULATED_PAYMENTS` unset, turn on `BUSINESS_BLUEPRINT`, make one real purchase by the founder, refund it.
 7. Turn on `BUSINESS_BETA_CTA` for the home page.
 
 Rollback at any step: unset `BUSINESS_BLUEPRINT`.
@@ -130,3 +130,15 @@ A separate agent that did not write the code reviewed the diff against nine inva
 | N6 non-transactional writes inside another flow's transaction on a shared connection | Not changed: this was already the case before this change |
 | N7 engine hash kept after deletion | Fixed: cleared |
 | N8 refund alert wording | Fixed |
+
+## 9. Launch corrections, 23 December 2026
+
+Found while preparing the $49 launch. The simulated checkout could not show the first two.
+
+| Problem | Fix |
+| --- | --- |
+| The site's `form-action 'self'` policy blocks the redirect from the Buy form to `checkout.stripe.com` in browsers that enforce it on redirects | That host is now allowed in `middleware/cspNonce.js` |
+| No Stripe test purchase could complete: hosted checkout needed `LIVE_BILLING`, which refuses test events | `BUSINESS_BLUEPRINT_STRIPE_TEST`, refused in production. The key's own mode must match |
+| Stripe's local-currency pricing could make a payment differ from 4900 usd | Turned off for each checkout session. A tax-exclusive price would have the same effect, so the price must include any tax |
+| The private link vanished on the refresh the page asks for | Shown until the payment is confirmed |
+| No refund terms at the point of sale | The review page links to the site's terms, whose section 6 covers refunds |

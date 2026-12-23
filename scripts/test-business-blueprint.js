@@ -665,6 +665,52 @@ function pdfIsWellFormed(buffer) {
     appClock = clock;
   });
 
+  await test('hosted checkout: the key must match the mode, the browser may be sent to Stripe, and a rehearsal with a test key works end to end', async () => {
+    const stripe = { BUSINESS_BETA: '1', BUSINESS_BLUEPRINT: '1', BUSINESS_BETA_MAX_OPEN: '5', COMMERCIAL_WEBHOOK_SECRET: SECRET, BASE_URL: 'https://www.example.test', STRIPE_BLUEPRINT_PRICE_ID: 'price_bp', STRIPE_BLUEPRINT_PRODUCT_ID: 'prod_bp' };
+    const rehearsal = { ...stripe, BUSINESS_BLUEPRINT_STRIPE_TEST: '1', STRIPE_SECRET_KEY: 'sk_test_fake' };
+    const live = { ...stripe, LIVE_BILLING: '1', STRIPE_SECRET_KEY: 'sk_live_fake' };
+    assert.equal(checkoutMode(live).mode, 'stripe');
+    assert.equal(checkoutMode({ ...live, NODE_ENV: 'production' }).mode, 'stripe');
+    assert.equal(checkoutMode({ ...live, STRIPE_SECRET_KEY: 'sk_test_fake' }).mode, 'unavailable', 'a test key never sells for real');
+    assert.equal(checkoutMode(rehearsal).mode, 'stripe');
+    assert.equal(checkoutMode({ ...rehearsal, STRIPE_SECRET_KEY: 'sk_live_fake' }).mode, 'unavailable', 'a rehearsal never charges a real card');
+    assert.equal(checkoutMode({ ...rehearsal, NODE_ENV: 'production' }).mode, 'unavailable', 'no rehearsal in production');
+    assert.equal(checkoutMode({ ...stripe, STRIPE_SECRET_KEY: 'sk_test_fake' }).mode, 'unavailable', 'off unless switched on');
+    // Browsers check form-action on the redirect after the Buy form too.
+    assert.match(fs.readFileSync(path.join(root, 'middleware/cspNonce.js'), 'utf8'), /formAction: \["'self'", 'https:\/\/checkout\.stripe\.com'\]/);
+
+    // The real provider code, with Stripe's answers stubbed at fetch: nothing leaves this machine.
+    appClock = null; // this app runs on the real clock
+    const sent = [];
+    const fetchStub = async (url, init) => {
+      const at = new URL(url).pathname;
+      if (init.method === 'GET' && at === '/v1/prices/price_bp') return { ok: true, json: async () => ({ id: 'price_bp', unit_amount: 4900, currency: 'usd', type: 'one_time', recurring: null, product: 'prod_bp', active: true }) };
+      if (at === '/v1/checkout/sessions') { sent.push(new URLSearchParams(init.body)); return { ok: true, json: async () => ({ id: 'cs_test_1', url: 'https://checkout.stripe.com/c/pay/cs_test_1' }) }; }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+    const provider = require('../services/businessBeta/blueprint/stripeProvider').createStripeProvider(rehearsal, fetchStub);
+    const db = await freshDb();
+    const app = await startApp({ db, env: rehearsal, box: { mailer: { isEmailConfigured: () => false } }, provider });
+    const c = client(app.base);
+    const bought = await buy(c, PINECREST);
+    assert.equal(bought.res.status, 303);
+    assert.equal(bought.res.headers.location, 'https://checkout.stripe.com/c/pay/cs_test_1');
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].get('adaptive_pricing[enabled]'), 'false', 'always charged in usd');
+    assert.equal(sent[0].get('line_items[0][price]'), 'price_bp');
+    const ref = sent[0].get('metadata[order_ref]');
+    assert.equal(sent[0].get('success_url'), `https://www.example.test${PATH}/order/${ref}?returned=1`);
+    // The private link survives the refresh the page asks for, and goes once the payment is confirmed and it was shown.
+    for (let i = 0; i < 2; i += 1) assert.match((await c.get(`${PATH}/order/${ref}?returned=1`)).text, /\?access=/, 'the link stays while the payment is pending');
+    const event = { id: 'evt_rehearsal_1', type: 'checkout.session.completed', livemode: false, data: { object: { id: 'cs_test_1', mode: 'payment', payment_status: 'paid', amount_total: 4900, currency: 'usd', payment_intent: 'pi_test_1', metadata: { product: 'ai_blueprint', offer: 'blueprint_49_v1', order_ref: ref, checkout_id: sent[0].get('metadata[checkout_id]') } } } };
+    assert.equal(JSON.parse((await postEvent(c, event)).text).outcome, 'paid');
+    const paidPage = (await c.get(`${PATH}/order/${ref}?returned=1`)).text;
+    assert.match(paidPage, /payment is confirmed/);
+    assert.match(paidPage, /\?access=/);
+    assert.ok(!/\?access=/.test((await c.get(`${PATH}/order/${ref}`)).text), 'then it is not shown again');
+    await app.close();
+  });
+
   await test('the configured price must be exactly $49 USD, one time, on the Blueprint product, and the signature check matches the shared one', async () => {
     const env = { STRIPE_BLUEPRINT_PRICE_ID: 'price_bp', STRIPE_BLUEPRINT_PRODUCT_ID: 'prod_bp' };
     const good = { id: 'price_bp', unit_amount: 4900, currency: 'usd', type: 'one_time', recurring: null, product: 'prod_bp', active: true };

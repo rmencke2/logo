@@ -152,7 +152,8 @@ function registerBlueprintRoutes(app, deps = {}) {
       const request = order.request_id ? await get(db, 'SELECT status FROM business_beta_requests WHERE id = ?', [order.request_id]) : null;
       const delivery = order.request_id ? await get(db, "SELECT version, state, resolved_at FROM business_beta_deliveries WHERE request_id = ? AND state = 'confirmed' ORDER BY id DESC LIMIT 1", [order.request_id]) : null;
       const link = req.session?.blueprintLinks?.[ref];
-      if (link) delete req.session.blueprintLinks[ref];
+      // Keep showing the link until the payment is confirmed: the customer is asked to refresh while it is pending.
+      if (link && order.state === 'paid') delete req.session.blueprintLinks[ref];
       const at = new Date(deps.now ? deps.now() : Date.now()).toISOString();
       return render(req, res, 200, {
         state: 'order', order, request, delivered: Boolean(delivery), privateLink: link ? `${ownerUrl(req)}${PATH}/order/${ref}?access=${encodeURIComponent(link)}` : '',

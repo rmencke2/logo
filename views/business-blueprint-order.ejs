@@ -60,7 +60,7 @@
         <% } %>
         <% if (privateLink) { %>
           <h2 class="ba__subhead">Keep this private link</h2>
-          <p>Use it to come back to this order from another browser. Anyone with the link can see this page, so don't share it. It is shown only once.</p>
+          <p>Use it to come back to this order from another browser. Anyone with the link can see this page, so don't share it. <%= order.state === 'paid' ? 'It is shown only once, so save it now.' : 'Save it now.' %></p>
           <p class="bp__link"><code><%= privateLink %></code></p>
         <% } %>
         <p class="ba__help">Questions or a deletion request: <a href="mailto:support@influzer.ai">support@influzer.ai</a>, with your order reference.</p>

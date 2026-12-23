@@ -1,10 +1,10 @@
 'use strict';
 
 // The hosted Stripe checkout for the Blueprint. Used only when checkoutConfig.checkoutMode() returns 'stripe', which needs
-// LIVE_BILLING and every Stripe setting. Never called in local verification: tests pass a stub with the same three methods.
+// LIVE_BILLING (or, outside production, BUSINESS_BLUEPRINT_STRIPE_TEST) and every Stripe setting. Tests never reach Stripe.
 // Payment is confirmed only by the signed webhook event, never by the customer returning to success_url.
 function createStripeProvider(env = process.env, fetchImpl = globalThis.fetch) {
-  const secret = String(env.STRIPE_SECRET_KEY || '');
+  const secret = String(env.STRIPE_SECRET_KEY || '').trim();
   const call = async (method, path, params) => {
     const res = await fetchImpl(`https://api.stripe.com/v1${path}`, {
       method,
@@ -23,6 +23,8 @@ function createStripeProvider(env = process.env, fetchImpl = globalThis.fetch) {
       params.set('mode', 'payment');
       params.set('line_items[0][price]', priceId);
       params.set('line_items[0][quantity]', '1');
+      // Always charge exactly 4900 usd: a converted local-currency amount would not match the order.
+      params.set('adaptive_pricing[enabled]', 'false');
       params.set('success_url', `${origin}/business-assessment/order/${reference}?returned=1`);
       params.set('cancel_url', `${origin}/business-assessment/order/${reference}?canceled=1`);
       params.set('expires_at', String(Math.floor(Date.now() / 1000) + 60 * 60));
