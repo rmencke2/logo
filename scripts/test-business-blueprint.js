@@ -238,6 +238,12 @@ function pdfIsWellFormed(buffer) {
     assert.match(ok.res.text, /\$1,213 a month/, '10 h a week × 52 / 12 × $28');
     assert.match(ok.res.text, /time value, not cash/);
     assert.match(ok.res.text, /Buy my Blueprint — \$49/);
+    const rule = ok.res.text.indexOf('the sale is final');
+    assert.ok(rule > 0 && rule < ok.res.text.indexOf('Buy my Blueprint — $49'), 'the refund rule comes before the buy button');
+    assert.match(ok.res.text, /href="\/terms#blueprint-refunds"/);
+    const terms = fs.readFileSync(path.join(__dirname, '..', 'views', 'terms.ejs'), 'utf8');
+    assert.match(terms, /id="blueprint-refunds"[\s\S]{0,400}the sale is final/, 'the terms say the same');
+    assert.match(terms, /7-day refund below does not apply to the Blueprint/);
     assert.ok(!/configure existing|recommended path|\bvendor\b/i.test(ok.res.text.split('What the $49 Blueprint adds')[0]), 'the preview makes no recommendation');
     const edit = await c.post(PATH, { _csrf: ok.csrf, idempotency_key: ok.key, action: 'edit', ...HARBOR });
     assert.equal(edit.status, 200);

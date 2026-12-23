@@ -203,9 +203,11 @@ The full policy, including cookies and deletion requests, is the HTML page at ${
 `,
   '/terms': `# Terms
 
-These terms cover the Influzer.ai MCP directory, Discovery MCP, newsletter, accounts, and free tools. The full terms are the HTML page at ${SITE}/terms.
+These terms cover the Influzer.ai MCP directory, Discovery MCP, newsletter, accounts, free tools, and the AI Business Blueprint. The full terms are the HTML page at ${SITE}/terms.
 
 Discovery MCP is read-only. A listing's handshake result is not a safety score, and paying for a placement does not change rank.
+
+The AI Business Blueprint is made for one customer. Once it has been sent, the sale is final. If it cannot be delivered, the payment is refunded.
 `,
   '/cookie': `# Cookies
 
