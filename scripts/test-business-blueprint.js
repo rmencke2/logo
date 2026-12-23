@@ -205,6 +205,7 @@ function pdfIsWellFormed(buffer) {
     assert.ok(!/<button[^>]*data-bp-submit[^>]*hidden/.test(html), 'the submit button shows without the script');
     assert.equal(page.headers['cache-control'], 'no-store');
     assert.ok(!page.headers['x-robots-tag'], 'the offer page may be indexed');
+    for (const shown of [html, (await client(app.base).get(`${PATH}/examples`)).text]) assert.equal((shown.match(/<footer class="home-footer"/g) || []).length, 1, 'one site footer');
     await app.close();
   });
 
@@ -215,6 +216,7 @@ function pdfIsWellFormed(buffer) {
     const page = await c.get(PATH);
     assert.equal(page.status, 200);
     assert.ok(!/\$49/.test(page.text), 'no price on the free page');
+    assert.match(page.text, /<footer class="home-footer"/, 'the free page has the site footer');
     assert.equal((await c.get(`${PATH}/order/BA-00000000`)).status, 404);
     assert.equal(checkoutMode({}).mode, 'unavailable', 'no checkout with no settings');
     assert.equal(checkoutMode({ ...ON, NODE_ENV: 'production' }).mode, 'unavailable', 'simulated payments refuse production');
