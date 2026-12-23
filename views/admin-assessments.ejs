@@ -233,6 +233,10 @@
               <form method="post" action="<%= base %>/<%= row.reference %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button name="do" value="generate">Run the engine draft again</button></form>
               <span class="small muted">Or write the Blueprint yourself below.</span>
             <% } %>
+            <% if (ai.enabled || ai.state !== 'none') { %>
+              <p class="small">AI draft: <strong><%= { none: 'not written', running: 'being written now, usually under two minutes. Reload this page to see it', complete: 'ready for your review', failed: 'failed' }[ai.state] %></strong><%= ai.error ? ' (' + ai.error + ')' : '' %>.<%= ai.tokens ? ' ' + ai.model + ', ' + (ai.tokens.input + ai.tokens.output).toLocaleString('en-US') + ' tokens.' : '' %><%= !ai.allowed && ai.state === 'none' && order.payment_state === 'paid' ? ' This order was placed before customers were told about AI drafts, so its answers are not sent.' : '' %></p>
+              <% if (ai.can_start) { %><form method="post" action="<%= base %>/<%= row.reference %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button name="do" value="ai_draft"><%= ai.state === 'failed' ? 'Try the AI draft again' : 'Write the AI draft' %></button></form><% } %>
+            <% } %>
             <% if (payments.length) { %><details><summary class="small">Payment events (<%= payments.length %>)</summary><ul class="small"><% payments.forEach((item) => { %><li><%= date(item.processed_at) %> · <%= item.event_type %> · <%= item.outcome %><%= item.detail ? ' (' + item.detail + ')' : '' %></li><% }) %></ul></details><% } %>
           <% } else { %><p class="error">No order is linked to this request.</p><% } %>
           <% if (alerts.length) { %>
@@ -308,7 +312,10 @@
 
       <% if (canEdit && isBp) { %>
         <h2>The Blueprint</h2>
-        <p class="small">Each section starts from the engine draft. Replace every <code>[[FOUNDER: …]]</code> note with your own text, check every figure and source, and remove anything you cannot stand behind. Unknown prices stay "unknown". You can save part-written versions; approval needs every section complete.</p>
+        <% if (ai.state === 'running' && !latest) { %><p class="small warn">The AI draft is still being written. Reload this page before you start, or your text will be based on the engine draft.</p><% } %>
+        <% if (ai.draft && !latest) { %><p class="small"><strong>An AI wrote this first draft.</strong> It can sound sure and still be wrong. Read every section as if a new colleague had written it.</p><% } %>
+        <% if (ai.draft && latest) { %><details><summary class="small">The AI draft, to compare or copy from</summary><pre class="mail"><%= aiText %></pre></details><% } %>
+        <p class="small">Each section starts from the <%= ai.draft ? 'AI' : 'engine' %> draft. Replace every <code>[[FOUNDER: …]]</code> note with your own text, check every figure and source, and remove anything you cannot stand behind. Unknown prices stay "unknown". You can save part-written versions; approval needs every section complete.</p>
         <% if (remaining.length) { %><p class="small warn">Still to do before approval: <%= remaining.join('; ') %>.</p><% } %>
         <form method="post" action="<%= base %>/<%= row.reference %>">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
@@ -319,7 +326,7 @@
           <% }) %>
           <label for="f_internal_notes">Internal notes <span class="muted">(never sent)</span></label>
           <textarea id="f_internal_notes" name="internal_notes" maxlength="<%= bpLimits.internal_notes %>" rows="3"><%= draft.internal_notes || '' %></textarea>
-          <div class="actions"><button name="do" value="save" class="primary">Save</button><span class="small muted"><%= latest ? 'Saved version ' + latest.version + ', ' + date(latest.created_at) : 'Not saved yet: this is the engine draft' %></span></div>
+          <div class="actions"><button name="do" value="save" class="primary">Save</button><span class="small muted"><%= latest ? 'Saved version ' + latest.version + ', ' + date(latest.created_at) : 'Not saved yet: this is the ' + (ai.draft ? 'AI' : 'engine') + ' draft' %></span></div>
         </form>
         <% if (fullText) { %><details><summary class="small">Read saved version <%= latest.version %> as the customer will</summary><pre class="mail"><%= fullText %></pre></details><% } %>
         <% if (latest && status === 'accepted') { %>
@@ -327,6 +334,7 @@
             <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
             <input type="hidden" name="version" value="<%= latest.version %>" />
             <p><strong>Ready?</strong> This approves the saved version <%= latest.version %> (save your latest edits first), for <strong><%= row.email %></strong> only. The PDF and toolkit are then built from exactly that version.</p>
+            <% if (ai.draft) { %><p><label><input type="checkbox" name="read_all" value="yes" required /> I have read and checked every section, including each product and figure.</label></p><% } %>
             <button name="do" value="approve" class="primary">Approve and prepare the email</button>
           </form>
         <% } %>

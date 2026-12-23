@@ -8,6 +8,7 @@
 // customer unwritten. Every founder version is stored, and changedFields() shows what the founder changed from the engine.
 const crypto = require('crypto');
 const { OFFER } = require('./offer');
+const { INDUSTRIES, REGIONS, FREQUENCIES, teamHours } = require('./questionnaire');
 
 const KIND = 'blueprint';
 const SECTIONS = Object.freeze([
@@ -45,9 +46,9 @@ function shapeProblems(draft) {
 function problems(draft) {
   const found = shapeProblems(draft);
   if (found.length) return found;
-  for (const [name] of SECTIONS) {
-    if (!draft[name].trim()) found.push(`${name} is empty`);
-    else if (MARKER.test(draft[name])) found.push(`${name} still has a [[FOUNDER: …]] marker to write`);
+  for (const [name, title] of SECTIONS) {
+    if (!draft[name].trim()) found.push(`"${title}" is empty`);
+    else if (MARKER.test(draft[name])) found.push(`"${title}" still has a [[FOUNDER: …]] marker to write`);
   }
   return found;
 }
@@ -56,14 +57,23 @@ const money = (value) => (value == null ? 'unknown' : `$${Math.round(value).toLo
 const lines = (items) => items.filter(Boolean).join('\n');
 
 // Seeds a Blueprint from a completed engine job and the customer's intake. Everything here comes from the engine or the
-// customer's own answers; anything that needs judgment is a marker.
+// customer's own answers; anything that needs judgment is a marker. Only work the customer described goes into the
+// Blueprint. The engine also guesses tasks from the industry and tools; those stay in the internal notes as ideas.
 function fromEngine(job, intake) {
   const report = job.report;
   const byId = (list, id) => (list || []).find((item) => item.opportunity_id === id || item.id === id);
   const hoursOf = (id) => (report.profile.workflows.find((workflow) => workflow.id === id) || {}).hours_per_week ?? null;
   const poolsOf = (id) => (byId(report.finance, id) || {}).pools || [];
-  const priority = report.opportunities.filter((item) => report.priority_ids.includes(item.id));
-  const other = intake.workflows.filter((workflow) => workflow.type === 'other');
+  const shortlisted = report.opportunities.filter((item) => report.priority_ids.includes(item.id));
+  const priority = shortlisted.filter((item) => item.kind === 'confirmed');
+  const guessed = shortlisted.filter((item) => item.kind !== 'confirmed');
+  const covered = new Set(priority.map((item) => item.id));
+  // Tasks the engine did not analyze: outside its patterns, or a second task of a kind it already has.
+  const other = intake.workflows.filter((workflow) => !covered.delete(workflow.type));
+  const label = (options, key) => (options.find(([value]) => value === key) || [null, key])[1];
+  const monthly = (hours) => Math.round(hours * 52 / 12);
+  const valueOf = (workflow) => (teamHours(workflow) != null && workflow.hourly_cost_usd != null ? teamHours(workflow) * workflow.hourly_cost_usd * 52 / 12 : null);
+  const blockers = [...new Set((report.blockers || []).filter((blocker) => priority.some((item) => item.id === blocker.id)).map((blocker) => blocker.reason))];
 
   const opportunities = lines([
     ...priority.map((item, index) => {
@@ -72,7 +82,6 @@ function fromEngine(job, intake) {
       return lines([
         `${index + 1}. ${item.title}`,
         `- What you told us: ${item.hypothesis}`,
-        `- Status: ${item.kind === 'confirmed' ? 'you described this work' : 'not described by you; found from your industry or tools, to confirm before acting'}`,
         design.recommended ? `- Recommended path from the comparison: ${design.recommended.replace(/_/g, ' ')}` : '',
         hours != null ? `- Time involved: about ${hours} hours a week (about ${Math.round(hours * 52 / 12)} a month), from your figures` : '- Time involved: not stated',
         item.risks && item.risks.length ? `- Risks: ${item.risks.join('; ')}` : '',
@@ -80,7 +89,17 @@ function fromEngine(job, intake) {
         '',
       ]);
     }),
-    other.length ? `Also described, outside the researched patterns (written by the reviewer):\n${other.map((workflow) => `- ${workflow.description}`).join('\n')}\n[[FOUNDER: assess the work above, or say plainly why it is not a priority]]` : '',
+...other.map((workflow, index) => lines([
+      `${priority.length + index + 1}. ${workflow.description}`,
+      workflow.example ? `- The last time it happened: ${workflow.example}` : '',
+      `- How often: ${label(FREQUENCIES, workflow.frequency).toLowerCase()}`,
+      teamHours(workflow) != null ? `- Time involved: about ${teamHours(workflow)} hours a week (about ${monthly(teamHours(workflow))} a month), from your figures` : '- Time involved: not stated',
+      workflow.system ? `- Where it is done today: ${workflow.system}` : '',
+      workflow.handoffs ? `- Where it waits or changes hands: ${workflow.handoffs}` : '',
+      workflow.problems ? `- What goes wrong: ${workflow.problems}` : '',
+      '[[FOUNDER: what to do about this task, the risks, and what a person must still approve]]',
+      '',
+    ])),
     '[[FOUNDER: confirm the order of these opportunities, and add a "do nothing yet" or simpler alternative where it is the better answer]]',
   ]);
 
@@ -94,6 +113,7 @@ function fromEngine(job, intake) {
       const alternatives = (research.vendors || []).slice(0, 5).map((vendor) => `- ${vendor.name}: ${vendor.in_stack ? 'already in your tools' : 'an alternative'}; evidence: ${((vendor.claims || [])[0] || {}).state ? String(vendor.claims[0].state).replace(/_/g, ' ') : 'none stored'}. Price: not verified.`);
       return lines([`${item.title}`, paths.length ? '| Path | Status | Why |\n| --- | --- | --- |' : '', ...paths, ...alternatives, '']);
     }),
+    ...other.map((workflow) => lines([workflow.description, '[[FOUNDER: the realistic ways to do this, including the simplest one, and what each needs]]', ''])),
     'No vendor price in this section is verified. Prices must be checked on the vendor\'s own pricing page before any purchase.',
     '[[FOUNDER: name the realistic options for this business and say which to reject and why]]',
   ]);
@@ -112,6 +132,14 @@ function fromEngine(job, intake) {
         '',
       ]);
     }),
+    ...other.map((workflow) => lines([
+      workflow.description,
+      teamHours(workflow) != null ? `- Staff time today: ${teamHours(workflow)} hours a week` : '- Staff time today: not stated',
+      valueOf(workflow) != null ? `- Value of that time: about ${money(valueOf(workflow))} a month at the hourly cost you gave. This is time value, not cash saved.` : '- Value of that time: unknown, because the hours or the hourly cost were not given',
+      '- Setup cost: unknown until a path is chosen and priced',
+      '- Recurring cost: unknown; no vendor price is verified',
+      '',
+    ])),
     'Time value from different tasks is not added together where the same people do both. Unknown costs are not treated as zero, and payback is not calculated while any cost is unknown.',
     '[[FOUNDER: add the setup effort and any verified price, with its source and date, or leave them as unknown]]',
   ]);
@@ -121,6 +149,7 @@ function fromEngine(job, intake) {
     'Days 1–30',
     ...priority.slice(0, 1).flatMap((item) => (byId(plans, item.id)?.steps || []).map((step) => `- ${typeof step === 'string' ? step : step.text || step.title}`)),
     '- Time one normal week of the work before changing anything, so you have a baseline.',
+    priority.length ? '' : '[[FOUNDER: the first step after the baseline, its owner and the effort]]',
     '',
     'Days 31–60',
     '[[FOUNDER: the second step, its owner, the effort and what it depends on]]',
@@ -140,38 +169,49 @@ function fromEngine(job, intake) {
         '',
       ]);
     }),
+    ...other.map((workflow) => lines([workflow.description, '[[FOUNDER: the steps to put this in place, in order, and who does each one]]', ''])),
     '[[FOUNDER: check every step against this business and remove anything that does not apply]]',
   ]);
 
   const measurement = lines([
     ...priority.map((item) => `- ${item.title}: hours a week spent on it, measured the same way before and after. Keep the change only if the time falls and errors do not rise.`),
+    ...other.map((workflow) => `- ${workflow.description}: hours a week spent on it, measured the same way before and after.`),
     '- Stop condition: if the hours have not fallen after four weeks, return to the baseline process.',
     '[[FOUNDER: set the target number for each measure]]',
   ]);
 
+  const cited = [...new Map((report.research || []).filter((item) => priority.some((entry) => entry.id === item.opportunity_id)).flatMap((item) => (item.vendors || []).flatMap((vendor) => (vendor.claims || []).map((claim) => [claim.url, `- ${vendor.name}: ${claim.url} (${String(claim.state || '').replace(/_/g, ' ')}, retrieved ${String(claim.retrieved_at || 'date unknown').slice(0, 10)})`])))).values()].slice(0, 15);
   const sources = lines([
-    'Sources the engine used (stored evidence, with the date it was retrieved):',
-    ...[...new Map((report.research || []).flatMap((item) => (item.vendors || []).flatMap((vendor) => (vendor.claims || []).map((claim) => [claim.url, `- ${vendor.name}: ${claim.url} (${String(claim.state || '').replace(/_/g, ' ')}, retrieved ${String(claim.retrieved_at || 'date unknown').slice(0, 10)})`])))).values()].slice(0, 15),
+    cited.length ? 'Sources used (with the date each was retrieved):' : 'Sources used:',
+    ...cited,
+    other.length || !cited.length ? '[[FOUNDER: list the sources you used, with links and dates, or say that none were needed]]' : '',
     '',
     'What we do not know yet:',
     ...report.profile.gaps.map((gap) => `- ${gap}`),
     '',
     'Questions to answer before acting:',
-    ...report.profile.questions.map((question) => `- ${question}`),
+    // "The software named here" makes no sense when the customer named none.
+    ...report.profile.questions.filter((question) => report.profile.stack.length || !/software named here/.test(question)).map((question) => `- ${question}`),
   ]);
+
+  const dimensions = Object.entries(report.readiness?.dimensions || {});
+  const scored = dimensions.filter(([, value]) => value != null);
+  const unscored = dimensions.filter(([, value]) => value == null);
 
   return {
     kind: KIND,
     executive_summary: lines([
       `${intake.company_name || 'Your business'}: ${intake.business}`,
       `Your goal: ${intake.goals}`,
-      typeof report.summary === 'string' ? report.summary : '',
+      `${intake.people} people. Region: ${label(REGIONS, intake.region)}. Industry: ${label(INDUSTRIES, intake.industry)}. Customers: ${intake.customers.replace(/[.\s]+$/, '')}.`,
+      ...blockers.slice(0, 1).map((reason) => `Blocker: ${reason}`),
+      'Verified prices in this report: 0.',
       '[[FOUNDER: write the decision in three sentences: what to do first, why, and what not to do yet]]',
     ]),
     readiness: lines([
-      ...Object.entries(report.readiness?.dimensions || {}).map(([name, value]) => `- ${name}: ${value == null ? 'not assessed (not enough information)' : `${value} of 3`}`),
-      report.readiness ? `- Assessed total: ${report.readiness.assessed_sum} of ${report.readiness.assessed_max} (confidence ${report.readiness.confidence})` : '',
-      ...[...new Set((report.blockers || []).map((blocker) => blocker.reason))].map((reason) => `- Blocker: ${reason}`),
+      ...scored.map(([name, value]) => `- ${name}: ${value} of 3`),
+      unscored.length ? `- Not assessed (not enough information): ${unscored.map(([name]) => name).join(', ')}` : '',
+      ...blockers.map((reason) => `- Blocker: ${reason}`),
       '[[FOUNDER: one paragraph on whether this business is ready to change these processes now]]',
     ]),
     opportunities,
@@ -181,7 +221,7 @@ function fromEngine(job, intake) {
     playbooks,
     measurement,
     sources_and_unknowns: sources,
-    internal_notes: `Engine draft generated ${new Date(job.finished_at || Date.now()).toISOString().slice(0, 10)}. No model was called. Prices are not verified.`,
+    internal_notes: `Engine draft generated ${new Date(job.finished_at || Date.now()).toISOString().slice(0, 10)}. No model was called. Prices are not verified.${other.length ? ` Not analyzed by the engine, so yours to write: ${other.length} of ${intake.workflows.length} tasks.` : ''}${guessed.length ? ` Ideas the engine guessed from the industry or tools, not described by the customer and left out: ${guessed.map((item) => item.title).join('; ')}.` : ''}`,
   };
 }
 

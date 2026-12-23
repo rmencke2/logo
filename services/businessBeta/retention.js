@@ -156,10 +156,14 @@ const ORDER_SCRUB = `UPDATE business_blueprint_orders SET intake_json = NULL, em
 async function hasOrders(db) {
   return Boolean(await get(db, "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'business_blueprint_orders'"));
 }
+async function hasAiDrafts(db) {
+  return Boolean(await get(db, "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'business_blueprint_ai_drafts'"));
+}
 async function scrubOrder(db, reference, now) {
   if (!(await hasOrders(db))) return 0;
   const changed = (await run(db, ORDER_SCRUB, [iso(nowMs(now)), reference])).changes;
   await run(db, 'DELETE FROM business_beta_notifications WHERE reference = ?', [reference]);
+  if (await hasAiDrafts(db)) await run(db, 'DELETE FROM business_blueprint_ai_drafts WHERE reference = ?', [reference]);
   return changed;
 }
 // Unpaid orders older than ABANDONED_DAYS: content cleared. Never touches an order that became a request.
@@ -235,6 +239,7 @@ async function remaining(db, reference, id) {
   const left = [];
   if (await get(db, 'SELECT 1 FROM business_beta_requests WHERE reference = ?', [reference])) left.push('business_beta_requests');
   if (await hasOrders(db) && await get(db, 'SELECT 1 FROM business_blueprint_orders WHERE reference = ? AND (intake_json IS NOT NULL OR email IS NOT NULL OR engine_json IS NOT NULL OR access_hash IS NOT NULL)', [reference])) left.push('business_blueprint_orders (content)');
+  if (await hasAiDrafts(db) && await get(db, 'SELECT 1 FROM business_blueprint_ai_drafts WHERE reference = ?', [reference])) left.push('business_blueprint_ai_drafts');
   if (id != null) {
     for (const table of ['business_beta_versions', 'business_beta_deliveries', 'business_beta_events']) {
       if (await get(db, `SELECT 1 FROM ${table} WHERE request_id = ?`, [id])) left.push(table);
@@ -267,6 +272,7 @@ async function verifyDeletion(db, ref, { email, dbFile, now } = {}) {
   const live = await get(db, 'SELECT id, status FROM business_beta_requests WHERE reference = ?', [reference]);
   if (live) problems.push(`${reference} is still in the database (status ${live.status})`);
   if (await hasOrders(db) && await get(db, 'SELECT 1 FROM business_blueprint_orders WHERE reference = ? AND (intake_json IS NOT NULL OR email IS NOT NULL OR engine_json IS NOT NULL OR access_hash IS NOT NULL)', [reference])) problems.push(`the Blueprint order ${reference} still holds the customer's answers or address`);
+  if (await hasAiDrafts(db) && await get(db, 'SELECT 1 FROM business_blueprint_ai_drafts WHERE reference = ?', [reference])) problems.push(`the AI draft for ${reference} is still in the database`);
   for (const table of ['business_beta_versions', 'business_beta_deliveries', 'business_beta_events']) {
     const orphans = (await get(db, `SELECT COUNT(*) AS n FROM ${table} t WHERE t.request_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM business_beta_requests r WHERE r.id = t.request_id)`)).n;
     if (orphans) problems.push(`${orphans} row(s) in ${table} belong to no request`);

@@ -247,7 +247,7 @@ const ON = { BUSINESS_BETA: '1', BASE_URL: 'https://www.influzer.ai', BUSINESS_A
     await later.close();
   });
 
-  await test('the founder page and the alert load no model, billing, advisor, blueprint or commercial code; only the alert loads mail', () => {
+  await test('the founder page and the alert load no billing, advisor, blueprint or commercial code; one switched-off file may call one model; only the alert loads mail', () => {
     const seen = new Set(); const visit = (file) => { if (seen.has(file)) return; seen.add(file); for (const [, target] of fs.readFileSync(file, 'utf8').matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) { const next = path.resolve(path.dirname(file), target); const found = [next, `${next}.js`, path.join(next, 'index.js')].find((name) => fs.existsSync(name) && fs.statSync(name).isFile()); if (found && !/emailService|auth\.js|database\.js/.test(found)) visit(found); } };
     for (const file of ['services/businessBeta/admin.js', 'services/businessBeta/notify.js']) visit(path.join(root, file));
     const files = [...seen].map((file) => path.relative(root, file));
@@ -259,7 +259,13 @@ const ON = { BUSINESS_BETA: '1', BASE_URL: 'https://www.influzer.ai', BUSINESS_A
     // below, and scripts/test-business-blueprint.js (which runs the engine draft), prove no connection is made at run time.
     const catalogOnly = new Set(); const walk = (file) => { if (catalogOnly.has(file)) return; catalogOnly.add(file); for (const [, target] of fs.readFileSync(file, 'utf8').matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) { const next = path.resolve(path.dirname(file), target); const found = [next, `${next}.js`, path.join(next, 'index.js')].find((name) => fs.existsSync(name) && fs.statSync(name).isFile()); if (found) walk(found); } };
     walk(path.join(root, 'services/mcpDirectoryService.js'));
-    const source = files.filter((file) => !catalogOnly.has(path.join(root, file))).map((file) => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
+    // The one exception, by the owner's decision of 23 December 2026: the AI draft, off unless its switch names the model.
+    const AI_FILE = path.join('services', 'businessBeta', 'blueprint', 'aiDraft.js');
+    const aiSource = fs.readFileSync(path.join(root, AI_FILE), 'utf8');
+    assert.deepEqual(aiSource.match(/https?:\/\/[a-z0-9.-]+[^'"\s]*/g), ['https://api.openai.com/v1/chat/completions'], 'one address only');
+    assert.ok(!/require\(\s*['"](?!\.\.?\/)/.test(aiSource), 'no library');
+    assert.equal(require('../services/businessBeta/blueprint/aiDraft').enabled({ OPENAI_API_KEY: 'x', ASSESSMENT_ALLOW_MODEL_SPEND: '1' }), false, 'off without its own switch');
+    const source = files.filter((file) => file !== AI_FILE && !catalogOnly.has(path.join(root, file))).map((file) => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
     // No network call, and no mail, payment or model library or endpoint. ("Stripe" as a tool a customer uses is only data.)
     assert.ok(!/\bfetch\s*\(|require\(\s*['"](nodemailer|resend|stripe|openai|@anthropic-ai\/sdk)['"]|api\.stripe\.com|api\.openai\.com|api\.anthropic\.com/i.test(source));
     const admin = fs.readFileSync(path.join(root, 'services/businessBeta/admin.js'), 'utf8');

@@ -1585,6 +1585,7 @@ ${itemsXml}
       navPath: req.path,
       jsonLd: page.jsonLd || null,
       businessBlueprint: require('./businessBeta/blueprint/offer').businessBlueprintEnabled(),
+      blueprintAi: require('./businessBeta/blueprint/aiDraft').enabled(),
     });
   }
 
