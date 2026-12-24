@@ -13,9 +13,11 @@ const fs = require('fs');
 const path = require('path');
 const { runMcpAppIngest } = require('../services/webmcp/mcpAppIngest');
 
+const { SITES_GZ_PATH } = require('../services/webmcp/catalogStore');
+
 const ROOT = path.join(__dirname, '..');
 const APPS_PATH = path.join(ROOT, 'data', 'webmcp-mcp-apps.json');
-const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
+const SITES_PATH = SITES_GZ_PATH;
 
 function summarize(document) {
   return {

@@ -11,10 +11,16 @@
 const fs = require('fs');
 const path = require('path');
 const { normalizeSite, slugifyCategory } = require('../services/webmcp/normalize');
+const {
+  SITES_GZ_PATH,
+  sitesCatalogExists,
+  readSitesCatalog,
+  writeSitesCatalog,
+} = require('../services/webmcp/catalogStore');
 
 const ROOT = path.join(__dirname, '..');
 const MANIFEST_PATH = path.join(ROOT, 'data', 'influzer-webmcp-tools.json');
-const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
+const SITES_PATH = SITES_GZ_PATH;
 const META_PATH = path.join(ROOT, 'data', 'webmcp-meta.json');
 const CATEGORIES_PATH = path.join(ROOT, 'data', 'webmcp-categories.json');
 const MANUAL_PATH = path.join(ROOT, 'data', 'webmcp-manual.json');
@@ -93,7 +99,9 @@ function main() {
     throw new Error('Missing or invalid data/influzer-webmcp-tools.json');
   }
 
-  const sitesFile = readJson(SITES_PATH, { version: 1, sites: [] });
+  const sitesFile = sitesCatalogExists(SITES_PATH)
+    ? readSitesCatalog(SITES_PATH)
+    : { version: 1, sites: [] };
   const sites = Array.isArray(sitesFile.sites) ? sitesFile.sites.slice() : [];
   const prevIdx = sites.findIndex((s) => s.host === 'influzer.ai');
   const previous = prevIdx >= 0 ? sites[prevIdx] : null;
@@ -109,7 +117,7 @@ function main() {
   const meta = readJson(META_PATH, {});
   const categories = rebuildCategories(sites);
 
-  writeJson(SITES_PATH, {
+  writeSitesCatalog({
     ...sitesFile,
     version: 1,
     sites,

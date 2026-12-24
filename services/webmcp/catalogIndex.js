@@ -1,16 +1,16 @@
 'use strict';
 
 /**
- * Index data/webmcp-sites.json without keeping every tool schema in the heap.
+ * Index the WebMCP sites catalog without keeping every tool schema in the heap.
  *
- * One JSON.parse of the whole file (~100MB of schemas) crosses Node's heap
+ * One JSON.parse of the whole file (~60MB+ of schemas) crosses Node's heap
  * limit on the 1GB production instance and the process dies. This reads the
- * file as a buffer, parses one site object at a time, and retains a slim
- * record plus the byte range of the original object so a site page can load
- * full schemas on demand.
+ * (possibly gzipped) catalog as a buffer, parses one site object at a time,
+ * and retains a slim record plus the byte range of the original object so a
+ * site page can load full schemas on demand.
  */
 
-const fs = require('fs');
+const { readSitesBuffer } = require('./catalogStore');
 
 function toolSearchText(tool) {
   const props = tool.input_schema?.properties || {};
@@ -47,13 +47,22 @@ function slimSite(site) {
   return { ...site, tools, trust: site.trust || null };
 }
 
-function indexSitesBuffer(raw) {
-  const marker = Buffer.from('\n  "sites": [');
-  let i = raw.indexOf(marker);
-  if (i < 0) {
-    throw new Error('webmcp sites array not found');
+function findSitesArrayStart(raw) {
+  const markers = [
+    Buffer.from('\n  "sites": ['),
+    Buffer.from('\n  "sites":['),
+    Buffer.from('"sites": ['),
+    Buffer.from('"sites":['),
+  ];
+  for (const marker of markers) {
+    const i = raw.indexOf(marker);
+    if (i >= 0) return i + marker.length;
   }
-  i += marker.length;
+  throw new Error('webmcp sites array not found');
+}
+
+function indexSitesBuffer(raw) {
+  let i = findSitesArrayStart(raw);
 
   const sites = [];
   const ranges = [];
@@ -104,7 +113,7 @@ function indexSitesBuffer(raw) {
 }
 
 function loadSlimCatalog(filePath) {
-  const raw = fs.readFileSync(filePath);
+  const raw = readSitesBuffer(filePath);
   const { sites, ranges } = indexSitesBuffer(raw);
   const byHost = new Map();
   const rangeByHost = new Map();
@@ -112,24 +121,20 @@ function loadSlimCatalog(filePath) {
     byHost.set(sites[n].host, sites[n]);
     rangeByHost.set(ranges[n].host, ranges[n]);
   }
-  return { sites, byHost, rangeByHost };
+  return { sites, byHost, rangeByHost, raw };
 }
 
-function readSiteRange(filePath, range) {
-  const fd = fs.openSync(filePath, 'r');
-  try {
-    const len = range.end - range.start;
-    const buf = Buffer.alloc(len);
-    const n = fs.readSync(fd, buf, 0, len, range.start);
-    return JSON.parse(buf.toString('utf8', 0, n));
-  } finally {
-    fs.closeSync(fd);
-  }
+function readSiteRange(filePath, range, rawBuffer) {
+  const raw = rawBuffer || readSitesBuffer(filePath);
+  const len = range.end - range.start;
+  return JSON.parse(raw.toString('utf8', range.start, range.start + len));
 }
 
 module.exports = {
   loadSlimCatalog,
   readSiteRange,
+  indexSitesBuffer,
+  findSitesArrayStart,
   slimTool,
   toolSearchText,
 };

@@ -16,13 +16,18 @@ const { ensureScanTables } = require('./webmcp/scanStore');
 const { getPromoteOffer, presentSponsorRail } = require('./mcpPromoteService');
 const { describeWebmcpCoverage } = require('./webmcp/coverage');
 const { loadSlimCatalog, readSiteRange } = require('./webmcp/catalogIndex');
+const {
+  resolveSitesPath,
+  sitesCatalogExists,
+  SITES_GZ_PATH,
+} = require('./webmcp/catalogStore');
 const { tryMarkdown } = require('./agentReadability');
 const { ensureMcpAppCategory } = require('./webmcp/mcpApps');
 const { applyTrust, TIER_LABELS } = require('./webmcp/webmcpScorer');
 const { acceptMcpAppSubmission } = require('./webmcp/mcpAppSubmissions');
 
 const ROOT = path.join(__dirname, '..');
-const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
+const SITES_PATH = SITES_GZ_PATH;
 const META_PATH = path.join(ROOT, 'data', 'webmcp-meta.json');
 const CATEGORIES_PATH = path.join(ROOT, 'data', 'webmcp-categories.json');
 const ECOSYSTEM_PATH = path.join(ROOT, 'data', 'webmcp-ecosystem.json');
@@ -78,10 +83,10 @@ function loadCatalog() {
   const resources = readJson(RESOURCES_PATH, { resources: [] });
   const manual = readJson(MANUAL_PATH, { sites: {} });
 
-  let slim = { sites: [], byHost: new Map(), rangeByHost: new Map() };
-  if (fs.existsSync(SITES_PATH)) {
+  let slim = { sites: [], byHost: new Map(), rangeByHost: new Map(), raw: null };
+  if (sitesCatalogExists(SITES_PATH)) {
     try {
-      slim = loadSlimCatalog(SITES_PATH);
+      slim = loadSlimCatalog(resolveSitesPath(SITES_PATH));
     } catch (err) {
       console.error('WebMCP: failed indexing sites:', err.message);
     }
@@ -100,6 +105,8 @@ function loadCatalog() {
     sites: slim.sites,
     byHost: slim.byHost,
     rangeByHost: slim.rangeByHost,
+    raw: slim.raw || null,
+    sitesPath: resolveSitesPath(SITES_PATH),
     meta,
     categories: ensureMcpAppCategory(categoriesFile.categories || [], slim.sites),
     ecosystemEntries: (ecosystem.entries || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
@@ -320,7 +327,9 @@ function findSiteByHost(hostOrSlug) {
     return hit;
   }
   const range = catalog.rangeByHost.get(host);
-  const full = range ? readSiteRange(SITES_PATH, range) : catalog.byHost.get(host);
+  const full = range
+    ? readSiteRange(catalog.sitesPath || SITES_PATH, range, catalog.raw)
+    : catalog.byHost.get(host);
   applyTrust(full, { findingsLimit: 40, toolFindingsLimit: 12 });
   if (range) rememberFullSite(host, full);
   return full;

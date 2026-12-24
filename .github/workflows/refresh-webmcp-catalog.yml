@@ -32,7 +32,11 @@ jobs:
       - name: Commit updated data
         run: |
           chmod +x scripts/ci-commit-push.sh
+          # Catalog lives in gzip form to stay under GitHub's 100 MB per-file limit.
+          # Also stage removal of any leftover uncompressed webmcp-sites.json.
+          git rm -f --ignore-unmatch data/webmcp-sites.json || true
           scripts/ci-commit-push.sh "chore: weekly WebMCP catalog refresh" \
-            data/webmcp-sites.json \
+            data/webmcp-sites.json.gz \
+            data/webmcp-home-preview.json \
             data/webmcp-meta.json \
             data/webmcp-categories.json
