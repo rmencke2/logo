@@ -108,6 +108,30 @@
       "website": "https://search.google.com/search-console/about"
     },
     {
+      "name": "Google Search Console (Google-hosted)",
+      "slug": "google-search-console-hosted",
+      "category": "Search & Web",
+      "description": "Search Console MCP server hosted by Google at https://searchconsole.googleapis.com/mcp over Streamable HTTP. Not announced by Google, and its tools may change (checked 24 December 2026). Read-only: clicks, impressions, CTR and position, plus generative AI performance by page and day. Needs your own Google OAuth client. Not a SAFE badge.",
+      "official": false,
+      "transport": "http",
+      "icon": "search",
+      "featured": false,
+      "tools": [
+        {
+          "name": "sites_list",
+          "description": "List the Search Console properties your account can access"
+        },
+        {
+          "name": "query",
+          "description": "Query search performance data for a verified site, including a generative AI scope"
+        }
+      ],
+      "docs_url": "https://developers.google.com/webmaster-tools/v1/searchanalytics/query",
+      "website": "https://search.google.com/search-console/about",
+      "mcp_endpoint": "https://searchconsole.googleapis.com/mcp",
+      "install_command": "claude mcp add google-search-console-hosted --transport http https://searchconsole.googleapis.com/mcp"
+    },
+    {
       "name": "WooCommerce",
       "slug": "woocommerce",
       "category": "Payments & Commerce",
