@@ -88,10 +88,12 @@ const copy = describeCatalogStats(stats);
 assert.strictEqual(copy.listed, '4');
 assert.strictEqual(copy.withTools, '3');
 assert.strictEqual(copy.tools, '4');
-assert.strictEqual(copy.handshake, '2');
+assert.strictEqual(copy.handshake, null, 'a handful of handshakes is not shown');
+assert.strictEqual(describeCatalogStats({ ...stats, serversWithSuccessfulHandshakeLast7Days: 9 }).handshake, null);
+assert.strictEqual(describeCatalogStats({ ...stats, serversWithSuccessfulHandshakeLast7Days: 10 }).handshake, '10');
 assert.strictEqual(
   copy.countSentence,
-  '4 servers listed, 3 servers with at least one indexed tool, 4 tools indexed, 2 servers with a successful handshake in the last 7 days',
+  '4 servers listed, 3 servers with at least one indexed tool, 4 tools indexed',
 );
 
 const meta = copy.metaDescription(null);
@@ -100,7 +102,7 @@ assert.ok(meta.includes(copy.countSentence), 'meta description must contain the 
 assert.ok(meta.includes(`${copy.listed} servers listed`));
 assert.ok(meta.includes(`${copy.withTools} servers with at least one indexed tool`));
 assert.ok(meta.includes(`${copy.tools} tools indexed`));
-assert.ok(meta.includes(`${copy.handshake} servers with a successful handshake in the last 7 days`));
+assert.ok(!meta.includes('successful handshake'));
 assert.ok(featuredMeta.startsWith(copy.countSentence), 'featured meta still leads with the same counts');
 assert.ok(featuredMeta.includes('Featured insight: A featured title'));
 
@@ -204,7 +206,7 @@ const one = describeCatalogStats({
 });
 assert.strictEqual(
   one.countSentence,
-  '1 server listed, 1 server with at least one indexed tool, 1 tool indexed, 1 server with a successful handshake in the last 7 days',
+  '1 server listed, 1 server with at least one indexed tool, 1 tool indexed',
 );
 assert.ok(one.metaDescription(null).includes(one.countSentence));
 

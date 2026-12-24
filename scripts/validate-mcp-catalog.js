@@ -20,6 +20,7 @@ const {
   toolFingerprint,
   getHttpMcpEndpoint,
 } = require('./utils/mcp-validator');
+const { httpsRemoteUrl } = require('../services/mcpInstallSnippets');
 const { appendProbeSamples } = require('../services/mcpProbeHistory');
 const {
   diffValidationEntry,
@@ -29,6 +30,7 @@ const {
 const ROOT = path.join(__dirname, '..');
 const GENERATED_PATH = path.join(ROOT, 'data', 'servers-generated.json');
 const TOP100_PATH = path.join(ROOT, 'data', 'servers-top100.json');
+const MANUAL_PATH = path.join(ROOT, 'data', 'mcp-servers-manual.json');
 const STATE_PATH = path.join(ROOT, 'data', 'mcp-validation-state.json');
 const REPORT_PATH = path.join(ROOT, 'data', 'mcp-validation-report.json');
 const LAST_UPDATED_PATH = path.join(ROOT, 'data', 'last-updated.json');
@@ -111,6 +113,29 @@ function buildSummary(results) {
   return summary;
 }
 
+function loadManualServers() {
+  if (!fs.existsSync(MANUAL_PATH)) return [];
+  return JSON.parse(fs.readFileSync(MANUAL_PATH, 'utf8')).servers || [];
+}
+
+/**
+ * The generated catalog drops mcp_endpoint from manual listings, so they were
+ * never probed. Take the URL from the manual file. Returns copies: the catalog
+ * that --apply writes is unchanged.
+ */
+function withManualEndpoints(servers, manualServers) {
+  const urlBySlug = new Map();
+  for (const manual of manualServers) {
+    const url = manual.hidden ? null : httpsRemoteUrl(manual);
+    if (url) urlBySlug.set(manual.slug, url);
+  }
+  return servers.map((server) => {
+    if (server.source !== 'manual' || getHttpMcpEndpoint(server)) return server;
+    const url = urlBySlug.get(server.slug);
+    return url ? { ...server, mcp_endpoint: url } : server;
+  });
+}
+
 function selectTargets(servers, args) {
   let targets = servers.filter((s) => s.source !== 'manual' || Boolean(getHttpMcpEndpoint(s)));
   if (args.liveOnly) {
@@ -130,8 +155,9 @@ async function main() {
   const catalog = JSON.parse(fs.readFileSync(GENERATED_PATH, 'utf8'));
   const servers = catalog.servers || [];
   const beforeWithTools = servers.filter((s) => s.tools?.length).length;
-  const httpEndpoints = servers.filter((s) => getHttpMcpEndpoint(s)).length;
-  const validateTargets = selectTargets(servers, args);
+  const probeServers = withManualEndpoints(servers, loadManualServers());
+  const httpEndpoints = probeServers.filter((s) => getHttpMcpEndpoint(s)).length;
+  const validateTargets = selectTargets(probeServers, args);
 
   console.log(`\n🔍 MCP catalog validation (live tools/list)`);
   console.log(`   Catalog: ${servers.length} servers (${beforeWithTools} with tools)`);
@@ -313,7 +339,11 @@ async function main() {
   if (summary.tools_lost > 0) process.exitCode = 1;
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = { withManualEndpoints, selectTargets };
