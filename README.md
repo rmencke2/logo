@@ -40,6 +40,7 @@ npm run test-mcp-discovery-apps
 |---------|-------------|
 | `npm start` | Start the server |
 | `npm run deploy:remote` | Pull + restart on Lightsail |
+| `npm run content:publish` | Publish merged posts, briefs and blog images without a restart |
 | `npm run deploy:prod` | Push main + deploy |
 | `npm run test-mcp-discovery-apps` | Discovery tools + MCP Apps UI resource tests |
 | `node --test scripts/test-security-utils.js` | Security utility tests |

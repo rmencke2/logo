@@ -19,6 +19,18 @@ Publish new content by adding a `.json` file in this folder.
 - `coverImageAlt`
 - `videoEmbedUrl` (YouTube/Vimeo embed URL)
 
+## Go live
+
+Merge the post to `main`, then run this from your laptop:
+
+```bash
+npm run content:publish
+```
+
+It copies only `content/blog`, `content/news` and `public/images/blog` to the server, then checks that each new page loads. Nothing restarts. Add `-- --dry-run` to see what would change. Removing a post still takes a deploy.
+
+For the cover, use PNG or JPG if the post will be a newsletter: Gmail does not show SVG images.
+
 ## Example URL structure
 
 - Blog index: `/insights`
