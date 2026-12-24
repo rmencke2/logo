@@ -17,6 +17,10 @@
 
 const HANDSHAKE_WINDOW_DAYS = 7;
 const HANDSHAKE_WINDOW_MS = HANDSHAKE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+// Public copy omits the handshake count below this. A handful out of thousands
+// says the daily check covered little, not that the other servers are down.
+// The raw count stays in computeCatalogStats and the JSON API.
+const MIN_PUBLIC_HANDSHAKE_COUNT = 10;
 const SUCCESSFUL_ENDPOINT_STATUSES = new Set(['ok', 'ok_empty']);
 
 const CAPTIONS = {
@@ -113,9 +117,9 @@ function describeCatalogStats(stats = {}) {
   const listed = formatExactCount(stats.serversListed);
   const withTools = formatExactCount(stats.serversWithIndexedTools);
   const tools = formatExactCount(stats.toolsIndexed);
-  const handshake = stats.serversWithSuccessfulHandshakeLast7Days == null
-    ? null
-    : formatExactCount(stats.serversWithSuccessfulHandshakeLast7Days);
+  const handshake = stats.serversWithSuccessfulHandshakeLast7Days >= MIN_PUBLIC_HANDSHAKE_COUNT
+    ? formatExactCount(stats.serversWithSuccessfulHandshakeLast7Days)
+    : null;
   const categories = formatExactCount(stats.categoryCount);
   const updated = stats.catalogUpdatedDisplay ? String(stats.catalogUpdatedDisplay) : null;
   const captions = {
@@ -165,6 +169,7 @@ function describeCatalogStats(stats = {}) {
 
 module.exports = {
   HANDSHAKE_WINDOW_DAYS,
+  MIN_PUBLIC_HANDSHAKE_COUNT,
   CAPTIONS,
   SUCCESSFUL_ENDPOINT_STATUSES,
   formatExactCount,

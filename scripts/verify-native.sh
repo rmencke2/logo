@@ -14,6 +14,9 @@ node --test scripts/test-security-utils.js
 echo "== mcp source safety =="
 node scripts/test-mcp-source-safety.js
 
+echo "== mcp validation targets =="
+node scripts/test-mcp-validate-targets.js
+
 echo "== mcp pricing =="
 node scripts/test-mcp-pricing.js
 
