@@ -285,8 +285,9 @@ const TOP100_SIZE = 100;
 /**
  * Ranking score for Top 100 selection (higher = more likely featured).
  * @param {CatalogServer} s
+ * @param {Set<string>|null} [curated] slugs the team chose. Null treats every manual row as chosen.
  */
-function top100RankScore(s) {
+function top100RankScore(s, curated = null) {
   let score = Math.min(s.stars || 0, 50000);
   if (s.official) score += 5000;
   // Diminishing returns: more tools ≠ better MCP (caps wrapper dumps)
@@ -296,7 +297,8 @@ function top100RankScore(s) {
   if (toolCount > 40) score -= 800;
   else if (toolCount > 25) score -= 400;
   else if (toolCount > 12) score -= 120;
-  if (s.source === 'manual') score += 20000;
+  // Approved submissions are manual rows too, but only the team's own picks get this.
+  if (s.source === 'manual' && (!curated || curated.has(s.slug))) score += 20000;
   if (s.description && s.description.length > 80) score += 40;
   return score;
 }
@@ -306,7 +308,8 @@ function top100RankScore(s) {
  * @param {CatalogServer[]} servers
  * @param {string[]} [pinnedSlugs]
  * @param {number} [limit]
- * @param {Set<string>} [excluded] slugs to leave out, pinned or not
+ * @param {{ excluded?: Set<string>, curated?: Set<string>|null }} [options]
+ *   excluded: slugs to leave out, pinned or not. curated: see top100RankScore.
  */
 /**
  * Top 100 should surface servers we can describe concretely (tool list known).
@@ -320,7 +323,7 @@ function isEligibleForTop100(s, pinnedSlugs) {
   return (s.tools?.length || 0) > 0;
 }
 
-function pickTop100(servers, pinnedSlugs = [], limit = TOP100_SIZE, excluded = new Set()) {
+function pickTop100(servers, pinnedSlugs = [], limit = TOP100_SIZE, { excluded = new Set(), curated = null } = {}) {
   const pinnedSet = new Set(pinnedSlugs);
   const bySlug = new Map(servers.map((s) => [s.slug, s]));
   const picked = [];
@@ -336,7 +339,7 @@ function pickTop100(servers, pinnedSlugs = [], limit = TOP100_SIZE, excluded = n
 
   const ranked = [...servers]
     .filter((s) => isEligibleForTop100(s, pinnedSet) && !excluded.has(s.slug))
-    .sort((a, b) => top100RankScore(b) - top100RankScore(a));
+    .sort((a, b) => top100RankScore(b, curated) - top100RankScore(a, curated));
 
   for (const s of ranked) {
     if (picked.length >= limit) break;

@@ -23,7 +23,7 @@ const samplesBySlug = {
 const out = unreachableSlugs(servers, { samplesBySlug });
 assert.deepStrictEqual([...out].sort(), ['down', 'manual-down', 'pinned-down']);
 
-const picked = pickTop100(servers, ['pinned-down', 'auth'], 100, out).map((s) => s.slug);
+const picked = pickTop100(servers, ['pinned-down', 'auth'], 100, { excluded: out }).map((s) => s.slug);
 assert.strictEqual(picked[0], 'auth', 'a reachable pin still comes first');
 assert.deepStrictEqual([...picked].sort(), ['auth', 'back', 'manual-old-errors', 'two-fails', 'unknown']);
 assert.strictEqual(pickTop100(servers, []).length, servers.length, 'nothing is left out by default');
