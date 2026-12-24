@@ -586,6 +586,16 @@ async function main() {
   const generatedAt = new Date().toISOString();
   const stats = { fetched: 0, deduped: 0, filtered: 0 };
 
+  // Read before anything is written: a failed source keeps its rows from here.
+  let previousServers = [];
+  if (fs.existsSync(OUT_PATH)) {
+    try {
+      previousServers = JSON.parse(fs.readFileSync(OUT_PATH, 'utf8')).servers || [];
+    } catch {
+      previousServers = [];
+    }
+  }
+
   const manual = loadManualServers();
   console.log(`📦 Manual seed: ${manual.length} servers`);
 
@@ -627,13 +637,17 @@ async function main() {
   const discovered = loadDiscoveredOverlay();
   console.log(`📦 Discovered overlay: ${discovered.length} servers`);
 
+  const { withSourceFallback } = require('./utils/source-fallback');
+  const keep = (source, rows) => withSourceFallback(source, rows, previousServers);
+  const smitherySource = keep('smithery', smithery);
+
   const combined = [
     ...manual,
-    ...glama,
-    ...smithery,
-    ...awesome,
-    ...mcpservers,
-    ...officialRegistry,
+    ...keep('glama', glama).servers,
+    ...smitherySource.servers,
+    ...keep('awesome-mcp', awesome).servers,
+    ...keep('mcpservers-org', mcpservers).servers,
+    ...keep('official-registry', officialRegistry).servers,
     ...discovered,
   ];
   stats.fetched = combined.length;
@@ -654,7 +668,12 @@ async function main() {
 
   const { enrichSmitheryTools } = require('./utils/enrich-tools');
   const { attachSetupInfo } = require('./utils/setup-info');
-  await enrichSmitheryTools(servers, { delayMs: 80, logEvery: 25, allSmithery: true });
+  // Kept rows already have their tools. Asking a source that is down for each one only times out.
+  await enrichSmitheryTools(servers, {
+    delayMs: 80,
+    logEvery: 25,
+    allSmithery: smitherySource.kept === 0,
+  });
   for (let i = 0; i < servers.length; i++) {
     servers[i] = attachSetupInfo(servers[i]);
   }
@@ -666,15 +685,6 @@ async function main() {
     categories: STANDARD_CATEGORIES,
     servers,
   };
-
-  let previousServers = [];
-  if (fs.existsSync(OUT_PATH)) {
-    try {
-      previousServers = JSON.parse(fs.readFileSync(OUT_PATH, 'utf8')).servers || [];
-    } catch {
-      previousServers = [];
-    }
-  }
 
   const {
     diffNewCatalogSlugs,
