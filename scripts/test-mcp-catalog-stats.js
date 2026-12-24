@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Catalog counts have one definition. The homepage meta description and the
- * hero must use that same sentence — this test fails if they diverge.
+ * Catalog counts have one definition. The homepage meta description, the
+ * homepage hero, and the directory hero must use it. This test fails if they
+ * diverge.
  */
 
 const assert = require('assert');
@@ -149,11 +150,25 @@ assert.match(
   /data-count-sentence="<%= heroStats\.copy\.countSentence %>"/,
   'hero must render the same count sentence the meta description is built from',
 );
-assert.match(home, /heroStats\.copy\.listed/);
-assert.match(home, /heroStats\.copy\.captions\.serversListed/);
-assert.match(home, /heroStats\.copy\.withTools/);
-assert.match(home, /heroStats\.copy\.tools/);
-assert.match(home, /heroStats\.copy\.handshake/);
+// The homepage hero leads with WebMCP, so it shows only the MCP listed count and
+// the handshake count. The full captioned breakdown is on the directory page.
+assert.match(home, /<%= heroStats\.copy\.listed %><\/b> MCP servers</);
+assert.match(home, /<%= heroStats\.copy\.tools %> <%= heroStats\.copy\.captions\.toolsIndexed %>/);
+assert.match(
+  home,
+  /<%= heroStats\.copy\.handshake %><\/b> <%= heroStats\.copy\.captions\.serversWithSuccessfulHandshakeLast7Days %>/,
+);
+for (const [count, caption] of [
+  ['listed', 'serversListed'],
+  ['withTools', 'serversWithIndexedTools'],
+  ['tools', 'toolsIndexed'],
+  ['handshake', 'serversWithSuccessfulHandshakeLast7Days'],
+]) {
+  assert.ok(
+    directory.includes(`<%= heroStats.copy.${count} %></b> <%= heroStats.copy.captions.${caption} %>`),
+    `directory hero must show ${count} with its shared caption`,
+  );
+}
 assert.doesNotMatch(home, /toolCountDisplay|<b>weekly<\/b>/);
 assert.match(seoService, /HOME_DESCRIPTION/);
 assert.doesNotMatch(seoService, /successful handshake in the last 7 days/);
