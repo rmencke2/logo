@@ -28,7 +28,7 @@ const LIST_ORDER = {
     'Ranked by the catalog last_updated date, newest first. That date is not the day Influzer first saw the server.',
   directoryGrade: 'Ranked by verification grade (0–100), highest first. Not a safety score.',
   top100Membership:
-    'Top 100 membership is editorial pins first, then catalog score (capped stars, official, indexed tools, manual source, longer descriptions). Not ordered by last handshake. Sponsored slots are the labeled row above this list.',
+    'Top 100 membership is editorial pins first, then catalog score (capped stars, official, indexed tools, manual source, longer descriptions). Servers whose last 3 probes failed are left out. Not ordered by last handshake. Sponsored slots are the labeled row above this list.',
   fullDirectory:
     'This is the full catalog, not the Top 100. Sponsored slots are the labeled row above this list.',
   scoreboard:

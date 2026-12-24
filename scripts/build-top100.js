@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { pickTop100, TOP100_SIZE } = require('./utils/normalize');
 const { applyListingBlocklist } = require('./utils/mcp-listing-blocklist');
+const { unreachableSlugs } = require('../services/mcpProbeHistory');
 const { mergeManualInto } = require('../services/mcpDirectoryService');
 
 const ROOT = path.join(__dirname, '..');
@@ -39,7 +40,7 @@ function buildTop100FromCatalog(catalog) {
     (server) => !server.hidden,
   );
   const pinned = loadPinnedSlugs();
-  const top100 = pickTop100(servers, pinned, TOP100_SIZE);
+  const top100 = pickTop100(servers, pinned, TOP100_SIZE, unreachableSlugs(servers));
   return {
     generated_at: catalog.generated_at || new Date().toISOString(),
     count: top100.length,
