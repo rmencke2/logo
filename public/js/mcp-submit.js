@@ -190,7 +190,6 @@
       setup_instructions: fd.get('setup_instructions'),
       additional_notes: fd.get('additional_notes'),
       tools: fd.get('tools'),
-      stars: fd.get('stars'),
       official: fd.get('official') === '1',
       website: fd.get('website'),
       test_account_kind: fd.get('test_account_kind'),

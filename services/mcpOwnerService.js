@@ -81,7 +81,8 @@ function assertUserOwnsListing(userId, slug) {
 function updateOwnedListing(userId, slug, body = {}) {
   assertUserOwnsListing(userId, slug);
   const { pinToTop100: _ignored, ...safeBody } = body;
-  return updateCatalogServer(slug, safeBody);
+  // Owners cannot set their own star count.
+  return updateCatalogServer(slug, { ...safeBody, stars: findManualServer(slug).stars || 0 });
 }
 
 function registerMcpOwnerRoutes(app) {

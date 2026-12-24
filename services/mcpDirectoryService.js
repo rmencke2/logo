@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createManualStars } = require('./mcpManualStars');
 const { loadCuratedSlugs } = require('./mcpCuratedSlugs');
 const { unreachableSlugs } = require('./mcpProbeHistory');
 const { pickTop100, TOP100_SIZE } = require('../scripts/utils/normalize');
@@ -123,6 +124,8 @@ function normalizeServer(s) {
   };
 }
 
+const manualStars = createManualStars();
+
 function normalizeLegacyManual(server) {
   const pricing = normalizePricing(server.pricing);
   return normalizeServer({
@@ -137,7 +140,7 @@ function normalizeLegacyManual(server) {
     github_url: server.github_url,
     docs_url: server.docs_url,
     install_command: server.install_command,
-    stars: server.stars || 0,
+    stars: manualStars(server),
     source: 'manual',
     featured: server.featured !== false,
     hidden: Boolean(server.hidden),
