@@ -372,3 +372,22 @@ tasks:
       U+200C and U+200D are warnings because they appear in ordinary Arabic and Indic spelling.
       webmcp-trust-2 badges follow the score and critical safety findings. Strong replaces Trusted.
       Unverified sites and origin warnings no longer force Needs Review. tier_reason explains a cap.
+
+  - id: ADMIN-SEARCH-01
+    title: Show Google Search Console data in the admin area
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Finalized search data is copied into SQLite daily, and a repeated sync counts no day twice
+      - Search tab shows totals, sections, queries, pages, generative AI results, referrers, and Google Analytics
+      - No comparison is shown when the earlier period is incomplete
+      - Every endpoint returns 401 without login and 403 for a user who is not an admin
+      - Without GSC_SITE_URL the sync stays off and the tab says what is missing
+    evidence:
+      - scripts/test-search-console.js
+      - docs/SEARCH_CONSOLE.md
+    blockers:
+      - Owner must enable the Search Console API and give the service account access to the property
+    notes: >
+      Tested with synthetic data. No sync against the real property has run. Independent review is still needed.
