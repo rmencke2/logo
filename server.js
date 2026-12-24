@@ -112,6 +112,7 @@ app.use(startupGate.middleware);
 
     // 8. Admin service (user management, monitoring)
     await initializeAdminService(app);
+    require('./services/searchConsoleService').startSearchConsoleSync();
     
     // 404 catch-all (must be after all valid routes)
     app.use((req, res) => {

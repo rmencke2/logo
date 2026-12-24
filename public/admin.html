@@ -390,6 +390,7 @@
     }
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 20px;
       border-bottom: 1px solid #2a2a2a;
@@ -525,6 +526,7 @@
     <div class="tabs">
       <button class="tab active" data-tab="users">Users</button>
       <button class="tab" data-tab="traffic">Traffic</button>
+      <button class="tab" data-tab="search">Search</button>
       <button class="tab" data-tab="comments">Comments</button>
       <button class="tab" data-tab="newsletter">Newsletter</button>
       <button class="tab" data-tab="abuse">Abuse Tracking</button>
@@ -605,6 +607,25 @@
         </div>
         <pre id="utmResult" style="background:#1f1f1f;border:1px solid #2a2a2a;border-radius:6px;padding:12px;color:#10a37f;white-space:pre-wrap;word-break:break-all;min-height:48px;"></pre>
       </div>
+    </div>
+
+    <!-- Search Tab -->
+    <div class="tab-content" id="searchTab">
+      <div class="section">
+        <h2>Google Search</h2>
+        <p style="color:#8e8e93;font-size:14px;margin:-8px 0 20px;" id="searchStatus">Search Console data, copied here once a day.</p>
+        <div class="search-bar">
+          <select id="searchDays" aria-label="Date range" data-admin-change="loadSearch" style="background:#1f1f1f;border:1px solid #2a2a2a;border-radius:6px;padding:12px;color:#fff;">
+            <option value="7">Last 7 days</option>
+            <option value="28" selected>Last 28 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="searchSyncButton" data-admin-action="syncSearch">Sync now</button>
+        </div>
+        <div id="searchReport" style="overflow-x:auto;"><div class="loading">Open this tab to load search data…</div></div>
+      </div>
+      <div class="section" id="searchReferrers" style="overflow-x:auto;"></div>
+      <div class="section" id="searchAnalytics" style="overflow-x:auto;"></div>
     </div>
 
     <!-- Comments Tab -->
@@ -1257,6 +1278,7 @@
         document.getElementById(`${tabName}Tab`).classList.add('active');
         
         if (tabName === 'traffic') loadTraffic();
+        if (tabName === 'search') loadSearch();
         if (tabName === 'abuse') loadAbuseRecords();
         if (tabName === 'activity') loadActivity();
         if (tabName === 'comments') loadComments();
@@ -1507,6 +1529,205 @@
         if (audienceEl) {
           audienceEl.innerHTML = `<div class="loading">Failed to load audience split: ${escapeHtml(err.message || 'error')}</div>`;
         }
+      }
+    }
+
+    const formatCount = (value) => Number(value || 0).toLocaleString();
+    const formatCtr = (value) => (value == null ? '—' : `${(value * 100).toFixed(1)}%`);
+    const formatPosition = (value) => (value == null ? '—' : Number(value).toFixed(1));
+
+    /** Change against the earlier period, in words and sign as well as color. */
+    function searchChange(current, previous, { lowerIsBetter = false, points = false } = {}) {
+      if (current == null || previous == null) return '<span style="color:#8e8e93;">—</span>';
+      const diff = current - previous;
+      if (!points && !previous) return current ? '<span style="color:#10a37f;">new</span>' : '<span style="color:#8e8e93;">0%</span>';
+      // Color follows the rounded number, so a change too small to show is not marked good or bad.
+      const shown = points ? Math.round(diff * 10) / 10 : Math.round((diff / previous) * 100);
+      const color = !shown ? '#8e8e93' : (shown < 0) === lowerIsBetter ? '#10a37f' : '#ff6961';
+      const text = `${shown > 0 ? '+' : ''}${points ? shown.toFixed(1) : `${shown}%`}`;
+      return `<span style="color:${color};white-space:nowrap;">${text}</span>`;
+    }
+
+    function searchCard(title, value, change) {
+      return `<div class="stat-card"><h3>${title}</h3><div class="value">${value}</div>
+        ${change ? `<div style="color:#8e8e93;font-size:13px;margin-top:6px;">${change} vs previous period</div>` : ''}</div>`;
+    }
+
+    function searchChart(title, days, field) {
+      const top = Math.max(1, ...days.map((row) => row[field]));
+      const w = 720; const h = 170; const left = 52; const right = 12; const head = 12; const foot = 28;
+      const innerH = h - head - foot;
+      const slot = (w - left - right) / days.length;
+      const barW = Math.max(2, Math.min(24, slot * 0.6));
+      const ticks = [...new Set([top, Math.round(top / 2), 0])];
+      const grid = ticks.map((tick) => {
+        const y = head + innerH - (tick / top) * innerH;
+        return `<line x1="${left}" y1="${y}" x2="${w - right}" y2="${y}" stroke="#2a2a2a" />
+          <text x="${left - 8}" y="${y + 4}" fill="#8e8e93" font-size="11" text-anchor="end">${formatCount(tick)}</text>`;
+      }).join('');
+      const bars = days.map((row, i) => {
+        const height = row[field] ? Math.max(2, (row[field] / top) * innerH) : 0;
+        const x = left + i * slot;
+        // The transparent full-height rect makes short bars easy to hover.
+        return `<g><title>${escapeHtml(row.day)}: ${formatCount(row[field])}</title>
+          <rect x="${x}" y="${head}" width="${slot}" height="${innerH}" fill="transparent" />
+          <rect x="${x + (slot - barW) / 2}" y="${head + innerH - height}" width="${barW}" height="${height}" rx="${Math.min(3, barW / 2)}" fill="#10a37f" /></g>`;
+      }).join('');
+      const labels = [0, Math.floor(days.length / 2), days.length - 1].map((i) =>
+        `<text x="${left + i * slot + slot / 2}" y="${h - 8}" fill="#8e8e93" font-size="11" text-anchor="middle">${escapeHtml(days[i].day.slice(5))}</text>`).join('');
+      return `<section class="traffic-chart">
+        <div class="traffic-chart__head"><h2>${title}</h2><span>${escapeHtml(days[0].day)} to ${escapeHtml(days[days.length - 1].day)}</span></div>
+        <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}">${grid}${bars}${labels}</svg>
+      </section>`;
+    }
+
+    function searchRows(rows, label, { position = true } = {}) {
+      return rows.map((row) => `<tr>
+        <td style="overflow-wrap:anywhere;">${escapeHtml(row[label])}</td>
+        <td>${formatCount(row.clicks)}</td><td>${searchChange(row.clicks, row.previous?.clicks)}</td>
+        <td>${formatCount(row.impressions)}</td><td>${searchChange(row.impressions, row.previous?.impressions)}</td>
+        <td>${formatCtr(row.ctr)}</td>
+        ${position ? `<td>${formatPosition(row.position)}</td>` : ''}</tr>`).join('');
+    }
+
+    function searchDayTable(days) {
+      const rows = [...days].reverse().map((row) => `<tr><td>${escapeHtml(row.day)}</td><td>${formatCount(row.clicks)}</td><td>${formatCount(row.impressions)}</td></tr>`).join('');
+      return `<details style="margin-bottom:24px;color:#8e8e93;"><summary style="cursor:pointer;">Daily numbers</summary>
+        <table><thead><tr><th>Day</th><th>Clicks</th><th>Impressions</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+    }
+
+    function renderSearchReport(data) {
+      const { totals, byDay, queries, pages, sections } = data.search;
+      const prev = totals.previous;
+      const cols = ['Clicks', 'Change', 'Impressions', 'Change', 'CTR'];
+      let html = `<div class="stats-grid" style="margin-bottom:24px;">
+        ${searchCard('Clicks', formatCount(totals.clicks), prev && searchChange(totals.clicks, prev.clicks))}
+        ${searchCard('Impressions', formatCount(totals.impressions), prev && searchChange(totals.impressions, prev.impressions))}
+        ${searchCard('Click-through rate', formatCtr(totals.ctr), prev && searchChange(totals.ctr, prev.ctr))}
+        ${searchCard('Average position', formatPosition(totals.position), prev && searchChange(totals.position, prev.position, { lowerIsBetter: true, points: true }))}
+      </div>`;
+      if (!prev) html += '<p style="color:#8e8e93;font-size:13px;">There is not enough history yet to compare with the previous period.</p>';
+      html += searchChart('Clicks per day', byDay, 'clicks') + searchChart('Impressions per day', byDay, 'impressions') + searchDayTable(byDay);
+      html += trafficTable('By section', ['Section', ...cols], searchRows(sections, 'section', { position: false }), 'No pages yet.');
+      html += trafficTable('Top search queries', ['Query', ...cols, 'Position'], searchRows(queries, 'query'), 'No queries yet.');
+      html += '<p style="color:#8e8e93;font-size:13px;margin-top:8px;">Google leaves out rare queries for privacy, so this table adds up to less than the totals.</p>';
+      html += trafficTable('Top pages', ['Page', ...cols, 'Position'], searchRows(pages, 'page'), 'No pages yet.');
+
+      html += '<h2 style="margin:40px 0 8px;">Google AI results</h2>';
+      if (!data.ai) return `${html}<p style="color:#8e8e93;font-size:14px;">No AI data has been synced yet.</p>`;
+      const ai = data.ai.totals;
+      html += `<p style="color:#8e8e93;font-size:14px;margin-bottom:16px;">How often your pages appear in Google's generative AI features in web search. These are already part of the totals above. Google does not share queries or positions for them.</p>
+        <div class="stats-grid" style="margin-bottom:24px;">
+          ${searchCard('AI impressions', formatCount(ai.impressions), ai.previous && searchChange(ai.impressions, ai.previous.impressions))}
+          ${searchCard('AI clicks', formatCount(ai.clicks), ai.previous && searchChange(ai.clicks, ai.previous.clicks))}
+          ${searchCard('AI click-through rate', formatCtr(ai.ctr), ai.previous && searchChange(ai.ctr, ai.previous.ctr))}
+        </div>`;
+      html += searchChart('AI impressions per day', data.ai.byDay, 'impressions') + searchDayTable(data.ai.byDay);
+      return html + trafficTable('Pages in AI results', ['Page', ...cols], searchRows(data.ai.pages, 'page', { position: false }), 'No pages appeared in AI results in this period.');
+    }
+
+    function renderSearchStatus(data) {
+      const parts = [];
+      if (data.hasData) parts.push(`Finalized data through ${escapeHtml(data.period.end)}. Google is usually 2 to 3 days behind.`);
+      if (data.syncing) parts.push('Syncing now…');
+      else if (data.sync.overall.lastSuccessAt) parts.push(`Last synced ${escapeHtml(new Date(data.sync.overall.lastSuccessAt).toLocaleString())}.`);
+      const errors = [['Search', data.sync.overall.lastError], ['AI results', data.sync.ai.lastError]]
+        .filter(([, message]) => message)
+        .map(([name, message]) => `<br><span style="color:#ff6961;">${name} sync failed: ${escapeHtml(message)}</span>`);
+      return (parts.join(' ') || 'Search Console data, copied here once a day.') + errors.join('');
+    }
+
+    let searchPollTimer = null;
+    let searchRequest = 0;
+
+    async function loadSearchReport() {
+      const request = ++searchRequest;
+      clearTimeout(searchPollTimer);
+      const report = document.getElementById('searchReport');
+      const days = document.getElementById('searchDays').value;
+      try {
+        const res = await fetch(`/admin/api/search-console?days=${encodeURIComponent(days)}`);
+        if (!res.ok) throw new Error('Failed to load search data');
+        const data = await res.json();
+        if (request !== searchRequest) return; // a newer range was picked meanwhile
+        document.getElementById('searchStatus').innerHTML = renderSearchStatus(data);
+        document.getElementById('searchSyncButton').disabled = !data.configured || data.syncing;
+        if (data.hasData) report.innerHTML = renderSearchReport(data);
+        else if (!data.configured) {
+          report.innerHTML = `<p style="color:#ececec;font-size:14px;">Search Console is not connected yet. ${escapeHtml(data.setupError)}</p>
+            <p style="color:#8e8e93;font-size:14px;margin-top:8px;">The steps are in <code>docs/SEARCH_CONSOLE.md</code>.</p>`;
+        } else {
+          report.innerHTML = `<p style="color:#8e8e93;font-size:14px;">${data.syncing ? 'The first sync is copying your history. This can take a few minutes.' : 'No search data yet. Press Sync now to copy your history.'}</p>`;
+        }
+        if (data.syncing) searchPollTimer = setTimeout(loadSearchReport, 5000);
+      } catch (err) {
+        if (request !== searchRequest) return;
+        report.innerHTML = `<div class="loading">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function loadReferrers() {
+      const el = document.getElementById('searchReferrers');
+      const days = document.getElementById('searchDays').value;
+      const intro = `<h2>Sites that send visitors</h2><p style="color:#8e8e93;font-size:14px;margin:-8px 0 0;">
+        From the site's own visit log, last ${escapeHtml(days)} days, bots left out. Many apps and AI assistants hide where a visitor came from, so real numbers are higher.</p>`;
+      el.innerHTML = `${intro}<div class="loading">Loading referrers…</div>`;
+      try {
+        const res = await fetch(`/admin/api/referrers?days=${encodeURIComponent(days)}`);
+        if (!res.ok) throw new Error('Failed to load referrers');
+        const data = await res.json();
+        if (days !== document.getElementById('searchDays').value) return;
+        const rows = data.referrers.map((row) => `<tr><td style="overflow-wrap:anywhere;">${escapeHtml(row.host)}</td><td>${escapeHtml(row.kind)}</td><td>${formatCount(row.visitors)}</td><td>${formatCount(row.views)}</td></tr>`).join('');
+        el.innerHTML = intro + trafficTable('Top referrers', ['Site', 'Type', 'Visitors', 'Views'], rows, 'No referrers in this period.');
+      } catch (err) {
+        el.innerHTML = `${intro}<div class="loading">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function loadGoogleAnalytics() {
+      const el = document.getElementById('searchAnalytics');
+      const days = document.getElementById('searchDays').value;
+      el.innerHTML = '<h2>Google Analytics</h2><div class="loading">Loading Google Analytics…</div>';
+      try {
+        const res = await fetch(`/admin/api/google-analytics?days=${encodeURIComponent(days)}`);
+        if (!res.ok) throw new Error('Failed to load Google Analytics');
+        const data = await res.json();
+        if (days !== document.getElementById('searchDays').value) return;
+        if (data.error) {
+          el.innerHTML = `<h2>Google Analytics</h2><p style="color:#8e8e93;font-size:14px;">${data.configured ? '' : 'Not connected. '}${escapeHtml(data.error)}</p>`;
+          return;
+        }
+        const channels = (data.channels || []).map((row) => `<tr><td>${escapeHtml(row.channel)}</td><td>${formatCount(row.sessions)}</td><td>${formatCount(row.users)}</td></tr>`).join('');
+        const pages = (data.topPages || []).map((row) => `<tr><td style="overflow-wrap:anywhere;">${escapeHtml(row.path)}</td><td>${formatCount(row.views)}</td></tr>`).join('');
+        el.innerHTML = `<h2>Google Analytics</h2>
+          <p style="color:#8e8e93;font-size:14px;margin:-8px 0 20px;">${escapeHtml(data.startDate)} to ${escapeHtml(data.endDate)}. Newer than the Search Console period above, because Google reports it faster.</p>
+          <div class="stats-grid">
+            ${searchCard('Active users', formatCount(data.activeUsers))}${searchCard('New users', formatCount(data.newUsers))}
+            ${searchCard('Sessions', formatCount(data.sessions))}${searchCard('Page views', formatCount(data.pageViews))}
+          </div>
+          ${trafficTable('Channels', ['Channel', 'Sessions', 'Users'], channels, 'No sessions in this period.')}
+          ${trafficTable('Top pages', ['Page', 'Views'], pages, 'No page views in this period.')}`;
+      } catch (err) {
+        el.innerHTML = `<h2>Google Analytics</h2><div class="loading">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function loadSearch() {
+      loadSearchReport();
+      loadReferrers();
+      loadGoogleAnalytics();
+    }
+
+    async function syncSearch() {
+      const button = document.getElementById('searchSyncButton');
+      button.disabled = true;
+      try {
+        const res = await fetch('/admin/api/search-console/sync', { method: 'POST' });
+        if (!res.ok) throw new Error((await res.json()).error || 'Sync failed');
+        loadSearchReport();
+      } catch (err) {
+        document.getElementById('searchStatus').textContent = err.message;
+        button.disabled = false;
       }
     }
 

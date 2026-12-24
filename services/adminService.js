@@ -8,6 +8,7 @@ const { requireAuth } = require('../auth');
 const { registerMcpCatalogAdminRoutes } = require('./mcpCatalogAdminService');
 const { registerMcpClaimAdminRoutes } = require('./mcpListingClaimService');
 const { getMcpDiscoveryAnalytics } = require('./mcpDiscoveryAnalytics');
+const { registerSearchConsoleAdminRoutes } = require('./searchConsoleService');
 
 /**
  * Middleware to check if user is admin (requires auth first)
@@ -204,6 +205,9 @@ async function initializeAdminService(app) {
   });
 
   // Get all users with pagination
+  // Search Console, Google Analytics and referrers for the Search tab
+  registerSearchConsoleAdminRoutes(app, { requireAuth, requireAdmin });
+
   app.get('/admin/api/users', requireAuth, requireAdmin, async (req, res) => {
     try {
       const limit = parseInt(req.query.limit) || 50;

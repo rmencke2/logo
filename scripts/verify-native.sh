@@ -86,6 +86,9 @@ node scripts/test-pricing-research.js
 echo "== assessment checkpoints =="
 node scripts/test-checkpoints.js
 
+echo "== search console =="
+node scripts/test-search-console.js
+
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 

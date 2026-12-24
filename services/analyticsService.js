@@ -164,8 +164,9 @@ function loadGaCredentials(propertyId) {
  * Fetch human traffic from GA4 Data API (service account).
  * Requires GA4_PROPERTY_ID plus service account credentials.
  * Soft-fails so the daily email still sends if GA is misconfigured.
+ * `channels` adds sessions per channel group, which only the admin Search tab needs.
  */
-async function fetchGaReport(days = 1) {
+async function fetchGaReport(days = 1, { channels: withChannels = false } = {}) {
   const propertyId = String(process.env.GA4_PROPERTY_ID || '').trim();
 
   if (!propertyId) {
@@ -228,10 +229,28 @@ async function fetchGaReport(days = 1) {
       views: Number(row.metricValues?.[0]?.value || 0),
     }));
 
+    let channels;
+    if (withChannels) {
+      const [report] = await client.runReport({
+        property,
+        dateRanges: [{ startDate, endDate }],
+        dimensions: [{ name: 'sessionDefaultChannelGroup' }],
+        metrics: [{ name: 'sessions' }, { name: 'activeUsers' }],
+        orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+        limit: 15,
+      });
+      channels = (report.rows || []).map((row) => ({
+        channel: row.dimensionValues?.[0]?.value || '(other)',
+        sessions: Number(row.metricValues?.[0]?.value || 0),
+        users: Number(row.metricValues?.[1]?.value || 0),
+      }));
+    }
+
     return {
       configured: true,
       startDate,
       endDate,
+      channels,
       activeUsers,
       newUsers,
       sessions,
@@ -1623,6 +1642,7 @@ async function initializeAnalyticsService(app) {
 
 module.exports = {
   initializeAnalyticsService,
+  fetchGaReport,
   logPageView,
   logServiceCall,
   getAnalytics,
