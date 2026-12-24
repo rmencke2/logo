@@ -15,6 +15,8 @@ async function main() {
   assert.equal(isPrivateIp('::ffff:169.254.169.254'), true);
   assert.equal(isPrivateIp('::ffff:8.8.8.8'), false);
   assert.equal(isPrivateIp('169.254.169.254'), true);
+  assert.equal(isPrivateIp('fe90::1'), true);
+  assert.equal(isPrivateIp('2001:db8::1'), false);
 
   await assert.rejects(() => assertSafePublicUrl('http://example.com'), /https/);
   await assert.rejects(() => assertSafePublicUrl('https://localhost/'), /Local/);

@@ -71,7 +71,7 @@ function jsonRpcError(id, code, message) {
   return { jsonrpc: '2.0', id, error: { code, message } };
 }
 
-async function dispatchMethod(method, params) {
+async function dispatchMethod(method, params, req) {
   switch (method) {
     case 'initialize':
       return {
@@ -89,7 +89,7 @@ async function dispatchMethod(method, params) {
       if (!toolName) {
         throw Object.assign(new Error('tools/call requires params.name'), { code: -32602 });
       }
-      return handleToolCall(toolName, args);
+      return handleToolCall(toolName, args, { req });
     }
     case 'resources/list':
       return listUiResources();
@@ -222,7 +222,7 @@ function registerMcpDiscoveryRoutes(app) {
       }
 
       try {
-        const result = await dispatchMethod(msg.method, msg.params);
+        const result = await dispatchMethod(msg.method, msg.params, req);
         recordMcpDiscoveryCall(req, {
           rpcMethod: msg.method,
           toolName,

@@ -36,6 +36,8 @@ const {
 } = require('./mcpListingPresent');
 const { sanitizeListingText } = require('./mcpListingSanitizer');
 const { validateHttpsUrl } = require('./mcpConfigSafety');
+const { submitMcpServer } = require('./mcpSubmitService');
+const { getSubmitClientIp } = require('./mcpSubmitClientIp');
 
 const DEFAULT_LIMIT = 8;
 const MAX_LIMIT = 15;
@@ -254,6 +256,40 @@ const TOOL_DEFINITIONS = [
         goal: { type: 'string', description: 'Optional goal line for the README' },
       },
       required: ['slugs'],
+    },
+  },
+  {
+    name: 'submit_mcp_server',
+    description:
+      'Submit a remote MCP server URL for public listing on Influzer.ai. This sends the server for human review. Nothing is published automatically. A repeat submission of the same URL returns the existing pending submission.',
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    _meta: workbenchToolMeta(),
+    inputSchema: {
+      type: 'object',
+      properties: {
+        server_url: {
+          type: 'string',
+          description: 'Required https URL of the MCP server to review',
+        },
+        repo_url: {
+          type: 'string',
+          description: 'Optional https repository URL',
+        },
+        contact_email: {
+          type: 'string',
+          description: 'Optional contact email for review follow-up',
+        },
+        note: {
+          type: 'string',
+          description: 'Optional short note for the reviewer',
+        },
+      },
+      required: ['server_url'],
     },
   },
 ];
@@ -914,7 +950,7 @@ function toolResult(data, isError = false) {
   };
 }
 
-async function handleToolCall(name, args) {
+async function handleToolCall(name, args, ctx = {}) {
   await ensureListingSafetyReady();
   switch (name) {
     case 'search_mcp_servers':
@@ -935,6 +971,14 @@ async function handleToolCall(name, args) {
       return toolResult(await checkMcpServerHealth(args || {}));
     case 'generate_mcp_stack_export':
       return toolResult(generateMcpStackExport(args || {}));
+    case 'submit_mcp_server': {
+      const ip = ctx.ip || (ctx.req ? getSubmitClientIp(ctx.req) : 'unknown');
+      const result = await submitMcpServer(args || {}, {
+        ip,
+        probe: ctx.probe,
+      });
+      return toolResult(result, Boolean(result.error));
+    }
     default:
       return toolResult({ error: `Unknown tool: ${name}` }, true);
   }

@@ -5,10 +5,16 @@ const path = require('path');
 const sqlite3 = require('sqlite3');
 
 const MIGRATION_ID = '003_mcp_listing_safety';
-const MIGRATION_SQL = fs.readFileSync(
-  path.join(__dirname, '..', 'scripts', 'migrations', '003_mcp_listing_safety.sql'),
-  'utf8',
-);
+const MIGRATIONS = [
+  [
+    '003_mcp_listing_safety',
+    fs.readFileSync(path.join(__dirname, '..', 'scripts', 'migrations', '003_mcp_listing_safety.sql'), 'utf8'),
+  ],
+  [
+    '004_mcp_submit_controls',
+    fs.readFileSync(path.join(__dirname, '..', 'scripts', 'migrations', '004_mcp_submit_controls.sql'), 'utf8'),
+  ],
+];
 
 let dbHandle = null;
 let ready = null;
@@ -91,14 +97,16 @@ async function openAndMigrate() {
   if (dbHandle) return dbHandle;
   const db = await connect(dbPath());
   await run(db, 'PRAGMA foreign_keys = ON');
-  await exec(db, MIGRATION_SQL);
-  await run(
-    db,
-    `INSERT INTO mcp_listing_schema_migrations (id, applied_at)
-     VALUES (?, ?)
-     ON CONFLICT(id) DO NOTHING`,
-    [MIGRATION_ID, new Date().toISOString()],
-  );
+  for (const [id, sql] of MIGRATIONS) {
+    await exec(db, sql);
+    await run(
+      db,
+      `INSERT INTO mcp_listing_schema_migrations (id, applied_at)
+       VALUES (?, ?)
+       ON CONFLICT(id) DO NOTHING`,
+      [id, new Date().toISOString()],
+    );
+  }
   dbHandle = db;
   return db;
 }
@@ -240,4 +248,7 @@ module.exports = {
   refreshCache,
   resetListingSafetyForTests,
   openAndMigrate,
+  run,
+  get,
+  all,
 };

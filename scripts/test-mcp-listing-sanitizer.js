@@ -103,6 +103,18 @@ async function main() {
   await ensureListingSafetyReady();
   assert.equal(isListingHeld('playwright-mcp'), true);
 
+  const { clearListingRisk } = require('../services/mcpListingSafetyDb');
+  await clearListingRisk('playwright-mcp');
+  await ensureListingSafetyReady();
+  assert.equal(isListingHeld('playwright-mcp'), false);
+  await upsertSafety('playwright-mcp', {
+    risk_flags: [{ id: 'imperative-override', field: 'description', severity: 'high' }],
+    risk_cleared: false,
+    held_for_review: true,
+  });
+  await ensureListingSafetyReady();
+  assert.equal(isListingHeld('playwright-mcp'), true);
+
   const search = await handleToolCall('search_mcp_servers', { query: 'playwright', limit: 5 });
   const slugs = (search.structuredContent.servers || []).map((row) => row.slug);
   assert.equal(slugs.includes('playwright-mcp'), false);
