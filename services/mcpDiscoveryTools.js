@@ -26,6 +26,16 @@ const {
   isGeneratedOrLowQuality,
 } = require('./mcpDiscoveryRelevance');
 const { lookupGithubMeta, enrichServersGithubMeta } = require('./mcpGithubMetaCache');
+const { ensureListingSafetyReady } = require('./mcpListingSafetyDb');
+const {
+  attachPresentedSummary,
+  wrapToolResult,
+  listingIsPublic,
+  presentListing,
+  LISTING_NOTICE,
+} = require('./mcpListingPresent');
+const { sanitizeListingText } = require('./mcpListingSanitizer');
+const { validateHttpsUrl } = require('./mcpConfigSafety');
 
 const DEFAULT_LIMIT = 8;
 const MAX_LIMIT = 15;
@@ -254,14 +264,18 @@ function clampLimit(limit) {
   return Math.min(Math.floor(n), MAX_LIMIT);
 }
 
+function publicCatalogServers() {
+  return getAllMcpServers().filter(listingIsPublic);
+}
+
 function findServerFlexible(id) {
   const q = String(id || '').trim().toLowerCase();
   if (!q) return null;
 
   const direct = findMcpServerBySlug(q);
-  if (direct) return direct;
+  if (direct && listingIsPublic(direct)) return direct;
 
-  const all = getAllMcpServers();
+  const all = publicCatalogServers();
   const byName = all.filter((s) => s.name.toLowerCase() === q);
   if (byName.length) {
     return byName.sort(
@@ -285,49 +299,46 @@ function scoreSearch(server, query) {
 }
 
 function summarizeServer(server, { includeTools = true } = {}) {
-  const tools = server.tools || [];
-  const summary = {
-    slug: server.slug,
-    name: server.name,
-    description: String(server.description || '').slice(0, 280),
-    category: server.category,
-    official: Boolean(server.official),
-    transport: server.transport,
-    transport_label: transportLabel(server.transport),
-    tool_count: tools.length,
-    in_top_100: isInTop100(server.slug),
-    quality: summarizeQuality(server.quality),
-    page_url: `${SITE_BASE}/mcp/${server.slug}`,
-    directory: 'https://www.influzer.ai/mcp',
-  };
-
-  if (includeTools && tools.length) {
-    summary.top_tools = tools.slice(0, 8).map((t) => ({
-      name: t.name,
-      description: String(t.description || '').slice(0, 160),
-    }));
+  const presented = attachPresentedSummary(
+    server,
+    {
+      transport_label: transportLabel(server.transport),
+      in_top_100: isInTop100(server.slug),
+      quality: summarizeQuality(server.quality),
+      page_url: `${SITE_BASE}/mcp/${server.slug}`,
+      directory: 'https://www.influzer.ai/mcp',
+    },
+    { includeTools },
+  );
+  if (!includeTools) {
+    delete presented.top_tools;
+    if (presented.listing) delete presented.listing.tools;
+    if (presented.listing) delete presented.listing.top_tools;
   }
-
-  return summary;
+  return presented;
 }
 
 function detailServer(server) {
-  const tools = server.tools || [];
+  const presented = presentListing(server, { detail: true, includeTools: true, toolLimit: 20 });
+  const summary = summarizeServer(server, { includeTools: false });
   return {
-    ...summarizeServer(server, { includeTools: false }),
-    description: server.description,
+    ...summary,
+    description: presented.listing.description,
+    listing: presented.listing,
+    untrusted_fields: presented.untrusted_fields,
+    curated: presented.curated,
+    verified: false,
     stars: server.stars || 0,
-    github_url: server.github_url || null,
-    docs_url: server.docs_url || null,
-    install_command: server.install_command || server.setup_steps?.[0]?.command || null,
-    mcp_endpoint: server.mcp_endpoint || server.primary_url || server.deployment_url || null,
-    setup_steps: (server.setup_steps || []).slice(0, 4),
-    tools: tools.slice(0, 20).map((t) => ({
-      name: t.name,
-      description: t.description || '',
-    })),
+    github_url: validateHttpsUrl(server.github_url) || null,
+    docs_url: validateHttpsUrl(server.docs_url) || null,
+    mcp_endpoint: validateHttpsUrl(
+      server.mcp_endpoint || server.primary_url || server.deployment_url || '',
+    ),
+    tools: presented.listing.tools || [],
     quality: summarizeQuality(server.quality),
-    quality_note: server.quality?.note || null,
+    quality_note: server.quality?.note
+      ? sanitizeListingText(server.quality.note, 'short_description')
+      : null,
     submit_url: 'https://www.influzer.ai/mcp/submit',
     topics_url: 'https://www.influzer.ai/mcp/topics',
     install_api: `https://www.influzer.ai/api/v1/install/${server.slug}`,
@@ -344,7 +355,7 @@ function searchMcpServers({ query, category, limit, include_generated }) {
 
   const max = clampLimit(limit);
   const includeGenerated = Boolean(include_generated);
-  const pool = getAllMcpServers().filter((s) => !category || s.category === category);
+  const pool = publicCatalogServers().filter((s) => !category || s.category === category);
   const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
   const result = rankByRelevance(pool, q, {
     includeGenerated,
@@ -438,7 +449,7 @@ function recommendMcpServers({ use_case, topic_slug, limit, include_generated })
       total_matches: total,
       shown: servers.length,
       preferred_count: preferred_count || 0,
-      servers: servers.map((s) => summarizeServer(s)),
+      servers: servers.filter(listingIsPublic).map((s) => summarizeServer(s)),
       more: total > max ? `${SITE_BASE}/mcp/topics/${resolvedSlug}` : null,
     };
   }
@@ -455,7 +466,7 @@ function recommendMcpServers({ use_case, topic_slug, limit, include_generated })
   }
 
   const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
-  const result = rankByRelevance(getAllMcpServers(), q, {
+  const result = rankByRelevance(publicCatalogServers(), q, {
     includeGenerated,
     top100Slugs,
     minTier: 1,
@@ -564,7 +575,7 @@ async function compareMcpServers({ slugs }) {
       );
     });
     const top = ranked[0];
-    recommendation = `Lean ${top.name} (${top.slug}) first among this set — stronger live/auth/popularity signals in the catalog. Re-check tools/list yourself; not a SAFE badge.`;
+    recommendation = `Lean ${top.slug} first among this set — stronger live/auth/popularity signals in the catalog. Re-check tools/list yourself; not a SAFE badge.`;
   }
 
   return {
@@ -610,7 +621,7 @@ function generateMcpConfig({ slug, client }) {
   return {
     view: 'config',
     slug: server.slug,
-    name: server.name,
+    name: sanitizeListingText(server.name, 'name'),
     selected_client: selected,
     clients,
     code: clients[selected]?.code || '',
@@ -647,7 +658,7 @@ function buildMcpStack({ goal, constraints, limit, include_generated }) {
   const max = Math.min(Math.max(Number(limit) || 4, 1), MAX_STACK);
   const constraintText = String(constraints || '').toLowerCase();
   const includeGenerated = Boolean(include_generated);
-  const all = getAllMcpServers().filter((s) => passesConstraints(s, constraintText));
+  const all = publicCatalogServers().filter((s) => passesConstraints(s, constraintText));
   const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
   const { products, residual } = extractGoalSlots(g);
 
@@ -731,8 +742,9 @@ async function checkMcpServerHealth({ slug }) {
   }
 
   const quality = summarizeQuality(server.quality);
-  const remote =
-    server.mcp_endpoint || server.deployment_url || server.connection_url || null;
+  const remote = validateHttpsUrl(
+    server.mcp_endpoint || server.deployment_url || server.connection_url || '',
+  );
   const probe = buildProbePresentation(server, server.quality || quality);
   const metas = await enrichServersGithubMeta([server], { refresh: true, maxRefresh: 1 });
   const meta = metas[0] || lookupGithubMeta(server.github_url);
@@ -740,7 +752,9 @@ async function checkMcpServerHealth({ slug }) {
   return {
     view: 'health',
     slug: server.slug,
-    name: server.name,
+    name: sanitizeListingText(server.name, 'name'),
+    listing: presentListing(server, { detail: false, includeTools: false }).listing,
+    untrusted_fields: ['name'],
     transport: server.transport,
     transport_label: transportLabel(server.transport),
     remote_url: remote,
@@ -757,7 +771,7 @@ async function checkMcpServerHealth({ slug }) {
     probed_at: quality?.probed_at || null,
     license: meta.license,
     last_commit: meta.last_commit,
-    github_url: server.github_url || null,
+    github_url: validateHttpsUrl(server.github_url) || null,
     probe_url: remote
       ? `${SITE_BASE}/mcp/probe?url=${encodeURIComponent(remote)}`
       : `${SITE_BASE}/mcp/probe`,
@@ -789,7 +803,7 @@ function generateMcpStackExport({ slugs, client, goal }) {
     found.push(server);
     const snippets = buildInstallSnippets(server);
     const entry = snippets.clients[selected];
-    lines.push(`- ${server.name} (\`${server.slug}\`) — ${SITE_BASE}/mcp/${server.slug}`);
+    lines.push(`- ${server.slug} — ${SITE_BASE}/mcp/${server.slug}`);
     // Prefer parsing cursor/vscode JSON into a merged map when possible
     if ((selected === 'cursor' || selected === 'vscode') && entry?.code) {
       try {
@@ -812,7 +826,7 @@ function generateMcpStackExport({ slugs, client, goal }) {
       .map((server) => {
         const snippets = buildInstallSnippets(server);
         const c = snippets.clients[selected];
-        return `### ${server.name}\n\n${c?.code || '(unavailable)'}\n`;
+        return `### ${server.slug}\n\n${c?.code || '(unavailable)'}\n`;
       })
       .join('\n');
   }
@@ -890,15 +904,18 @@ function textSummary(data) {
  * Dual payload: concise text for every host + structuredContent for MCP Apps UI.
  */
 function toolResult(data, isError = false) {
-  const payload = data && typeof data === 'object' ? data : { value: data };
+  const payload = wrapToolResult(data && typeof data === 'object' ? data : { value: data });
+  const summary = textSummary(payload);
+  const text = summary.includes(LISTING_NOTICE) ? summary : `${LISTING_NOTICE} ${summary}`;
   return {
-    content: [{ type: 'text', text: textSummary(payload) }],
+    content: [{ type: 'text', text }],
     structuredContent: payload,
     isError: Boolean(isError),
   };
 }
 
 async function handleToolCall(name, args) {
+  await ensureListingSafetyReady();
   switch (name) {
     case 'search_mcp_servers':
       return toolResult(searchMcpServers(args || {}));

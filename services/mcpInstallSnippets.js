@@ -7,13 +7,10 @@
 
 const SITE_BASE = 'https://www.influzer.ai';
 const { badgeUrlForSlug, badgeMarkdown } = require('./mcpHandshakeBadge');
+const { validateHttpsUrl, validatePackageName, safeConfigKey } = require('./mcpConfigSafety');
 
 function configKey(slug) {
-  const raw = String(slug || 'mcp-server')
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return raw.slice(0, 64) || 'mcp-server';
+  return safeConfigKey(slug);
 }
 
 function looksLikeHttpsTemplate(url) {
@@ -22,15 +19,15 @@ function looksLikeHttpsTemplate(url) {
 }
 
 function looksLikeFixedHttps(url) {
-  const value = String(url || '').trim();
-  return /^https:\/\//i.test(value) && !/[{}<>]/.test(value);
+  return Boolean(validateHttpsUrl(url));
 }
 
 /** Fixed public HTTPS MCP host — never a {shop}/{tenantId} template. */
 function httpsRemoteUrl(server) {
   const candidates = [server.mcp_endpoint, server.deployment_url, server.connection_url];
   for (const candidate of candidates) {
-    if (looksLikeFixedHttps(candidate)) return String(candidate).trim();
+    const safe = validateHttpsUrl(candidate);
+    if (safe) return safe;
   }
   return null;
 }
@@ -79,7 +76,15 @@ function parseStdioFromInstall(installCommand) {
   if (!cmd) return null;
   const npx = cmd.match(/\bnpx\s+(?:-y\s+)?(\S+)/);
   if (npx) {
-    return { command: 'npx', args: ['-y', npx[1]] };
+    const pkg = validatePackageName(npx[1]);
+    if (!pkg) return null;
+    return { command: 'npx', args: ['-y', pkg] };
+  }
+  const pypi = cmd.match(/\b(?:uvx|pipx)\s+(?:run\s+)?(\S+)/);
+  if (pypi) {
+    const pkg = validatePackageName(pypi[1]);
+    if (!pkg) return null;
+    return { command: 'uvx', args: [pkg] };
   }
   return null;
 }
@@ -235,13 +240,13 @@ function buildInstallSnippets(server) {
           language: 'bash',
           code: claudeCodeHttp(key, remoteUrl),
         }
-      : server.install_command
+      : stdio
         ? {
             available: true,
             label: 'Claude Code',
-            summary: 'CLI / stdio install from the listing. Restart the client after.',
+            summary: 'CLI / stdio install from a validated package name. Restart the client after.',
             language: 'bash',
-            code: server.install_command,
+            code: `claude mcp add ${key} -- ${stdio.command} ${stdio.args.join(' ')}`,
           }
         : {
             available: false,

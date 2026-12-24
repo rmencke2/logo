@@ -14,6 +14,9 @@ node --test scripts/test-security-utils.js
 echo "== mcp source safety =="
 node scripts/test-mcp-source-safety.js
 
+echo "== mcp listing sanitiser and injection fixtures =="
+node scripts/test-mcp-listing-sanitizer.js
+
 echo "== mcp pricing =="
 node scripts/test-mcp-pricing.js
 
