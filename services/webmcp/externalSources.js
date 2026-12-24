@@ -14,10 +14,16 @@ const path = require('path');
 const { WebMcpDiscoveryProvider, fetchJson } = require('./discoveryProvider');
 const { normalizeHost, normalizeHttpsUrl, normalizeSite } = require('./normalize');
 const { parseAwesomeReadme } = require('./awesomeSeed');
+const {
+  SITES_GZ_PATH,
+  sitesCatalogExists,
+  readSitesCatalog,
+  writeSitesCatalog,
+} = require('./catalogStore');
 
 const ROOT = path.join(__dirname, '..', '..');
 const SOURCES_PATH = path.join(ROOT, 'data', 'webmcp-external-sources.json');
-const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
+const SITES_PATH = SITES_GZ_PATH;
 
 const UA = 'InfluzerWebMcpDirectoryBot/1.0 (+https://www.influzer.ai/webmcp/about)';
 const DEFAULT_TIMEOUT_MS = Number(process.env.WEBMCP_EXTERNAL_TIMEOUT_MS || 25000);
@@ -32,7 +38,9 @@ function loadSourceRegistry() {
 }
 
 function loadCatalogHosts() {
-  const catalog = readJson(SITES_PATH, { sites: [] });
+  const catalog = sitesCatalogExists(SITES_PATH)
+    ? readSitesCatalog(SITES_PATH)
+    : { sites: [] };
   const byHost = new Map();
   for (const site of catalog.sites || []) {
     if (!site?.host) continue;
@@ -609,11 +617,13 @@ function rebuildCategories(sites) {
 }
 
 /**
- * Import missing hosts into data/webmcp-sites.json.
+ * Import missing hosts into data/webmcp-sites.json.gz.
  * Prefer richer tool payloads when a candidate already has tools (API sources).
  */
 function importMissingCandidates(missingHosts, { dryRun = true, preferWithTools = true } = {}) {
-  const catalog = readJson(SITES_PATH, { version: 1, sites: [] });
+  const catalog = sitesCatalogExists(SITES_PATH)
+    ? readSitesCatalog(SITES_PATH)
+    : { version: 1, sites: [] };
   const previousByHost = new Map((catalog.sites || []).map((s) => [s.host, s]));
   const toImport = [];
 
@@ -700,11 +710,11 @@ function importMissingCandidates(missingHosts, { dryRun = true, preferWithTools 
   const categories = rebuildCategories(merged);
   meta.category_count = categories.length;
 
-  fs.writeFileSync(SITES_PATH, `${JSON.stringify(nextCatalog, null, 2)}\n`, 'utf8');
+  writeSitesCatalog(nextCatalog);
   fs.writeFileSync(path.join(ROOT, 'data', 'webmcp-meta.json'), `${JSON.stringify(meta, null, 2)}\n`, 'utf8');
   fs.writeFileSync(
     path.join(ROOT, 'data', 'webmcp-categories.json'),
-    `${JSON.stringify(categories, null, 2)}\n`,
+    `${JSON.stringify({ generated_at: now, categories }, null, 2)}\n`,
     'utf8',
   );
 

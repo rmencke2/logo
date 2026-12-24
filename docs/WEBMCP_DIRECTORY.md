@@ -76,8 +76,11 @@ npm run refresh-webmcp
 ### Publish / unpublish
 Edit `data/webmcp-manual.json` then re-run refresh.
 
+### Catalog on disk
+Full site+tool schemas live in `data/webmcp-sites.json.gz` (minified JSON, gzip). Homepage featured cards are mirrored in `data/webmcp-home-preview.json` so `/` never gunzips the catalog. Writers go through `services/webmcp/catalogStore.js`.
+
 ### Rollback
-Revert catalog JSON commits on `main`.
+Revert catalog JSON/JSON.GZ commits on `main`.
 
 ### Submissions
 `data/webmcp-submissions/submissions.jsonl` (gitignored). No auto-publish.
@@ -91,7 +94,7 @@ node scripts/test-webmcp-external-sources.js
 ```
 
 ### External directories → Influzer gap check / import
-Influzer can verify whether WebMCP *websites* listed elsewhere are already in `data/webmcp-sites.json`, then import missing hosts.
+Influzer can verify whether WebMCP *websites* listed elsewhere are already in `data/webmcp-sites.json.gz`, then import missing hosts.
 
 Source registry: `data/webmcp-external-sources.json`  
 (webmcp.com, webmcp.cool, webmcpdirectory.com, webmcp-registry.dev, Awesome WebMCP, monitors, optional GitHub code search)
@@ -181,7 +184,7 @@ Daily job: `.github/workflows/monitor-openai-webmcp.yml`. It alerts when Web, iO
 
 ## 11. Trust & Quality score
 
-`services/webmcp/webmcpScorer.js` (`webmcp-trust-2`) scores a page snapshot without rewriting tool text and without rewriting `data/webmcp-sites.json`. Catalog load attaches `trust` to each slim site. A site page scores the full record again so tool findings stay with the schemas.
+`services/webmcp/webmcpScorer.js` (`webmcp-trust-2`) scores a page snapshot without rewriting tool text and without rewriting `data/webmcp-sites.json.gz`. Catalog load attaches `trust` to each slim site. A site page scores the full record again so tool findings stay with the schemas.
 
 `trust` has `overall_score` (0–100), `tier` (`strong`, `good`, `needs-review`, `flagged`), `tier_label`, `tier_reason`, `subscores` (`safety`, `spec_hygiene`, `origin_permissions`, `ui_parity`), `findings`, `scored_at`, and `scorer_version`. A subscore is `null` when that check had no evidence. Null subscores are left out of the total. The older readiness `score` / `grade` is unchanged. Verification stays on the Verified badge and does not change the tier.
 

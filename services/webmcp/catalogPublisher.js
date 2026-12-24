@@ -7,9 +7,15 @@
 const fs = require('fs');
 const path = require('path');
 const { normalizeSite, slugifyCategory } = require('./normalize');
+const {
+  SITES_GZ_PATH,
+  sitesCatalogExists,
+  readSitesCatalog,
+  writeSitesCatalog,
+} = require('./catalogStore');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
+const SITES_PATH = SITES_GZ_PATH;
 const META_PATH = path.join(ROOT, 'data', 'webmcp-meta.json');
 const CATEGORIES_PATH = path.join(ROOT, 'data', 'webmcp-categories.json');
 const MANUAL_PATH = path.join(ROOT, 'data', 'webmcp-manual.json');
@@ -21,6 +27,11 @@ function readJson(filePath, fallback) {
 
 function writeJson(filePath, data) {
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+}
+
+function readSitesFile() {
+  if (!sitesCatalogExists(SITES_PATH)) return { version: 1, sites: [] };
+  return readSitesCatalog(SITES_PATH);
 }
 
 function rebuildCategories(sites) {
@@ -57,7 +68,7 @@ function publishScannedSite({ scanResult, scorecard, clearCache }) {
   }
 
   const now = new Date().toISOString();
-  const sitesFile = readJson(SITES_PATH, { version: 1, sites: [] });
+  const sitesFile = readSitesFile();
   const sites = Array.isArray(sitesFile.sites) ? sitesFile.sites.slice() : [];
   const prevIdx = sites.findIndex((s) => s.host === scanResult.host);
   const previous = prevIdx >= 0 ? sites[prevIdx] : null;
@@ -134,7 +145,7 @@ function publishScannedSite({ scanResult, scorecard, clearCache }) {
   const categories = rebuildCategories(sites);
   const meta = readJson(META_PATH, {});
 
-  writeJson(SITES_PATH, { ...sitesFile, version: 1, sites });
+  writeSitesCatalog({ ...sitesFile, version: 1, sites });
   writeJson(META_PATH, {
     ...meta,
     refreshed_at: now,

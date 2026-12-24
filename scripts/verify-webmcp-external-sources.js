@@ -76,7 +76,7 @@ async function main() {
   }
 
   console.log('\nNext:');
-  console.log('  # Dry-run import of missing hosts into data/webmcp-sites.json');
+  console.log('  # Dry-run import of missing hosts into data/webmcp-sites.json.gz');
   console.log('  node scripts/import-webmcp-external-sources.js');
   console.log('  # Apply import');
   console.log('  node scripts/import-webmcp-external-sources.js --apply');

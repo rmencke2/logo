@@ -3,7 +3,7 @@
 
 /**
  * Score the indexed WebMCP catalog and write a distribution report.
- * Does not rewrite data/webmcp-sites.json.
+ * Does not rewrite data/webmcp-sites.json.gz.
  *
  *   node scripts/report-webmcp-trust.js
  *   node scripts/report-webmcp-trust.js --out /tmp/webmcp-trust-report.json

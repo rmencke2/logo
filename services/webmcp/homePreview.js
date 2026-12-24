@@ -1,15 +1,24 @@
 'use strict';
 
 /**
- * Homepage preview of data/webmcp-sites.json.
+ * Homepage preview of the WebMCP sites catalog.
  *
- * The catalog file is ~100MB because every site embeds full tool schemas.
- * catalogPublisher writes sites in tool_count descending order, so the first
- * qualifying rows are the preview. Reading those headers avoids JSON.parse of
- * the whole file, which OOMs the production heap.
+ * Production stores the full catalog as data/webmcp-sites.json.gz (tool schemas
+ * make it tens of MB). Homepage cards come from the small sidecar
+ * data/webmcp-home-preview.json written whenever the catalog is saved.
+ *
+ * Legacy pretty-printed data/webmcp-sites.json is still scanned line-by-line
+ * for fixtures and migration so tests do not need the sidecar.
  */
 
 const fs = require('fs');
+const path = require('path');
+const {
+  HOME_PREVIEW_PATH,
+  readHomePreviewFile,
+  qualifiesHomePreview,
+  resolveSitesPath,
+} = require('./catalogStore');
 
 const HEADER_KEYS = new Set([
   'host',
@@ -23,7 +32,7 @@ const HEADER_KEYS = new Set([
 ]);
 
 function qualifies(site) {
-  return Boolean(site && site.host && (site.site_type === 'live' || site.verification_status === 'verified'));
+  return qualifiesHomePreview(site);
 }
 
 function parseJsonValue(raw) {
@@ -32,11 +41,12 @@ function parseJsonValue(raw) {
 }
 
 /**
+ * Legacy scanner for pretty-printed uncompressed JSON fixtures.
  * @param {string} filePath
  * @param {number} [limit]
  * @returns {Array<object>}
  */
-function readHomePreviewSync(filePath, limit = 6) {
+function readPrettyPrintedHomePreviewSync(filePath, limit = 6) {
   const want = Math.max(1, Number(limit) || 6);
   const fd = fs.openSync(filePath, 'r');
   const chunk = Buffer.alloc(128 * 1024);
@@ -89,7 +99,44 @@ function readHomePreviewSync(filePath, limit = 6) {
   }
 }
 
+/**
+ * @param {string} [filePath] catalog path, preview sidecar path, or omitted for defaults
+ * @param {number} [limit]
+ * @returns {Array<object>}
+ */
+function readHomePreviewSync(filePath, limit = 6) {
+  const want = Math.max(1, Number(limit) || 6);
+
+  if (filePath && String(filePath).endsWith('webmcp-home-preview.json')) {
+    const fromSidecar = readHomePreviewFile(filePath, want);
+    return fromSidecar || [];
+  }
+
+  if (!filePath || filePath === HOME_PREVIEW_PATH) {
+    const fromSidecar = readHomePreviewFile(HOME_PREVIEW_PATH, want);
+    if (fromSidecar) return fromSidecar;
+  }
+
+  if (filePath) {
+    const resolved = resolveSitesPath(filePath);
+    if (resolved && resolved.endsWith('.gz')) {
+      const sibling = path.join(path.dirname(resolved), 'webmcp-home-preview.json');
+      const fromSibling = readHomePreviewFile(sibling, want);
+      if (fromSibling) return fromSibling;
+      return [];
+    }
+    if (resolved && fs.existsSync(resolved)) {
+      return readPrettyPrintedHomePreviewSync(resolved, want);
+    }
+  }
+
+  const fromDefault = readHomePreviewFile(HOME_PREVIEW_PATH, want);
+  if (fromDefault) return fromDefault;
+  return [];
+}
+
 module.exports = {
   readHomePreviewSync,
+  readPrettyPrintedHomePreviewSync,
   qualifies,
 };

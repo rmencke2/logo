@@ -233,12 +233,19 @@ let homeWebmcpPreviewCache = null;
 function getHomeWebmcpPreview(limit = 6) {
   try {
     const metaPath = path.join(__dirname, '..', 'data', 'webmcp-meta.json');
-    const sitesPath = path.join(__dirname, '..', 'data', 'webmcp-sites.json');
-    if (!fs.existsSync(metaPath) || !fs.existsSync(sitesPath)) {
+    const previewPath = path.join(__dirname, '..', 'data', 'webmcp-home-preview.json');
+    const sitesGzPath = path.join(__dirname, '..', 'data', 'webmcp-sites.json.gz');
+    const sitesJsonPath = path.join(__dirname, '..', 'data', 'webmcp-sites.json');
+    const catalogPath = fs.existsSync(previewPath)
+      ? previewPath
+      : fs.existsSync(sitesGzPath)
+        ? sitesGzPath
+        : sitesJsonPath;
+    if (!fs.existsSync(metaPath) || !fs.existsSync(catalogPath)) {
       return null;
     }
     const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-    const stat = fs.statSync(sitesPath);
+    const stat = fs.statSync(catalogPath);
     const want = Math.max(1, Number(limit) || 6);
     if (
       !homeWebmcpPreviewCache ||
@@ -248,7 +255,7 @@ function getHomeWebmcpPreview(limit = 6) {
       homeWebmcpPreviewCache = {
         mtimeMs: stat.mtimeMs,
         limit: want,
-        sites: readHomePreviewSync(sitesPath, want),
+        sites: readHomePreviewSync(catalogPath, want),
       };
     }
     const featuredSites = homeWebmcpPreviewCache.sites.map((site) => ({

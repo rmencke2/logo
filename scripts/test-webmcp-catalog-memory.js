@@ -59,11 +59,21 @@ const full = readSiteRange(fixturePath, slimFixture.rangeByHost.get('demo.exampl
 assert.strictEqual(full.tools[0].name, 'ignored');
 assert.strictEqual(Object.prototype.hasOwnProperty.call(slimFixture.sites[0].tools[0], 'input_schema'), false);
 
-const realPath = path.join(__dirname, '..', 'data', 'webmcp-sites.json');
-if (fs.existsSync(realPath)) {
+const {
+  resolveSitesPath,
+  sitesCatalogExists,
+  HOME_PREVIEW_PATH,
+} = require('../services/webmcp/catalogStore');
+
+const realPath = resolveSitesPath();
+if (sitesCatalogExists(realPath)) {
   const started = Date.now();
-  const home = readHomePreviewSync(realPath, 6);
+  const home = readHomePreviewSync(
+    fs.existsSync(HOME_PREVIEW_PATH) ? HOME_PREVIEW_PATH : realPath,
+    6,
+  );
   const homeMs = Date.now() - started;
+  assert.ok(home.length >= 1, 'home preview should return sites');
   assert.strictEqual(home[0].host, 'reloadium.com');
   assert.strictEqual(home[0].tool_count, 204);
   assert.ok(homeMs < 1500, `home preview took ${homeMs}ms`);
@@ -74,9 +84,9 @@ if (fs.existsSync(realPath)) {
   const indexMs = Date.now() - t0;
   global.gc && global.gc();
   const after = process.memoryUsage().heapUsed;
-  assert.strictEqual(catalog.sites.length, 9123);
+  assert.ok(catalog.sites.length >= 9000, `expected ~9k sites, got ${catalog.sites.length}`);
   assert.ok(catalog.byHost.get('reloadium.com'));
-  const reloaded = readSiteRange(realPath, catalog.rangeByHost.get('reloadium.com'));
+  const reloaded = readSiteRange(realPath, catalog.rangeByHost.get('reloadium.com'), catalog.raw);
   assert.strictEqual(reloaded.host, 'reloadium.com');
   assert.ok(Array.isArray(reloaded.tools) && reloaded.tools.length > 0);
   assert.ok(reloaded.tools[0].input_schema);

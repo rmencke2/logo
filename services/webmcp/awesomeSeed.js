@@ -9,10 +9,11 @@
 const fs = require('fs');
 const path = require('path');
 const { normalizeHost } = require('./normalize');
+const { SITES_GZ_PATH, sitesCatalogExists, readSitesBuffer } = require('./catalogStore');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DEFAULT_QUEUE_PATH = path.join(ROOT, 'data', 'webmcp-crawl-queue.json');
-const DEFAULT_SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
+const DEFAULT_SITES_PATH = SITES_GZ_PATH;
 const SOURCE_ID = 'awesome-webmcp';
 const README_URL = 'https://github.com/webmachinelearning/awesome-webmcp';
 const RAW_README_URL =
@@ -146,8 +147,8 @@ function parseAwesomeReadme(markdown) {
 }
 
 function loadIndexedHosts(filePath = DEFAULT_SITES_PATH) {
-  if (!fs.existsSync(filePath)) return new Set();
-  const raw = fs.readFileSync(filePath, 'utf8');
+  if (!sitesCatalogExists(filePath)) return new Set();
+  const raw = readSitesBuffer(filePath).toString('utf8');
   const hosts = new Set();
   const re = /"host"\s*:\s*"([^"]+)"/g;
   let match = re.exec(raw);

@@ -8,8 +8,10 @@
  *   node scripts/refresh-webmcp-catalog.js
  *
  * Writes:
- *   data/webmcp-sites.json
+ *   data/webmcp-sites.json.gz
+ *   data/webmcp-home-preview.json
  *   data/webmcp-meta.json
+ *   data/webmcp-categories.json
  */
 
 const fs = require('fs');
@@ -17,9 +19,15 @@ const path = require('path');
 const { WebMcpDiscoveryProvider } = require('../services/webmcp/discoveryProvider');
 const { normalizeSite, slugifyCategory } = require('../services/webmcp/normalize');
 const { preserveSiteDetection } = require('../services/webmcp/apiGenerations');
+const {
+  SITES_GZ_PATH,
+  sitesCatalogExists,
+  readSitesCatalog,
+  writeSitesCatalog,
+} = require('../services/webmcp/catalogStore');
 
 const ROOT = path.join(__dirname, '..');
-const SITES_PATH = path.join(ROOT, 'data', 'webmcp-sites.json');
+const SITES_PATH = SITES_GZ_PATH;
 const META_PATH = path.join(ROOT, 'data', 'webmcp-meta.json');
 const MANUAL_PATH = path.join(ROOT, 'data', 'webmcp-manual.json');
 const CATEGORIES_PATH = path.join(ROOT, 'data', 'webmcp-categories.json');
@@ -32,6 +40,11 @@ function readJson(filePath, fallback) {
 
 function writeJson(filePath, data) {
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+}
+
+function readPreviousSites() {
+  if (!sitesCatalogExists(SITES_PATH)) return { sites: [] };
+  return readSitesCatalog(SITES_PATH);
 }
 
 function loadManualByHost() {
@@ -120,7 +133,7 @@ function rebuildCategories(sites) {
 }
 
 async function main() {
-  const previous = readJson(SITES_PATH, { sites: [] });
+  const previous = readPreviousSites();
   const previousByHost = new Map((previous.sites || []).map((s) => [s.host, s]));
   const manualByHost = loadManualByHost();
 
@@ -241,12 +254,16 @@ async function main() {
   const categories = rebuildCategories(normalized);
   meta.category_count = categories.length;
 
-  writeJson(SITES_PATH, payload);
+  const written = writeSitesCatalog(payload);
   writeJson(META_PATH, meta);
   writeJson(CATEGORIES_PATH, { generated_at: now, categories });
 
   console.log(`Wrote ${normalized.length} sites (${published.length} published), ${toolTotal} tools`);
   console.log(`Categories: ${categories.length}`);
+  console.log(
+    `Catalog ${written.path}: ${(written.bytes / 1048576).toFixed(2)} MB gzip` +
+      ` (${(written.uncompressedBytes / 1048576).toFixed(2)} MB minified JSON)`,
+  );
 }
 
 main().catch((err) => {

@@ -5,7 +5,8 @@
  * Import WebMCP websites found in external directories but missing from Influzer.
  *
  * Default is dry-run. Pass --apply to write:
- *   data/webmcp-sites.json
+ *   data/webmcp-sites.json.gz
+ *   data/webmcp-home-preview.json
  *   data/webmcp-meta.json
  *   data/webmcp-categories.json
  *
@@ -90,7 +91,7 @@ async function main() {
 
   console.log(`\nImported ${result.imported} hosts`);
   console.log(`Catalog now ${result.site_count} published sites / ${result.tool_count} tools`);
-  console.log('Wrote data/webmcp-sites.json, webmcp-meta.json, webmcp-categories.json');
+  console.log('Wrote data/webmcp-sites.json.gz, webmcp-home-preview.json, webmcp-meta.json, webmcp-categories.json');
 }
 
 main().catch((err) => {
