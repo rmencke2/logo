@@ -17,6 +17,9 @@ node scripts/test-mcp-source-safety.js
 echo "== mcp validation targets =="
 node scripts/test-mcp-validate-targets.js
 
+echo "== mcp top 100 curated =="
+node scripts/test-mcp-top100-curated.js
+
 echo "== mcp top 100 reachability =="
 node scripts/test-mcp-top100-reachability.js
 
