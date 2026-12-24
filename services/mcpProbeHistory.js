@@ -69,6 +69,33 @@ function samplesForSlug(slug) {
   return Array.isArray(list) ? list : [];
 }
 
+/** Consecutive failed probes before a server leaves the Top 100. */
+const UNREACHABLE_AFTER = 3;
+
+function isFailedSample(sample, server) {
+  const status = String(sample?.status || '').toLowerCase();
+  if (RESPONDED.has(status)) return false;
+  // The validator writes "unreachable" for a manual listing. Other failures under
+  // a manual slug came from a registry row that used the same slug.
+  return server.source === 'manual' ? status === 'unreachable' : true;
+}
+
+/**
+ * Slugs whose last UNREACHABLE_AFTER probes all failed. A server that was never
+ * probed, or has fewer probes, is not counted: unknown is not unreachable.
+ */
+function unreachableSlugs(servers, { samplesBySlug = readHistory().samples } = {}) {
+  const slugs = new Set();
+  for (const server of servers || []) {
+    const list = samplesBySlug[String(server?.slug || '').toLowerCase()];
+    if (!Array.isArray(list) || list.length < UNREACHABLE_AFTER) continue;
+    if (list.slice(-UNREACHABLE_AFTER).every((sample) => isFailedSample(sample, server))) {
+      slugs.add(server.slug);
+    }
+  }
+  return slugs;
+}
+
 /**
  * Share of samples in the last 30 days whose status shows the server responded.
  * Null until those samples fall on at least two different UTC days.
@@ -169,6 +196,8 @@ function latencyBySlug() {
 }
 
 module.exports = {
+  UNREACHABLE_AFTER,
+  unreachableSlugs,
   HISTORY_PATH,
   appendProbeSamples,
   samplesForSlug,

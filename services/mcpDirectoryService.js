@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { unreachableSlugs } = require('./mcpProbeHistory');
 const { pickTop100, TOP100_SIZE } = require('../scripts/utils/normalize');
 const { attachSetupInfo } = require('../scripts/utils/setup-info');
 const { attachPricingDisplay, normalizePricing } = require('./mcpPricing');
@@ -221,7 +222,7 @@ function mergeDiscoveredInto(servers, discoveredData) {
 
 function computeTop100FromAll(allServers) {
   const prepared = allServers.map((s) => attachSetupInfo(normalizeServer(s)));
-  return pickTop100(prepared, loadPinnedSlugs(), TOP100_SIZE).filter(
+  return pickTop100(prepared, loadPinnedSlugs(), TOP100_SIZE, unreachableSlugs(prepared)).filter(
     (s) => !s.hidden && (hasIndexedTools(s) || s.source === 'manual'),
   );
 }

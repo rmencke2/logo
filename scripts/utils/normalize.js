@@ -306,6 +306,7 @@ function top100RankScore(s) {
  * @param {CatalogServer[]} servers
  * @param {string[]} [pinnedSlugs]
  * @param {number} [limit]
+ * @param {Set<string>} [excluded] slugs to leave out, pinned or not
  */
 /**
  * Top 100 should surface servers we can describe concretely (tool list known).
@@ -319,7 +320,7 @@ function isEligibleForTop100(s, pinnedSlugs) {
   return (s.tools?.length || 0) > 0;
 }
 
-function pickTop100(servers, pinnedSlugs = [], limit = TOP100_SIZE) {
+function pickTop100(servers, pinnedSlugs = [], limit = TOP100_SIZE, excluded = new Set()) {
   const pinnedSet = new Set(pinnedSlugs);
   const bySlug = new Map(servers.map((s) => [s.slug, s]));
   const picked = [];
@@ -327,14 +328,14 @@ function pickTop100(servers, pinnedSlugs = [], limit = TOP100_SIZE) {
 
   for (const slug of pinnedSlugs) {
     const s = bySlug.get(slug);
-    if (s && !s.hidden && !seen.has(slug)) {
+    if (s && !s.hidden && !excluded.has(slug) && !seen.has(slug)) {
       picked.push({ ...s, featured: true });
       seen.add(slug);
     }
   }
 
   const ranked = [...servers]
-    .filter((s) => isEligibleForTop100(s, pinnedSet))
+    .filter((s) => isEligibleForTop100(s, pinnedSet) && !excluded.has(s.slug))
     .sort((a, b) => top100RankScore(b) - top100RankScore(a));
 
   for (const s of ranked) {
