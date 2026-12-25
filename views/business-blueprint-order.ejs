@@ -41,7 +41,7 @@
           <p class="bp__actions"><a class="ba__button" href="<%= path %>/order/<%= order.reference %>/blueprint.pdf">Download the Blueprint (PDF)</a> <a class="bp__secondary" href="<%= path %>/order/<%= order.reference %>/toolkit.zip">Download the toolkit (zip)</a></p>
         <% } else if (order.state === 'paid' && progress.state === 'working') { %>
           <h1>Thank you. Your Blueprint is being written now.</h1>
-          <p class="ba__lead" role="status">It is usually ready within 10 minutes. This page changes by itself when it is, and we email it to you as well, so you can close this page if you like.</p>
+          <p class="ba__lead" role="status">It is usually ready within 5 minutes. This page changes by itself when it is, and we email it to you as well, so you can close this page if you like.</p>
           <noscript><p>Refresh this page in a few minutes.</p></noscript>
         <% } else if (order.state === 'paid' && progress.state === 'delayed' && !(request && ['declined', 'closed'].includes(request.status))) { %>
           <h1>Your Blueprint is taking longer than usual</h1>

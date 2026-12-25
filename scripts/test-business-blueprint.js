@@ -674,7 +674,7 @@ function pdfIsWellFormed(buffer) {
     // From payment to the customer's hands.
     const first = await order(HARBOR);
     assert.equal(field(first.page.text, 'ai_notice'), ai.AUTO_NOTICE);
-    assert.match(first.page.text, /usually within 10 minutes of payment/); assert.match(first.page.text, /No person reviews the result/);
+    assert.match(first.page.text, /usually within 5 minutes of payment/); assert.match(first.page.text, /No person reviews the result/);
     assert.ok(!/five business days|reviewed by a person|a person has reviewed|A person at Influzer/i.test(first.page.text), 'no promise of a review');
     assert.ok(await waitFor(async () => (await statusOf(first)) === 'ready'));
     assert.ok(await waitFor(() => toCustomer(HARBOR.email).length === 1));
@@ -690,6 +690,7 @@ function pdfIsWellFormed(buffer) {
     const pdf = await first.c.get(`${PATH}/order/${first.ref}/blueprint.pdf`);
     assert.equal(pdf.status, 200); assert.ok(pdf.buffer.equals(mail.attachments[0].content), 'the same file');
     const words = [].concat(extractText(pdf.buffer)).flat().join(' ').replace(/\s+/g, ' ');
+    assert.match(words, /When to stop: if you do not see the result/); assert.ok(!/Keep the change only if the time falls|Verified prices in this report/.test(words)); assert.match(words, /About two days, a rough estimate/);
     assert.match(words, /No person reviewed it/); assert.match(words, /Check the price on its own site first/); assert.ok(!/FOUNDER|\$12|\[\[/.test(words));
     assert.equal((await client(app2.base).get(`${PATH}/order/${first.ref}/status`)).status, 404, 'private');
     const kinds = async (ref) => (await all(autoDb, 'SELECT kind, state FROM business_beta_notifications WHERE reference = ? ORDER BY kind', [ref])).map((r) => `${r.kind}:${r.state}`);
@@ -732,6 +733,12 @@ function pdfIsWellFormed(buffer) {
     assert.match((await late.c.get(`${PATH}/order/${late.ref}`)).text, /We are also sending it/);
     box.fail = false; clock.at += 3600000; await idle();
     assert.equal(toCustomer('late@example.test').length, 1);
+
+    // A draft without the setup effort: the check is asked for it, and it is not sent while it is missing.
+    const effort = answer.setup_effort; answer.setup_effort = line; const vague = await order({ ...TWO_OAKS, email: 'vague@example.test' });
+    assert.ok(await waitFor(async () => (await get(autoDb, 'SELECT state FROM business_blueprint_ai_drafts WHERE reference = ?', [vague.ref]))?.state === 'failed'));
+    assert.ok(calls[calls.length - 1].user.must_fix.some((item) => item.field === 'setup_effort')); assert.equal(toCustomer('vague@example.test').length, 0);
+    answer.setup_effort = effort; clock.at += 3600000; await idle(); assert.equal(toCustomer('vague@example.test').length, 1);
 
     // Hold, refund and the founder's own version each stop it.
     for (const stop of ['hold', 'refund', 'own']) {
@@ -803,7 +810,7 @@ function pdfIsWellFormed(buffer) {
 
     // The home page and the legal pages say what happens, and the two promises are counted apart.
     const TEST = { ...AUTO, BUSINESS_BLUEPRINT_HOME_TEST: '1' };
-    assert.match(homeText.pick(TEST, () => 1).lead, /Usually ready within 10 minutes of payment\.$/); assert.match(homeText.pick({ ...TEST, BUSINESS_BLUEPRINT_AUTO: '' }, () => 1).lead, /Reviewed by a person before delivery\.$/);
+    assert.match(homeText.pick(TEST, () => 1).lead, /Usually ready within 5 minutes of payment\.$/); assert.match(homeText.pick({ ...TEST, BUSINESS_BLUEPRINT_AUTO: '' }, () => 1).lead, /Reviewed by a person before delivery\.$/);
     await homeText.record(autoDb, 'a', 'seen', { env: TEST }); await homeText.record(autoDb, 'a', 'seen', { env: { ...TEST, BUSINESS_BLUEPRINT_AUTO: '' } });
     for (const env of [TEST, { ...TEST, BUSINESS_BLUEPRINT_AUTO: '' }]) assert.equal((await homeText.results(autoDb, env)).versions.find((v) => v.id === 'a').seen, 1);
     for (const file of ['privacy', 'terms']) {
