@@ -49,6 +49,14 @@ async function intakeState(db, env = process.env, now) {
   const maxOpen = stored == null ? defaultMaxOpen(env) : Number(stored);
   const open = (await get(db, `SELECT COUNT(*) AS n FROM business_beta_requests WHERE status IN (${OPEN.map(() => '?').join(',')})`, OPEN)).n;
   const reserved = await reservedCount(db, now);
+  // Blueprints that are delivered automatically take nobody's time, so places do not limit them. The number of places is
+  // then a stop for when delivery breaks: no more are sold once that many paid orders have waited over an hour.
+  const ai = require('./blueprint/aiSwitch');
+  if (ai.automatic(env)) {
+    const late = (await get(db, `SELECT COUNT(*) AS n FROM business_blueprint_orders o JOIN business_beta_requests r ON r.id = o.request_id
+      WHERE r.status IN (${OPEN.map(() => '?').join(',')}) AND o.payment_state = 'paid' AND o.paid_at < ? AND o.intake_json LIKE ?`, [...OPEN, new Date(Date.parse(nowIso(now)) - 3600000).toISOString(), `%"ai_notice":"${ai.AUTO_NOTICE}"%`])).n;
+    return { paused, maxOpen, open, reserved, automatic: true, late, accepting: !paused && late < maxOpen };
+  }
   return { paused, maxOpen, open, reserved, accepting: !paused && open + reserved < maxOpen };
 }
 const pause = (db, now) => setSetting(db, 'paused', '1', now);
@@ -133,14 +141,14 @@ async function approvalProblems(db, row) {
 }
 
 // ---------- Screening, before anything is drafted ----------
-async function screen(db, ref, decision, { note = '', by, now } = {}) {
+async function screen(db, ref, decision, { note = '', by, now, onlyFrom = null } = {}) {
   if (!['accept', 'hold', 'decline'].includes(decision)) throw fail('bad_decision', 'Screening is accept, hold or decline');
   if (!by) throw fail('no_reviewer', 'A screening decision needs the reviewer\'s name');
   return transaction(db, async () => {
     const row = await byReference(db, ref);
     // A hold or a decline can stop a request at any point before delivery. An approval is withdrawn with it.
     const allowed = { received: ['accept', 'hold', 'decline'], held: ['accept', 'decline'], accepted: ['hold', 'decline'], approved: ['hold', 'decline'] }[row.status] || [];
-    if (!allowed.includes(decision)) throw fail('bad_state', `A ${row.status} request cannot be screened to ${decision}`);
+    if (!allowed.includes(decision) || (onlyFrom && row.status !== onlyFrom)) throw fail('bad_state', `A ${row.status} request cannot be screened to ${decision}`);
     await refuseWhileExported(db, row, decision === 'hold' ? 'holding the request' : 'declining the request');
     const status = { accept: 'accepted', hold: 'held', decline: 'declined' }[decision];
     const done = await run(db, 'UPDATE business_beta_requests SET status = ?, screening_note = ?, screened_at = ?, approved_version = NULL, approved_sha256 = NULL, approved_recipient = NULL, approved_at = NULL, approved_by = NULL WHERE id = ? AND status = ?', [status, note, nowIso(now), row.id, row.status]);
@@ -248,7 +256,7 @@ async function requirePaid(db, row) {
 }
 
 // ---------- Approval: bound to one exact version, its content, one recipient, and no open concern ----------
-async function approve(db, ref, { version, recipient, by, now, readAll = false } = {}) {
+async function approve(db, ref, { version, recipient, by, now, readAll = false, automatic = false } = {}) {
   if (!by) throw fail('no_reviewer', 'An approval needs the reviewer\'s name');
   return transaction(db, async () => {
     const row = await byReference(db, ref);
@@ -264,10 +272,10 @@ async function approve(db, ref, { version, recipient, by, now, readAll = false }
     const incomplete = draftProblems(JSON.parse(latest.content_json));
     if (incomplete.length) throw fail('bad_draft', `The draft is not complete: ${incomplete.join('; ')}`);
     await requirePaid(db, row);
-    if (!readAll && await get(db, "SELECT 1 FROM business_blueprint_ai_drafts WHERE reference = ? AND state = 'complete'", [row.reference])) throw fail('unread', 'An AI wrote the first draft. Confirm that you have read and checked every section: tick the box, or add --read-all on the command line. Nothing was changed.');
+    if (!readAll && !automatic && await get(db, "SELECT 1 FROM business_blueprint_ai_drafts WHERE reference = ? AND state = 'complete'", [row.reference])) throw fail('unread', 'An AI wrote the first draft. Confirm that you have read and checked every section: tick the box, or add --read-all on the command line. Nothing was changed.');
     const done = await run(db, "UPDATE business_beta_requests SET status = 'approved', approved_version = ?, approved_sha256 = ?, approved_recipient = ?, approved_at = ?, approved_by = ? WHERE id = ? AND status = 'accepted'", [latest.version, latest.sha256, row.email, nowIso(now), by, row.id]);
     if (!done.changes) throw fail('bad_state', 'The request changed while it was being approved');
-    await event(db, row.id, 'approved', { by, version: latest.version }, now);
+    await event(db, row.id, 'approved', { by, version: latest.version, ...(automatic ? { automatic: true } : {}) }, now);
     return { version: latest.version, sha256: latest.sha256, recipient: row.email };
   });
 }

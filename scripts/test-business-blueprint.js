@@ -113,6 +113,7 @@ async function startApp({ db, env = ON, clock, box, engineRunner, provider, aiFe
   return { base: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((resolve) => server.close(resolve)) };
 }
 
+const legalLocals = { pageTitle: 't', metaDescription: 'm', canonicalUrl: 'https://example.test', assetVersion: '1', navPath: '/privacy', jsonLd: null, cspNonce: 'n' };
 const opened = [];
 let n = 0;
 async function freshDb() { const db = await harness.openTestDatabase(path.join(scratch, `b-${n += 1}.db`)); opened.push(db); await applyBusinessBetaSchema(db); return db; }
@@ -445,7 +446,7 @@ function pdfIsWellFormed(buffer) {
     const plain = await draw({ homeText: null });
     assert.match(plain, /Where could AI and automation/); assert.ok(!/data-home-text|from=home/.test(plain), 'untouched while off');
     for (const version of homeText.VERSIONS) {
-      const html = await draw({ homeText: version });
+      const html = await draw({ homeText: homeText.pick(TEST, () => homeText.VERSIONS.indexOf(version)) });
       assert.match(html, new RegExp(`data-home-text="${version.id}"`)); assert.match(html, new RegExp(`href="/business-assessment\\?from=home-${version.id}"`));
       assert.match(html, /\$49 USD, one-time payment/); assert.match(html, /Reviewed by a person before delivery/);
       if (version.title) assert.ok(html.includes(version.title) && html.includes(version.button));
@@ -638,6 +639,180 @@ function pdfIsWellFormed(buffer) {
     await setup.close();
   });
 
+  await test('automatic delivery: a paid order is written, checked, published and emailed with no founder step, and stops safely when it cannot be', async () => {
+    const ai = require('../services/businessBeta/blueprint/aiDraft');
+    const auto = require('../services/businessBeta/blueprint/autoDeliver');
+    const homeText = require('../services/businessBeta/blueprint/homeText');
+    const AUTO = { ...ON, BUSINESS_BLUEPRINT_AI: ai.MODEL, ASSESSMENT_ALLOW_MODEL_SPEND: '1', OPENAI_API_KEY: 'test-only', BUSINESS_BLUEPRINT_AUTO: '1', BUSINESS_BETA_MAX_OPEN: '2' };
+    assert.equal(ai.automatic({ ...ON, BUSINESS_BLUEPRINT_AUTO: '1' }), false, 'never without the AI switches');
+    assert.equal(ai.automatic({ ...AUTO, BUSINESS_BLUEPRINT_AUTO: '' }), false, 'off unless switched on');
+
+    const line = 'Task 1: put one shared form in front of every request, and have one person read it each morning.';
+    const answer = { opportunities: `${line}\nWhere AI fits: not yet.`, stack_and_tools: `${line}\nThe tool costs $12 a month.\nReject it if it copies data twice.`, roadmap: `Days 1–30\n- ${line}\nDays 31–60\n- Review it.\nDays 61–90\n- Decide.`, playbooks: `${line}\n1. Read the form.`, decision: 'Start with one shared form for Task 1.\nIt is where requests get lost.\nDo not buy software yet.', readiness: line, setup_effort: `${line} About two days, a rough estimate.`, targets: `- ${line}` };
+    const calls = []; let mode = 'ok';
+    const aiFetch = async (url, options) => {
+      const body = JSON.parse(options.body); const kind = body.response_format.json_schema.name;
+      calls.push({ kind, body: options.body, user: JSON.parse(body.messages[1].content), system: body.messages[0].content });
+      if (mode === 'down') return { ok: false, status: 503, json: async () => ({}) };
+      const fixes = mode === 'unfixed' ? [] : mode === 'lost' ? [{ field: 'stack_and_tools', line: 99, replacement: 'x' }] : [{ field: 'stack_and_tools', line: 2, replacement: '2: Check the price on its own site first.' }];
+      const content = kind === 'blueprint_draft' ? answer : { deliver: mode !== 'reject', reason: '', fixes };
+      return { ok: true, status: 200, json: async () => ({ usage: { prompt_tokens: 100, completion_tokens: 50 }, choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(content) } }] }) };
+    };
+    const autoDb = await freshDb(); const box = mailbox(); const clock = { at: Date.now() };
+    const app2 = await startApp({ db: autoDb, env: AUTO, box, aiFetch, clock });
+    const deps = { env: AUTO, mailer: box.mailer, aiFetch, now: () => clock.at };
+    const order = async (answers) => {
+      const c = client(app2.base); const page = await c.get(PATH);
+      const { res } = await buy(c, { ...answers, ai_notice: field(page.text, 'ai_notice') });
+      await payBySimulatedCheckout(c, res.headers.location);
+      return { c, page, ref: (await get(autoDb, 'SELECT reference FROM business_blueprint_orders ORDER BY id DESC LIMIT 1')).reference };
+    };
+    const statusOf = async (o) => JSON.parse((await o.c.get(`${PATH}/order/${o.ref}/status`)).text).state;
+    const toCustomer = (email) => box.sent.filter((m) => m.to === email);
+    const idle = async () => { for (let i = 0; i < 3; i += 1) { await new Promise((r) => setTimeout(r, 30)); await auto.sweep(autoDb, deps); } };
+
+    // From payment to the customer's hands.
+    const first = await order(HARBOR);
+    assert.equal(field(first.page.text, 'ai_notice'), ai.AUTO_NOTICE);
+    assert.match(first.page.text, /usually within 10 minutes of payment/); assert.match(first.page.text, /No person reviews the result/);
+    assert.ok(!/five business days|reviewed by a person|a person has reviewed|A person at Influzer/i.test(first.page.text), 'no promise of a review');
+    assert.ok(await waitFor(async () => (await statusOf(first)) === 'ready'));
+    assert.ok(await waitFor(() => toCustomer(HARBOR.email).length === 1));
+    assert.deepEqual(calls.map((call) => call.kind), ['blueprint_draft', 'blueprint_check']);
+    assert.ok(!/reviewer checks/.test(calls[0].system)); assert.match(calls[0].system, /No person edits it/);
+    assert.deepEqual(calls[1].user.must_fix.map((item) => [item.field, item.line]), [['stack_and_tools', 2]], 'the refused line is pointed out');
+    for (const call of calls) for (const secret of [HARBOR.email, HARBOR.company_name, first.ref]) assert.ok(!call.body.includes(secret), `not sent: ${secret}`);
+    const mail = toCustomer(HARBOR.email)[0];
+    assert.deepEqual(mail.attachments.map((file) => file.contentType), ['application/pdf', 'application/zip']);
+    assert.equal(mail.replyTo, 'support@influzer.ai'); assert.match(mail.text, /No person reviewed it/); assert.ok(!/A person at Influzer/.test(mail.text));
+    const page = await first.c.get(`${PATH}/order/${first.ref}`);
+    assert.match(page.text, /Your Blueprint is ready/); assert.match(page.text, /We emailed it to you/);
+    const pdf = await first.c.get(`${PATH}/order/${first.ref}/blueprint.pdf`);
+    assert.equal(pdf.status, 200); assert.ok(pdf.buffer.equals(mail.attachments[0].content), 'the same file');
+    const words = [].concat(extractText(pdf.buffer)).flat().join(' ').replace(/\s+/g, ' ');
+    assert.match(words, /No person reviewed it/); assert.match(words, /Check the price on its own site first/); assert.ok(!/FOUNDER|\$12|\[\[/.test(words));
+    assert.equal((await client(app2.base).get(`${PATH}/order/${first.ref}/status`)).status, 404, 'private');
+    const kinds = async (ref) => (await all(autoDb, 'SELECT kind, state FROM business_beta_notifications WHERE reference = ? ORDER BY kind', [ref])).map((r) => `${r.kind}:${r.state}`);
+    assert.ok((await kinds(first.ref)).includes('blueprint_sold:sent')); assert.ok(!(await kinds(first.ref)).some((k) => /blueprint_paid|failed/.test(k)));
+    await idle(); assert.equal(calls.length, 2, 'nothing is written twice'); assert.equal(toCustomer(HARBOR.email).length, 1, 'or sent twice');
+
+    // An order sold with a personal review still gets one.
+    AUTO.BUSINESS_BLUEPRINT_AUTO = ''; const reviewed = await order(PINECREST); AUTO.BUSINESS_BLUEPRINT_AUTO = '1';
+    assert.equal(field(reviewed.page.text, 'ai_notice'), ai.NOTICE);
+    assert.ok(await waitFor(async () => (await get(autoDb, 'SELECT state FROM business_blueprint_ai_drafts WHERE reference = ?', [reviewed.ref]))?.state === 'complete'));
+    await idle();
+    assert.equal((await get(autoDb, 'SELECT status FROM business_beta_requests WHERE reference = ?', [reviewed.ref])).status, 'received');
+    assert.match((await reviewed.c.get(`${PATH}/order/${reviewed.ref}`)).text, /a person will review every section/);
+    assert.ok((await kinds(reviewed.ref)).includes('blueprint_paid:sent'));
+
+    // A draft that stays wrong is never sent. It is tried five times, with waits, then the founder is told once.
+    for (const bad of ['unfixed', 'lost', 'reject', 'down']) {
+      mode = bad; const before = calls.filter((call) => call.kind === 'blueprint_draft').length;
+      const email = `${bad}@example.test`; const stuck = await order({ ...TWO_OAKS, email });
+      const row = () => get(autoDb, 'SELECT state, attempts, content_json FROM business_blueprint_ai_drafts WHERE reference = ?', [stuck.ref]);
+      assert.ok(await waitFor(async () => (await row())?.state === 'failed'));
+      assert.equal(await statusOf(stuck), 'working');
+      assert.match((await stuck.c.get(`${PATH}/order/${stuck.ref}`)).text, /being written now[\s\S]*Keep this private link/);
+      for (let i = 0; i < 8; i += 1) { clock.at += 31 * 60000; await idle(); }
+      assert.equal((await row()).attempts, ai.AUTO_MAX_ATTEMPTS); assert.equal((await row()).content_json, null);
+      assert.equal(calls.filter((call) => call.kind === 'blueprint_draft').length - before, ai.AUTO_MAX_ATTEMPTS);
+      assert.equal(await statusOf(stuck), 'delayed'); assert.match((await stuck.c.get(`${PATH}/order/${stuck.ref}`)).text, /taking longer than usual[\s\S]*refund you in full/);
+      assert.equal(toCustomer(email).length, 0); assert.equal((await stuck.c.get(`${PATH}/order/${stuck.ref}/blueprint.pdf`)).status, 404);
+      assert.equal(box.sent.filter((m) => m.subject.includes(stuck.ref) && /ACTION NEEDED/.test(m.subject)).length, 1);
+      if (bad === 'unfixed') assert.match((await client(app2.base, { user: 'founder' }).get(`${BASE}/${stuck.ref}`)).text, /Automatic delivery did not finish/);
+      if (bad === 'lost') for (const [places, selling] of [['1', false], ['2', true]]) assert.equal((await store.intakeState(autoDb, { ...AUTO, BUSINESS_BETA_MAX_OPEN: places }, deps.now)).accepting, selling, 'too many stuck orders stop the sale');
+      await store.closeRequest(autoDb, stuck.ref, { by: 'Founder', note: 'test' });
+    }
+
+    // Interrupted after the draft, and mail down: the next sweep finishes, and the email goes out once.
+    mode = 'ok'; box.fail = true;
+    const late = await order({ ...TWO_OAKS, email: 'late@example.test' });
+    assert.ok(await waitFor(async () => (await statusOf(late)) === 'ready'));
+    assert.ok(await waitFor(async () => (await kinds(late.ref)).includes('blueprint_delivered:failed')));
+    assert.match((await late.c.get(`${PATH}/order/${late.ref}`)).text, /We are also sending it/);
+    box.fail = false; clock.at += 3600000; await idle();
+    assert.equal(toCustomer('late@example.test').length, 1);
+
+    // Hold, refund and the founder's own version each stop it.
+    for (const stop of ['hold', 'refund', 'own']) {
+      mode = 'down'; const o = await order({ ...TWO_OAKS, email: `${stop}@example.test` });
+      assert.ok(await waitFor(async () => (await get(autoDb, 'SELECT state FROM business_blueprint_ai_drafts WHERE reference = ?', [o.ref]))?.state === 'failed'));
+      if (stop === 'hold') await store.screen(autoDb, o.ref, 'hold', { by: 'Founder' });
+      if (stop === 'refund') await run(autoDb, "UPDATE business_blueprint_orders SET payment_state = 'refunded' WHERE reference = ?", [o.ref]);
+      if (stop === 'own') { await store.screen(autoDb, o.ref, 'accept', { by: 'Founder' }); await store.saveDraft(autoDb, o.ref, doc.blank(), { by: 'Founder', basedOn: null }); }
+      mode = 'ok'; clock.at += 3600000; const n0 = calls.length; await idle();
+      assert.equal(calls.length, n0, stop); assert.equal(toCustomer(`${stop}@example.test`).length, 0, stop);
+    }
+
+    await store.setCapacity(autoDb, 50); // the orders stopped above are over an hour old by now
+    // A hold while the AI is still writing wins, and an open concern is not shown as progress.
+    let release = null; const held = aiFetch; mode = 'ok';
+    const slow = async (...args) => { if (!release) await new Promise((r) => { release = r; }); return held(...args); };
+    mode = 'down'; const h = await order({ ...TWO_OAKS, email: 'h@example.test' });
+    assert.ok(await waitFor(async () => (await get(autoDb, 'SELECT state FROM business_blueprint_ai_drafts WHERE reference = ?', [h.ref]))?.state === 'failed'));
+    mode = 'ok'; await new Promise((r) => setTimeout(r, 30)); const writing = auto.deliver(autoDb, h.ref, { ...deps, aiFetch: slow });
+    assert.ok(await waitFor(() => release)); await store.screen(autoDb, h.ref, 'hold', { by: 'Founder' }); release();
+    assert.deepEqual(await writing, { status: 'stopped' }); await idle();
+    assert.equal((await get(autoDb, 'SELECT status FROM business_beta_requests WHERE reference = ?', [h.ref])).status, 'held'); assert.equal(toCustomer('h@example.test').length, 0);
+    await store.screen(autoDb, h.ref, 'accept', { by: 'Founder' }); await store.addConcern(autoDb, h.ref, 'Check first', { by: 'Founder' });
+    assert.equal(await statusOf(h), 'delayed'); await idle(); assert.equal(toCustomer('h@example.test').length, 0);
+
+    // After the last failure the founder can try again, and an alert that mail could not carry goes out later.
+    mode = 'down'; const again = await order({ ...TWO_OAKS, email: 'again@example.test' }); box.fail = true;
+    for (let i = 0; i < 7; i += 1) { clock.at += 31 * 60000; await idle(); }
+    const needed = () => box.sent.filter((m) => m.subject.includes(again.ref) && /ACTION NEEDED/.test(m.subject)).length;
+    assert.equal(await statusOf(again), 'delayed'); assert.equal(needed(), 0);
+    box.fail = false; clock.at += 31 * 60000; await idle(); await idle(); assert.equal(needed(), 1);
+    mode = 'ok'; const owner = client(app2.base, { user: 'founder' }); const ownerPage = (await owner.get(`${BASE}/${again.ref}`)).text;
+    assert.match(ownerPage, /Try the AI draft again<\/button>/);
+    assert.equal((await owner.post(`${BASE}/${again.ref}`, { _csrf: csrfOf(ownerPage), do: 'ai_draft' })).status, 303);
+    assert.ok(await waitFor(async () => (await statusOf(again)) === 'ready')); assert.ok(await waitFor(() => toCustomer('again@example.test').length === 1));
+
+    // Switched off with an order in flight: the founder is told once, the customer is not told it is being written.
+    mode = 'down'; const flight = await order({ ...TWO_OAKS, email: 'flight@example.test' });
+    await waitFor(async () => (await get(autoDb, 'SELECT state FROM business_blueprint_ai_drafts WHERE reference = ?', [flight.ref]))?.state === 'failed');
+    AUTO.BUSINESS_BLUEPRINT_AUTO = ''; const quietCalls = calls.length; clock.at += 3600000; await idle();
+    assert.equal(calls.length, quietCalls); assert.equal(await statusOf(flight), 'delayed');
+    assert.equal(box.sent.filter((m) => m.subject.includes(flight.ref) && /waits for you/.test(m.subject)).length, 1);
+    AUTO.BUSINESS_BLUEPRINT_AUTO = '1'; mode = 'ok'; await idle(); assert.equal(await statusOf(flight), 'ready');
+
+    // "Sent" survives another caller's rollback, and one the founder finished never gets our email.
+    const { transaction } = require('../services/businessBeta/db');
+    await run(autoDb, "UPDATE business_beta_notifications SET state = 'failed', attempts = 0, last_attempt_at = NULL WHERE reference = ? AND kind = 'blueprint_delivered'", [flight.ref]);
+    const had = toCustomer('flight@example.test').length; let undone;
+    const rollingBack = { ...box.mailer, deliverEmail: async (m) => { await box.mailer.deliverEmail(m); undone = transaction(autoDb, async () => { await new Promise((r) => setTimeout(r, 15)); throw new Error('refused'); }).catch(() => {}); } };
+    await Promise.all([1, 2].map(() => auto.sendEmail(autoDb, flight.ref, { ...deps, mailer: rollingBack, force: true }))); await undone; await idle();
+    assert.equal(toCustomer('flight@example.test').length, had + 1);
+    await run(autoDb, "UPDATE business_beta_requests SET approved_by = 'Founder' WHERE reference = ?", [flight.ref]); await run(autoDb, "DELETE FROM business_beta_notifications WHERE reference = ? AND kind = 'blueprint_delivered'", [flight.ref]);
+    assert.ok(!(await auto.sweep(autoDb, deps)).some((item) => item.reference === flight.ref)); assert.match((await flight.c.get(`${PATH}/order/${flight.ref}`)).text, /We emailed it to you/);
+
+    // What is bought is what the last page described.
+    const mixed = client(app2.base); const before = (await get(autoDb, 'SELECT COUNT(*) AS n FROM business_blueprint_orders')).n;
+    const seen = await review(mixed, { ...HARBOR, ai_notice: ai.AUTO_NOTICE }); AUTO.BUSINESS_BLUEPRINT_AUTO = '';
+    const shown = await mixed.post(PATH, { _csrf: seen.csrf, idempotency_key: seen.key, action: 'buy', ...HARBOR, ai_notice: ai.AUTO_NOTICE });
+    assert.match(shown.text, /has changed since you opened this page/); assert.equal(field(shown.text, 'ai_notice'), ai.NOTICE);
+    AUTO.BUSINESS_BLUEPRINT_AUTO = '1'; assert.match((await mixed.post(PATH, { _csrf: seen.csrf, idempotency_key: seen.key, action: 'buy', ...HARBOR })).text, /has changed since you opened this page/);
+    assert.equal((await get(autoDb, 'SELECT COUNT(*) AS n FROM business_blueprint_orders')).n, before);
+
+    // A restart between any two steps: a finished draft with nothing published yet.
+    mode = 'down'; const cut = await order({ ...TWO_OAKS, email: 'cut@example.test' });
+    assert.ok(await waitFor(async () => (await get(autoDb, 'SELECT state FROM business_blueprint_ai_drafts WHERE reference = ?', [cut.ref]))?.state === 'failed'));
+    mode = 'ok'; await ai.writeDraft(autoDb, cut.ref, { env: AUTO, fetchImpl: aiFetch, now: deps.now });
+    await Promise.all([auto.deliver(autoDb, cut.ref, deps), auto.deliver(autoDb, cut.ref, deps)]); await idle();
+    assert.equal(await statusOf(cut), 'ready'); assert.equal(toCustomer('cut@example.test').length, 1);
+
+    // The home page and the legal pages say what happens, and the two promises are counted apart.
+    const TEST = { ...AUTO, BUSINESS_BLUEPRINT_HOME_TEST: '1' };
+    assert.match(homeText.pick(TEST, () => 1).lead, /Usually ready within 10 minutes of payment\.$/); assert.match(homeText.pick({ ...TEST, BUSINESS_BLUEPRINT_AUTO: '' }, () => 1).lead, /Reviewed by a person before delivery\.$/);
+    await homeText.record(autoDb, 'a', 'seen', { env: TEST }); await homeText.record(autoDb, 'a', 'seen', { env: { ...TEST, BUSINESS_BLUEPRINT_AUTO: '' } });
+    for (const env of [TEST, { ...TEST, BUSINESS_BLUEPRINT_AUTO: '' }]) assert.equal((await homeText.results(autoDb, env)).versions.find((v) => v.id === 'a').seen, 1);
+    for (const file of ['privacy', 'terms']) {
+      const read = (blueprintAuto) => new Promise((resolve, reject) => view.engine(path.join(root, 'views', `${file}.ejs`), { ...legalLocals, businessBlueprint: true, blueprintAi: true, blueprintAuto }, (err, html) => (err ? reject(err) : resolve(html))));
+      assert.match(await read(true), /no person reviews it/i); assert.ok(!/no person reviews it/i.test(await read(false)));
+    }
+    await app2.close();
+  });
+
   let founder;
   let approvedText;
   let approvedVersion;
@@ -756,7 +931,7 @@ function pdfIsWellFormed(buffer) {
     app = await startApp({ db, clock, box });
     const f = client(app.base, { user: 'founder' });
     const list = await f.get(BASE);
-    assert.match(list.text, /Alerts that did not reach you/);
+    assert.match(list.text, /Emails that were not sent/);
     assert.match(list.text, /engine draft failed/);
     const page = await f.get(`${BASE}/${pineRef}`);
     const csrf = csrfOf(page.text);

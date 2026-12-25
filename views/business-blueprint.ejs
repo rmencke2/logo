@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= title %></title>
-    <meta name="description" content="A personalized AI Business Blueprint: what to improve first, what it could cost and how to measure the results. Reviewed by a person before delivery. $49 USD, one-time payment." />
+    <meta name="description" content="A personalized AI Business Blueprint: what to improve first, what it could cost and how to measure the results. <%= auto ? 'Usually ready within 10 minutes of payment.' : 'Reviewed by a person before delivery.' %> $49 USD, one-time payment." />
     <% if (indexable) { %><link rel="canonical" href="https://www.influzer.ai/business-assessment" /><% } else { %><meta name="robots" content="noindex" /><% } %>
     <%# No third-party analytics on this page: the icons are listed here instead of the shared favicon partial. %>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -37,8 +37,12 @@
           <% if (state === 'unavailable') { %>
             <p class="ba__lead">This page is not available just now. Please try again later.</p>
           <% } else { %>
+            <% if (auto) { %>
+            <p class="ba__lead">We aren't taking new orders right now.</p>
+            <% } else { %>
             <p class="ba__lead">We're fully booked and aren't taking new orders right now. Every Blueprint is reviewed by a person, so we take on a limited number at a time.</p>
-            <p>Please check back in a few days. No details have been asked for or stored, and nothing has been charged.</p>
+            <% } %>
+            <p>Please check back <%= auto ? 'later' : 'in a few days' %>. No details have been asked for or stored, and nothing has been charged.</p>
           <% } %>
           <p><a href="/">Back to Influzer</a></p>
         </section>
@@ -62,7 +66,7 @@
               <% preview.tasks.forEach((t) => { %><tr><td><%= t.title %></td><td><%= t.kind %></td><td><%= t.frequency %></td><td><%= t.hours_week == null ? 'not given' : t.hours_week %></td></tr><% }) %>
             </table>
             <% if (preview.unknown.length) { %><p><strong>Still unknown:</strong> <%= preview.unknown.join('; ') %>. That is fine: the Blueprint marks these as open questions instead of guessing.</p><% } %>
-            <% if (preview.researched < preview.tasks.length) { %><p><%= preview.tasks.length - preview.researched %> of your tasks don't match a pattern we have researched in depth. A person will still read and assess them.</p><% } %>
+            <% if (preview.researched < preview.tasks.length) { %><p><%= preview.tasks.length - preview.researched %> of your tasks don't match a pattern we have researched in depth. <%= auto ? 'The Blueprint still covers them, from what you tell us.' : 'A person will still read and assess them.' %></p><% } %>
             <p class="ba__help"><%= preview.note %> The preview makes no recommendation: that is what the Blueprint is for.</p>
           </div>
 
@@ -71,7 +75,7 @@
             <li>Which of these to improve first, and what to leave alone, with the reasons and the alternatives, including doing nothing.</li>
             <li>Your current tools compared with realistic options, and why poor fits are rejected.</li>
             <li>The setup effort, any recurring cost and the time value, with every assumption stated and unknown prices left as unknown.</li>
-            <li>A 30/60/90-day roadmap with owners, measures and a point to stop, plus playbooks, prompts and a measurement sheet.</li>
+            <li>A 30/60/90-day roadmap with owners, measures and a point to stop, plus playbooks<%= auto ? '' : ', prompts' %> and a measurement sheet.</li>
           </ul>
 
           <% if (check.in_scope && !(typeof unavailable !== 'undefined' && unavailable)) { %>
@@ -80,7 +84,7 @@
             <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
             <% Object.keys(values).forEach((name) => { if (['_csrf', 'idempotency_key', 'action'].includes(name)) return; [].concat(values[name]).forEach((v) => { %><input type="hidden" name="<%= name %>" value="<%= v %>" /><% }) }) %>
             <div class="bp__price"><strong><%= offer.name %></strong> · <%= offer.price_label %> · One-time payment. No subscription, no sales call.</div>
-            <p class="ba__help">You pay on a secure checkout page. Your Blueprint is prepared after payment, reviewed by a person and emailed to <strong><%= email %></strong> <%= offer.turnaround %>.<%= simulated ? ' (Local test mode: the checkout is simulated and no money moves.)' : '' %></p>
+            <p class="ba__help">You pay on a secure checkout page. <% if (auto) { %>AI then writes your Blueprint from your answers, and automatic checks go through it. No person reviews it. It is on your order page and emailed to <strong><%= email %></strong>, <%= offer.turnaround_automatic %>.<% } else { %>Your Blueprint is prepared after payment, reviewed by a person and emailed to <strong><%= email %></strong> <%= offer.turnaround %>.<% } %><%= simulated ? ' (Local test mode: the checkout is simulated and no money moves.)' : '' %></p>
             <p class="ba__help"><strong>Made for you, so the sale is final.</strong> Once we send your Blueprint, it is yours to keep and we do not refund it. If we cannot deliver it, you get your money back. See our <a href="/terms#blueprint-refunds">terms</a>.</p>
             <div class="bp__actions">
               <button type="submit" name="action" value="buy" class="ba__button">Buy my Blueprint — $49</button>
@@ -163,7 +167,7 @@
             <div>
               <p class="ba__eyebrow"><%= offer.name %></p>
               <h1>Where could AI and automation create the most value in your business?</h1>
-              <p class="ba__lead">Get a personalized plan for what to improve first, what it could cost and how to measure the results. Every Blueprint is reviewed by a person before delivery.</p>
+              <p class="ba__lead">Get a personalized plan for what to improve first, what it could cost and how to measure the results. <%= auto ? 'It is written for you by AI from your own answers, and is usually ready within 10 minutes of payment.' : 'Every Blueprint is reviewed by a person before delivery.' %></p>
             </div>
             <div class="bp__offer">
               <p class="bp__offer-price"><%= offer.price_label %> · One-time payment</p>
@@ -178,17 +182,17 @@
             <li><strong>Answer the questions</strong> about your business and the work that takes the most time.</li>
             <li><strong>See your free preview</strong>: your own figures added up, and what is still unknown.</li>
             <li><strong>Pay $49 only if you want the full Blueprint</strong>, on a secure checkout page.</li>
-            <li><strong>Receive it by email</strong> <%= offer.turnaround %>, after a person has reviewed every section.</li>
+            <% if (auto) { %><li><strong>Download it and get it by email</strong>, <%= offer.turnaround_automatic %>. AI writes it, and automatic checks go through it before you see it.</li><% } else { %><li><strong>Receive it by email</strong> <%= offer.turnaround %>, after a person has reviewed every section.</li><% } %>
           </ol>
           <h2 class="ba__subhead">What the $49 Blueprint includes</h2>
           <ul class="ba__facts bp__facts">
             <li><span>A decision summary and an honest view of how ready your business is to change these processes.</span></li>
-            <li><span>Up to three prioritized opportunities, the evidence behind them, and the alternatives, including doing nothing.</span></li>
+            <li><span>Up to three prioritized opportunities, <%= auto ? 'the reasons' : 'the evidence' %> behind them, and the alternatives, including doing nothing.</span></li>
             <li><span>Your current tools compared with realistic options, what they would need to connect, and why poor fits are rejected.</span></li>
             <li><span>Setup effort, recurring cost and time value, with assumptions and uncertainty stated. Prices we have not verified stay marked unknown.</span></li>
             <li><span>A 30/60/90-day roadmap with owners, effort, dependencies, success measures and a point to stop.</span></li>
-            <li><span>Implementation playbooks and a toolkit: checklists, prompts and a measurement sheet.</span></li>
-            <li><span>The sources used, with dates, and the questions to settle before you act.</span></li>
+            <li><span>Implementation playbooks and a toolkit: checklists, <%= auto ? 'something ready to copy for each task' : 'prompts' %> and a measurement sheet.</span></li>
+            <li><span><%= auto ? 'What is still unknown, what to check on a product\'s own site, and the questions to settle before you act.' : 'The sources used, with dates, and the questions to settle before you act.' %></span></li>
           </ul>
           <p class="ba__need">Delivered as a PDF and a toolkit (zip). It is a written plan, not a setup service, and it does not promise particular savings.</p>
           <p class="bp__again" data-bp-again hidden><a class="ba__button" href="#bpForm">Start my assessment</a></p>
@@ -283,8 +287,8 @@
               <h2 id="bpPrivacy">How we use what you send</h2>
               <ul>
                 <li><strong>What and why.</strong> Your answers are used only to prepare your preview and Blueprint. Your email is used to send it and, if you tick the box, to check in once.</li>
-                <li><strong>Who.</strong> A person at Influzer reviews every Blueprint before it is sent. Your answers are stored in our database on our hosting provider's servers and read only behind our secure sign-in. <%= aiNotice ? "We don't sell them" : "We don't sell or share them" %>, and they aren't used to train any model.</li>
-                <% if (aiNotice) { %><li><strong>AI.</strong> After you pay, your answers go to OpenAI, whose AI writes a first draft for us. We leave out your email address and the business name you enter, so please don't write that name in your other answers. A person then checks, corrects and approves every section.</li><% } %>
+                <li><strong>Who.</strong> <%= auto ? 'Your Blueprint is made and sent automatically. We look at an order only if something goes wrong or you ask us to.' : 'A person at Influzer reviews every Blueprint before it is sent.' %> Your answers are stored in our database on our hosting provider's servers and read only behind our secure sign-in. <%= aiNotice ? "We don't sell them" : "We don't sell or share them" %>, and they aren't used to train any model.</li>
+                <% if (aiNotice) { %><li><strong>AI.</strong> After you pay, your answers go to OpenAI, whose AI writes <%= auto ? 'and checks your Blueprint' : 'a first draft for us' %>. We leave out your email address and the business name you enter, so please don't write that name in your other answers. <%= auto ? 'No person reviews the result before you get it.' : 'A person then checks, corrects and approves every section.' %></li><% } %>
                 <li><strong>Payment.</strong> You pay on our payment provider's checkout page. We never see or store your card details. We keep a record of the payment, without your answers.</li>
                 <li><strong>How long.</strong> Your answers, our drafts and the Blueprint are deleted about 90 days after delivery. An order that is never paid is deleted 120 days after it was started. Backups are kept for up to 30 days.</li>
                 <li><strong>Sooner.</strong> Email <a href="mailto:support@influzer.ai">support@influzer.ai</a> from the address you used and we'll delete it. Details are in the <a href="/privacy#business-assessment">privacy policy</a>.</li>

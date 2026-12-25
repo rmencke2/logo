@@ -171,7 +171,7 @@ function registerBusinessAssessmentAdmin(app, deps = {}) {
     const payments = order ? await all(db, 'SELECT event_type, outcome, detail, processed_at FROM business_blueprint_payment_events WHERE reference = ? ORDER BY processed_at', [row.reference]) : [];
     const alerts = await all(db, 'SELECT kind, state, attempts, last_attempt_at FROM business_beta_notifications WHERE reference = ? ORDER BY id', [row.reference]);
     const engine = order && order.engine_status === 'complete' ? JSON.parse(order.engine_json) : null;
-    const ai = await require('./blueprint/aiDraft').status(db, order, { env, now });
+    const ai = await require('./blueprint/aiDraft').status(db, order, { env, now, manual: true });
     const draft = latest ? JSON.parse(latest.content_json) : (ai.draft || engine || doc.blank());
     let email = null;
     let files = null;
@@ -186,6 +186,7 @@ function registerBusinessAssessmentAdmin(app, deps = {}) {
     return {
       mode: 'detail', blueprint: true, row, sheet, answers: sheet.facts.map((fact) => [fact.id, fact.text]), checklist: SCREENING_CHECKLIST, feedbackQuestion: doc.FEEDBACK_QUESTION, latest,
       draft, basedOn: latest ? latest.version : '', delivery, email, files, responses, openConcerns: row.concerns.filter((item) => !item.resolved),
+      progress: await require('./blueprint/autoDeliver').progress(db, order, { env }),
       order, payments, alerts, ai, aiText: ai.draft ? doc.toText(ai.draft, { reference: row.reference, version: 'AI draft' }) : '', engineText: engine ? doc.toText(engine, { reference: row.reference, version: 'engine draft' }) : '',
       sections: doc.SECTIONS, bpLimits: doc.FIELDS, remaining: doc.problems(draft), fullText: latest ? doc.toText(draft, { reference: row.reference, version: latest.version }) : '',
     };
@@ -296,15 +297,18 @@ function registerBusinessAssessmentAdmin(app, deps = {}) {
         case 'ai_draft': {
           const ai = require('./blueprint/aiDraft');
           const order = await get(db, 'SELECT * FROM business_blueprint_orders WHERE reference = ?', [ref]);
-          if (!(await ai.status(db, order, { env, now })).can_start) throw Object.assign(new Error('The AI draft cannot be started for this order now. Reload the page to see where it stands.'), { code: 'no_ai' });
-          ai.writeDraft(db, ref, { env, now, fetchImpl: deps.aiFetch }).catch(() => console.error('blueprint AI draft failed'));
+          if (!(await ai.status(db, order, { env, now, manual: true })).can_start) throw Object.assign(new Error('The AI draft cannot be started for this order now. Reload the page to see where it stands.'), { code: 'no_ai' });
+          const auto = ai.isAutomatic(order, env);
+          (auto ? require('./blueprint/autoDeliver').deliver(db, ref, { env, now, mailer: deps.mailer, aiFetch: deps.aiFetch, manual: true }) : ai.writeDraft(db, ref, { env, now, fetchImpl: deps.aiFetch })).catch(() => console.error('blueprint AI draft failed'));
           break;
         }
         case 'retry_alert': {
-          const kinds = Object.keys(require('./blueprint/alerts').KINDS);
+          const auto = require('./blueprint/autoDeliver');
+          const kinds = [...Object.keys(require('./blueprint/alerts').KINDS), auto.EMAIL];
           if (!kinds.includes(body.kind)) return res.status(400).type('text/plain').send('Unknown alert.');
           const pending = await get(db, "SELECT 1 FROM business_beta_notifications WHERE reference = ? AND kind = ? AND state != 'sent'", [ref, body.kind]);
           if (!pending) throw Object.assign(new Error('That alert has already been sent, or was never due. Nothing was sent.'), { code: 'no_alert' });
+          if (body.kind === auto.EMAIL) { await auto.sendEmail(db, ref, { env, mailer: deps.mailer, now, force: true }); break; }
           await require('./blueprint/alerts').sendAlert(db, { reference: ref, kind: body.kind }, { env, mailer: deps.mailer, now });
           break;
         }
