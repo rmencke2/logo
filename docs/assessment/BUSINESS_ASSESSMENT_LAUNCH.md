@@ -101,6 +101,9 @@ Also:
 
 **Rollback:** remove `BUSINESS_BETA_CTA` and restart to hide the homepage link, or press **Pause new requests**. Code rollback is in `PUBLIC_BETA_DEPLOYMENT_RUNBOOK.md`.
 
+## Home page wording test
+`BUSINESS_BLUEPRINT_HOME_TEST=1` shows each home page view one of three wordings at random: the current text, A or B (`services/businessBeta/blueprint/homeText.js`). It needs `BUSINESS_BETA`, `BUSINESS_BETA_CTA` and `BUSINESS_BLUEPRINT`. It sets no cookie and keeps only daily totals: seen, clicks and orders submitted. Results are on `/admin/assessments`. To stop, remove the line and restart: everyone sees the current text again and the totals are kept.
+
 ## Independent review
 
 **Reviewer:** an independent review agent, not the author. It was given the diff and the requirements, not the author's conclusions. It ran all four suites with the real packages.

@@ -407,6 +407,7 @@
 
     <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/home.js?v=<%= assetVersion %>" defer></script>
+    <% if (typeof homeText !== 'undefined' && homeText) { %><script nonce="<%= cspNonce %>" src="/js/blueprint-home-text.js?v=<%= assetVersion %>" defer></script><% } %>
     <script nonce="<%= cspNonce %>" src="/js/home-newsletter.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
   </body>

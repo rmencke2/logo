@@ -108,6 +108,16 @@
         </section>
       </div>
 
+      <% if (homeTest && (homeTest.on || homeTest.since)) { %>
+        <h2>Home page wording test</h2>
+        <p class="small"><%= homeTest.on ? 'Running' : 'Stopped' %><%= homeTest.since ? ' (first counted ' + homeTest.since + ')' : '' %>. Each home page view shows one version at random. Orders are submitted, not necessarily paid.</p>
+        <table>
+          <tr><th>Version</th><th>Seen</th><th>Clicks</th><th>Click rate</th><th>Orders</th></tr>
+          <% homeTest.versions.forEach((v) => { %><tr><td><%= v.name %></td><td><%= v.seen %></td><td><%= v.click %></td><td><%= v.rate %></td><td><%= v.order %></td></tr><% }) %>
+        </table>
+        <p class="small muted"><% if (homeTest.enough) { %>Each version has been seen at least <%= homeTest.enoughViews %> times. A gap of about two percentage points or more is worth acting on. Treat a smaller one as a tie.<% } else { %>Too early to pick a winner. Wait until each version has been seen about <%= homeTest.enoughViews %> times.<% } %></p>
+      <% } %>
+
       <% if (blueprint && (blueprint.problems.length || blueprint.failedAlerts.length)) { %>
         <h2>Blueprint payments and alerts</h2>
         <% if (blueprint.problems.length) { %>

@@ -206,6 +206,7 @@
           <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
           <input type="hidden" name="idempotency_key" value="<%= idempotencyKey %>" />
           <% if (aiNotice) { %><input type="hidden" name="ai_notice" value="<%= aiNotice %>" /><% } %>
+          <% if (homeText) { %><input type="hidden" name="home_text" value="<%= homeText %>" /><% } %>
           <div class="ba__trap" aria-hidden="true"><label for="baTrap">Leave this empty</label><input id="baTrap" type="text" name="<%= honeypot %>" tabindex="-1" autocomplete="off" /></div>
 
           <fieldset class="bp__step" data-bp-step>

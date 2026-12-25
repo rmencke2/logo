@@ -5,6 +5,7 @@
 //
 //   GET  /business-assessment                              the offer, the price and the questionnaire
 //   GET  /business-assessment/examples                     four made-up examples of a filled-in form
+//   POST /business-assessment/home-text                    adds to the home page wording test's totals (homeText.js)
 //   POST /business-assessment          action=review       checks the answers and shows them back with the free preview
 //                                      action=edit         returns to the questionnaire with the answers kept
 //                                      action=buy          checks scope, sufficiency and a free place, stores the order,
@@ -24,6 +25,7 @@ const { businessBlueprintEnabled, OFFER } = require('./offer');
 const { checkoutMode, simulatedPayments } = require('./checkoutConfig');
 const q = require('./questionnaire');
 const orders = require('./orders');
+const homeText = require('./homeText');
 const { get } = require('../db');
 
 const PATH = '/business-assessment';
@@ -74,6 +76,7 @@ function registerBlueprintRoutes(app, deps = {}) {
     res.status(status).render(view, {
       title: 'AI Business Blueprint: where could AI and automation create the most value in your business? — Influzer.ai',
       cspNonce: res.locals.cspNonce || '', csrfToken: ensureCsrfToken(req) || '', path: PATH, honeypot: HONEYPOT, offer: OFFER, q,
+      homeText: homeText.testOn(env) ? homeText.known((model.values || {}).home_text) : '',
       values: {}, errors: {}, notice: '', idempotencyKey: newKey(), simulated: simulatedPayments(env), aiNotice: require('./aiDraft').enabled(env) ? require('./aiDraft').NOTICE : '', ...model, indexable,
     });
   }
@@ -98,8 +101,20 @@ function registerBlueprintRoutes(app, deps = {}) {
       const db = await databaseFor();
       const state = await require('../store').intakeState(db, env, deps.now);
       const shown = state.paused ? 'paused' : state.accepting ? 'form' : 'full';
-      return render(req, res, 200, { state: shown, indexable: shown === 'form' });
+      const from = homeText.testOn(env) ? homeText.known(String(req.query.from || '').replace(/^home-/, '')) : '';
+      return render(req, res, 200, { state: shown, indexable: shown === 'form', homeText: from });
     } catch { console.error('blueprint page failed'); return render(req, res, 503, { state: 'unavailable' }); }
+  });
+
+  // The home page wording test. Adds one to a daily total; reads and stores nothing about the visitor.
+  const homeTextLimiter = deps.limiter || require('express-rate-limit')({ windowMs: 15 * 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false });
+  app.post(`${PATH}/home-text`, (req, res, next) => (homeText.testOn(env) ? homeTextLimiter(req, res, next) : notFound(res)), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const site = req.get('sec-fetch-site');
+    const { version, event } = req.query;
+    if ((site && site !== 'same-origin') || !homeText.known(version) || !['seen', 'click'].includes(event)) return res.status(400).end();
+    try { await homeText.record(await databaseFor(), version, event, { env, now: deps.now }); } catch { console.error('home text count failed'); }
+    return res.status(204).end();
   });
 
   app.get(`${PATH}/examples`, (req, res, next) => {
@@ -136,6 +151,8 @@ function registerBlueprintRoutes(app, deps = {}) {
       if (made.reason === 'unpaid_limit') return review(429, { notice: 'You already have unpaid orders waiting. Please pay for or finish one of those first. Nothing new was stored and you have not been charged.' });
       if (!made.stored) return render(req, res, 200, { state: made.reason, notice: 'Nothing was stored and you have not been charged.' });
       if (made.duplicate) return res.redirect(303, `${PATH}/order/${made.reference}`);
+      // Only a total goes up. Which version led to this order is not stored with it. A failed count never stops an order.
+      await homeText.record(db, body.home_text, 'order', { env, now: deps.now }).catch(() => console.error('home text count failed'));
       setAccess(req, res, made.reference, made.token);
       if (req.session) { req.session.blueprintLinks = { ...(req.session.blueprintLinks || {}), [made.reference]: made.token }; }
       require('./alerts').sendAlert(db, { reference: made.reference, kind: 'blueprint_submitted' }, { env, mailer: deps.mailer, now: deps.now }).catch(() => {});

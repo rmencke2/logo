@@ -126,7 +126,7 @@ function registerBusinessAssessmentAdmin(app, deps = {}) {
     const kept = await retention.retentionStatus(db, { now });
     const summary = await store.summary(db);
     return {
-      mode: 'list', state, requests, kept, blueprint,
+      mode: 'list', state, requests, kept, blueprint, homeTest: await require('./blueprint/homeText').results(db, env),
       alerts: { configured: mailConfigured(), sent: counts.alert_sent || 0, failed: counts.alert_failed || 0 },
       totals: { submissions: summary.submissions, delivered: summary.deliveries_confirmed, responses: summary.responses, full: summary.refused.full, page_views: summary.page_views_counted_here.form_shown },
     };
