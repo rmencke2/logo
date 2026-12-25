@@ -433,6 +433,51 @@ function pdfIsWellFormed(buffer) {
     assert.ok(!/\bfree assessment\b/i.test(html));
   });
 
+  await test('home page wording test: off by default, counts only totals, and never touches the order', async () => {
+    const homeText = require('../services/businessBeta/blueprint/homeText');
+    const file = path.join(root, 'views/partials/business-assessment-cta.ejs');
+    const TEST = { ...ON, BUSINESS_BLUEPRINT_HOME_TEST: '1' };
+    assert.equal(homeText.pick({}), null); assert.equal(homeText.pick(ON), null, 'off unless switched on');
+    assert.equal(homeText.pick({ BUSINESS_BLUEPRINT_HOME_TEST: '1' }), null, 'never without the Blueprint');
+    assert.deepEqual([0, 1, 2].map((i) => homeText.pick(TEST, () => i).id), ['current', 'a', 'b']);
+    const ejs = express(); ejs.engine('ejs', view.engine);
+    const draw = (locals) => new Promise((resolve, reject) => ejs.render(file, { businessBlueprintCta: true, ...locals }, (err, out) => (err ? reject(err) : resolve(out))));
+    const plain = await draw({ homeText: null });
+    assert.match(plain, /Where could AI and automation/); assert.ok(!/data-home-text|from=home/.test(plain), 'untouched while off');
+    for (const version of homeText.VERSIONS) {
+      const html = await draw({ homeText: version });
+      assert.match(html, new RegExp(`data-home-text="${version.id}"`)); assert.match(html, new RegExp(`href="/business-assessment\\?from=home-${version.id}"`));
+      assert.match(html, /\$49 USD, one-time payment/); assert.match(html, /Reviewed by a person before delivery/);
+      if (version.title) assert.ok(html.includes(version.title) && html.includes(version.button));
+      assert.ok(!/\bMCP\b|instant|guarantee/i.test(html), 'claims nothing a Blueprint does not include');
+    }
+
+    const db = await freshDb(); const site = await startApp({ db, env: TEST, box: mailbox() }); const c = client(site.base);
+    const hit = (query, headers) => c.send('POST', `${PATH}/home-text?${query}`, { headers });
+    assert.equal((await hit('version=a&event=seen')).status, 204); assert.equal((await hit('version=a&event=seen')).status, 204); assert.equal((await hit('version=a&event=click')).status, 204);
+    for (const bad of ['version=zzz&event=seen', 'version=a&event=order', 'version=a&event=paid', 'version=a&version=b&event=seen', '']) assert.equal((await hit(bad)).status, 400, bad);
+    assert.equal((await hit('version=a&event=seen', { 'sec-fetch-site': 'cross-site' })).status, 400, 'other sites cannot count');
+
+    const page = await c.get(`${PATH}?from=home-a`);
+    assert.equal(field(page.text, 'home_text'), 'a'); assert.equal(page.text.replace(/<input type="hidden" name="home_text" value="a" \/>/, '').replace(/value="[^"]*"/g, ''), (await c.get(PATH)).text.replace(/value="[^"]*"/g, ''), 'the offer page itself is the same');
+    assert.equal(field((await c.get(`${PATH}?from=home-%22%3E%3Cscript%3E`)).text, 'home_text'), '', 'an unknown version is ignored');
+    const { res } = await buy(c, { ...HARBOR, home_text: 'a' });
+    assert.equal(res.status, 303);
+    const order = await get(db, 'SELECT * FROM business_blueprint_orders');
+    assert.ok(!/home_text/.test(JSON.stringify(order)), 'the version is not stored with the order');
+    const a = (await homeText.results(db, TEST)).versions.find((v) => v.id === 'a');
+    assert.deepEqual([a.seen, a.click, a.order, a.rate], [2, 1, 1, '50.0%']);
+    const admin = await client(site.base, { user: 'founder' }).get(BASE);
+    assert.match(admin.text, /Home page wording test/); assert.match(admin.text, /Too early to pick a winner/);
+    await site.close();
+
+    const off = await startApp({ db: await freshDb(), box: mailbox() }); const o = client(off.base);
+    assert.equal((await o.send('POST', `${PATH}/home-text?version=a&event=seen`)).status, 404);
+    assert.equal(field((await o.get(`${PATH}?from=home-a`)).text, 'home_text'), '');
+    assert.ok(!/Home page wording test/.test((await client(off.base, { user: 'founder' }).get(BASE)).text));
+    await off.close();
+  });
+
   await test('the draft covers only the work the customer described; engine guesses stay in the internal notes', async () => {
     const { runAssessment } = require('../services/assessmentEngine/pipeline');
     const { loadConfig } = require('../services/assessmentEngine/config');

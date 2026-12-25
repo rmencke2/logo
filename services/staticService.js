@@ -679,6 +679,7 @@ async function renderHomepage(req, res) {
     discoveryPromo: getDiscoveryPromo({ ref: 'home', serverCount: heroStats.totalServers }),
     businessBetaCta: require('./businessBeta/flags').businessBetaCtaShown(),
     businessBlueprintCta: require('./businessBeta/blueprint/offer').businessBlueprintEnabled(),
+    homeText: require('./businessBeta/blueprint/homeText').pick(),
     milestonePromo: getMilestonePromo(heroStats.totalServers),
     startHere: getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }),
     scoreboard: buildScoreboard(),
