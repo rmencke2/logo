@@ -47,10 +47,13 @@ async function deliverViaResend(mailOptions) {
     text: mailOptions.text,
   };
   if (mailOptions.replyTo) {
-    payload.reply_to = mailOptions.replyTo;
+    payload.replyTo = mailOptions.replyTo; // the library's own name for it; it ignores reply_to
   }
   if (mailOptions.headers && Object.keys(mailOptions.headers).length) {
     payload.headers = mailOptions.headers;
+  }
+  if (mailOptions.attachments && mailOptions.attachments.length) {
+    payload.attachments = mailOptions.attachments.map(({ filename, content, contentType }) => ({ filename, content, contentType }));
   }
 
   const { data, error } = await getResendClient().emails.send(payload);

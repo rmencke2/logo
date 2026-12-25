@@ -76,7 +76,7 @@
           <% } else { %>
             <div class="big warn">Full</div>
           <% } %>
-          <p class="small"><strong><%= state.open %></strong> of <strong><%= state.maxOpen %></strong> places in use. A place frees up when you send, decline or close a request. When all are in use, the page tells visitors you are fully booked.</p>
+          <% if (state.automatic) { %><p class="small">Blueprints are delivered automatically, so places do not limit them. Orders stop by themselves if <strong><%= state.maxOpen %></strong> paid ones have waited over an hour (now <strong><%= state.late %></strong>).</p><% } else { %><p class="small"><strong><%= state.open %></strong> of <strong><%= state.maxOpen %></strong> places in use. A place frees up when you send, decline or close a request. When all are in use, the page tells visitors you are fully booked.</p><% } %>
           <div class="actions">
             <form class="inline" method="post" action="<%= base %>">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
@@ -128,7 +128,7 @@
         <% } %>
         <% if (blueprint.failedAlerts.length) { %>
           <div class="card">
-            <p><strong>Alerts that did not reach you.</strong> Open the order to send the alert again.</p>
+            <p><strong>Emails that were not sent.</strong> Open the order to send one again. “Blueprint delivered” is the customer's own email.</p>
             <ul class="small"><% blueprint.failedAlerts.forEach((item) => { %><li><a href="<%= base %>/<%= item.reference %>"><%= item.reference %></a>: <%= item.kind.replace(/_/g, ' ') %>, <%= item.attempts %> attempt<%= item.attempts === 1 ? '' : 's' %></li><% }) %></ul>
           </div>
         <% } %>
@@ -244,13 +244,13 @@
               <span class="small muted">Or write the Blueprint yourself below.</span>
             <% } %>
             <% if (ai.enabled || ai.state !== 'none') { %>
-              <p class="small">AI draft: <strong><%= { none: 'not written', running: 'being written now, usually under two minutes. Reload this page to see it', complete: 'ready for your review', failed: 'failed' }[ai.state] %></strong><%= ai.error ? ' (' + ai.error + ')' : '' %>.<%= ai.tokens ? ' ' + ai.model + ', ' + (ai.tokens.input + ai.tokens.output).toLocaleString('en-US') + ' tokens.' : '' %><%= !ai.allowed && ai.state === 'none' && order.payment_state === 'paid' ? ' This order was placed before customers were told about AI drafts, so its answers are not sent.' : '' %></p>
+              <p class="small">AI draft: <strong><%= { none: 'not written', running: 'being written now, usually under two minutes. Reload this page to see it', complete: progress.state ? 'finished' : 'ready for your review', failed: 'failed' }[ai.state] %></strong><%= ai.error ? ' (' + ai.error + ')' : '' %>.<%= ai.tokens ? ' ' + ai.model + ', ' + (ai.tokens.input + ai.tokens.output).toLocaleString('en-US') + ' tokens.' : '' %><%= !ai.allowed && ai.state === 'none' && order.payment_state === 'paid' ? ' This order was placed before customers were told about AI drafts, so its answers are not sent.' : '' %></p>
               <% if (ai.can_start) { %><form method="post" action="<%= base %>/<%= row.reference %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button name="do" value="ai_draft"><%= ai.state === 'failed' ? 'Try the AI draft again' : 'Write the AI draft' %></button></form><% } %>
             <% } %>
             <% if (payments.length) { %><details><summary class="small">Payment events (<%= payments.length %>)</summary><ul class="small"><% payments.forEach((item) => { %><li><%= date(item.processed_at) %> · <%= item.event_type %> · <%= item.outcome %><%= item.detail ? ' (' + item.detail + ')' : '' %></li><% }) %></ul></details><% } %>
           <% } else { %><p class="error">No order is linked to this request.</p><% } %>
           <% if (alerts.length) { %>
-            <p class="small">Alerts to you: <% alerts.forEach((item, i) => { %><%= i ? ' · ' : '' %><%= item.kind.replace(/_/g, ' ') %> <strong class="<%= item.state === 'sent' ? '' : 'bad' %>"><%= item.state %></strong><% if (item.state !== 'sent') { %> <form method="post" action="<%= base %>/<%= row.reference %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="kind" value="<%= item.kind %>" /><button name="do" value="retry_alert">Send again</button></form><% } %><% }) %></p>
+            <p class="small">Emails about this order: <% alerts.forEach((item, i) => { %><%= i ? ' · ' : '' %><%= item.kind.replace(/_/g, ' ') %> <strong class="<%= item.state === 'sent' ? '' : 'bad' %>"><%= item.state %></strong><% if (item.state !== 'sent') { %> <form method="post" action="<%= base %>/<%= row.reference %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="kind" value="<%= item.kind %>" /><button name="do" value="retry_alert">Send again</button></form><% } %><% }) %></p>
           <% } %>
         </section>
         <% if (engineText && (status === 'received' || status === 'held')) { %>
@@ -260,6 +260,11 @@
 
       <section class="next">
         <h2>Next step</h2>
+        <% if (isBp && progress.state === 'working') { %>
+          <p><strong>Nothing to do.</strong> This order is being written, checked and sent automatically. To stop that, put it on hold or decline it. If you save a version of your own, you take the order over.</p>
+        <% } else if (isBp && progress.state === 'delayed' && ['received', 'accepted'].includes(status)) { %>
+          <p class="error"><strong>Automatic delivery did not finish, or is switched off.</strong> The customer has been told it is taking longer. <%= ai.can_start ? 'Try the AI draft again above, write' : 'Write' %> it yourself below, or refund the payment and close the order.</p>
+        <% } %>
         <% if (status === 'received' || status === 'held') { %>
           <p>Read the answers below. Accept if you can help responsibly. Put it on hold while you ask them something by email. Decline if it is outside what you can advise on (health, legal, money advice, safety, anything urgent).</p>
           <form method="post" action="<%= base %>/<%= row.reference %>">

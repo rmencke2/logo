@@ -59,6 +59,8 @@ app.use(startupGate.middleware);
       databaseFor: async () => { const { getDatabase } = require('./database'); const database = await getDatabase(); await require('./services/businessBeta/db').applyBusinessBetaSchema(database.db); return database.db; },
       provider: require('./services/businessBeta/blueprint/stripeProvider').createStripeProvider(process.env),
     });
+    // Finishes automatic Blueprint deliveries that a restart or an outage interrupted. Does nothing unless BUSINESS_BLUEPRINT_AUTO is on.
+    require('./services/businessBeta/blueprint/autoDeliver').start({ databaseFor: async () => { const { getDatabase } = require('./database'); const database = await getDatabase(); await require('./services/businessBeta/db').applyBusinessBetaSchema(database.db); return database.db; } });
     require('./services/businessBeta/routes').registerBusinessBeta(app, { notify: require('./services/businessBeta/notify').notifyNewRequest });
     require('./services/businessBeta/admin').registerBusinessAssessmentAdmin(app);
 

@@ -13,7 +13,8 @@
 //   GET  /business-assessment/order/:ref                   the customer's private order page (secret link or cookie)
 //   POST /business-assessment/order/:ref/pay               opens a checkout again for an unpaid order
 //   GET|POST /business-assessment/checkout/simulated/:id   local simulated checkout only (never in production)
-//   GET  /business-assessment/order/:ref/blueprint.pdf     the delivered Blueprint, only after the founder records delivery
+//   GET  /business-assessment/order/:ref/status            one word on where the order stands, for the page to refresh itself
+//   GET  /business-assessment/order/:ref/blueprint.pdf     the delivered Blueprint, only after its delivery is recorded
 //   GET  /business-assessment/order/:ref/toolkit.zip       the delivered toolkit, the same rule
 //
 // No private answers are cached, and no page that holds them is indexed. A browser return from checkout proves nothing:
@@ -46,12 +47,16 @@ async function afterPaymentEvent(db, result, deps = {}) {
     if (!result || !result.alert || !result.reference) return;
     const { sendAlert } = require('./alerts');
     const opts = { env: deps.env || process.env, mailer: deps.mailer, now: deps.now };
-    if (result.alert === 'blueprint_paid') {
+    const ai = require('./aiDraft');
+    if (result.alert === 'blueprint_paid' && ai.isAutomatic(await orders.orderByReference(db, result.reference), opts.env)) {
+      // Not waited for: the payment provider needs its answer now. autoDeliver.sweep() picks up whatever is left.
+      require('./autoDeliver').deliver(db, result.reference, { ...opts, engineRunner: deps.engineRunner, aiFetch: deps.aiFetch }).catch(() => console.error('blueprint automatic delivery failed'));
+      await sendAlert(db, { reference: result.reference, kind: 'blueprint_sold' }, opts);
+    } else if (result.alert === 'blueprint_paid') {
       const draft = await require('./generate').generateDraft(db, result.reference, { now: deps.now, runner: deps.engineRunner });
       const extra = draft.status === 'complete' ? `The engine draft is ready.${result.outcome === 'paid_late' ? ' It was paid after its reservation ran out, so it may be over your capacity.' : ''}` : 'The engine draft failed. Open the order to run it again or write the Blueprint yourself.';
       await sendAlert(db, { reference: result.reference, kind: 'blueprint_paid', extra }, opts);
       // Up to two minutes, so nothing waits for it. The founder's page shows how it went and can start it again.
-      const ai = require('./aiDraft');
       if (ai.enabled(opts.env)) ai.writeDraft(db, result.reference, { env: opts.env, now: deps.now, fetchImpl: deps.aiFetch }).catch(() => console.error('blueprint AI draft failed'));
     } else {
       await sendAlert(db, { reference: result.reference, kind: result.alert, extra: result.detail || '' }, opts);
@@ -72,12 +77,13 @@ function registerBlueprintRoutes(app, deps = {}) {
     if (!req.app.get('view engine')) { req.app.set('view engine', 'ejs'); req.app.set('views', require('path').join(__dirname, '..', '..', '..', 'views')); }
     const indexable = Boolean(model.indexable);
     res.set('Cache-Control', 'no-store');
+    const auto = require('./aiDraft').automatic(env);
     if (!indexable) res.set('X-Robots-Tag', 'noindex');
     res.status(status).render(view, {
       title: 'AI Business Blueprint: where could AI and automation create the most value in your business? — Influzer.ai',
       cspNonce: res.locals.cspNonce || '', csrfToken: ensureCsrfToken(req) || '', path: PATH, honeypot: HONEYPOT, offer: OFFER, q,
       homeText: homeText.testOn(env) ? homeText.known((model.values || {}).home_text) : '',
-      values: {}, errors: {}, notice: '', idempotencyKey: newKey(), simulated: simulatedPayments(env), aiNotice: require('./aiDraft').enabled(env) ? require('./aiDraft').NOTICE : '', ...model, indexable,
+      values: {}, errors: {}, notice: '', progress: { state: '', emailed: false }, idempotencyKey: newKey(), simulated: simulatedPayments(env), aiNotice: require('./aiDraft').noticeFor(env), auto, ...model, indexable,
     });
   }
   const notFound = (res) => res.status(404).type('text/plain').send('Not found');
@@ -134,12 +140,19 @@ function registerBlueprintRoutes(app, deps = {}) {
     for (const [name, value] of Object.entries(body)) if (typeof value !== 'string' && !['forbidden', 'tools'].includes(name)) return back(400, { notice: 'This request could not be read. Nothing was stored.' });
     const read = q.readQuestionnaire(body);
     // Only answers given on a page that named the AI provider may be sent to it (aiDraft.js).
-    if (require('./aiDraft').enabled(env) && body.ai_notice === require('./aiDraft').NOTICE) read.intake.ai_notice = body.ai_notice;
+    // The order keeps how the page said it would be delivered, so what is bought is always what the last page described.
+    const { NOTICE, AUTO_NOTICE, enabled: aiOn, automatic } = require('./aiDraft');
+    const told = [NOTICE, AUTO_NOTICE].includes(body.ai_notice);
+    const current = automatic(env) ? AUTO_NOTICE : NOTICE;
+    if (aiOn(env) && told) read.intake.ai_notice = body.ai_notice;
     if (body.action === 'edit') return back(200, {});
     if (!read.ok) return back(422, { errors: read.errors, notice: 'Please check the highlighted answers.' });
+    if (automatic(env) && !told) return back(200, { notice: 'How we prepare Blueprints has changed since you opened this page. Please read "How we use what you send" below, then continue again.' });
+    if (told) values.ai_notice = current; // the review page below shows today's wording
     const check = q.readiness(read.intake);
     const review = (status, extra) => render(req, res, status, { state: 'review', values, idempotencyKey: key, intake: read.intake, email: read.email, preview: q.preview(read.intake), check, ...extra });
     if (body.action !== 'buy') return review(200, {});
+    if (told && body.ai_notice !== current) return review(200, { notice: 'How we deliver Blueprints has changed since you opened this page. Please read the delivery details below before you pay. Nothing has been charged.' });
 
     // Before any payment: in scope, enough to work with, a working checkout, and a free review place.
     if (!check.in_scope) return review(200, { notice: `We can't prepare a Blueprint for this request, because it asks for ${check.scope_issues.join(' and ')}. Nothing was stored and you have not been charged.` });
@@ -179,15 +192,28 @@ function registerBlueprintRoutes(app, deps = {}) {
       const { db, order } = found;
       const request = order.request_id ? await get(db, 'SELECT status FROM business_beta_requests WHERE id = ?', [order.request_id]) : null;
       const delivery = order.request_id ? await get(db, "SELECT version, state, resolved_at FROM business_beta_deliveries WHERE request_id = ? AND state = 'confirmed' ORDER BY id DESC LIMIT 1", [order.request_id]) : null;
+      const progress = await require('./autoDeliver').progress(db, order, { env });
       const link = req.session?.blueprintLinks?.[ref];
-      // Keep showing the link until the payment is confirmed: the customer is asked to refresh while it is pending.
-      if (link && order.state === 'paid') delete req.session.blueprintLinks[ref];
+      // Keep showing the link until the payment is confirmed, or an automatic Blueprint is ready: the page refreshes meanwhile.
+      if (link && order.state === 'paid' && progress.state !== 'working') delete req.session.blueprintLinks[ref];
       const at = new Date(deps.now ? deps.now() : Date.now()).toISOString();
       return render(req, res, 200, {
-        state: 'order', order, request, delivered: Boolean(delivery), privateLink: link ? `${ownerUrl(req)}${PATH}/order/${ref}?access=${encodeURIComponent(link)}` : '',
+        state: 'order', order, request, progress, delivered: Boolean(delivery), privateLink: link ? `${ownerUrl(req)}${PATH}/order/${ref}?access=${encodeURIComponent(link)}` : '',
         holding: order.state === 'awaiting_payment' && order.reserved_until > at, returned: req.query.returned === '1', canceled: req.query.canceled === '1', checkoutProblem: req.query.checkout === 'unavailable',
       }, 'business-blueprint-order');
     } catch { console.error('blueprint order page failed'); return res.status(503).type('text/plain').send('This page is not available just now.'); }
+  });
+
+  app.get(`${PATH}/order/:ref/status`, async (req, res, next) => {
+    if (!on()) return next();
+    res.set('Cache-Control', 'no-store'); res.set('X-Robots-Tag', 'noindex');
+    try {
+      const found = await orderFor(req, res, String(req.params.ref || '').toUpperCase());
+      if (!found) return notFound(res);
+      const { db, order } = found;
+      const { state } = await require('./autoDeliver').progress(db, order, { env });
+      return res.json({ state: order.state === 'paid' ? state || 'paid' : 'unpaid' });
+    } catch { return res.status(503).json({ state: 'unknown' }); }
   });
 
   app.post(`${PATH}/order/:ref/pay`, limited, express.urlencoded({ extended: false, limit: '4kb' }), async (req, res, next) => {

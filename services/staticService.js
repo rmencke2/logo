@@ -680,6 +680,7 @@ async function renderHomepage(req, res) {
     businessBetaCta: require('./businessBeta/flags').businessBetaCtaShown(),
     businessBlueprintCta: require('./businessBeta/blueprint/offer').businessBlueprintEnabled(),
     homeText: require('./businessBeta/blueprint/homeText').pick(),
+    blueprintPromise: require('./businessBeta/blueprint/homeText').promise(),
     milestonePromo: getMilestonePromo(heroStats.totalServers),
     startHere: getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }),
     scoreboard: buildScoreboard(),
@@ -1597,7 +1598,7 @@ ${itemsXml}
     if (!page) return res.status(404).end();
     if (tryMarkdown(req, res)) return;
     // The privacy page follows switches, so no visitor may keep reading an older version of it.
-    res.setHeader('Cache-Control', req.path === '/privacy' ? 'no-cache' : 'public, max-age=3600');
+    res.setHeader('Cache-Control', ['/privacy', '/terms'].includes(req.path) ? 'no-cache' : 'public, max-age=3600');
     return res.render(page.view, {
       pageTitle: page.pageTitle,
       metaDescription: page.metaDescription,
@@ -1607,6 +1608,7 @@ ${itemsXml}
       jsonLd: page.jsonLd || null,
       businessBlueprint: require('./businessBeta/blueprint/offer').businessBlueprintEnabled(),
       blueprintAi: require('./businessBeta/blueprint/aiDraft').enabled(),
+      blueprintAuto: require('./businessBeta/blueprint/aiDraft').automatic(),
     });
   }
 

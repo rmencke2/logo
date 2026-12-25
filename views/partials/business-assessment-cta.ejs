@@ -9,7 +9,7 @@
   <% if (typeof businessBlueprintCta !== 'undefined' && businessBlueprintCta) { %>
     <div>
       <h2 class="ba-cta__title" id="baCtaHeading"><%= wording.title || 'Where could AI and automation create the most value in your business?' %></h2>
-      <p class="ba-cta__lead"><%= wording.lead || 'Get a personalized AI Business Blueprint: what to improve first, what it could cost and how to measure the results. Reviewed by a person before delivery.' %></p>
+      <p class="ba-cta__lead"><%= wording.lead || 'Get a personalized AI Business Blueprint: what to improve first, what it could cost and how to measure the results. ' + (typeof blueprintPromise !== 'undefined' ? blueprintPromise : 'Reviewed by a person before delivery.') %></p>
       <p class="ba-cta__terms">$49 USD, one-time payment. You see a free preview before you pay.</p>
     </div>
     <div class="ba-cta__actions">

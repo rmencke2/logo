@@ -8,7 +8,8 @@
 //                    order, offer, amount (4900), currency (usd) and checkout. A browser redirect proves nothing.
 //
 // A verified payment turns the order into a request in the founder's queue (business_beta_requests, same reference).
-// Payment confirmation and release are separate: a paid order still needs the founder's approval of the exact version.
+// Payment confirmation and release are separate: a paid order still needs an approval of the exact version,
+// by the founder or, for an order sold that way, by the automatic checks (autoDeliver.js).
 const crypto = require('crypto');
 const { run, get, all, transaction, applyBusinessBetaSchema } = require('../db');
 const { OFFER } = require('./offer');

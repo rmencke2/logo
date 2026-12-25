@@ -26,6 +26,14 @@ const FIELDS = Object.freeze({ kind: 20, ...Object.fromEntries(SECTIONS.map(([na
 const MARKER = /\[\[FOUNDER:[^\]]*\]\]/;
 const sha = (value) => crypto.createHash('sha256').update(value).digest('hex');
 
+// What a customer is told about a Blueprint that was delivered without a person reading it. It is part of the document, so
+// the cover email can tell the two kinds apart.
+const AUTOMATIC_NOTE = `How this Blueprint was made:
+- AI wrote it from your answers. A second AI check and a set of automatic rules then went through it. No person reviewed it.
+- No product was looked up. Before you pay for or connect anything, check on the product's own site what it does, what it costs and how it handles your data.
+- You know your business best. If something here does not match how you work, trust that over this document.`;
+const isAutomatic = (draft) => String(draft?.sources_and_unknowns || '').includes(AUTOMATIC_NOTE);
+
 const isBlueprint = (draft) => Boolean(draft) && draft.kind === KIND;
 
 // The structure of a saved Blueprint. A version may be saved with markers left in it; it cannot be approved with them.
@@ -262,7 +270,7 @@ function coverNote(draft, { followup }) {
   return [
     'Hello,',
     '',
-    `Your ${OFFER.name} is attached as a PDF, with an implementation toolkit (checklists, a measurement sheet and the prompts) as a zip file. A person at Influzer reviewed every section before it was sent.`,
+    `Your ${OFFER.name} is attached as a PDF, with an implementation toolkit (checklists, a measurement sheet and the ${isAutomatic(draft) ? 'playbooks' : 'prompts'}) as a zip file. ${isAutomatic(draft) ? 'AI wrote it from your answers, and it went through automatic checks. No person reviewed it, so check the important points before you act on them. You can also download it from your order page.' : 'A person at Influzer reviewed every section before it was sent.'}`,
     '',
     'In short:',
     first,
@@ -285,4 +293,4 @@ function toText(draft, { reference, version, company } = {}) {
   return parts.join('\n\n') + '\n';
 }
 
-module.exports = { KIND, SECTIONS, FIELDS, MARKER, SUBJECT, FEEDBACK_QUESTION, isBlueprint, shapeProblems, problems, fromEngine, blank, changedFields, coverNote, toText, sha };
+module.exports = { AUTOMATIC_NOTE, isAutomatic, KIND, SECTIONS, FIELDS, MARKER, SUBJECT, FEEDBACK_QUESTION, isBlueprint, shapeProblems, problems, fromEngine, blank, changedFields, coverNote, toText, sha };

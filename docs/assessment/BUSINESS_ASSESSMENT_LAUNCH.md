@@ -104,6 +104,15 @@ Also:
 ## Home page wording test
 `BUSINESS_BLUEPRINT_HOME_TEST=1` shows each home page view one of three wordings at random: the current text, A or B (`services/businessBeta/blueprint/homeText.js`). It needs `BUSINESS_BETA`, `BUSINESS_BETA_CTA` and `BUSINESS_BLUEPRINT`. It sets no cookie and keeps only daily totals: seen, clicks and orders submitted. Results are on `/admin/assessments`. To stop, remove the line and restart: everyone sees the current text again and the totals are kept.
 
+When automatic delivery (below) is on, the wordings end with the delivery time instead of the review, and their totals are counted apart from the earlier ones.
+
+## Automatic delivery
+`BUSINESS_BLUEPRINT_AUTO=1` delivers a paid Blueprint without a person: see `docs/decisions/0013-automatic-blueprint-delivery.md`. It needs AI drafts to be on (`BUSINESS_BLUEPRINT_AI`, `ASSESSMENT_ALLOW_MODEL_SPEND=1`, `OPENAI_API_KEY`) and the mail settings. Each order makes two model calls, at most ten if it keeps failing.
+
+- **Try it first:** `node scripts/try-blueprint-ai.js <new folder> --auto` writes three made-up Blueprints the same way and shows how long each took.
+- **What you still get:** an email for each sale, and one that starts with ACTION NEEDED if an order cannot be delivered.
+- **To stop one order:** put it on hold on `/admin/assessments`. **To stop all:** remove the line and restart.
+
 ## Independent review
 
 **Reviewer:** an independent review agent, not the author. It was given the diff and the requirements, not the author's conclusions. It ran all four suites with the real packages.

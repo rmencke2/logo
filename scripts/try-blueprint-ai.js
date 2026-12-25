@@ -3,6 +3,8 @@
 // Writes AI drafts for three made-up businesses, exactly as a paid order would, so the owner can judge the quality before
 // turning it on. Three paid model calls, no retries, no customer data, no database.
 //   BUSINESS_BLUEPRINT_AI=<model id> ASSESSMENT_ALLOW_MODEL_SPEND=1 OPENAI_API_KEY=... node scripts/try-blueprint-ai.js <new folder>
+// --auto writes them as automatic delivery does (BUSINESS_BLUEPRINT_AUTO): a second model call checks each one, and a draft
+// that would not be sent is reported as failed. Six calls. It also shows how long each one took.
 // --offline writes the engine drafts only, with no call.
 const fs = require('fs');
 const path = require('path');
@@ -20,6 +22,7 @@ const CASES = {
 
 (async () => {
   const offline = process.argv.includes('--offline');
+  const auto = process.argv.includes('--auto');
   const folder = process.argv.slice(2).find((item) => !item.startsWith('--'));
   if (!folder) { console.error('Give a new folder to write the drafts to.'); process.exit(2); }
   if (!offline && !ai.enabled(process.env)) { console.error(`No call was made. Set BUSINESS_BLUEPRINT_AI to ${ai.MODELS.join(' or ')}, ASSESSMENT_ALLOW_MODEL_SPEND=1 and OPENAI_API_KEY for this one command.`); process.exit(2); }
@@ -32,8 +35,8 @@ const CASES = {
     const base = fromEngine(runAssessment(q.engineInput(read.intake, 'BA-00000000'), { config: loadConfig({}) }), read.intake);
     try {
       let draft = base; let used = 'engine draft only, no call';
-      if (!offline) { const result = await ai.ask(read.intake, process.env); draft = ai.merge(base, result.answer, read.intake, ai.modelOf(process.env)); used = `${result.input_tokens} tokens in, ${result.output_tokens} out`; }
-      fs.writeFileSync(path.join(folder, `${name}.md`), toText(draft, { reference: 'TEST', version: 'draft, not reviewed', company: answers.company_name }));
+      if (!offline) { const from = Date.now(); const result = await ai.compose(base, read.intake, process.env, undefined, { auto }); draft = result.draft; used = `${Math.round((Date.now() - from) / 1000)} seconds, ${result.input_tokens} tokens in, ${result.output_tokens} out${auto ? `, ${result.corrected} lines corrected by the check` : ''}`; }
+      fs.writeFileSync(path.join(folder, `${name}.md`), toText(draft, { reference: 'TEST', version: auto ? 'automatic' : 'draft, not reviewed', company: answers.company_name }));
       console.log(`${name}: ${used}. Left for you: ${problems(draft).length} of 9 sections.`);
     } catch (err) { failed += 1; console.error(`${name}: ${err.message}`); }
   }));
