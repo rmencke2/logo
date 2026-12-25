@@ -17,7 +17,7 @@ const OFFER = Object.freeze({
   intake_version: 1,
   reservation_minutes: 60,
   turnaround: 'within five business days of payment',
-  turnaround_automatic: 'usually within 10 minutes of payment', // BUSINESS_BLUEPRINT_AUTO (aiDraft.js)
+  turnaround_automatic: 'usually within 5 minutes of payment', // BUSINESS_BLUEPRINT_AUTO (aiDraft.js)
 });
 // Requests made before the Blueprint existed. They keep this offer: free, one written first step, never charged.
 const LEGACY_OFFER = 'first_step_free_v1';

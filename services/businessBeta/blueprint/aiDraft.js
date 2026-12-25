@@ -20,7 +20,7 @@ const { MODEL, MODELS, NOTICE, AUTO_NOTICE, apiKey, modelOf, enabled, automatic,
 const { FREQUENCIES, FORBIDDEN, KNOWN_TOOLS, WORKFLOW_TYPES, REGIONS, INDUSTRIES, TECHNICAL, DATA, teamHours } = require('./questionnaire');
 
 const PROMPT_VERSION = 'blueprint-founder-draft-4';
-const AUTO_PROMPT_VERSION = 'blueprint-automatic-1';
+const AUTO_PROMPT_VERSION = 'blueprint-automatic-2';
 const MAX_ATTEMPTS = 3;
 const AUTO_MAX_ATTEMPTS = 5; // nobody is there to press the button again
 const AUTO_EXTRA_ATTEMPTS = 3; // and then the founder may, after an outage for example
@@ -86,7 +86,7 @@ Read every line and correct what is wrong. A line is wrong if it:
 - says or implies that they have, use, said or do something that is not in "business";
 - states a price, a currency amount, a percentage, a saving, a statistic, a link or an email address;
 - says that a named product has a feature, an integration or a certification, instead of telling them to check it;
-- gives hours or minutes per day, week or month that are not in "business";
+- gives hours or minutes per day, week or month that are not in "business". A rough estimate of the one-time setup effort is allowed and wanted: never delete it from setup_effort;
 - promises a result, or gives legal, medical, tax or investment advice;
 - needs new spending when the budget is 0, or breaks a constraint they gave;
 - contradicts another line, has a wrong calculation in a worked example, or refers to something that is not in the plan;
@@ -170,6 +170,7 @@ async function check(answer, intake, env, fetchImpl) {
   const given = givenBy(intake);
   const split = Object.fromEntries(KEYS.map((key) => [key, plain(answer?.[key] ?? '').split('\n')]));
   const refused = KEYS.flatMap((key) => split[key].map((text, i) => ({ field: key, line: i + 1, reason: lineProblem(text, given) })).filter((item) => item.reason));
+  if (!EFFORT.test(split.setup_effort.join(' '))) refused.push({ field: 'setup_effort', line: 1, reason: 'the rough one-time setup effort in hours or days is missing: add a careful estimate and call it rough' });
   const content = JSON.stringify({ business: modelInput(intake), plan: Object.fromEntries(KEYS.map((key) => [key, split[key].map((text, i) => `${i + 1}: ${text}`)])), must_fix: refused });
   if (Buffer.byteLength(content) > MAX_CHECK_BYTES) throw refuse('too_long', 'the draft is too long to check');
   const result = await call({ system: CHECK_SYSTEM, content, name: 'blueprint_check', schema: CHECK_SCHEMA, effort: 'low', timeout: CHECK_TIMEOUT_MS }, env, fetchImpl);
@@ -200,6 +201,8 @@ async function compose(base, intake, env, fetchImpl, { auto = false } = {}) {
 function automaticProblems(draft, intake) {
   const found = problems(draft).map((text) => text.replace(/ still has .*$/, ' has a line that was refused or is missing'));
   if (/\bFOUNDER\b|\[\[|\]\]/.test(SECTIONS.map(([name]) => draft[name]).join('\n'))) found.push('an internal note is left in it');
+  const effort = draft.investment.split('while any cost is unknown.').pop();
+  if (!EFFORT.test(effort)) found.push('the setup effort is missing');
   for (const part of [1, 31, 61]) if (!new RegExp(`days?\\s*${part}\\b`, 'i').test(draft.roadmap)) found.push(`the roadmap has no part from day ${part}`);
   if (intake.workflows.length > 1) intake.workflows.forEach((task, i) => { for (const name of ['opportunities', 'playbooks']) if (!new RegExp(`task\\s*${i + 1}\\b`, 'i').test(draft[name])) found.push(`${name} leaves out task ${i + 1}`); });
   return found;
@@ -218,6 +221,7 @@ const UNSUPPORTED = [
   /%|\bper\s?cent\b|\bpercentage\b/i,
   /\b(?:cut|reduc|sav|drop|fall|lower|shrink|increas|grow|improv|rais)\w*\b[^.]{0,60}\b(?:half|thirds?|quarters?)\b|\bhalv(?:e|es|ed|ing)\b|\b(?:twice|\d+ times) (?:as|the|faster|quicker|more|fewer|less)\b|\b\d+(?:\.\d+)?x\b/i,
 ];
+const EFFORT = new RegExp(`\\b(?:${NUMBER}|few|couple of|several)[\\s-]+(?:hours?|(?:working )?days?|minutes?)\\b`, 'i'); // setup_effort must say how long, roughly
 const DURATION = new RegExp(`(?<![\\w.])(${NUMBER})(?:\\s*(?:-|–|to|or)\\s*(${NUMBER}))?[\\s-]*(hours?|hrs?|h|minutes?|mins?)\\b`, 'gi');
 const PERIOD = /\b(?:(?:a|an|per|each|every|the)\s+|\/\s*)?(day|week|month|year|daily|weekly|monthly|yearly|annually)\b|\/\s*(day|week|month|year)\b/gi;
 const PERIODS = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year', annually: 'year' };
@@ -266,6 +270,14 @@ function givenBy(intake) {
   return { week: [...totals, ...intake.workflows.map((task) => task.hours)].filter((value) => value != null), month: totals.filter((value) => value != null).map((value) => Math.round(value * 52 / 12)), said: JSON.stringify(modelInput(intake)).toLowerCase() };
 }
 
+// The engine's own measures judge every change by hours alone, which contradicts targets such as "know when to reorder".
+// A person used to settle that. Without one, only the written targets stay, with this rule for when to stop.
+function stopRule(intake) {
+  const often = intake.workflows.map((task) => ['daily', 'weekly'].includes(task.frequency));
+  const after = often.every(Boolean) ? 'four weeks' : often.some(Boolean) ? 'four weeks, or three rounds for work that is not weekly' : 'three rounds the new way';
+  return `- When to stop: if you do not see the result described here after ${after}, go back to the way you work now.`;
+}
+
 function merge(base, answer, intake, model = MODEL, { auto = false } = {}) {
   const given = givenBy(intake);
   const read = (key) => (typeof answer?.[key] === 'string' && plain(answer[key]).length >= 40 ? checkLines(answer[key], given) : null);
@@ -276,8 +288,10 @@ function merge(base, answer, intake, model = MODEL, { auto = false } = {}) {
   // The engine's facts and figures stay; the model's words take the place of its notes to the founder.
   for (const [name, key] of Object.entries(PARTS)) {
     const text = read(key);
+    if (auto && key === 'targets' && text) { fit(name, `${text}\n${stopRule(intake)}`); continue; }
     if (text) fit(name, [base[name].replace(MARKERS, '').replace(/\n{2,}$/, '').trim(), text].filter(Boolean).join('\n'));
   }
+  if (auto) draft.executive_summary = draft.executive_summary.replace('Verified prices in this report: 0.', 'No prices were looked up for this report.');
   if (!written) throw refuse('empty', 'the AI wrote nothing usable');
   const missing = intake.workflows.map((task, index) => index + 1).filter((n) => !new RegExp(`task\\s*${n}\\b`, 'i').test(draft.playbooks));
   if (intake.workflows.length > 1 && missing.length) draft.playbooks += `\n[[FOUNDER: the AI wrote no steps for task ${missing.join(' and ')}]]`;

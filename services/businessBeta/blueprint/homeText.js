@@ -27,7 +27,7 @@ const VERSIONS = Object.freeze([
   },
 ].map(Object.freeze));
 // How it is delivered, which ends every version. Must match what happens after payment (aiDraft.automatic).
-const PROMISE = Object.freeze({ reviewed: 'Reviewed by a person before delivery.', automatic: 'Usually ready within 10 minutes of payment.' });
+const PROMISE = Object.freeze({ reviewed: 'Reviewed by a person before delivery.', automatic: 'Usually ready within 5 minutes of payment.' });
 const promise = (env = process.env) => (require('./aiSwitch').automatic(env) ? PROMISE.automatic : PROMISE.reviewed);
 // The two promises are counted apart, so one test never mixes them.
 const prefix = (env) => (require('./aiSwitch').automatic(env) ? 'home_auto_' : 'home_');
