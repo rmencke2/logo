@@ -21,13 +21,15 @@ Publish new content by adding a `.json` file in this folder.
 
 ## Go live
 
-Merge the post to `main`, then run this from your laptop:
+Commit the post on its own branch, then run this from your laptop:
 
 ```bash
-npm run content:publish
+npm run ship
 ```
 
-It copies only `content/blog`, `content/news` and `public/images/blog` to the server, then checks that each new page loads. Nothing restarts. Add `-- --dry-run` to see what would change. Removing a post still takes a deploy.
+It opens the pull request, waits for the checks, merges, copies the content to the server and checks that each new page loads. Nothing restarts. Removing a post works the same way.
+
+If the post is already in `main`, `npm run content:publish` does only the last part. Add `-- --dry-run` to either command to see what would change.
 
 For the cover, use PNG or JPG if the post will be a newsletter: Gmail does not show SVG images.
 

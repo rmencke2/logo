@@ -9,7 +9,8 @@
 #   npm run content:publish
 #   npm run content:publish -- --dry-run    # list what would change
 #
-# It adds and updates files. It does not remove deleted posts; a deploy does.
+# Posts deleted from main are removed too. Files that were never in git, and exist
+# only on the server, are left alone.
 #
 # Settings: PUBLISH_SSH_HOST (influzer), PUBLISH_PATH (logo, relative to the
 # server home folder), PUBLISH_BASE_URL (https://www.influzer.ai)
@@ -24,26 +25,31 @@ MODE=publish
 for arg in "$@"; do
   case "${arg}" in
     --dry-run) MODE=dry-run ;;
-    -h|--help) sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: ${arg} (try --help)" >&2; exit 1 ;;
   esac
 done
 
 echo "==> Checking ${HOST} for new content"
-# Prints one changed path per line. Everything else goes to stderr.
+# Prints one changed path per line, with "- " before a removed one. Everything else goes to stderr.
 changed="$(ssh "${HOST}" "bash -s -- '${REMOTE_PATH}' '${MODE}'" <<'REMOTE'
 set -euo pipefail
 cd "$1"
 content=(content/blog content/news public/images/blog)
 git fetch --quiet origin main >&2
-# -R lists what origin/main would add (A) or modify (M). Files that exist only
-# on the server show as D and are left alone.
+# -R lists what origin/main would add (A) or modify (M).
 files="$(git -c core.quotePath=false diff -R --no-renames --name-only --diff-filter=AM origin/main -- "${content[@]}")"
+# Tracked here but gone from origin/main: deleted there. Untracked files are not in the index, so never listed.
+removed="$(git -c core.quotePath=false diff --cached --no-renames --name-only --diff-filter=A origin/main -- "${content[@]}")"
 if [[ -n "${files}" && "$2" == publish ]]; then
   # Checkout, not restore: it also updates the index, so a later pull is clean.
   git checkout --quiet origin/main -- "${content[@]}" >&2
 fi
-printf '%s\n' "${files}"
+if [[ -n "${removed}" && "$2" == publish ]]; then
+  while IFS= read -r file; do git rm --quiet --force -- "${file}" >&2; done <<<"${removed}"
+fi
+[[ -z "${files}" ]] || printf '%s\n' "${files}"
+[[ -z "${removed}" ]] || sed 's/^/- /' <<<"${removed}"
 REMOTE
 )"
 
