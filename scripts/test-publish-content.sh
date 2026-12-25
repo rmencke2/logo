@@ -50,10 +50,13 @@ publish || fail "publish"
 grep -q '"v":2' "${S}/content/news/n.json" || fail "update missing"; ok "new and edited content is copied"
 [[ "$(cat "${S}/server.js")" == v1 ]] || fail "app code changed"; ok "app code is untouched"
 [[ "$(cat "${S}/data/manual.json")" == local-listing && -e "${S}/content/blog/server-only.json" ]] || fail "server data lost"; ok "server-only data is kept"
-[[ -e "${S}/content/blog/old.json" ]] || fail "removed a post"; ! grep -q old.json "${T}/out" || fail "listed a removal"; ok "deleted posts stay until a deploy"
+[[ ! -e "${S}/content/blog/old.json" ]] && grep -q -- '- content/blog/old.json' "${T}/out" || fail "post not removed"; ok "deleted posts are removed"
+publish && grep -q 'Nothing to publish' "${T}/out" || fail "second run"; ok "a second run has nothing to do"
+git rm -q content/blog/new.json; git commit -qm two-b; git push -q origin main
+publish && [[ ! -e "${S}/content/blog/new.json" && -e "${S}/content/blog/server-only.json" ]] || fail "removing a post added by an earlier publish"; ok "a post added without a deploy can be removed without one"
 git -C "${S}" pull -q --ff-only origin main || fail "later pull"; ok "a later catalog sync still pulls cleanly"
 
-echo broken > content/blog/bad.json; git add .; git commit -qm three; git push -q origin main
+mkdir -p content/blog; echo broken > content/blog/bad.json; git add .; git commit -qm three; git push -q origin main
 if publish; then fail "a page that does not load must fail"; fi
 grep -q '404 http://site/insights/bad' "${T}/out" || fail "missing 404 line"; ok "a page that does not load fails the publish"
 

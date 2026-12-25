@@ -39,6 +39,7 @@ npm run test-mcp-discovery-apps
 | Command | Description |
 |---------|-------------|
 | `npm start` | Start the server |
+| `npm run ship` | Pull request, checks, merge, then only the server step the change needs (`-- --help`) |
 | `npm run deploy:remote` | Pull + restart on Lightsail |
 | `npm run content:publish` | Publish merged posts, briefs and blog images without a restart |
 | `npm run deploy:prod` | Push main + deploy |

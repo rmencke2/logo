@@ -117,6 +117,7 @@ node scripts/test-business-assessment-founder.js
 node scripts/test-business-blueprint.js
 bash scripts/test-watchdog-deploy-pause.sh
 bash scripts/test-publish-content.sh
+bash scripts/test-ship.sh
 node scripts/test-startup-gate.js
 node scripts/test-keep-fresh.js
 
