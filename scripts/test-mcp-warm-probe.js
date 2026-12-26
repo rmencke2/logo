@@ -52,7 +52,7 @@ async function main() {
         ok: true,
         url,
         live_status: url.includes('macaly') ? 'live_ok' : 'auth_required',
-        probed_at: '2026-10-07T20:00:00.000Z',
+        probed_at: new Date().toISOString(),
         catalog: [],
       };
     },
@@ -72,7 +72,7 @@ async function main() {
   const macaly = findMcpServerBySlug('macaly-cloud');
   assert.ok(macaly);
   assert.equal(macaly.quality.live_status, 'live_ok');
-  assert.match(macaly.quality.handshake_svg, /live_ok/);
+  assert.match(macaly.quality.handshake_svg, />working</);
   assert.equal(macaly.quality.safety_badge, null);
 
   const firecrawl = attachQuality({

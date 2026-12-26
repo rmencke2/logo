@@ -8,8 +8,10 @@
 const fs = require('fs');
 const path = require('path');
 const { httpsRemoteUrl } = require('./mcpInstallSnippets');
-const { buildHandshakeBadgeSvg } = require('./mcpHandshakeBadge');
+const { buildHandshakeBadgeSvg, checkTime } = require('./mcpHandshakeBadge');
+const { samplesForSlug } = require('./mcpProbeHistory');
 const { resolveLiveStatus } = require('../scripts/utils/mcp-quality');
+const { endpointToLive } = require('./mcpHandshakeDiffService');
 
 const SEED_PATH = path.join(__dirname, '..', 'data', 'mcp-handshake-seed.json');
 const WARM_PATH =
@@ -228,7 +230,8 @@ function rememberFromProbe(result, extraSlug) {
     url: result.url,
     slug: extraSlug,
     slugs: (result.catalog || []).map((hit) => hit.slug),
-    liveStatus: result.live_status,
+    // An unclear reply is not proof of an outage. Remembered as "no result", so pages do not ask again at once.
+    liveStatus: result.inconclusive ? 'not_probed' : result.live_status,
     probedAt: result.probed_at,
   });
 }
@@ -278,12 +281,52 @@ function handshakeClockStatus({ url, slug } = {}) {
   return null;
 }
 
+/**
+ * The most recent check of a server, from every place a result is stored.
+ * Says when it happened and leaves "is that recent enough" to the badge.
+ * @returns {{ status: string, checkedAt: string } | null}
+ */
+function latestCheck({ url, slug, now = Date.now() } = {}) {
+  const id = String(slug || '').trim().toLowerCase();
+  const remote = String(url || '').trim().toLowerCase();
+  const found = [];
+  const add = (status, checkedAt) => {
+    const live = HANDSHAKE_DONE.has(status) ? status : endpointToLive(status);
+    const at = checkTime(checkedAt, now);
+    if (live && at !== null) found.push({ status: live, checkedAt: new Date(at).toISOString(), at });
+  };
+  const addRecord = (rec) => rec && add(rec.live_status || rec.endpoint_status, rec.validated_at);
+
+  // Results are stored per listing, so a badge by URL looks up the listings behind that URL.
+  const { findMcpServerBySlug, findMcpServersByEndpoint } = require('./mcpDirectoryService');
+  const servers = (id ? [findMcpServerBySlug(id)] : remote ? findMcpServersByEndpoint(url, 5) : []).filter(Boolean);
+
+  if (remote) addRecord(byUrl.get(remote));
+  for (const key of new Set([id, ...servers.map((server) => server.slug)].filter(Boolean))) {
+    addRecord(bySlug.get(key));
+    addRecord(loadSeed()[key]);
+    const sample = samplesForSlug(key).at(-1);
+    if (sample) add(sample.status, sample.at);
+  }
+  for (const { quality } of servers) {
+    if (quality) add(quality.live_status, quality.probed_at);
+  }
+
+  if (!found.length) return null;
+  const newest = found.reduce((best, item) => (item.at > best.at ? item : best));
+  return { status: newest.status, checkedAt: newest.checkedAt };
+}
+
 function mergeHandshakeEntry(server, entry) {
   const overlay = peekHandshake({
     slug: server?.slug,
     url: httpsRemoteUrl(server),
   });
-  if (!overlay) return entry;
+  if (!overlay || overlay.live_status === 'not_probed') return entry;
+  // A seed or warm record can be weeks old. A newer daily check wins over it.
+  if (entry?.endpoint_status && (checkTime(entry.validated_at) || 0) > (checkTime(overlay.validated_at) || 0)) {
+    return entry;
+  }
   return {
     ...(entry || {}),
     endpoint_status: overlay.endpoint_status || entry?.endpoint_status || null,
@@ -292,10 +335,14 @@ function mergeHandshakeEntry(server, entry) {
   };
 }
 
+/**
+ * Call this while rendering. The catalog stays in memory for days, so a badge
+ * stored with it would keep saying "working" after the check became too old.
+ */
 function listingHandshakeSvg(quality) {
   const status = quality?.live_status;
   if (!status || status === 'local_unprobed') return '';
-  return buildHandshakeBadgeSvg({ liveStatus: status });
+  return buildHandshakeBadgeSvg({ liveStatus: status, checkedAt: quality.probed_at, compact: true });
 }
 
 function reattachQuality(server) {
@@ -350,7 +397,8 @@ async function refreshListingHandshake(server, probeMcpUrl, opts = {}) {
   const cached = peekHandshake({ url, slug: server.slug });
   if (
     cached &&
-    (cached.endpoint_status === 'ok' ||
+    (cached.live_status === 'not_probed' ||
+      cached.endpoint_status === 'ok' ||
       cached.endpoint_status === 'auth_required' ||
       cached.endpoint_status === 'unreachable')
   ) {
@@ -391,6 +439,7 @@ module.exports = {
   rememberFromProbe,
   peekHandshake,
   handshakeClockStatus,
+  latestCheck,
   mergeHandshakeEntry,
   listingHandshakeSvg,
   refreshListingHandshake,

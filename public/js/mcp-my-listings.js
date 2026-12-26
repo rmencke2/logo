@@ -33,8 +33,8 @@
         root.innerHTML = `
           <div class="mcp-account-callout">
             <h2>No listings yet</h2>
-            <p>Submit a server while logged in to link it to your account. After approval, you can edit the listing here anytime.</p>
-            <p><a class="mcp-account-callout__btn" href="/mcp/submit">Submit an MCP server</a></p>
+            <p>Is your server already in the directory? Claim it for free. If not, submit it.</p>
+            <p><a class="mcp-account-callout__btn" href="/mcp/claim">Claim a listing</a> <a class="mcp-account-callout__btn mcp-account-callout__btn--secondary" href="/mcp/submit">Submit an MCP server</a></p>
           </div>`;
         return;
       }
@@ -55,9 +55,14 @@
           <td>${statusBadge(row.status)}</td>
           <td>${action}</td>
         </tr>`;
+        if (row.status === 'published') html += `<tr><td colspan="4" data-owner-tools="${escapeHtml(row.slug)}"></td></tr>`;
       }
       html += '</tbody></table></div>';
       root.innerHTML = html;
+      for (const row of listings) {
+        const cell = root.querySelector(`[data-owner-tools="${CSS.escape(row.slug)}"]`);
+        if (cell) window.McpOwnerTools.render(cell, row, root.dataset.csrf);
+      }
     } catch (err) {
       root.innerHTML = `<div class="mcp-submit-status is-error">${escapeHtml(err.message)}</div>`;
     }

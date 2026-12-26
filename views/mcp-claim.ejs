@@ -21,55 +21,33 @@
         <p class="mcp-submit-kicker">MCP Directory</p>
         <h1><%= pageTitle %></h1>
         <p class="mcp-submit-lead">
-          Prove you control the listing’s HTTPS host and you get edit access immediately — free, no badge, no paid service.
-          Same idea as OpenAI’s domain challenge and VerifyMCP’s <code>owners.json</code>: host a small public file, we fetch it, done.
-        </p>
-        <p class="mcp-submit-lead">
-          Any one of these is enough: your verified email domain matches the site, your email is listed in
-          <code>/.well-known/owners.json</code>, or you publish the one-time proof file we give you (site or GitHub).
+          Free. Show us the server is yours and you can edit the listing, add a live status badge to your README, and get an email when the server stops responding.
         </p>
         <p class="mcp-submit-back"><a href="/mcp/my-listings">← My listings</a></p>
       </header>
 
       <% if (!verified) { %>
-        <div class="mcp-submit-status" role="status">Verify your email before you submit a claim. The address on this account is what we match against the listing.</div>
+        <div class="mcp-submit-status" role="status">Verify your email before you submit a claim. We match the address on this account against the listing.</div>
       <% } %>
 
       <form id="mcpClaimForm" class="mcp-submit-form" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-        <fieldset class="mcp-submit-fieldset">
-          <legend>Which listing</legend>
+        <% if (serverName) { %>
+          <input type="hidden" name="slug" id="claimSlug" value="<%= slug %>" />
+        <% } else { %>
           <label class="mcp-submit-field">
-            <span>Slug <em>(the /mcp/… name)</em></span>
+            <span>Listing name in the address <em>(influzer.ai/mcp/<strong>this-part</strong>)</em></span>
             <input type="text" name="slug" id="claimSlug" required pattern="[a-z0-9-]+" value="<%= slug %>" />
           </label>
-          <% if (serverName) { %>
-            <p class="mcp-submit-lead">You are claiming <strong><%= serverName %></strong>.</p>
-          <% } %>
-          <label class="mcp-submit-field">
-            <span>You are the</span>
-            <select name="relationship" id="claimRelationship" required>
-              <option value="maintainer">Maintainer</option>
-              <option value="company">Company that runs it</option>
-              <option value="author">Author</option>
-            </select>
-          </label>
-          <label class="mcp-submit-field mcp-submit-field--wide">
-            <span>How you own it <em>(required)</em></span>
-            <textarea name="note" id="claimNote" required minlength="20" rows="4" placeholder="I run nanoparse.app and the GitHub repo nanoparse-dev/nanoparse-mcp."></textarea>
-          </label>
-          <label class="mcp-submit-field">
-            <span>Your GitHub username <em>(optional)</em></span>
-            <input type="text" name="githubLogin" id="claimGithub" maxlength="39" placeholder="nanoparse-dev" />
-          </label>
-          <p class="mcp-submit-lead">Signed in as <%= email %>. That address is the one we check. A Gmail or other public mailbox cannot match a site on its own — use <code>owners.json</code> or the one-time proof file instead.</p>
-        </fieldset>
+        <% } %>
+        <p class="mcp-submit-lead">We check <strong><%= email %></strong> first. If it is on the same domain as the server, you are done. If not, we show you one small file to publish on your site or in the GitHub repository.</p>
         <button type="submit" class="mcp-submit-btn" id="claimSubmit" <% if (!verified) { %>disabled<% } %>>Check ownership</button>
       </form>
 
-      <div id="claimResult" class="mcp-submit-status" role="status" hidden></div>
+      <div id="claimResult" class="mcp-submit-status" role="status" hidden data-email="<%= email %>"></div>
     </main>
 
+    <script nonce="<%= cspNonce %>" src="/js/mcp-owner-tools.js" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/mcp-claim.js" defer></script>
   </body>
 </html>

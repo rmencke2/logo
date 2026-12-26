@@ -59,8 +59,10 @@ async function main() {
   );
   assert.equal(merged.endpoint_status, 'ok');
 
-  const svg = listingHandshakeSvg({ live_status: 'live_ok' });
-  assert.match(svg, /live_ok/);
+  const today = new Date().toISOString();
+  const svg = listingHandshakeSvg({ live_status: 'live_ok', probed_at: today });
+  assert.match(svg, />working</);
+  assert.match(listingHandshakeSvg({ live_status: 'live_ok' }), />not checked</);
   assert.match(svg, /#4f46e5/);
   assert.equal(listingHandshakeSvg({ live_status: 'local_unprobed' }), '');
 
@@ -72,7 +74,8 @@ async function main() {
     tools: [{ name: 'a' }, { name: 'b' }],
   });
   assert.equal(attached.quality.live_status, 'live_ok');
-  assert.match(attached.quality.handshake_svg, /live_ok/);
+  // The check above is from October, so the badge must not call it working.
+  assert.match(attached.quality.handshake_svg, />not checked</);
 
   const refreshed = await refreshListingHandshake(
     attachQuality({
@@ -85,12 +88,12 @@ async function main() {
       ok: true,
       url: 'https://gated.example.com/mcp',
       live_status: 'auth_required',
-      probed_at: '2026-10-07T00:00:00.000Z',
+      probed_at: today,
       catalog: [],
     }),
   );
   assert.equal(refreshed.quality.live_status, 'auth_required');
-  assert.match(refreshed.quality.handshake_svg, /auth_required/);
+  assert.match(refreshed.quality.handshake_svg, />needs login</);
 
   clearHandshakeOverlay();
   let slowProbeStarted = false;

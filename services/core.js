@@ -65,6 +65,8 @@ async function initializeCore(app) {
         p.startsWith('/.well-known/') ||
         p.startsWith('/api/v1/install/') ||
         p.startsWith('/api/mcp/v1/install/') ||
+        // Has its own limit. GitHub loads every README badge from a few addresses.
+        /^\/api\/(mcp\/)?v1\/probe\/badge(\.svg)?$/.test(p) ||
         p.startsWith('/fonts/') ||
         p.startsWith('/generated_img/') ||
         p === '/favicon.svg' ||

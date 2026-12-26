@@ -48,7 +48,8 @@ function main() {
   assert.ok(remote.markdown.includes('Connect Influzer MCP Discovery'));
   assert.ok(remote.embed_html.includes('data-influzer-install="influzer-mcp-discovery"'));
   assert.ok(remote.badge_url.includes('/api/v1/probe/badge?slug=influzer-mcp-discovery'));
-  assert.ok(remote.badge_markdown.includes('MCP handshake'));
+  assert.ok(remote.badge_markdown.includes('MCP server status'));
+  assert.ok(remote.badge_markdown.endsWith('(https://www.influzer.ai/mcp/influzer-mcp-discovery?utm_source=readme-badge)'));
 
   const local = buildInstallSnippets({
     slug: 'github',

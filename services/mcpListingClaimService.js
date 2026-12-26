@@ -24,7 +24,7 @@ function manualApi() {
   return require('./mcpCatalogAdminService');
 }
 
-const CLAIMS_DIR = path.join(__dirname, '..', 'data', 'mcp-claims');
+const CLAIMS_DIR = process.env.MCP_CLAIMS_DIR || path.join(__dirname, '..', 'data', 'mcp-claims');
 const CLAIM_FILE = '.well-known/influzer-claim.txt';
 const OWNERS_FILE = '.well-known/owners.json';
 const MAX_NOTE = 2000;
@@ -322,8 +322,16 @@ async function collectEvidence(server, { email, code }, opts = {}) {
   };
 }
 
+/** What an approved owner is offered next. Null when the listing has no address to check. */
+function claimedBadge(claim) {
+  if (claim.status !== 'approved') return null;
+  const { listingBadge } = require('./mcpInstallSnippets');
+  return listingBadge(directoryApi().findMcpServerBySlug(claim.slug) || {});
+}
+
 function publicClaim(claim) {
   return {
+    badge: claimedBadge(claim),
     id: claim.id,
     slug: claim.slug,
     serverName: claim.serverName,
@@ -375,7 +383,7 @@ function validateClaimInput(body, user) {
   const slug = String(body?.slug || '')
     .trim()
     .toLowerCase();
-  const relationship = String(body?.relationship || '').trim().toLowerCase();
+  const relationship = String(body?.relationship || 'maintainer').trim().toLowerCase();
   const note = String(body?.note || '')
     .replace(/[\u0000-\u001F\u007F]/g, '')
     .trim()
@@ -389,9 +397,6 @@ function validateClaimInput(body, user) {
   }
   if (!RELATIONSHIPS.has(relationship)) {
     return { error: 'Say whether you are the maintainer, the company, or the author.' };
-  }
-  if (note.length < 20) {
-    return { error: 'Describe how you own this listing (at least 20 characters).' };
   }
   if (statedGithub && !/^[A-Za-z0-9-]{1,39}$/.test(statedGithub)) {
     return { error: 'GitHub username looks wrong.' };
@@ -419,8 +424,11 @@ async function createClaim(user, body, opts = {}) {
     err.status = 409;
     throw err;
   }
-  if (manual?.owner_user_id && Number(manual.owner_user_id) === Number(user.id)) {
-    const err = new Error('You already own this listing. Edit it from My listings.');
+  // An account that submitted a listing owns it without having proved anything. Let it
+  // claim, so it can verify and turn on alerts.
+  const { isVerifiedOwner } = require('./mcpOwnerAlertService');
+  if (isVerifiedOwner(user.id, server.slug, { manual })) {
+    const err = new Error('You already claimed this listing. Find it in My listings.');
     err.status = 409;
     throw err;
   }
@@ -582,7 +590,7 @@ function registerMcpClaimRoutes(app) {
   app.get('/mcp/claim', requireAuthPage, (req, res) => {
     res.render('mcp-claim', {
       pageTitle: 'Claim an MCP listing',
-      metaDescription: 'Claim a published Influzer MCP listing you maintain.',
+      metaDescription: 'Claim your MCP server listing on Influzer for free.',
       canonicalUrl: 'https://www.influzer.ai/mcp/claim',
       slug: '',
       serverName: '',
@@ -597,7 +605,7 @@ function registerMcpClaimRoutes(app) {
     const server = /^[a-z0-9-]{1,80}$/.test(slug) ? directoryApi().findMcpServerBySlug(slug) : null;
     res.render('mcp-claim', {
       pageTitle: server ? `Claim ${server.name}` : 'Claim an MCP listing',
-      metaDescription: 'Claim a published Influzer MCP listing you maintain.',
+      metaDescription: 'Claim your MCP server listing on Influzer for free.',
       canonicalUrl: `https://www.influzer.ai/mcp/claim/${encodeURIComponent(slug)}`,
       slug: server ? server.slug : '',
       serverName: server ? server.name : '',

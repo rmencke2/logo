@@ -465,6 +465,7 @@ async function initializeAdminService(app) {
 
   registerMcpCatalogAdminRoutes(app, requireAdmin);
   registerMcpClaimAdminRoutes(app, requireAdmin);
+  require('./mcpOwnerGrowthService').registerOwnerGrowthAdminRoutes(app, requireAdmin);
 
   const { initializeMcpListingTrafficService } = require('./mcpListingTrafficService');
   await initializeMcpListingTrafficService(app, requireAdmin);

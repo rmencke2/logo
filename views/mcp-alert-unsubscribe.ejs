@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Server alerts — Influzer.ai</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <%- include('partials/favicon-links') %>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/mcp-submit.css" />
+  </head>
+  <body>
+    <main class="mcp-submit-page">
+      <header class="mcp-submit-header">
+        <% if (state === 'confirm') { %>
+          <h1>Stop alerts for <%= name %>?</h1>
+          <p class="mcp-submit-lead">You will no longer get an email when this server stops responding.</p>
+          <form method="post" action="/mcp/alerts/unsubscribe?token=<%= token %>">
+            <button type="submit" class="mcp-submit-btn">Stop alerts</button>
+          </form>
+        <% } else if (state === 'done') { %>
+          <h1>Alerts are off</h1>
+          <p class="mcp-submit-lead">We will not email you about <%= name %> again. You can turn alerts back on in <a href="/mcp/my-listings">My listings</a>.</p>
+        <% } else { %>
+          <h1>This link does not work</h1>
+          <p class="mcp-submit-lead">Use the full link from your email, or turn alerts off in <a href="/mcp/my-listings">My listings</a>.</p>
+        <% } %>
+      </header>
+    </main>
+  </body>
+</html>

@@ -5,7 +5,11 @@
 const fs = require('fs');
 const path = require('path');
 const { requireAuth, requireAuthPage, requireVerified } = require('../auth');
+const { ensureCsrfToken } = require('../middleware/csrf');
 const { clientErrorMessage } = require('../utils/safeError');
+const { listingBadge } = require('./mcpInstallSnippets');
+const { listClaims } = require('./mcpListingClaimService');
+const { isVerifiedOwner, activeAlertSlugs } = require('./mcpOwnerAlertService');
 const { getMcpCategories, findMcpServerBySlug } = require('./mcpDirectoryService');
 const {
   findManualServer,
@@ -25,11 +29,15 @@ function readManualServers() {
 }
 
 function listOwnedPublishedListings(userId) {
+  const claims = listClaims();
   return readManualServers()
     .filter((s) => !s.hidden && s.owner_user_id === userId)
     .map((s) => {
       const live = findMcpServerBySlug(s.slug);
       return {
+        badge: listingBadge(live || {}),
+        verified: isVerifiedOwner(userId, s.slug, { claims, manual: s }),
+        claimUrl: `/mcp/claim/${s.slug}`,
         slug: s.slug,
         name: live?.name || s.name,
         category: live?.category || s.category || '',
@@ -91,6 +99,7 @@ function registerMcpOwnerRoutes(app) {
       pageTitle: 'My MCP Listings',
       metaDescription: 'View and edit MCP directory listings you submitted with your Influzer account.',
       canonicalUrl: 'https://www.influzer.ai/mcp/my-listings',
+      csrfToken: ensureCsrfToken(req) || '',
     });
   });
 
@@ -107,9 +116,11 @@ function registerMcpOwnerRoutes(app) {
     });
   });
 
-  app.get('/api/mcp/my-listings', requireAuth, (req, res) => {
+  app.get('/api/mcp/my-listings', requireAuth, async (req, res) => {
     try {
-      res.json({ listings: getOwnedListingsForUser(req.user.id) });
+      const alertsOn = await activeAlertSlugs(req.user.id);
+      const listings = getOwnedListingsForUser(req.user.id).map((row) => ({ ...row, alertsOn: alertsOn.has(row.slug) }));
+      res.json({ listings });
     } catch (err) {
       console.error('MCP my-listings error:', err);
       res.status(500).json({ error: 'Failed to load your listings' });

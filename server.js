@@ -84,6 +84,8 @@ app.use(startupGate.middleware);
 
     // 3d. MCP submission API (page route registered in staticService before /mcp/:slug)
     initializeMcpSubmissionService(app);
+    const ownerAlerts = require('./services/mcpOwnerAlertService');
+    ownerAlerts.registerMcpAlertRoutes(app);
     if (isEmailConfigured()) {
       if (isResendConfigured()) {
         console.log('✅ Email: Resend configured (newsletter + transactional)');
@@ -165,6 +167,7 @@ app.use(startupGate.middleware);
     startupGate.open();
     require('./services/staticService').warmHomeStats(); // in the background: it can take seconds
     console.log('✅ All services initialized');
+    ownerAlerts.startMcpOwnerAlerts();
     const { startWarmHandshakeProbe } = require('./services/mcpHandshakeOverlay');
     startWarmHandshakeProbe().catch((err) => {
       console.error('MCP warm handshake failed:', err.message || err);

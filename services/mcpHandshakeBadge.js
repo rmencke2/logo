@@ -1,19 +1,27 @@
 'use strict';
 
 /**
- * Shields-style handshake badge. Status colors are indigo / amber / gray.
+ * Shields-style status badge. Status colors are indigo / amber / gray.
  * Never green, never a SAFE label.
+ *
+ * A status is only shown when it comes from a recent check. This file applies
+ * that rule itself, so no caller can print "working" from an old or undated one.
  */
 
 const SITE_BASE = 'https://www.influzer.ai';
 
-const LEFT_LABEL = 'MCP handshake';
+const LEFT_LABEL = 'MCP server';
+/** Marks a visit that came from a README badge. The listing's canonical URL has no query. */
+const BADGE_UTM_SOURCE = 'readme-badge';
+/** Checks run daily. Two days leaves room for one late run. */
+const MAX_CHECK_AGE_MS = (Number(process.env.MCP_BADGE_MAX_AGE_HOURS) || 48) * 60 * 60 * 1000;
+const CLOCK_SKEW_MS = 5 * 60 * 1000;
 
 const STATUS_STYLE = {
-  live_ok: { right: 'live_ok', color: '#4f46e5' },
-  auth_required: { right: 'auth_required', color: '#d97706' },
-  unreachable: { right: 'unreachable', color: '#6b7280' },
-  not_probed: { right: 'not_probed', color: '#6b7280' },
+  live_ok: { right: 'working', color: '#4f46e5' },
+  auth_required: { right: 'needs login', color: '#d97706' },
+  unreachable: { right: 'not responding', color: '#6b7280' },
+  not_probed: { right: 'not checked', color: '#6b7280' },
 };
 
 const ERROR_STYLE = {
@@ -23,7 +31,7 @@ const ERROR_STYLE = {
   stdio_only: { right: 'stdio', color: '#6b7280' },
   not_found: { right: 'not found', color: '#6b7280' },
   rate_limited: { right: 'rate limited', color: '#4b5563' },
-  probe_failed: { right: 'unreachable', color: '#6b7280' },
+  probe_failed: { right: 'not checked', color: '#6b7280' },
 };
 
 function escapeXml(value) {
@@ -45,20 +53,51 @@ function textWidth(str) {
   return Math.ceil(w);
 }
 
-function resolveBadgeStyle({ liveStatus, errorCode } = {}) {
+/** Milliseconds of a usable check time, or null when it is missing, unreadable or in the future. */
+function checkTime(checkedAt, now = Date.now()) {
+  const at = checkedAt ? Date.parse(checkedAt) : NaN;
+  return Number.isFinite(at) && at <= now + CLOCK_SKEW_MS ? at : null;
+}
+
+function isRecentCheck(checkedAt, now = Date.now()) {
+  const at = checkTime(checkedAt, now);
+  return at !== null && now - at <= MAX_CHECK_AGE_MS;
+}
+
+function formatCheckDate(checkedAt, now = Date.now()) {
+  const at = checkTime(checkedAt, now);
+  if (at === null) return '';
+  return new Date(at).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function resolveBadgeStyle({ liveStatus, errorCode, checkedAt, now } = {}) {
   if (errorCode && ERROR_STYLE[errorCode]) return ERROR_STYLE[errorCode];
-  if (liveStatus && STATUS_STYLE[liveStatus]) return STATUS_STYLE[liveStatus];
-  return STATUS_STYLE.unreachable;
+  if (STATUS_STYLE[liveStatus] && isRecentCheck(checkedAt, now)) return STATUS_STYLE[liveStatus];
+  return STATUS_STYLE.not_probed;
+}
+
+function badgeText(opts = {}) {
+  const { right } = resolveBadgeStyle(opts);
+  if (opts.errorCode || opts.compact) return right;
+  const date = formatCheckDate(opts.checkedAt, opts.now);
+  if (!date) return right;
+  return right === STATUS_STYLE.not_probed.right ? `${right} since ${date}` : `${right} · ${date}`;
 }
 
 /**
- * @param {{ liveStatus?: string; errorCode?: string; leftLabel?: string }} [opts]
+ * @param {{ liveStatus?: string; checkedAt?: string; errorCode?: string; leftLabel?: string; compact?: boolean; now?: number }} [opts]
+ *   compact leaves the date out, for tables that show it in their own column.
  * @returns {string}
  */
 function buildHandshakeBadgeSvg(opts = {}) {
   const left = opts.leftLabel || LEFT_LABEL;
   const style = resolveBadgeStyle(opts);
-  const right = style.right;
+  const right = badgeText(opts);
   const leftInner = textWidth(left);
   const rightInner = textWidth(right);
   const leftW = leftInner + 12;
@@ -101,15 +140,28 @@ function badgeUrlForSlug(slug) {
 function badgeMarkdown({ badgeUrl, href }) {
   if (!badgeUrl) return null;
   const link = href || `${SITE_BASE}/mcp/probe`;
-  return `[![MCP handshake](${badgeUrl})](${link})`;
+  return `[![MCP server status](${badgeUrl})](${link})`;
+}
+
+/** Where a badge click lands: the server's own listing. */
+function badgeHrefForSlug(slug) {
+  if (!slug) return null;
+  return `${SITE_BASE}/mcp/${encodeURIComponent(slug)}?utm_source=${BADGE_UTM_SOURCE}`;
 }
 
 module.exports = {
   LEFT_LABEL,
+  BADGE_UTM_SOURCE,
+  MAX_CHECK_AGE_MS,
   STATUS_STYLE,
   ERROR_STYLE,
   buildHandshakeBadgeSvg,
   resolveBadgeStyle,
+  badgeText,
+  checkTime,
+  isRecentCheck,
+  formatCheckDate,
+  badgeHrefForSlug,
   badgeUrlForRemote,
   badgeUrlForSlug,
   badgeMarkdown,
