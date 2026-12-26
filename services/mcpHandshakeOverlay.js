@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { httpsRemoteUrl } = require('./mcpInstallSnippets');
 const { buildHandshakeBadgeSvg, checkTime } = require('./mcpHandshakeBadge');
-const { HISTORY_PATH, readHistory } = require('./mcpProbeHistory');
+const { samplesForSlug } = require('./mcpProbeHistory');
 const { resolveLiveStatus } = require('../scripts/utils/mcp-quality');
 const { endpointToLive } = require('./mcpHandshakeDiffService');
 
@@ -230,7 +230,8 @@ function rememberFromProbe(result, extraSlug) {
     url: result.url,
     slug: extraSlug,
     slugs: (result.catalog || []).map((hit) => hit.slug),
-    liveStatus: result.live_status,
+    // An unclear reply is not proof of an outage. Remembered as "no result", so pages do not ask again at once.
+    liveStatus: result.inconclusive ? 'not_probed' : result.live_status,
     probedAt: result.probed_at,
   });
 }
@@ -280,20 +281,6 @@ function handshakeClockStatus({ url, slug } = {}) {
   return null;
 }
 
-let historyCache = { mtime: -1, samples: {} };
-
-/** Newest stored check per server. Reads the file again only when it changed. */
-function latestHistorySample(slug) {
-  try {
-    const mtime = fs.statSync(HISTORY_PATH).mtimeMs;
-    if (mtime !== historyCache.mtime) historyCache = { mtime, samples: readHistory().samples || {} };
-  } catch {
-    return null;
-  }
-  const list = historyCache.samples[slug];
-  return Array.isArray(list) && list.length ? list[list.length - 1] : null;
-}
-
 /**
  * The most recent check of a server, from every place a result is stored.
  * Says when it happened and leaves "is that recent enough" to the badge.
@@ -318,7 +305,7 @@ function latestCheck({ url, slug, now = Date.now() } = {}) {
   for (const key of new Set([id, ...servers.map((server) => server.slug)].filter(Boolean))) {
     addRecord(bySlug.get(key));
     addRecord(loadSeed()[key]);
-    const sample = latestHistorySample(key);
+    const sample = samplesForSlug(key).at(-1);
     if (sample) add(sample.status, sample.at);
   }
   for (const { quality } of servers) {
@@ -335,7 +322,7 @@ function mergeHandshakeEntry(server, entry) {
     slug: server?.slug,
     url: httpsRemoteUrl(server),
   });
-  if (!overlay) return entry;
+  if (!overlay || overlay.live_status === 'not_probed') return entry;
   // A seed or warm record can be weeks old. A newer daily check wins over it.
   if (entry?.endpoint_status && (checkTime(entry.validated_at) || 0) > (checkTime(overlay.validated_at) || 0)) {
     return entry;
@@ -410,7 +397,8 @@ async function refreshListingHandshake(server, probeMcpUrl, opts = {}) {
   const cached = peekHandshake({ url, slug: server.slug });
   if (
     cached &&
-    (cached.endpoint_status === 'ok' ||
+    (cached.live_status === 'not_probed' ||
+      cached.endpoint_status === 'ok' ||
       cached.endpoint_status === 'auth_required' ||
       cached.endpoint_status === 'unreachable')
   ) {

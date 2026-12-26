@@ -414,6 +414,7 @@ tasks:
       Tested with made-up checks. No email was sent and no server owner was contacted.
       Alerts and badge dates depend on how often the live server receives new check results.
       An independent agent review found 7 issues. All were addressed; the fixes were tested but not reviewed again.
+      After merging main (decision 0014), live checks follow the same rule for unclear replies; that part was not reviewed either.
       Five related tests outside verify.sh failed before this change and still do: handshake-diff, scoreboard,
       warm-probe, and (without network only) probe and listing-copy.
       Not verified: real email delivery, the badge inside a real GitHub README, live checks from production.

@@ -203,6 +203,8 @@ async function testHeldAndRetried(owner) {
   await alerts.setAlert(owner.id, slug, true, new Date(START));
   check(24, 'unreachable');
   check(48, 'unreachable');
+  await runAt(49, { checkNow: async () => 'inconclusive' });
+  assert.deepEqual(sent, [], 'an unclear reply right before the email is not proof');
   await runAt(49);
   assert.deepEqual(sent, ['down']);
 

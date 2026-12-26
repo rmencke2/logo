@@ -162,7 +162,9 @@ function liveCheckForBadge(targetUrl, cacheKey, opts) {
   if (pending) return pending;
   pending = probeMcpUrl(targetUrl, opts)
     .then((result) => ({
-      svg: buildHandshakeBadgeSvg({ liveStatus: result.live_status, checkedAt: result.probed_at }),
+      svg: buildHandshakeBadgeSvg(result.inconclusive
+        ? { checkedAt: opts.lastCheckedAt }
+        : { liveStatus: result.live_status, checkedAt: result.probed_at }),
       status: 200,
     }))
     .catch((err) => {
@@ -216,7 +218,7 @@ async function svgForProbeUrl(targetUrl, opts = {}) {
       opts.budgetMs || BADGE_PROBE_BUDGET_MS,
     );
   });
-  const out = await Promise.race([liveCheckForBadge(targetUrl, cacheKey, opts), tooSlow]);
+  const out = await Promise.race([liveCheckForBadge(targetUrl, cacheKey, { ...opts, lastCheckedAt: check?.checkedAt }), tooSlow]);
   clearTimeout(timer);
   return out;
 }
@@ -275,6 +277,16 @@ function catalogHits(url) {
 }
 
 /**
+ * Same rule as the daily check (docs/decisions/0014): only no connection, a missing
+ * page or a server fault proves a server is down. A rate limit or a redirect does not.
+ */
+function provesDown(live, url) {
+  if (live.status === 'unreachable') return true;
+  const http = Number(live.httpStatus) || 0;
+  return http >= 500 || ((http === 404 || http === 410) && !/\/sse\/?$/i.test(url));
+}
+
+/**
  * @param {string} rawUrl
  * @param {{ fetchLiveMcpTools?: typeof fetchLiveMcpTools; timeoutMs?: number }} [opts]
  */
@@ -314,6 +326,7 @@ async function probeMcpUrl(rawUrl, opts = {}) {
 
   const tools = publicTools(live.tools || []);
   const liveStatus = LIVE_STATUS_FROM_PROBE[live.status] || 'unreachable';
+  const inconclusive = liveStatus === 'unreachable' && !provesDown(live, safe.href);
   const syntheticServer = {
     transport: 'http',
     tools,
@@ -336,7 +349,7 @@ async function probeMcpUrl(rawUrl, opts = {}) {
   try {
     const { appendProbeSamples } = require('./mcpProbeHistory');
     appendProbeSamples(
-      catalogHits(safe.href).map((hit) => ({
+      (inconclusive ? [] : catalogHits(safe.href)).map((hit) => ({
         slug: hit.slug,
         at: probedAt,
         status: quality.live_status,
@@ -353,6 +366,7 @@ async function probeMcpUrl(rawUrl, opts = {}) {
     url: safe.href,
     live_status: quality.live_status,
     live_status_label: quality.live_status_label,
+    ...(inconclusive ? { inconclusive: true } : {}),
     auth_gate: quality.auth_gate,
     auth_gate_label: quality.auth_gate_label,
     http_status: live.httpStatus || null,

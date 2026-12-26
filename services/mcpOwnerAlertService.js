@@ -268,7 +268,10 @@ function defaultDeps() {
     findManual: (slug) => require('./mcpCatalogAdminService').findManualServer(slug),
     findServer: (slug) => require('./mcpDirectoryService').findMcpServerBySlug(slug),
     getUser: async (id) => (await getDatabase()).getUserById(id),
-    checkNow: async (url) => (await require('./mcpProbeService').probeMcpUrl(url)).live_status,
+    checkNow: async (url) => {
+      const result = await require('./mcpProbeService').probeMcpUrl(url);
+      return result.inconclusive ? 'inconclusive' : result.live_status;
+    },
     emailReady: isEmailConfigured,
     sendEmail: sendMcpAlertEmail,
   };

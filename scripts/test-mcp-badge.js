@@ -25,6 +25,7 @@ const {
 } = require('../services/mcpHandshakeBadge');
 const {
   svgForProbeUrl,
+  probeMcpUrl,
   clearHandshakeBadgeCache,
   handleBadgeRequest,
   badgeRequestLimit,
@@ -145,6 +146,34 @@ function testScoreboardBadgeAges() {
   assert.equal(/working/.test(scoreboardRow({ slug: 'aging', name: 'Aging', quality }, 1).handshake_svg), false);
 }
 
+/** A rate limit or a redirect is an answer we cannot read, not an outage. */
+async function testUnclearReplyIsNotDown() {
+  const { getAllMcpServers } = require('../services/mcpDirectoryService');
+  const { httpsRemoteUrl } = require('../services/mcpInstallSnippets');
+  const { samplesForSlug } = require('../services/mcpProbeHistory');
+  const server = getAllMcpServers().find((row) => httpsRemoteUrl(row) && !/\/sse\/?$/.test(httpsRemoteUrl(row)));
+  const ask = async (live) => {
+    clearHandshakeOverlay();
+    clearHandshakeBadgeCache();
+    fs.writeFileSync(historyPath, '{"samples":{}}');
+    const opts = { fetchLiveMcpTools: async () => ({ tools: [], ...live }) };
+    // The image uses an unlisted address, because a listed one may have a stored check from today.
+    const out = await svgForProbeUrl('https://unclear.example.com/mcp', opts);
+    await probeMcpUrl(httpsRemoteUrl(server), opts);
+    return { svg: out.svg, samples: samplesForSlug(server.slug).length };
+  };
+  for (const httpStatus of [302, 400, 429]) {
+    const unclear = await ask({ status: 'error', httpStatus });
+    assert.match(unclear.svg, /not checked/, String(httpStatus));
+    assert.equal(unclear.samples, 0, 'and it never counts towards an outage');
+  }
+  for (const live of [{ status: 'unreachable' }, { status: 'error', httpStatus: 404 }, { status: 'error', httpStatus: 503 }]) {
+    const down = await ask(live);
+    assert.match(down.svg, /not responding/);
+    assert.equal(down.samples, 1);
+  }
+}
+
 async function testLiveCheckCap() {
   clearHandshakeOverlay();
   clearHandshakeBadgeCache();
@@ -191,6 +220,7 @@ async function main() {
   await testGoneHostname();
   testUrlAndSlugAgree();
   testScoreboardBadgeAges();
+  await testUnclearReplyIsNotDown();
   await testLiveCheckCap();
 
   const today = new Date().toISOString();
