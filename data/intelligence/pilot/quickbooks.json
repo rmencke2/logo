@@ -1,0 +1,355 @@
+{
+  "subject_type": "mcp_server",
+  "subject_id": "quickbooks",
+  "listing_slug": "quickbooks",
+  "protocol": "mcp",
+  "identity": {
+    "vendor": {
+      "id": "quickbooks",
+      "name": "QuickBooks Online",
+      "host": null
+    },
+    "product": {
+      "id": "quickbooks",
+      "name": "QuickBooks Online",
+      "protocol": "mcp"
+    },
+    "listing_slug": "quickbooks",
+    "official": true
+  },
+  "urls": [
+    {
+      "field": "docs_url",
+      "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "ok": true
+    },
+    {
+      "field": "github_url",
+      "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "ok": true
+    },
+    {
+      "field": "canonical_url",
+      "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "ok": true
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "retrieved_at": "2026-12-19T09:01:09.515Z",
+      "bytes": 200000,
+      "excerpt": "GitHub - intuit/quickbooks-online-mcp-server: The QuickBooks MCP Server lets AI assistants access QuickBooks data via a standard interface. It uses the Model Context Protocol to expose QBO features as callable tools, enabling developers to build AI apps that fetch real-time QBO data through MCP. · GitHub Skip to content Navigation Menu Sign in Products Platform GitHub Repository hosting, code review, and collaboration Copilot AI coding agent for tasks, projects, and automated work Build & Ship A"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "retrieved_at": "2026-12-19T09:01:09.541Z",
+      "bytes": 22441,
+      "excerpt": "# QuickBooks Online MCP Server\n\n<div align=\"center\">\n\n**A comprehensive Model Context Protocol (MCP) server for QuickBooks Online**\n\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)\n[![Tools](https://img.shields.io/badge/Tools-145-green.svg)](#available-tools)\n[![Entities](https://img.shields.io/badge/Entities-29-orange.svg)](#entities)\n[![Reports](https://img.shields.io/badge/Reports-11-purple.svg)](#reports)\n[![Coverage](https://img.shields.io/badge/Coverage-100%25"
+    }
+  ],
+  "claims": [
+    {
+      "id": "3f9037dc8aa5100a",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "operation",
+      "capability_ids": [
+        "retrieve_customers"
+      ],
+      "text": "list_customers: List QuickBooks Online customers",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "List QuickBooks Online customers",
+      "excerpt_hash": "19c32ee2df4798b96ccff730fb1ef5d5709dc36335c48fa8bb79c9c3a52881d6",
+      "retrieved_at": "2026-12-19T09:01:09.390Z",
+      "extraction_method": "catalog_tool_list",
+      "verification_method": "vendor_or_directory_declaration",
+      "verification_status": "vendor_declared",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 90,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "dedbb7bf9d4144fa",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "operation",
+      "capability_ids": [
+        "retrieve_sales_invoices"
+      ],
+      "text": "list_invoices: List invoices and AR balances",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "List invoices and AR balances",
+      "excerpt_hash": "9c94a886d31c8571bf779c38d767f8de0266970ceb27ddb321fcc8a9084224db",
+      "retrieved_at": "2026-12-19T09:01:09.390Z",
+      "extraction_method": "catalog_tool_list",
+      "verification_method": "vendor_or_directory_declaration",
+      "verification_status": "vendor_declared",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 90,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "918348d0df484b69",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "operation",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "text": "create_invoice: Create an invoice (disable writes until reviewed)",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "Create an invoice (disable writes until reviewed)",
+      "excerpt_hash": "83af734a006d46bd143632a527ad4e56834104f46e890ae2b34df4a78eafaa9c",
+      "retrieved_at": "2026-12-19T09:01:09.390Z",
+      "extraction_method": "catalog_tool_list",
+      "verification_method": "vendor_or_directory_declaration",
+      "verification_status": "vendor_declared",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 90,
+      "consequential": true,
+      "independent_verification": false
+    },
+    {
+      "id": "7d45fd573ca53997",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "operation",
+      "capability_ids": [
+        "run_accounting_report"
+      ],
+      "text": "run_report: Run a financial report (P&L, balance sheet, etc.)",
+      "source_url": "https://github.com/intuit/quickbooks-online-mcp-server",
+      "excerpt": "Run a financial report (P&L, balance sheet, etc.)",
+      "excerpt_hash": "c5e97b1f90dd195812fceef63d48ccae518fef3ae94f8e0508fe081b7ba2a6ed",
+      "retrieved_at": "2026-12-19T09:01:09.390Z",
+      "extraction_method": "catalog_tool_list",
+      "verification_method": "vendor_or_directory_declaration",
+      "verification_status": "vendor_declared",
+      "confidence": "low",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 90,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "3415f76a22826844",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "capability",
+      "capability_ids": [
+        "retrieve_supplier_bills"
+      ],
+      "text": "Documentation mentions retrieve supplier bills.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "th filters | </details> <details> <summary><strong>Bill & Vendor Tools</strong></summary> | Tool | Description | |------|-------------| | `create_bill` | Create a new bill | | `get_bill` | Get bill by ID | | `update_bill` | Update bill details | | `delete_bill` | Permanently delete a bill (requires confirmation code) | | `search_bills` | Search bills with filters",
+      "excerpt_hash": "59f40a0cb6326eb92a28ecdf47cf0c19b9f006dbbca8f9b1e865e03625053af6",
+      "retrieved_at": "2026-12-19T09:01:09.541Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "3981e41e99a10fcd",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "capability",
+      "capability_ids": [
+        "create_unpaid_supplier_bill"
+      ],
+      "text": "Documentation mentions create unpaid supplier bill.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "`search_payments` | Search payments with filters | </details> <details> <summary><strong>Bill & Vendor Tools</strong></summary> | Tool | Description | |------|-------------| | `create_bill` | Create a new bill | | `get_bill` | Get bill by ID | | `update_bill` | Update bill details | | `delete_bill` | Permanently delete a bill (requires confirmation code) | | `search",
+      "excerpt_hash": "b5e0cbbe0832fd52bfe958873a2b4826c1f67bb22fca1982d28be30bd633c788",
+      "retrieved_at": "2026-12-19T09:01:09.541Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": true,
+      "independent_verification": false
+    },
+    {
+      "id": "c477ea96635c5357",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "capability",
+      "capability_ids": [
+        "read_attachments"
+      ],
+      "text": "Documentation mentions read attachments.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "ription | |------|-------------| | `get_company_info` | Get company information | | `update_company_info` | Update company info | | `create_attachable` | Create an attachment | | `get_attachable` | Get attachment by ID | | `update_attachable` | Update attachment | | `delete_attachable` | Permanently delete an attachment (requires confirmation code) | | `search_attachables",
+      "excerpt_hash": "22a3308c1bb1cac3df9da1f0ece4ec5f47c15acfa06ddabf0ccce5ab74909b98",
+      "retrieved_at": "2026-12-19T09:01:09.541Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": false,
+      "independent_verification": false
+    },
+    {
+      "id": "c7f0c73b01271072",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "capability",
+      "capability_ids": [
+        "initiate_payment"
+      ],
+      "text": "Documentation mentions initiate payment.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "_vendor` | Update vendor fields (sparse; omitted fields are kept) | | `delete_vendor` | Mark a vendor inactive (reversible) | | `search_vendors` | Search vendors with filters | | `create_bill_payment` | Create a bill payment | | `get_bill_payment` | Get bill payment by ID | | `update_bill_payment` | Update bill payment fields (sparse; omitted fields are kept) | | `delete_bill_",
+      "excerpt_hash": "f912f774671a6fbb3eab9fcb156b2ee521545a0c49b5025f98111182214864c6",
+      "retrieved_at": "2026-12-19T09:01:09.541Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": true,
+      "independent_verification": false
+    },
+    {
+      "id": "35854192b889f798",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "capability",
+      "capability_ids": [
+        "update_record"
+      ],
+      "text": "Documentation mentions update record.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "ummary><strong>Invoice Tools</strong></summary> | Tool | Description | |------|-------------| | `create_invoice` | Create a new invoice | | `get_invoice` | Get invoice by ID | | `update_invoice` | Update invoice fields (sparse; omitted fields are kept) | | `delete_invoice` | Void an invoice (requires confirmation code) | | `search_invoices` | Search invoices with filters",
+      "excerpt_hash": "f980d7949e665955fcb8645920bbc64a20ed5175769f72cb993c59f3af6d7c6c",
+      "retrieved_at": "2026-12-19T09:01:09.541Z",
+      "extraction_method": "deterministic_phrase",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": true,
+      "independent_verification": false
+    },
+    {
+      "id": "33470029666ed3ac",
+      "subject_type": "mcp_server",
+      "subject_id": "quickbooks",
+      "kind": "operation",
+      "capability_ids": [
+        "create_sales_invoice"
+      ],
+      "text": "Documentation names the operation create_invoice.",
+      "source_url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/main/README.md",
+      "excerpt": "| | `search_customers` | Search customers with filters | </details> <details> <summary><strong>Invoice Tools</strong></summary> | Tool | Description | |------|-------------| | `create_invoice` | Create a new invoice | | `get_invoice` | Get invoice by ID | | `update_invoice` | Update invoice fields (sparse; omitted fields are kept) | | `delete_invoice` | Void an invoice",
+      "excerpt_hash": "f481bf650c870906d6d45d69136c64d395f49e15f5970059cdb54d8df5ba1d35",
+      "retrieved_at": "2026-12-19T09:01:09.541Z",
+      "extraction_method": "tool_name_on_page",
+      "verification_method": "documentation_fetch",
+      "verification_status": "documentation_supported",
+      "confidence": "medium",
+      "product": "QuickBooks Online",
+      "plan": null,
+      "version": null,
+      "geography": null,
+      "refresh_days": 30,
+      "consequential": true,
+      "independent_verification": false
+    }
+  ],
+  "conflicts": [
+    {
+      "capability_id": "retrieve_customers",
+      "reason": "The listing declares this operation, and fetched documentation did not repeat it.",
+      "status": "unverified"
+    },
+    {
+      "capability_id": "retrieve_sales_invoices",
+      "reason": "The listing declares this operation, and fetched documentation did not repeat it.",
+      "status": "unverified"
+    },
+    {
+      "capability_id": "run_accounting_report",
+      "reason": "The listing declares this operation, and fetched documentation did not repeat it.",
+      "status": "unverified"
+    }
+  ],
+  "reviews": [
+    {
+      "subject_id": "quickbooks",
+      "reason": "listing_docs_gap",
+      "detail": "The listing declares this operation, and fetched documentation did not repeat it.",
+      "capability_id": "retrieve_customers"
+    },
+    {
+      "subject_id": "quickbooks",
+      "reason": "listing_docs_gap",
+      "detail": "The listing declares this operation, and fetched documentation did not repeat it.",
+      "capability_id": "retrieve_sales_invoices"
+    },
+    {
+      "subject_id": "quickbooks",
+      "reason": "listing_docs_gap",
+      "detail": "The listing declares this operation, and fetched documentation did not repeat it.",
+      "capability_id": "run_accounting_report"
+    }
+  ],
+  "pricing_status": "unknown",
+  "fetch_failures": [
+    {
+      "url": "https://raw.githubusercontent.com/intuit/quickbooks-online-mcp-server/master/README.md",
+      "reason": "duplicate_content"
+    }
+  ],
+  "extraction_method": "deterministic",
+  "model_cost_usd": 0,
+  "latency_ms": 161,
+  "freshness_days": 30,
+  "version": 1,
+  "supersedes": null,
+  "stored_at": "2026-12-19T09:01:09.552Z",
+  "id": "mcp_server:quickbooks:v1"
+}

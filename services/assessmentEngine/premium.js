@@ -15,6 +15,7 @@ const { reconcileRecommendation, alignNarrative, narrativeConflicts, explainReco
 const { reviewRecommendations, applyAdvisory } = require('./advisoryReview');
 const { writeCheckpoint, readCheckpoint, reusable, hash } = require('./checkpoints');
 const { loadResearchFixture } = require('./researchFixture');
+const { lookupStoredIntelligence, mergeResearch, needsLiveResearch } = require('../intelligence/lookup');
 
 const INPUT_ALLOWANCE_USD = 0.25;
 
@@ -663,10 +664,14 @@ async function runPremiumAssessment(input, options = {}) {
         .filter(Boolean);
       const startedResearch = Date.now();
       try {
-        report.external_research = await investigatePriority(targets, report.profile, {
-          search: options.vendorSearch,
-          fetchPage: options.vendorFetch,
-        });
+        const stored = lookupStoredIntelligence(report.profile, targets);
+        const live = needsLiveResearch(stored)
+          ? await investigatePriority(targets, report.profile, {
+            search: options.vendorSearch,
+            fetchPage: options.vendorFetch,
+          })
+          : [];
+        report.external_research = mergeResearch(stored, live);
         const outcomes = report.external_research.flatMap((bundle) => bundle.outcomes || []);
         manifest.research_actions.push({
           action: 'external_research',

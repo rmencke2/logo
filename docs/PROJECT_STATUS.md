@@ -1,20 +1,18 @@
 # Project status
 
-Updated: 19 Dec 2026 (Europe/Rome). Primary handoff: `docs/assessment/PHASE_5A_HANDOFF.md`.
+Updated: 19 Dec 2026 (Europe/Rome). Phase 5A results: `docs/assessment/PHASE_5A_RESULTS.md`.
 
 ## Current milestone
 
-The premium assessment engine can generate a live Harbor Ledger report. No generated Harbor report has passed the 85/100 gate. The best rejected score is 77/100, from the Phase 4B fixture experiment. Phase 5A has not been started.
+Phase 5A built a bounded intelligence foundation: a versioned claim store, a deterministic enrichment pipeline, a 25-listing catalog pilot, and capability matching for Harbor Ledger, Northline Goods, and Fieldnote. No generated Harbor report has passed the 85/100 gate. The best rejected score remains 77/100. Phase 5A is in review, not done.
 
 Catalog seed, deterministic assessment, and test-mode entitlement remain behind `COMMERCIAL_ASSESSMENTS`, default off. `LIVE_BILLING` is off. Nothing in this status authorizes a deploy.
 
 ## Current branch
 
-- Branch: `cursor/intelligence-experiment-aee2`
-- Phase 4B code commit: `5b7a15cdb6368d979409b9a1e767d07cd5bf87b3`
-- Pull request: https://github.com/rmencke2/logo/pull/254
-- Base: `cursor/commercial-advisory-aee2` (PR #250)
-- Recommended Phase 5A base: fetch this branch and start from its tip, not from `main`
+- Phase 5A branch: `cursor/phase-5a-intelligence-34b4`
+- Base: `origin/main` at `3e389a6`, which already contains the merged assessment stack
+- The 19 Dec handoff still named `cursor/intelligence-experiment-aee2`. That branch was later merged to `main`.
 
 ## Last verified environment
 
@@ -47,11 +45,18 @@ All of these reports are rejected internal QA. `independent` is false.
 - Vendor help-center `/articles/` pages can count as capability evidence. Other `/articles/` paths remain roundups.
 - Native verification, assessment harness, and fixture tests.
 
-## Proposed, not implemented
+## Implemented in Phase 5A
 
-- Submission enrichment and a reusable vendor-intelligence store.
-- Assessment lookup of stored intelligence before external search.
-- Bounded catalog backfill.
+- Versioned JSON intelligence store and deterministic enrichment.
+- Submission enqueue that does not block acceptance.
+- Bounded 25-listing catalog pilot and inspectable records.
+- Business library, implementation patterns, and cross-business matching matrices.
+- Live assessment research can read stored intelligence before external search.
+
+## Still not done
+
+- Independent human review of the pilot claims.
+- Unrestricted catalog backfill.
 - A publishable Harbor report, and later Northline Goods and Fieldnote assessments.
 
 ## Decisions
@@ -70,7 +75,7 @@ All of these reports are rejected internal QA. `independent` is false.
 
 ## Next task
 
-Phase 5A is defined in `docs/assessment/PHASE_5A_HANDOFF.md`. Do not start it by rewriting the assessment engine. Do not deploy. Do not set `LIVE_BILLING`.
+Owner review of `docs/assessment/PHASE_5A_RESULTS.md`. Do not deploy. Do not set `LIVE_BILLING`. Do not start an unrestricted backfill.
 
 ## Checks
 
