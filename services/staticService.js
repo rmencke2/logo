@@ -1475,6 +1475,8 @@ ${itemsXml}
     return res.send(zip.buffer);
   });
 
+  // A redirect keeps the query, so a badge click is still counted.
+  const queryOf = (req) => (req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '');
   app.get('/mcp/:slug', async (req, res) => {
     const bot = isSearchEngineBot(req.get('user-agent'));
     // Bots get cacheable HTML without waiting on live handshake probes (GSC 5xx / crawl budget).
@@ -1483,8 +1485,9 @@ ${itemsXml}
       bot ? 'public, max-age=900' : 'no-cache, no-store, must-revalidate',
     );
     const alias = mcpSlugAlias(req.params.slug);
-    if (alias) {
-      return res.redirect(301, `/mcp/${alias}`);
+    // A listing can be renamed to one of these. Then the slug it is sent to leads back here.
+    if (alias && findMcpServerBySlug(alias)?.slug !== req.params.slug.trim().toLowerCase()) {
+      return res.redirect(301, `/mcp/${alias}${queryOf(req)}`);
     }
     if (isReservedMcpPath(req.params.slug)) {
       return res.status(404).render('404', { title: 'Page Not Found' });
@@ -1493,6 +1496,9 @@ ${itemsXml}
     const assetVersion = getHomeAssetVersion();
     if (!catalogServer) {
       return renderMissingMcpListing(req, res, assetVersion);
+    }
+    if (catalogServer.slug.toLowerCase() !== req.params.slug.trim().toLowerCase()) {
+      return res.redirect(301, `/mcp/${encodeURIComponent(catalogServer.slug)}${queryOf(req)}`);
     }
     recordBadgeClick(req, catalogServer.slug);
     const thinListing = !isSitemapEligibleMcpServer(catalogServer.slug);

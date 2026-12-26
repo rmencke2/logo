@@ -38,6 +38,16 @@ const committedSlugs = new Set(committed.servers.map((s) => s.slug).filter(Boole
 const restored = [];
 const ownersKept = [];
 const skipped = [];
+const slugsKept = [];
+const restoredRows = [];
+const same = (a, b, field) => String(a[field] || '').trim().toLowerCase() === String(b[field] || '').trim().toLowerCase();
+// Old slug names of the listings on the server. A hidden row under one of them means "renamed".
+const oldSlugs = new Set(
+  preserved.servers
+    .filter((s) => s?.slug && !s.hidden && !blocked.has(String(s.slug).trim().toLowerCase()))
+    .flatMap((s) => (Array.isArray(s.previous_slugs) ? s.previous_slugs : []))
+    .map((old) => old.slug),
+);
 
 for (const server of preserved.servers) {
   if (!server?.slug) continue;
@@ -46,10 +56,29 @@ for (const server of preserved.servers) {
     continue;
   }
   if (!committedSlugs.has(server.slug)) {
-    committed.servers.unshift(server);
+    restoredRows.push(server);
     committedSlugs.add(server.slug);
     restored.push(server.slug);
     continue;
+  }
+  const index = committed.servers.findIndex((item) => item.slug === server.slug);
+  if (oldSlugs.has(server.slug)) {
+    // Renamed on the server, so the row in git is the listing under its old name. The server has a
+    // hidden row there now, or another listing that got the free name.
+    const row = committed.servers[index];
+    if (server.hidden ? !row.hidden : !same(row, server, 'github_url') || !same(row, server, 'mcp_endpoint')) {
+      committed.servers[index] = server;
+      slugsKept.push(server.slug);
+      continue;
+    }
+    if (server.hidden) continue;
+  }
+  const previous = Array.isArray(server.previous_slugs) ? server.previous_slugs : [];
+  const known = committed.servers[index].previous_slugs || [];
+  const missing = previous.filter((old) => !known.some((entry) => entry.slug === old.slug));
+  if (missing.length) {
+    committed.servers[index].previous_slugs = [...known, ...missing];
+    slugsKept.push(server.slug);
   }
   // A claim sets owner_user_id on a listing that already exists in git.
   // Keep that owner across reset --hard. Do not copy the rest of the row:
@@ -63,10 +92,16 @@ for (const server of preserved.servers) {
   }
 }
 
-if (restored.length || ownersKept.length) {
+// Together, so the order on the server stays the same.
+committed.servers.unshift(...restoredRows);
+
+if (restored.length || ownersKept.length || slugsKept.length) {
   fs.writeFileSync(MANUAL_PATH, `${JSON.stringify(committed, null, 2)}\n`, 'utf8');
   if (restored.length) {
     console.log(`Restored ${restored.length} local-only MCP manual listing(s): ${restored.join(', ')}`);
+  }
+  if (slugsKept.length) {
+    console.log(`Kept old addresses for ${slugsKept.length} listing(s): ${slugsKept.join(', ')}`);
   }
   if (ownersKept.length) {
     console.log(`Kept owner on ${ownersKept.length} listing(s): ${ownersKept.join(', ')}`);

@@ -143,15 +143,22 @@ function saveState(db, id, state) {
   );
 }
 
+/** The listing that a slug leads to today: a stored slug can be from before a rename or a merge. */
+function currentSlug(slug) {
+  return require('./mcpDirectoryService').findMcpServerBySlug(slug)?.slug || slug;
+}
+
 /**
  * Owner of the listing now, with an approved claim behind it. A listing that was
  * only submitted from an account has an owner too, but nobody proved anything.
+ * The claim can be under an older slug of the same listing.
  */
-function isVerifiedOwner(userId, slug, { claims, manual } = {}) {
+function isVerifiedOwner(userId, slug, { claims, manual, resolve = currentSlug } = {}) {
   const row = manual !== undefined ? manual : require('./mcpCatalogAdminService').findManualServer(slug);
   if (!row || row.hidden || Number(row.owner_user_id) !== Number(userId)) return false;
   return (claims || require('./mcpListingClaimService').listClaims()).some(
-    (claim) => claim.status === 'approved' && claim.slug === slug && Number(claim.userId) === Number(userId),
+    (claim) => claim.status === 'approved' && Number(claim.userId) === Number(userId)
+      && (claim.slug === slug || row.previous_slugs?.some((old) => old.slug === claim.slug) || resolve(claim.slug) === slug),
   );
 }
 
@@ -162,10 +169,17 @@ function canReceiveEmail(user) {
 async function setAlert(userId, slug, enabled, now = new Date()) {
   const db = await alertDb();
   const at = now.toISOString();
+  // Sign-ups under older slugs of this listing count as this one, so there is one email per outage.
+  const listing = currentSlug(slug);
+  const active = (await all(db, 'SELECT id, slug FROM mcp_alert_subscriptions WHERE user_id = ? AND active = 1', [userId]))
+    .filter((sub) => sub.slug === slug || currentSlug(sub.slug) === listing);
   if (!enabled) {
-    await run(db, 'UPDATE mcp_alert_subscriptions SET active = 0, updated_at = ? WHERE user_id = ? AND slug = ?', [at, userId, slug]);
+    for (const sub of active) {
+      await run(db, 'UPDATE mcp_alert_subscriptions SET active = 0, updated_at = ? WHERE id = ?', [at, sub.id]);
+    }
     return { enabled: false };
   }
+  if (active.length) return { enabled: true };
   // Turning alerts on starts from a clean slate: earlier failures are not news to the owner.
   // Doing it twice changes nothing, so a double click cannot reset a running outage.
   await run(
@@ -185,7 +199,7 @@ async function setAlert(userId, slug, enabled, now = new Date()) {
 async function activeAlertSlugs(userId) {
   const db = await alertDb();
   const rows = await all(db, 'SELECT slug FROM mcp_alert_subscriptions WHERE user_id = ? AND active = 1', [userId]);
-  return new Set(rows.map((row) => row.slug));
+  return new Set(rows.flatMap((row) => [row.slug, currentSlug(row.slug)]));
 }
 
 async function countAlertSignups() {
@@ -284,11 +298,20 @@ async function processOne(db, sub, deps, shared) {
   const allowed =
     server
     && canReceiveEmail(user)
-    && isVerifiedOwner(sub.user_id, sub.slug, { claims: shared.claims, manual: deps.findManual(sub.slug) });
+    && isVerifiedOwner(sub.user_id, server.slug, {
+      claims: shared.claims,
+      manual: deps.findManual(server.slug),
+      resolve: (slug) => deps.findServer(slug)?.slug,
+    });
   // Not the owner right now. Leave the choice stored: a deploy can hide a listing for a moment.
   if (!allowed) return null;
+  // Two sign-ups can lead to one listing after a merge. One email is enough.
+  const listing = `${sub.user_id} ${server.slug || sub.slug}`;
+  if (shared.done.has(listing)) return null;
+  shared.done.add(listing);
 
-  let state = advance(sub, shared.samples[sub.slug], now);
+  // Checks are stored under the current slug, which can differ after a rename or a merge.
+  let state = advance(sub, shared.samples[server.slug || sub.slug], now);
   await saveState(db, sub.id, state);
 
   const down = state.outage_at && !state.outage_emailed;
@@ -365,7 +388,7 @@ async function processAlerts(overrides = {}) {
     const subs = await all(db, 'SELECT * FROM mcp_alert_subscriptions WHERE active = 1 ORDER BY id');
     const sent = [];
     if (!subs.length) return { skipped: false, sent };
-    const shared = { samples: deps.samplesBySlug(), claims: deps.claims() };
+    const shared = { samples: deps.samplesBySlug(), claims: deps.claims(), done: new Set() };
     for (const sub of subs) {
       try {
         const result = await processOne(db, sub, deps, shared);
@@ -398,7 +421,7 @@ function registerMcpAlertRoutes(app) {
 
   app.post('/api/mcp/alerts/:slug', requireAuth, requireVerified, requireCsrfToken, async (req, res) => {
     try {
-      const slug = String(req.params.slug || '').toLowerCase();
+      const slug = currentSlug(String(req.params.slug || '').toLowerCase());
       if (typeof req.body?.enabled !== 'boolean') return res.status(400).json({ error: 'Say whether alerts are on or off.' });
       // Turning alerts off must always work, also after losing the listing.
       if (req.body.enabled) {

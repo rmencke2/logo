@@ -12,6 +12,8 @@ const {
   getAllMcpServers,
   findMcpServerBySlug,
   isInTop100,
+  getOldSlugs,
+  describeOldSlug,
 } = require('./mcpDirectoryService');
 const { sendMcpApprovalEmail, sendMcpFeedbackEmail } = require('../emailService');
 const {
@@ -348,32 +350,51 @@ function searchCatalogServers(query, limit = 50) {
   }));
 }
 
-function updateCatalogServer(originalSlug, body = {}) {
-  const existing = findMcpServerBySlug(originalSlug);
+/** Every slug that leads to a listing, with what is needed to recognize the registry's row for it. */
+function collectOldSlugs(slug, newSlug = slug) {
+  const known = findManualServer(slug)?.previous_slugs || [];
+  const listing = findMcpServerBySlug(slug);
+  const add = getOldSlugs(slug).filter((old) => !known.some((entry) => entry.slug === old));
+  if (newSlug !== slug) add.push(slug);
+  return [...known, ...add.map((old) => describeOldSlug(old, listing))].filter((entry) => entry.slug !== newSlug);
+}
+
+function updateCatalogServer(requestedSlug, body = {}) {
+  const existing = findMcpServerBySlug(requestedSlug);
   if (!existing) throw new Error('Server not found in catalog');
+  // The request can use an old slug that leads to this listing.
+  const originalSlug = existing.slug;
 
   const server = editBodyToManualServer(body);
   validateManualServer(server);
 
   const newSlug = server.slug;
+  const manualRow = findManualServer(originalSlug);
+  // Written down before the edit: with a new address, nothing else would show the connection.
+  const previousSlugs = collectOldSlugs(originalSlug, newSlug);
+  if (previousSlugs.length) server.previous_slugs = previousSlugs;
+
   if (newSlug !== originalSlug) {
-    if (isSlugTaken(newSlug)) {
+    // Its own old slug is free to use again, unless a row that this listing replaced is stored there.
+    const stored = findManualServer(newSlug);
+    const ownOldSlug = findMcpServerBySlug(newSlug)?.slug === originalSlug && (!stored || stored.hidden);
+    if (isSlugTaken(newSlug) && !ownOldSlug) {
       throw new Error('Another server already uses that slug');
     }
+    if (manualRow?.owner_user_id && !server.owner_user_id) server.owner_user_id = manualRow.owner_user_id;
     reclaimHiddenSlug(newSlug);
-    if (findManualServer(originalSlug)) {
-      removeManualServerBySlug(originalSlug);
-    } else {
-      upsertManualServer({
-        slug: originalSlug,
-        hidden: true,
-        name: existing.name,
-        category: existing.category || 'Dev Tools',
-        description: existing.description || '',
-        transport: 'unknown',
-        tools: [],
-      });
-    }
+    // A hidden row stays under the old slug. It keeps the registry's copy away, and tells a
+    // deploy that the row in git was renamed on the server.
+    removeManualServerBySlug(originalSlug);
+    upsertManualServer({
+      slug: originalSlug,
+      hidden: true,
+      name: existing.name,
+      category: existing.category || 'Dev Tools',
+      description: existing.description || '',
+      transport: 'unknown',
+      tools: [],
+    });
     renamePinnedSlug(originalSlug, newSlug);
   }
 
@@ -432,6 +453,9 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
   });
 
   upsertManualServer(server);
+  // Written down, because the registry can drop the older row that shows the connection.
+  const previousSlugs = collectOldSlugs(server.slug);
+  if (previousSlugs.length) upsertManualServer({ slug: server.slug, previous_slugs: previousSlugs });
   syncTop100Pin(server.slug, Boolean(body.pinToTop100));
 
   const pageUrl = `/mcp/${server.slug}`;

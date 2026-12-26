@@ -10,7 +10,7 @@ const { clientErrorMessage } = require('../utils/safeError');
 const { listingBadge } = require('./mcpInstallSnippets');
 const { listClaims } = require('./mcpListingClaimService');
 const { isVerifiedOwner, activeAlertSlugs } = require('./mcpOwnerAlertService');
-const { getMcpCategories, findMcpServerBySlug } = require('./mcpDirectoryService');
+const { getMcpCategories, findMcpServerBySlug, getAllMcpServers, listingAddress } = require('./mcpDirectoryService');
 const {
   findManualServer,
   catalogServerToEditPayload,
@@ -36,7 +36,8 @@ function listOwnedPublishedListings(userId) {
       const live = findMcpServerBySlug(s.slug);
       return {
         badge: listingBadge(live || {}),
-        verified: isVerifiedOwner(userId, s.slug, { claims, manual: s }),
+        // Another listing can have taken this one's place, so ask about the one people see.
+        verified: isVerifiedOwner(userId, live?.slug || s.slug, { claims }),
         claimUrl: `/mcp/claim/${s.slug}`,
         slug: s.slug,
         name: live?.name || s.name,
@@ -86,8 +87,33 @@ function assertUserOwnsListing(userId, slug) {
   }
 }
 
+const repositoryKey = (url) => String(url || '').trim().toLowerCase();
+
+/**
+ * A listing takes the place of others with the same repository and address. So an owner cannot
+ * switch to a repository in use, or to the address of another listing in their own repository.
+ */
+function assertTakesNoOtherListing(listing, body) {
+  const edited = editBodyToManualServer(body);
+  // Saving keeps the stored value when a field is empty.
+  const repository = repositoryKey(edited.github_url || listing.github_url);
+  if (!repository) return;
+  const address = listingAddress(edited) || listingAddress(listing);
+  const newRepository = repository !== repositoryKey(listing.github_url);
+  const newAddress = address !== listingAddress(listing);
+  if (!newRepository && !newAddress) return;
+  const taken = getAllMcpServers().some((s) => s.slug !== listing.slug
+    && repositoryKey(s.github_url) === repository
+    && (newRepository || listingAddress(s) === address));
+  if (taken) throw new Error('Another listing already uses that repository or address. Email us if it is yours.');
+}
+
 function updateOwnedListing(userId, slug, body = {}) {
   assertUserOwnsListing(userId, slug);
+  // The slug can lead to a listing that took this one's place. That one may belong to somebody else.
+  const current = findMcpServerBySlug(slug);
+  if (current && current.slug !== slug) assertUserOwnsListing(userId, current.slug);
+  assertTakesNoOtherListing(current || findManualServer(slug), body);
   const { pinToTop100: _ignored, ...safeBody } = body;
   // Owners cannot set their own star count.
   return updateCatalogServer(slug, { ...safeBody, stars: findManualServer(slug).stars || 0 });
