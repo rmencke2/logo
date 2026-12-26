@@ -199,15 +199,11 @@ function scoreToolDescriptionUsability(tools) {
       .replace(/\s+/g, ' ')
       .trim();
 
-  const tokenSet = (desc) => {
-    const tokens = normalizeDesc(desc)
-      .split(' ')
-      .filter((t) => t.length >= 3);
-    return new Set(tokens);
-  };
-
+  const SAME_WORDS = 0.85;
   const jaccard = (a, b) => {
     if (!a.size || !b.size) return 0;
+    // The overlap can never be larger than the size ratio, so most pairs need no counting.
+    if (Math.min(a.size, b.size) / Math.max(a.size, b.size) < SAME_WORDS) return 0;
     let inter = 0;
     for (const t of a) if (b.has(t)) inter += 1;
     const union = a.size + b.size - inter;
@@ -215,25 +211,28 @@ function scoreToolDescriptionUsability(tools) {
   };
 
   let nearIdenticalPairs = 0;
+  // Prepared once per description: this runs for every server at startup, over every pair of its tools.
   const nonempty = descriptions
-    .map((d, i) => ({ i, raw: d, norm: normalizeDesc(d) }))
-    .filter((d) => d.norm.length >= 12);
+    .map(normalizeDesc)
+    .filter((norm) => norm.length >= 12)
+    .map((norm) => ({
+      norm,
+      prefix: norm.slice(0, 80),
+      tokens: new Set(norm.split(' ').filter((t) => t.length >= 3)),
+    }));
   for (let i = 0; i < nonempty.length; i += 1) {
     const left = nonempty[i];
-    const leftTokens = tokenSet(left.raw);
-    const leftPrefix = left.norm.slice(0, 80);
     for (let j = i + 1; j < nonempty.length; j += 1) {
       const right = nonempty[j];
       if (left.norm === right.norm) {
         nearIdenticalPairs += 1;
         continue;
       }
-      const rightPrefix = right.norm.slice(0, 80);
-      if (leftPrefix && leftPrefix === rightPrefix) {
+      if (left.prefix === right.prefix) {
         nearIdenticalPairs += 1;
         continue;
       }
-      if (jaccard(leftTokens, tokenSet(right.raw)) >= 0.85) {
+      if (jaccard(left.tokens, right.tokens) >= SAME_WORDS) {
         nearIdenticalPairs += 1;
       }
     }

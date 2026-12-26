@@ -237,7 +237,9 @@ pm2 save
 if [[ "${SERVER_MODE}" == 1 ]]; then
   echo "==> Post-deploy health check"
   health_ok=0
-  for _ in 1 2 3 4 5 6; do
+  # Loading the catalog can keep a small server busy for a while after a restart.
+  health_deadline=$((SECONDS + 90))
+  while (( SECONDS < health_deadline )); do
     code="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 3 --max-time 5 \
       "http://127.0.0.1:${PORT:-4000}/healthz" 2>/dev/null || echo 000)"
     if [[ "${code}" == "200" ]]; then
