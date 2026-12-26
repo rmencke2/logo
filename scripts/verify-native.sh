@@ -37,6 +37,7 @@ node scripts/test-mcp-listing-claims.js
 
 echo "== status badge =="
 node scripts/test-mcp-badge.js
+node scripts/test-mcp-badge-page.js
 
 echo "== listing owner alerts =="
 node scripts/test-mcp-owner-alerts.js

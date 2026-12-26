@@ -343,6 +343,7 @@ const RESERVED_MCP_PATHS = new Set([
   'topics',
   'discovery',
   'probe',
+  'badge',
   'check',
   'install',
   'skill',

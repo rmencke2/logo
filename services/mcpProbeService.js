@@ -21,6 +21,7 @@ const { findMcpServersByEndpoint, findMcpServerBySlug } = require('./mcpDirector
 const { httpsRemoteUrl } = require('./mcpInstallSnippets');
 const { clientErrorMessage } = require('../utils/safeError');
 const { buildHandshakeBadgeSvg, isRecentCheck } = require('./mcpHandshakeBadge');
+const { registerMcpBadgeRoutes } = require('./mcpBadgeFinder');
 const { recordBadgeView } = require('./mcpOwnerGrowthService');
 const { rememberFromProbe, latestCheck } = require('./mcpHandshakeOverlay');
 
@@ -431,6 +432,7 @@ async function handleProbeRequest(req, res) {
 }
 
 function registerMcpProbeRoutes(app) {
+  registerMcpBadgeRoutes(app, { assetVersion: getProbeAssetVersion });
   app.get('/mcp/probe', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.render('mcp-probe', {

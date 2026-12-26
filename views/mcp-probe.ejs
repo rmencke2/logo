@@ -73,7 +73,7 @@
 test "$STATUS" != "unreachable"</code></pre>
 
       <h2 class="setup-prompts__title">README badge</h2>
-      <p class="setup-note">Shows our latest check and its date: working, needs login, not responding or not checked. A check older than two days shows as not checked. The badge says whether the server answered, not whether it is safe. Listings without a public HTTPS address have no badge. Copy the Markdown for your server from its listing page.</p>
+      <p class="setup-note">Shows our latest check and its date: working, needs login, not responding or not checked. A check older than two days shows as not checked. The badge says whether the server answered, not whether it is safe. Listings without a public HTTPS address have no badge. <a href="/mcp/badge">Find the badge for your server</a>.</p>
       <p class="setup-note"><img alt="MCP server status" src="/api/v1/probe/badge?slug=influzer-mcp-discovery&amp;preview=1" height="20" /></p>
       <pre class="setup-code"><code>[![MCP server status](<%= endpoint %>/badge?slug=influzer-mcp-discovery)](https://www.influzer.ai/mcp/influzer-mcp-discovery?utm_source=readme-badge)</code></pre>
       <pre class="setup-code"><code>curl -sS "<%= endpoint %>/badge?slug=influzer-mcp-discovery"</code></pre>
