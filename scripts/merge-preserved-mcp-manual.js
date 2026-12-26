@@ -104,8 +104,10 @@ for (const server of preserved.servers) {
   }
   if (!server.hidden && !committed.servers[index].hidden) {
     const row = committed.servers[index];
+    const git = { ...row };
     if (mergeAddress(row, server)) changed = true;
-    const fields = mergeEdits(row, server, { gitAddressWins: addressOf(row) !== addressOf(server) });
+    if (git.edited) changed = true;
+    const fields = mergeEdits(row, server, { git, gitAddressWins: addressOf(row) !== addressOf(server) });
     if (fields.length) editsKept.push(`${server.slug} (${fields.join(', ')})`);
   }
   const previous = Array.isArray(server.previous_slugs) ? server.previous_slugs : [];

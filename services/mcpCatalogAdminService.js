@@ -421,8 +421,8 @@ function updateCatalogServer(requestedSlug, body = {}) {
   }
 
   upsertManualServer(server);
-  // A renamed listing is no longer in git under its slug, so a deploy keeps that row as it is.
-  if (manualRow && newSlug === originalSlug) {
+  // Also after a rename: the listing can get its old slug back, or git can take over the new one.
+  if (manualRow) {
     const edited = noteEdits(manualRow, findManualServer(newSlug));
     if (edited || manualRow.edited) upsertManualServer({ slug: newSlug, edited });
   }

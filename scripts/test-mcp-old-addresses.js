@@ -470,6 +470,48 @@ function testDeployKeepsEdits(run) {
   save({ description: inGit.description });
   assert.equal(now().edited, null, 'changed back');
 
+  start();
+  save({ official: true });
+  run([inGit], onServer());
+  assert.ok(!now().official, 'an owner cannot make a listing official for good');
+
+  start();
+  save({ pricingModel: 'paid', pricingSummary: 'From $5' });
+  run([{ ...inGit, pricing: { model: 'free', summary: 'Free' } }], onServer());
+  assert.equal(now().pricing.summary, 'Free');
+  save({ clearPricing: true });
+  run([{ ...inGit, pricing: { model: 'free', summary: 'Free' } }], onServer());
+  assert.ok(!now().pricing, 'a cleared field stays cleared');
+
+  // A row copied from the server into git brings its note along.
+  start();
+  save({ description: 'Text number one here' });
+  const copied = { ...now() };
+  run([copied], onServer());
+  assert.equal(now().edited, undefined);
+  save({ description: 'Text number two here' });
+  run([copied], onServer());
+  run([copied], onServer());
+  assert.equal(now().description, 'Text number two here');
+
+  // Renamed and back again.
+  start();
+  save({ description: 'Before the rename' });
+  save({ slug: 'tmpname', category: 'Design' });
+  updateOwnedListing(1, 'tmpname', { ...admin.catalogServerToEditPayload(directory.findMcpServerBySlug('tmpname')), pricing: undefined, slug: 'site' });
+  run([inGit], onServer());
+  assert.deepEqual([now().description, now().category], ['Before the rename', 'Design']);
+
+  // After a deploy the transport is still known as an edit.
+  for (const next of ['git takes the address', 'the owner restores the address']) {
+    start();
+    save({ transport: 'sse', mcpEndpoint: 'https://owner.test/sse' });
+    run([inGit], onServer());
+    if (next === 'git takes the address') run([{ ...inGit, mcp_endpoint: 'https://owner.test/sse' }], onServer());
+    else { save({ mcpEndpoint: inGit.mcp_endpoint }); run([inGit], onServer()); }
+    assert.equal(now().transport, 'sse', next);
+  }
+
   // The address and the way to connect belong together.
   start();
   save({ transport: 'sse', mcpEndpoint: 'https://owner.test/sse' });
