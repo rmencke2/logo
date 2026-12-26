@@ -359,28 +359,32 @@ function updateCatalogServer(requestedSlug, body = {}) {
   validateManualServer(server);
 
   const newSlug = server.slug;
+  const manualRow = findManualServer(originalSlug);
+  // Written down before the edit: with a new address, nothing else would show the connection.
+  const oldSlugs = new Set([...(manualRow?.previous_slugs || []), ...getOldSlugs(originalSlug)]);
+  if (newSlug !== originalSlug) oldSlugs.add(originalSlug);
+  oldSlugs.delete(newSlug);
+  if (oldSlugs.size) server.previous_slugs = [...oldSlugs];
+
   if (newSlug !== originalSlug) {
     // Its own old slug is free to use again.
     if (isSlugTaken(newSlug) && findMcpServerBySlug(newSlug)?.slug !== originalSlug) {
       throw new Error('Another server already uses that slug');
     }
-    const manualRow = findManualServer(originalSlug);
-    server.previous_slugs = [...new Set([...(manualRow?.previous_slugs || []), originalSlug])].filter((slug) => slug !== newSlug);
     if (manualRow?.owner_user_id && !server.owner_user_id) server.owner_user_id = manualRow.owner_user_id;
     reclaimHiddenSlug(newSlug);
-    if (manualRow) {
-      removeManualServerBySlug(originalSlug);
-    } else {
-      upsertManualServer({
-        slug: originalSlug,
-        hidden: true,
-        name: existing.name,
-        category: existing.category || 'Dev Tools',
-        description: existing.description || '',
-        transport: 'unknown',
-        tools: [],
-      });
-    }
+    // A hidden row stays under the old slug. It keeps the registry's copy away, and tells a
+    // deploy that the row in git was renamed on the server.
+    removeManualServerBySlug(originalSlug);
+    upsertManualServer({
+      slug: originalSlug,
+      hidden: true,
+      name: existing.name,
+      category: existing.category || 'Dev Tools',
+      description: existing.description || '',
+      transport: 'unknown',
+      tools: [],
+    });
     renamePinnedSlug(originalSlug, newSlug);
   }
 

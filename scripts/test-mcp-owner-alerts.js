@@ -188,7 +188,7 @@ async function testHeldAndRetried(owner) {
     samplesBySlug: () => ({ [slug]: samples }),
     claims: () => [{ slug, userId: owner.id, status: 'approved' }],
     findManual: (wanted) => (wanted === slug ? { slug, owner_user_id: owner.id } : null),
-    findServer: () => ({ slug, name: 'Second', mcp_endpoint: 'https://second.example.com/mcp' }),
+    findServer: (wanted) => (wanted === slug ? { slug, name: 'Second', mcp_endpoint: 'https://second.example.com/mcp' } : null),
     checkNow: async () => { liveChecks += 1; return 'unreachable'; },
     emailReady: () => true,
     sendEmail: async (mail) => {
@@ -263,18 +263,22 @@ async function testRenamedListing(owner, other) {
     now: START + hours * HOUR,
     samplesBySlug: () => ({ [current]: [{ at: at(24), status: 'unreachable' }, { at: at(48), status: 'unreachable' }] }),
     claims: () => [{ slug: old, userId: owner.id, status: 'approved' }],
-    findManual: (slug) => (slug === current ? { slug, owner_user_id: holder.id } : null),
-    findServer: () => ({ slug: current, name: 'Renamed', mcp_endpoint: 'https://renamed.example.com/mcp' }),
+    // The replaced listing keeps its own row and owner.
+    findManual: (slug) => ({ slug, owner_user_id: slug === current ? holder.id : owner.id }),
+    findServer: (slug) => ([old, current].includes(slug) ? { slug: current, name: 'Renamed', mcp_endpoint: 'https://renamed.example.com/mcp' } : null),
     checkNow: async () => 'unreachable',
     emailReady: () => true,
     sendEmail: async (mail) => { sent.push(mail.kind); return {}; },
   });
   await alerts.setAlert(owner.id, old, true, new Date(START));
+  await alerts.setAlert(owner.id, current, true, new Date(START));
   await run(49, other);
   assert.deepEqual(sent, [], 'somebody else owns the listing now');
   await run(49, owner);
-  assert.deepEqual(sent, ['down'], 'alerts go on after a rename');
+  await run(50, owner);
+  assert.deepEqual(sent, ['down'], 'alerts go on after a rename, with one email for two sign-ups');
   await alerts.setAlert(owner.id, old, false);
+  await alerts.setAlert(owner.id, current, false);
 }
 
 function testEmailText() {

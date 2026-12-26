@@ -13,6 +13,7 @@ const { attachPricingDisplay, normalizePricing } = require('./mcpPricing');
 const { attachBranding } = require('../utils/mcpBranding');
 const { computeQualitySignals } = require('../scripts/utils/mcp-quality');
 const { latencyBySlug } = require('./mcpProbeHistory');
+const { mcpSlugAlias } = require('./mcpSlugAliases');
 const { mergeHandshakeEntry, listingHandshakeSvg } = require('./mcpHandshakeOverlay');
 const { computeCatalogStats, describeCatalogStats } = require('./mcpCatalogStats');
 const { applyListingBlocklist, loadBlockedSlugs } = require('../scripts/utils/mcp-listing-blocklist');
@@ -189,11 +190,25 @@ function mergeSameRepository(existing, incoming, manualBySlug) {
   const kept = preferRicherServer(existing, incoming);
   const dropped = kept === incoming ? existing : incoming;
   const lost = address(dropped);
-  if (lost && lost !== address(kept)) return null;
+  const sameAddress = Boolean(lost) && lost === address(kept);
+  const decidedHere = mcpSlugAlias(dropped.slug) === kept.slug;
+  if (lost && !sameAddress && !decidedHere) return null;
   // Registry rows with only a repository in common may be different servers, so the old slug
   // leads on when the address is the same or someone here chose the listing that stays.
-  const leadsOn = Boolean(lost) || kept.source === 'manual' || manualBySlug.has(kept.slug);
-  return { kept, dropped, leadsOn };
+  const leadsOn = sameAddress || decidedHere || kept.source === 'manual' || manualBySlug.has(kept.slug);
+  return { kept, dropped, leadsOn, sameAddress };
+}
+
+/** The row to merge with: the one with the same address, or else the first that loses no address. */
+function findSameServer(bySlug, incoming, gh, manualBySlug) {
+  let fallback = null;
+  for (const [key, server] of bySlug) {
+    if ((server.github_url || '').toLowerCase() !== gh) continue;
+    const merged = mergeSameRepository(server, incoming, manualBySlug);
+    if (merged?.sameAddress) return { key, ...merged };
+    if (merged && !fallback) fallback = { key, ...merged };
+  }
+  return fallback;
 }
 
 /**
@@ -213,43 +228,47 @@ function mergeOverlayInto(servers, overlayServers, { treatAsManual = false, repl
           slug: raw.slug || raw.id,
           source: raw.source || 'discovered',
         });
+    if (treatAsManual && !m.hidden) dropOldRegistryRows(bySlug, raw.previous_slugs, m.slug);
     const gh = (m.github_url || '').toLowerCase();
     const existing = bySlug.get(m.slug);
     if (existing) {
-      bySlug.set(m.slug, preferRicherServer(existing, m));
+      const kept = preferRicherServer(existing, m);
+      const dropped = kept === m ? existing : m;
+      // An earlier merge can have put a row with another slug in this place.
+      if (dropped.slug !== kept.slug) replaced.set(dropped.slug, kept.slug);
+      bySlug.set(m.slug, kept);
       continue;
     }
-    if (gh && ghKeys.has(gh)) {
-      let existingByGh = null;
-      let merged = null;
-      for (const s of bySlug.values()) {
-        if ((s.github_url || '').toLowerCase() !== gh) continue;
-        merged = mergeSameRepository(s, m, manualBySlug);
-        if (merged) {
-          existingByGh = s;
-          break;
-        }
+    const merged = gh && ghKeys.has(gh) ? findSameServer(bySlug, m, gh, manualBySlug) : null;
+    if (merged) {
+      const { key, kept, dropped, leadsOn } = merged;
+      if (dropped.slug !== kept.slug && leadsOn) replaced.set(dropped.slug, kept.slug);
+      // Manual approvals keep their own public slug (e.g. /mcp/agentx) instead of
+      // staying trapped under the registry id (com-agentxhq-agentx). Drop the old key.
+      if (treatAsManual && kept.slug && kept.slug !== key) {
+        bySlug.delete(key);
+        bySlug.set(kept.slug, kept);
+      } else {
+        bySlug.set(key, kept);
       }
-      if (existingByGh) {
-        const richer = merged.kept;
-        if (merged.dropped.slug !== richer.slug && merged.leadsOn) {
-          replaced.set(merged.dropped.slug, richer.slug);
-        }
-        // Manual approvals keep their own public slug (e.g. /mcp/agentx) instead of
-        // staying trapped under the registry id (com-agentxhq-agentx). Drop the old key.
-        if (treatAsManual && richer.slug && richer.slug !== existingByGh.slug) {
-          bySlug.delete(existingByGh.slug);
-          bySlug.set(richer.slug, richer);
-        } else {
-          bySlug.set(existingByGh.slug, richer);
-        }
-        continue;
-      }
+      continue;
     }
     bySlug.set(m.slug, m);
     if (gh) ghKeys.add(gh);
   }
   return [...bySlug.values()];
+}
+
+/**
+ * The registry can still hold a row that a listing here replaced, with an address its owner
+ * has moved away from. The written-down old slugs show that it is not a separate server.
+ */
+function dropOldRegistryRows(bySlug, previousSlugs, slug) {
+  if (!Array.isArray(previousSlugs) || !previousSlugs.length) return;
+  const old = new Set(previousSlugs);
+  for (const [key, server] of bySlug) {
+    if (server.source !== 'manual' && server.slug !== slug && old.has(server.slug)) bySlug.delete(key);
+  }
 }
 
 function mergeManualInto(servers, manualData, replaced) {
@@ -271,11 +290,13 @@ function mergeDiscoveredInto(servers, discoveredData, replaced, manualData) {
  */
 function addOldSlugs(bySlug, replaced, manualServers = []) {
   const target = new Map(replaced);
+  // Renaming leaves a hidden row under the old slug. Only that kind of hidden row leads on.
   const renamed = new Set();
   for (const row of manualServers) {
     if (row.hidden) continue;
     for (const old of Array.isArray(row.previous_slugs) ? row.previous_slugs : []) {
-      target.set(old, row.slug);
+      // New rows go to the front of the file, so the first one had the slug last.
+      if (!renamed.has(old)) target.set(old, row.slug);
       renamed.add(old);
     }
   }
@@ -284,16 +305,18 @@ function addOldSlugs(bySlug, replaced, manualServers = []) {
   const found = [];
   for (const old of target.keys()) {
     const key = String(old).trim().toLowerCase();
-    const current = bySlug.get(key);
-    // Renaming a registry listing leaves a hidden row under the old slug.
-    if (blocked.has(key) || (current && !(current.hidden && renamed.has(old)))) continue;
     const seen = new Set();
     let slug = old;
-    while (target.has(slug) && !seen.has(slug)) {
+    let server = bySlug.get(key);
+    if (server && !server.hidden) continue;
+    // Follow the steps up to the first slug that is a listing today.
+    while (!server || server.hidden) {
+      const leadsOn = target.has(slug) && !seen.has(slug) && !blocked.has(String(slug).toLowerCase());
+      if (!leadsOn || (server && !renamed.has(slug))) break;
       seen.add(slug);
       slug = target.get(slug);
+      server = bySlug.get(String(slug).toLowerCase());
     }
-    const server = bySlug.get(String(slug).toLowerCase());
     if (server && !server.hidden) found.push([key, server]);
   }
   for (const [key, server] of found) bySlug.set(key, server);
@@ -856,6 +879,7 @@ module.exports = {
   hasIndexedTools,
   clearMcpCache,
   getOldSlugs,
+  listingAddress,
   mergeManualInto,
   attachQuality,
   matchesQualityFilter,

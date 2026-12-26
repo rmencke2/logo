@@ -38,6 +38,13 @@ const committedSlugs = new Set(committed.servers.map((s) => s.slug).filter(Boole
 const restored = [];
 const ownersKept = [];
 const skipped = [];
+const slugsKept = [];
+// Old slug names of the listings on the server. A hidden row under one of them means "renamed".
+const oldSlugs = new Set(
+  preserved.servers
+    .filter((s) => s?.slug && !s.hidden && !blocked.has(String(s.slug).trim().toLowerCase()))
+    .flatMap((s) => (Array.isArray(s.previous_slugs) ? s.previous_slugs : [])),
+);
 
 for (const server of preserved.servers) {
   if (!server?.slug) continue;
@@ -51,6 +58,21 @@ for (const server of preserved.servers) {
     restored.push(server.slug);
     continue;
   }
+  const index = committed.servers.findIndex((item) => item.slug === server.slug);
+  if (server.hidden && oldSlugs.has(server.slug)) {
+    // Renamed on the server. The row in git would bring the old name back next to the new one.
+    if (!committed.servers[index].hidden) {
+      committed.servers[index] = server;
+      slugsKept.push(server.slug);
+    }
+    continue;
+  }
+  const previous = Array.isArray(server.previous_slugs) ? server.previous_slugs : [];
+  const known = committed.servers[index].previous_slugs || [];
+  if (previous.some((slug) => !known.includes(slug))) {
+    committed.servers[index].previous_slugs = [...new Set([...known, ...previous])];
+    slugsKept.push(server.slug);
+  }
   // A claim sets owner_user_id on a listing that already exists in git.
   // Keep that owner across reset --hard. Do not copy the rest of the row:
   // a deploy should still pick up committed copy fixes such as a price change.
@@ -63,10 +85,13 @@ for (const server of preserved.servers) {
   }
 }
 
-if (restored.length || ownersKept.length) {
+if (restored.length || ownersKept.length || slugsKept.length) {
   fs.writeFileSync(MANUAL_PATH, `${JSON.stringify(committed, null, 2)}\n`, 'utf8');
   if (restored.length) {
     console.log(`Restored ${restored.length} local-only MCP manual listing(s): ${restored.join(', ')}`);
+  }
+  if (slugsKept.length) {
+    console.log(`Kept old addresses for ${slugsKept.length} listing(s): ${slugsKept.join(', ')}`);
   }
   if (ownersKept.length) {
     console.log(`Kept owner on ${ownersKept.length} listing(s): ${ownersKept.join(', ')}`);
