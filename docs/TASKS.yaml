@@ -444,7 +444,8 @@ tasks:
     status: review
     acceptance:
       - The approval email has the badge code when the listing has a public HTTPS address, and says nothing about a badge otherwise
-      - After submitting, the owner learns that the badge follows by email, or gets it at once when we already list that address or repository
+      - After submitting, the owner learns that the approval email will include the badge, or sees the listing we already have for that address or repository
+      - No badge is offered for private addresses or package pages
       - A problem with the badge text never makes a saved submission look failed
     evidence:
       - scripts/test-mcp-badge-after-submit.js
@@ -452,3 +453,6 @@ tasks:
     blockers: []
     notes: >
       No email was sent. Not deployed.
+      An independent agent review found 3 issues. All were fixed and tested; the fixes were not reviewed again.
+      Open: approving a submission with the same repository as a registry listing removes the older slug
+      (services/mcpDirectoryService.js, mergeOverlayInto). Badges and links for that slug then stop working.

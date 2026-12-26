@@ -9,7 +9,7 @@ const { sendMcpSubmissionEmail } = require('../emailService');
 const { getOptionalAuthUser } = require('../auth');
 const { getDatabase } = require('../database');
 const { scanListingText } = require('./mcpSourceSafety');
-const { httpsRemoteUrl } = require('./mcpInstallSnippets');
+const { httpsRemoteUrl, isPublicServerUrl } = require('./mcpInstallSnippets');
 const { findListings } = require('./mcpBadgeFinder');
 
 const SUBMISSIONS_DIR = path.join(__dirname, '..', 'data', 'mcp-submissions');
@@ -373,24 +373,26 @@ function renderMcpSubmitPage(req, res) {
 }
 
 /**
- * What to say about the README badge after a submission. A new server gets its badge
- * once we approve it, because the badge address needs the final listing.
+ * What to say about the README badge after a submission. No badge code is given yet: approval
+ * can replace an older listing of the same repository, and a badge for the old one would break.
  * @returns {{ text: string, url: string, linkText: string } | null} null when there is nothing to check
  */
 function badgeNote({ transport, primaryUrl, githubUrl }) {
-  for (const [kind, value] of [['address', primaryUrl], ['repository', githubUrl]]) {
-    const { matchedBy, servers } = findListings(value);
-    if (matchedBy !== kind || servers.length !== 1 || !httpsRemoteUrl(servers[0])) continue;
+  const remote = transport === 'http' || transport === 'sse';
+  const address = remote && isPublicServerUrl(httpsRemoteUrl({ mcp_endpoint: primaryUrl }));
+  // A new address in a known repository can be another server, so the address decides when there is one.
+  const [kind, value] = address ? ['address', primaryUrl] : ['repository', githubUrl];
+  const { matchedBy, servers } = findListings(value);
+  if (matchedBy === kind && servers.length === 1) {
     return {
-      text: `We already list a server with this ${kind}: ${servers[0].name}. If that is yours, you can use its README badge now.`,
-      url: `/mcp/badge?server=${encodeURIComponent(servers[0].slug)}`,
-      linkText: 'Get the badge',
+      text: `We already list a server with this ${kind}: ${servers[0].name}. If that is yours, you can claim it for free without waiting for our review.`,
+      url: `/mcp/${encodeURIComponent(servers[0].slug)}`,
+      linkText: 'See that listing',
     };
   }
-  const remote = transport === 'http' || transport === 'sse';
-  if (!remote || !httpsRemoteUrl({ mcp_endpoint: primaryUrl })) return null;
+  if (!address) return null;
   return {
-    text: 'Once your listing is live, we will email you a free README badge that shows whether your server is up.',
+    text: 'If we list your server with this address, the approval email will include a free README badge that shows whether it is up.',
     url: '/mcp/badge',
     linkText: 'See the badge',
   };

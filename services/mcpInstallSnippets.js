@@ -6,6 +6,8 @@
  */
 
 const SITE_BASE = 'https://www.influzer.ai';
+const net = require('net');
+const { isPrivateIp } = require('./webmcp/ssrf');
 const { badgeUrlForSlug, badgeHrefForSlug, badgeMarkdown } = require('./mcpHandshakeBadge');
 
 function configKey(slug) {
@@ -35,9 +37,26 @@ function httpsRemoteUrl(server) {
   return null;
 }
 
+/** Pages about a server, not the server itself. */
+const PACKAGE_PAGE_HOST = /^(www\.)?(github\.com|npmjs\.com|pypi\.org|smithery\.ai|hub\.docker\.com)$/i;
+
+/** False for local and private addresses and for package pages. Reads only the text of the address. */
+function isPublicServerUrl(value) {
+  try {
+    const { hostname, pathname } = new URL(value);
+    const ip = hostname.replace(/^\[|\]$/g, '');
+    if (net.isIP(ip)) return !isPrivateIp(ip);
+    // GitLab hosts a real server under /api/. Its other addresses are repositories.
+    if (hostname === 'gitlab.com' && !pathname.startsWith('/api/')) return false;
+    return hostname.includes('.') && !/\.(local|localhost|internal|lan|home|corp)\.?$/i.test(hostname) && !PACKAGE_PAGE_HOST.test(hostname);
+  } catch {
+    return false;
+  }
+}
+
 /** README badge for a listing. Null without a public HTTPS address: there is nothing to check. */
 function listingBadge(server) {
-  if (!server?.slug || !httpsRemoteUrl(server)) return null;
+  if (!server?.slug || !isPublicServerUrl(httpsRemoteUrl(server))) return null;
   const imageUrl = badgeUrlForSlug(server.slug);
   return {
     image_url: imageUrl,
@@ -396,6 +415,7 @@ function slimInstallForAgent(server) {
 module.exports = {
   buildInstallSnippets,
   listingBadge,
+  isPublicServerUrl,
   slimInstallForAgent,
   configKey,
   httpsRemoteUrl,

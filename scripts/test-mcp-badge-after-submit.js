@@ -49,28 +49,53 @@ newsletter.subscribeToNewsletter = async () => ({ success: true });
 
 const { badgeNote, registerMcpSubmissionRoutes } = require('../services/mcpSubmissionService');
 
+const NOT_SERVERS = [
+  '', 'http://new.test/mcp', 'https://{tenant}.new.test/mcp', 'https://localhost:3000/mcp', 'https://intranet/mcp',
+  'https://192.168.1.5/mcp', 'https://127.0.0.1/mcp', 'https://[::1]/mcp', 'https://box.local/mcp',
+  'https://www.npmjs.com/package/x', 'https://github.com/new/server', 'https://gitlab.com/new/server',
+];
+
 function testNote() {
-  const fresh = badgeNote({ transport: 'http', primaryUrl: 'https://new.test/mcp', githubUrl: 'https://github.com/new/server' });
-  assert.match(fresh.text, /Once your listing is live/);
+  const http = (primaryUrl, githubUrl = '') => badgeNote({ transport: 'http', primaryUrl, githubUrl });
+  const stdio = (githubUrl, primaryUrl = '') => badgeNote({ transport: 'stdio', primaryUrl, githubUrl });
+  const promised = /^If we list your server with this address, the approval email/;
+
+  const fresh = http('https://new.test/mcp', 'https://github.com/new/server');
+  assert.match(fresh.text, promised);
   assert.equal(fresh.url, '/mcp/badge');
+  // Another server on a host or in a repository we know is still a new server.
+  assert.match(http('https://mcp.acme.test/other').text, promised);
+  assert.match(http('https://new.test/mcp', 'https://github.com/acme/mail').text, promised);
 
-  const byAddress = badgeNote({ transport: 'http', primaryUrl: 'https://mcp.acme.test/mcp', githubUrl: '' });
+  const byAddress = http('https://mcp.acme.test/mcp');
   assert.match(byAddress.text, /already list a server with this address: Acme Mail/);
-  assert.equal(byAddress.url, '/mcp/badge?server=acme');
-  assert.match(badgeNote({ transport: 'stdio', primaryUrl: '', githubUrl: 'https://github.com/acme/mail' }).text, /this repository/);
+  const byRepository = stdio('https://github.com/acme/mail');
+  assert.match(byRepository.text, /this repository: Acme Mail/);
+  for (const note of [byAddress, byRepository]) {
+    // Approval can replace that listing, and then a badge copied today would break.
+    assert.equal(note.url, '/mcp/acme');
+    assert.ok(!/badge/i.test(note.text + note.linkText));
+  }
 
-  const none = [
-    { transport: 'stdio', primaryUrl: 'https://new.test/mcp' },
-    { transport: 'unknown', primaryUrl: 'https://new.test/mcp' },
-    { transport: 'http', primaryUrl: 'http://new.test/mcp' },
-    { transport: 'http', primaryUrl: 'https://{tenant}.new.test/mcp' },
-    { transport: 'http', primaryUrl: '' },
-    { transport: 'stdio', primaryUrl: '', githubUrl: 'https://github.com/acme/local' },
-    { transport: 'stdio', primaryUrl: '', githubUrl: 'https://github.com/acme/mono' },
-  ];
-  for (const data of none) assert.equal(badgeNote(data), null, JSON.stringify(data));
-  // Another server on a host we know is still a new server.
-  assert.match(badgeNote({ transport: 'http', primaryUrl: 'https://mcp.acme.test/other' }).text, /Once your listing is live/);
+  for (const address of NOT_SERVERS) assert.equal(http(address), null, address);
+  assert.equal(stdio('', 'https://new.test/mcp'), null);
+  assert.equal(stdio('https://github.com/new/server'), null);
+  assert.equal(stdio('https://github.com/acme/mono'), null, 'several servers share this repository');
+  assert.equal(badgeNote({ transport: 'unknown', primaryUrl: 'https://new.test/mcp' }), null);
+  assert.ok(!JSON.stringify(http('https://new.test/s/SECRET/mcp?key=SECRET')).includes('SECRET'));
+}
+
+/** The email that approval builds from a stored submission. */
+function testApprovalEmail() {
+  const { submissionToManualServer } = require('../services/mcpCatalogAdminService');
+  const mail = (primaryUrl, overrides) => {
+    const submission = { serverName: 'New server', suggestedSlug: 'new-server', category: 'Other', transport: 'http', description: 'x', primaryUrl, tools: ['one'] };
+    return email.buildMcpApprovalEmailContent({ submission, server: submissionToManualServer(submission, overrides) });
+  };
+  assert.ok(mail('https://new.test/mcp').text.includes('badge?slug=new-server)'));
+  assert.ok(mail('https://new.test/mcp', { slug: 'renamed' }).text.includes('badge?slug=renamed)'), 'the final slug');
+  assert.ok(mail('https://gitlab.com/api/v4/mcp').nextSteps.badgeMarkdown);
+  for (const address of NOT_SERVERS) assert.equal(mail(address).nextSteps.badgeMarkdown, null, address);
 }
 
 async function testRequest() {
@@ -113,6 +138,7 @@ async function testRequest() {
 
 (async () => {
   testNote();
+  testApprovalEmail();
   await testRequest();
   console.log('mcp badge after submit ok');
   process.exit(0);
