@@ -84,7 +84,7 @@
     }
 
     const newSlug = document.getElementById('editSlug').value.trim();
-    if (newSlug !== originalSlug && !confirm(`Change slug from "${originalSlug}" to "${newSlug}"? The old URL will stop working.`)) {
+    if (newSlug !== originalSlug && !confirm(`Change slug from "${originalSlug}" to "${newSlug}"? The old URL will lead to the new one.`)) {
       return;
     }
 

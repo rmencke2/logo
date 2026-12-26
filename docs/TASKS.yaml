@@ -491,5 +491,19 @@ tasks:
     notes: >
       The daily check reads addresses from git and the registry, so it never tests an address changed on the site.
       Open: the Top 100 filter and the check history on the listing page still use results of the old address
-      (services/mcpProbeHistory.js). Open: other edits to listings that are in git, such as the description, are
-      undone by a deploy (scripts/merge-preserved-mcp-manual.js).
+      (services/mcpProbeHistory.js).
+
+  - id: MCP-KEEP-OWNER-EDITS
+    title: What an owner edits on the site survives a deploy
+    depends_on: [MCP-ADDRESS-CHANGE]
+    owner: lead
+    status: review
+    acceptance:
+      - An edited field of a listing in git stays after a deploy, until git changes that field
+      - Saving the form without a change is not an edit
+      - Featured, stars and the icon stay as they are in git
+    evidence:
+      - scripts/test-mcp-old-addresses.js
+    blockers: []
+    notes: >
+      Edits made before this went live were not recorded, so a deploy still undoes those once.

@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { loadBlockedSlugs } = require('./utils/mcp-listing-blocklist');
+const { mergeEdits } = require('./utils/mcp-listing-edits');
 
 const ROOT = path.join(__dirname, '..');
 const MANUAL_PATH = path.join(ROOT, 'data', 'mcp-servers-manual.json');
@@ -41,6 +42,7 @@ const skipped = [];
 const slugsKept = [];
 const restoredRows = [];
 const addressesKept = [];
+const editsKept = [];
 let changed = false;
 const addressOf = (row) => String(row.mcp_endpoint || row.deployment_url || '').trim().replace(/\/+$/, '').toLowerCase();
 
@@ -100,7 +102,12 @@ for (const server of preserved.servers) {
     }
     if (server.hidden) continue;
   }
-  if (!server.hidden && !committed.servers[index].hidden && mergeAddress(committed.servers[index], server)) changed = true;
+  if (!server.hidden && !committed.servers[index].hidden) {
+    const row = committed.servers[index];
+    if (mergeAddress(row, server)) changed = true;
+    const fields = mergeEdits(row, server, { gitAddressWins: addressOf(row) !== addressOf(server) });
+    if (fields.length) editsKept.push(`${server.slug} (${fields.join(', ')})`);
+  }
   const previous = Array.isArray(server.previous_slugs) ? server.previous_slugs : [];
   const known = committed.servers[index].previous_slugs || [];
   const missing = previous.filter((old) => !known.some((entry) => entry.slug === old.slug));
@@ -109,8 +116,8 @@ for (const server of preserved.servers) {
     slugsKept.push(server.slug);
   }
   // A claim sets owner_user_id on a listing that already exists in git.
-  // Keep that owner across reset --hard. Do not copy the rest of the row:
-  // a deploy should still pick up committed copy fixes such as a price change.
+  // Keep that owner across reset --hard. Of the rest of the row, only edits made on the site
+  // were kept above: a deploy should still pick up committed copy fixes such as a price change.
   if (server.owner_user_id) {
     const row = committed.servers.find((item) => item.slug === server.slug);
     if (row && row.owner_user_id !== server.owner_user_id) {
@@ -123,13 +130,16 @@ for (const server of preserved.servers) {
 // Together, so the order on the server stays the same.
 committed.servers.unshift(...restoredRows);
 
-if (changed || restored.length || ownersKept.length || slugsKept.length) {
+if (changed || editsKept.length || restored.length || ownersKept.length || slugsKept.length) {
   fs.writeFileSync(MANUAL_PATH, `${JSON.stringify(committed, null, 2)}\n`, 'utf8');
   if (restored.length) {
     console.log(`Restored ${restored.length} local-only MCP manual listing(s): ${restored.join(', ')}`);
   }
   if (slugsKept.length) {
     console.log(`Kept old addresses for ${slugsKept.length} listing(s): ${slugsKept.join(', ')}`);
+  }
+  if (editsKept.length) {
+    console.log(`Kept edits made on the site for ${editsKept.length} listing(s): ${editsKept.join('; ')}`);
   }
   if (addressesKept.length) {
     console.log(`Kept the server address that was changed here for ${addressesKept.length} listing(s): ${addressesKept.join(', ')}`);

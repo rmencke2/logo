@@ -245,7 +245,7 @@ function testDeploy() {
   const deploy = fs.mkdtempSync(path.join(tmp, 'deploy-'));
   fs.mkdirSync(path.join(deploy, 'scripts', 'utils'), { recursive: true });
   fs.mkdirSync(path.join(deploy, 'data'));
-  for (const file of ['merge-preserved-mcp-manual.js', 'utils/mcp-listing-blocklist.js']) {
+  for (const file of ['merge-preserved-mcp-manual.js', 'utils/mcp-listing-blocklist.js', 'utils/mcp-listing-edits.js']) {
     fs.copyFileSync(path.join(root, 'scripts', file), path.join(deploy, 'scripts', file));
   }
   const run = (inGit, onServer) => {
@@ -257,6 +257,7 @@ function testDeploy() {
   };
 
   testDeployKeepsNewAddress(run);
+  testDeployKeepsEdits(run);
 
   const first = row('first', 'mine', 'https://mine.test/mcp', { owner_user_id: 7 });
   catalog({ manual: [first] });
@@ -430,6 +431,52 @@ function testDeployKeepsNewAddress(run) {
   assert.deepEqual([storedResultCounts('site', past), storedResultCounts('site', later)], [false, true], 'an address corrected in git');
   run([fixed], [fixed]);
   assert.equal(admin.findManualServer('site').address_change, undefined, 'nothing changed');
+}
+
+/** What an owner changes on the site stays, until git changes the same field. */
+function testDeployKeepsEdits(run) {
+  const { updateOwnedListing } = require('../services/mcpOwnerService');
+  const onServer = () => get('mcp-servers-manual.json').servers;
+  const now = () => admin.findManualServer('site');
+  const inGit = row('site', 'site', 'https://site.test/mcp', {
+    icon: 'star', featured: true, docs_url: 'https://site.test/docs', tools: [{ name: 'one', description: 'Does one thing', inputSchema: { type: 'object' } }],
+  });
+  const save = (extra) => updateOwnedListing(1, 'site', { ...admin.catalogServerToEditPayload(directory.findMcpServerBySlug('site')), pricing: undefined, tools: [{ name: 'one', description: 'Does one thing' }], ...extra });
+  const start = () => { catalog({ manual: [inGit] }); admin.upsertManualServer({ slug: 'site', owner_user_id: 1 }); };
+
+  start();
+  save({});
+  run([inGit], onServer());
+  assert.equal(now().edited, undefined, 'saving without a change is no edit');
+  assert.ok(now().tools[0].inputSchema, 'details that the form does not show come back from git');
+
+  start();
+  save({ description: 'Written by the owner', pricingModel: 'paid', pricingSummary: 'From $5', featured: false, icon: 'x', stars: 999 });
+  save({ category: 'Design' });
+  for (let i = 0; i < 3; i += 1) {
+    run([inGit], onServer());
+    assert.deepEqual([now().description, now().category, now().pricing.summary, now().owner_user_id], ['Written by the owner', 'Design', 'From $5', 1]);
+    assert.deepEqual([now().featured, now().icon, now().stars], [true, 'star', undefined], 'not the owner to decide');
+  }
+  run([{ ...inGit, description: 'New in git' }], onServer());
+  assert.deepEqual([now().description, now().category], ['New in git', 'Design'], 'git wins for the field it changed');
+  assert.deepEqual(Object.keys(now().edited).sort(), ['category', 'pricing']);
+  run([{ ...inGit, category: 'Design' }], onServer());
+  run([{ ...inGit, category: 'Databases' }], onServer());
+  assert.equal(now().category, 'Databases', 'after git took the edit over, git decides again');
+
+  start();
+  save({ description: 'Another text' });
+  save({ description: inGit.description });
+  assert.equal(now().edited, null, 'changed back');
+
+  // The address and the way to connect belong together.
+  start();
+  save({ transport: 'sse', mcpEndpoint: 'https://owner.test/sse' });
+  run([inGit], onServer());
+  assert.deepEqual([now().transport, now().mcp_endpoint], ['sse', 'https://owner.test/sse']);
+  run([{ ...inGit, mcp_endpoint: 'https://git.test/mcp' }], onServer());
+  assert.deepEqual([now().transport, now().mcp_endpoint], ['http', 'https://git.test/mcp']);
 }
 
 async function testPages() {

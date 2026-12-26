@@ -16,6 +16,7 @@ const {
   describeOldSlug,
   listingAddress,
 } = require('./mcpDirectoryService');
+const { noteEdits } = require('../scripts/utils/mcp-listing-edits');
 const { nextAddressChange, clearAddressChanges } = require('./mcpAddressChange');
 const { sendMcpApprovalEmail, sendMcpFeedbackEmail } = require('../emailService');
 const {
@@ -420,6 +421,11 @@ function updateCatalogServer(requestedSlug, body = {}) {
   }
 
   upsertManualServer(server);
+  // A renamed listing is no longer in git under its slug, so a deploy keeps that row as it is.
+  if (manualRow && newSlug === originalSlug) {
+    const edited = noteEdits(manualRow, findManualServer(newSlug));
+    if (edited || manualRow.edited) upsertManualServer({ slug: newSlug, edited });
+  }
   syncTop100Pin(newSlug, Boolean(body.pinToTop100));
 
   return { server, slug: newSlug, pageUrl: `/mcp/${newSlug}` };
