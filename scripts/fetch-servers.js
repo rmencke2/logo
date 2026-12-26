@@ -26,14 +26,10 @@ const MANUAL_PATH = path.join(ROOT, 'data', 'mcp-servers-manual.json');
 const LEGACY_MANUAL_PATH = path.join(ROOT, 'data', 'mcp-servers.json');
 const LAST_UPDATED_PATH = path.join(ROOT, 'data', 'last-updated.json');
 
-const GLAMA_BASE = 'https://glama.ai/api/mcp/v1';
 const SMITHERY_BASE = 'https://api.smithery.ai/servers';
 const AWESOME_README =
   'https://raw.githubusercontent.com/wong2/awesome-mcp-servers/main/README.md';
 
-const GLAMA_TARGET = Number(process.env.GLAMA_TARGET) || 2000;
-const GLAMA_PAGE_SIZE = 100;
-const GLAMA_DETAIL_DELAY_MS = Number(process.env.GLAMA_DETAIL_DELAY_MS) || 200;
 const SMITHERY_PAGE_SIZE = 100;
 const SMITHERY_MAX_PAGES = Number(process.env.SMITHERY_MAX_PAGES) || 150;
 const MCPSERVERS_BASE = 'https://mcpservers.org';
@@ -59,6 +55,8 @@ async function fetchJson(url, init = {}) {
   }
 }
 
+const { catalogEndpoint } = require('./utils/catalog-endpoints');
+
 /**
  * @param {import('./utils/normalize').CatalogServer} partial
  */
@@ -79,114 +77,9 @@ function toCatalogServer(partial) {
     last_updated: partial.last_updated || new Date().toISOString().slice(0, 10),
     icon: partial.icon,
     smithery_qualified_name: partial.smithery_qualified_name,
+    // The daily check calls this address. Manual rows take theirs from the manual file.
+    ...catalogEndpoint(partial),
   });
-}
-
-// ——— Glama ———
-
-async function fetchGlamaList() {
-  const collected = [];
-  let after = null;
-  let page = 0;
-
-  console.log('\n📡 Glama: listing servers…');
-
-  while (collected.length < GLAMA_TARGET) {
-    page += 1;
-    const params = new URLSearchParams({ pageSize: String(GLAMA_PAGE_SIZE) });
-    if (after) params.set('after', after);
-    const url = `${GLAMA_BASE}/servers?${params}`;
-    let data;
-    try {
-      data = await fetchJson(url);
-    } catch (err) {
-      console.error(`❌ Glama list failed (page ${page}):`, err.message);
-      break;
-    }
-
-    const batch = data.servers || [];
-    if (!batch.length) break;
-
-    for (const item of batch) {
-      collected.push(item);
-      if (collected.length >= GLAMA_TARGET) break;
-    }
-
-    if (collected.length % 50 < batch.length || collected.length % 50 === 0) {
-      console.log(`   … ${collected.length} servers listed (page ${page})`);
-    }
-
-    if (!data.pageInfo?.hasNextPage) break;
-    after = data.pageInfo.endCursor;
-    await sleep(100);
-  }
-
-  console.log(`✅ Glama list: ${collected.length} servers`);
-  return collected;
-}
-
-/**
- * @param {object} item
- */
-async function fetchGlamaDetail(item) {
-  const ns = item.namespace;
-  const slug = item.slug;
-  if (!ns || !slug) return item;
-
-  const url = `${GLAMA_BASE}/servers/${encodeURIComponent(ns)}/${encodeURIComponent(slug)}`;
-  try {
-    const detail = await fetchJson(url);
-    return { ...item, ...detail, tools: detail.tools?.length ? detail.tools : item.tools };
-  } catch {
-    return item;
-  }
-}
-
-async function fetchGlamaServers() {
-  const list = await fetchGlamaList();
-  const servers = [];
-  let idx = 0;
-
-  console.log(`\n📡 Glama: fetching details (${GLAMA_DETAIL_DELAY_MS}ms between requests)…`);
-
-  for (const item of list) {
-    idx += 1;
-    const detail = await fetchGlamaDetail(item);
-    const gh = detail.repository?.url || detail.github_url;
-    const attrs = detail.attributes || [];
-    const transport = attrs.some((a) => String(a).includes('remote'))
-      ? 'http'
-      : attrs.some((a) => String(a).includes('local'))
-        ? 'stdio'
-        : 'unknown';
-
-    servers.push(
-      toCatalogServer({
-        id: slugify(`${detail.namespace}-${detail.slug}`),
-        slug: slugify(detail.slug || detail.name),
-        name: detail.name || detail.slug,
-        description: detail.description || '',
-        category: mapCategory(detail.name, detail.description || '', detail.categories),
-        official: isOfficial(attrs),
-        transport: mapTransport(transport),
-        tools: normalizeTools(detail.tools),
-        github_url: gh,
-        docs_url: detail.url || detail.docs_url,
-        glama_url: detail.url || `https://glama.ai/mcp/servers/${detail.id || ''}`,
-        glama_id: detail.id,
-        glama_namespace: detail.namespace,
-        glama_slug: detail.slug,
-        stars: detail.stars || detail.starCount || 0,
-        source: 'glama',
-      }),
-    );
-
-    if (idx % 50 === 0) console.log(`   … ${idx}/${list.length} details fetched`);
-    await sleep(GLAMA_DETAIL_DELAY_MS);
-  }
-
-  console.log(`✅ Glama: ${servers.length} servers normalized`);
-  return servers;
 }
 
 // ——— Smithery ———
@@ -599,13 +492,6 @@ async function main() {
   const manual = loadManualServers();
   console.log(`📦 Manual seed: ${manual.length} servers`);
 
-  let glama = [];
-  try {
-    glama = await fetchGlamaServers();
-  } catch (err) {
-    console.error('❌ Glama pipeline error:', err.message);
-  }
-
   let smithery = [];
   try {
     smithery = await fetchSmitheryServers();
@@ -643,7 +529,6 @@ async function main() {
 
   const combined = [
     ...manual,
-    ...keep('glama', glama).servers,
     ...smitherySource.servers,
     ...keep('awesome-mcp', awesome).servers,
     ...keep('mcpservers-org', mcpservers).servers,
@@ -665,6 +550,9 @@ async function main() {
   if (servers.length !== beforeBlock) {
     console.log(`Blocked ${beforeBlock - servers.length} listing(s) on the public listing blocklist`);
   }
+
+  const { carryCheckedTools, catalogJson } = require('./utils/catalog-endpoints');
+  console.log(`Kept checked tools on ${carryCheckedTools(servers, previousServers)} server(s)`);
 
   const { enrichSmitheryTools } = require('./utils/enrich-tools');
   const { attachSetupInfo } = require('./utils/setup-info');
@@ -697,7 +585,7 @@ async function main() {
   }
 
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
-  fs.writeFileSync(OUT_PATH, JSON.stringify(output, null, 2) + '\n');
+  fs.writeFileSync(OUT_PATH, catalogJson(output));
 
   const lastUpdated = {
     iso: generatedAt,
@@ -717,7 +605,7 @@ async function main() {
   const { buildTop100FromCatalog } = require('./build-top100');
   const top100Payload = buildTop100FromCatalog(output);
   output.top100_slugs = top100Payload.top100_slugs;
-  fs.writeFileSync(OUT_PATH, JSON.stringify(output, null, 2) + '\n');
+  fs.writeFileSync(OUT_PATH, catalogJson(output));
   fs.writeFileSync(
     path.join(ROOT, 'data', 'servers-top100.json'),
     JSON.stringify(top100Payload, null, 2) + '\n',

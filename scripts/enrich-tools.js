@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { enrichSmitheryTools } = require('./utils/enrich-tools');
+const { catalogJson } = require('./utils/catalog-endpoints');
 const { attachSetupInfo } = require('./utils/setup-info');
 const { buildTop100FromCatalog } = require('./build-top100');
 
@@ -36,7 +37,7 @@ async function main() {
   catalog.servers = servers;
   catalog.top100_slugs = top100Payload.top100_slugs;
 
-  fs.writeFileSync(GENERATED_PATH, JSON.stringify(catalog, null, 2) + '\n');
+  fs.writeFileSync(GENERATED_PATH, catalogJson(catalog));
   fs.writeFileSync(TOP100_PATH, JSON.stringify(top100Payload, null, 2) + '\n');
   console.log(`Top 100 rebuilt: ${top100Payload.count} servers`);
 }

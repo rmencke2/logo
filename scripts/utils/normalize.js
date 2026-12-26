@@ -102,7 +102,7 @@ function normalizeTools(tools) {
       const name = t.name || t.toolName || '';
       const description = t.description || t.summary || '';
       if (!name) return null;
-      return { name: String(name), description: String(description || '').slice(0, 500) };
+      return { name: String(name).slice(0, 200), description: String(description || '').slice(0, 500) };
     })
     .filter(Boolean)
     .slice(0, 50);
