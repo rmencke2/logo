@@ -391,3 +391,29 @@ tasks:
       - Owner must enable the Search Console API and give the service account access to the property
     notes: >
       Tested with synthetic data. No sync against the real property has run. Independent review is still needed.
+
+  - id: MCP-OWNER-BADGES
+    title: README status badge, free claiming and outage alerts for MCP server owners
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - The badge shows working, needs login, not responding or not checked with the date of the check, and never working from an old or undated check
+      - Copy-ready Markdown on the listing page and after claiming links to the listing
+      - A claim needs a listing and a proof of ownership, nothing else
+      - Alerts are opt-in for verified owners, need two failed checks at least 12 hours apart plus a live check, and send one email per outage and one per recovery
+      - Every alert email has an unsubscribe link
+      - Admin shows badge views, clicks, claims, alert sign-ups and progress to 500 claims and 200 linking sites by 31 Mar 2027
+    evidence:
+      - scripts/test-mcp-badge.js
+      - scripts/test-mcp-owner-alerts.js
+      - docs/OWNER_OUTREACH_DRAFT.md
+    blockers:
+      - Owner must approve the outreach text before anyone is contacted
+    notes: >
+      Tested with made-up checks. No email was sent and no server owner was contacted.
+      Alerts and badge dates depend on how often the live server receives new check results.
+      An independent agent review found 7 issues. All were addressed; the fixes were tested but not reviewed again.
+      Five related tests outside verify.sh failed before this change and still do: handshake-diff, scoreboard,
+      warm-probe, and (without network only) probe and listing-copy.
+      Not verified: real email delivery, the badge inside a real GitHub README, live checks from production.

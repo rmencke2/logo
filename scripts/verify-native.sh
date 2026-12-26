@@ -35,6 +35,12 @@ node scripts/test-mcp-pricing.js
 echo "== listing claim proofs =="
 node scripts/test-mcp-listing-claims.js
 
+echo "== status badge =="
+node scripts/test-mcp-badge.js
+
+echo "== listing owner alerts =="
+node scripts/test-mcp-owner-alerts.js
+
 echo "== agent readability =="
 node scripts/test-agent-readability.js
 

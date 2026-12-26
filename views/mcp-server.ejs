@@ -79,7 +79,7 @@
             <div class="mcp-detail-header__body">
               <h1>
                 <%= server.name %>
-                <%- include('partials/mcp-handshake-badge', { handshakeSvg: server.quality && server.quality.handshake_svg }) %>
+                <%- include('partials/mcp-handshake-badge', { handshakeSvg: typeof statusBadgeSvg !== 'undefined' ? statusBadgeSvg : '' }) %>
               </h1>
               <div class="mcp-detail-badges">
                 <span class="mcp-pill mcp-pill--cat"><%= server.category %></span>
@@ -135,7 +135,7 @@
                 <% } %>
               </div>
               <% if (!server.owner_user_id) { %>
-                <p class="mcp-detail-claim"><a href="/mcp/claim/<%= encodeURIComponent(server.slug) %>">Claim this listing</a> if you maintain it — self-service via <code>owners.json</code> or a one-time proof file.</p>
+                <p class="mcp-detail-claim"><a href="/mcp/claim/<%= encodeURIComponent(server.slug) %>">Claim this listing</a> if this is your server. It is free, and you can get an email when the server stops responding.</p>
               <% } %>
             </div>
           </header>
@@ -195,15 +195,6 @@
               <% }); %>
               <div class="mcp-install-panel" data-install-panel="embed" hidden>
                 <p class="mcp-step__help">Paste into a README or docs site. The widget loads snippets from Influzer — still not a SAFE badge.</p>
-                <% if (snippets.badge_markdown) { %>
-                <div class="mcp-step__title">README handshake badge</div>
-                <p class="mcp-step__help">Same handshake clock as this listing (overlay / warm / seed; live <code>tools/list</code> only if that is missing). Indigo is live_ok, amber is auth_required, gray is unreachable. Not a SAFE badge. Stdio listings have no badge.</p>
-                <p class="mcp-step__help"><img alt="MCP handshake" src="/api/v1/probe/badge?slug=<%= server.slug %>" height="20" /></p>
-                <div class="mcp-terminal mcp-terminal--block">
-                  <code><%= snippets.badge_markdown %></code>
-                  <button type="button" class="mcp-terminal__copy" data-copy-install>Copy</button>
-                </div>
-                <% } %>
                 <div class="mcp-step__title">HTML widget</div>
                 <div class="mcp-terminal mcp-terminal--block">
                   <code><%= snippets.embed_html %></code>
@@ -288,6 +279,18 @@
             </div>
             <% } %>
           </section>
+
+          <% if (typeof installSnippets !== 'undefined' && installSnippets && installSnippets.badge_markdown) { %>
+          <section class="mcp-section" id="badge">
+            <h2>Add the status badge to your README</h2>
+            <p class="mcp-step__help">Is this your server? The badge shows our latest check and its date: working, needs login, not responding or not checked. It updates by itself. It says whether the server answered, not whether it is safe.</p>
+            <p class="mcp-step__help"><img alt="MCP server status" src="/api/v1/probe/badge?slug=<%= encodeURIComponent(server.slug) %>&amp;preview=1" height="20" /></p>
+            <div class="mcp-terminal mcp-terminal--block">
+              <code><%= installSnippets.badge_markdown %></code>
+              <button type="button" class="mcp-terminal__copy" data-copy-install>Copy</button>
+            </div>
+          </section>
+          <% } %>
 
           <section class="mcp-section mcp-recipes-block" aria-labelledby="serverRecipesHeading">
             <h2 id="serverRecipesHeading">Recipes using this server</h2>

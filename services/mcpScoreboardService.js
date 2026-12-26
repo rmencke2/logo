@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getTop100McpServers, findMcpServerBySlug } = require('./mcpDirectoryService');
+const { listingHandshakeSvg } = require('./mcpHandshakeOverlay');
 const { remoteHostPresentation } = require('./mcpInstallSnippets');
 const { LIVE_STATUS_LABELS } = require('../scripts/utils/mcp-quality');
 const {
@@ -63,7 +64,7 @@ function scoreboardRow(server, rank) {
     host_label: host.label,
     live_status: liveStatus,
     live_status_label: quality.live_status_label || LIVE_STATUS_LABELS[liveStatus] || liveStatus,
-    handshake_svg: quality.handshake_svg || '',
+    handshake_svg: listingHandshakeSvg(quality),
     probed_at: probed?.iso || null,
     probed_at_label: probed?.display || '—',
     tool_count: quality.tool_count || (server.tools || []).length,

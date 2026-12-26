@@ -6,7 +6,7 @@
  */
 
 const SITE_BASE = 'https://www.influzer.ai';
-const { badgeUrlForSlug, badgeMarkdown } = require('./mcpHandshakeBadge');
+const { badgeUrlForSlug, badgeHrefForSlug, badgeMarkdown } = require('./mcpHandshakeBadge');
 
 function configKey(slug) {
   const raw = String(slug || 'mcp-server')
@@ -33,6 +33,16 @@ function httpsRemoteUrl(server) {
     if (looksLikeFixedHttps(candidate)) return String(candidate).trim();
   }
   return null;
+}
+
+/** README badge for a listing. Null without a public HTTPS address: there is nothing to check. */
+function listingBadge(server) {
+  if (!server?.slug || !httpsRemoteUrl(server)) return null;
+  const imageUrl = badgeUrlForSlug(server.slug);
+  return {
+    image_url: imageUrl,
+    markdown: badgeMarkdown({ badgeUrl: imageUrl, href: badgeHrefForSlug(server.slug) }),
+  };
 }
 
 /** Per-shop / per-tenant / per-instance HTTPS pattern — display only, not probeable. */
@@ -149,11 +159,9 @@ function buildInstallSnippets(server) {
   const probeUrl = remoteUrl
     ? `${SITE_BASE}/api/v1/probe?url=${encodeURIComponent(remoteUrl)}`
     : null;
-  const badgeUrl = remoteUrl ? badgeUrlForSlug(server.slug) : null;
-  const handshakeHref = remoteUrl
-    ? `${SITE_BASE}/mcp/probe?url=${encodeURIComponent(remoteUrl)}`
-    : pageUrl;
-  const badgeMd = badgeMarkdown({ badgeUrl, href: handshakeHref });
+  const badge = listingBadge(server);
+  const badgeUrl = badge ? badge.image_url : null;
+  const badgeMd = badge ? badge.markdown : null;
   const installApi = `${SITE_BASE}/api/v1/install/${server.slug}`;
   const markdownUrl = `${SITE_BASE}/embed/mcp/${server.slug}.md`;
 
@@ -387,6 +395,7 @@ function slimInstallForAgent(server) {
 
 module.exports = {
   buildInstallSnippets,
+  listingBadge,
   slimInstallForAgent,
   configKey,
   httpsRemoteUrl,

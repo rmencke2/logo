@@ -8,8 +8,10 @@
 const fs = require('fs');
 const path = require('path');
 const { httpsRemoteUrl } = require('./mcpInstallSnippets');
-const { buildHandshakeBadgeSvg } = require('./mcpHandshakeBadge');
+const { buildHandshakeBadgeSvg, checkTime } = require('./mcpHandshakeBadge');
+const { HISTORY_PATH, readHistory } = require('./mcpProbeHistory');
 const { resolveLiveStatus } = require('../scripts/utils/mcp-quality');
+const { endpointToLive } = require('./mcpHandshakeDiffService');
 
 const SEED_PATH = path.join(__dirname, '..', 'data', 'mcp-handshake-seed.json');
 const WARM_PATH =
@@ -278,12 +280,66 @@ function handshakeClockStatus({ url, slug } = {}) {
   return null;
 }
 
+let historyCache = { mtime: -1, samples: {} };
+
+/** Newest stored check per server. Reads the file again only when it changed. */
+function latestHistorySample(slug) {
+  try {
+    const mtime = fs.statSync(HISTORY_PATH).mtimeMs;
+    if (mtime !== historyCache.mtime) historyCache = { mtime, samples: readHistory().samples || {} };
+  } catch {
+    return null;
+  }
+  const list = historyCache.samples[slug];
+  return Array.isArray(list) && list.length ? list[list.length - 1] : null;
+}
+
+/**
+ * The most recent check of a server, from every place a result is stored.
+ * Says when it happened and leaves "is that recent enough" to the badge.
+ * @returns {{ status: string, checkedAt: string } | null}
+ */
+function latestCheck({ url, slug, now = Date.now() } = {}) {
+  const id = String(slug || '').trim().toLowerCase();
+  const remote = String(url || '').trim().toLowerCase();
+  const found = [];
+  const add = (status, checkedAt) => {
+    const live = HANDSHAKE_DONE.has(status) ? status : endpointToLive(status);
+    const at = checkTime(checkedAt, now);
+    if (live && at !== null) found.push({ status: live, checkedAt: new Date(at).toISOString(), at });
+  };
+  const addRecord = (rec) => rec && add(rec.live_status || rec.endpoint_status, rec.validated_at);
+
+  // Results are stored per listing, so a badge by URL looks up the listings behind that URL.
+  const { findMcpServerBySlug, findMcpServersByEndpoint } = require('./mcpDirectoryService');
+  const servers = (id ? [findMcpServerBySlug(id)] : remote ? findMcpServersByEndpoint(url, 5) : []).filter(Boolean);
+
+  if (remote) addRecord(byUrl.get(remote));
+  for (const key of new Set([id, ...servers.map((server) => server.slug)].filter(Boolean))) {
+    addRecord(bySlug.get(key));
+    addRecord(loadSeed()[key]);
+    const sample = latestHistorySample(key);
+    if (sample) add(sample.status, sample.at);
+  }
+  for (const { quality } of servers) {
+    if (quality) add(quality.live_status, quality.probed_at);
+  }
+
+  if (!found.length) return null;
+  const newest = found.reduce((best, item) => (item.at > best.at ? item : best));
+  return { status: newest.status, checkedAt: newest.checkedAt };
+}
+
 function mergeHandshakeEntry(server, entry) {
   const overlay = peekHandshake({
     slug: server?.slug,
     url: httpsRemoteUrl(server),
   });
   if (!overlay) return entry;
+  // A seed or warm record can be weeks old. A newer daily check wins over it.
+  if (entry?.endpoint_status && (checkTime(entry.validated_at) || 0) > (checkTime(overlay.validated_at) || 0)) {
+    return entry;
+  }
   return {
     ...(entry || {}),
     endpoint_status: overlay.endpoint_status || entry?.endpoint_status || null,
@@ -292,10 +348,14 @@ function mergeHandshakeEntry(server, entry) {
   };
 }
 
+/**
+ * Call this while rendering. The catalog stays in memory for days, so a badge
+ * stored with it would keep saying "working" after the check became too old.
+ */
 function listingHandshakeSvg(quality) {
   const status = quality?.live_status;
   if (!status || status === 'local_unprobed') return '';
-  return buildHandshakeBadgeSvg({ liveStatus: status });
+  return buildHandshakeBadgeSvg({ liveStatus: status, checkedAt: quality.probed_at, compact: true });
 }
 
 function reattachQuality(server) {
@@ -391,6 +451,7 @@ module.exports = {
   rememberFromProbe,
   peekHandshake,
   handshakeClockStatus,
+  latestCheck,
   mergeHandshakeEntry,
   listingHandshakeSvg,
   refreshListingHandshake,

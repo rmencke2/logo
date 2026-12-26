@@ -4,108 +4,94 @@
   if (!form || !resultEl) return;
 
   const csrf = form.querySelector('input[name="_csrf"]')?.value || '';
+  const email = resultEl.dataset.email || '';
 
-  function proofLines(claim) {
-    const evidence = claim.evidence || {};
-    const email = evidence.emailDomain || {};
-    const owners = evidence.ownersFile || {};
-    const site = evidence.siteFile || {};
-    const github = evidence.githubFile || {};
-    const lines = [];
-
-    if (claim.status === 'approved') {
-      lines.push('Ownership verified. You can edit this listing now.');
-      lines.push(`Open My listings: ${claim.myListingsUrl || '/mcp/my-listings'}`);
-      lines.push('');
-    }
-
-    lines.push(
-      email.pass
-        ? `Email domain ${email.domain} matches ${email.host}.`
-        : `Email domain ${email.domain || '(none)'} does not match the listing host.`,
-      owners.pass
-        ? `Found your email in owners.json at ${owners.url}.`
-        : `owners.json not confirmed${owners.url ? ` (${owners.url})` : ''}.`,
-      site.pass
-        ? `Found the one-time code at ${site.url}.`
-        : `One-time site file not confirmed${site.url ? ` (${site.url})` : ''}.`,
-      github.pass
-        ? `Found the one-time code in ${github.repo}.`
-        : `GitHub proof file not confirmed${github.repo ? ` (${github.repo})` : ''}.`,
-    );
-
-    if (claim.status === 'approved') {
-      return lines.join('\n');
-    }
-
-    if (!evidence.anyPass) {
-      lines.push('');
-      lines.push('Publish one of these free, non-rendered proof files, then re-check:');
-      lines.push('');
-      lines.push('1) Preferred — permanent owners.json (lists your signed-in email):');
-      lines.push('{');
-      lines.push('  "$schema": "https://verifymcp.io/schemas/owners.json",');
-      lines.push('  "owners": ["the-email-on-this-account"]');
-      lines.push('}');
-      (claim.ownersUrls || []).forEach((url) => lines.push(`   → ${url}`));
-      lines.push('');
-      lines.push('2) One-time website file (plain text, exact line):');
-      lines.push(claim.claimLine);
-      (claim.proofUrls || []).forEach((url) => lines.push(`   → ${url}`));
-      if (github.repo) {
-        lines.push('');
-        lines.push(`3) Or commit that same line to ${github.repo} at .well-known/influzer-claim.txt on the default branch.`);
-      }
-      lines.push('');
-      lines.push('No visible badge and no paid service — just the file.');
-    } else {
-      lines.push('');
-      lines.push('Proof passed but this claim still needs a person at Influzer (usually another owner is set).');
-    }
-    return lines.join('\n');
+  function add(tag, text, parent) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    (parent || resultEl).appendChild(node);
+    return node;
   }
 
-  function show(claim) {
-    resultEl.hidden = false;
-    resultEl.textContent = '';
-    const pre = document.createElement('pre');
-    pre.style.whiteSpace = 'pre-wrap';
-    pre.style.margin = '0 0 12px';
-    pre.textContent = proofLines(claim);
-    resultEl.appendChild(pre);
+  function addFile(title, content, places) {
+    add('p', title);
+    const pre = add('pre', content);
+    pre.className = 'mcp-owner-tool__code';
+    const list = document.createElement('ul');
+    places.forEach((place) => add('li', place, list));
+    resultEl.appendChild(list);
+  }
 
-    if (claim.status === 'approved') {
-      const link = document.createElement('a');
-      link.className = 'mcp-submit-btn';
-      link.href = claim.myListingsUrl || '/mcp/my-listings';
-      link.textContent = 'Go to My listings';
-      resultEl.appendChild(link);
+  async function post(url, body) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+    return data.claim;
+  }
+
+  function showApproved(claim) {
+    add('h2', `${claim.serverName} is yours`);
+    const tools = document.createElement('div');
+    resultEl.appendChild(tools);
+    window.McpOwnerTools.render(tools, { slug: claim.slug, badge: claim.badge, verified: true, alertsOn: false }, csrf);
+    const link = add('a', 'Edit your listing');
+    link.href = claim.myListingsUrl || '/mcp/my-listings';
+  }
+
+  function showProofSteps(claim) {
+    const evidence = claim.evidence || {};
+    if (evidence.anyPass) {
+      add('p', 'Your proof is fine, but this listing already has another owner. We will look at it and email you.');
+      return;
+    }
+    const domain = evidence.emailDomain?.domain;
+    add('h2', 'One more step');
+    add('p', `We could not match ${domain ? `an address at ${domain}` : 'your email address'} to this server. Publish one of these files, then check again.`);
+
+    const repo = evidence.githubFile?.repo;
+    const places = (claim.proofUrls || []).slice();
+    if (repo) places.push(`GitHub: ${repo}, file .well-known/influzer-claim.txt on the default branch`);
+    if (places.length) addFile('A text file with this line, in any one of these places:', claim.claimLine, places);
+    if ((claim.ownersUrls || []).length) {
+      addFile(
+        'Or an owners.json file. It shows your email address publicly:',
+        JSON.stringify({ $schema: 'https://verifymcp.io/schemas/owners.json', owners: [email] }, null, 2),
+        claim.ownersUrls,
+      );
+    }
+    if (!places.length && !(claim.ownersUrls || []).length) {
+      add('p', 'This listing has no website or GitHub repository we can check. We will look at your claim by hand.');
       return;
     }
 
-    const button = document.createElement('button');
+    const button = add('button', 'Check again');
     button.type = 'button';
     button.className = 'mcp-submit-btn';
-    button.textContent = 'Re-check proof';
+    const message = add('p', '');
     button.addEventListener('click', async () => {
       button.disabled = true;
+      message.textContent = 'Checking…';
       try {
-        const res = await fetch(`/api/mcp/claims/${encodeURIComponent(claim.id)}/recheck`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-          body: '{}',
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Recheck failed');
-        show(data.claim);
+        const next = await post(`/api/mcp/claims/${encodeURIComponent(claim.id)}/recheck`, {});
+        show(next);
+        if (next.status !== 'approved') add('p', 'We did not find the file yet.');
       } catch (err) {
         button.disabled = false;
-        const msg = document.createElement('p');
-        msg.textContent = err.message || 'Recheck failed';
-        resultEl.appendChild(msg);
+        message.textContent = err.message;
       }
     });
-    resultEl.appendChild(button);
+  }
+
+  function show(claim) {
+    form.hidden = true;
+    resultEl.hidden = false;
+    resultEl.textContent = '';
+    if (claim.status === 'approved') showApproved(claim);
+    else showProofSteps(claim);
   }
 
   form.addEventListener('submit', async (event) => {
@@ -113,25 +99,12 @@
     const button = document.getElementById('claimSubmit');
     button.disabled = true;
     resultEl.hidden = false;
-    resultEl.textContent = 'Checking the listing…';
+    resultEl.textContent = 'Checking…';
     try {
-      const res = await fetch('/api/mcp/claims', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-        body: JSON.stringify({
-          slug: document.getElementById('claimSlug').value.trim().toLowerCase(),
-          relationship: document.getElementById('claimRelationship').value,
-          note: document.getElementById('claimNote').value.trim(),
-          githubLogin: document.getElementById('claimGithub').value.trim(),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Claim failed');
-      show(data.claim);
-      if (data.claim.status !== 'approved') button.disabled = false;
+      show(await post('/api/mcp/claims', { slug: document.getElementById('claimSlug').value.trim().toLowerCase() }));
     } catch (err) {
-      resultEl.textContent = err.message || 'Claim failed';
-      button.disabled = false;
+      resultEl.textContent = err.message;
     }
+    button.disabled = false;
   });
 })();

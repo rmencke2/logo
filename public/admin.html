@@ -759,6 +759,16 @@
       </div>
 
       <div class="section" style="margin-top:40px;border-top:1px solid #2a2a2a;padding-top:32px;">
+        <h2>Owner badges and claims</h2>
+        <div class="search-bar">
+          <button type="button" class="btn btn-primary" data-admin-action="loadOwnerGrowth">Refresh</button>
+        </div>
+        <div id="ownerGrowthContainer">
+          <div class="loading">Loading counts…</div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:40px;border-top:1px solid #2a2a2a;padding-top:32px;">
         <h2>Listing claims</h2>
         <p style="color:#8e8e93;font-size:14px;margin:-8px 0 20px;">
           Pending claims that did not self-serve. Proof that passes (email domain, <code>/.well-known/owners.json</code>,
@@ -1289,6 +1299,7 @@
         if (tabName === 'mcp') {
           loadMcpSubmissions();
           loadMcpClaims();
+          loadOwnerGrowth();
           loadMcpListingDrift();
           initMcpCatalogSearch();
         }
@@ -2861,6 +2872,38 @@
       } catch (err) {
         statusEl.textContent = err.message || 'Server card check failed';
         statusEl.style.color = '#ef4444';
+      }
+    }
+
+    async function loadOwnerGrowth() {
+      const container = document.getElementById('ownerGrowthContainer');
+      if (!container) return;
+      try {
+        const res = await fetch('/admin/api/mcp/owner-growth?days=30');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load counts');
+        const rows = [
+          ['Claimed listings', `${data.claims.total} of ${data.targets.claims}`, `${data.claims.inWindow} in the last ${data.days} days, ${data.claims.pending} waiting for proof or review`],
+          ['Linking sites', `${data.linkingSites} of ${data.targets.linkingSites}`, data.linkingSitesNote],
+          ['Badge views', data.badgeViews, `Last ${data.days} days. GitHub keeps a copy of the image for some minutes, so real views are higher.`],
+          ['Badge clicks', data.badgeClicks, `Last ${data.days} days`],
+          ['Alert sign-ups', data.alerts.signups, `${data.alerts.active} on now`],
+        ];
+        let html = `<p style="color:#8e8e93;font-size:14px;">Targets are for ${escapeHtml(data.targets.by)}.</p><table><tbody>`;
+        rows.forEach(([label, value, note]) => {
+          html += `<tr><td>${escapeHtml(label)}</td><td><strong>${escapeHtml(String(value))}</strong></td><td style="color:#8e8e93;">${escapeHtml(note)}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        if (data.topListings.length) {
+          html += '<table><thead><tr><th>Listing</th><th>Badge views</th><th>Clicks</th></tr></thead><tbody>';
+          data.topListings.forEach((row) => {
+            html += `<tr><td><a href="/mcp/${escapeHtml(row.slug)}">${escapeHtml(row.slug)}</a></td><td>${Number(row.views)}</td><td>${Number(row.clicks)}</td></tr>`;
+          });
+          html += '</tbody></table>';
+        }
+        container.innerHTML = html;
+      } catch (err) {
+        container.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
       }
     }
 

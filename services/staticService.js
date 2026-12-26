@@ -51,10 +51,12 @@ const { registerMcpScoreboardRoutes, buildScoreboard } = require('./mcpScoreboar
 const { registerMcpAllowlistRoutes } = require('./mcpAllowlistService');
 const { registerMcpHandshakeDiffRoutes } = require('./mcpHandshakeDiffService');
 const { getPromoteOffer, presentSponsorRail, isSponsoredSlug } = require('./mcpPromoteService');
-const { refreshListingHandshake } = require('./mcpHandshakeOverlay');
+const { refreshListingHandshake, latestCheck, listingHandshakeSvg } = require('./mcpHandshakeOverlay');
+const { buildHandshakeBadgeSvg } = require('./mcpHandshakeBadge');
+const { recordBadgeClick } = require('./mcpOwnerGrowthService');
 const { registerMcpInstallRoutes } = require('./mcpInstallService');
 const { registerMcpSkillRoutes } = require('./mcpSkillService');
-const { buildInstallSnippets } = require('./mcpInstallSnippets');
+const { buildInstallSnippets, httpsRemoteUrl } = require('./mcpInstallSnippets');
 const { buildCodeModeSummary, buildCodeModeZip } = require('./mcpCodeModeExport');
 const { getSitePromo } = require('../data/mcp-affiliate-links');
 const { getDiscoveryPromo } = require('../data/mcp-discovery-promo');
@@ -448,7 +450,7 @@ function mapHomeServerRow(server, traffic = null) {
     kind: homeTransportKind(server.transport),
     statusLabel: server.quality && server.quality.live_status_label ? server.quality.live_status_label : '',
     gradeLetter: server.quality && server.quality.verification_grade_letter ? server.quality.verification_grade_letter : '',
-    handshake_svg: server.quality && server.quality.handshake_svg ? server.quality.handshake_svg : '',
+    handshake_svg: listingHandshakeSvg(server.quality),
     initial: String(server.name || '?').charAt(0).toUpperCase(),
     shortDesc: desc.length > 140 ? `${desc.slice(0, 137)}…` : desc,
     weeklyViews: views,
@@ -1358,7 +1360,9 @@ ${itemsXml}
     if (!topic) {
       return res.status(404).render('404', { title: 'Topic Not Found' });
     }
-    const brandedServers = servers.map((s) => attachBranding(s));
+    const brandedServers = servers.map((s) => attachBranding(
+      s.quality ? { ...s, quality: { ...s.quality, handshake_svg: listingHandshakeSvg(s.quality) } } : s,
+    ));
     const relatedTopics = (topic.relatedSlugs || [])
       .map((slug) => getMcpTopicBySlug(slug))
       .filter(Boolean);
@@ -1407,6 +1411,17 @@ ${itemsXml}
     });
   }
 
+  /**
+   * Same stored check as the README badge. When there is no recent one, the badge image
+   * checks live and this header does not, so it catches up on the next page load.
+   */
+  function listingStatusSvg(server) {
+    const url = httpsRemoteUrl(server);
+    if (!url) return '';
+    const check = latestCheck({ url, slug: server.slug });
+    return buildHandshakeBadgeSvg({ liveStatus: check?.status, checkedAt: check?.checkedAt });
+  }
+
   function isSearchEngineBot(ua) {
     return /Googlebot|Google-InspectionTool|bingbot|BingPreview|Applebot|DuckDuckBot|YandexBot|Slurp|Baiduspider/i.test(
       String(ua || ''),
@@ -1424,6 +1439,7 @@ ${itemsXml}
     return res.render('mcp-server', {
       server,
       installSnippets: buildInstallSnippets(server),
+      statusBadgeSvg: listingStatusSvg(server),
       iconEmoji: getMcpIconEmoji(server.icon),
       transportLabel: transportLabel(server.transport),
       inTop100,
@@ -1478,6 +1494,7 @@ ${itemsXml}
     if (!catalogServer) {
       return renderMissingMcpListing(req, res, assetVersion);
     }
+    recordBadgeClick(req, catalogServer.slug);
     const thinListing = !isSitemapEligibleMcpServer(catalogServer.slug);
 
     // Never let handshake / snippets / recipes / EJS blow up into the global

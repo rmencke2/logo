@@ -17,7 +17,7 @@ const {
   remoteHostPresentation,
   configKey,
 } = require('./mcpInstallSnippets');
-const { badgeUrlForSlug, badgeMarkdown } = require('./mcpHandshakeBadge');
+const { badgeUrlForSlug, badgeHrefForSlug, badgeMarkdown } = require('./mcpHandshakeBadge');
 const { LIVE_STATUS_LABELS } = require('../scripts/utils/mcp-quality');
 const { LIST_ORDER } = require('./mcpListOrder');
 
@@ -148,7 +148,7 @@ function allowlistRow(server) {
     page_url: pageUrl,
     install_api: installApi,
     badge_url: badgeUrl,
-    badge_markdown: badgeMarkdown({ badgeUrl, href: pageUrl }),
+    badge_markdown: badgeMarkdown({ badgeUrl, href: badgeHrefForSlug(server.slug) }),
     cursor_entry: remoteUrl ? { url: remoteUrl } : null,
     safety_badge: null,
   };

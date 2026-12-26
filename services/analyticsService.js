@@ -1475,7 +1475,8 @@ Generated at ${new Date().toISOString()}
 function trackPageViews(app) {
   app.use(async (req, res, next) => {
     // Only track GET requests to HTML pages
-    if (req.method === 'GET' && !req.path.match(/\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map)$/)) {
+    // A README badge is an image on someone else's page, not a page view here.
+    if (req.method === 'GET' && !req.path.endsWith('/probe/badge') && !req.path.match(/\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map)$/)) {
       try {
         const userId = req.user?.id || req.session?.userId || null;
         const ipAddress = getClientIp(req);

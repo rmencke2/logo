@@ -9,6 +9,12 @@ SQLite path: `DB_PATH` or `logo_generator.db` next to `database.js`. Tables crea
 - `usage_logs` — rate-limit counters for logo endpoints.
 - `custom_user_limits`, `abuse_tracking`, `password_resets`.
 
+Tables for listing owners, created on first use:
+
+- `mcp_badge_daily` — day, slug, event (`view` or `click`), source site, count. No IP address, user agent or full URL. GitHub loads images through its own proxy, so `github.com` is stored without the repository.
+- `mcp_alert_subscriptions` — user id, slug, unsubscribe token, on or off, and the state of the current outage. The email address is read from `users` when sending.
+- `mcp_alert_emails` — one row per subscription, kind and outage. The unique key is what prevents repeat emails. A failed send is tried 5 times over about 40 hours.
+
 Directory data is JSON:
 
 - Server listings: slug, name, category, description, transport, tools, docs URL, `official`, pricing object when present (`free|freemium|paid|usage|contact` plus summary text, not a numeric amount).

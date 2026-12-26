@@ -56,7 +56,11 @@ async function deliverViaResend(mailOptions) {
     payload.attachments = mailOptions.attachments.map(({ filename, content, contentType }) => ({ filename, content, contentType }));
   }
 
-  const { data, error } = await getResendClient().emails.send(payload);
+  const { data, error } = await getResendClient().emails.send(
+    payload,
+    // Resend drops a second message with the same key, so a retry cannot arrive twice.
+    mailOptions.idempotencyKey ? { idempotencyKey: mailOptions.idempotencyKey } : undefined,
+  );
   if (error) {
     throw new Error(error.message || 'Resend send failed');
   }
@@ -1289,7 +1293,67 @@ async function sendMcpClaimEmail(claim) {
   });
 }
 
+function formatAlertTime(value) {
+  const at = new Date(value);
+  return Number.isNaN(at.getTime()) ? 'unknown time' : `${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+}
+
+/** Outage and recovery emails for owners who turned alerts on. */
+function buildMcpAlertEmail({ kind, name, serverName, slug, outageAt, checkedAt, token }) {
+  const site = 'https://www.influzer.ai';
+  const listingUrl = `${site}/mcp/${encodeURIComponent(slug)}`;
+  const unsubscribeUrl = `${site}/mcp/alerts/unsubscribe?token=${encodeURIComponent(token)}`;
+  // Listing names are typed by people. A line break must not reach the subject header.
+  const server = String(serverName || slug).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120);
+  const down = kind === 'down';
+  const subject = down ? `${server} is not responding` : `${server} is responding again`;
+  const facts = down
+    ? [
+        `Our checks of ${server} have failed since ${formatAlertTime(outageAt)}. We checked again just before sending this email, and it still did not respond.`,
+        'Your badge and listing now show "not responding". They update by themselves when a check succeeds.',
+        'We will email you once when it responds again, and not again about this outage.',
+      ]
+    : [
+        `${server} responded to our check at ${formatAlertTime(checkedAt)}. It had not responded since ${formatAlertTime(outageAt)}.`,
+        'Your badge and listing are updated.',
+      ];
+  const greeting = `Hi ${name || 'there'},`;
+  const reason = `You get this email because you turned on alerts for ${server} on Influzer.`;
+  const text = [greeting, '', ...facts.flatMap((line) => [line, '']), `Your listing: ${listingUrl}`, '', reason, `Unsubscribe: ${unsubscribeUrl}`].join('\n');
+  const html = `<!DOCTYPE html>
+<html>
+  <body style="font-family:Arial,sans-serif;line-height:1.6;color:#333;">
+    <div style="max-width:600px;margin:0 auto;padding:20px;">
+      <p>${escapeHtml(greeting)}</p>
+      ${facts.map((line) => `<p>${escapeHtml(line)}</p>`).join('\n      ')}
+      <p><a href="${escapeHtml(listingUrl)}">Open your listing</a></p>
+      <p style="margin-top:28px;font-size:13px;color:#666;">${escapeHtml(reason)} <a href="${escapeHtml(unsubscribeUrl)}" style="color:#666;">Unsubscribe</a></p>
+    </div>
+  </body>
+</html>`;
+  return { subject, text, html, unsubscribeUrl };
+}
+
+async function sendMcpAlertEmail(alert) {
+  if (!isEmailConfigured()) throw new Error('Email is not configured');
+  const { subject, text, html, unsubscribeUrl } = buildMcpAlertEmail(alert);
+  return deliverEmail({
+    from: getFromAddress(),
+    to: alert.to,
+    subject,
+    text,
+    html,
+    headers: {
+      'List-Unsubscribe': `<${unsubscribeUrl}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+    idempotencyKey: alert.idempotencyKey,
+  });
+}
+
 module.exports = {
+  sendMcpAlertEmail,
+  buildMcpAlertEmail,
   sendVerificationEmail,
   sendPasswordResetEmail,
   sendMcpSubmissionEmail,

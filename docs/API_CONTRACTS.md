@@ -12,12 +12,26 @@ Illustrative `/api/v1` routes in the product spec are not implemented. This file
 | `GET /`, `/logo-generator`, `/favicon-generator`, `/video-converter` | Existing tools. |
 | Auth routes in `routes/auth.js` | Session cookie login. New commercial auth must accept the same session. |
 | `generate_mcp_config` | Config generation must not embed customer secrets. |
+| `GET /api/v1/probe/badge` (also `.svg` and `/api/mcp/v1/...`) | README badge image. `?slug=` and `?url=` both keep working. Labels are working, needs login, not responding and not checked, with the date of the check. A check older than 48 hours (`MCP_BADGE_MAX_AGE_HOURS`) or without a date shows as not checked. `&preview=1` marks our own pages and is not counted. Without a recent stored check it checks live, at most 4 at once and 30 a minute for all visitors together (`MCP_BADGE_LIVE_CHECKS_AT_ONCE`, `MCP_BADGE_LIVE_CHECKS_PER_MINUTE`). Over that it says not checked for 60 seconds. |
 
 Error and pagination shapes on these routes stay as they are. Additive response fields are allowed. Removing or renaming a field is a breaking change and needs an explicit decision.
 
 ## Not implemented yet
 
 Vendor analytics, consented leads, and scoped API keys. `POST /api/v1/billing/checkout` records a local intent. While `LIVE_BILLING` is off it returns `checkout_url: null` with `delivery: "not_sent"` and does not call Stripe. A Stripe secret does not turn that flag on.
+
+## Listing owners
+
+| Method/path | Behavior |
+|---|---|
+| POST /api/mcp/claims | Session, verified email and CSRF. Only `slug` is required. Ownership is granted when one proof passes. An approved claim returns `badge`. |
+| GET /api/mcp/my-listings | Adds `badge`, `verified` and `alertsOn` per listing. |
+| POST /api/mcp/alerts/:slug | `{ "enabled": true }` or `false`. Session, verified email and CSRF. Turning on needs an approved claim by the current owner. |
+| GET /mcp/alerts/unsubscribe?token= | Asks for confirmation and changes nothing, because mail scanners open links. |
+| POST /mcp/alerts/unsubscribe?token= | Turns that alert off. Also the one-click address in the `List-Unsubscribe` header. |
+| GET /admin/api/mcp/owner-growth | Admin only. Badge views, badge clicks, claims, alert sign-ups and progress to the targets. |
+
+`MCP_OWNER_ALERTS=0` stops all alert emails.
 
 ## Implemented behind COMMERCIAL_ASSESSMENTS
 

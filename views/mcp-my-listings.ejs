@@ -21,16 +21,17 @@
         <p class="mcp-submit-kicker">MCP Directory</p>
         <h1><%= pageTitle %></h1>
         <p class="mcp-submit-lead">
-          Published listings linked to your account can be updated anytime from this dashboard.
+          Edit your listings, copy the status badge for your README, and turn on email alerts.
         </p>
         <p class="mcp-submit-back"><a href="/mcp">← Back to directory</a> · <a href="/mcp/submit">Submit another server</a> · <a href="/mcp/claim">Claim an existing listing</a></p>
       </header>
 
-      <div id="mcpMyListingsRoot">
+      <div id="mcpMyListingsRoot" data-csrf="<%= csrfToken %>">
         <div class="mcp-submit-status">Loading your listings…</div>
       </div>
     </main>
 
+    <script nonce="<%= cspNonce %>" src="/js/mcp-owner-tools.js" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/mcp-my-listings.js" defer></script>
   </body>
 </html>
