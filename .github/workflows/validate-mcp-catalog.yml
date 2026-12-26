@@ -5,7 +5,7 @@ name: Validate MCP catalog
 
 on:
   schedule:
-    - cron: '30 5 * * *'
+    - cron: '17 1 * * *' # GitHub can start this hours late; early enough to finish before the server's 06:15 UTC sync
   workflow_dispatch:
     inputs:
       apply:
@@ -32,6 +32,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     permissions:
       contents: write
     steps:
@@ -54,7 +55,8 @@ jobs:
           npm run validate-mcp-catalog -- $ARGS
         env:
           MCP_VALIDATE_DELAY_MS: 200
-          MCP_VALIDATE_CONCURRENCY: 4
+          MCP_VALIDATE_CONCURRENCY: 40
+          UV_THREADPOOL_SIZE: 64 # DNS lookups; the default of 4 would hold up 40 checks
 
       - name: Commit validation updates
         run: |

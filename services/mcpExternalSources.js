@@ -28,7 +28,6 @@ const DISCOVERED_PATH = path.join(ROOT, 'data', 'mcp-servers-discovered.json');
 const UA = 'InfluzerMcpCatalog/1.0 (+https://www.influzer.ai/mcp)';
 const DEFAULT_TIMEOUT_MS = Number(process.env.MCP_EXTERNAL_TIMEOUT_MS || 30000);
 
-const GLAMA_BASE = 'https://glama.ai/api/mcp/v1';
 const SMITHERY_BASE = 'https://api.smithery.ai/servers';
 const MCPSERVERS_BASE = 'https://mcpservers.org';
 
@@ -317,50 +316,6 @@ async function fetchOfficialRegistry(source) {
   };
 }
 
-async function fetchGlamaList(source) {
-  const target = Number(process.env.GLAMA_TARGET || source.target || 3000);
-  const pageSize = 100;
-  const collected = [];
-  let after = null;
-  let page = 0;
-
-  while (collected.length < target) {
-    page += 1;
-    const params = new URLSearchParams({ pageSize: String(pageSize) });
-    if (after) params.set('after', after);
-    const data = await fetchJson(`${GLAMA_BASE}/servers?${params}`);
-    const batch = data.servers || [];
-    if (!batch.length) break;
-    for (const item of batch) {
-      collected.push(item);
-      if (collected.length >= target) break;
-    }
-    if (!data.pageInfo?.hasNextPage) break;
-    after = data.pageInfo.endCursor;
-    await sleep(80);
-  }
-
-  const candidates = [];
-  for (const item of collected) {
-    const name = item.name || item.slug;
-    const gh = item.repository?.url || item.github_url;
-    const c = makeCandidate({
-      name,
-      slug: slugify(item.slug || name),
-      description: item.description || '',
-      github_url: gh,
-      docs_url: item.url || `https://glama.ai/mcp/servers/${item.id || ''}`,
-      stars: item.stars || item.starCount || 0,
-      source_id: source.id,
-      source_name: source.name,
-      source_url: item.url || null,
-      raw_ref: item.id || `${item.namespace}/${item.slug}`,
-    });
-    if (c) candidates.push(c);
-  }
-  return { candidates, meta: { listed: collected.length, pages: page } };
-}
-
 async function fetchSmitheryList(source) {
   const maxPages = Number(process.env.SMITHERY_MAX_PAGES || source.max_pages || 150);
   const pageSize = 100;
@@ -555,7 +510,6 @@ async function fetchOfficialMcpRepo(source) {
 
 const ADAPTERS = {
   officialRegistry: fetchOfficialRegistry,
-  glama: fetchGlamaList,
   smithery: fetchSmitheryList,
   awesomeMcp: fetchAwesomeMcp,
   mcpserversOrg: fetchMcpserversOrg,

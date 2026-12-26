@@ -38,9 +38,14 @@ assert.strictEqual(run([], previous, { CATALOG_ACCEPT_SOURCE_DROP: 'glama' }).ke
 
 // Every remote source in the refresh goes through the fallback.
 const fetcher = fs.readFileSync(path.join(__dirname, 'fetch-servers.js'), 'utf8');
-for (const source of ['glama', 'smithery', 'awesome-mcp', 'mcpservers-org', 'official-registry']) {
+for (const source of ['smithery', 'awesome-mcp', 'mcpservers-org', 'official-registry']) {
   assert.ok(fetcher.includes(`keep('${source}',`), `${source} is protected`);
   assert.ok(fetcher.includes(`source: '${source}'`), `${source} matches the fetcher's source value`);
+}
+
+// Glama's API terms do not allow its data in a competing directory (docs/decisions/0014).
+for (const file of ['fetch-servers.js', '../services/mcpExternalSources.js', '../data/mcp-external-sources.json']) {
+  assert.ok(!/glama/i.test(fs.readFileSync(path.join(__dirname, file), 'utf8')), `${file} does not use Glama`);
 }
 
 console.log('source fallback OK');
