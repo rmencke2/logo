@@ -703,3 +703,62 @@
     flex-direction: column;
   }
 }
+
+.badge-gap {
+  margin: 0 0 20px;
+}
+
+.badge-result {
+  margin: 0 0 24px;
+  padding: 20px;
+  background: var(--hp-card);
+  border: 1px solid var(--hp-border);
+  border-radius: 12px;
+}
+
+.badge-result h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.badge-result__help {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--hp-muted);
+  overflow-wrap: anywhere;
+}
+
+.badge-result__copy {
+  margin-top: 10px;
+}
+
+.badge-result details {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.badge-result summary {
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+/* The header is sticky, so a jump to the result stops below it. */
+#result {
+  scroll-margin-top: 120px;
+}
+
+/* Read aloud only: the button itself shows the same words. */
+.badge-copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.registry-page.dark .badge-result__copy {
+  background: #f4f4f5;
+  color: #18181b;
+}

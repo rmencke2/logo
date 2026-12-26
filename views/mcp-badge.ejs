@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCP server status badge for your README — Influzer.ai</title>
+    <meta name="description" content="Free status badge for MCP servers. Paste your GitHub repository or server address, see the latest check and copy the badge into your README. No account needed." />
+    <link rel="canonical" href="<%= canonicalUrl %>" />
+    <%- include('partials/seo-social', {
+      ogTitle: 'MCP server status badge for your README',
+      ogDescription: 'Paste your repository or server address, see the latest check and copy the badge. Free, no account needed.',
+      ogUrl: canonicalUrl,
+    }) %>
+    <%- include('partials/favicon-links') %>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/mcp-setup-page.css?v=<%= assetVersion %>" />
+  </head>
+  <body class="registry-page">
+    <%- include('partials/home-header') %>
+
+    <main class="setup-shell" id="main">
+      <a class="setup-back" href="/mcp">← MCP directory</a>
+
+      <p class="setup-eyebrow">Free · No account needed</p>
+      <h1 class="setup-title">Show that your MCP server is up</h1>
+      <p class="setup-lead">Add a badge to your README with our latest check of your server and its date. It updates by itself.</p>
+      <p><img alt="Example badge for our own server" src="/api/v1/probe/badge?slug=influzer-mcp-discovery&amp;preview=1" height="20" /></p>
+
+      <form class="probe-form" method="post" action="/mcp/badge">
+        <label class="probe-form__label" for="badgeQuery">GitHub repository or server address</label>
+        <div class="probe-form__row">
+          <input class="probe-form__input" id="badgeQuery" name="q" type="text" required maxlength="2000" placeholder="owner/repo or https://example.com/mcp" value="<%= query %>" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          <button type="submit" class="probe-form__submit">Find my badge</button>
+        </div>
+      </form>
+
+      <% if (searched) { %>
+      <section id="result" aria-live="polite">
+        <% if (results.length) { %>
+          <h2 class="setup-prompts__title"><%= unsure ? (total === 1 ? 'Is this your server?' : 'Is one of these your server?') : total === 1 ? 'Your badge' : total + ' matching servers' %></h2>
+          <% if (unsure) { %>
+            <p class="setup-note badge-gap"><%= matchedBy === 'host' ? 'We don\'t list that exact address, but we list this host.' : 'We found a listing with a similar name.' %> Open the listing and check that it is yours before you copy the badge.</p>
+          <% } else if (total > results.length) { %>
+            <p class="setup-note badge-gap">Showing the first <%= results.length %>. Paste a server address to find one of the others.</p>
+          <% } %>
+          <% results.forEach(function (item, i) { %>
+            <article class="badge-result">
+              <h3><a href="/mcp/<%= encodeURIComponent(item.slug) %>"><%= item.name %></a></h3>
+              <% if (item.markdown) { %>
+                <p><img alt="MCP server status: <%= item.status %>" src="/api/v1/probe/badge?slug=<%= encodeURIComponent(item.slug) %>&amp;preview=1" height="20" <%= i > 3 ? 'loading=lazy' : '' %> /></p>
+                <p class="badge-result__help"><%= item.statusHelp %> Address: <%= item.host %></p>
+                <p class="setup-code-label">Markdown, for a README</p>
+                <pre class="setup-code"><code id="badge-md-<%= i %>"><%= item.markdown %></code></pre>
+                <button type="button" class="probe-form__submit badge-result__copy" data-copy-badge="badge-md-<%= i %>" hidden>Copy Markdown</button>
+                <details>
+                  <summary>HTML, for a website</summary>
+                  <pre class="setup-code"><code id="badge-html-<%= i %>"><%= item.html %></code></pre>
+                  <button type="button" class="probe-form__submit badge-result__copy" data-copy-badge="badge-html-<%= i %>" hidden>Copy HTML</button>
+                </details>
+                <p class="badge-result__help">Is this yours? <a href="/mcp/claim/<%= encodeURIComponent(item.slug) %>">Claim it for free</a> to edit the listing and get an email when the server stops responding.</p>
+              <% } else { %>
+                <p class="badge-result__help">There is no badge for this one yet. We have no public web address for it, so there is nothing to check. If it has one, <a href="/mcp/claim/<%= encodeURIComponent(item.slug) %>">claim the listing</a> and add it.</p>
+              <% } %>
+            </article>
+          <% }); %>
+        <% } else { %>
+          <h2 class="setup-prompts__title"><%= tooMany ? 'Many servers share this host' : 'We don\'t list this server yet' %></h2>
+          <p class="setup-note badge-gap">
+            <% if (tooMany) { %>We don't list that exact address, but we list <%= total %> others on the same host.<% } else { %>We found no listing for what you entered.<% } %>
+            Try your repository as <code>owner/repo</code>, the full server address, or <a href="/mcp/all">search the directory</a> by name.
+          </p>
+          <p class="setup-note badge-gap">Not listed? <a href="/mcp/submit">Submit your server</a>. It is free, and you can get the badge here once we have reviewed it.</p>
+        <% } %>
+      </section>
+      <% } %>
+
+      <p id="badgeCopyStatus" role="status" class="badge-copy-status"></p>
+
+      <h2 class="setup-prompts__title">What the badge says</h2>
+      <ul class="setup-steps">
+        <li class="setup-step"><span><strong>working</strong>: the server answered our latest check.</span></li>
+        <li class="setup-step"><span><strong>needs login</strong>: the server answered and asked for a login.</span></li>
+        <li class="setup-step"><span><strong>not responding</strong>: we got no usable answer.</span></li>
+        <li class="setup-step"><span><strong>not checked</strong>: we have no check from the last two days.</span></li>
+      </ul>
+      <p class="setup-note badge-gap">We check listed servers every day. The badge says whether the server answered. It is not a security review. It links to your listing and works only for servers with a public web address.</p>
+
+      <p class="setup-links">
+        <a href="/mcp/probe">Check any address with the API</a>
+        · <a href="/methodology">How we check</a>
+        · <a href="/mcp/submit">Submit a server</a>
+      </p>
+    </main>
+
+    <%- include('partials/registry-footer') %>
+    <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
+    <script nonce="<%= cspNonce %>" src="/js/mcp-badge-page.js?v=<%= assetVersion %>" defer></script>
+  </body>
+</html>

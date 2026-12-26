@@ -54,6 +54,7 @@ function buildLlmsTxt(copy = {}) {
     '- [Allowlist guide](https://www.influzer.ai/mcp/allowlist)',
     '- [Allowlist API](https://www.influzer.ai/api/v1/mcp/allowlist)',
     '- [Probe a server](https://www.influzer.ai/mcp/probe)',
+    '- [Status badge for a README](https://www.influzer.ai/mcp/badge)',
     '',
     'Ask for the home, about, contact, privacy, MCP, and WebMCP pages as text with `Accept: text/markdown`, or open the `.md` URL. [robots.txt](https://www.influzer.ai/robots.txt) disallows `/api/`. Prefer the HTML guides and Discovery MCP over API routes.',
     '',
