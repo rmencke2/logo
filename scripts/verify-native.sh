@@ -38,6 +38,7 @@ node scripts/test-mcp-listing-claims.js
 echo "== status badge =="
 node scripts/test-mcp-badge.js
 node scripts/test-mcp-badge-page.js
+node scripts/test-check-mcp-server-action.js
 node scripts/test-mcp-badge-after-submit.js
 node scripts/test-mcp-old-addresses.js
 node scripts/test-mcp-approval-email.js

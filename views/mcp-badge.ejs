@@ -88,6 +88,24 @@
       </ul>
       <p class="setup-note badge-gap">We check listed servers every day. The badge says whether the server answered. It is not a security review. It links to your listing and works only for servers with a public web address.</p>
 
+      <h2 class="setup-prompts__title" id="action">Check on every release</h2>
+      <p class="setup-note badge-gap">Our free GitHub Action checks your server after each release and fails the job if it does not answer. Save this in your repository as <code>.github/workflows/check-mcp-server.yml</code> and put in your own address.</p>
+      <pre class="setup-code"><code id="action-yaml">name: Check MCP server
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: rmencke2/check-mcp-server@v1
+        with:
+          url: https://example.com/mcp</code></pre>
+      <button type="button" class="probe-form__submit badge-result__copy badge-gap" data-copy-badge="action-yaml" hidden>Copy workflow</button>
+      <p class="setup-note badge-gap">It can also open a pull request that adds the badge to your README, if you switch that on. <a href="https://github.com/rmencke2/check-mcp-server#add-the-badge">See the settings</a>.</p>
+
       <p class="setup-links">
         <a href="/mcp/probe">Check any address with the API</a>
         · <a href="/methodology">How we check</a>

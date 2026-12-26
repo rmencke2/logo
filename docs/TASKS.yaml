@@ -522,3 +522,20 @@ tasks:
     notes: >
       Marks that listings already have were not changed. The submit form still asks whether a server is
       official; an admin sees that box and decides when approving.
+
+  - id: MCP-CHECK-ACTION
+    title: A GitHub Action that owners install to check their server on each release
+    depends_on: [MCP-ADMIN-ONLY-MARKS]
+    owner: lead
+    status: review
+    acceptance:
+      - The job fails only when the server does not answer, never because of a fault or limit on our side
+      - The badge is added only through a pull request in the owner's repository, only when the owner switched it on, and only once
+      - The GitHub token goes to the GitHub API only
+    evidence:
+      - scripts/test-check-mcp-server-action.js
+    blockers:
+      - The owner of this repository has to publish it once with scripts/publish-action.sh, before the badge page goes live
+    notes: >
+      Lives in integrations/check-mcp-server and is published as its own repository, because GitHub downloads
+      the whole repository of an action on every run and this one is about 100 MB.
