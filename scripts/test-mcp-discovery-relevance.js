@@ -14,6 +14,8 @@ const {
   textSummary,
 } = require('../services/mcpDiscoveryTools');
 const { textRelevance, isGeneratedOrLowQuality, buildProbePresentation } = require('../services/mcpDiscoveryRelevance');
+const { scoreServerForTopic } = require('../services/mcpTopicService');
+const { getMcpTopicBySlug } = require('../data/mcp-topics');
 const { findMcpServerBySlug, getAllMcpServers } = require('../services/mcpDirectoryService');
 
 /** @type {Array<{ query: string, expectTopIncludes?: string[], expectTopAnyOf?: string[], maxTotal?: number }>} */
@@ -35,12 +37,42 @@ const GOLDEN = [
   { query: 'gitlab', expectTopIncludes: ['gitlab'], maxTotal: 40 },
   { query: 'context7', expectTopIncludes: ['context7'], maxTotal: 40 },
   { query: 'chroma', expectTopIncludes: ['chroma'], maxTotal: 40 },
-  { query: 'memory', expectTopIncludes: ['memory'], maxTotal: 80 },
+  // 96 on 26 Dec 2026, after the first check of every server. All 96 were read: each has memory in its name or a memory tool.
+  { query: 'memory', expectTopIncludes: ['memory'], maxTotal: 150 },
   { query: 'create_issue', maxTotal: 120 },
   { query: 'scrape', maxTotal: 200 },
 ];
 
+/** Tool lists of thousands of servers must not pull them into topics they are not about. */
+function testTopicMatching() {
+  const topic = getMcpTopicBySlug('coding-agent-mcp');
+  const tool = (name, description = '') => ({ name, description });
+  const score = (over) => scoreServerForTopic(topic, { slug: 'x', name: 'X', description: '', tools: [], ...over });
+
+  const telehealth = {
+    description: 'Telehealth support',
+    tools: Array.from({ length: 50 }, (_, i) => tool(`case_${i}`, 'Opens a pull request in the GitHub repository')),
+  };
+  assert.equal(score(telehealth), 0, 'tool descriptions do not decide the topic');
+  assert.equal(score({ slug: 'io-github-someone-torah', description: 'Torah study' }), 0, 'a registry prefix is not about GitHub');
+  assert.equal(score({ description: 'Digital signage', tools: [tool('get_file'), tool('create_issue')] }), 0);
+  assert.equal(score({ description: 'Finds nonlinear trends' }), 0, 'linear is not in nonlinear');
+
+  const about = { description: 'Browse any GitHub repository' };
+  assert.ok(score({ ...about, tools: [tool('search_code')] }) >= 18);
+  const many = (n) => score({ ...about, tools: Array.from({ length: n }, (_, i) => tool(`create_issue_${i}`)) });
+  assert.ok(many(50) - many(3) <= 4, 'a very large server does not win by size');
+
+  const hit = (name, query) => textRelevance({ slug: 'x', name: 'X', tools: [tool(name)] }, query).tier > 0;
+  for (const name of ['get_coverage', 'storage_capacity', 'find_arbitrage', 'startOperatorAgent']) assert.equal(hit(name, 'rag'), false, name);
+  for (const name of ['rag_query', 'rag.query', 'earningsRag']) assert.equal(hit(name, 'rag'), true, name);
+  assert.equal(hit('web_scraper', 'scrape'), true);
+  assert.equal(hit('listIssues', 'issue'), true);
+}
+
 async function main() {
+  testTopicMatching();
+
   // --- Repro 1: stack builder ---
   const stack = buildMcpStack({
     goal: 'support bot that reads Zendesk and writes to Linear',

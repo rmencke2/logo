@@ -5,22 +5,35 @@
 
 const { getAllMcpServers, getTop100McpServers, findMcpServerBySlug, isInTop100 } = require('./mcpDirectoryService');
 const { getMcpTopicBySlug, getAllMcpTopics } = require('../data/mcp-topics');
-const { isGeneratedOrLowQuality, qualityTieBreak } = require('./mcpDiscoveryRelevance');
+const { isGeneratedOrLowQuality, meaningfulSlugTokens, qualityTieBreak } = require('./mcpDiscoveryRelevance');
 
-function haystack(server) {
-  const toolText = (server.tools || [])
-    .map((t) => `${t.name} ${t.description || ''}`)
-    .join(' ');
-  return `${server.name} ${server.description || ''} ${server.category || ''} ${toolText}`.toLowerCase();
+/** More matching tools than this say little about the topic. Without it, large servers fill the top of every list. */
+const MAX_TOOL_HITS = 3;
+
+/** Whole words only: "rest" is not in "restaurant". Plurals and -ing/-ed forms count. */
+const keywordRes = new Map();
+function hasKeyword(text, keyword) {
+  let re = keywordRes.get(keyword);
+  if (!re) {
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    re = new RegExp(`(^|[^a-z0-9])${escaped}(s|ing|ed)?([^a-z0-9]|$)`);
+    keywordRes.set(keyword, re);
+  }
+  return re.test(text);
 }
 
 /**
+ * A server belongs to a topic when its own name or description says so. Tool
+ * descriptions are left out: with thousands of tool lists, some tool somewhere
+ * mentions almost every keyword.
  * @param {import('../data/mcp-topics').MCP_TOPICS[0]} topic
  * @param {object} server
  */
 function scoreServerForTopic(topic, server) {
-  const text = haystack(server);
+  const text = `${server.name} ${server.description || ''} ${server.category || ''}`.toLowerCase();
   const slug = String(server.slug || '').toLowerCase();
+  // Without the registry prefix, or every io-github-* listing is about GitHub.
+  const slugTokens = meaningfulSlugTokens(slug);
   let score = 0;
   let keywordHits = 0;
   let toolPatternHits = 0;
@@ -29,28 +42,24 @@ function scoreServerForTopic(topic, server) {
     const k = String(kw).toLowerCase();
     // Prefer slug/name token hits over loose description substring matches.
     const name = String(server.name || '').toLowerCase();
-    if (slug === k || slug.split('-').includes(k) || name === k || name.split(/\s+/).includes(k)) {
+    if (slug === k || slugTokens.includes(k) || name === k || name.split(/\s+/).includes(k)) {
       score += 14;
       keywordHits += 1;
-    } else if (text.includes(k)) {
+    } else if (hasKeyword(text, k)) {
       score += 3;
       keywordHits += 1;
     }
   }
 
+  if (keywordHits === 0) return 0;
+
   for (const tool of server.tools || []) {
-    const toolStr = `${tool.name} ${tool.description || ''}`;
-    for (const pat of topic.toolPatterns || []) {
-      if (pat.test(toolStr)) {
-        score += 12;
-        toolPatternHits += 1;
-        break;
-      }
+    if (toolPatternHits >= MAX_TOOL_HITS) break;
+    if ((topic.toolPatterns || []).some((pat) => pat.test(String(tool.name || '')))) {
+      score += 12;
+      toolPatternHits += 1;
     }
   }
-
-  // Require slug/name keyword or a real tool-pattern hit — not category/stars alone.
-  if (keywordHits === 0 && toolPatternHits === 0) return 0;
 
   if ((topic.categories || []).includes(server.category)) score += 1;
   if (server.official) score += 2;
