@@ -227,6 +227,11 @@ function mergeOverlayInto(servers, overlayServers, { treatAsManual = false, repl
   const renamed = treatAsManual ? renamedSlugs(overlayServers) : new Map();
   const ghKeys = new Set(servers.map((s) => (s.github_url || '').toLowerCase()).filter(Boolean));
 
+  // First, while every row still comes from the registry files. Those also hold copies of listings from here.
+  if (treatAsManual) {
+    for (const row of overlayServers) if (!row.hidden) dropOldRegistryRows(bySlug, row.previous_slugs, row.slug);
+  }
+
   for (const raw of overlayServers) {
     const m = treatAsManual
       ? normalizeLegacyManual(raw)
@@ -237,7 +242,6 @@ function mergeOverlayInto(servers, overlayServers, { treatAsManual = false, repl
         });
     // The hidden row that a rename leaves is a note for the next deploy, not a listing.
     if (m.hidden && renamed.has(m.slug)) continue;
-    if (treatAsManual && !m.hidden) dropOldRegistryRows(bySlug, raw.previous_slugs, m.slug);
     const gh = (m.github_url || '').toLowerCase();
     const existing = bySlug.get(m.slug);
     if (existing) {
@@ -292,10 +296,10 @@ function dropOldRegistryRows(bySlug, previousSlugs, slug) {
   if (!Array.isArray(previousSlugs) || !previousSlugs.length) return;
   const old = new Map(previousSlugs.map((entry) => [entry.slug, entry]));
   for (const [key, server] of bySlug) {
-    const entry = server.source !== 'manual' && server.slug !== slug && old.get(server.slug);
+    const entry = server.slug !== slug && old.get(server.slug);
     if (!entry || repositoryOf(server) !== entry.repository) continue;
     const address = listingAddress(server);
-    if (address ? entry.addresses.includes(address) : entry.repository) bySlug.delete(key);
+    if (!address || entry.addresses.includes(address)) bySlug.delete(key);
   }
 }
 

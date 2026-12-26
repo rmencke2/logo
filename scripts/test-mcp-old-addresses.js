@@ -221,6 +221,18 @@ function testRegistryReusesSlug() {
   assert.deepEqual(directory.getAllMcpServers().map((s) => s.slug), ['newname']);
 }
 
+/** The registry files hold copies of listings from here, and rows with neither repository nor address. */
+function testBareRegistryRows() {
+  for (const copy of [row('old', 'old', undefined, { source: 'manual' }), row('old', '', undefined), row('old', '', undefined, { source: 'manual' })]) {
+    catalog({ generated: [copy], manual: [{ ...copy, owner_user_id: 7 }] });
+    admin.updateCatalogServer('old', {
+      serverName: 'Name', slug: 'new', description: 'About', category: 'Dev Tools', transport: 'stdio', githubUrl: copy.github_url, tools: [{ name: 'one' }],
+    });
+    assert.deepEqual(directory.getAllMcpServers().map((s) => s.slug), ['new']);
+    assert.equal(find('old'), 'new');
+  }
+}
+
 /** A deploy resets the file to the one in git, then puts the server's changes back. */
 function testDeploy() {
   const root = path.join(__dirname, '..');
@@ -372,6 +384,7 @@ async function testPages() {
   testRename();
   await testReusedSlug();
   testRegistryReusesSlug();
+  testBareRegistryRows();
   testDeploy();
   testOwners();
   await testPages();
