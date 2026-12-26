@@ -5,6 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const http = require('http');
+const net = require('net');
 const os = require('os');
 const path = require('path');
 
@@ -17,12 +18,15 @@ const express = require('express');
 const directory = require('../services/mcpDirectoryService');
 
 const row = (slug, extra) => ({ slug, name: slug, transport: 'http', tools: [], ...extra });
-const catalog = [
+let catalog = [
   row('acme-mail', { name: 'Acme Mail', github_url: 'https://github.com/Acme/Mail-MCP', mcp_endpoint: 'https://mcp.acme.test/mcp/' }),
   row('mono-a', { github_url: 'https://github.com/mono/servers/tree/main/a', mcp_endpoint: 'https://a.mono.test/mcp' }),
   row('mono-b', { github_url: 'https://github.com/mono/servers.git' }),
   row('io-github-jane-notes', { name: 'Jane <b>Notes</b>', mcp_endpoint: 'https://notes.jane.test/mcp' }),
   row('jane-notes', { name: 'Somebody else' }),
+  row('io-github-zed-north-tools', { github_url: 'https://github.com/zed-north/tools', mcp_endpoint: 'https://zed.test/mcp' }),
+  row('linear', { name: 'Linear', mcp_endpoint: 'https://linear.test/mcp' }),
+  row('app-linear', { name: 'Linear', mcp_endpoint: 'https://linear2.test/mcp' }),
   row('shared-one', { mcp_endpoint: 'https://twins.test/mcp?team=1' }),
   row('shared-two', { mcp_endpoint: 'https://twins.test/mcp?team=2' }),
   row('same-one', { mcp_endpoint: 'https://same.test/mcp' }),
@@ -33,15 +37,22 @@ directory.getAllMcpServers = () => catalog;
 directory.findMcpServerBySlug = (slug) => catalog.find((s) => s.slug === String(slug).trim().toLowerCase()) || null;
 directory.findMcpServersByEndpoint = () => [];
 
-// Any outbound request from a lookup is a bug.
-let outbound = 0;
-const realFetch = globalThis.fetch;
-globalThis.fetch = (url, ...rest) => {
-  if (!String(url).startsWith('http://127.0.0.1:')) outbound += 1;
-  return realFetch(url, ...rest);
+// Any outbound connection from a lookup is a bug. Only this test's own server is allowed.
+let ownPort = 0;
+const outbound = [];
+const realConnect = net.Socket.prototype.connect;
+net.Socket.prototype.connect = function connect(...args) {
+  const target = Array.isArray(args[0]) ? args[0][0] : args[0];
+  const port = Number(target?.port ?? target);
+  if (port !== ownPort) {
+    outbound.push(port);
+    throw new Error(`outbound connection to port ${port}`);
+  }
+  return realConnect.apply(this, args);
 };
 
-const { registerMcpBadgeRoutes, findListings } = require('../services/mcpBadgeFinder');
+const { findListings } = require('../services/mcpBadgeFinder');
+const { registerMcpProbeRoutes } = require('../services/mcpProbeService');
 const { mountBodyParsers } = require('../middleware/bodyParsers');
 const { isReservedMcpPath } = require('../services/mcpSubmissionService');
 
@@ -58,6 +69,16 @@ function testLookup() {
 
   assert.deepEqual(slugs('mono/servers'), ['mono-a', 'mono-b']);
   assert.deepEqual(slugs('io.github.jane/notes'), ['io-github-jane-notes']);
+  assert.equal(findListings('io.github.jane/notes').matchedBy, 'similar');
+  assert.equal(findListings('jane/notes').matchedBy, 'similar');
+  assert.deepEqual(slugs('zed/north-tools'), [], 'a listing with another repository is not a match');
+  assert.deepEqual(slugs('https://api.github.com/repos/acme/mail-mcp'), []);
+  assert.deepEqual(slugs('https://notgithub.com/acme/mail-mcp'), [], 'only github.com itself');
+  assert.deepEqual(slugs('linear'), ['linear', 'app-linear'], 'every listing with that name');
+  const before = catalog;
+  catalog = [...catalog, row('brand-new', { github_url: 'https://github.com/new/server' })];
+  assert.deepEqual(slugs('new/server'), ['brand-new'], 'a reloaded catalog is used');
+  catalog = before;
   assert.deepEqual(slugs('jane/notes'), ['io-github-jane-notes'], 'a repository never matches another listing by its slug');
   assert.deepEqual(slugs('https://twins.test/mcp?team=2'), ['shared-two'], 'the query tells two servers apart');
   assert.equal(findListings('https://twins.test/other').matchedBy, 'host');
@@ -73,6 +94,8 @@ function testNothingSecretIsRepeated() {
     'https://nobody.test/s/SECRET/mcp', 'https://mcp.acme.test/mcp?api_key=SECRET', 'https://user:SECRET@nobody.test/mcp',
     'https://mcp.acme.test/mcp#SECRET', 'nobody.test/SECRET', 'SECRET', 'Bearer SECRET', 'mcp.acme.test/mcp?key=SECRET',
     'https://SECRET@github.com/acme/mail-mcp', 'https://platform.test/SECRET/mcp',
+    'https://notgithub.com/s/SECRET/mcp', 'https://gist.github.com/me/SECRET', 'https://github.com/me/SECRET',
+    'eyJhbGci.eyJzdWIi.SECRET', 'SG.xxx.SECRET', 'wJalrXUtnFEMI/SECRET', 'git@github.com:me/SECRET.git', 'https://SECRET.test','io.github.me/SECRET',
   ]) assert.ok(!/secret/i.test(findListings(text).query), text);
 }
 
@@ -82,9 +105,11 @@ async function testPage() {
   app.set('views', path.join(__dirname, '..', 'views'));
   app.use((req, res, next) => { res.locals.cspNonce = 'n'; next(); });
   mountBodyParsers(app);
-  registerMcpBadgeRoutes(app);
+  registerMcpProbeRoutes(app);
+  app.get('/mcp/:slug', (req, res) => res.status(404).send('listing route'));
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  ownPort = server.address().port;
   const base = `http://127.0.0.1:${server.address().port}/mcp/badge`;
   const page = async (q) => {
     const res = await fetch(q === undefined ? base : `${base}?q=${encodeURIComponent(q)}`);
@@ -113,6 +138,14 @@ async function testPage() {
     assert.ok(!mono.html.includes('badge?slug=mono-b'), 'no badge without a web address');
 
     const evil = await page('jane/notes');
+    assert.ok(evil.html.includes('Is this your server?'));
+    assert.ok(evil.html.includes('similar name'));
+    assert.ok(!evil.html.includes('Your badge'));
+    const host = await page('https://mcp.acme.test/other');
+    assert.ok(host.html.includes('Is this your server?'));
+    assert.match(host.html, /list that exact address/);
+    assert.ok(!host.html.includes('Your badge'));
+    assert.ok(found.html.includes('Your badge'));
     assert.ok(!evil.html.includes('<b>Notes</b>'), 'names are escaped');
     const script = await page('"><script>alert(1)</script>');
     assert.ok(!script.html.includes('<script>alert'));
@@ -127,8 +160,14 @@ async function testPage() {
 
     const sent = await post('https://nobody.test/s/SECRET/mcp?key=SECRET');
     assert.equal(sent.status, 303);
-    assert.equal(sent.headers.get('location'), '/mcp/badge?q=https%3A%2F%2Fnobody.test#result');
-    assert.equal((await post('acme/mail-mcp')).headers.get('location'), '/mcp/badge?q=acme%2Fmail-mcp#result');
+    assert.equal(sent.headers.get('location'), '/mcp/badge?q=-#result');
+    assert.equal((await post('acme/mail-mcp')).headers.get('location'), '/mcp/badge?server=acme-mail#result');
+    assert.equal((await post('jane/notes')).headers.get('location'), '/mcp/badge?q=jane%2Fnotes#result', 'a guess stays a guess after the redirect');
+    assert.equal((await post('https://linear.test/mcp')).headers.get('location'), '/mcp/badge?server=linear#result');
+    const one = await (await fetch(`${base}?server=linear`)).text();
+    assert.ok(one.includes('Your badge') && !one.includes('app-linear'));
+    assert.match(await (await fetch(`${base}?server=nope`)).text(), /found no listing/);
+    assert.ok((await post(`https://github.com/a/${'€'.repeat(1900)}`)).headers.get('location').length < 100);
     assert.equal((await post('')).headers.get('location'), '/mcp/badge?q=-#result');
     assert.equal((await fetch(base, { method: 'POST', redirect: 'manual' })).status, 303);
   } finally {
@@ -140,7 +179,7 @@ async function testPage() {
   testLookup();
   testNothingSecretIsRepeated();
   await testPage();
-  assert.equal(outbound, 0, 'a lookup never contacts the pasted address');
+  assert.deepEqual(outbound, [], 'a lookup never contacts the pasted address');
   assert.equal(isReservedMcpPath('badge'), true);
   console.log('mcp badge page ok');
 })().catch((err) => {

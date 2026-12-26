@@ -11,7 +11,6 @@
 const { getAllMcpServers, findMcpServerBySlug } = require('./mcpDirectoryService');
 const { listingBadge, httpsRemoteUrl } = require('./mcpInstallSnippets');
 const { latestCheck } = require('./mcpHandshakeOverlay');
-const { parseGithubRepo } = require('./mcpGithubMetaCache');
 const { resolveBadgeStyle, formatCheckDate, badgeHrefForSlug } = require('./mcpHandshakeBadge');
 
 const PAGE_PATH = '/mcp/badge';
@@ -41,6 +40,16 @@ function endpointKey(value) {
   return url ? `${url.host}${url.pathname.replace(/\/+$/, '')}${url.search}`.toLowerCase() : '';
 }
 
+/** owner/repo in lower case, for github.com only: other hosts can carry private paths. */
+function githubRepoKey(value) {
+  const url = parseUrl(value);
+  if (!url || !/^(www\.)?github\.com$/i.test(url.hostname)) return '';
+  const [owner, repo] = url.pathname.split('/').filter(Boolean);
+  return owner && repo ? `${owner}/${repo.replace(/\.git$/i, '')}`.toLowerCase() : '';
+}
+
+const slugFrom = (value) => value.toLowerCase().replace(/[^a-z\d]+/g, '-');
+
 let index = null;
 
 /** Rebuilt when the catalog is reloaded, which gives a new array. */
@@ -55,7 +64,7 @@ function catalogIndex() {
     else if (!list.includes(server)) list.push(server);
   };
   for (const server of servers) {
-    add(next.repos, parseGithubRepo(server.github_url)?.toLowerCase(), server);
+    add(next.repos, githubRepoKey(server.github_url), server);
     add(next.names, String(server.name || '').trim().toLowerCase(), server);
     for (const address of [server.mcp_endpoint, server.deployment_url, server.connection_url]) {
       add(next.endpoints, endpointKey(address), server);
@@ -69,52 +78,49 @@ function catalogIndex() {
 /**
  * @param {unknown} raw what the visitor pasted
  * @returns {{ query: string, matchedBy: string|null, servers: object[] }}
- *   query is safe to show, put in a link and log.
+ *   matchedBy "similar" and "host" are guesses: the page asks the visitor to check them.
+ *   query repeats only values we already publish, so a pasted key never reaches a link or
+ *   log. It is empty when nothing matched.
  */
 function findListings(raw) {
   const text = (typeof raw === 'string' ? raw : '').trim().slice(0, MAX_QUERY).replace(/^git\+/i, '');
-  const result = (query, matchedBy, servers) => ({ query, matchedBy: servers?.length ? matchedBy : null, servers: servers || [] });
-  if (!text) return result('', null);
+  const result = (query, matchedBy, servers) => (servers?.length ? { query, matchedBy, servers } : { query: '', matchedBy: null, servers: [] });
+  if (!text) return result();
   const { repos, endpoints, hosts, names } = catalogIndex();
   const one = (slug) => [findMcpServerBySlug(slug)].filter(Boolean);
 
   const ssh = text.match(/^(?:ssh:\/\/)?git@github\.com[:/]([^/\s]+\/[^/\s]+?)\/?$/i);
   const short = text.match(/^([a-z\d](?:[a-z\d-]*[a-z\d])?\/[\w.-]+)$/i);
-  const looksLikeHost = /^[a-z\d-]+(\.[a-z\d-]+)+(:\d+)?(\/|\?|$)/i.test(text);
-
-  // A registry name such as io.github.owner/server is the listing's slug with dashes.
-  if (/^[a-z\d-]+(\.[a-z\d-]+)+\/[\w.-]+$/i.test(text)) {
-    const byName = one(text.toLowerCase().replace(/[^a-z\d]+/g, '-'));
-    if (byName.length) return result(byName[0].slug, 'listing', byName);
-  }
-
+  const looksLikeHost = /^[a-z\d_-]+(\.[a-z\d_-]+)+(:\d+)?(\/|\?|$)/i.test(text);
   const url = ssh || short ? null : parseUrl(looksLikeHost ? `https://${text}` : text);
-  const repo = parseGithubRepo(ssh ? `https://github.com/${ssh[1]}` : short ? `https://github.com/${short[1]}` : url?.href);
+
+  const repo = githubRepoKey(ssh ? `https://github.com/${ssh[1]}` : short ? `https://github.com/${short[1]}` : url?.href);
   if (repo) {
-    const [owner, name] = repo.toLowerCase().split('/');
-    const listed = repos.get(`${owner}/${name}`);
-    return result(repo, 'repository', listed || one(`io-github-${owner}-${name}`.replace(/[^a-z\d]+/g, '-')));
+    if (repos.has(repo)) return result(repo, 'repository', repos.get(repo));
+    // Registry listings without a repository link: their slug only resembles the repository.
+    const similar = one(slugFrom(`io.github.${repo}`)).filter((server) => !githubRepoKey(server.github_url));
+    return result(repo, 'similar', similar);
   }
 
   if (url) {
     const page = /^(www\.)?influzer\.ai$/i.test(url.hostname) && url.pathname.match(/^\/mcp\/([^/]+)\/?$/);
-    if (page) {
-      const server = one(page[1]);
-      if (server.length) return result(server[0].slug, 'listing', server);
-    }
+    const server = page ? one(page[1]) : [];
+    if (server.length) return result(server[0].slug, 'listing', server);
+
     const key = endpointKey(url.href);
-    const exact = endpoints.get(key);
-    // An address in the index is one we already publish.
-    if (exact) return result(exact.length === 1 ? exact[0].slug : `https://${key}`, 'address', exact);
-    // The rest of an unknown address may be private, so only the host is kept.
-    return result(`https://${url.host}`, 'host', hosts.get(url.host.toLowerCase()));
+    if (endpoints.has(key)) return result(`https://${key}`, 'address', endpoints.get(key));
+
+    // A registry name such as io.github.owner/server. Dots and dashes look the same in a slug.
+    if (/^[a-z\d-]+(\.[a-z\d-]+)+\/[\w.-]+$/i.test(text)) {
+      const similar = one(slugFrom(text));
+      if (similar.length) return result(text, 'similar', similar);
+    }
+    const host = url.host.toLowerCase();
+    return result(`https://${host}`, 'host', hosts.get(host));
   }
 
-  const bySlug = one(text);
-  if (bySlug.length) return result(bySlug[0].slug, 'listing', bySlug);
-  // Anything else could be a key pasted by mistake, so it is not repeated.
-  const byName = names.get(text.toLowerCase());
-  return result(byName ? text : '', 'name', byName);
+  const named = [...new Map([...one(text), ...(names.get(text.toLowerCase()) || [])].map((server) => [server.slug, server])).values()];
+  return result(text, 'name', named);
 }
 
 function badgeCard(server) {
@@ -135,13 +141,16 @@ function badgeCard(server) {
   };
 }
 
-function pageLocals(raw) {
-  const found = findListings(raw);
+/** @param {unknown} raw @param {unknown} [slug] a listing the form already found for certain */
+function pageLocals(raw, slug) {
+  const chosen = typeof slug === 'string' ? findMcpServerBySlug(slug) : null;
+  const found = chosen ? { query: '', matchedBy: 'listing', servers: [chosen] } : findListings(raw);
   // Hosting platforms carry hundreds of unrelated servers. Listing some of them would not help.
   const tooMany = found.matchedBy === 'host' && found.servers.length > MAX_RESULTS;
   return {
     canonicalUrl: PAGE_URL,
-    searched: Boolean(typeof raw === 'string' && raw.trim()),
+    searched: Boolean(chosen || typeof slug === 'string' || (typeof raw === 'string' && raw.trim())),
+    unsure: ['host', 'similar'].includes(found.matchedBy),
     query: found.query,
     matchedBy: found.matchedBy,
     tooMany,
@@ -152,8 +161,9 @@ function pageLocals(raw) {
 
 function registerMcpBadgeRoutes(app, { assetVersion = () => '' } = {}) {
   app.get(PAGE_PATH, (req, res) => {
-    const locals = pageLocals(req.query.q);
-    if (req.query.q !== undefined) {
+    const { q, server } = req.query;
+    const locals = pageLocals(q, server);
+    if (q !== undefined || server !== undefined) {
       res.setHeader('Cache-Control', 'private, no-store');
       res.setHeader('X-Robots-Tag', 'noindex');
     } else {
@@ -164,9 +174,11 @@ function registerMcpBadgeRoutes(app, { assetVersion = () => '' } = {}) {
 
   app.post(PAGE_PATH, (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
-    const { query } = findListings(req.body?.q);
-    // "?q=-" shows the not-found help when nothing in the input was safe to repeat.
-    res.redirect(303, `${PAGE_PATH}?q=${encodeURIComponent(query || '-')}#result`);
+    const { query, matchedBy, servers } = findListings(req.body?.q);
+    const certain = servers.length === 1 && matchedBy !== 'host' && matchedBy !== 'similar';
+    // "?q=-" shows the not-found help. What was typed is not repeated: it may be private.
+    const target = certain ? `server=${encodeURIComponent(servers[0].slug)}` : `q=${encodeURIComponent(query || '-')}`;
+    res.redirect(303, `${PAGE_PATH}?${target}#result`);
   });
 }
 

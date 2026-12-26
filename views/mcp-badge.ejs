@@ -32,7 +32,7 @@
       <form class="probe-form" method="post" action="/mcp/badge">
         <label class="probe-form__label" for="badgeQuery">GitHub repository or server address</label>
         <div class="probe-form__row">
-          <input class="probe-form__input" id="badgeQuery" name="q" type="text" required maxlength="2000" placeholder="owner/repo or https://example.com/mcp" value="<%= query === '-' ? '' : query %>" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          <input class="probe-form__input" id="badgeQuery" name="q" type="text" required maxlength="2000" placeholder="owner/repo or https://example.com/mcp" value="<%= query %>" autocomplete="off" autocapitalize="none" spellcheck="false" />
           <button type="submit" class="probe-form__submit">Find my badge</button>
         </div>
       </form>
@@ -40,9 +40,9 @@
       <% if (searched) { %>
       <section id="result" aria-live="polite">
         <% if (results.length) { %>
-          <h2 class="setup-prompts__title"><%= matchedBy === 'host' ? 'Servers we list on this host' : total === 1 ? 'Your badge' : total + ' matching servers' %></h2>
-          <% if (matchedBy === 'host') { %>
-            <p class="setup-note badge-gap">We don't list that exact address. Check that one of these is your server before you copy its badge.</p>
+          <h2 class="setup-prompts__title"><%= unsure ? (total === 1 ? 'Is this your server?' : 'Is one of these your server?') : total === 1 ? 'Your badge' : total + ' matching servers' %></h2>
+          <% if (unsure) { %>
+            <p class="setup-note badge-gap"><%= matchedBy === 'host' ? 'We don\'t list that exact address, but we list this host.' : 'We found a listing with a similar name.' %> Open the listing and check that it is yours before you copy the badge.</p>
           <% } else if (total > results.length) { %>
             <p class="setup-note badge-gap">Showing the first <%= results.length %>. Paste a server address to find one of the others.</p>
           <% } %>
@@ -69,13 +69,15 @@
         <% } else { %>
           <h2 class="setup-prompts__title"><%= tooMany ? 'Many servers share this host' : 'We don\'t list this server yet' %></h2>
           <p class="setup-note badge-gap">
-            <% if (tooMany) { %>We don't list that exact address, but we list <%= total %> others on the same host.<% } else if (query && query !== '-') { %>We found nothing for <strong><%= query %></strong>.<% } else { %>That doesn't look like a repository or web address.<% } %>
+            <% if (tooMany) { %>We don't list that exact address, but we list <%= total %> others on the same host.<% } else { %>We found no listing for what you entered.<% } %>
             Try your repository as <code>owner/repo</code>, the full server address, or <a href="/mcp/all">search the directory</a> by name.
           </p>
           <p class="setup-note badge-gap">Not listed? <a href="/mcp/submit">Submit your server</a>. It is free, and you can get the badge here once we have reviewed it.</p>
         <% } %>
       </section>
       <% } %>
+
+      <p id="badgeCopyStatus" role="status" class="badge-copy-status"></p>
 
       <h2 class="setup-prompts__title">What the badge says</h2>
       <ul class="setup-steps">
