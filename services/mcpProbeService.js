@@ -176,6 +176,9 @@ function liveCheckForBadge(targetUrl, cacheKey, opts) {
           status: 200,
         };
       }
+      if (opts.slug && err.code === 'lookup_failed') {
+        return { svg: buildHandshakeBadgeSvg({ checkedAt: opts.lastCheckedAt }), status: 200 };
+      }
       return {
         svg: buildHandshakeBadgeSvg({ errorCode: err.code || 'probe_failed' }),
         status: Number(err.status) && err.status < 500 ? err.status : 502,
@@ -306,6 +309,12 @@ async function probeMcpUrl(rawUrl, opts = {}) {
   try {
     safe = await assertSafePublicUrl(rawUrl, { allowHttp: false });
   } catch (cause) {
+    if (cause.lookupCode && !['ENOTFOUND', 'ENODATA'].includes(cause.lookupCode)) {
+      const err = new Error('The hostname lookup failed on our side');
+      err.status = 503;
+      err.code = 'lookup_failed';
+      throw err;
+    }
     const err = new Error(cause.message || 'URL is not allowed');
     err.status = 400;
     err.code = 'url_not_allowed';

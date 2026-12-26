@@ -23,6 +23,7 @@ const retryWaitMs = (attempts) => 3 ** (attempts - 1) * 60 * 60 * 1000;
 /** A "responding again" email later than this is no longer news. */
 const RECOVERY_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
 const RUN_EVERY_MS = 60 * 60 * 1000;
+const OWN_CHECK_EVERY_MS = 23 * 60 * 60 * 1000;
 const FIRST_RUN_MS = 2 * 60 * 1000;
 
 function run(db, sql, params = []) {
@@ -283,12 +284,30 @@ function defaultDeps() {
     findServer: (slug) => require('./mcpDirectoryService').findMcpServerBySlug(slug),
     getUser: async (id) => (await getDatabase()).getUserById(id),
     checkNow: async (url) => {
-      const result = await require('./mcpProbeService').probeMcpUrl(url);
+      const result = await require('./mcpProbeService').probeMcpUrl(url).catch((err) => {
+        if (err.code === 'lookup_failed') return { inconclusive: true }; // our trouble, not theirs
+        throw err;
+      });
       return result.inconclusive ? 'inconclusive' : result.live_status;
     },
+    addressChange: (slug) => require('./mcpAddressChange').addressChangeOf(slug),
     emailReady: isEmailConfigured,
     sendEmail: sendMcpAlertEmail,
   };
+}
+
+/**
+ * The stored checks of a listing. The daily check does not know an address that was changed on
+ * the site, so for those we look once a day ourselves.
+ */
+async function checksFor(server, slug, change, lastCheckAt, deps, shared) {
+  const samples = shared.samples[slug];
+  if (!change) return samples;
+  if (change.in_git) return (samples || []).filter((sample) => Date.parse(sample.at) > Date.parse(change.at));
+  const url = require('./mcpInstallSnippets').httpsRemoteUrl(server);
+  if (!url || deps.now - Date.parse(lastCheckAt) < OWN_CHECK_EVERY_MS) return [];
+  const status = await deps.checkNow(url).catch(() => 'unreachable');
+  return [{ status, at: new Date(deps.now).toISOString() }];
 }
 
 async function processOne(db, sub, deps, shared) {
@@ -311,7 +330,12 @@ async function processOne(db, sub, deps, shared) {
   shared.done.add(listing);
 
   // Checks are stored under the current slug, which can differ after a rename or a merge.
-  let state = advance(sub, shared.samples[server.slug || sub.slug], now);
+  const slug = server.slug || sub.slug;
+  const change = deps.addressChange(slug);
+  const checks = await checksFor(server, slug, change, sub.last_check_at, deps, shared);
+  // Failures of the previous address are no outage of this one, unless the owner was already told.
+  const startAgain = change && !sub.outage_emailed && Date.parse(change.at) > Date.parse(sub.last_check_at);
+  let state = advance(startAgain ? { ...sub, fail_count: 0, first_fail_at: null, outage_at: null } : sub, checks, now);
   await saveState(db, sub.id, state);
 
   const down = state.outage_at && !state.outage_emailed;

@@ -59,6 +59,7 @@ function catalog({ generated = [], discovered = [], manual = [], blocked = [] })
   put('mcp-listing-blocklist.json', { slugs: blocked });
   put('mcp-curated-slugs.json', { slugs: ['kept'] });
   put('mcp-top100-pinned.json', { slugs: [] });
+  require('../services/mcpAddressChange').clearAddressChanges();
   directory.clearMcpCache();
 }
 
@@ -127,6 +128,11 @@ async function testApproval() {
   put('servers-generated.json', { categories: ['Dev Tools'], servers: [row('other-server', 'mono', 'https://one.test/mcp')] });
   directory.clearMcpCache();
   assert.equal(find('registry-name'), 'nice-name');
+
+  submit('s4', { githubUrl: repo('app'), primaryUrl: 'https://app.test/v2/mcp', suggestedSlug: 'nice-name' });
+  await admin.approveSubmission('s4', {}, 'admin');
+  assert.equal(admin.findManualServer('nice-name').address_change.from, 'https://app.test/mcp', 'an approval can change the address too');
+  mails.length = 1;
 
   submit('s2', { githubUrl: repo('mono'), primaryUrl: 'https://two.test/mcp', suggestedSlug: 'second-server' });
   await admin.approveSubmission('s2', {}, 'admin');
@@ -239,7 +245,7 @@ function testDeploy() {
   const deploy = fs.mkdtempSync(path.join(tmp, 'deploy-'));
   fs.mkdirSync(path.join(deploy, 'scripts', 'utils'), { recursive: true });
   fs.mkdirSync(path.join(deploy, 'data'));
-  for (const file of ['merge-preserved-mcp-manual.js', 'utils/mcp-listing-blocklist.js']) {
+  for (const file of ['merge-preserved-mcp-manual.js', 'utils/mcp-listing-blocklist.js', 'utils/mcp-listing-edits.js']) {
     fs.copyFileSync(path.join(root, 'scripts', file), path.join(deploy, 'scripts', file));
   }
   const run = (inGit, onServer) => {
@@ -249,6 +255,9 @@ function testDeploy() {
     assert.equal(result.status, 0, result.stderr);
     catalog({ manual: JSON.parse(fs.readFileSync(path.join(deploy, 'data', 'mcp-servers-manual.json'), 'utf8')).servers });
   };
+
+  testDeployKeepsNewAddress(run);
+  testDeployKeepsEdits(run);
 
   const first = row('first', 'mine', 'https://mine.test/mcp', { owner_user_id: 7 });
   catalog({ manual: [first] });
@@ -338,6 +347,203 @@ function testOwners() {
   assert.equal(directory.findMcpServerBySlug('mine').github_url, repo('moved'));
 }
 
+/** Results of the old address say nothing about the new one. */
+function testNewAddressStartsClean() {
+  const { latestCheck, rememberHandshake, clearHandshakeOverlay } = require('../services/mcpHandshakeOverlay');
+  const ago = (hours) => new Date(Date.now() - hours * 3600e3).toISOString();
+  const daily = (slugs, at) => {
+    real.writeFileSync(process.env.MCP_PROBE_HISTORY_PATH, JSON.stringify({ samples: Object.fromEntries(slugs.map((slug) => [slug, [{ at, status: 'unreachable', latency_ms: null }]])) }));
+    put('mcp-validation-state.json', { servers: Object.fromEntries(slugs.map((slug) => [slug, { validated_at: at, validation_method: 'live_mcp', endpoint_status: 'unreachable' }])) });
+    directory.clearMcpCache();
+  };
+  const status = (slug) => latestCheck({ slug, url: directory.findMcpServerBySlug(slug).mcp_endpoint })?.status || null;
+  const quality = (slug) => directory.findMcpServerBySlug(slug).quality.live_status;
+  const root = 'https://site.test';
+  const start = () => { clearHandshakeOverlay(); catalog({ manual: [row('site', 'site', root), row('other', 'other', 'https://other.test/mcp')] }); daily(['site', 'site-2', 'other'], ago(1)); };
+
+  start();
+  assert.deepEqual([status('site'), quality('site')], ['unreachable', 'unreachable']);
+  rememberHandshake({ slug: 'site', url: root, liveStatus: 'unreachable', probedAt: ago(0.5) });
+  change('site', 'site', 'site', `${root}/`);
+  assert.equal(status('site'), 'unreachable', 'the same address, written differently');
+  change('site', 'site', 'site', `${root}/mcp`);
+  assert.deepEqual([status('site'), quality('site')], [null, 'not_probed']);
+  assert.deepEqual([status('other'), quality('other')], ['unreachable', 'unreachable']);
+  daily(['site', 'site-2', 'other'], ago(0));
+  assert.deepEqual([status('site'), quality('site')], [null, 'not_probed'], 'the daily check still tests the old address');
+  rememberHandshake({ slug: 'site', url: `${root}/mcp`, liveStatus: 'auth_required', probedAt: ago(0) });
+  assert.deepEqual([status('site'), quality('site')], ['auth_required', 'auth_required'], 'a check of the new address counts');
+
+  change('site', 'site-2', 'site', `${root}/mcp`);
+  assert.equal(admin.findManualServer('site-2').address_change.from, root, 'a rename keeps the note');
+  clearHandshakeOverlay();
+  assert.deepEqual([status('site'), status('site-2')], [null, null]);
+  change('site-2', 'site-2', 'site', root);
+  assert.equal(status('site-2'), null, 'back at the first address: earlier results can be about the other one');
+  daily(['site-2'], new Date(Date.now() + 1000).toISOString());
+  assert.equal(status('site-2'), 'unreachable', 'the next daily check counts');
+
+  start();
+  change('site', 'site', 'site', 'https://wrong.test/mcp');
+  rememberHandshake({ slug: 'site', url: 'https://wrong.test/mcp', liveStatus: 'unreachable', probedAt: ago(0) });
+  assert.equal(status('site'), 'unreachable');
+  change('site', 'site', 'site', root);
+  assert.deepEqual([status('site'), quality('site')], [null, 'not_probed'], 'a typing mistake leaves no trace');
+
+  start();
+  change('site', 'site', 'site', 'https://host.test');
+  rememberHandshake({ slug: 'site', url: 'https://host.test/', liveStatus: 'live_ok', probedAt: ago(0) });
+  assert.deepEqual([status('site'), quality('site')], ['live_ok', 'live_ok'], 'a checked URL can end in a slash');
+
+  start();
+  change('site', 'site-2', 'site', root);
+  assert.equal(status('site-2'), 'unreachable', 'a rename alone changes nothing');
+}
+
+function testDeployKeepsNewAddress(run) {
+  const { storedResultCounts } = require('../services/mcpAddressChange');
+  const address = () => admin.findManualServer('site').mcp_endpoint;
+  const root = row('site', 'site', 'https://site.test');
+  const fixed = row('site', 'site', 'https://site.test/mcp');
+  const onServer = () => get('mcp-servers-manual.json').servers;
+  const past = new Date(Date.now() - 3600e3).toISOString();
+  const later = new Date(Date.now() + 3600e3).toISOString();
+
+  catalog({ manual: [root] });
+  change('site', 'site', 'site', 'https://site.test/mcp');
+  for (let i = 0; i < 2; i += 1) {
+    run([{ ...root, description: 'Better text' }], onServer());
+    assert.equal(address(), 'https://site.test/mcp', 'the address an owner corrected survives a deploy');
+    assert.equal(admin.findManualServer('site').description, 'Better text', 'other text still comes from git');
+    assert.equal(storedResultCounts('site', later), false);
+  }
+  for (let i = 0; i < 2; i += 1) {
+    run([fixed], onServer());
+    assert.deepEqual([storedResultCounts('site', past), storedResultCounts('site', later)], [false, true], 'git has it now, so the daily check does too');
+  }
+
+  catalog({ manual: [root] });
+  change('site', 'site', 'site', 'https://owner.test/mcp');
+  run([fixed], onServer());
+  assert.equal(address(), 'https://site.test/mcp', 'a newer address in git wins');
+
+  run([fixed], [root]);
+  assert.deepEqual([storedResultCounts('site', past), storedResultCounts('site', later)], [false, true], 'an address corrected in git');
+  run([fixed], [fixed]);
+  assert.equal(admin.findManualServer('site').address_change, undefined, 'nothing changed');
+}
+
+/** What an owner changes on the site stays, until git changes the same field. */
+function testDeployKeepsEdits(run) {
+  const { updateOwnedListing } = require('../services/mcpOwnerService');
+  const onServer = () => get('mcp-servers-manual.json').servers;
+  const now = () => admin.findManualServer('site');
+  const inGit = row('site', 'site', 'https://site.test/mcp', {
+    icon: 'star', featured: true, docs_url: 'https://site.test/docs', tools: [{ name: 'one', description: 'Does one thing', inputSchema: { type: 'object' } }],
+  });
+  const save = (extra) => updateOwnedListing(1, 'site', { ...admin.catalogServerToEditPayload(directory.findMcpServerBySlug('site')), pricing: undefined, tools: [{ name: 'one', description: 'Does one thing' }], ...extra });
+  const start = () => { catalog({ manual: [inGit] }); admin.upsertManualServer({ slug: 'site', owner_user_id: 1 }); };
+
+  start();
+  save({});
+  run([inGit], onServer());
+  assert.equal(now().edited, undefined, 'saving without a change is no edit');
+  assert.ok(now().tools[0].inputSchema, 'details that the form does not show come back from git');
+
+  start();
+  save({ description: 'Written by the owner', pricingModel: 'paid', pricingSummary: 'From $5', featured: false, icon: 'x', stars: 999 });
+  save({ category: 'Design' });
+  for (let i = 0; i < 3; i += 1) {
+    run([inGit], onServer());
+    assert.deepEqual([now().description, now().category, now().pricing.summary, now().owner_user_id], ['Written by the owner', 'Design', 'From $5', 1]);
+    assert.deepEqual([now().featured, now().icon, now().stars], [true, 'star', undefined], 'not the owner to decide');
+  }
+  run([{ ...inGit, description: 'New in git' }], onServer());
+  assert.deepEqual([now().description, now().category], ['New in git', 'Design'], 'git wins for the field it changed');
+  assert.deepEqual(Object.keys(now().edited).sort(), ['category', 'pricing']);
+  run([{ ...inGit, category: 'Design' }], onServer());
+  run([{ ...inGit, category: 'Databases' }], onServer());
+  assert.equal(now().category, 'Databases', 'after git took the edit over, git decides again');
+
+  start();
+  save({ description: 'Another text' });
+  save({ description: inGit.description });
+  assert.equal(now().edited, null, 'changed back');
+
+  // Only admins decide on these marks, also after a rename and when the form does not send them.
+  const marks = () => [Boolean(now().official), Boolean(now().featured), now().icon];
+  start();
+  save({ official: true });
+  assert.deepEqual(marks(), [false, true, 'star'], 'an owner cannot make a listing official');
+  admin.updateCatalogServer('site', { ...admin.catalogServerToEditPayload(directory.findMcpServerBySlug('site')), pricing: undefined, official: true });
+  assert.deepEqual(marks(), [true, true, 'star'], 'an admin can');
+  save({ official: undefined, featured: undefined, icon: undefined });
+  assert.deepEqual(marks(), [true, true, 'star'], 'and an owner does not remove it by saving');
+  save({ slug: 'tmpname', official: false, featured: false, icon: 'x' });
+  const renamed = admin.findManualServer('tmpname');
+  assert.deepEqual([renamed.official, renamed.featured, renamed.icon], [true, true, 'star']);
+  const pins = () => get('mcp-top100-pinned.json').slugs;
+  start();
+  save({ pinToTop100: true });
+  assert.deepEqual(pins(), [], 'an owner cannot pin');
+  put('mcp-top100-pinned.json', { slugs: ['other', 'site'] });
+  save({ description: 'Saved by the owner', pinToTop100: false });
+  assert.deepEqual(pins(), ['other', 'site'], 'and does not lose the pin by saving');
+  save({ slug: 'tmpname' });
+  assert.deepEqual(pins(), ['other', 'tmpname']);
+  for (const [featured, shown] of [[undefined, true], [false, false]]) {
+    catalog({ manual: [{ ...inGit, featured, owner_user_id: 1 }] });
+    assert.equal(directory.findMcpServerBySlug('site').featured, shown);
+    save({ featured: !shown });
+    assert.equal(directory.findMcpServerBySlug('site').featured, shown);
+  }
+
+  start();
+  save({ pricingModel: 'paid', pricingSummary: 'From $5' });
+  run([{ ...inGit, pricing: { model: 'free', summary: 'Free' } }], onServer());
+  assert.equal(now().pricing.summary, 'Free');
+  save({ clearPricing: true });
+  run([{ ...inGit, pricing: { model: 'free', summary: 'Free' } }], onServer());
+  assert.ok(!now().pricing, 'a cleared field stays cleared');
+
+  // A row copied from the server into git brings its note along.
+  start();
+  save({ description: 'Text number one here' });
+  const copied = { ...now() };
+  run([copied], onServer());
+  assert.equal(now().edited, undefined);
+  save({ description: 'Text number two here' });
+  run([copied], onServer());
+  run([copied], onServer());
+  assert.equal(now().description, 'Text number two here');
+
+  // Renamed and back again.
+  start();
+  save({ description: 'Before the rename' });
+  save({ slug: 'tmpname', category: 'Design' });
+  updateOwnedListing(1, 'tmpname', { ...admin.catalogServerToEditPayload(directory.findMcpServerBySlug('tmpname')), pricing: undefined, slug: 'site' });
+  run([inGit], onServer());
+  assert.deepEqual([now().description, now().category], ['Before the rename', 'Design']);
+
+  // After a deploy the transport is still known as an edit.
+  for (const next of ['git takes the address', 'the owner restores the address']) {
+    start();
+    save({ transport: 'sse', mcpEndpoint: 'https://owner.test/sse' });
+    run([inGit], onServer());
+    if (next === 'git takes the address') run([{ ...inGit, mcp_endpoint: 'https://owner.test/sse' }], onServer());
+    else { save({ mcpEndpoint: inGit.mcp_endpoint }); run([inGit], onServer()); }
+    assert.equal(now().transport, 'sse', next);
+  }
+
+  // The address and the way to connect belong together.
+  start();
+  save({ transport: 'sse', mcpEndpoint: 'https://owner.test/sse' });
+  run([inGit], onServer());
+  assert.deepEqual([now().transport, now().mcp_endpoint], ['sse', 'https://owner.test/sse']);
+  run([{ ...inGit, mcp_endpoint: 'https://git.test/mcp' }], onServer());
+  assert.deepEqual([now().transport, now().mcp_endpoint], ['http', 'https://git.test/mcp']);
+}
+
 async function testPages() {
   catalog({ generated: [row('registry-name', 'app', 'https://app.test/mcp')], manual: [row('nice-name', 'app', 'https://app.test/mcp')] });
   const express = require('express');
@@ -386,6 +592,7 @@ async function testPages() {
   testRegistryReusesSlug();
   testBareRegistryRows();
   testDeploy();
+  testNewAddressStartsClean();
   testOwners();
   await testPages();
   console.log('mcp old addresses ok');

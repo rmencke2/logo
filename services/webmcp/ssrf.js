@@ -101,8 +101,10 @@ async function assertSafePublicUrl(input, { allowHttp = false } = {}) {
     let records;
     try {
       records = await dns.lookup(host, { all: true, verbatim: true });
-    } catch {
-      throw new Error('Hostname could not be resolved');
+    } catch (cause) {
+      const err = new Error('Hostname could not be resolved');
+      err.lookupCode = cause.code; // ENOTFOUND: no such name. Others can be our own trouble.
+      throw err;
     }
     if (!records.length) throw new Error('Hostname could not be resolved');
     for (const rec of records) {

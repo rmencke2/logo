@@ -14,7 +14,10 @@ const {
   isInTop100,
   getOldSlugs,
   describeOldSlug,
+  listingAddress,
 } = require('./mcpDirectoryService');
+const { noteEdits } = require('../scripts/utils/mcp-listing-edits');
+const { nextAddressChange, clearAddressChanges } = require('./mcpAddressChange');
 const { sendMcpApprovalEmail, sendMcpFeedbackEmail } = require('../emailService');
 const {
   fetchLiveMcpTools,
@@ -57,6 +60,7 @@ function readManualFile() {
 
 function writeManualFile(data) {
   fs.writeFileSync(MANUAL_PATH, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  clearAddressChanges();
   clearMcpCache();
 }
 
@@ -359,6 +363,23 @@ function collectOldSlugs(slug, newSlug = slug) {
   return [...known, ...add.map((old) => describeOldSlug(old, listing))].filter((entry) => entry.slug !== newSlug);
 }
 
+/** Call before saving, while the listing still has its old address. */
+function noteAddressChange(existing, server) {
+  const known = findManualServer(existing.slug)?.address_change;
+  const before = listingAddress(existing);
+  // Saving keeps the stored address when the field is empty, except in a row under a new slug.
+  const after = listingAddress(server) || (server.slug === existing.slug ? before : '');
+  const change = nextAddressChange(known, before, after);
+  if (change || known) server.address_change = change;
+}
+
+/** An approval or a direct add can name a slug that is already listed, with another address. */
+function addOrReplaceServer(server) {
+  const existing = findMcpServerBySlug(server.slug);
+  if (existing?.slug === server.slug) noteAddressChange(existing, server);
+  upsertManualServer(server);
+}
+
 function updateCatalogServer(requestedSlug, body = {}) {
   const existing = findMcpServerBySlug(requestedSlug);
   if (!existing) throw new Error('Server not found in catalog');
@@ -373,6 +394,7 @@ function updateCatalogServer(requestedSlug, body = {}) {
   // Written down before the edit: with a new address, nothing else would show the connection.
   const previousSlugs = collectOldSlugs(originalSlug, newSlug);
   if (previousSlugs.length) server.previous_slugs = previousSlugs;
+  noteAddressChange(existing, server);
 
   if (newSlug !== originalSlug) {
     // Its own old slug is free to use again, unless a row that this listing replaced is stored there.
@@ -399,6 +421,11 @@ function updateCatalogServer(requestedSlug, body = {}) {
   }
 
   upsertManualServer(server);
+  // Also after a rename: the listing can get its old slug back, or git can take over the new one.
+  if (manualRow) {
+    const edited = noteEdits(manualRow, findManualServer(newSlug));
+    if (edited || manualRow.edited) upsertManualServer({ slug: newSlug, edited });
+  }
   syncTop100Pin(newSlug, Boolean(body.pinToTop100));
 
   return { server, slug: newSlug, pageUrl: `/mcp/${newSlug}` };
@@ -452,7 +479,7 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
     tools: server.tools,
   });
 
-  upsertManualServer(server);
+  addOrReplaceServer(server);
   // Written down, because the registry can drop the older row that shows the connection.
   const previousSlugs = collectOldSlugs(server.slug);
   if (previousSlugs.length) upsertManualServer({ slug: server.slug, previous_slugs: previousSlugs });
@@ -772,7 +799,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     try {
       const server = submissionToManualServer({ tools: [] }, req.body || {});
       validateManualServer(server);
-      upsertManualServer(server);
+      addOrReplaceServer(server);
       syncTop100Pin(server.slug, Boolean(req.body.pinToTop100));
       res.json({
         success: true,
@@ -836,6 +863,7 @@ module.exports = {
   approveSubmission,
   searchCatalogServers,
   updateCatalogServer,
+  isPinnedToTop100,
   catalogServerToEditPayload,
   findManualServer,
   validateManualServer,

@@ -474,3 +474,68 @@ tasks:
       lead to the current listing and 14 separate servers are listed again. Four registry rows without an address of
       their own still have no page, because a shared repository does not show that they are the same server.
       Not deployed.
+
+  - id: MCP-ADDRESS-CHANGE
+    title: A corrected server address starts with a clean status and survives a deploy
+    depends_on: [MCP-OLD-ADDRESSES]
+    owner: lead
+    status: review
+    acceptance:
+      - Results of the old address no longer show on the badge or the listing
+      - A deploy keeps an address changed on the site until git gets another one
+      - Outage alerts check the new address
+    evidence:
+      - scripts/test-mcp-old-addresses.js
+      - scripts/test-mcp-owner-alerts.js
+    blockers: []
+    notes: >
+      The daily check reads addresses from git and the registry, so it never tests an address changed on the site.
+      Open: the Top 100 filter and the check history on the listing page still use results of the old address
+      (services/mcpProbeHistory.js).
+
+  - id: MCP-KEEP-OWNER-EDITS
+    title: What an owner edits on the site survives a deploy
+    depends_on: [MCP-ADDRESS-CHANGE]
+    owner: lead
+    status: review
+    acceptance:
+      - An edited field of a listing in git stays after a deploy, until git changes that field
+      - Saving the form without a change is not an edit
+      - Official, featured, stars and the icon stay as they are in git
+    evidence:
+      - scripts/test-mcp-old-addresses.js
+    blockers: []
+    notes: >
+      Edits made before this went live were not recorded, so a deploy still undoes those once.
+
+  - id: MCP-ADMIN-ONLY-MARKS
+    title: Only admins set the Official and Featured marks
+    depends_on: [MCP-KEEP-OWNER-EDITS]
+    owner: lead
+    status: review
+    acceptance:
+      - An owner cannot set or remove Official, Featured or the icon, in the form or through the API
+      - Admins still can
+    evidence:
+      - scripts/test-mcp-old-addresses.js
+    blockers: []
+    notes: >
+      Marks that listings already have were not changed. The submit form still asks whether a server is
+      official; an admin sees that box and decides when approving.
+
+  - id: MCP-CHECK-ACTION
+    title: A GitHub Action that owners install to check their server on each release
+    depends_on: [MCP-ADMIN-ONLY-MARKS]
+    owner: lead
+    status: review
+    acceptance:
+      - The job fails only when the server does not answer, never because of a fault or limit on our side
+      - The badge is added only through a pull request in the owner's repository, only when the owner switched it on, and only once
+      - The GitHub token goes to the GitHub API only
+    evidence:
+      - scripts/test-check-mcp-server-action.js
+    blockers:
+      - The owner of this repository has to publish it once with scripts/publish-action.sh, before the badge page goes live
+    notes: >
+      Lives in integrations/check-mcp-server and is published as its own repository, because GitHub downloads
+      the whole repository of an action on every run and this one is about 100 MB.

@@ -15,6 +15,7 @@ const {
   findManualServer,
   catalogServerToEditPayload,
   updateCatalogServer,
+  isPinnedToTop100,
   validateManualServer,
   editBodyToManualServer,
 } = require('./mcpCatalogAdminService');
@@ -114,9 +115,16 @@ function updateOwnedListing(userId, slug, body = {}) {
   const current = findMcpServerBySlug(slug);
   if (current && current.slug !== slug) assertUserOwnsListing(userId, current.slug);
   assertTakesNoOtherListing(current || findManualServer(slug), body);
-  const { pinToTop100: _ignored, ...safeBody } = body;
-  // Owners cannot set their own star count.
-  return updateCatalogServer(slug, { ...safeBody, stars: findManualServer(slug).stars || 0 });
+  // Only admins decide these. They raise a listing in the ranking or make it stand out.
+  const stored = findManualServer(current?.slug || slug);
+  return updateCatalogServer(slug, {
+    ...body,
+    pinToTop100: isPinnedToTop100(stored.slug),
+    stars: stored.stars || 0,
+    official: Boolean(stored.official),
+    featured: stored.featured !== false, // a row without the mark counts as featured
+    icon: stored.icon,
+  });
 }
 
 function registerMcpOwnerRoutes(app) {

@@ -1,0 +1,36 @@
+name: Check MCP server
+description: Check that your MCP server answers after a release, and add a status badge to your README.
+author: Influzer.ai
+branding:
+  icon: activity
+  color: green
+inputs:
+  url:
+    description: Public address of your MCP server, for example https://example.com/mcp. Do not put a key in it.
+    required: true
+  fail-on-down:
+    description: Fail the job when the server does not answer.
+    default: 'true'
+  add-badge:
+    description: Open a pull request that adds the status badge to your README. Needs a free listing on Influzer.ai.
+    default: 'false'
+  listing:
+    description: Only needed when several listings use the same address. The last part of your listing's address on Influzer.ai.
+    default: ''
+  github-token:
+    description: Used only with add-badge, to open the pull request in this repository.
+    default: ${{ github.token }}
+outputs:
+  status:
+    description: working, needs-login, down or unknown
+  tool-count:
+    description: Number of tools the server listed, up to 25
+  listing:
+    description: Address of your listing on Influzer.ai, when there is one
+  badge:
+    description: Markdown of the badge, when there is a listing
+  pull-request:
+    description: Address of the pull request that adds the badge, when one was opened
+runs:
+  using: node24
+  main: index.js

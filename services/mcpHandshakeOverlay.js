@@ -10,6 +10,7 @@ const path = require('path');
 const { httpsRemoteUrl } = require('./mcpInstallSnippets');
 const { buildHandshakeBadgeSvg, checkTime } = require('./mcpHandshakeBadge');
 const { samplesForSlug } = require('./mcpProbeHistory');
+const { addressChangeOf, storedResultCounts } = require('./mcpAddressChange');
 const { resolveLiveStatus } = require('../scripts/utils/mcp-quality');
 const { endpointToLive } = require('./mcpHandshakeDiffService');
 
@@ -132,7 +133,8 @@ async function warmProbeHttpsListings(opts = {}) {
       rememberFromProbe(result, target.slug);
       const status = result.live_status || 'unreachable';
       if (summary[status] !== undefined) summary[status] += 1;
-    } catch {
+    } catch (err) {
+      if (err.code === 'lookup_failed') continue; // our trouble, not theirs
       rememberHandshake({
         url: target.url,
         slug: target.slug,
@@ -158,10 +160,21 @@ async function startWarmHandshakeProbe() {
   return summary;
 }
 
+// A checked URL is written as https://host/ where the listing can say https://host.
+const addressKey = (url) => String(url).trim().replace(/\/+$/, '').toLowerCase();
+
+/** A result from this server knows its address. Others count only if they are about the current one. */
+function isAboutListing(rec, slug, url) {
+  if (!addressChangeOf(slug)) return true;
+  if (rec.url) return Boolean(url) && rec.url === addressKey(url);
+  return storedResultCounts(slug, rec.validated_at);
+}
+
 function overlayRecord({ url, slug, liveStatus, probedAt, expires }) {
   const endpoint_status = liveToEndpoint(liveStatus);
   if (!endpoint_status && liveStatus !== 'not_probed') return null;
   return {
+    url: url ? addressKey(url) : null,
     live_status: liveStatus,
     endpoint_status: endpoint_status || '',
     validated_at: probedAt || new Date().toISOString(),
@@ -243,9 +256,9 @@ function isFresh(rec) {
 function peekHandshake({ url, slug } = {}) {
   if (slug) {
     const live = bySlug.get(String(slug).trim().toLowerCase());
-    if (isFresh(live)) return live;
+    if (isFresh(live) && isAboutListing(live, slug, url)) return live;
     const seeded = loadSeed()[String(slug).trim().toLowerCase()];
-    if (seeded) return seeded;
+    if (seeded && isAboutListing(seeded, slug, url)) return seeded;
   }
   if (url) {
     const live = byUrl.get(String(url).trim().toLowerCase());
@@ -301,12 +314,17 @@ function latestCheck({ url, slug, now = Date.now() } = {}) {
   const { findMcpServerBySlug, findMcpServersByEndpoint } = require('./mcpDirectoryService');
   const servers = (id ? [findMcpServerBySlug(id)] : remote ? findMcpServersByEndpoint(url, 5) : []).filter(Boolean);
 
+  // A listing can have results under an older slug too. They are as old as its own.
+  const listing = servers[0]?.slug || id;
+  const counts = (key, at) => storedResultCounts(id ? listing : key, at);
+
   if (remote) addRecord(byUrl.get(remote));
   for (const key of new Set([id, ...servers.map((server) => server.slug)].filter(Boolean))) {
-    addRecord(bySlug.get(key));
-    addRecord(loadSeed()[key]);
+    for (const rec of [bySlug.get(key), loadSeed()[key]]) {
+      if (rec && isAboutListing(rec, id ? listing : key, remote)) addRecord(rec);
+    }
     const sample = samplesForSlug(key).at(-1);
-    if (sample) add(sample.status, sample.at);
+    if (sample && counts(key, sample.at)) add(sample.status, sample.at);
   }
   for (const { quality } of servers) {
     if (quality) add(quality.live_status, quality.probed_at);
@@ -317,7 +335,8 @@ function latestCheck({ url, slug, now = Date.now() } = {}) {
   return { status: newest.status, checkedAt: newest.checkedAt };
 }
 
-function mergeHandshakeEntry(server, entry) {
+function mergeHandshakeEntry(server, stored) {
+  const entry = stored && storedResultCounts(server?.slug, stored.validated_at) ? stored : null;
   const overlay = peekHandshake({
     slug: server?.slug,
     url: httpsRemoteUrl(server),
@@ -368,7 +387,8 @@ function runListingProbe(probeMcpUrl, url, slug) {
       rememberFromProbe(result, slug);
       return result;
     })
-    .catch(() => {
+    .catch((err) => {
+      if (err.code === 'lookup_failed') return null; // our trouble, not theirs
       rememberHandshake({
         url,
         slug,
