@@ -214,6 +214,12 @@ function testPublished() {
     const publish = (version) => execFileSync('bash', ['scripts/publish-action.sh', version], { cwd: work, stdio: 'pipe', env: { ...process.env, ACTION_REPO_URL: path.join(temp, 'published'), ACTION_SOURCE: 'HEAD' } });
     const show = (ref) => git('--git-dir', 'published', 'show', ref);
     commit();
+    // The same way to reach GitHub as this repository has: a stand-in for git's ssh shows the address.
+    git('-C', work, 'remote', 'add', 'origin', 'git@github.com:me/site.git');
+    assert.throws(
+      () => execFileSync('bash', ['scripts/publish-action.sh', '1.0.0'], { cwd: work, stdio: 'pipe', env: { ...process.env, ACTION_SOURCE: 'HEAD', GIT_SSH_COMMAND: 'false' } }),
+      /Could not reach git@github\.com:rmencke2\/check-mcp-server\.git/,
+    );
     publish('1.0.0');
     assert.deepEqual(git('--git-dir', 'published', 'ls-tree', '--name-only', 'v1').split('\n').sort(), ['LICENSE', 'README.md', 'action.yml', 'index.js']);
     fs.appendFileSync(path.join(work, 'integrations/check-mcp-server/README.md'), 'More\n');

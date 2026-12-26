@@ -10,12 +10,18 @@
 set -euo pipefail
 FOLDER=integrations/check-mcp-server
 REPO="${ACTION_REPO:-rmencke2/check-mcp-server}"
-URL="${ACTION_REPO_URL:-https://github.com/${REPO}.git}"
 SOURCE="${ACTION_SOURCE:-origin/main}"
 VERSION="${1:-}"
 
 [[ "${VERSION}" =~ ^1\.[0-9]+\.[0-9]+$ ]] || { echo "Give a version that starts with 1, for example 1.0.0" >&2; exit 1; }
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+# Connect to GitHub the same way as this repository does, so the same login works.
+origin="$(git remote get-url origin 2>/dev/null || true)"
+case "${origin}" in
+  git@*|ssh://*) URL="git@github.com:${REPO}.git" ;;
+  *) URL="https://github.com/${REPO}.git" ;;
+esac
+URL="${ACTION_REPO_URL:-${URL}}"
 [[ "${SOURCE}" != origin/main ]] || git fetch --quiet origin main
 git cat-file -e "${SOURCE}:${FOLDER}/action.yml" 2>/dev/null || { echo "${FOLDER} is not in ${SOURCE} yet. Ship it first" >&2; exit 1; }
 
