@@ -191,6 +191,24 @@ function haystack(server) {
 }
 
 /**
+ * Does a tool name contain the word as a word? "rag" is in rag_query, not in
+ * get_coverage or storage. Longer words may continue: scrape, scraper.
+ */
+function toolNameHasWord(toolName, word) {
+  const tokens = String(toolName || '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/);
+  return tokens.some((token) => token === word || token === `${word}s` || (word.length >= 4 && token.startsWith(word)));
+}
+
+/** The same rule for running text: "pr" is not in "product". */
+function textWordRe(word) {
+  return new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(word)}${word.length >= 4 ? '' : 's?(?![a-z0-9])'}`);
+}
+
+/**
  * Pure text/slug relevance. tier 0 = no match (exclude from counts).
  * @param {object} server
  * @param {string} query
@@ -232,14 +250,10 @@ function textRelevance(server, query) {
   let wordHits = 0;
   let toolHits = 0;
   for (const word of words) {
-    if (text.includes(word) || slugParts.includes(word)) wordHits += 1;
-    for (const tool of server.tools || []) {
-      const tn = String(tool.name || '').toLowerCase();
-      if (tn === word || tn.includes(word)) {
-        toolHits += 1;
-        break;
-      }
-    }
+    const inTool = (server.tools || []).some((tool) => toolNameHasWord(tool.name, word));
+    if (inTool) toolHits += 1;
+    // The cheap substring test first: most servers fail it.
+    if (inTool || slugParts.includes(word) || (text.includes(word) && textWordRe(word).test(text))) wordHits += 1;
   }
 
   // Single-token queries: description-only hits are too noisy (e.g. "github" in setup text).
@@ -427,6 +441,7 @@ function buildProbePresentation(server, quality) {
 
 module.exports = {
   STOPWORDS,
+  meaningfulSlugTokens,
   isGeneratedOrLowQuality,
   significantWords,
   haystack,

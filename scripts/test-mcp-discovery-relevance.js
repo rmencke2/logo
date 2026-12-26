@@ -14,6 +14,8 @@ const {
   textSummary,
 } = require('../services/mcpDiscoveryTools');
 const { textRelevance, isGeneratedOrLowQuality, buildProbePresentation } = require('../services/mcpDiscoveryRelevance');
+const { getServersForTopic, scoreServerForTopic } = require('../services/mcpTopicService');
+const { getMcpTopicBySlug } = require('../data/mcp-topics');
 const { findMcpServerBySlug, getAllMcpServers } = require('../services/mcpDirectoryService');
 
 /** @type {Array<{ query: string, expectTopIncludes?: string[], expectTopAnyOf?: string[], maxTotal?: number }>} */
@@ -35,12 +37,72 @@ const GOLDEN = [
   { query: 'gitlab', expectTopIncludes: ['gitlab'], maxTotal: 40 },
   { query: 'context7', expectTopIncludes: ['context7'], maxTotal: 40 },
   { query: 'chroma', expectTopIncludes: ['chroma'], maxTotal: 40 },
-  { query: 'memory', expectTopIncludes: ['memory'], maxTotal: 80 },
+  // 96 on 26 Dec 2026, after the first check of every server. All 96 were read: each has a memory tool or memory in its name.
+  { query: 'memory', expectTopIncludes: ['memory'], maxTotal: 120 },
   { query: 'create_issue', maxTotal: 120 },
   { query: 'scrape', maxTotal: 200 },
 ];
 
+/** Tool lists of thousands of servers must not pull them into topics they are not about. */
+function testTopicMatching() {
+  const topic = getMcpTopicBySlug('coding-agent-mcp');
+  const tool = (name, description = '') => ({ name, description });
+  const score = (over) => scoreServerForTopic(topic, { slug: 'x', name: 'X', description: '', tools: [], ...over });
+
+  const telehealth = {
+    description: 'Telehealth support',
+    tools: Array.from({ length: 50 }, (_, i) => tool(`case_${i}`, 'Opens a pull request in the GitHub repository')),
+  };
+  assert.equal(score(telehealth), 0, 'tool descriptions do not decide the topic');
+  assert.equal(score({ slug: 'io-github-someone-torah', description: 'Torah study' }), 0, 'a registry prefix is not about GitHub');
+  assert.equal(score({ description: 'Digital signage', tools: [tool('get_file'), tool('create_issue')] }), 0);
+  assert.equal(scoreServerForTopic(getMcpTopicBySlug('browser-automation-mcp'), { slug: 'x', name: 'X', category: 'Automation', tools: [tool('navigate')] }), 0, 'a category is not enough');
+  assert.equal(score({ description: 'Finds nonlinear trends' }), 0, 'linear is not in nonlinear');
+
+  const scraping = (description) => scoreServerForTopic(getMcpTopicBySlug('web-scraping-mcp'), { slug: 'x', name: 'X', description, tools: [] });
+  for (const word of ['Scraping', 'scraper', 'crawlers', 'extraction']) assert.ok(scraping(`${word} for agents`) > 0, word);
+  assert.equal(scraping('Buys scrap metal'), 0);
+  assert.ok(score({ description: 'Lists repositories' }) > 0);
+
+  const about = { description: 'Browse any GitHub repository' };
+  assert.ok(score({ ...about, tools: [tool('search_code')] }) >= 18);
+  const many = (n) => score({ ...about, tools: Array.from({ length: n }, (_, i) => tool(`create_issue_${i}`)) });
+  assert.ok(many(50) - many(3) <= 4, 'a very large server does not win by size');
+
+  const hit = (name, query) => textRelevance({ slug: 'x', name: 'X', tools: [tool(name)] }, query).tier > 0;
+  for (const name of ['get_coverage', 'storage_capacity', 'find_arbitrage', 'startOperatorAgent']) assert.equal(hit(name, 'rag'), false, name);
+  for (const name of ['rag_query', 'rag.query', 'earningsRag', 'searchRAGDocuments']) assert.equal(hit(name, 'rag'), true, name);
+  const says = (description, query) => textRelevance({ slug: 'x', name: 'X', description, tools: [] }, query).tier > 0;
+  assert.equal(says('Search insurance coverage', 'rag search'), false);
+  assert.equal(says('Search a RAG index', 'rag search'), true);
+  assert.equal(hit('web_scraper', 'scrape'), true);
+  assert.equal(hit('listIssues', 'issue'), true);
+}
+
+/** Topic pages on the real catalog: well-known servers stay, known wrong ones stay out. */
+function testTopicPages() {
+  const cases = {
+    'browser-automation-mcp': [['playwright', 'puppeteer', 'chrome-devtools-mcp'], ['mailchimp', 'docusign', 'dynamics-365', 'zoominfo']],
+    'web-scraping-mcp': [['firecrawl', 'exa', 'fetch'], []],
+    'rag-mcp': [['memory', 'chroma', 'mem0', 'milvus'], []],
+    'pdf-mcp': [['com-pdfia-pdf-tools'], []],
+    'coding-agent-mcp': [['github', 'gitlab', 'context7', 'filesystem'], ['ai-gosummer-summer', 'io-github-jonathanb555-torah-mcp']],
+    'crm-sales-mcp': [['hubspot', 'salesforce', 'apollo', 'zoominfo', 'pipedrive'], []],
+    'customer-support-mcp': [['zendesk', 'intercom'], []],
+    'finance-payments-mcp': [['stripe', 'quickbooks', 'mercado-pago', 'woocommerce'], []],
+    'ops-workflow-mcp': [['github', 'sentry', 'datadog', 'aws'], []],
+  };
+  for (const [topic, [wanted, unwanted]] of Object.entries(cases)) {
+    const slugs = new Set(getServersForTopic(topic, { limit: -1 }).servers.map((s) => s.slug));
+    for (const slug of wanted) assert.ok(slugs.has(slug), `${topic}: ${slug} is missing`);
+    for (const slug of unwanted) assert.ok(!slugs.has(slug), `${topic}: ${slug} does not belong`);
+  }
+}
+
 async function main() {
+  testTopicMatching();
+  testTopicPages();
+
   // --- Repro 1: stack builder ---
   const stack = buildMcpStack({
     goal: 'support bot that reads Zendesk and writes to Linear',
