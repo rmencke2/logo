@@ -372,6 +372,13 @@ function noteAddressChange(existing, server) {
   if (change || known) server.address_change = change;
 }
 
+/** An approval or a direct add can name a slug that is already listed, with another address. */
+function addOrReplaceServer(server) {
+  const existing = findMcpServerBySlug(server.slug);
+  if (existing?.slug === server.slug) noteAddressChange(existing, server);
+  upsertManualServer(server);
+}
+
 function updateCatalogServer(requestedSlug, body = {}) {
   const existing = findMcpServerBySlug(requestedSlug);
   if (!existing) throw new Error('Server not found in catalog');
@@ -466,9 +473,7 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
     tools: server.tools,
   });
 
-  const sameSlug = findMcpServerBySlug(server.slug);
-  if (sameSlug?.slug === server.slug) noteAddressChange(sameSlug, server);
-  upsertManualServer(server);
+  addOrReplaceServer(server);
   // Written down, because the registry can drop the older row that shows the connection.
   const previousSlugs = collectOldSlugs(server.slug);
   if (previousSlugs.length) upsertManualServer({ slug: server.slug, previous_slugs: previousSlugs });
@@ -788,7 +793,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     try {
       const server = submissionToManualServer({ tools: [] }, req.body || {});
       validateManualServer(server);
-      upsertManualServer(server);
+      addOrReplaceServer(server);
       syncTop100Pin(server.slug, Boolean(req.body.pinToTop100));
       res.json({
         success: true,

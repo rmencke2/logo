@@ -297,9 +297,8 @@ function defaultDeps() {
  * The stored checks of a listing. The daily check does not know an address that was changed on
  * the site, so for those we look once a day ourselves.
  */
-async function checksFor(server, slug, lastCheckAt, deps, shared) {
+async function checksFor(server, slug, change, lastCheckAt, deps, shared) {
   const samples = shared.samples[slug];
-  const change = deps.addressChange(slug);
   if (!change) return samples;
   if (change.in_git) return (samples || []).filter((sample) => Date.parse(sample.at) > Date.parse(change.at));
   const url = require('./mcpInstallSnippets').httpsRemoteUrl(server);
@@ -328,8 +327,12 @@ async function processOne(db, sub, deps, shared) {
   shared.done.add(listing);
 
   // Checks are stored under the current slug, which can differ after a rename or a merge.
-  const checks = await checksFor(server, server.slug || sub.slug, sub.last_check_at, deps, shared);
-  let state = advance(sub, checks, now);
+  const slug = server.slug || sub.slug;
+  const change = deps.addressChange(slug);
+  const checks = await checksFor(server, slug, change, sub.last_check_at, deps, shared);
+  // Failures of the previous address are no outage of this one, unless the owner was already told.
+  const startAgain = change && !sub.outage_emailed && Date.parse(change.at) > Date.parse(sub.last_check_at);
+  let state = advance(startAgain ? { ...sub, fail_count: 0, first_fail_at: null, outage_at: null } : sub, checks, now);
   await saveState(db, sub.id, state);
 
   const down = state.outage_at && !state.outage_emailed;

@@ -320,6 +320,20 @@ async function testChangedAddress(owner) {
   samples.push({ at: at(210), status: 'unreachable' }, { at: at(234), status: 'unreachable' });
   await run(235);
   assert.deepEqual(sent, ['down', 'recovered', 'down']);
+  samples.push({ at: at(250), status: 'ok' });
+  await run(251);
+  assert.equal(sent.length, 4);
+
+  // One failure before the change and one after it are not two failures of one address.
+  samples.push({ at: at(270), status: 'unreachable' });
+  await run(271);
+  change = { at: at(280), in_git: true };
+  samples.push({ at: at(294), status: 'unreachable' });
+  await run(295);
+  assert.equal(sent.length, 4);
+  samples.push({ at: at(318), status: 'unreachable' });
+  await run(319);
+  assert.deepEqual(sent.slice(4), ['down']);
   await alerts.setAlert(owner.id, slug, false);
 }
 

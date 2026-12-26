@@ -129,6 +129,11 @@ async function testApproval() {
   directory.clearMcpCache();
   assert.equal(find('registry-name'), 'nice-name');
 
+  submit('s4', { githubUrl: repo('app'), primaryUrl: 'https://app.test/v2/mcp', suggestedSlug: 'nice-name' });
+  await admin.approveSubmission('s4', {}, 'admin');
+  assert.equal(admin.findManualServer('nice-name').address_change.from, 'https://app.test/mcp', 'an approval can change the address too');
+  mails.length = 1;
+
   submit('s2', { githubUrl: repo('mono'), primaryUrl: 'https://two.test/mcp', suggestedSlug: 'second-server' });
   await admin.approveSubmission('s2', {}, 'admin');
   assert.equal(find('other-server'), 'other-server', 'a second server in the repository replaces nothing');
@@ -373,8 +378,21 @@ function testNewAddressStartsClean() {
   clearHandshakeOverlay();
   assert.deepEqual([status('site'), status('site-2')], [null, null]);
   change('site-2', 'site-2', 'site', root);
-  assert.equal(admin.findManualServer('site-2').address_change, null, 'back at the address that is checked daily');
-  assert.equal(status('site-2'), 'unreachable');
+  assert.equal(status('site-2'), null, 'back at the first address: earlier results can be about the other one');
+  daily(['site-2'], new Date(Date.now() + 1000).toISOString());
+  assert.equal(status('site-2'), 'unreachable', 'the next daily check counts');
+
+  start();
+  change('site', 'site', 'site', 'https://wrong.test/mcp');
+  rememberHandshake({ slug: 'site', url: 'https://wrong.test/mcp', liveStatus: 'unreachable', probedAt: ago(0) });
+  assert.equal(status('site'), 'unreachable');
+  change('site', 'site', 'site', root);
+  assert.deepEqual([status('site'), quality('site')], [null, 'not_probed'], 'a typing mistake leaves no trace');
+
+  start();
+  change('site', 'site', 'site', 'https://host.test');
+  rememberHandshake({ slug: 'site', url: 'https://host.test/', liveStatus: 'live_ok', probedAt: ago(0) });
+  assert.deepEqual([status('site'), quality('site')], ['live_ok', 'live_ok'], 'a checked URL can end in a slash');
 
   start();
   change('site', 'site-2', 'site', root);

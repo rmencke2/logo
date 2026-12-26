@@ -6,7 +6,7 @@
  *
  * { from, at }        changed on the site. The daily check runs on GitHub and still tests `from`,
  *                     so none of its results are about this listing. Badges and alerts check live.
- * { at, in_git: true } changed in git. Results of the daily check count again from `at` on.
+ * { at, in_git: true } the daily check tests the current address, so its results count from `at` on.
  */
 
 const fs = require('fs');
@@ -51,11 +51,12 @@ function storedResultCounts(slug, checkedAt) {
   return Boolean(change.in_git) && Date.parse(checkedAt) > Date.parse(change.at);
 }
 
-/** What the row should say after an edit. Null when the listing is back at the address the daily check tests. */
+/** What the row should say after an edit. */
 function nextAddressChange(known, before, after, now = new Date()) {
   if (before === after) return known || null;
   const pending = known && !known.in_git;
-  if (pending && known.from === after) return null;
+  // Back at the address the daily check tests. Results from before now can be about the other one.
+  if (pending && known.from === after) return { at: now.toISOString(), in_git: true };
   return { from: pending ? known.from : before, at: now.toISOString() };
 }
 

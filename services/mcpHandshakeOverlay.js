@@ -159,7 +159,8 @@ async function startWarmHandshakeProbe() {
   return summary;
 }
 
-const addressKey = (url) => String(url).trim().toLowerCase();
+// A checked URL is written as https://host/ where the listing can say https://host.
+const addressKey = (url) => String(url).trim().replace(/\/+$/, '').toLowerCase();
 
 /** A result from this server knows its address. Others count only if they are about the current one. */
 function isAboutListing(rec, slug, url) {
