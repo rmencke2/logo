@@ -470,10 +470,18 @@ function testDeployKeepsEdits(run) {
   save({ description: inGit.description });
   assert.equal(now().edited, null, 'changed back');
 
+  // Only admins decide on these marks, also after a rename and when the form does not send them.
+  const marks = () => [Boolean(now().official), Boolean(now().featured), now().icon];
   start();
   save({ official: true });
-  run([inGit], onServer());
-  assert.ok(!now().official, 'an owner cannot make a listing official for good');
+  assert.deepEqual(marks(), [false, true, 'star'], 'an owner cannot make a listing official');
+  admin.updateCatalogServer('site', { ...admin.catalogServerToEditPayload(directory.findMcpServerBySlug('site')), pricing: undefined, official: true });
+  assert.deepEqual(marks(), [true, true, 'star'], 'an admin can');
+  save({ official: undefined, featured: undefined, icon: undefined });
+  assert.deepEqual(marks(), [true, true, 'star'], 'and an owner does not remove it by saving');
+  save({ slug: 'tmpname', official: false, featured: false, icon: 'x' });
+  const renamed = admin.findManualServer('tmpname');
+  assert.deepEqual([renamed.official, renamed.featured, renamed.icon], [true, true, 'star']);
 
   start();
   save({ pricingModel: 'paid', pricingSummary: 'From $5' });

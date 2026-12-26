@@ -55,7 +55,6 @@
       document.getElementById('editInstallCommand').value = server.installCommand || '';
       document.getElementById('editGithubUrl').value = server.githubUrl || '';
       document.getElementById('editDocsUrl').value = server.docsUrl || '';
-      document.getElementById('editOfficial').checked = Boolean(server.official);
       document.getElementById('editTools').value = toolsToText(server.tools || []);
       document.getElementById('editPricingModel').value = server.pricingModel || '';
       document.getElementById('editPricingSummary').value = server.pricingSummary || '';
@@ -98,7 +97,6 @@
       installCommand: document.getElementById('editInstallCommand').value.trim(),
       githubUrl: document.getElementById('editGithubUrl').value.trim(),
       docsUrl: document.getElementById('editDocsUrl').value.trim(),
-      official: document.getElementById('editOfficial').checked,
       tools,
       pricingModel: document.getElementById('editPricingModel').value,
       pricingSummary: document.getElementById('editPricingSummary').value.trim(),

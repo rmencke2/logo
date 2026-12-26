@@ -507,3 +507,18 @@ tasks:
     blockers: []
     notes: >
       Edits made before this went live were not recorded, so a deploy still undoes those once.
+
+  - id: MCP-ADMIN-ONLY-MARKS
+    title: Only admins set the Official and Featured marks
+    depends_on: [MCP-KEEP-OWNER-EDITS]
+    owner: lead
+    status: review
+    acceptance:
+      - An owner cannot set or remove Official, Featured or the icon, in the form or through the API
+      - Admins still can
+    evidence:
+      - scripts/test-mcp-old-addresses.js
+    blockers: []
+    notes: >
+      Marks that listings already have were not changed. The submit form still asks whether a server is
+      official; an admin sees that box and decides when approving.
