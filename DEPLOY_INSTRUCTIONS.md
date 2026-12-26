@@ -142,6 +142,8 @@ node scripts/verify-native-deps.js
 
 **Do not** use global `npm ci --build-from-source` on prod — it forces canvas and other native modules to compile. Only sqlite3 is rebuilt from source.
 
+`package.json` overrides `tar` (8) and `node-gyp` (13) together, because node-gyp 12 cannot unpack with tar 8. Pull requests that change packages run this same build on Linux. On a Mac, building sqlite3 from source fails with tar 8 (the archive's `VERSION` file clashes with a C++ header), but a normal `npm ci` uses the prebuilt file and works.
+
 When the host OS moves to glibc 2.38+ (e.g. Debian 13), prebuilds will work and build-from-source becomes optional.
 
 ## MCP catalog automation (daily tool checks)

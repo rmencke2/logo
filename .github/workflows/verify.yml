@@ -21,6 +21,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The server compiles sqlite3 itself, with the app stopped. A build that fails there takes the site down.
+      - name: Build sqlite3 from source, as the server does (only when packages change)
+        run: |
+          if [[ -n "${GITHUB_BASE_REF}" ]]; then
+            git fetch --quiet --depth=1 origin "${GITHUB_BASE_REF}"
+            if git diff --quiet FETCH_HEAD HEAD -- package-lock.json; then
+              echo "Packages unchanged"
+              exit 0
+            fi
+          fi
+          rm -rf node_modules/sqlite3/build
+          npm rebuild sqlite3 --build-from-source
+          node scripts/verify-native-deps.js
+
       - name: Install PDF text tools
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
 
