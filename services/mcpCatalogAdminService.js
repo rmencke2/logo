@@ -13,6 +13,7 @@ const {
   findMcpServerBySlug,
   isInTop100,
   getOldSlugs,
+  describeOldSlug,
 } = require('./mcpDirectoryService');
 const { sendMcpApprovalEmail, sendMcpFeedbackEmail } = require('../emailService');
 const {
@@ -349,6 +350,15 @@ function searchCatalogServers(query, limit = 50) {
   }));
 }
 
+/** Every slug that leads to a listing, with what is needed to recognize the registry's row for it. */
+function collectOldSlugs(slug, newSlug = slug) {
+  const known = findManualServer(slug)?.previous_slugs || [];
+  const listing = findMcpServerBySlug(slug);
+  const add = getOldSlugs(slug).filter((old) => !known.some((entry) => entry.slug === old));
+  if (newSlug !== slug) add.push(slug);
+  return [...known, ...add.map((old) => describeOldSlug(old, listing))].filter((entry) => entry.slug !== newSlug);
+}
+
 function updateCatalogServer(requestedSlug, body = {}) {
   const existing = findMcpServerBySlug(requestedSlug);
   if (!existing) throw new Error('Server not found in catalog');
@@ -361,14 +371,14 @@ function updateCatalogServer(requestedSlug, body = {}) {
   const newSlug = server.slug;
   const manualRow = findManualServer(originalSlug);
   // Written down before the edit: with a new address, nothing else would show the connection.
-  const oldSlugs = new Set([...(manualRow?.previous_slugs || []), ...getOldSlugs(originalSlug)]);
-  if (newSlug !== originalSlug) oldSlugs.add(originalSlug);
-  oldSlugs.delete(newSlug);
-  if (oldSlugs.size) server.previous_slugs = [...oldSlugs];
+  const previousSlugs = collectOldSlugs(originalSlug, newSlug);
+  if (previousSlugs.length) server.previous_slugs = previousSlugs;
 
   if (newSlug !== originalSlug) {
-    // Its own old slug is free to use again.
-    if (isSlugTaken(newSlug) && findMcpServerBySlug(newSlug)?.slug !== originalSlug) {
+    // Its own old slug is free to use again, unless a row that this listing replaced is stored there.
+    const stored = findManualServer(newSlug);
+    const ownOldSlug = findMcpServerBySlug(newSlug)?.slug === originalSlug && (!stored || stored.hidden);
+    if (isSlugTaken(newSlug) && !ownOldSlug) {
       throw new Error('Another server already uses that slug');
     }
     if (manualRow?.owner_user_id && !server.owner_user_id) server.owner_user_id = manualRow.owner_user_id;
@@ -444,11 +454,8 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
 
   upsertManualServer(server);
   // Written down, because the registry can drop the older row that shows the connection.
-  const oldSlugs = getOldSlugs(server.slug);
-  if (oldSlugs.length) {
-    const known = findManualServer(server.slug)?.previous_slugs || [];
-    upsertManualServer({ slug: server.slug, previous_slugs: [...new Set([...known, ...oldSlugs])] });
-  }
+  const previousSlugs = collectOldSlugs(server.slug);
+  if (previousSlugs.length) upsertManualServer({ slug: server.slug, previous_slugs: previousSlugs });
   syncTop100Pin(server.slug, Boolean(body.pinToTop100));
 
   const pageUrl = `/mcp/${server.slug}`;

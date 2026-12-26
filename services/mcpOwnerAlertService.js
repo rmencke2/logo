@@ -158,7 +158,7 @@ function isVerifiedOwner(userId, slug, { claims, manual, resolve = currentSlug }
   if (!row || row.hidden || Number(row.owner_user_id) !== Number(userId)) return false;
   return (claims || require('./mcpListingClaimService').listClaims()).some(
     (claim) => claim.status === 'approved' && Number(claim.userId) === Number(userId)
-      && (claim.slug === slug || row.previous_slugs?.includes(claim.slug) || resolve(claim.slug) === slug),
+      && (claim.slug === slug || row.previous_slugs?.some((old) => old.slug === claim.slug) || resolve(claim.slug) === slug),
   );
 }
 

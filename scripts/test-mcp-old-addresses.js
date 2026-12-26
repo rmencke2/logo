@@ -62,6 +62,11 @@ function catalog({ generated = [], discovered = [], manual = [], blocked = [] })
   directory.clearMcpCache();
 }
 
+const was = (slug, repoName, address, at = '2026-01-01T00:00:00Z') => ({ slug, repository: repo(repoName), addresses: address ? [address] : [], at });
+const change = (from, to, name, address = `https://${name}.test/mcp`, by = admin.updateCatalogServer) => by(from, {
+  serverName: 'Name', slug: to, description: 'About', category: 'Dev Tools', transport: 'http', githubUrl: repo(name), mcpEndpoint: address, tools: [{ name: 'one' }],
+});
+
 const submit = (id, fields) => put(`mcp-submissions/${id}.json`, {
   serverName: 'New name', description: 'A server for tests', category: 'Dev Tools', transport: 'http',
   submitterEmail: 'owner@example.com', tools: [{ name: 'one', description: 'Does one thing' }], ...fields,
@@ -142,7 +147,7 @@ function testRename() {
   assert.throws(() => mine('third', 'from-registry'), /already uses that slug/);
   mine('third', 'first');
   assert.deepEqual([find('first'), find('second'), find('third')], ['first', 'first', 'first'], 'renamed back');
-  assert.ok(!admin.findManualServer('first').previous_slugs.includes('first'));
+  assert.ok(!admin.findManualServer('first').previous_slugs.some((old) => old.slug === 'first'));
 
   edit('from-registry', 'renamed', 'reg', 'https://reg.test/mcp');
   assert.equal(find('from-registry'), 'renamed');
@@ -170,8 +175,8 @@ function testRename() {
   assert.equal(find('com-app'), 'app');
 
   // A loop in stored names must not hang the site.
-  catalog({ manual: [row('a', 'a', 'https://a.test/mcp', { previous_slugs: ['b', 'x', 'a'] }), row('b', 'b', 'https://b.test/mcp', { previous_slugs: ['a'] })] });
-  assert.deepEqual([find('a'), find('b'), find('x')].slice(0, 2), ['a', 'b']);
+  catalog({ manual: [row('a', 'a', 'https://a.test/mcp', { previous_slugs: [was('b', 'a'), was('x', 'a'), was('a', 'a')] }), row('b', 'b', 'https://b.test/mcp', { previous_slugs: [was('a', 'b')] })] });
+  assert.deepEqual([find('a'), find('b'), find('x')], ['a', 'b', 'a']);
 }
 
 async function testReusedSlug() {
@@ -184,7 +189,7 @@ async function testReusedSlug() {
   submit('s3', { githubUrl: repo('d'), primaryUrl: 'https://d.test/mcp', suggestedSlug: 'b' });
   await admin.approveSubmission('s3', {}, 'admin');
   assert.deepEqual([find('b'), find('c'), find('d')], ['b', 'c', 'b'], 'd leads to the server at its own address');
-  assert.deepEqual(admin.findManualServer('b').previous_slugs, ['d']);
+  assert.deepEqual(admin.findManualServer('b').previous_slugs.map((old) => old.slug), ['d']);
   edit('b', 'e', 'd');
   assert.deepEqual([find('b'), find('c'), find('d')], ['e', 'c', 'e'], 'the slug follows the listing that had it last');
 
@@ -192,6 +197,28 @@ async function testReusedSlug() {
   const claims = [{ slug: 'b', userId: 1, status: 'approved' }];
   assert.equal(isVerifiedOwner(1, 'c', { claims }), true, 'the claim follows the rename');
   assert.equal(isVerifiedOwner(1, 'e', { claims }), false, 'and gives no right to the other listing');
+}
+
+/** The registry can give a slug to another server later. That server gets its own page. */
+function testRegistryReusesSlug() {
+  const later = (extra) => { put('servers-generated.json', { categories: ['Dev Tools'], servers: extra }); directory.clearMcpCache(); };
+  catalog({ manual: [row('pg', 'mine', 'https://mine.test/mcp')] });
+  change('pg', 'mypg', 'mine');
+  assert.equal(find('pg'), 'mypg');
+  later([row('pg', 'postgres', 'https://pg.test/mcp')]);
+  assert.deepEqual([find('pg'), find('mypg')], ['pg', 'mypg']);
+
+  catalog({ generated: [row('plain', 'p')], manual: [row('chosen', 'p', 'https://p.test/mcp')] });
+  change('chosen', 'chosen', 'p');
+  assert.equal(find('plain'), 'chosen');
+  later([row('plain', 'p', 'https://plain.test/mcp')]);
+  assert.deepEqual([find('plain'), find('chosen')], ['plain', 'chosen']);
+
+  // The owner moved to a new address first and renamed later. The registry has the first address.
+  catalog({ generated: [row('reg', 'reg', 'https://reg.test/mcp')], manual: [row('reg', 'reg', 'https://reg.test/mcp')] });
+  change('reg', 'reg', 'reg', 'https://moved.test/mcp');
+  change('reg', 'newname', 'reg', 'https://moved.test/mcp');
+  assert.deepEqual(directory.getAllMcpServers().map((s) => s.slug), ['newname']);
 }
 
 /** A deploy resets the file to the one in git, then puts the server's changes back. */
@@ -220,10 +247,31 @@ function testDeploy() {
   assert.deepEqual([find('first'), find('second')], ['second', 'second'], 'a rename survives');
   assert.equal(admin.findManualServer('second').owner_user_id, 7);
 
-  run([row('nice', 'app', 'https://app.test/mcp')], [row('nice', 'app', 'https://app.test/mcp', { previous_slugs: ['com-app'] })]);
+  // The old name went to another server, also one that is not in git, and the deploy runs twice.
+  const b = row('b', 'one', 'https://one.test/mcp', { owner_user_id: 1 });
+  for (const inGit of [[b], []]) {
+    catalog({ manual: [b] });
+    change('b', 'c', 'one');
+    admin.upsertManualServer(row('b', 'two', 'https://two.test/mcp', { owner_user_id: 2 }));
+    for (let i = 0; i < 2; i += 1) {
+      run(inGit, get('mcp-servers-manual.json').servers);
+      assert.deepEqual([find('b'), find('c')], ['b', 'c']);
+      assert.deepEqual([admin.findManualServer('b').github_url, admin.findManualServer('b').owner_user_id], [repo('two'), 2]);
+      assert.equal(admin.findManualServer('c').owner_user_id, 1);
+    }
+    change('b', 'e', 'two');
+    for (let i = 0; i < 3; i += 1) {
+      assert.deepEqual([find('b'), find('c'), find('e')], ['e', 'c', 'e'], 'the last listing with the name keeps it');
+      const order = get('mcp-servers-manual.json').servers.map((s) => s.slug).join();
+      run(inGit, get('mcp-servers-manual.json').servers);
+      if (!inGit.length) assert.equal(get('mcp-servers-manual.json').servers.map((s) => s.slug).join(), order);
+    }
+  }
+
+  run([row('nice', 'app', 'https://app.test/mcp')], [row('nice', 'app', 'https://app.test/mcp', { previous_slugs: [was('com-app', 'app', 'https://app.test/mcp')] })]);
   assert.equal(find('com-app'), 'nice', 'old slugs survive for a listing that is also in git');
 
-  run([first, row('second', 'two', 'https://two.test/mcp')], [row('second', 'two', 'https://two.test/mcp', { previous_slugs: ['first'] })]);
+  run([first, row('second', 'two', 'https://two.test/mcp')], [row('second', 'two', 'https://two.test/mcp', { previous_slugs: [was('first', 'two')] })]);
   assert.equal(find('first'), 'first', 'a listing added in git is not taken for a rename');
 }
 
@@ -234,20 +282,28 @@ function testOwners() {
     serverName: 'Changed', slug, description: 'About', category: 'Dev Tools', transport: 'http',
     githubUrl: repo('shared'), mcpEndpoint: 'https://shared.test/mcp', tools: [{ name: 'one' }], ...extra,
   });
-  // The later manual row takes the place of the earlier one.
+  // The later manual row takes the place of the earlier one, but not from another owner.
   const rows = (newOwner) => [
     row('replaced', 'shared', 'https://shared.test/mcp', { owner_user_id: 1 }),
     row('current', 'shared', 'https://shared.test/mcp', { owner_user_id: newOwner }),
   ];
   catalog({ manual: rows(2) });
-  assert.equal(find('replaced'), 'current');
-  assert.throws(() => updateOwnedListing(1, 'replaced', body('replaced')), /permission/);
-  assert.equal(directory.findMcpServerBySlug('current').name, 'current');
+  assert.deepEqual([find('replaced'), find('current')], ['replaced', 'current']);
+  catalog({ manual: rows(1).concat(row('theirs', 'theirs', 'https://theirs.test/mcp', { owner_user_id: 2, previous_slugs: [was('before', 'theirs')] })) });
+  assert.throws(() => updateOwnedListing(1, 'before', body('before')), /permission/);
+  assert.throws(() => change('current', 'replaced', 'shared'), /already uses that slug/, 'a stored row is not overwritten');
+  catalog({ manual: rows(2) });
   updateOwnedListing(2, 'current', body('current'));
   assert.equal(directory.findMcpServerBySlug('current').name, 'Changed');
   catalog({ manual: rows(1) });
   updateOwnedListing(1, 'replaced', body('current'));
   assert.equal(directory.findMcpServerBySlug('current').name, 'Changed', 'the same owner may use the old address');
+
+  // Renaming moves a row to the front of the file. That must not decide who keeps a listing.
+  catalog({ manual: [row('mine', 'both', 'https://both.test/mcp', { owner_user_id: 1 }), row('victim', 'both', undefined, { owner_user_id: 2 })] });
+  assert.deepEqual([find('mine'), find('victim')], ['mine', 'victim']);
+  updateOwnedListing(2, 'victim', body('victim2', { githubUrl: repo('both'), transport: 'stdio', mcpEndpoint: '' }));
+  assert.deepEqual([find('mine'), find('victim'), find('victim2')], ['mine', 'victim2', 'victim2']);
 
   catalog({ generated: [row('victim', 'victim', 'https://victim.test/mcp')], manual: [row('mine', 'mine', 'https://mine.test/mcp', { owner_user_id: 1 })] });
   const takeover = body('mine', { githubUrl: repo('Victim'), mcpEndpoint: 'https://victim.test/mcp' });
@@ -301,7 +357,7 @@ async function testPages() {
     assert.equal(await badge('registry-name'), await badge('nice-name'), 'a badge already in a README');
 
     // Renamed to a slug that has a fixed redirect to the old name.
-    catalog({ manual: [row('com-agentxhq-agentx', 'x', 'https://x.test/mcp', { previous_slugs: ['agentx'] })] });
+    catalog({ manual: [row('com-agentxhq-agentx', 'x', 'https://x.test/mcp', { previous_slugs: [was('agentx', 'x', 'https://x.test/mcp')] })] });
     assert.equal((await open('/mcp/agentx')).headers.get('location'), '/mcp/com-agentxhq-agentx');
     assert.equal((await open('/mcp/com-agentxhq-agentx')).status, 200, 'no endless redirect');
   } finally {
@@ -315,6 +371,7 @@ async function testPages() {
   await testApproval();
   testRename();
   await testReusedSlug();
+  testRegistryReusesSlug();
   testDeploy();
   testOwners();
   await testPages();

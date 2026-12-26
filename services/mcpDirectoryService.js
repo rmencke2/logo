@@ -193,6 +193,12 @@ function mergeSameRepository(existing, incoming, manualBySlug) {
   const sameAddress = Boolean(lost) && lost === address(kept);
   const decidedHere = mcpSlugAlias(dropped.slug) === kept.slug;
   if (lost && !sameAddress && !decidedHere) return null;
+  if (existing.source === 'manual' && incoming.source === 'manual') {
+    // Both were added here on purpose. Which one stays depends on their order in the file, so
+    // merge only a clear duplicate, and never take a listing away from its owner.
+    if (!sameAddress && !decidedHere) return null;
+    if (dropped.owner_user_id && Number(dropped.owner_user_id) !== Number(kept.owner_user_id)) return null;
+  }
   // Registry rows with only a repository in common may be different servers, so the old slug
   // leads on when the address is the same or someone here chose the listing that stays.
   const leadsOn = sameAddress || decidedHere || kept.source === 'manual' || manualBySlug.has(kept.slug);
@@ -218,6 +224,7 @@ function findSameServer(bySlug, incoming, gh, manualBySlug) {
 function mergeOverlayInto(servers, overlayServers, { treatAsManual = false, replaced = new Map(), manualBySlug = new Map() } = {}) {
   if (!overlayServers?.length) return servers;
   const bySlug = new Map(servers.map((s) => [s.slug, s]));
+  const renamed = treatAsManual ? renamedSlugs(overlayServers) : new Map();
   const ghKeys = new Set(servers.map((s) => (s.github_url || '').toLowerCase()).filter(Boolean));
 
   for (const raw of overlayServers) {
@@ -228,6 +235,8 @@ function mergeOverlayInto(servers, overlayServers, { treatAsManual = false, repl
           slug: raw.slug || raw.id,
           source: raw.source || 'discovered',
         });
+    // The hidden row that a rename leaves is a note for the next deploy, not a listing.
+    if (m.hidden && renamed.has(m.slug)) continue;
     if (treatAsManual && !m.hidden) dropOldRegistryRows(bySlug, raw.previous_slugs, m.slug);
     const gh = (m.github_url || '').toLowerCase();
     const existing = bySlug.get(m.slug);
@@ -259,16 +268,50 @@ function mergeOverlayInto(servers, overlayServers, { treatAsManual = false, repl
   return [...bySlug.values()];
 }
 
+/** Old slug -> the listing that had it last, from the previous_slugs of listings here. */
+function renamedSlugs(manualServers) {
+  const latest = new Map();
+  for (const row of manualServers || []) {
+    if (row.hidden || !Array.isArray(row.previous_slugs)) continue;
+    for (const old of row.previous_slugs) {
+      const known = latest.get(old.slug);
+      if (!known || String(old.at) > String(known.at)) latest.set(old.slug, { at: old.at, slug: row.slug });
+    }
+  }
+  return latest;
+}
+
+const repositoryOf = (server) => String(server.github_url || '').trim().toLowerCase();
+
 /**
- * The registry can still hold a row that a listing here replaced, with an address its owner
- * has moved away from. The written-down old slugs show that it is not a separate server.
+ * The registry can still hold a row that a listing here replaced, with an address its owner has
+ * moved away from. It is that row only when repository and address are as they were written down:
+ * another server can get the same slug later.
  */
 function dropOldRegistryRows(bySlug, previousSlugs, slug) {
   if (!Array.isArray(previousSlugs) || !previousSlugs.length) return;
-  const old = new Set(previousSlugs);
+  const old = new Map(previousSlugs.map((entry) => [entry.slug, entry]));
   for (const [key, server] of bySlug) {
-    if (server.source !== 'manual' && server.slug !== slug && old.has(server.slug)) bySlug.delete(key);
+    const entry = server.source !== 'manual' && server.slug !== slug && old.get(server.slug);
+    if (!entry || repositoryOf(server) !== entry.repository) continue;
+    const address = listingAddress(server);
+    if (address ? entry.addresses.includes(address) : entry.repository) bySlug.delete(key);
   }
+}
+
+/** What to write down about a slug that stops being used: the registry's row for it, or else the listing. */
+function describeOldSlug(slug, listing) {
+  const registry = [GENERATED_PATH, DISCOVERED_PATH]
+    .flatMap((file) => readJsonIfExists(file)?.servers || [])
+    .filter((row) => (row.slug || row.id) === slug)
+    .map(normalizeServer);
+  const rows = registry.length ? registry : [listing];
+  return {
+    slug,
+    repository: repositoryOf(rows[0]),
+    addresses: [...new Set(rows.map(listingAddress).filter(Boolean))],
+    at: new Date().toISOString(),
+  };
 }
 
 function mergeManualInto(servers, manualData, replaced) {
@@ -288,18 +331,9 @@ function mergeDiscoveredInto(servers, discoveredData, replaced, manualData) {
  * Lets old slugs find the listing that took their place. A listing that exists always wins,
  * and a slug on the blocklist stays gone: its owner asked for that.
  */
-function addOldSlugs(bySlug, replaced, manualServers = []) {
+function addOldSlugs(bySlug, replaced, manualServers) {
   const target = new Map(replaced);
-  // Renaming leaves a hidden row under the old slug. Only that kind of hidden row leads on.
-  const renamed = new Set();
-  for (const row of manualServers) {
-    if (row.hidden) continue;
-    for (const old of Array.isArray(row.previous_slugs) ? row.previous_slugs : []) {
-      // New rows go to the front of the file, so the first one had the slug last.
-      if (!renamed.has(old)) target.set(old, row.slug);
-      renamed.add(old);
-    }
-  }
+  for (const [old, listing] of renamedSlugs(manualServers)) target.set(old, listing.slug);
   if (!target.size) return;
   const blocked = loadBlockedSlugs();
   const found = [];
@@ -308,11 +342,9 @@ function addOldSlugs(bySlug, replaced, manualServers = []) {
     const seen = new Set();
     let slug = old;
     let server = bySlug.get(key);
-    if (server && !server.hidden) continue;
+    if (server) continue;
     // Follow the steps up to the first slug that is a listing today.
-    while (!server || server.hidden) {
-      const leadsOn = target.has(slug) && !seen.has(slug) && !blocked.has(String(slug).toLowerCase());
-      if (!leadsOn || (server && !renamed.has(slug))) break;
+    while (!server && target.has(slug) && !seen.has(slug) && !blocked.has(String(slug).toLowerCase())) {
       seen.add(slug);
       slug = target.get(slug);
       server = bySlug.get(String(slug).toLowerCase());
@@ -879,6 +911,7 @@ module.exports = {
   hasIndexedTools,
   clearMcpCache,
   getOldSlugs,
+  describeOldSlug,
   listingAddress,
   mergeManualInto,
   attachQuality,
