@@ -527,12 +527,31 @@ function buildMcpApprovalEmailContent({ submission, server, pageUrl, baseUrl } =
     ? `${base}/recipes?server=${encodeURIComponent(slug)}`
     : `${base}/recipes`;
 
+  // Null without a public HTTPS address: there is nothing for a badge to show.
+  // The code is text only, because Gmail and others do not show SVG images.
+  const badgeMarkdown = require('./services/mcpInstallSnippets').listingBadge(server || {})?.markdown || null;
+  const badgeUrl = badgeMarkdown ? `${base}/mcp/badge?server=${encodeURIComponent(slug)}` : null;
+  const claimUrl = `${base}/mcp/claim/${encodeURIComponent(slug)}`;
+
   const nextSteps = {
     promoteUrl,
     recipeUrl,
     recipesBrowseUrl,
     priceUsd,
+    badgeUrl,
+    badgeMarkdown,
   };
+
+  const badgeHtml = badgeMarkdown
+    ? `
+            <div style="margin:28px 0 0;padding:18px;border:1px solid #e4e4e7;border-radius:12px;">
+              <p style="margin:0 0 6px;font-size:16px;font-weight:700;color:#18181b;">Show that your server is up</p>
+              <p style="margin:0 0 12px;font-size:14px;color:#52525b;">Paste this into your README. The badge is free, shows our latest check and its date, and updates by itself.</p>
+              <pre style="margin:0 0 12px;padding:12px;background:#f4f4f5;border-radius:8px;font-family:Menlo,Consolas,monospace;font-size:12px;color:#18181b;white-space:pre-wrap;word-break:break-all;">${escapeHtml(badgeMarkdown)}</pre>
+              <p style="margin:0;font-size:14px;color:#52525b;"><a href="${escapeHtml(badgeUrl)}" style="color:#4f46e5;">See your badge</a>. To get an email when your server stops responding, <a href="${escapeHtml(claimUrl)}" style="color:#4f46e5;">claim the listing</a>. That is free too.</p>
+            </div>
+`
+    : '';
 
   const html = `
       <!DOCTYPE html>
@@ -550,7 +569,7 @@ function buildMcpApprovalEmailContent({ submission, server, pageUrl, baseUrl } =
               <li><strong>Category:</strong> ${escapeHtml(server?.category || submission?.category || '—')}</li>
               <li><strong>Tools indexed:</strong> ${toolCount}</li>
             </ul>
-
+${badgeHtml}
             <div style="margin:28px 0 8px;padding:18px 18px 8px;background:#f5f3ff;border:1px solid #e0e7ff;border-radius:12px;">
               <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#4f46e5;font-weight:700;">Grow the listing</p>
               <p style="margin:0 0 14px;font-size:15px;color:#312e81;">
@@ -590,6 +609,18 @@ function buildMcpApprovalEmailContent({ submission, server, pageUrl, baseUrl } =
     `Category: ${server?.category || submission?.category || '—'}`,
     `Tools indexed: ${toolCount}`,
     '',
+    ...(badgeMarkdown
+      ? [
+          'Show that your server is up',
+          'Paste this into your README. The badge is free, shows our latest check and its date, and updates by itself.',
+          '',
+          badgeMarkdown,
+          '',
+          `See your badge: ${badgeUrl}`,
+          `To get an email when your server stops responding, claim the listing. That is free too: ${claimUrl}`,
+          '',
+        ]
+      : []),
     'Grow the listing',
     '',
     `1) Promote with a labeled Sponsored placement ($${priceUsd}/mo)`,

@@ -4,6 +4,7 @@
 
   const btn = document.getElementById('mcpSubmitBtn');
   const statusEl = document.getElementById('mcpSubmitStatus');
+  const badgeEl = document.getElementById('mcpSubmitBadge');
   const guestCallout = document.getElementById('mcpAccountCalloutGuest');
   const userCallout = document.getElementById('mcpAccountCalloutUser');
   const linksHint = document.getElementById('mcpSubmitLinksHint');
@@ -143,6 +144,16 @@
     return { ok: errors.length === 0, errors, firstInvalid };
   }
 
+  function showBadgeNote(badge) {
+    if (!badgeEl) return;
+    badgeEl.textContent = '';
+    if (!badge) return;
+    const link = document.createElement('a');
+    link.href = badge.url;
+    link.textContent = badge.linkText;
+    badgeEl.append(`${badge.text} `, link);
+  }
+
   async function initAuthState() {
     try {
       const res = await fetch('/auth/me', { credentials: 'include' });
@@ -164,6 +175,7 @@
     event.preventDefault();
     statusEl.textContent = '';
     statusEl.classList.remove('is-error', 'is-success');
+    showBadgeNote(null);
 
     const fd = new FormData(form);
     const client = validateClient(fd);
@@ -218,6 +230,7 @@
       }
       statusEl.textContent = message;
       statusEl.classList.add('is-success');
+      showBadgeNote(data.badge);
       form.reset();
       clearFieldErrors();
       initAuthState();

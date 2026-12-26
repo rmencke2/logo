@@ -436,3 +436,19 @@ tasks:
       Checked in a browser on the local app at desktop and phone size. Not deployed.
       An independent agent review found 7 issues, two of them pasted keys that could reach a link. All were fixed and
       covered by tests; the fixes were not reviewed again.
+
+  - id: MCP-BADGE-AFTER-SUBMIT
+    title: Offer the README badge after a submission and in the approval email
+    depends_on: [MCP-BADGE-PAGE]
+    owner: lead
+    status: review
+    acceptance:
+      - The approval email has the badge code when the listing has a public HTTPS address, and says nothing about a badge otherwise
+      - After submitting, the owner learns that the badge follows by email, or gets it at once when we already list that address or repository
+      - A problem with the badge text never makes a saved submission look failed
+    evidence:
+      - scripts/test-mcp-badge-after-submit.js
+      - scripts/test-mcp-approval-email.js
+    blockers: []
+    notes: >
+      No email was sent. Not deployed.

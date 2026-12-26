@@ -40,6 +40,26 @@ function main() {
   );
   assert.ok(content.nextSteps.priceUsd >= 1);
 
+  // This listing has no web address, so there is nothing for a badge to show.
+  assert.equal(content.nextSteps.badgeMarkdown, null);
+  assert.ok(!/badge/i.test(content.html + content.text));
+
+  const remote = buildMcpApprovalEmailContent({
+    submission: { submitterName: 'Alex' },
+    server: { name: 'A <b>name</b>', slug: 'example-mcp', transport: 'http', mcp_endpoint: 'https://mcp.example.com/mcp?key=PRIVATE' },
+    baseUrl: 'https://www.influzer.ai',
+  });
+  const code = '[![MCP server status](https://www.influzer.ai/api/v1/probe/badge?slug=example-mcp)](https://www.influzer.ai/mcp/example-mcp?utm_source=readme-badge)';
+  for (const body of [remote.html, remote.text]) {
+    assert.ok(body.includes(code));
+    assert.ok(body.includes('https://www.influzer.ai/mcp/badge?server=example-mcp'));
+    assert.ok(body.includes('https://www.influzer.ai/mcp/claim/example-mcp'));
+    assert.ok(!body.includes('PRIVATE'));
+  }
+  assert.ok(!remote.html.includes('<b>name</b>'));
+  assert.ok(!remote.html.includes('<img'), 'mail apps do not show the SVG');
+  assert.match(remote.html, /Sponsored placement/);
+
   console.log('MCP approval email CTA tests passed');
 }
 
