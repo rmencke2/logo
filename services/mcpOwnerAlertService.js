@@ -284,11 +284,12 @@ async function processOne(db, sub, deps, shared) {
   const allowed =
     server
     && canReceiveEmail(user)
-    && isVerifiedOwner(sub.user_id, sub.slug, { claims: shared.claims, manual: deps.findManual(sub.slug) });
+    && isVerifiedOwner(sub.user_id, sub.slug, { claims: shared.claims, manual: deps.findManual(sub.slug) || (server.slug !== sub.slug ? deps.findManual(server.slug) : null) });
   // Not the owner right now. Leave the choice stored: a deploy can hide a listing for a moment.
   if (!allowed) return null;
 
-  let state = advance(sub, shared.samples[sub.slug], now);
+  // Checks are stored under the current slug, which can differ after a rename or a merge.
+  let state = advance(sub, shared.samples[server.slug || sub.slug], now);
   await saveState(db, sub.id, state);
 
   const down = state.outage_at && !state.outage_emailed;

@@ -15,7 +15,7 @@ const { computeQualitySignals } = require('../scripts/utils/mcp-quality');
 const { latencyBySlug } = require('./mcpProbeHistory');
 const { mergeHandshakeEntry, listingHandshakeSvg } = require('./mcpHandshakeOverlay');
 const { computeCatalogStats, describeCatalogStats } = require('./mcpCatalogStats');
-const { applyListingBlocklist } = require('../scripts/utils/mcp-listing-blocklist');
+const { applyListingBlocklist, loadBlockedSlugs } = require('../scripts/utils/mcp-listing-blocklist');
 
 const GENERATED_PATH = path.join(__dirname, '..', 'data', 'servers-generated.json');
 const TOP100_PATH = path.join(__dirname, '..', 'data', 'servers-top100.json');
@@ -172,7 +172,35 @@ function preferRicherServer(existing, incoming) {
   return existing;
 }
 
-function mergeOverlayInto(servers, overlayServers, { treatAsManual = false } = {}) {
+function listingAddress(server) {
+  const url = [server.mcp_endpoint, server.deployment_url, server.connection_url].find(
+    (value) => /^https:\/\//i.test(String(value || '').trim()) && !/[{}<>]/.test(value),
+  );
+  return url ? normalizeMcpEndpoint(url) : '';
+}
+
+/**
+ * Two rows with the same repository are one server only when merging them loses no
+ * address. One repository can hold several servers, each with its own address.
+ */
+function mergeSameRepository(existing, incoming, manualBySlug) {
+  // A manual row for the same slug is applied later and can add the address.
+  const address = (server) => listingAddress(manualBySlug.get(server.slug) || server);
+  const kept = preferRicherServer(existing, incoming);
+  const dropped = kept === incoming ? existing : incoming;
+  const lost = address(dropped);
+  if (lost && lost !== address(kept)) return null;
+  // Registry rows with only a repository in common may be different servers, so the old slug
+  // leads on when the address is the same or someone here chose the listing that stays.
+  const leadsOn = Boolean(lost) || kept.source === 'manual' || manualBySlug.has(kept.slug);
+  return { kept, dropped, leadsOn };
+}
+
+/**
+ * @param {Map<string, string>} [replaced] filled with old slug -> slug of the row that took its place
+ * @param {Map<string, object>} [manualBySlug] manual rows that a later step applies
+ */
+function mergeOverlayInto(servers, overlayServers, { treatAsManual = false, replaced = new Map(), manualBySlug = new Map() } = {}) {
   if (!overlayServers?.length) return servers;
   const bySlug = new Map(servers.map((s) => [s.slug, s]));
   const ghKeys = new Set(servers.map((s) => (s.github_url || '').toLowerCase()).filter(Boolean));
@@ -192,11 +220,21 @@ function mergeOverlayInto(servers, overlayServers, { treatAsManual = false } = {
       continue;
     }
     if (gh && ghKeys.has(gh)) {
-      const existingByGh = [...bySlug.values()].find(
-        (s) => (s.github_url || '').toLowerCase() === gh,
-      );
+      let existingByGh = null;
+      let merged = null;
+      for (const s of bySlug.values()) {
+        if ((s.github_url || '').toLowerCase() !== gh) continue;
+        merged = mergeSameRepository(s, m, manualBySlug);
+        if (merged) {
+          existingByGh = s;
+          break;
+        }
+      }
       if (existingByGh) {
-        const richer = preferRicherServer(existingByGh, m);
+        const richer = merged.kept;
+        if (merged.dropped.slug !== richer.slug && merged.leadsOn) {
+          replaced.set(merged.dropped.slug, richer.slug);
+        }
         // Manual approvals keep their own public slug (e.g. /mcp/agentx) instead of
         // staying trapped under the registry id (com-agentxhq-agentx). Drop the old key.
         if (treatAsManual && richer.slug && richer.slug !== existingByGh.slug) {
@@ -214,14 +252,51 @@ function mergeOverlayInto(servers, overlayServers, { treatAsManual = false } = {
   return [...bySlug.values()];
 }
 
-function mergeManualInto(servers, manualData) {
+function mergeManualInto(servers, manualData, replaced) {
   if (!manualData?.servers?.length) return servers;
-  return mergeOverlayInto(servers, manualData.servers, { treatAsManual: true });
+  return mergeOverlayInto(servers, manualData.servers, { treatAsManual: true, replaced });
 }
 
-function mergeDiscoveredInto(servers, discoveredData) {
+function mergeDiscoveredInto(servers, discoveredData, replaced, manualData) {
   if (!discoveredData?.servers?.length) return servers;
-  return mergeOverlayInto(servers, discoveredData.servers, { treatAsManual: false });
+  return mergeOverlayInto(servers, discoveredData.servers, {
+    replaced,
+    manualBySlug: new Map((manualData?.servers || []).filter((row) => !row.hidden).map((row) => [row.slug, row])),
+  });
+}
+
+/**
+ * Lets old slugs find the listing that took their place. A listing that exists always wins,
+ * and a slug on the blocklist stays gone: its owner asked for that.
+ */
+function addOldSlugs(bySlug, replaced, manualServers = []) {
+  const target = new Map(replaced);
+  const renamed = new Set();
+  for (const row of manualServers) {
+    if (row.hidden) continue;
+    for (const old of Array.isArray(row.previous_slugs) ? row.previous_slugs : []) {
+      target.set(old, row.slug);
+      renamed.add(old);
+    }
+  }
+  if (!target.size) return;
+  const blocked = loadBlockedSlugs();
+  const found = [];
+  for (const old of target.keys()) {
+    const key = String(old).trim().toLowerCase();
+    const current = bySlug.get(key);
+    // Renaming a registry listing leaves a hidden row under the old slug.
+    if (blocked.has(key) || (current && !(current.hidden && renamed.has(old)))) continue;
+    const seen = new Set();
+    let slug = old;
+    while (target.has(slug) && !seen.has(slug)) {
+      seen.add(slug);
+      slug = target.get(slug);
+    }
+    const server = bySlug.get(String(slug).toLowerCase());
+    if (server && !server.hidden) found.push([key, server]);
+  }
+  for (const [key, server] of found) bySlug.set(key, server);
 }
 
 function computeTop100FromAll(allServers) {
@@ -259,8 +334,9 @@ function loadCatalog() {
 
   const discoveredData = readJsonIfExists(DISCOVERED_PATH);
   // Discovered overlay first (stubs), then manual wins on conflicts.
-  allServers = mergeDiscoveredInto(allServers, discoveredData);
-  allServers = mergeManualInto(allServers, manualData);
+  const replaced = new Map();
+  allServers = mergeDiscoveredInto(allServers, discoveredData, replaced, manualData);
+  allServers = mergeManualInto(allServers, manualData, replaced);
   allServers = applyListingBlocklist(allServers);
   top100Servers = computeTop100FromAll(allServers);
 
@@ -279,6 +355,7 @@ function loadCatalog() {
     const id = String(server.id || '').trim().toLowerCase();
     if (id && id !== slug) bySlug.set(id, server);
   }
+  addOldSlugs(bySlug, replaced, manualData?.servers);
 
   cached = {
     allServers,
@@ -455,6 +532,15 @@ function findMcpServerBySlug(slug) {
   const server = loadCatalog().bySlug.get(key);
   if (!server || server.hidden) return null;
   return attachPricingDisplay(attachBranding(attachQuality(attachSetupInfo(server))));
+}
+
+/** Old slugs that lead to this listing. */
+function getOldSlugs(slug) {
+  const old = [];
+  for (const [key, server] of loadCatalog().bySlug) {
+    if (server.slug === slug && key !== slug.toLowerCase() && key !== String(server.id || '').toLowerCase()) old.push(key);
+  }
+  return old;
 }
 
 function normalizeMcpEndpoint(url) {
@@ -769,6 +855,7 @@ module.exports = {
   isInTop100,
   hasIndexedTools,
   clearMcpCache,
+  getOldSlugs,
   mergeManualInto,
   attachQuality,
   matchesQualityFilter,

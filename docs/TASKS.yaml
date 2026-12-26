@@ -454,5 +454,23 @@ tasks:
     notes: >
       No email was sent. Not deployed.
       An independent agent review found 3 issues. All were fixed and tested; the fixes were not reviewed again.
-      Open: approving a submission with the same repository as a registry listing removes the older slug
-      (services/mcpDirectoryService.js, mergeOverlayInto). Badges and links for that slug then stop working.
+
+  - id: MCP-OLD-ADDRESSES
+    title: Old listing addresses keep working when a listing is replaced or renamed
+    depends_on: [MCP-BADGE-AFTER-SUBMIT]
+    owner: lead
+    status: review
+    acceptance:
+      - Pages, badges and alerts for a replaced or renamed listing lead to the current one
+      - Servers that share a repository but have different addresses stay separate listings
+      - Addresses on the blocklist stay gone, and an existing listing always wins over an old address
+      - An owner cannot edit or take over another owner's listing through an old address or a shared repository
+    evidence:
+      - scripts/test-mcp-old-addresses.js
+      - scripts/test-mcp-owner-alerts.js
+    blockers: []
+    notes: >
+      The owner approved changing services/mcpDirectoryService.js for this. On the 26 Dec 2026 catalog 13 old addresses
+      lead to the current listing and 16 separate servers are listed again. Four registry rows without an address of
+      their own still have no page, because a shared repository does not show that they are the same server.
+      Not deployed.

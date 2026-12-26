@@ -255,6 +255,28 @@ async function testHeldAndRetried(owner) {
   await alerts.setAlert(owner.id, slug, false);
 }
 
+/** The owner signed up under an address that now leads to a renamed listing. */
+async function testRenamedListing(owner, other) {
+  const [old, current] = ['old-address', 'new-address'];
+  const sent = [];
+  const run = (hours, holder) => alerts.processAlerts({
+    now: START + hours * HOUR,
+    samplesBySlug: () => ({ [current]: [{ at: at(24), status: 'unreachable' }, { at: at(48), status: 'unreachable' }] }),
+    claims: () => [{ slug: old, userId: owner.id, status: 'approved' }],
+    findManual: (slug) => (slug === current ? { slug, owner_user_id: holder.id } : null),
+    findServer: () => ({ slug: current, name: 'Renamed', mcp_endpoint: 'https://renamed.example.com/mcp' }),
+    checkNow: async () => 'unreachable',
+    emailReady: () => true,
+    sendEmail: async (mail) => { sent.push(mail.kind); return {}; },
+  });
+  await alerts.setAlert(owner.id, old, true, new Date(START));
+  await run(49, other);
+  assert.deepEqual(sent, [], 'somebody else owns the listing now');
+  await run(49, owner);
+  assert.deepEqual(sent, ['down'], 'alerts go on after a rename');
+  await alerts.setAlert(owner.id, old, false);
+}
+
 function testEmailText() {
   const token = 'a'.repeat(64);
   const down = buildMcpAlertEmail({
@@ -419,6 +441,7 @@ async function main() {
   await testEmails(db, owner, other);
   await testHeldAndRetried(owner);
   await testCounts();
+  await testRenamedListing(owner, other);
   await testRoutes(owner, other, await testClaims(owner, other));
 
   process.env.MCP_OWNER_ALERTS = '0';

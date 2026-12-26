@@ -1494,6 +1494,11 @@ ${itemsXml}
     if (!catalogServer) {
       return renderMissingMcpListing(req, res, assetVersion);
     }
+    if (catalogServer.slug.toLowerCase() !== req.params.slug.trim().toLowerCase()) {
+      // An old address. The query stays, so a badge click is still counted after the redirect.
+      const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+      return res.redirect(301, `/mcp/${encodeURIComponent(catalogServer.slug)}${query}`);
+    }
     recordBadgeClick(req, catalogServer.slug);
     const thinListing = !isSitemapEligibleMcpServer(catalogServer.slug);
 

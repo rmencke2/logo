@@ -12,6 +12,7 @@ const {
   getAllMcpServers,
   findMcpServerBySlug,
   isInTop100,
+  getOldSlugs,
 } = require('./mcpDirectoryService');
 const { sendMcpApprovalEmail, sendMcpFeedbackEmail } = require('../emailService');
 const {
@@ -348,20 +349,26 @@ function searchCatalogServers(query, limit = 50) {
   }));
 }
 
-function updateCatalogServer(originalSlug, body = {}) {
-  const existing = findMcpServerBySlug(originalSlug);
+function updateCatalogServer(requestedSlug, body = {}) {
+  const existing = findMcpServerBySlug(requestedSlug);
   if (!existing) throw new Error('Server not found in catalog');
+  // The request can use an old slug that leads to this listing.
+  const originalSlug = existing.slug;
 
   const server = editBodyToManualServer(body);
   validateManualServer(server);
 
   const newSlug = server.slug;
   if (newSlug !== originalSlug) {
-    if (isSlugTaken(newSlug)) {
+    // Its own old slug is free to use again.
+    if (isSlugTaken(newSlug) && findMcpServerBySlug(newSlug)?.slug !== originalSlug) {
       throw new Error('Another server already uses that slug');
     }
+    const manualRow = findManualServer(originalSlug);
+    server.previous_slugs = [...new Set([...(manualRow?.previous_slugs || []), originalSlug])].filter((slug) => slug !== newSlug);
+    if (manualRow?.owner_user_id && !server.owner_user_id) server.owner_user_id = manualRow.owner_user_id;
     reclaimHiddenSlug(newSlug);
-    if (findManualServer(originalSlug)) {
+    if (manualRow) {
       removeManualServerBySlug(originalSlug);
     } else {
       upsertManualServer({
@@ -432,6 +439,12 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
   });
 
   upsertManualServer(server);
+  // Written down, because the registry can drop the older row that shows the connection.
+  const oldSlugs = getOldSlugs(server.slug);
+  if (oldSlugs.length) {
+    const known = findManualServer(server.slug)?.previous_slugs || [];
+    upsertManualServer({ slug: server.slug, previous_slugs: [...new Set([...known, ...oldSlugs])] });
+  }
   syncTop100Pin(server.slug, Boolean(body.pinToTop100));
 
   const pageUrl = `/mcp/${server.slug}`;

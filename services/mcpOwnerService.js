@@ -10,7 +10,7 @@ const { clientErrorMessage } = require('../utils/safeError');
 const { listingBadge } = require('./mcpInstallSnippets');
 const { listClaims } = require('./mcpListingClaimService');
 const { isVerifiedOwner, activeAlertSlugs } = require('./mcpOwnerAlertService');
-const { getMcpCategories, findMcpServerBySlug } = require('./mcpDirectoryService');
+const { getMcpCategories, findMcpServerBySlug, getAllMcpServers } = require('./mcpDirectoryService');
 const {
   findManualServer,
   catalogServerToEditPayload,
@@ -86,8 +86,23 @@ function assertUserOwnsListing(userId, slug) {
   }
 }
 
+const repositoryKey = (url) => String(url || '').trim().toLowerCase();
+
+/** A listing takes the place of others with the same repository, so an owner cannot switch to a repository in use. */
+function assertRepositoryIsFree(listing, githubUrl) {
+  const wanted = repositoryKey(githubUrl);
+  if (!wanted || wanted === repositoryKey(listing.github_url)) return;
+  if (getAllMcpServers().some((s) => s.slug !== listing.slug && repositoryKey(s.github_url) === wanted)) {
+    throw new Error('Another listing already uses that repository. Email us if it is yours.');
+  }
+}
+
 function updateOwnedListing(userId, slug, body = {}) {
   assertUserOwnsListing(userId, slug);
+  // The slug can lead to a listing that took this one's place. That one may belong to somebody else.
+  const current = findMcpServerBySlug(slug);
+  if (current && current.slug !== slug) assertUserOwnsListing(userId, current.slug);
+  assertRepositoryIsFree(current || findManualServer(slug), body.githubUrl);
   const { pinToTop100: _ignored, ...safeBody } = body;
   // Owners cannot set their own star count.
   return updateCatalogServer(slug, { ...safeBody, stars: findManualServer(slug).stars || 0 });

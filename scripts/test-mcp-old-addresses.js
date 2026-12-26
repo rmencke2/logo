@@ -1,0 +1,211 @@
+'use strict';
+
+/**
+ * Old listing addresses keep working when a listing is replaced or renamed.
+ * data/*.json is replaced by small made-up files in memory, and nothing is written to disk.
+ */
+
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const http = require('http');
+const os = require('os');
+const path = require('path');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-old-addresses-'));
+process.env.DB_PATH = path.join(tmp, 'test.db');
+process.env.MCP_CLAIMS_DIR = path.join(tmp, 'claims');
+process.env.MCP_PROBE_HISTORY_PATH = path.join(tmp, 'history.json');
+fs.writeFileSync(process.env.MCP_PROBE_HISTORY_PATH, '{"samples":{}}');
+process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
+
+const email = require('../emailService');
+const mails = [];
+email.sendMcpApprovalEmail = async (mail) => { mails.push(mail); };
+require('../services/newsletterService').subscribeToNewsletter = async () => ({ success: true });
+
+const dataDir = path.join(__dirname, '..', 'data') + path.sep;
+const files = new Map();
+const inMemory = (file) => typeof file === 'string' && path.resolve(file).startsWith(dataDir) && file.endsWith('.json');
+const real = { existsSync: fs.existsSync, readFileSync: fs.readFileSync, writeFileSync: fs.writeFileSync };
+fs.existsSync = (file) => (inMemory(file) ? files.has(path.resolve(file)) : real.existsSync(file));
+fs.readFileSync = (file, ...rest) => {
+  if (!inMemory(file)) return real.readFileSync(file, ...rest);
+  if (files.has(path.resolve(file))) return files.get(path.resolve(file));
+  throw Object.assign(new Error(`ENOENT ${file}`), { code: 'ENOENT' });
+};
+fs.writeFileSync = (file, body, ...rest) => {
+  if (inMemory(file)) files.set(path.resolve(file), String(body));
+  else real.writeFileSync(file, body, ...rest);
+};
+const put = (name, value) => files.set(dataDir + name, JSON.stringify(value));
+const get = (name) => JSON.parse(files.get(dataDir + name));
+
+const directory = require('../services/mcpDirectoryService');
+const admin = require('../services/mcpCatalogAdminService');
+const find = (slug) => directory.findMcpServerBySlug(slug)?.slug || null;
+
+const repo = (name) => `https://github.com/acme/${name}`;
+const row = (slug, repoName, address, extra) => ({
+  slug, id: slug, name: slug, description: `About ${slug}`, category: 'Dev Tools', transport: 'http',
+  tools: [{ name: 'one', description: 'Does one thing' }], github_url: repoName && repo(repoName), mcp_endpoint: address, ...extra,
+});
+
+function catalog({ generated = [], discovered = [], manual = [], blocked = [] }) {
+  files.clear();
+  put('servers-generated.json', { categories: ['Dev Tools'], servers: generated });
+  put('mcp-servers-discovered.json', { servers: discovered });
+  put('mcp-servers-manual.json', { categories: ['Dev Tools'], servers: manual });
+  put('mcp-listing-blocklist.json', { slugs: blocked });
+  put('mcp-curated-slugs.json', { slugs: ['kept'] });
+  put('mcp-top100-pinned.json', { slugs: [] });
+  directory.clearMcpCache();
+}
+
+const submit = (id, fields) => put(`mcp-submissions/${id}.json`, {
+  serverName: 'New name', description: 'A server for tests', category: 'Dev Tools', transport: 'http',
+  submitterEmail: 'owner@example.com', tools: [{ name: 'one', description: 'Does one thing' }], ...fields,
+});
+
+function testMerges() {
+  catalog({
+    generated: [row('kept', 'same', 'https://a.test/mcp'), row('grep', 'mono', 'https://grep.test/mcp'), row('glean', 'glean'), row('plain-a', 'plain')],
+    discovered: [
+      row('twin', 'same', 'https://a.test/mcp/'), row('directory', 'mono', 'https://directory.test/mcp'),
+      row('com-glean', 'glean'), row('plain-b', 'plain'), row('com-late', 'late', 'https://late.test/mcp'), row('gone', 'gone', 'https://gone.test/mcp'),
+    ],
+    manual: [row('glean', 'glean', 'https://glean.test/mcp'), row('late', 'late', 'https://late.test/mcp'), row('gone-new', 'gone', 'https://gone.test/mcp')],
+    blocked: ['gone'],
+  });
+  assert.equal(find('twin'), 'kept', 'same repository and address');
+  assert.equal(find('directory'), 'directory', 'same repository, another address: another server');
+  assert.equal(find('grep'), 'grep');
+  assert.equal(find('com-glean'), 'glean', 'a listing we chose ourselves');
+  assert.equal(find('com-late'), 'late');
+  assert.equal(find('COM-LATE'), 'late');
+  assert.equal(find('plain-b'), null, 'a shared repository alone does not show that it is the same server');
+  assert.equal(find('gone'), null, 'the blocklist wins');
+  const slugs = directory.getAllMcpServers().map((s) => s.slug).sort();
+  assert.deepEqual(slugs, ['directory', 'glean', 'gone-new', 'grep', 'kept', 'late', 'plain-a'], 'every server is listed once');
+}
+
+async function testApproval() {
+  const old = row('registry-name', 'app', 'https://app.test/mcp');
+  catalog({ generated: [old, row('other-server', 'mono', 'https://one.test/mcp')] });
+  submit('s1', { githubUrl: repo('app'), primaryUrl: 'https://app.test/mcp', suggestedSlug: 'nice-name' });
+  await admin.approveSubmission('s1', {}, 'admin');
+  assert.equal(mails.length, 1);
+  assert.equal(find('nice-name'), 'nice-name');
+  assert.equal(find('registry-name'), 'nice-name');
+
+  // The registry later drops the old row, so only what we wrote down is left.
+  put('servers-generated.json', { categories: ['Dev Tools'], servers: [row('other-server', 'mono', 'https://one.test/mcp')] });
+  directory.clearMcpCache();
+  assert.equal(find('registry-name'), 'nice-name');
+
+  submit('s2', { githubUrl: repo('mono'), primaryUrl: 'https://two.test/mcp', suggestedSlug: 'second-server' });
+  await admin.approveSubmission('s2', {}, 'admin');
+  assert.equal(find('other-server'), 'other-server', 'a second server in the repository replaces nothing');
+  assert.equal(find('second-server'), 'second-server');
+}
+
+function testRename() {
+  catalog({ generated: [row('from-registry', 'reg', 'https://reg.test/mcp')], manual: [row('first', 'mine', 'https://mine.test/mcp', { owner_user_id: 7 })] });
+  const edit = (slug, to, name, address) => admin.updateCatalogServer(slug, {
+    serverName: 'Name', slug: to, description: 'About', category: 'Dev Tools', transport: 'http', githubUrl: repo(name), mcpEndpoint: address, tools: [{ name: 'one', description: 'Does one thing' }],
+  });
+  const mine = (from, to) => edit(from, to, 'mine', 'https://mine.test/mcp');
+  mine('first', 'second');
+  mine('second', 'third');
+  assert.deepEqual([find('first'), find('second'), find('third')], ['third', 'third', 'third']);
+  assert.equal(admin.findManualServer('third').owner_user_id, 7, 'the owner keeps the listing');
+  assert.throws(() => mine('third', 'from-registry'), /already uses that slug/);
+  mine('third', 'first');
+  assert.deepEqual([find('first'), find('second'), find('third')], ['first', 'first', 'first'], 'renamed back');
+  assert.ok(!admin.findManualServer('first').previous_slugs.includes('first'));
+
+  edit('from-registry', 'renamed', 'reg', 'https://reg.test/mcp');
+  assert.equal(find('from-registry'), 'renamed');
+  edit('from-registry', 'renamed', 'reg', 'https://reg.test/mcp');
+  assert.equal(find('renamed'), 'renamed', 'an edit through the old slug changes the current listing');
+  assert.ok(!directory.getAllMcpServers().some((s) => s.slug === 'from-registry'));
+
+  // A loop in stored names must not hang the site.
+  catalog({ manual: [row('a', 'a', 'https://a.test/mcp', { previous_slugs: ['b', 'x', 'a'] }), row('b', 'b', 'https://b.test/mcp', { previous_slugs: ['a'] })] });
+  assert.deepEqual([find('a'), find('b'), find('x')].slice(0, 2), ['a', 'b']);
+}
+
+/** An owner must not reach somebody else's listing through an old address or a shared repository. */
+function testOwners() {
+  const { updateOwnedListing } = require('../services/mcpOwnerService');
+  const body = (slug, extra) => ({
+    serverName: 'Changed', slug, description: 'About', category: 'Dev Tools', transport: 'http',
+    githubUrl: repo('shared'), mcpEndpoint: 'https://shared.test/mcp', tools: [{ name: 'one' }], ...extra,
+  });
+  // The later manual row takes the place of the earlier one.
+  const rows = (newOwner) => [
+    row('replaced', 'shared', 'https://shared.test/mcp', { owner_user_id: 1 }),
+    row('current', 'shared', 'https://shared.test/mcp', { owner_user_id: newOwner }),
+  ];
+  catalog({ manual: rows(2) });
+  assert.equal(find('replaced'), 'current');
+  assert.throws(() => updateOwnedListing(1, 'replaced', body('replaced')), /permission/);
+  assert.equal(directory.findMcpServerBySlug('current').name, 'current');
+  updateOwnedListing(2, 'current', body('current'));
+  assert.equal(directory.findMcpServerBySlug('current').name, 'Changed');
+  catalog({ manual: rows(1) });
+  updateOwnedListing(1, 'replaced', body('current'));
+  assert.equal(directory.findMcpServerBySlug('current').name, 'Changed', 'the same owner may use the old address');
+
+  catalog({ generated: [row('victim', 'victim', 'https://victim.test/mcp')], manual: [row('mine', 'mine', 'https://mine.test/mcp', { owner_user_id: 1 })] });
+  const takeover = body('mine', { githubUrl: repo('Victim'), mcpEndpoint: 'https://victim.test/mcp' });
+  assert.throws(() => updateOwnedListing(1, 'mine', takeover), /already uses that repository/);
+  assert.equal(find('victim'), 'victim');
+  updateOwnedListing(1, 'mine', body('mine', { githubUrl: repo('moved'), mcpEndpoint: 'https://mine.test/mcp' }));
+  assert.equal(directory.findMcpServerBySlug('mine').github_url, repo('moved'));
+}
+
+async function testPages() {
+  catalog({ generated: [row('registry-name', 'app', 'https://app.test/mcp')], manual: [row('nice-name', 'app', 'https://app.test/mcp')] });
+  const express = require('express');
+  const { rememberHandshake, clearHandshakeOverlay } = require('../services/mcpHandshakeOverlay');
+  clearHandshakeOverlay();
+  const app = express();
+  app.use((req, res, next) => { res.locals.cspNonce = 'n'; next(); });
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, '..', 'views'));
+  require('../services/staticService').initializeStaticService(app);
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const open = (url) => fetch(base + url, { redirect: 'manual' });
+  try {
+    const moved = await open('/mcp/registry-name?utm_source=readme-badge');
+    assert.equal(moved.status, 301);
+    assert.equal(moved.headers.get('location'), '/mcp/nice-name?utm_source=readme-badge');
+    assert.equal((await open('/mcp/registry-name')).headers.get('location'), '/mcp/nice-name');
+    assert.equal((await open('/mcp/not-a-listing')).status, 404);
+
+    rememberHandshake({ slug: 'nice-name', url: 'https://app.test/mcp', liveStatus: 'live_ok', probedAt: new Date().toISOString() });
+    const badge = async (slug) => {
+      const res = await open(`/api/v1/probe/badge?slug=${slug}&preview=1`);
+      return `${res.status} ${(await res.text()).match(/<title>([^—]*)/)[1]}`;
+    };
+    assert.match(await badge('nice-name'), /^200 MCP server: working/);
+    assert.equal(await badge('registry-name'), await badge('nice-name'), 'a badge already in a README');
+  } finally {
+    server.close();
+  }
+}
+
+(async () => {
+  testMerges();
+  await testApproval();
+  testRename();
+  testOwners();
+  await testPages();
+  console.log('mcp old addresses ok');
+  process.exit(0);
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
