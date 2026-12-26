@@ -482,6 +482,15 @@ function testDeployKeepsEdits(run) {
   save({ slug: 'tmpname', official: false, featured: false, icon: 'x' });
   const renamed = admin.findManualServer('tmpname');
   assert.deepEqual([renamed.official, renamed.featured, renamed.icon], [true, true, 'star']);
+  const pins = () => get('mcp-top100-pinned.json').slugs;
+  start();
+  save({ pinToTop100: true });
+  assert.deepEqual(pins(), [], 'an owner cannot pin');
+  put('mcp-top100-pinned.json', { slugs: ['other', 'site'] });
+  save({ description: 'Saved by the owner', pinToTop100: false });
+  assert.deepEqual(pins(), ['other', 'site'], 'and does not lose the pin by saving');
+  save({ slug: 'tmpname' });
+  assert.deepEqual(pins(), ['other', 'tmpname']);
   for (const [featured, shown] of [[undefined, true], [false, false]]) {
     catalog({ manual: [{ ...inGit, featured, owner_user_id: 1 }] });
     assert.equal(directory.findMcpServerBySlug('site').featured, shown);

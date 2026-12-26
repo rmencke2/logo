@@ -863,6 +863,7 @@ module.exports = {
   approveSubmission,
   searchCatalogServers,
   updateCatalogServer,
+  isPinnedToTop100,
   catalogServerToEditPayload,
   findManualServer,
   validateManualServer,
