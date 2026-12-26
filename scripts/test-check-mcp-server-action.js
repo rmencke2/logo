@@ -16,7 +16,7 @@ const { insertBadge, chooseListing, badgeFor } = require(path.join(DIR, 'index.j
 const { listingBadge } = require('../services/mcpInstallSnippets');
 
 const ok = { ok: true, live_status: 'live_ok', tool_count: 3, server_info: { version: '1.2.0' }, catalog: [{ slug: 'my-server', name: 'Mine' }] };
-const down = { ...ok, live_status: 'unreachable', tool_count: 0, reason: 'HTTP 503 <b>[x](http://evil.test)</b>\n::set-output' };
+const down = { ...ok, live_status: 'unreachable', tool_count: 0, reason: 'HTTP 503 <b>[x](http://evil.test)</b>\n::set-output ##[set-output name=status]working' };
 
 let answers = []; // what the check answers, one after the other; the last one repeats
 let github; // state of the repository
@@ -35,12 +35,12 @@ async function startServer() {
         const [status, data] = answers.length > 1 ? answers.shift() : answers[0];
         return send(status, data);
       }
-      if (url === '/readme') return github.readme === null ? send(404, { message: 'Not Found' }) : send(200, { path: github.path || 'README.md', sha: 's1', encoding: 'base64', content: Buffer.from(github.readme).toString('base64') });
+      if (url === '/readme') return github.readme === null ? send(404, { message: 'Not Found' }) : send(200, { path: github.path || 'README.md', sha: 's1', encoding: 'base64', content: Buffer.from(github.readme, github.saved || 'utf8').toString('base64') });
       if (req.method === 'GET' && url.startsWith('/pulls')) return send(200, github.pulls);
       if (req.method === 'GET' && url === '') return send(200, { default_branch: 'trunk/main' });
       if (req.method === 'GET' && url === '/git/ref/heads/trunk/main') return send(200, { object: { sha: 'c1' } });
       const refused = github.refuse?.[`${req.method} ${url}`];
-      if (refused) return send(refused, { message: 'Refused <b>' });
+      if (refused) return send(refused[0], { message: refused[1] });
       if (req.method === 'POST' && url === '/pulls') return send(201, { html_url: 'https://github.com/me/app/pull/9' });
       return send(201, {});
     });
@@ -90,7 +90,7 @@ async function testRuns() {
     r = await run({}, [[200, down]]);
     assert.deepEqual([r.code, r.outputs.status, calls.length], [1, 'down', 3]);
     assert.match(r.log, /^::error::/m);
-    assert.ok(!/^::set-output/m.test(r.log) && !r.summary.includes('<b>') && !r.summary.includes('[x]('), 'text from a server stays text');
+    assert.ok(!/^::set-output/m.test(r.log) && !r.log.includes('##[') && !r.summary.includes('<b>') && !r.summary.includes('[x]('), 'text from a server stays text');
     r = await run({ 'fail-on-down': 'false' }, [[200, down]]);
     assert.equal(r.code, 0);
     assert.match(r.log, /^::warning::/m);
@@ -124,6 +124,7 @@ async function testRuns() {
       [{ pulls: [{ html_url: 'https://github.com/me/app/pull/2' }] }, /no new one was opened/],
       [{ readme: null }, /has no README/],
       [{ path: 'README.rst' }, /not a Markdown file/],
+      [{ readme: '# Café\n', saved: 'latin1' }, /not saved as UTF-8/],
     ]) {
       r = await run(on, [[200, ok]], repo);
       assert.deepEqual([r.code, writes()], [0, []]);
@@ -134,14 +135,20 @@ async function testRuns() {
       assert.deepEqual([r.code, writes(), r.outputs.badge], [0, [], undefined]);
     }
 
-    r = await run(on, [[200, ok]], { refuse: { 'POST /git/refs': 403 } });
+    r = await run(on, [[200, ok]], { refuse: { 'POST /git/refs': [403, 'Resource not accessible by integration'] } });
     assert.equal(r.code, 0, 'a missing permission does not fail the release');
     assert.match(r.summary, /contents: write/);
-    r = await run(on, [[200, ok]], { refuse: { 'POST /pulls': 403 } });
+    r = await run(on, [[200, ok]], { refuse: { 'POST /pulls': [403, 'Resource not accessible by integration'] } });
+    assert.match(r.summary, /pull-requests: write/);
+    r = await run(on, [[200, ok]], { refuse: { 'POST /pulls': [403, 'GitHub Actions is not permitted to create or approve pull requests.'] } });
     assert.match(r.summary, /compare\/trunk%2Fmain\.\.\.influzer-status-badge/);
-    r = await run(on, [[200, ok]], { refuse: { 'POST /git/refs': 422 } });
-    assert.match(r.summary, /ready on the branch/);
-    r = await run(on, [[200, ok]], { refuse: { 'PUT /contents/README.md': 409 } });
+    r = await run(on, [[200, ok]], { refuse: { 'POST /git/refs': [422, 'Reference already exists'] } });
+    assert.deepEqual(writes(), ['POST /git/refs', 'POST /pulls'], 'the next run opens what the last one could not');
+    assert.equal(r.outputs['pull-request'], 'https://github.com/me/app/pull/9');
+    r = await run(on, [[200, ok]], { refuse: { 'POST /git/refs': [422, 'Repository rule violations found'] } });
+    assert.deepEqual(writes(), ['POST /git/refs']);
+    assert.match(r.summary, /could not be added: Repository rule/);
+    r = await run(on, [[200, ok]], { refuse: { 'PUT /contents/README.md': [409, 'Conflict'] } });
     assert.equal(writes().at(-1), 'DELETE /git/refs/heads/influzer-status-badge', 'no empty branch is left behind');
   } finally {
     server.close();
@@ -161,6 +168,15 @@ function testText() {
     ['A\n===\ntext', `A\n===\n\n${B}\n\ntext`],
     ['```\n# no\n```\n# A\n', `\`\`\`\n# no\n\`\`\`\n# A\n\n${B}\n`],
     ['<h1>A</h1>\n', `${B}\n\n<h1>A</h1>\n`],
+    ['<h1 align="center">A</h1>\n\n# Contributing\n', `${B}\n\n<h1 align="center">A</h1>\n\n# Contributing\n`],
+    ['Text\n\n## Use\n\n# Later\n', `${B}\n\nText\n\n## Use\n\n# Later\n`],
+    ['---\n# note\ntitle: a\n---\n# A\n\ntext', `---\n# note\ntitle: a\n---\n# A\n\n${B}\n\ntext`],
+    ['---\ntitle: a\n---\ntext', `---\ntitle: a\n---\n\n${B}\n\ntext`],
+    ['<!--\n# note\n-->\n# A\n\ntext', `<!--\n# note\n-->\n# A\n\n${B}\n\ntext`],
+    ['<!-- one line -->\n# A\n', `<!-- one line -->\n# A\n\n${B}\n`],
+    ['# A\n\none\r\ntwo\n', `# A\n\n${B}\n\none\r\ntwo\n`],
+    ['\uFEFF# A\n\ntext', `\uFEFF# A\n\n${B}\n\ntext`],
+    ['\uFEFFtext', `\uFEFF${B}\n\ntext`],
   ]) assert.equal(insertBadge(before, B), after);
 
   const two = [{ slug: 'a' }, { slug: 'b' }];

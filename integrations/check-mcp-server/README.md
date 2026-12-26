@@ -21,19 +21,23 @@ jobs:
 
 The job fails when your server does not answer three checks in a row. A server that asks for a login passes.
 
-**If the release also starts your deployment**, run the check after it. Otherwise it can test the old version. Put the job in the same workflow and add `needs: deploy`, with the name of your own deploy job.
+**If a workflow creates your releases**, for example with release-please or semantic-release, GitHub does not start this one. Add the `check` job to that workflow instead, with `needs:` and the name of the job that makes the release.
+
+**If the release also starts your deployment**, run the check after it. Otherwise it can test the old version. Add the `check` job to the deployment workflow, with `needs:` and the name of your deploy job.
 
 ## Add the badge
 
-Give the job these permissions and switch on `add-badge`:
+Replace the job with this one. It has two permissions more, and `add-badge` is on:
 
 ```yaml
-permissions:
-  contents: write
-  pull-requests: write
-```
-
-```yaml
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: rmencke2/check-mcp-server@v1
         with:
           url: https://example.com/mcp
           add-badge: true

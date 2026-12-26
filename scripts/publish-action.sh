@@ -19,7 +19,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [[ "${SOURCE}" != origin/main ]] || git fetch --quiet origin main
 git cat-file -e "${SOURCE}:${FOLDER}/action.yml" 2>/dev/null || { echo "${FOLDER} is not in ${SOURCE} yet. Ship it first" >&2; exit 1; }
 
-if ! git ls-remote "${URL}" >/dev/null 2>&1; then
+if ! error="$(GIT_TERMINAL_PROMPT=0 git ls-remote "${URL}" 2>&1 >/dev/null)"; then
+  [[ "${error}" =~ "not found"|"could not read Username" ]] || { echo "Could not reach ${URL}: ${error}" >&2; exit 1; }
   read -r -p "Create the PUBLIC repository ${REPO} on GitHub? [y/N] " answer
   [[ "${answer}" =~ ^[Yy] ]] || { echo "Stopped. Nothing was published."; exit 1; }
   gh repo create "${REPO}" --public --description "GitHub Action: check that your MCP server answers after a release, and add a status badge" --homepage "https://www.influzer.ai/mcp/badge"

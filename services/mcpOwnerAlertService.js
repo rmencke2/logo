@@ -284,7 +284,10 @@ function defaultDeps() {
     findServer: (slug) => require('./mcpDirectoryService').findMcpServerBySlug(slug),
     getUser: async (id) => (await getDatabase()).getUserById(id),
     checkNow: async (url) => {
-      const result = await require('./mcpProbeService').probeMcpUrl(url);
+      const result = await require('./mcpProbeService').probeMcpUrl(url).catch((err) => {
+        if (err.code === 'lookup_failed') return { inconclusive: true }; // our trouble, not theirs
+        throw err;
+      });
       return result.inconclusive ? 'inconclusive' : result.live_status;
     },
     addressChange: (slug) => require('./mcpAddressChange').addressChangeOf(slug),

@@ -206,7 +206,11 @@ async function testLiveCheckCap() {
 async function testGoneHostname() {
   clearHandshakeBadgeCache();
   const lookup = dns.lookup;
-  dns.lookup = async () => { throw new Error('ENOTFOUND'); };
+  dns.lookup = async () => { throw Object.assign(new Error('lookup'), { code: 'EAI_AGAIN' }); };
+  const ours = await svgForProbeUrl('https://busy.example.com/mcp', { slug: 'busy' });
+  assert.match(ours.svg, /not checked/, 'a lookup that fails on our side says nothing about the server');
+  await assert.rejects(probeMcpUrl('https://busy.example.com/mcp'), { status: 503, code: 'lookup_failed' });
+  dns.lookup = async () => { throw Object.assign(new Error('lookup'), { code: 'ENOTFOUND' }); };
   const gone = await svgForProbeUrl('https://gone.example.com/mcp', { slug: 'gone' });
   dns.lookup = lookup;
   assert.equal(gone.status, 200);

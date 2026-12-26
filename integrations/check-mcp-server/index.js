@@ -24,8 +24,11 @@ const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim().slice
 /** Names and messages come from other servers, so they must not become Markdown or HTML. */
 const plain = (value) => oneLine(value).replace(/[\\`*_{}[\]<>()#|!&~@:]/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** GitHub also reads commands written as ##[name] in the middle of a line. */
+const forLog = (value) => oneLine(value).replace(/##\[/g, '# # [');
+
 function annotate(level, text) {
-  const safe = oneLine(text).replace(/%/g, '%25');
+  const safe = forLog(text).replace(/%/g, '%25');
   console.log(`::${level}::${safe}`);
 }
 
@@ -77,7 +80,7 @@ async function check(url) {
   let result;
   for (let attempt = 1; attempt <= TRIES; attempt += 1) {
     result = await checkOnce(url);
-    console.log(`Check ${attempt}: ${result.state}${result.reason ? ` (${result.reason})` : ''}`);
+    console.log(`Check ${attempt}: ${result.state}${result.reason ? ` (${forLog(result.reason)})` : ''}`);
     if (result.state !== 'down' || attempt === TRIES) return result;
     await sleep(PAUSE_MS);
   }
@@ -101,25 +104,50 @@ function chooseListing(listings = [], wanted = '') {
 const listingUrl = (slug) => `${PUBLIC_SITE}/mcp/${slug}`;
 const badgeFor = (slug) => `[![MCP server status](${PUBLIC_SITE}/api/v1/probe/badge?slug=${slug})](${listingUrl(slug)}?utm_source=readme-badge)`;
 
-/** Under the title, next to badges that are already there. Without a title: at the top. */
+/**
+ * Under the title, next to badges that are already there. Without a Markdown title, or with an HTML
+ * one, at the top. Every other line stays exactly as it is.
+ */
 function insertBadge(readme, badge) {
-  const eol = readme.includes('\r\n') ? '\r\n' : '\n';
-  const lines = readme.split(/\r?\n/);
-  let fence = null;
-  let title = -1;
-  for (let i = 0; i < lines.length && title < 0; i += 1) {
-    const mark = lines[i].match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
-    if (mark && (!fence || mark.startsWith(fence))) fence = fence ? null : mark;
-    else if (fence) continue;
-    else if (/^\uFEFF?# +\S/.test(lines[i])) title = i;
-    else if (/\S/.test(lines[i]) && /^=+\s*$/.test(lines[i + 1] || '')) title = i + 1;
+  const bom = readme.startsWith('\uFEFF') ? '\uFEFF' : '';
+  const lines = readme.slice(bom.length).split('\n');
+  const text = (i) => (lines[i] ?? '').replace(/\r$/, '');
+  const eol = lines[0].endsWith('\r') ? '\r' : '';
+  const add = (at, added) => {
+    lines.splice(at, 0, ...added.map((line) => line + eol));
+    return bom + lines.join('\n');
+  };
+
+  let start = 0;
+  if (text(0).trim() === '---') {
+    const end = lines.findIndex((_, i) => i > 0 && text(i).trim() === '---');
+    if (end > 0) start = end + 1;
   }
-  if (title < 0) return `${badge}${eol}${eol}${readme}`;
+  let fence = null;
+  let comment = false;
+  let title = -1;
+  for (let i = start; i < lines.length && title < 0; i += 1) {
+    const line = text(i);
+    const mark = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
+    if (comment) comment = !line.includes('-->');
+    else if (mark && (!fence || mark.startsWith(fence))) fence = fence ? null : mark;
+    else if (fence) continue;
+    else if (line.lastIndexOf('<!--') > line.lastIndexOf('-->')) comment = true;
+    else if (/^#{2,6}\s|<h[1-6]\b/i.test(line)) break; // a "# " further down is not the title
+    else if (/^# +\S/.test(line)) title = i;
+    else if (/\S/.test(line) && /^=+\s*$/.test(text(i + 1))) title = i + 1;
+  }
+  if (title < 0) return add(start, start ? ['', badge, ''] : [badge, '']);
+
   let next = title + 1;
-  while (next < lines.length && !lines[next].trim()) next += 1;
-  if (/^\[?!\[/.test(lines[next] || '')) lines.splice(next, 0, badge);
-  else lines.splice(title + 1, 0, '', badge, ...(lines[title + 1]?.trim() ? [''] : []));
-  return lines.join(eol);
+  while (next < lines.length && !text(next).trim()) next += 1;
+  if (/^\[?!\[/.test(text(next))) return add(next, [badge]);
+  if (title === lines.length - 1) {
+    lines[title] = text(title) + eol;
+    lines.push(eol, badge);
+    return bom + lines.join('\n');
+  }
+  return add(title + 1, text(title + 1).trim() ? ['', badge, ''] : ['', badge]);
 }
 
 function githubApi(token) {
@@ -157,7 +185,9 @@ async function proposeBadge(slug, token) {
   });
   if (!readme) return `This repository has no README. ${byHand}`;
   if (!/\.(md|markdown)$/i.test(readme.path) || readme.encoding !== 'base64' || !readme.content) return `The README is not a Markdown file this action can edit. ${byHand}`;
-  const text = Buffer.from(readme.content, 'base64').toString('utf8');
+  const bytes = Buffer.from(readme.content, 'base64');
+  const text = bytes.toString('utf8');
+  if (!Buffer.from(text, 'utf8').equals(bytes)) return `The README is not saved as UTF-8, so the action left it alone. ${byHand}`;
   if (/influzer\.ai\/api\/(mcp\/)?v1\/probe\/badge/i.test(text)) return 'The README already has the badge.';
 
   // One pull request, ever. If it was closed, the owner said no.
@@ -168,22 +198,23 @@ async function proposeBadge(slug, token) {
   const compare = `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${repository}/compare/${encodeURIComponent(base)}...${BRANCH}?expand=1`;
   const waiting = `The change is ready on the branch \`${BRANCH}\`. [Open the pull request](${compare}).`;
   const head = await github('GET', `/git/ref/heads/${base.split('/').map(encodeURIComponent).join('/')}`);
-  try {
-    await github('POST', '/git/refs', { ref: `refs/heads/${BRANCH}`, sha: head.object.sha });
-  } catch (err) {
-    if (err.status === 422) return waiting; // left by an earlier run
+  const isNew = await github('POST', '/git/refs', { ref: `refs/heads/${BRANCH}`, sha: head.object.sha }).then(() => true, (err) => {
+    // An earlier run made the change but could not open the pull request. Try that again.
+    if (err.status === 422 && /already exists/i.test(err.message)) return false;
     throw err;
-  }
-  try {
-    await github('PUT', `/contents/${readme.path.split('/').map(encodeURIComponent).join('/')}`, {
-      message: 'Add MCP server status badge',
-      content: Buffer.from(insertBadge(text, badge), 'utf8').toString('base64'),
-      sha: readme.sha,
-      branch: BRANCH,
-    });
-  } catch (err) {
-    await github('DELETE', `/git/refs/heads/${BRANCH}`).catch(() => {});
-    throw err;
+  });
+  if (isNew) {
+    try {
+      await github('PUT', `/contents/${readme.path.split('/').map(encodeURIComponent).join('/')}`, {
+        message: 'Add MCP server status badge',
+        content: Buffer.from(insertBadge(text, badge), 'utf8').toString('base64'),
+        sha: readme.sha,
+        branch: BRANCH,
+      });
+    } catch (err) {
+      await github('DELETE', `/git/refs/heads/${BRANCH}`).catch(() => {});
+      throw err;
+    }
   }
   try {
     const pull = await github('POST', '/pulls', {
@@ -195,8 +226,8 @@ async function proposeBadge(slug, token) {
     setOutput('pull-request', pull.html_url);
     return `Opened a [pull request that adds the badge](${pull.html_url}).`;
   } catch (err) {
-    if (err.status !== 403) throw err;
-    return `${waiting} GitHub did not let the action open it. To allow that: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests".`;
+    if (err.status !== 403 || !/not permitted to create/i.test(err.message)) throw err;
+    return `${waiting} GitHub did not let the action open it. To allow that: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests". The next run then opens it.`;
   }
 }
 
