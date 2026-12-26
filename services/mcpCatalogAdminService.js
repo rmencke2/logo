@@ -14,7 +14,9 @@ const {
   isInTop100,
   getOldSlugs,
   describeOldSlug,
+  listingAddress,
 } = require('./mcpDirectoryService');
+const { nextAddressChange, clearAddressChanges } = require('./mcpAddressChange');
 const { sendMcpApprovalEmail, sendMcpFeedbackEmail } = require('../emailService');
 const {
   fetchLiveMcpTools,
@@ -57,6 +59,7 @@ function readManualFile() {
 
 function writeManualFile(data) {
   fs.writeFileSync(MANUAL_PATH, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  clearAddressChanges();
   clearMcpCache();
 }
 
@@ -359,6 +362,16 @@ function collectOldSlugs(slug, newSlug = slug) {
   return [...known, ...add.map((old) => describeOldSlug(old, listing))].filter((entry) => entry.slug !== newSlug);
 }
 
+/** Call before saving, while the listing still has its old address. */
+function noteAddressChange(existing, server) {
+  const known = findManualServer(existing.slug)?.address_change;
+  const before = listingAddress(existing);
+  // Saving keeps the stored address when the field is empty, except in a row under a new slug.
+  const after = listingAddress(server) || (server.slug === existing.slug ? before : '');
+  const change = nextAddressChange(known, before, after);
+  if (change || known) server.address_change = change;
+}
+
 function updateCatalogServer(requestedSlug, body = {}) {
   const existing = findMcpServerBySlug(requestedSlug);
   if (!existing) throw new Error('Server not found in catalog');
@@ -373,6 +386,7 @@ function updateCatalogServer(requestedSlug, body = {}) {
   // Written down before the edit: with a new address, nothing else would show the connection.
   const previousSlugs = collectOldSlugs(originalSlug, newSlug);
   if (previousSlugs.length) server.previous_slugs = previousSlugs;
+  noteAddressChange(existing, server);
 
   if (newSlug !== originalSlug) {
     // Its own old slug is free to use again, unless a row that this listing replaced is stored there.
@@ -452,6 +466,8 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
     tools: server.tools,
   });
 
+  const sameSlug = findMcpServerBySlug(server.slug);
+  if (sameSlug?.slug === server.slug) noteAddressChange(sameSlug, server);
   upsertManualServer(server);
   // Written down, because the registry can drop the older row that shows the connection.
   const previousSlugs = collectOldSlugs(server.slug);

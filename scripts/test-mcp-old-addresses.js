@@ -59,6 +59,7 @@ function catalog({ generated = [], discovered = [], manual = [], blocked = [] })
   put('mcp-listing-blocklist.json', { slugs: blocked });
   put('mcp-curated-slugs.json', { slugs: ['kept'] });
   put('mcp-top100-pinned.json', { slugs: [] });
+  require('../services/mcpAddressChange').clearAddressChanges();
   directory.clearMcpCache();
 }
 
@@ -250,6 +251,8 @@ function testDeploy() {
     catalog({ manual: JSON.parse(fs.readFileSync(path.join(deploy, 'data', 'mcp-servers-manual.json'), 'utf8')).servers });
   };
 
+  testDeployKeepsNewAddress(run);
+
   const first = row('first', 'mine', 'https://mine.test/mcp', { owner_user_id: 7 });
   catalog({ manual: [first] });
   admin.updateCatalogServer('first', {
@@ -338,6 +341,79 @@ function testOwners() {
   assert.equal(directory.findMcpServerBySlug('mine').github_url, repo('moved'));
 }
 
+/** Results of the old address say nothing about the new one. */
+function testNewAddressStartsClean() {
+  const { latestCheck, rememberHandshake, clearHandshakeOverlay } = require('../services/mcpHandshakeOverlay');
+  const ago = (hours) => new Date(Date.now() - hours * 3600e3).toISOString();
+  const daily = (slugs, at) => {
+    real.writeFileSync(process.env.MCP_PROBE_HISTORY_PATH, JSON.stringify({ samples: Object.fromEntries(slugs.map((slug) => [slug, [{ at, status: 'unreachable', latency_ms: null }]])) }));
+    put('mcp-validation-state.json', { servers: Object.fromEntries(slugs.map((slug) => [slug, { validated_at: at, validation_method: 'live_mcp', endpoint_status: 'unreachable' }])) });
+    directory.clearMcpCache();
+  };
+  const status = (slug) => latestCheck({ slug, url: directory.findMcpServerBySlug(slug).mcp_endpoint })?.status || null;
+  const quality = (slug) => directory.findMcpServerBySlug(slug).quality.live_status;
+  const root = 'https://site.test';
+  const start = () => { clearHandshakeOverlay(); catalog({ manual: [row('site', 'site', root), row('other', 'other', 'https://other.test/mcp')] }); daily(['site', 'site-2', 'other'], ago(1)); };
+
+  start();
+  assert.deepEqual([status('site'), quality('site')], ['unreachable', 'unreachable']);
+  rememberHandshake({ slug: 'site', url: root, liveStatus: 'unreachable', probedAt: ago(0.5) });
+  change('site', 'site', 'site', `${root}/`);
+  assert.equal(status('site'), 'unreachable', 'the same address, written differently');
+  change('site', 'site', 'site', `${root}/mcp`);
+  assert.deepEqual([status('site'), quality('site')], [null, 'not_probed']);
+  assert.deepEqual([status('other'), quality('other')], ['unreachable', 'unreachable']);
+  daily(['site', 'site-2', 'other'], ago(0));
+  assert.deepEqual([status('site'), quality('site')], [null, 'not_probed'], 'the daily check still tests the old address');
+  rememberHandshake({ slug: 'site', url: `${root}/mcp`, liveStatus: 'auth_required', probedAt: ago(0) });
+  assert.deepEqual([status('site'), quality('site')], ['auth_required', 'auth_required'], 'a check of the new address counts');
+
+  change('site', 'site-2', 'site', `${root}/mcp`);
+  assert.equal(admin.findManualServer('site-2').address_change.from, root, 'a rename keeps the note');
+  clearHandshakeOverlay();
+  assert.deepEqual([status('site'), status('site-2')], [null, null]);
+  change('site-2', 'site-2', 'site', root);
+  assert.equal(admin.findManualServer('site-2').address_change, null, 'back at the address that is checked daily');
+  assert.equal(status('site-2'), 'unreachable');
+
+  start();
+  change('site', 'site-2', 'site', root);
+  assert.equal(status('site-2'), 'unreachable', 'a rename alone changes nothing');
+}
+
+function testDeployKeepsNewAddress(run) {
+  const { storedResultCounts } = require('../services/mcpAddressChange');
+  const address = () => admin.findManualServer('site').mcp_endpoint;
+  const root = row('site', 'site', 'https://site.test');
+  const fixed = row('site', 'site', 'https://site.test/mcp');
+  const onServer = () => get('mcp-servers-manual.json').servers;
+  const past = new Date(Date.now() - 3600e3).toISOString();
+  const later = new Date(Date.now() + 3600e3).toISOString();
+
+  catalog({ manual: [root] });
+  change('site', 'site', 'site', 'https://site.test/mcp');
+  for (let i = 0; i < 2; i += 1) {
+    run([{ ...root, description: 'Better text' }], onServer());
+    assert.equal(address(), 'https://site.test/mcp', 'the address an owner corrected survives a deploy');
+    assert.equal(admin.findManualServer('site').description, 'Better text', 'other text still comes from git');
+    assert.equal(storedResultCounts('site', later), false);
+  }
+  for (let i = 0; i < 2; i += 1) {
+    run([fixed], onServer());
+    assert.deepEqual([storedResultCounts('site', past), storedResultCounts('site', later)], [false, true], 'git has it now, so the daily check does too');
+  }
+
+  catalog({ manual: [root] });
+  change('site', 'site', 'site', 'https://owner.test/mcp');
+  run([fixed], onServer());
+  assert.equal(address(), 'https://site.test/mcp', 'a newer address in git wins');
+
+  run([fixed], [root]);
+  assert.deepEqual([storedResultCounts('site', past), storedResultCounts('site', later)], [false, true], 'an address corrected in git');
+  run([fixed], [fixed]);
+  assert.equal(admin.findManualServer('site').address_change, undefined, 'nothing changed');
+}
+
 async function testPages() {
   catalog({ generated: [row('registry-name', 'app', 'https://app.test/mcp')], manual: [row('nice-name', 'app', 'https://app.test/mcp')] });
   const express = require('express');
@@ -386,6 +462,7 @@ async function testPages() {
   testRegistryReusesSlug();
   testBareRegistryRows();
   testDeploy();
+  testNewAddressStartsClean();
   testOwners();
   await testPages();
   console.log('mcp old addresses ok');

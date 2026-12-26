@@ -474,3 +474,22 @@ tasks:
       lead to the current listing and 14 separate servers are listed again. Four registry rows without an address of
       their own still have no page, because a shared repository does not show that they are the same server.
       Not deployed.
+
+  - id: MCP-ADDRESS-CHANGE
+    title: A corrected server address starts with a clean status and survives a deploy
+    depends_on: [MCP-OLD-ADDRESSES]
+    owner: lead
+    status: review
+    acceptance:
+      - Results of the old address no longer show on the badge or the listing
+      - A deploy keeps an address changed on the site until git gets another one
+      - Outage alerts check the new address
+    evidence:
+      - scripts/test-mcp-old-addresses.js
+      - scripts/test-mcp-owner-alerts.js
+    blockers: []
+    notes: >
+      The daily check reads addresses from git and the registry, so it never tests an address changed on the site.
+      Open: the Top 100 filter and the check history on the listing page still use results of the old address
+      (services/mcpProbeHistory.js). Open: other edits to listings that are in git, such as the description, are
+      undone by a deploy (scripts/merge-preserved-mcp-manual.js).

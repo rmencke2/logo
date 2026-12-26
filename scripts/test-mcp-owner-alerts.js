@@ -281,6 +281,48 @@ async function testRenamedListing(owner, other) {
   await alerts.setAlert(owner.id, current, false);
 }
 
+/** The daily check still tests the address from before an edit on the site, so its results do not count. */
+async function testChangedAddress(owner) {
+  const slug = 'moved-server';
+  const sent = [];
+  let live = 'live_ok';
+  let checks = 0;
+  let change = { from: 'https://old.example.com', at: at(1) };
+  let samples = [{ at: at(24), status: 'unreachable' }, { at: at(48), status: 'unreachable' }];
+  const run = (hours) => alerts.processAlerts({
+    now: START + hours * HOUR,
+    samplesBySlug: () => ({ [slug]: samples }),
+    addressChange: () => change,
+    claims: () => [{ slug, userId: owner.id, status: 'approved' }],
+    findManual: (wanted) => (wanted === slug ? { slug, owner_user_id: owner.id } : null),
+    findServer: (wanted) => (wanted === slug ? { slug, name: 'Moved', mcp_endpoint: 'https://new.example.com/mcp' } : null),
+    checkNow: async (url) => { assert.equal(url, 'https://new.example.com/mcp'); checks += 1; return live; },
+    emailReady: () => true,
+    sendEmail: async (mail) => { sent.push(mail.kind); return {}; },
+  });
+  await alerts.setAlert(owner.id, slug, true, new Date(START));
+  for (let hour = 1; hour <= 49; hour += 1) await run(hour);
+  assert.deepEqual([sent, checks], [[], 2], 'one check a day, and the new address works');
+  live = 'unreachable';
+  samples = [{ at: at(100), status: 'ok' }];
+  for (let hour = 50; hour <= 100; hour += 1) await run(hour);
+  assert.deepEqual(sent, ['down'], 'the new address is down, although the old one answers');
+  live = 'live_ok';
+  for (let hour = 101; hour <= 125; hour += 1) await run(hour);
+  assert.deepEqual(sent, ['down', 'recovered']);
+
+  // Changed in git: the daily check counts again, but only from then on.
+  change = { at: at(200), in_git: true };
+  samples = [{ at: at(150), status: 'unreachable' }, { at: at(190), status: 'unreachable' }];
+  live = 'unreachable';
+  await run(201);
+  assert.equal(sent.length, 2);
+  samples.push({ at: at(210), status: 'unreachable' }, { at: at(234), status: 'unreachable' });
+  await run(235);
+  assert.deepEqual(sent, ['down', 'recovered', 'down']);
+  await alerts.setAlert(owner.id, slug, false);
+}
+
 function testEmailText() {
   const token = 'a'.repeat(64);
   const down = buildMcpAlertEmail({
@@ -446,6 +488,7 @@ async function main() {
   await testHeldAndRetried(owner);
   await testCounts();
   await testRenamedListing(owner, other);
+  await testChangedAddress(owner);
   await testRoutes(owner, other, await testClaims(owner, other));
 
   process.env.MCP_OWNER_ALERTS = '0';
