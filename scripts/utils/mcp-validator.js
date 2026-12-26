@@ -22,13 +22,27 @@ function getHttpMcpEndpoint(server) {
 }
 
 /**
+ * "unreachable" is published on the listing, so it needs proof: no connection,
+ * a missing page, or a server fault. Any other reply (rate limit, a protocol we
+ * do not speak, an RPC error) means the server is there: "inconclusive", which
+ * shows as not checked.
+ */
+function failedEndpointStatus(live, server) {
+  if (live.status === 'unreachable') return 'unreachable';
+  const http = Number(live.httpStatus) || 0;
+  if (http >= 500) return 'unreachable';
+  // Older SSE servers answer a GET, not this POST, so 404 proves nothing there.
+  const legacySse = server.transport === 'sse' || /\/sse\/?$/i.test(String(getHttpMcpEndpoint(server) || ''));
+  return (http === 404 || http === 410) && !legacySse ? 'unreachable' : 'inconclusive';
+}
+
+/**
  * @param {object} server
  */
 function canUseSmitheryRegistry(server) {
-  return (
-    smitheryQualifiedName(server) ||
-    String(server.docs_url || '').includes('smithery.ai/servers') ||
-    server.smithery_qualified_name
+  // smitheryQualifiedName falls back to the slug, which would match someone else's server.
+  return Boolean(
+    server.smithery_qualified_name || String(server.docs_url || '').includes('smithery.ai/servers'),
   );
 }
 
@@ -158,6 +172,7 @@ async function validateServer(server, opts = {}) {
       reason: live.reason || null,
       httpStatus: live.httpStatus || null,
       serverInfo: live.serverInfo || null,
+      latency_ms: live.latency_ms ?? null,
     };
     if (live.status === 'ok' || live.status === 'ok_empty') {
       result.endpointStatus = 'ok';
@@ -166,7 +181,7 @@ async function validateServer(server, opts = {}) {
       result.endpointStatus = 'auth_required';
       result.status = 'auth_required_kept';
     } else {
-      result.endpointStatus = 'unreachable';
+      result.endpointStatus = failedEndpointStatus(live, server);
       result.status = 'live_failed_kept';
       result.error = live.reason || live.status;
     }
@@ -183,6 +198,7 @@ async function validateServer(server, opts = {}) {
       reason: live.reason || null,
       httpStatus: live.httpStatus || null,
       serverInfo: live.serverInfo || null,
+      latency_ms: live.latency_ms ?? null,
     };
 
     if (live.status === 'ok' || live.status === 'ok_empty') {
@@ -205,6 +221,7 @@ async function validateServer(server, opts = {}) {
       }
     } else if (registryFallback && canUseSmitheryRegistry(server)) {
       result.validationMethod = 'live_failed+smithery_fallback';
+      result.endpointStatus = failedEndpointStatus(live, server);
       const fb = await fetchSmitheryRegistryTools(server, draft, mutate);
       if (!fb.ok) {
         result.status = beforeTools.length ? 'live_failed_kept' : 'live_failed';
@@ -214,7 +231,7 @@ async function validateServer(server, opts = {}) {
     } else {
       result.status = beforeTools.length ? 'live_failed_kept' : 'live_failed';
       result.error = live.reason || live.status;
-      result.endpointStatus = 'unreachable';
+      result.endpointStatus = failedEndpointStatus(live, server);
       return finalizeResult(result, beforeTools, draft, mutate);
     }
   } else if (registryFallback && canUseSmitheryRegistry(server)) {

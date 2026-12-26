@@ -34,6 +34,10 @@ if [[ "${LOCAL}" == "${REMOTE}" ]]; then
 fi
 
 echo "    Updating ${LOCAL:0:7} -> ${REMOTE:0:7}"
+# The running app adds its own probe samples to this tracked file. The daily check
+# commits the same file, so a pull would refuse to overwrite it and nothing would
+# update. A full deploy (reset --hard) already drops these local samples.
+git checkout -- data/mcp-probe-history.json
 git pull --ff-only origin "${BRANCH}"
 
 if pm2 describe "${PM2_APP_NAME}" >/dev/null 2>&1; then

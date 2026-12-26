@@ -39,7 +39,7 @@ function isAuthRedirect(initRes) {
  */
 function parseSseJsonMessages(text) {
   const messages = [];
-  const chunks = String(text).split(/\n\n+/);
+  const chunks = String(text).replace(/\r\n/g, '\n').split(/\n\n+/);
   for (const chunk of chunks) {
     const dataLines = chunk
       .split('\n')
@@ -141,6 +141,47 @@ function followUpOpts(opts, sessionId) {
   };
 }
 
+const MAX_BODY_CHARS = 5_000_000;
+
+/**
+ * Read a reply without waiting for the server to close the connection. Some
+ * servers keep an event stream open after answering; waiting for the end made
+ * working servers time out.
+ */
+async function readReply(res, contentType, id) {
+  const reader = res.body?.getReader?.();
+  if (!reader) return res.text();
+  const stream = id != null && String(contentType || '').includes('text/event-stream');
+  const decoder = new TextDecoder();
+  const parts = [];
+  let length = 0;
+  let eventParts = []; // text since the last complete event, so nothing is scanned twice
+  let last = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    // JSON escapes carriage returns, so removing them only normalizes line ends.
+    const chunk = (done ? decoder.decode() : decoder.decode(value, { stream: true })).replace(/\r/g, stream ? '' : '\r');
+    parts.push(chunk);
+    length += chunk.length;
+    let answered = false;
+    if (stream && chunk) {
+      eventParts.push(chunk);
+      if ((last + chunk).includes('\n\n')) {
+        const text = eventParts.join('');
+        const end = text.lastIndexOf('\n\n') + 2;
+        answered = parseSseJsonMessages(text.slice(0, end)).some((m) => m?.id === id);
+        eventParts = [text.slice(end)];
+      }
+      last = chunk.slice(-1);
+    }
+    if (done) return parts.join('');
+    if (answered || length > MAX_BODY_CHARS) {
+      reader.cancel().catch(() => {});
+      return parts.join('');
+    }
+  }
+}
+
 async function postMcpMessage(endpoint, payload, opts = {}) {
   const timeoutMs = opts.timeoutMs || DEFAULT_TIMEOUT_MS;
   const controller = new AbortController();
@@ -166,7 +207,7 @@ async function postMcpMessage(endpoint, payload, opts = {}) {
     const contentType = res.headers.get('content-type');
     const sessionId = res.headers.get('mcp-session-id') || opts.sessionId || null;
     const location = res.headers.get('location') || null;
-    const body = await res.text();
+    const body = await readReply(res, contentType, payload.id);
     const authError = res.status === 401 || res.status === 403;
     let messages = [];
     if (res.ok || authError) {
@@ -280,6 +321,7 @@ async function probeLiveMcpTools(endpoint, opts = {}) {
         reason: humanizeHandshakeFailure(initRes),
         tools: [],
         httpStatus: initRes.status,
+        location: initRes.location || null,
       };
     }
     if (initReply?.error) {

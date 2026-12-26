@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { pickTop100, TOP100_SIZE } = require('./utils/normalize');
 const { applyListingBlocklist } = require('./utils/mcp-listing-blocklist');
+const { catalogJson } = require('./utils/catalog-endpoints');
 const { unreachableSlugs } = require('../services/mcpProbeHistory');
 const { loadCuratedSlugs } = require('../services/mcpCuratedSlugs');
 const { mergeManualInto } = require('../services/mcpDirectoryService');
@@ -63,7 +64,7 @@ function main() {
   const top100Payload = buildTop100FromCatalog(catalog);
 
   catalog.top100_slugs = top100Payload.top100_slugs;
-  fs.writeFileSync(GENERATED_PATH, JSON.stringify(catalog, null, 2) + '\n');
+  fs.writeFileSync(GENERATED_PATH, catalogJson(catalog));
   fs.writeFileSync(TOP100_PATH, JSON.stringify(top100Payload, null, 2) + '\n');
 
   console.log(`Top 100: ${top100Payload.count} servers (catalog: ${top100Payload.total_catalog})`);

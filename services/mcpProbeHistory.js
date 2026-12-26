@@ -27,9 +27,26 @@ function readHistory() {
   }
 }
 
+/** One line per listing: small enough for thousands of servers, and readable in a diff. */
 function writeHistory(data) {
   fs.mkdirSync(path.dirname(HISTORY_PATH), { recursive: true });
-  fs.writeFileSync(HISTORY_PATH, `${JSON.stringify(data, null, 2)}\n`);
+  const lines = Object.entries(data.samples || {})
+    .map(([slug, list]) => `${JSON.stringify(slug)}:${JSON.stringify(list)}`);
+  fs.writeFileSync(HISTORY_PATH, `{"samples":{\n${lines.join(',\n')}\n}}\n`);
+}
+
+let readCache = { key: '', data: null };
+
+/** Read-only copy for page views. The file is parsed again only when it changes. */
+function cachedHistory() {
+  try {
+    const st = fs.statSync(HISTORY_PATH);
+    const key = `${st.mtimeMs}:${st.size}`;
+    if (readCache.key !== key) readCache = { key, data: readHistory() };
+    return readCache.data;
+  } catch {
+    return emptyHistory();
+  }
 }
 
 function normalizeSample(sample) {
@@ -44,6 +61,7 @@ function normalizeSample(sample) {
     at,
     status,
     latency_ms: Number.isFinite(latency) && latency >= 0 ? Math.round(latency) : null,
+    keep: Math.min(MAX_SAMPLES, Math.max(1, Number(sample.keep) || MAX_SAMPLES)),
   };
 }
 
@@ -56,7 +74,7 @@ function appendProbeSamples(samples) {
     const list = Array.isArray(data.samples[sample.slug]) ? data.samples[sample.slug] : [];
     list.push({ at: sample.at, status: sample.status, latency_ms: sample.latency_ms });
     list.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-    data.samples[sample.slug] = list.slice(-MAX_SAMPLES);
+    data.samples[sample.slug] = list.slice(-sample.keep);
   }
   writeHistory(data);
   return incoming.length;
@@ -65,7 +83,7 @@ function appendProbeSamples(samples) {
 function samplesForSlug(slug) {
   const key = String(slug || '').trim().toLowerCase();
   if (!key) return [];
-  const list = readHistory().samples[key];
+  const list = cachedHistory().samples[key];
   return Array.isArray(list) ? list : [];
 }
 
