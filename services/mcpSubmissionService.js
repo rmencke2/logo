@@ -9,6 +9,8 @@ const { sendMcpSubmissionEmail } = require('../emailService');
 const { getOptionalAuthUser } = require('../auth');
 const { getDatabase } = require('../database');
 const { scanListingText } = require('./mcpSourceSafety');
+const { httpsRemoteUrl, isPublicServerUrl } = require('./mcpInstallSnippets');
+const { findListings } = require('./mcpBadgeFinder');
 
 const SUBMISSIONS_DIR = path.join(__dirname, '..', 'data', 'mcp-submissions');
 const MAX_FIELD = 8000;
@@ -370,6 +372,42 @@ function renderMcpSubmitPage(req, res) {
   });
 }
 
+/**
+ * What to say about the README badge after a submission. No badge code is given yet: approval
+ * can replace an older listing of the same repository, and a badge for the old one would break.
+ * @returns {{ text: string, url: string, linkText: string } | null} null when there is nothing to check
+ */
+function badgeNote({ transport, primaryUrl, githubUrl }) {
+  const remote = transport === 'http' || transport === 'sse';
+  const address = remote && isPublicServerUrl(httpsRemoteUrl({ mcp_endpoint: primaryUrl }));
+  // A new address in a known repository can be another server, so the address decides when there is one.
+  const [kind, value] = address ? ['address', primaryUrl] : ['repository', githubUrl];
+  const { matchedBy, servers } = findListings(value);
+  if (matchedBy === kind && servers.length === 1) {
+    return {
+      text: `We already list a server with this ${kind}: ${servers[0].name}. If that is yours, you can claim it for free without waiting for our review.`,
+      url: `/mcp/${encodeURIComponent(servers[0].slug)}`,
+      linkText: 'See that listing',
+    };
+  }
+  if (!address) return null;
+  return {
+    text: 'If we list your server with this address, the approval email will include a free README badge that shows whether it is up.',
+    url: '/mcp/badge',
+    linkText: 'See the badge',
+  };
+}
+
+/** The submission is already saved at this point, so a problem here must not look like a failure. */
+function safeBadgeNote(data) {
+  try {
+    return badgeNote(data);
+  } catch (err) {
+    console.error('MCP submit badge note failed:', err.message);
+    return null;
+  }
+}
+
 function registerMcpSubmissionRoutes(app) {
   app.get('/mcp/submit', renderMcpSubmitPage);
 
@@ -458,6 +496,7 @@ function registerMcpSubmissionRoutes(app) {
           : 'Thanks! Your submission was received and will be reviewed shortly. Without an account, you will not be able to edit this listing after it is published — log in before submitting next time to unlock self-service edits. You are also subscribed to Influzer Insights for listing updates.',
         reference,
         hasAccount: Boolean(authUser?.id),
+        badge: safeBadgeNote(data),
       });
     } catch (error) {
       console.error('MCP submission error:', error);
@@ -479,6 +518,7 @@ function initializeMcpSubmissionService(_app) {
 module.exports = {
   initializeMcpSubmissionService,
   registerMcpSubmissionRoutes,
+  badgeNote,
   isReservedMcpPath,
   mcpSlugAlias,
   checkMcpSubmitRateLimit,
