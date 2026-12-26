@@ -133,7 +133,8 @@ async function warmProbeHttpsListings(opts = {}) {
       rememberFromProbe(result, target.slug);
       const status = result.live_status || 'unreachable';
       if (summary[status] !== undefined) summary[status] += 1;
-    } catch {
+    } catch (err) {
+      if (err.code === 'lookup_failed') continue; // our trouble, not theirs
       rememberHandshake({
         url: target.url,
         slug: target.slug,
@@ -386,7 +387,8 @@ function runListingProbe(probeMcpUrl, url, slug) {
       rememberFromProbe(result, slug);
       return result;
     })
-    .catch(() => {
+    .catch((err) => {
+      if (err.code === 'lookup_failed') return null; // our trouble, not theirs
       rememberHandshake({
         url,
         slug,

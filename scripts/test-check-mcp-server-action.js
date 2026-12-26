@@ -145,6 +145,8 @@ async function testRuns() {
     r = await run(on, [[200, ok]], { refuse: { 'POST /git/refs': [422, 'Reference already exists'] } });
     assert.deepEqual(writes(), ['POST /git/refs', 'POST /pulls'], 'the next run opens what the last one could not');
     assert.equal(r.outputs['pull-request'], 'https://github.com/me/app/pull/9');
+    r = await run(on, [[200, ok]], { refuse: { 'POST /git/refs': [422, 'Reference already exists'], 'POST /pulls': [422, 'Validation Failed'] } });
+    assert.match(r.summary, /Delete it, and the next run/);
     r = await run(on, [[200, ok]], { refuse: { 'POST /git/refs': [422, 'Repository rule violations found'] } });
     assert.deepEqual(writes(), ['POST /git/refs']);
     assert.match(r.summary, /could not be added: Repository rule/);
@@ -173,6 +175,7 @@ function testText() {
     ['---\n# note\ntitle: a\n---\n# A\n\ntext', `---\n# note\ntitle: a\n---\n# A\n\n${B}\n\ntext`],
     ['---\ntitle: a\n---\ntext', `---\ntitle: a\n---\n\n${B}\n\ntext`],
     ['<!--\n# note\n-->\n# A\n\ntext', `<!--\n# note\n-->\n# A\n\n${B}\n\ntext`],
+    ['---\n# A\n\ntext\n\n---\n## Use\n', `---\n# A\n\n${B}\n\ntext\n\n---\n## Use\n`],
     ['<!-- one line -->\n# A\n', `<!-- one line -->\n# A\n\n${B}\n`],
     ['# A\n\none\r\ntwo\n', `# A\n\n${B}\n\none\r\ntwo\n`],
     ['\uFEFF# A\n\ntext', `\uFEFF# A\n\n${B}\n\ntext`],

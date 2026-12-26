@@ -121,7 +121,8 @@ function insertBadge(readme, badge) {
   let start = 0;
   if (text(0).trim() === '---') {
     const end = lines.findIndex((_, i) => i > 0 && text(i).trim() === '---');
-    if (end > 0) start = end + 1;
+    const first = lines.slice(1, Math.max(end, 1)).find((line) => line.trim() && !line.startsWith('#'));
+    if (/^[\w-]+\s*:/.test(first || '')) start = end + 1; // settings, not a line across the page
   }
   let fence = null;
   let comment = false;
@@ -226,6 +227,7 @@ async function proposeBadge(slug, token) {
     setOutput('pull-request', pull.html_url);
     return `Opened a [pull request that adds the badge](${pull.html_url}).`;
   } catch (err) {
+    if (err.status === 422 && !isNew) return `The branch \`${BRANCH}\` from an earlier run can't be used. Delete it, and the next run starts again.`;
     if (err.status !== 403 || !/not permitted to create/i.test(err.message)) throw err;
     return `${waiting} GitHub did not let the action open it. To allow that: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests". The next run then opens it.`;
   }

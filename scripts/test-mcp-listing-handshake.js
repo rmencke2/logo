@@ -97,6 +97,11 @@ async function main() {
 
   clearHandshakeOverlay();
   let slowProbeStarted = false;
+  const remote = (slug) => attachQuality({ slug, transport: 'http', mcp_endpoint: `https://${slug}.example.com/mcp`, tools: [{ name: 'a' }] });
+  const failing = (code) => async () => { throw Object.assign(new Error('x'), { code }); };
+  assert.equal((await refreshListingHandshake(remote('lookup-trouble'), failing('lookup_failed'))).quality.live_status, 'not_probed', 'our lookup failed');
+  assert.equal((await refreshListingHandshake(remote('really-gone'), failing('url_not_allowed'))).quality.live_status, 'unreachable');
+
   let slowProbeFinished = false;
   const budgeted = await refreshListingHandshake(
     attachQuality({
