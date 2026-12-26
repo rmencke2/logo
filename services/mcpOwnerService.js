@@ -121,7 +121,7 @@ function updateOwnedListing(userId, slug, body = {}) {
     ...safeBody,
     stars: stored.stars || 0,
     official: Boolean(stored.official),
-    featured: Boolean(stored.featured),
+    featured: stored.featured !== false, // a row without the mark counts as featured
     icon: stored.icon,
   });
 }

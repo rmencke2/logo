@@ -482,6 +482,12 @@ function testDeployKeepsEdits(run) {
   save({ slug: 'tmpname', official: false, featured: false, icon: 'x' });
   const renamed = admin.findManualServer('tmpname');
   assert.deepEqual([renamed.official, renamed.featured, renamed.icon], [true, true, 'star']);
+  for (const [featured, shown] of [[undefined, true], [false, false]]) {
+    catalog({ manual: [{ ...inGit, featured, owner_user_id: 1 }] });
+    assert.equal(directory.findMcpServerBySlug('site').featured, shown);
+    save({ featured: !shown });
+    assert.equal(directory.findMcpServerBySlug('site').featured, shown);
+  }
 
   start();
   save({ pricingModel: 'paid', pricingSummary: 'From $5' });
