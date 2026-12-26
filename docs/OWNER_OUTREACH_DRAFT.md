@@ -1,6 +1,6 @@
 # Outreach draft for MCP server owners
 
-Status: draft. Nothing here has been sent. The owner approves the text and the list of people before any use.
+Status: text approved by the owner on 26 Dec 2026. Nothing here has been sent. The owner still approves the list of people before any use.
 
 Before sending:
 
