@@ -18,15 +18,16 @@ async function versionFor(db, requestId, states) {
   if (!isBlueprint(draft)) return null;
   const request = await get(db, 'SELECT reference, intake_json FROM business_beta_requests WHERE id = ?', [requestId]);
   const intake = JSON.parse(request.intake_json || '{}');
-  return { draft, reference: request.reference, version: version.version, company: intake.company_name || '', delivery };
+  return { draft, reference: request.reference, version: version.version, company: intake.company_name || '', created: new Date(version.created_at), delivery };
 }
 
 const approvedVersion = (db, requestId) => versionFor(db, requestId, ['prepared', 'uncertain', 'confirmed']);
 const deliveredVersion = (db, requestId) => versionFor(db, requestId, ['confirmed']);
 
+// The files carry the date the version was saved, so every download is the same file as the emailed one.
 function build(pack, kind) {
-  const meta = { reference: pack.reference, version: pack.version, company: pack.company };
-  if (kind === 'pdf') return { filename: `Influzer-AI-Business-Blueprint-${pack.reference}-v${pack.version}.pdf`, type: 'application/pdf', body: renderPdf(toText(pack.draft, meta), { reference: pack.reference }) };
+  const meta = { reference: pack.reference, version: pack.version, company: pack.company, created: pack.created };
+  if (kind === 'pdf') return { filename: `Influzer-AI-Business-Blueprint-${pack.reference}-v${pack.version}.pdf`, type: 'application/pdf', body: renderPdf(toText(pack.draft, meta), { reference: pack.reference, created: pack.created }) };
   return { filename: `Influzer-Blueprint-toolkit-${pack.reference}-v${pack.version}.zip`, type: 'application/zip', body: renderToolkit(pack.draft, meta) };
 }
 

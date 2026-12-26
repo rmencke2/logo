@@ -35,14 +35,14 @@ function zip(files, when = new Date()) {
 const csvCell = (value) => `"${String(value).replace(/"/g, '""')}"`;
 
 // The files, as [name, content] pairs.
-function toolkitFiles(draft, { reference, version, company }) {
+function toolkitFiles(draft, { reference, version, company, created }) {
   const stamp = `From ${reference}, version ${version}.`;
   const title = (name) => (SECTIONS.find(([key]) => key === name) || [null, name])[1];
   const checklist = (text) => text.split('\n').map((line) => line.replace(/^\s*[-•]\s+/, '- [ ] ').replace(/^\s*(\d+)\.\s+/, '- [ ] ')).join('\n');
   const measures = draft.measurement.split('\n').map((line) => line.replace(/^\s*[-•]\s+/, '').trim()).filter(Boolean);
   return [
     ['README.txt', [`AI Business Blueprint toolkit${company ? ` for ${company}` : ''}`, stamp, '', 'blueprint.pdf                  the Blueprint itself', '01-roadmap-checklist.md        the 30/60/90-day roadmap as a checklist', '02-measurement-tracker.csv     a weekly sheet for the measures in the Blueprint (opens in Excel or Google Sheets)', '03-playbooks-and-prompts.md    the implementation steps and the prompts to start from', '04-open-questions.md           what to verify before acting, and the sources used', 'blueprint.md                   the full text, to copy from', ''].join('\n')],
-    ['blueprint.pdf', renderPdf(toText(draft, { reference, version, company }), { reference })],
+    ['blueprint.pdf', renderPdf(toText(draft, { reference, version, company }), { reference, created })],
     ['01-roadmap-checklist.md', `# ${title('roadmap')}\n\n${stamp}\n\n${checklist(draft.roadmap)}\n`],
     ['02-measurement-tracker.csv', `${['Week starting', ...measures.map((m) => m.slice(0, 80)), 'Notes'].map(csvCell).join(',')}\n${Array.from({ length: 12 }, (_, w) => [`Week ${w + 1}`, ...measures.map(() => ''), ''].map(csvCell).join(',')).join('\n')}\n`],
     ['03-playbooks-and-prompts.md', `# ${title('playbooks')}\n\n${stamp}\n\n${draft.playbooks}\n`],
@@ -51,6 +51,6 @@ function toolkitFiles(draft, { reference, version, company }) {
   ];
 }
 
-function renderToolkit(draft, meta) { return zip(toolkitFiles(draft, meta)); }
+function renderToolkit(draft, meta) { return zip(toolkitFiles(draft, meta), meta.created); }
 
 module.exports = { renderToolkit, toolkitFiles, zip, crc32 };

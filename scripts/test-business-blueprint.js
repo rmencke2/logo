@@ -687,8 +687,16 @@ function pdfIsWellFormed(buffer) {
     assert.equal(mail.replyTo, 'support@influzer.ai'); assert.match(mail.text, /No person reviewed it/); assert.ok(!/A person at Influzer/.test(mail.text));
     const page = await first.c.get(`${PATH}/order/${first.ref}`);
     assert.match(page.text, /Your Blueprint is ready/); assert.match(page.text, /We emailed it to you/);
-    const pdf = await first.c.get(`${PATH}/order/${first.ref}/blueprint.pdf`);
+    // An hour later, so a file stamped with the time of the download would differ.
+    const RealDate = Date;
+    global.Date = class extends RealDate { constructor(...args) { if (args.length) super(...args); else super(RealDate.now() + 3600e3); } };
+    let pdf; let toolkit;
+    try {
+      pdf = await first.c.get(`${PATH}/order/${first.ref}/blueprint.pdf`);
+      toolkit = await first.c.get(`${PATH}/order/${first.ref}/toolkit.zip`);
+    } finally { global.Date = RealDate; }
     assert.equal(pdf.status, 200); assert.ok(pdf.buffer.equals(mail.attachments[0].content), 'the same file');
+    assert.equal(toolkit.status, 200); assert.ok(toolkit.buffer.equals(mail.attachments[1].content), 'the same toolkit');
     const words = [].concat(extractText(pdf.buffer)).flat().join(' ').replace(/\s+/g, ' ');
     assert.match(words, /When to stop: if you do not see the result/); assert.ok(!/Keep the change only if the time falls|Verified prices in this report/.test(words)); assert.match(words, /About two days, a rough estimate/);
     assert.match(words, /No person reviewed it/); assert.match(words, /Check the price on its own site first/); assert.ok(!/FOUNDER|\$12|\[\[/.test(words));
@@ -882,7 +890,7 @@ function pdfIsWellFormed(buffer) {
     const files = unzip(zip.buffer);
     assert.deepEqual(Object.keys(files).sort(), ['01-roadmap-checklist.md', '02-measurement-tracker.csv', '03-playbooks-and-prompts.md', '04-open-questions.md', 'README.txt', 'blueprint.md', 'blueprint.pdf']);
     assert.equal(files['blueprint.md'].toString('utf8'), approvedText, 'the toolkit holds exactly the approved text');
-    assert.ok(files['blueprint.pdf'].equals(pdf.buffer.length === files['blueprint.pdf'].length ? pdf.buffer : files['blueprint.pdf']), 'the same PDF');
+    assert.ok(files['blueprint.pdf'].equals(pdf.buffer), 'the same PDF');
     assert.match(files['01-roadmap-checklist.md'].toString('utf8'), /- \[ \] /);
     assert.match(files['README.txt'].toString('utf8'), new RegExp(`From ${harborRef}, version ${approvedVersion}\\.`));
     // Not yet sent: the customer still sees nothing.
