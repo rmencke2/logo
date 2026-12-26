@@ -175,3 +175,17 @@ function main() {
 }
 
 main();
+
+// Pairs of descriptions: same words in another order, 17 of 20 words shared, 16 of 20, and unrelated.
+{
+  const { scoreToolDescriptionUsability } = require('./utils/mcp-quality');
+  const words = (from, to) => Array.from({ length: to - from }, (_, i) => `word${from + i}`);
+  const pairs = (a, b) => scoreToolDescriptionUsability([
+    { name: 'a', description: a.join(' ') },
+    { name: 'b', description: b.join(' ') },
+  ]).near_identical_desc_pairs;
+  assert.equal(pairs(words(0, 20), words(0, 20).reverse()), 1);
+  assert.equal(pairs(words(0, 20), words(3, 20)), 1);
+  assert.equal(pairs(words(0, 20), words(4, 20)), 0);
+  assert.equal(pairs(words(0, 20), words(30, 50)), 0);
+}
