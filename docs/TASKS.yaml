@@ -539,3 +539,28 @@ tasks:
       Lives in integrations/check-mcp-server and is published as its own repository, because GitHub downloads
       the whole repository of an action on every run and this one is about 100 MB.
       Version 1.0.0 was published on 26 Dec 2026. The owner tried the badge pull request on GitHub and reported that it worked.
+
+  - id: MCP-REGISTRY-SYNC
+    title: Mirror the Official MCP Registry and correct the Official mark
+    depends_on: [MCP-CHECK-ACTION]
+    owner: lead
+    status: review
+    acceptance:
+      - A backfill reads every page with the same filters, and a stopped run goes on from the last saved page
+      - An incremental run asks for changes since the last completed run started
+      - Deleted and deprecated servers keep their row with that status
+      - The sync changes no listing, pack, recipe or WebMCP file, and publishes nothing
+      - A stranger who writes down a vendor's repository or address is not linked to the vendor's listing
+      - With MCP_STRICT_OFFICIAL off, the site is unchanged
+    evidence:
+      - scripts/test-mcp-registry-sync.js
+      - scripts/test-mcp-registry-match.js
+      - docs/decisions/0015-mirror-the-official-mcp-registry.md
+    blockers: []
+    notes: >
+      Checked on 27 Dec 2026 with Node 22.24: all 54 checks of verify-native.sh pass, also with
+      MCP_STRICT_OFFICIAL=1. A live backfill stored 110,897 servers with 0 failed rows. A separate review
+      agent did three rounds; its findings are fixed with tests, and the owner has not reviewed yet.
+      Five other tests fail here and on main alike: handshake-diff, listing-copy, probe, scoreboard, warm-probe.
+      Not deployed and not scheduled. Trust checks, new listings and changes to the pages and the API
+      are later phases. Each needs the owner's go-ahead, and so does the first run on the server.

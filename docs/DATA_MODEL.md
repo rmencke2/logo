@@ -34,9 +34,18 @@ Proposed, not created: versioned intelligence claims with extraction method, ver
 
 `scripts/migrations/001_commercial_slice.sql` and `scripts/migrations/002_assessment_versions.sql` define commercial providers, capabilities, evidence, pricing snapshots, organizations, assessments, reports, entitlements, and payment events. They are applied in tests or when `COMMERCIAL_ASSESSMENTS` is on. They are not the public JSON directory. Intelligence claim versions, extraction method, and expiry are still proposed.
 
+## Registry mirror
+
+`data/mcp_intel.db` (`MCP_INTEL_DB_PATH`) is a rebuildable copy of the Official MCP Registry. It holds no customer data, and the site does not read it. Schema: `scripts/migrations/mcp_intel_001_registry.sql`. Reasons: `docs/decisions/0015-mirror-the-official-mcp-registry.md`.
+
+- `registry_servers` — one row per registry name: version, status, publisher proof, payload and its hash, the listing it belongs to.
+- `registry_remotes`, `registry_packages` — how to connect.
+- `sync_runs`, `sync_lock` — filters, cursor and counts of each run; one run at a time.
+- `match_reviews` — listings whose registry record a person must choose.
+
 ## Target entities still outside the first public product
 
-Map the spec onto this store. Do not introduce a second database. The rows below remain the product mapping. Some commercial tables already exist behind the flag. Do not recreate them.
+Map the spec onto this store. Do not introduce a second database for product or customer data. The one exception is the rebuildable copy of the Official MCP Registry (see below). The rows below remain the product mapping. Some commercial tables already exist behind the flag. Do not recreate them.
 
 | Spec entity | Mapping |
 |---|---|

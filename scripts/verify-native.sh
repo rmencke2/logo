@@ -115,6 +115,10 @@ node scripts/test-search-console.js
 echo "== isolated sqlite =="
 node scripts/test-isolated-db.js
 
+echo "== mcp registry mirror =="
+node scripts/test-mcp-registry-sync.js
+node scripts/test-mcp-registry-match.js
+
 echo "== webmcp api generations =="
 node scripts/test-webmcp-api-generations.js
 

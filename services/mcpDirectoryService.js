@@ -16,6 +16,7 @@ const { latencyBySlug } = require('./mcpProbeHistory');
 const { mcpSlugAlias } = require('./mcpSlugAliases');
 const { mergeHandshakeEntry, listingHandshakeSvg } = require('./mcpHandshakeOverlay');
 const { computeCatalogStats, describeCatalogStats } = require('./mcpCatalogStats');
+const { strictOfficial } = require('./mcpOfficialLabel');
 const { applyListingBlocklist, loadBlockedSlugs } = require('../scripts/utils/mcp-listing-blocklist');
 
 const GENERATED_PATH = path.join(__dirname, '..', 'data', 'servers-generated.json');
@@ -396,6 +397,7 @@ function loadCatalog() {
   const replaced = new Map();
   allServers = mergeDiscoveredInto(allServers, discoveredData, replaced, manualData);
   allServers = mergeManualInto(allServers, manualData, replaced);
+  allServers = strictOfficial(allServers, discoveredData?.servers);
   allServers = applyListingBlocklist(allServers);
   top100Servers = computeTop100FromAll(allServers);
 
