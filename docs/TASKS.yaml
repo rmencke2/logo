@@ -559,3 +559,23 @@ tasks:
       Search runs in services/mcpSearchService.js behind GET /api/mcp/directory. /api/mcp/search, /api/mcp/catalog
       and the MCP tools are unchanged. Paid placements stay above the list while browsing and are hidden during a search.
       Rollback: revert the commit. No data or schema changes.
+
+  - id: VENDOR-GRAPH
+    title: One vendor and capability graph for MCP servers and WebMCP sites
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Every listing links to at most one vendor domain, with the evidence, and shared hosting never merges two customers
+      - A registry import alone never makes a listing official
+      - One capability request returns MCP servers and WebMCP sites side by side
+      - Existing URLs, slugs, search ranking and the nine discovery tools are unchanged
+      - The graph adds less than 25 MB of memory
+    evidence:
+      - scripts/test-vendor-graph.js
+      - docs/decisions/0015-vendor-graph.md
+    blockers: []
+    notes: >
+      Phase 1 of 4. Next: WebMCP verification, then the agent router, then the pages.
+      Open for the owner: ask nekuda, who run webmcp.com, for permission to keep using their directory data.
+      Rollback: revert the commit. No database or catalog change.

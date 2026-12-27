@@ -51,6 +51,19 @@ The flag defaults off. While it is off these routes respond 404 and do not open 
 
 `npm test` covers the flag-off 404, tenant isolation, idempotency, signature, unpaid and mismatched payments, and live-mode rejection.
 
+## Vendor graph
+
+Public, read-only, no sign-in. 300 requests per 15 minutes. See `docs/decisions/0015-vendor-graph.md`.
+
+| Method/path | Behavior |
+|---|---|
+| GET /api/v1/vendors/{domain} | The vendor's MCP servers and WebMCP sites. Any host of the vendor works. At most 50 of each; `mcp_count` and `webmcp_count` are the full numbers. 404 when unknown. |
+| GET /api/v1/vendors?mcp={slug} or ?webmcp={host} | The vendor behind one listing. 400 unless exactly one is given. |
+| GET /api/v1/capabilities | All capabilities with counts. `?q=` returns those a phrase asks for, best first. |
+| GET /api/v1/capabilities/{id} | MCP servers and WebMCP sites side by side. `limit` (default 10, max 25) and `offset` apply to each kind. |
+
+`surface_type` is `mcp_remote`, `mcp_local`, `webmcp_declarative`, `webmcp_imperative`, or null when the catalog does not say. `relationship` is `official`, `third_party` or `unknown`, always with `link_basis`. It is not the catalog's `official` field.
+
 ## Rules these routes follow
 
 - One membership stores the assessment there. More than one membership requires `org_id` for that member. A body `org_id` the caller does not belong to is rejected and does not create an organization.

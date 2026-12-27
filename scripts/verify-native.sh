@@ -60,6 +60,9 @@ node scripts/test-mcp-list-order.js
 echo "== mcp discovery promo =="
 node scripts/test-mcp-discovery-promo.js
 
+echo "== vendor graph =="
+node scripts/test-vendor-graph.js
+
 echo "== mcp tool contract =="
 node scripts/test-mcp-tool-contract.js
 
