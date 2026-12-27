@@ -1316,7 +1316,7 @@ ${itemsXml}
       listOrderNote: LIST_ORDER.top100Membership,
       sortCaptions: DIRECTORY_SORT_CAPTIONS,
       heroStats,
-      pageTitle: 'Top 100 MCP Servers',
+      pageTitle: 'Find an MCP server',
       metaDescription,
       canonicalUrl,
       ogImage: SITE_DEFAULT_OG_IMAGE,
