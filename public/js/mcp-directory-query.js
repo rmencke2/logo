@@ -10,6 +10,7 @@
   const STATUS_VALUES = ['live_ok', 'auth_required', 'unreachable', 'not_probed', 'local_unprobed'];
   const QUALITY_VALUES = ['all', 'ready', 'indexed', 'probed', 'auth_required', 'thin', 'unverified'];
   const SORT_VALUES = [
+    'relevance',
     'stars',
     'popular',
     'quality',
@@ -27,11 +28,17 @@
   const TRUST_TIERS = ['business_ready', 'production_verified', 'community_active', 'unverified', 'caution'];
   const PUBLISHERS = ['official_vendor', 'verified_community', 'third_party_unverified'];
   const LOGINS = ['oauth', 'api_key', 'unknown'];
+  const TRUST_FILTERS = ['tier', 'publisher', 'login', 'works'];
   const DAY_MS = 24 * 60 * 60 * 1000;
 
   function one(value) {
     if (Array.isArray(value)) return value.length ? String(value[0]) : '';
     return value == null ? '' : String(value);
+  }
+
+  /** A search is ordered by best match. A list without a search is ordered by stars. */
+  function defaultSort(q) {
+    return String(q || '').trim() ? 'relevance' : 'stars';
   }
 
   function parseDirectoryQuery(input) {
@@ -44,12 +51,13 @@
     const sort = one(src.sort).trim();
     const tools = one(src.tools).trim();
     const category = one(src.category).trim();
+    const q = one(src.q).trim();
     const tier = one(src.tier).trim();
     const publisher = one(src.publisher).trim();
     const login = one(src.login).trim();
-    const works = one(src.works).trim();
+    const sortAllowed = SORT_VALUES.indexOf(sort) >= 0 && (sort !== 'relevance' || q);
     return {
-      q: one(src.q).trim(),
+      q: q,
       category: category || 'All',
       status: STATUS_VALUES.indexOf(status) >= 0 ? status : '',
       verified: verified === '7' || verified === '30' ? verified : '',
@@ -58,11 +66,16 @@
       tier: TRUST_TIERS.indexOf(tier) >= 0 ? tier : '',
       publisher: PUBLISHERS.indexOf(publisher) >= 0 ? publisher : '',
       login: LOGINS.indexOf(login) >= 0 ? login : '',
-      works: works === '1' ? '1' : '',
+      works: one(src.works).trim() === '1' ? '1' : '',
       quality: QUALITY_VALUES.indexOf(quality) >= 0 ? quality : 'all',
-      sort: SORT_VALUES.indexOf(sort) >= 0 ? sort : 'stars',
+      sort: sortAllowed ? sort : defaultSort(q),
       toolsOnly: tools === '0' ? false : tools === '1' ? true : null,
     };
+  }
+
+  /** Without trust data these are not filters: they would hide every server. */
+  function withoutTrust(state) {
+    return Object.assign({}, state, { tier: '', publisher: '', login: '', works: '', sort: state.sort === 'trust' ? defaultSort(state.q) : state.sort });
   }
 
   function toQueryString(state, opts) {
@@ -74,12 +87,9 @@
     if (state.verified) params.set('verified', state.verified);
     if (state.auth) params.set('auth', state.auth);
     if (state.transport) params.set('transport', state.transport);
-    if (state.tier) params.set('tier', state.tier);
-    if (state.publisher) params.set('publisher', state.publisher);
-    if (state.login) params.set('login', state.login);
-    if (state.works) params.set('works', state.works);
+    TRUST_FILTERS.forEach(function (key) { if (state[key]) params.set(key, state[key]); });
     if (state.quality && state.quality !== 'all') params.set('quality', state.quality);
-    if (state.sort && state.sort !== 'stars') params.set('sort', state.sort);
+    if (state.sort && state.sort !== defaultSort(state.q)) params.set('sort', state.sort);
     if (includeTools && state.toolsOnly === false) params.set('tools', '0');
     return params.toString();
   }
@@ -91,7 +101,7 @@
     if (state.status || state.verified || state.auth || state.transport) return true;
     if (state.tier || state.publisher || state.login || state.works) return true;
     if (state.quality && state.quality !== 'all') return true;
-    if (state.sort && state.sort !== 'stars') return true;
+    if (state.sort && state.sort !== defaultSort(state.q)) return true;
     if (state.toolsOnly === false) return true;
     return false;
   }
@@ -219,6 +229,8 @@
         return ((b.tools && b.tools.length) || 0) - ((a.tools && a.tools.length) || 0);
       });
     }
+    // The search already returned these in order of match.
+    if (sort === 'relevance') return copy;
     if (sort === 'name') return copy.sort(byName);
     if (sort === 'views') {
       if (!viewsAvailable) return copy;
@@ -310,24 +322,58 @@
     };
   }
 
-  function emptyDirectoryMessage(filters, scope) {
-    const searching = Boolean(filters && String(filters.q || '').trim());
-    return {
-      message: searching
-        ? 'No servers match “' + String(filters.q).trim() + '”.'
-        : 'No servers match these filters.',
-      hint:
-        scope === 'top'
-          ? 'Clear a filter, search the full directory, or submit the server if it should be listed.'
-          : 'Clear a filter, or submit the server if it should be listed.',
-      submitHref: '/mcp/submit',
-      submitLabel: 'Submit an MCP server',
-    };
+  function plural(n) {
+    return Number(n).toLocaleString('en-US') + (n === 1 ? ' server' : ' servers');
+  }
+
+  function activeFilterCount(state) {
+    return ['status', 'verified', 'auth', 'transport'].concat(TRUST_FILTERS).filter(function (key) { return state[key]; }).length +
+      (state.quality && state.quality !== 'all' ? 1 : 0);
+  }
+
+  /** Heading and note above the list. Used by the server and the browser, so both say the same. */
+  function describeResults(result) {
+    const state = result.state;
+    const inCategory = state.category && state.category !== 'All' ? ' in ' + state.category : '';
+    const catalog = Number(result.total_catalog).toLocaleString('en-US');
+    if (!result.total) {
+      const filtered = activeFilterCount(state) > 0;
+      return {
+        title: state.q ? 'No match for “' + state.q + '”' + inCategory : 'No servers match these filters',
+        note: filtered
+          ? 'Your filters may be hiding it.'
+          : 'We searched all ' + catalog + ' servers and their tools. Check the spelling, or add the server if it is missing.',
+      };
+    }
+    if (state.q) {
+      return {
+        title: plural(result.total) + ' for “' + (result.corrected_to || state.q) + '”' + inCategory,
+        note: [
+          result.corrected_to ? 'Nothing matches “' + state.q + '”, so this is the closest spelling.' : '',
+          result.left_category ? 'Nothing in ' + result.left_category + ', so this covers all categories.' : '',
+        ].filter(Boolean).join(' '),
+      };
+    }
+    if (result.widened) {
+      return {
+        title: plural(result.total) + inCategory,
+        note: 'Nothing in the Top 100 fits, so this list covers all ' + catalog + ' servers.',
+      };
+    }
+    if (result.scope === 'top') {
+      const narrowed = inCategory || activeFilterCount(state) > 0;
+      return {
+        title: 'Top 100 MCP servers' + inCategory,
+        note: narrowed ? result.total + ' of the Top 100.' : '',
+      };
+    }
+    return { title: (inCategory || activeFilterCount(state) ? plural(result.total) : 'All ' + plural(result.total)) + inCategory, note: '' };
   }
 
   return {
     STATUS_VALUES: STATUS_VALUES,
     TRUST_TIERS: TRUST_TIERS,
+    withoutTrust: withoutTrust,
     parseDirectoryQuery: parseDirectoryQuery,
     toQueryString: toQueryString,
     directoryQueryIsFiltered: directoryQueryIsFiltered,
@@ -336,7 +382,10 @@
     applyViewCounts: applyViewCounts,
     captionKey: captionKey,
     applyDirectoryQuery: applyDirectoryQuery,
-    emptyDirectoryMessage: emptyDirectoryMessage,
+    describeResults: describeResults,
+    activeFilterCount: activeFilterCount,
+    defaultSort: defaultSort,
+    isRemoteServer: isRemoteServer,
     catalogHasViews: catalogHasViews,
     catalogHasLatency: catalogHasLatency,
   };

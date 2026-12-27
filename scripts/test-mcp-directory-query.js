@@ -177,13 +177,21 @@ assert.deepStrictEqual(byViews.map((s) => s.slug), ['auth', 'live', 'local']);
 assert.strictEqual(query.applyViewCounts(all, null).viewsAvailable, false);
 assert.strictEqual(query.applyViewCounts(all, null).servers[0].views_7d, undefined);
 
-const empty = query.emptyDirectoryMessage({ q: '' }, 'top');
-assert.match(empty.message, /No servers match these filters/);
-assert.match(empty.hint, /full directory/);
-assert.strictEqual(empty.submitHref, '/mcp/submit');
-const searched = query.emptyDirectoryMessage({ q: 'scrape' }, 'all');
-assert.match(searched.message, /scrape/);
-assert.doesNotMatch(searched.hint, /full directory/);
+// A search is ordered by best match unless another order is chosen.
+assert.strictEqual(query.parseDirectoryQuery({ q: 'pg' }).sort, 'relevance');
+assert.strictEqual(query.parseDirectoryQuery({}).sort, 'stars');
+assert.strictEqual(query.parseDirectoryQuery({ sort: 'relevance' }).sort, 'stars', 'best match needs a search');
+assert.strictEqual(query.toQueryString(query.parseDirectoryQuery({ q: 'pg' })), 'q=pg');
+assert.strictEqual(query.toQueryString(query.parseDirectoryQuery({ q: 'pg', sort: 'stars' })), 'q=pg&sort=stars');
+
+const describe = (partial) => query.describeResults({ state: query.parseDirectoryQuery(partial.input), scope: 'top', total: 0, total_any_category: 0, total_catalog: 15000, ...partial });
+assert.strictEqual(describe({ input: { q: 'scrape' }, total: 1 }).title, '1 server for “scrape”');
+assert.match(describe({ input: { q: 'scrape' } }).title, /No match for “scrape”/);
+assert.match(describe({ input: { q: 'scrape' } }).note, /all 15,000 servers/);
+assert.match(describe({ input: { q: 'scrape', auth: 'yes' } }).note, /filters may be hiding/);
+assert.match(describe({ input: { q: 'scrape' }, total: 7, left_category: 'Design' }).note, /Nothing in Design/);
+assert.match(describe({ input: { q: 'slak' }, total: 3, corrected_to: 'slack' }).note, /Nothing matches “slak”/);
+assert.match(describe({ input: { auth: 'yes' }, total: 3, widened: true, scope: 'all' }).note, /Nothing in the Top 100 fits/);
 
 assert.strictEqual(DIRECTORY_SORT_CAPTIONS.views, LIST_ORDER.directoryViews);
 assert.strictEqual(DIRECTORY_SORT_CAPTIONS.viewsUnavailable, LIST_ORDER.directoryViewsUnavailable);
@@ -194,14 +202,13 @@ assert.strictEqual(DIRECTORY_SORT_CAPTIONS.added, LIST_ORDER.directoryAdded);
 assert.strictEqual(DIRECTORY_SORT_CAPTIONS.grade, LIST_ORDER.directoryGrade);
 
 const page = fs.readFileSync(path.join(__dirname, '..', 'views', 'mcp-index.ejs'), 'utf8');
-assert.match(page, /id="mcpStatus"/);
-assert.match(page, /id="mcpVerified"/);
-assert.match(page, /id="mcpAuth"/);
-assert.match(page, /id="mcpTransport"/);
-assert.match(page, /value="views"/);
-assert.match(page, /value="grade"/);
-assert.match(page, /data-empty-hint/);
-assert.match(page, /mcpEmptyBrowse/);
+assert.match(page, /id: 'mcpStatus', name: 'status'/);
+assert.match(page, /id: 'mcpVerified', name: 'verified'/);
+assert.match(page, /id: 'mcpAuth', name: 'auth'/);
+assert.match(page, /id: 'mcpTransport', name: 'transport'/);
+assert.match(page, /'views', 'Most viewed'/);
+assert.match(page, /'grade', 'Verification grade'/);
+assert.match(page, /href="\/mcp\/submit"/);
 assert.match(page, /noindex/);
 
 const synthetic = [];

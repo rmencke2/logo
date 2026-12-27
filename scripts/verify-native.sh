@@ -52,6 +52,11 @@ node scripts/test-agent-readability.js
 echo "== mcp discovery relevance =="
 node scripts/test-mcp-discovery-relevance.js
 
+echo "== mcp directory search =="
+node scripts/test-mcp-directory-query.js
+node scripts/test-mcp-directory-search.js
+node scripts/test-mcp-list-order.js
+
 echo "== mcp discovery promo =="
 node scripts/test-mcp-discovery-promo.js
 

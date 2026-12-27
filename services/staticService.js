@@ -16,7 +16,7 @@ const {
   getTop100McpServers,
   getSitemapMcpServers,
   isSitemapEligibleMcpServer,
-  getMcpCategories,
+  hasIndexedTools,
   findMcpServerBySlug,
   getMcpIconEmoji,
   transportLabel,
@@ -81,7 +81,9 @@ const { keepFresh } = require('../utils/keepFresh');
 const { getHomeTopServersByTraffic, getDirectoryAudienceStats, getListingViewCounts } = require('./mcpListingTrafficService');
 const { readHomePreviewSync } = require('./webmcp/homePreview');
 const { LIST_ORDER, DIRECTORY_SORT_CAPTIONS, homeListCaption, presentSponsorAudience } = require('./mcpListOrder');
-const { directoryQueryIsFiltered } = require('../public/js/mcp-directory-query');
+const { directoryQueryIsFiltered, toQueryString, describeResults, activeFilterCount, parseDirectoryQuery, withoutTrust } = require('../public/js/mcp-directory-query');
+const { renderResultRows, renderCategoryPills } = require('../public/js/mcp-cards');
+const { searchDirectory } = require('./mcpSearchService');
 const { buildVerificationSummary } = require('./mcpProbeHistory');
 const { buildLlmsTxt } = require('./llmsTxt');
 const { getMethodology } = require('../data/mcp-methodology');
@@ -428,12 +430,10 @@ function buildHomeJsonLd({ heroStats, topServers, featuredPost, morePosts, descr
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
-/** Choices for the trust filters of the directory. Null hides them. */
-/** Without trust data the page does not use these, so they are not filters. */
+/** Choices for the trust filters of the directory: [value, label]. Null hides them. */
+/** Without trust data the page does not use the trust filters. */
 function isFilteredDirectory(query) {
-  if (trustView.isAvailable()) return directoryQueryIsFiltered(query);
-  const { tier, publisher, login, works, sort, ...rest } = query;
-  return directoryQueryIsFiltered(sort === 'trust' ? rest : { ...rest, sort });
+  return directoryQueryIsFiltered(trustView.isAvailable() ? query : withoutTrust(parseDirectoryQuery(query)));
 }
 
 function directorySortCaptions() {
@@ -443,12 +443,11 @@ function directorySortCaptions() {
 
 function trustFilterOptions() {
   if (!trustView.isAvailable()) return null;
-  const pairs = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
   return {
-    tiers: trustView.TIERS.map(({ id, label }) => ({ value: id, name: label, label: trustView.MIN_TIERS.indexOf(id) > 0 ? `${label} or better` : label })),
-    publishers: pairs(trustView.PROVENANCE_LABELS),
+    tiers: trustView.TIERS.map(({ id, label }) => [id, trustView.MIN_TIERS.indexOf(id) > 0 ? `${label} or better` : label]),
+    publishers: Object.entries(trustView.PROVENANCE_LABELS),
     // Nothing gets "none" today: see trustMethodology.
-    logins: pairs(trustView.LOGIN_LABELS).filter(({ value }) => value !== 'none'),
+    logins: Object.entries(trustView.LOGIN_LABELS).filter(([value]) => value !== 'none'),
   };
 }
 
@@ -495,6 +494,7 @@ function formatWeeklyViews(n) {
 
 // Both count weeks of page views, which takes seconds on the live database and holds up every other query meanwhile.
 const HOME_STATS_TTL_MS = 10 * 60 * 1000;
+const directoryViews = keepFresh(() => getListingViewCounts({ days: 7 }), { ttlMs: HOME_STATS_TTL_MS, name: 'directory view counts' });
 const homeTrafficTop = keepFresh(() => getHomeTopServersByTraffic(6, { days: 7 }), { ttlMs: HOME_STATS_TTL_MS, version: getAllMcpServers, name: 'home traffic ranking' });
 const homeAudience = keepFresh(() => getDirectoryAudienceStats({ days: 30 }), { ttlMs: HOME_STATS_TTL_MS, keep: (stats) => stats.available, name: 'home audience figures' });
 
@@ -1138,6 +1138,13 @@ ${itemsXml}
     res.json(searchMcpServers({ q, scope, limit }));
   });
 
+  // What the directory page and the homepage search box use. Searches always cover the full catalog.
+  app.get('/api/mcp/directory', async (req, res) => {
+    const result = await runDirectorySearch(req.query, req.query.scope);
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.json({ ...result, ...describeResults(result) });
+  });
+
   app.get('/api/mcp/server/:slug', (req, res) => {
     const slug = String(req.params.slug || '').trim().toLowerCase();
     const server = findMcpServerBySlug(slug);
@@ -1236,12 +1243,40 @@ ${itemsXml}
     return renderMcpBrowse(req, res, page);
   });
 
-  app.get('/mcp/all', (req, res) => {
+  /** Page views are only read when the list is sorted by them. */
+  async function runDirectorySearch(query, scope) {
+    let views = null;
+    if (query.sort === 'views') {
+      try {
+        views = await directoryViews();
+      } catch (err) {
+        console.error('Listing views unavailable:', err.message);
+      }
+    }
+    return searchDirectory(query, { scope, views });
+  }
+
+  async function directoryLocals(req, scope) {
+    const result = await runDirectorySearch({ ...req.query, limit: undefined }, scope);
+    const shown = result.offset + result.servers.length;
+    const query = toQueryString(result.state);
+    return {
+      directoryShown: shown,
+      directoryMoreHref: `${req.path}?${query ? `${query}&` : ''}offset=${shown}`,
+      directory: result,
+      directoryText: describeResults(result),
+      directoryFilterCount: activeFilterCount(result.state),
+      directoryRowsHtml: renderResultRows(result.servers, result.highlight),
+      directoryPillsHtml: renderCategoryPills(result, req.path),
+    };
+  }
+
+  app.get('/mcp/all', async (req, res) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     const totals = getMcpCatalogTotals();
     const lastUpdated = getMcpLastUpdated();
-    const catalogPayload = getMcpCatalogPayload('all', { toolsOnly: true });
-    const previewServers = catalogPayload.servers.slice(0, 60);
+    // Not the full payload: that put 38 MB of JSON in the page.
+    const previewServers = getAllMcpServers().filter(hasIndexedTools).slice(0, 60);
     const heroStats = getMcpHeroStats();
     const canonicalUrl = `${SITE_BASE_URL}/mcp/all`;
     const metaDescription = totals.countSentence
@@ -1250,11 +1285,11 @@ ${itemsXml}
     const seoContent = getMcpSeoContent(heroStats, { scope: 'all', pageTitle: 'Full MCP Server Directory' });
     res.render('mcp-index', {
       noindex: isFilteredDirectory(req.query),
+      ...(await directoryLocals(req, 'all')),
       catalogScope: 'all',
       listOrderNote: LIST_ORDER.fullDirectory,
       sortCaptions: directorySortCaptions(),
       trustFilters: trustFilterOptions(),
-      defaultToolsOnly: true,
       heroStats,
       pageTitle: 'Full MCP Server Directory',
       metaDescription,
@@ -1271,15 +1306,10 @@ ${itemsXml}
         seoContent.faqs,
         canonicalUrl,
       ),
-      categories: getMcpCategories(),
       lastUpdated: lastUpdated.display,
-      totalInView: catalogPayload.total,
       totalCatalog: totals.total,
-      totalWithTools: catalogPayload.total_with_tools,
       sisterHref: '/mcp',
       sisterLabel: 'Top 100 MCP servers',
-      inlineCatalogJson: JSON.stringify(catalogPayload).replace(/</g, '\\u003c'),
-      previewServers,
       promo: getSitePromo(),
       featuredPromo: getSitePromo('influzer-mcp-discovery'),
       sponsorRail: presentSponsorRail(),
@@ -1293,13 +1323,12 @@ ${itemsXml}
     });
   });
 
-  app.get('/mcp', (req, res) => {
+  app.get('/mcp', async (req, res) => {
     if (tryMarkdown(req, res)) return;
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     const totals = getMcpCatalogTotals();
     const lastUpdated = getMcpLastUpdated();
-    const catalogPayload = getMcpCatalogPayload('top');
-    const previewServers = catalogPayload.servers.slice(0, 60);
+    const previewServers = getTop100McpServers().slice(0, 60);
     const heroStats = getMcpHeroStats();
     const canonicalUrl = `${SITE_BASE_URL}/mcp`;
     const metaDescription = totals.countSentence
@@ -1308,13 +1337,13 @@ ${itemsXml}
     const seoContent = getMcpSeoContent(heroStats, { scope: 'top', pageTitle: 'Top 100 MCP Servers' });
     res.render('mcp-index', {
       noindex: isFilteredDirectory(req.query),
+      ...(await directoryLocals(req, 'top')),
       catalogScope: 'top',
       listOrderNote: LIST_ORDER.top100Membership,
       sortCaptions: directorySortCaptions(),
       trustFilters: trustFilterOptions(),
-      defaultToolsOnly: true,
       heroStats,
-      pageTitle: 'Top 100 MCP Servers',
+      pageTitle: 'Find an MCP server',
       metaDescription,
       canonicalUrl,
       ogImage: SITE_DEFAULT_OG_IMAGE,
@@ -1329,15 +1358,10 @@ ${itemsXml}
         seoContent.faqs,
         canonicalUrl,
       ),
-      categories: getMcpCategories(),
       lastUpdated: lastUpdated.display,
-      totalInView: catalogPayload.total,
       totalCatalog: totals.total,
-      totalWithTools: catalogPayload.total_with_tools,
       sisterHref: '/mcp/all',
       sisterLabel: totals.listedLabel ? `Browse all ${totals.listedLabel} servers` : 'Browse the full directory',
-      inlineCatalogJson: JSON.stringify(catalogPayload).replace(/</g, '\\u003c'),
-      previewServers,
       promo: getSitePromo(),
       featuredPromo: getSitePromo('influzer-mcp-discovery'),
       sponsorRail: presentSponsorRail(),

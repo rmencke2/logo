@@ -16,6 +16,8 @@ const directory = require('../services/mcpDirectoryService');
 const tools = require('../services/mcpDiscoveryTools');
 const allowlist = require('../services/mcpAllowlistService');
 const query = require('../public/js/mcp-directory-query');
+const { searchDirectory } = require('../services/mcpSearchService');
+const { renderResultRows } = require('../public/js/mcp-cards');
 const { openIntelDb } = require('../services/mcpRegistry/db');
 const { runTrust } = require('../services/mcpTrust/worker');
 const { ServiceError } = require('../services/mcpTrust/http');
@@ -210,9 +212,28 @@ const tests = {
     assert.equal(query.directoryQueryIsFiltered({ tier: 'caution' }), true);
   },
 
+  async 'the directory search filters on the server'() {
+    on();
+    write(DATA);
+    const slugs = (input, scope = 'all') => searchDirectory(input, { scope }).servers.map((s) => s.slug);
+    assert.deepEqual(slugs({ tier: 'production_verified' }).sort(), ['linear', 'stripe']);
+    assert.deepEqual(slugs({ tier: 'caution' }, 'top'), ['zoom'], 'also when it is not in the Top 100');
+    assert.deepEqual(slugs({ q: 'stripe', publisher: 'official_vendor' }), ['stripe']);
+    assert.deepEqual(slugs({ sort: 'trust' }).slice(0, 2), ['stripe', 'linear']);
+    const [row] = searchDirectory({ tier: 'caution' }, { scope: 'all' }).servers;
+    assert.deepEqual(row.trust, { tier: 'caution', label: 'Caution' });
+    assert.match(renderResultRows([row], []), /trust-chip--caution">Caution</);
+    assert.equal(searchDirectory({ tier: 'unverified' }, { scope: 'all' }).servers[0].trust, undefined, 'unverified is no mark');
+    // Without data these parameters do nothing, as before.
+    off();
+    const plain = (input) => JSON.stringify(searchDirectory(input, { scope: 'all', now: new Date(0) }));
+    assert.equal(plain({ tier: 'caution', works: '1', publisher: 'official_vendor', login: 'oauth', sort: 'trust' }), plain({}));
+    assert.ok(!plain({}).includes('"trust"'));
+  },
+
   async 'the default order does not change'() {
     const order = () => [
-      ...directory.getMcpCatalogPayload('top').servers, ...directory.getMcpCatalogPayload('all').servers, ...tools.searchMcpServers({ query: 'payments', limit: 15 }).servers,
+      ...searchDirectory({ q: 'zoom' }).servers, ...searchDirectory({}, { scope: 'all' }).servers, ...directory.getMcpCatalogPayload('top').servers, ...directory.getMcpCatalogPayload('all').servers, ...tools.searchMcpServers({ query: 'payments', limit: 15 }).servers,
       ...tools.recommendMcpServers({ use_case: 'browser automation', limit: 15 }).servers, ...tools.buildMcpStack({ goal: 'Stripe and Zoom' }).servers,
     ].map((s) => s.slug).join();
     off();

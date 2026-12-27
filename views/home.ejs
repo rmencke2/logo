@@ -74,7 +74,12 @@
             enterkeyhint="search"
           />
           <button type="submit">Search MCP</button>
+          <span id="homeSuggestStatus" role="status" style="position:absolute;left:-9999px;"></span>
+          <ul class="home-suggest" id="homeSuggest" aria-label="Matching servers" hidden></ul>
         </form>
+        <% if (heroStats.copy.tools != null) { %>
+          <p class="home-hero__search-note">Covers every server listed here, with <%= heroStats.copy.tools %> <%= heroStats.copy.captions.toolsIndexed %>.</p>
+        <% } %>
       </div>
     </header>
 
@@ -157,9 +162,6 @@
               </div>
             </a>
           <% }); %>
-          <div class="home-server-empty" id="homeServerEmpty" role="status">
-            No servers match “<span id="homeEmptyQuery"></span>” in this preview<% if (heroStats.copy.tools != null) { %> — the live directory searches <%= heroStats.copy.tools %> <%= heroStats.copy.captions.toolsIndexed %><% } %>. <a href="/mcp">Browse all →</a>
-          </div>
         </div>
       </section>
 
@@ -171,7 +173,7 @@
         <ul class="home-hero__chips">
           <% categories.forEach(function(cat) { %>
             <li>
-              <button type="button" class="home-hero__chip" data-query="<%= cat %>"><%= cat %></button>
+              <a class="home-hero__chip" href="/mcp?q=<%= encodeURIComponent(cat.toLowerCase()) %>"><%= cat %></a>
             </li>
           <% }); %>
         </ul>

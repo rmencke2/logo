@@ -70,7 +70,9 @@ assert.doesNotMatch(scoreboard, /Top 100 × last handshake/);
 const client = read('public/js/mcp-directory-page.js');
 const queryJs = read('public/js/mcp-directory-query.js');
 assert.match(client, /sortCaptions\[key\]/);
-assert.match(client, /mcpDirectoryQuery\.sortDirectory|applyDirectoryQuery/);
+// Sorting runs on the server, over the full catalog.
+assert.match(read('services/mcpSearchService.js'), /directoryQuery\.sortDirectory/);
+assert.match(LIST_ORDER.directoryRelevance, /Paying does not change rank/);
 assert.match(queryJs, /\(b\.stars \|\| 0\) - \(a\.stars \|\| 0\)/);
 assert.strictEqual(DIRECTORY_SORT_CAPTIONS.views, LIST_ORDER.directoryViews);
 assert.match(LIST_ORDER.directoryViews, /listing page views, last 7 days/);

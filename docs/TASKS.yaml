@@ -603,8 +603,27 @@ tasks:
       - docs/decisions/0017-show-trust-tiers.md
     blockers: []
     notes: >
-      Checked on 27 Dec 2026 with Node 22.24: all 57 checks of verify-native.sh pass, also with
-      MCP_TRUST_LAYER=1 and MCP_STRICT_OFFICIAL=1. Pages checked in a browser, light, dark and at phone width,
+      Checked on 27 Dec 2026 with Node 22.24: all 60 checks of verify-native.sh pass, also with
+      MCP_TRUST_LAYER=1 and MCP_STRICT_OFFICIAL=1, after moving the filters to the new directory search on main. Pages checked in a browser, light, dark and at phone width,
       with a snapshot from the local sample. A separate review agent found 10 problems; all are fixed, with tests
       for the main ones. The fixes had no second review, and the owner has not reviewed yet.
       Not deployed. The first run of the checks on the server needs the owner's go-ahead.
+  - id: MCP-DIRECTORY-SEARCH
+    title: Search on /mcp covers the full catalog and shows results first
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - A search on /mcp or the homepage finds a listing outside the Top 100
+      - Results are the first thing under the search box, on a phone too
+      - Filters that leave nothing in the Top 100 widen to the full catalog, and the page says so
+      - The page no longer embeds the catalog (/mcp/all was 38 MB)
+      - Payment is not an input to the ranking
+    evidence:
+      - scripts/test-mcp-directory-search.js
+      - scripts/test-mcp-directory-query.js
+    blockers: []
+    notes: >
+      Search runs in services/mcpSearchService.js behind GET /api/mcp/directory. /api/mcp/search, /api/mcp/catalog
+      and the MCP tools are unchanged. Paid placements stay above the list while browsing and are hidden during a search.
+      Rollback: revert the commit. No data or schema changes.

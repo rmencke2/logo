@@ -1,7 +1,7 @@
 /**
  * Client-side MCP server card HTML.
  * - renderMcpServerCard: legacy editorial card (topic pages)
- * - renderRegistryDirCard: registry directory grid card
+ * - mcpDirectoryCards: results and category links on /mcp and /mcp/all
  */
 (function (global) {
   function esc(s) {
@@ -165,82 +165,89 @@
     );
   }
 
-  function statusGradeLine(s) {
-    const quality = (s && s.quality) || {};
-    const parts = [];
-    if (quality.verification_grade_letter) parts.push(quality.verification_grade_letter);
-    if (quality.live_status_label) parts.push(quality.live_status_label);
-    return parts.join(' · ');
-  }
-
-  function qualityChipsHtml(s) {
-    const quality = (s && s.quality) || {};
-    const chips = [];
-    if (quality.demoware_tier_label) {
-      const kind =
-        quality.demoware_tier === 'thin' || quality.demoware_tier === 'unverified'
-          ? 'caution'
-          : 'tools';
-      chips.push(
-        '<span class="dir-card__qchip dir-card__qchip--' +
-          kind +
-          '">' +
-          esc(quality.demoware_tier_label) +
-          '</span>',
-      );
+  /** Wraps the start of each word that matches the search. Escapes everything. */
+  function highlight(text, words) {
+    const value = String(text || '');
+    const list = (words || []).filter(function (word) { return word.length > 1; });
+    if (!list.length) return esc(value);
+    const pattern = list
+      .sort(function (a, b) { return b.length - a.length; })
+      .map(function (word) { return word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); })
+      .join('|');
+    // Only at the start of a word, as the search matches: "send" in "sender", not in "Resend".
+    const matcher = new RegExp('(^|[^\\p{L}\\p{N}])(' + pattern + ')', 'giu');
+    let html = '';
+    let from = 0;
+    let found;
+    while ((found = matcher.exec(value))) {
+      const start = found.index + found[1].length;
+      html += esc(value.slice(from, start)) + '<mark>' + esc(found[2]) + '</mark>';
+      from = matcher.lastIndex;
     }
-    if (quality.tool_count > 0 && quality.tool_desc_usable === false && quality.tool_desc_label) {
-      chips.push(
-        '<span class="dir-card__qchip dir-card__qchip--caution">' +
-          esc(quality.tool_desc_label) +
-          '</span>',
-      );
-    } else if (quality.tool_count > 40) {
-      chips.push(
-        '<span class="dir-card__qchip dir-card__qchip--caution">Large tool surface</span>',
-      );
+    return html + esc(value.slice(from));
+  }
+
+  const STATUS_TEXT = {
+    live_ok: 'Responding',
+    auth_required: 'Sign-in required',
+    unreachable: 'Not responding',
+  };
+
+  /** One server in the directory: a card while browsing, a row in search results (CSS decides). */
+  function renderResultRow(s, words) {
+    const tile = s.tile || [];
+    const status = STATUS_TEXT[s.status];
+    const facts = [];
+    if (s.category) facts.push('<span>' + esc(s.category) + '</span>');
+    if (s.tool_count) facts.push('<span>' + s.tool_count + (s.tool_count === 1 ? ' tool' : ' tools') + '</span>');
+    facts.push('<span>' + esc(s.transport) + '</span>');
+    if (status) {
+      facts.push('<span class="dir-row__status dir-row__status--' + esc(s.status) + '">' + status + '</span>');
     }
-    if (!chips.length) return '';
-    return '<div class="dir-card__quality" aria-label="Listing quality">' + chips.join('') + '</div>';
-  }
-
-  function shortText(value, max) {
-    const text = String(value || '').replace(/\s+/g, ' ').trim();
-    if (text.length <= max) return text;
-    return text.slice(0, max - 1) + '…';
-  }
-
-  /** Only when the page knows the names of the tiers. "Unverified" gets no chip: it is not a finding. */
-  function trustChipHtml(s, names) {
-    const tier = s.trust && s.trust.tier;
-    if (!tier || tier === 'unverified' || !names || !names[tier]) return '';
-    return '<span class="trust-chip trust-chip--' + esc(tier) + '">' + esc(names[tier]) + '</span>';
-  }
-
-  function renderRegistryDirCard(s, trustNames) {
+    if (s.trust) facts.push('<span class="trust-chip trust-chip--' + esc(s.trust.tier) + '">' + esc(s.trust.label) + '</span>');
+    const matched = (s.matched_tools || []).length
+      ? '<p class="dir-row__tools"><span>Matching tools</span> ' +
+        s.matched_tools.map(function (name) { return '<code>' + highlight(name, words) + '</code>'; }).join(' ') +
+        '</p>'
+      : '';
     return (
-      '<a class="dir-card" href="/mcp/' +
-      esc(s.slug) +
-      '">' +
-      '<div class="dir-card__name">' +
-      esc(s.name) +
-      '</div>' +
-      '<p class="dir-card__desc">' +
-      esc(shortText(s.description, 140)) +
-      '</p>' +
-      qualityChipsHtml(s) +
-      trustChipHtml(s, trustNames) +
-      '<div class="dir-card__foot">' +
-      '<span class="dir-card__status">' +
-      esc(statusGradeLine(s)) +
-      '</span>' +
-      '<span class="dir-card__cat">' +
-      esc(s.category || '') +
-      '</span>' +
-      '</div></a>'
+      '<li class="dir-row"><span class="dir-row__icon" aria-hidden="true" style="--tile:' + esc(tile[0]) +
+      ';--tile-text:' + esc(tile[1]) + ';--tile-dark:' + esc(tile[2]) + ';--tile-text-dark:' + esc(tile[3]) + '">' +
+      esc(Array.from(String(s.name || '?'))[0].toUpperCase()) +
+      '</span><div class="dir-row__body"><h3 class="dir-row__name"><a href="/mcp/' + encodeURIComponent(s.slug) + '">' +
+      highlight(s.name, words) + '</a>' +
+      (s.official ? ' <span class="dir-row__badge">Official</span>' : '') +
+      (s.in_top_100 ? ' <span class="dir-row__badge dir-row__badge--top">Top 100</span>' : '') +
+      '</h3><p class="dir-row__desc">' + highlight(s.description, words) + '</p>' + matched +
+      '<p class="dir-row__facts">' + facts.join('') + '</p></div></li>'
     );
   }
 
+  function renderResultRows(servers, words) {
+    return (servers || []).map(function (s) { return renderResultRow(s, words); }).join('');
+  }
+
+  /** Links, so they also work without JavaScript. */
+  function renderCategoryPills(result, path) {
+    const queryApi = global.mcpDirectoryQuery || require('./mcp-directory-query');
+    const state = result.state;
+    if (!result.total_any_category && state.category === 'All') return '';
+    const all = [{ name: 'All', count: result.total_any_category }].concat(result.categories || []);
+    return all
+      .map(function (category) {
+        const active = category.name === state.category;
+        const qs = queryApi.toQueryString(Object.assign({}, state, { category: category.name }));
+        return (
+          '<a class="dir-pill' + (active ? ' is-active' : '') + '" href="' + esc(path + (qs ? '?' + qs : '')) +
+          '" data-category="' + esc(category.name) + '"' + (active ? ' aria-current="true"' : '') + '>' +
+          esc(category.name) + ' <span class="dir-pill__count">' + category.count.toLocaleString('en-US') + '</span></a>'
+        );
+      })
+      .join('');
+  }
+
   global.renderMcpServerCard = renderMcpServerCard;
-  global.renderRegistryDirCard = renderRegistryDirCard;
+  global.mcpDirectoryCards = { renderResultRows: renderResultRows, renderCategoryPills: renderCategoryPills };
+  // The server renders the first page of results with the same functions.
+  if (typeof module !== 'undefined' && module.exports) module.exports = global.mcpDirectoryCards;
 })(typeof window !== 'undefined' ? window : globalThis);
