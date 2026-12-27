@@ -33,213 +33,187 @@
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
-    <%- include('partials/mcp-milestone-banner') %>
+    <%
+      const dirState = directory.state;
+      const isSearching = Boolean(dirState.q);
+      const hasPaidSponsor = Boolean(sponsorRail && sponsorRail.items && sponsorRail.items.some((pin) => !pin.open));
+    %>
 
-    <header class="dir-hero">
-      <div class="dir-hero__inner">
-        <p class="dir-hero__eyebrow">Model Context Protocol</p>
-        <h1 class="dir-hero__title"><%= catalogScope === 'top' ? 'Top 100 MCP Servers' : 'Full MCP Server Directory' %></h1>
-        <% if (typeof heroStats !== 'undefined' && heroStats && heroStats.copy) { %>
-          <p class="dir-hero__lead">
-            <% if (catalogScope === 'top') { %>
-              Curated leaders with indexed tools, transport, and setup steps.
-            <% } else { %>
-              Search the full registry — connect URLs, tool indexes, and setup steps.
-            <% } %>
-          </p>
-          <div class="dir-hero__stats" aria-label="Directory stats" data-count-sentence="<%= heroStats.copy.countSentence %>">
-            <% if (heroStats.copy.listed != null) { %>
-              <span><b><%= heroStats.copy.listed %></b> <%= heroStats.copy.captions.serversListed %></span>
-            <% } %>
-            <% if (heroStats.copy.withTools != null) { %>
-              <span><b><%= heroStats.copy.withTools %></b> <%= heroStats.copy.captions.serversWithIndexedTools %></span>
-            <% } %>
-            <% if (heroStats.copy.tools != null) { %>
-              <span><b><%= heroStats.copy.tools %></b> <%= heroStats.copy.captions.toolsIndexed %></span>
-            <% } %>
-            <% if (heroStats.copy.handshake != null) { %>
-              <span><b><%= heroStats.copy.handshake %></b> <%= heroStats.copy.captions.serversWithSuccessfulHandshakeLast7Days %></span>
-            <% } %>
-            <% if (heroStats.copy.categories != null) { %>
-              <span><b><%= heroStats.copy.categories %></b> <%= heroStats.copy.captions.categories %></span>
-            <% } %>
-            <% if (heroStats.copy.updated) { %>
-              <span><b><%= heroStats.copy.updated %></b> <%= heroStats.copy.captions.catalogUpdated %></span>
-            <% } %>
-          </div>
-          <p class="dir-hero__submit">
-            <a class="dir-hero__submit-btn" href="/mcp/submit">Submit an MCP server</a>
-            <span>Missing from the catalog? Send it in. Listing is free.</span>
-          </p>
-        <% } %>
-      </div>
-    </header>
-
-    <main class="dir-shell" id="main">
-      <%- include('partials/mcp-promote-pitch', { promotePitchSurface: 'mcp', promoteOffer: typeof promoteOffer !== 'undefined' ? promoteOffer : null }) %>
-      <%- include('partials/mcp-sponsor-rail', { compact: true }) %>
-      <%- include('partials/mcp-discovery-banner', { discoveryPromo: typeof discoveryPromo !== 'undefined' ? discoveryPromo : null }) %>
-      <%- include('partials/mcp-start-here', { startHere: typeof startHere !== 'undefined' ? startHere : null }) %>
-      <%- include('partials/mcp-business-band') %>
-
-      <% if (typeof featuredPromo !== 'undefined' && featuredPromo && featuredPromo.slug !== 'influzer-mcp-discovery') { %>
-        <aside class="dir-featured" aria-label="Featured server">
-          <div class="dir-featured__icon" aria-hidden="true"><%= (featuredPromo.provider || 'W').charAt(0) %></div>
-          <div class="dir-featured__body">
-            <div class="dir-featured__name-row">
-              <span class="dir-featured__name"><%= featuredPromo.provider %></span>
-              <span class="dir-featured__badge">FEATURED</span>
-            </div>
-            <p class="dir-featured__desc"><%= featuredPromo.blurb %></p>
-          </div>
-          <a class="dir-featured__cta" href="<%= featuredPromo.url %>"<%= featuredPromo.external ? ' target="_blank" rel="noopener noreferrer sponsored"' : '' %>><%= featuredPromo.cta %> →</a>
-        </aside>
-      <% } %>
-
-      <div class="dir-controls">
-        <%- include('partials/mcp-dir-tabs', { activeTab: catalogScope === 'all' ? 'all' : 'top' }) %>
-        <div class="dir-search">
-          <span class="dir-search__glyph" aria-hidden="true">⌕</span>
-          <input type="search" id="mcpSearch" placeholder="Search servers or tools…" aria-label="Search MCP servers" autocomplete="off" />
-        </div>
-        <% if (typeof listOrderNote !== 'undefined' && listOrderNote) { %>
-          <p class="dir-order" id="mcpListOrder"><%= listOrderNote %></p>
-        <% } %>
-        <div class="dir-sort">
-          <label class="visually-hidden" for="mcpSort" style="position:absolute;left:-9999px;">Sort</label>
-          <select id="mcpSort">
-            <option value="stars">Most popular</option>
-            <option value="views">Most viewed</option>
-            <option value="verified">Recently verified</option>
-            <option value="latency">Fastest response</option>
-            <option value="added">Recently added</option>
-            <option value="grade">Verification grade</option>
-            <option value="quality">Best listing quality</option>
-            <option value="name">Name A–Z</option>
-            <option value="tools">Most tools</option>
-            <option value="official">Official first</option>
-          </select>
-        </div>
-        <p class="dir-order" id="mcpSortCaption" data-captions="<%= JSON.stringify(typeof sortCaptions !== 'undefined' && sortCaptions ? sortCaptions : {}) %>"></p>
-      </div>
-
-      <div class="dir-filter-row">
-        <label>Handshake
-          <select id="mcpStatus">
-            <option value="">Any status</option>
-            <option value="live_ok">Live OK</option>
-            <option value="auth_required">Auth required</option>
-            <option value="unreachable">Unreachable</option>
-            <option value="not_probed">Not probed</option>
-            <option value="local_unprobed">Local only</option>
-          </select>
-        </label>
-        <label>Verified
-          <select id="mcpVerified">
-            <option value="">Any time</option>
-            <option value="7">Last 7 days</option>
-            <option value="30">Last 30 days</option>
-          </select>
-        </label>
-        <label>Auth required
-          <select id="mcpAuth">
-            <option value="">Any</option>
-            <option value="yes">Yes</option>
-            <option value="no">No</option>
-          </select>
-        </label>
-        <label>Transport
-          <select id="mcpTransport">
-            <option value="">Any</option>
-            <option value="remote">Remote</option>
-            <option value="local">Local</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="dir-pills" id="mcpFilters" role="group" aria-label="Filter by category"></div>
-      <div class="dir-quality-row">
-        <span class="dir-quality-row__label">Quality</span>
-        <div class="dir-pills dir-pills--quality" id="mcpQualityFilters" role="group" aria-label="Filter by listing quality"></div>
-      </div>
-      <p class="dir-quality-note">Honest labels from catalog + live handshake — not a safe-to-install badge.</p>
-
-      <% if (catalogScope === 'all') { %>
-        <label class="dir-tools-only">
-          <input type="checkbox" id="mcpToolsOnly" <%= defaultToolsOnly !== false ? 'checked' : '' %> />
-          Only show servers with at least one indexed tool<% if (heroStats && heroStats.copy && heroStats.copy.withTools != null && heroStats.copy.listed != null) { %> (<%= heroStats.copy.withTools %> of <%= heroStats.copy.listed %>)<% } %>
-        </label>
-      <% } %>
-
-      <div class="dir-meta">
-        <p class="dir-meta__count" id="mcpCount" aria-live="polite"></p>
-        <button type="button" id="mcpClear" hidden>Clear filters</button>
-      </div>
-
-      <% if (typeof inlineCatalogJson !== 'undefined' && inlineCatalogJson) { %>
-        <script nonce="<%= cspNonce %>" id="mcpCatalogData" type="application/json"><%- inlineCatalogJson %></script>
-      <% } %>
-
-      <p class="dir-loading" id="mcpLoading"<%= (typeof previewServers !== 'undefined' && previewServers && previewServers.length) || (typeof inlineCatalogJson !== 'undefined' && inlineCatalogJson) ? ' hidden' : '' %>>Loading MCP server catalog…</p>
-
+    <main id="main">
       <div
-        class="dir-grid"
-        id="mcpGrid"
+        class="dir-page<%= isSearching ? ' is-searching' : '' %>"
+        id="mcpDirectory"
         data-scope="<%= catalogScope %>"
-        data-tools-only="<%= defaultToolsOnly !== false ? '1' : '0' %>"
-        data-preferred-cats="Dev Tools|Search & Web|Communication|Databases|Data & Analytics"
-        hidden
-      ></div>
+      >
+        <form class="dir-finder" id="mcpSearchForm" action="<%= catalogScope === 'top' ? '/mcp' : '/mcp/all' %>" method="get" role="search">
+          <div class="dir-finder__inner">
+            <% if (dirState.category !== 'All') { %><input type="hidden" name="category" value="<%= dirState.category %>" /><% } %>
+            <h1 class="dir-finder__title">Find an MCP server</h1>
+            <div class="dir-finder__box">
+              <svg class="dir-finder__glyph" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6" /><path d="m13.5 13.5 4 4" /></svg>
+              <input type="search" id="mcpSearch" name="q" value="<%= dirState.q %>" placeholder="Name, tool or task" aria-label="Search all MCP servers" aria-controls="mcpResults" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" enterkeyhint="search" />
+              <kbd class="dir-finder__key" aria-hidden="true">/</kbd>
+              <button type="submit">Search</button>
+            </div>
+            <p class="dir-finder__try">
+              <% if (heroStats && heroStats.copy && heroStats.copy.listed != null) { %>Searches all <%= heroStats.copy.listed %> servers. <% } %>Try
+              <% ['postgres', 'browser automation', 'send email', 'google drive', 'stripe'].forEach(function (example, i) { %><%= i ? ', ' : '' %><a href="/mcp?q=<%= encodeURIComponent(example) %>"><%= example %></a><% }); %>
+            </p>
+          </div>
+        </form>
 
-      <button type="button" class="dir-load-more" id="mcpLoadMore" hidden>Show more servers</button>
+        <div class="dir-shell">
+          <% if (hasPaidSponsor) { %>
+            <div class="dir-browse-only"><%- include('partials/mcp-sponsor-rail', { compact: true }) %></div>
+          <% } %>
 
-      <div class="dir-empty" id="mcpEmpty" hidden>
-        <p data-empty-tip>No servers match these filters.</p>
-        <p data-empty-hint>Clear a filter, or submit the server if it should be listed.</p>
-        <p class="dir-empty__submit"><a href="/mcp/submit">Submit an MCP server</a></p>
-        <p class="dir-empty__submit"><a id="mcpEmptyBrowse" href="/mcp/all"<%= catalogScope === 'top' ? '' : ' hidden' %>>Search the full directory</a></p>
-        <button type="button" id="mcpClearEmpty" style="margin-top:12px;background:none;border:none;color:var(--hp-link);font-family:var(--hp-font);font-weight:600;cursor:pointer;">Clear filters</button>
-      </div>
+          <section class="dir-results" aria-labelledby="mcpResultsTitle">
+            <div class="dir-results__head">
+              <div>
+                <h2 class="dir-results__title" id="mcpResultsTitle"><%= directoryText.title %></h2>
+                <p class="dir-results__note" id="mcpResultsNote"<%= directoryText.note ? '' : ' hidden' %>><%= directoryText.note %></p>
+              </div>
+              <div class="dir-tools">
+                <nav class="dir-scope" aria-label="Which servers to list">
+                  <a href="/mcp"<%- catalogScope === 'top' ? ' aria-current="page"' : '' %>>Top 100</a>
+                  <a href="/mcp/all"<%- catalogScope === 'all' ? ' aria-current="page"' : '' %>>All servers</a>
+                </nav>
+                <details class="dir-filters" id="mcpFilterPanel">
+                  <summary>Filters <span class="dir-filters__count" id="mcpFilterCount"<%= directoryFilterCount ? '' : ' hidden' %>><%= directoryFilterCount || '' %></span></summary>
+                  <div class="dir-filters__panel">
+                    <% [
+                      { id: 'mcpTransport', name: 'transport', label: 'Runs', value: dirState.transport, options: [['', 'Anywhere'], ['remote', 'Remote (connect by URL)'], ['local', 'Local (install it)']] },
+                      { id: 'mcpAuth', name: 'auth', label: 'Sign-in', value: dirState.auth, options: [['', 'Any'], ['no', 'Not known to need one'], ['yes', 'Required']] },
+                      { id: 'mcpStatus', name: 'status', label: 'Last check', value: dirState.status, options: [['', 'Any result'], ['live_ok', 'Responding'], ['auth_required', 'Asked for sign-in'], ['unreachable', 'Not responding'], ['not_probed', 'Not checked yet'], ['local_unprobed', 'Local, cannot be checked']] },
+                      { id: 'mcpVerified', name: 'verified', label: 'Checked', value: dirState.verified, options: [['', 'Any time'], ['7', 'Last 7 days'], ['30', 'Last 30 days']] },
+                      { id: 'mcpQuality', name: 'quality', label: 'Listing detail', value: dirState.quality, options: [['all', 'Any'], ['indexed', 'Has a tool list'], ['ready', 'Ready surface'], ['probed', 'Live probed'], ['auth_required', 'Auth required'], ['thin', 'Thin listing'], ['unverified', 'Unverified']] },
+                    ].forEach(function (field) { %>
+                      <label for="<%= field.id %>"><%= field.label %>
+                        <select id="<%= field.id %>" name="<%= field.name %>" form="mcpSearchForm">
+                          <% field.options.forEach(function (o) { %><option value="<%= o[0] %>"<%= o[0] === field.value ? ' selected' : '' %>><%= o[1] %></option><% }); %>
+                        </select>
+                      </label>
+                    <% }); %>
+                    <p>A successful check is not a safety review.</p>
+                    <noscript><button type="submit" form="mcpSearchForm">Apply</button></noscript>
+                  </div>
+                </details>
+                <label class="dir-sort" for="mcpSort"><span>Sort</span>
+                  <%# Without a search, sending the current order would override "Best match" for the next search. %><select id="mcpSort"<%= isSearching ? ' name=sort' : '' %> form="mcpSearchForm">
+                    <% [
+                      ['relevance', 'Best match'],
+                      ['stars', 'Most popular'],
+                      ['views', 'Most viewed'],
+                      ['verified', 'Recently checked'],
+                      ['latency', 'Fastest response'],
+                      ['added', 'Recently updated'],
+                      ['grade', 'Verification grade'],
+                      ['quality', 'Listing quality'],
+                      ['name', 'Name A–Z'],
+                      ['tools', 'Most tools'],
+                      ['official', 'Official first'],
+                    ].forEach(function (o) { %><option value="<%= o[0] %>"<%= o[0] === dirState.sort ? ' selected' : '' %><%= o[0] === 'relevance' && !isSearching ? ' hidden disabled' : '' %>><%= o[1] %></option><% }); %>
+                  </select>
+                </label>
+              </div>
+            </div>
 
-      <div class="dir-bottom">
-        <% if (catalogScope === 'top') { %>
-          <a class="dir-bottom__cta" href="/mcp/all">Browse all<% if (heroStats && heroStats.copy && heroStats.copy.listed != null) { %> <%= heroStats.copy.listed %><% } %> servers →</a>
-        <% } else { %>
-          <a class="dir-bottom__cta" href="/mcp">← Back to Top 100</a>
-        <% } %>
-        <% if (heroStats && heroStats.copy && heroStats.copy.updated) { %>
-          <p class="dir-bottom__note"><%= heroStats.copy.captions.catalogUpdated %> <%= heroStats.copy.updated %> · tool indexes re-validated daily</p>
-        <% } %>
-      </div>
+            <nav class="dir-pills" id="mcpFilters" aria-label="Category"><%- directoryPillsHtml %></nav>
 
-      <p style="margin-top:18px;font-size:13px;color:var(--hp-muted2);">
-        Know a server we should list?
-        <a href="/mcp/submit">Submit an MCP server</a>
-        · <a href="/mcp/browse">All listings</a>
-        · <a href="/mcp/business">Business Top 100</a>
-        · <a href="/mcp/allowlist">Allowlist packs</a>
-        · <a href="/mcp/topics">Topic guides</a>
-        · <a href="/mcp/discovery/setup">Our MCP</a>
-        · <a href="/mcp/scoreboard">Handshake scoreboard</a>
-        · <a href="/modelspend">ModelSpend</a>
-        · <a href="/mcp/badge">README badge</a>
-        · <a href="/mcp/probe">Handshake probe</a>
-        · <a href="/mcp/influzer-mcp-discovery#install">Install snippets</a>
-        · <a href="/mcp/discovery/skill">Agent skill</a>
-      </p>
+            <p class="visually-hidden" id="mcpAnnounce" role="status"></p>
+            <p class="dir-error" id="mcpError" role="alert" hidden>The search did not load. <button type="button" id="mcpRetry">Try again</button></p>
+
+            <ul class="dir-list" id="mcpResults"><%- directoryRowsHtml %></ul>
+
+            <a class="dir-load-more" id="mcpLoadMore" href="<%= directoryMoreHref %>" data-shown="<%= directoryShown %>"<%= directoryShown < directory.total ? '' : ' hidden' %>>Show more servers</a>
+
+            <div class="dir-empty" id="mcpEmpty"<%= directory.total ? ' hidden' : '' %>>
+              <a class="dir-empty__primary" href="/mcp/submit">Submit an MCP server</a>
+              <a href="<%= catalogScope === 'top' ? '/mcp' : '/mcp/all' %>" id="mcpClearEmpty">Clear search and filters</a>
+            </div>
+
+            <p class="dir-results__foot">
+              <a href="<%= catalogScope === 'top' ? '/mcp' : '/mcp/all' %>" id="mcpClear"<%= typeof noindex !== 'undefined' && noindex ? '' : ' hidden' %>>Clear search and filters</a>
+              <span>Missing a server? <a href="/mcp/submit">Add it for free</a></span>
+            </p>
+          </section>
+
+          <div class="dir-browse-only dir-more">
+            <%- include('partials/mcp-start-here', { startHere: typeof startHere !== 'undefined' ? startHere : null }) %>
+            <%- include('partials/mcp-business-band') %>
+            <%- include('partials/mcp-discovery-banner', { discoveryPromo: typeof discoveryPromo !== 'undefined' ? discoveryPromo : null }) %>
+            <%- include('partials/mcp-milestone-banner') %>
+
+            <% if (typeof featuredPromo !== 'undefined' && featuredPromo && featuredPromo.slug !== 'influzer-mcp-discovery') { %>
+              <aside class="dir-featured" aria-label="Featured server">
+                <div class="dir-featured__icon" aria-hidden="true"><%= (featuredPromo.provider || 'W').charAt(0) %></div>
+                <div class="dir-featured__body">
+                  <div class="dir-featured__name-row">
+                    <span class="dir-featured__name"><%= featuredPromo.provider %></span>
+                    <span class="dir-featured__badge">FEATURED</span>
+                  </div>
+                  <p class="dir-featured__desc"><%= featuredPromo.blurb %></p>
+                </div>
+                <a class="dir-featured__cta" href="<%= featuredPromo.url %>"<%= featuredPromo.external ? ' target="_blank" rel="noopener noreferrer sponsored"' : '' %>><%= featuredPromo.cta %> →</a>
+              </aside>
+            <% } %>
+
+            <% if (!hasPaidSponsor) { %><%- include('partials/mcp-sponsor-rail', { compact: true }) %><% } %>
+            <%- include('partials/mcp-promote-pitch', { promotePitchSurface: 'mcp', promoteOffer: typeof promoteOffer !== 'undefined' ? promoteOffer : null }) %>
+          </div>
+
+          <section class="dir-about" aria-labelledby="dirAboutTitle">
+            <h2 id="dirAboutTitle">About this directory</h2>
+            <%- include('partials/mcp-dir-tabs', { activeTab: catalogScope === 'all' ? 'all' : 'top' }) %>
+            <% if (typeof listOrderNote !== 'undefined' && listOrderNote) { %>
+              <p class="dir-order" id="mcpListOrder"><%= listOrderNote %></p>
+            <% } %>
+            <p class="dir-order" id="mcpSortCaption" data-captions="<%= JSON.stringify(sortCaptions) %>"><%= sortCaptions[directory.caption_key] || '' %></p>
+            <% if (typeof heroStats !== 'undefined' && heroStats && heroStats.copy) { %>
+              <div class="dir-hero__stats" aria-label="Directory stats" data-count-sentence="<%= heroStats.copy.countSentence %>">
+                <% if (heroStats.copy.listed != null) { %>
+                  <span><b><%= heroStats.copy.listed %></b> <%= heroStats.copy.captions.serversListed %></span>
+                <% } %>
+                <% if (heroStats.copy.withTools != null) { %>
+                  <span><b><%= heroStats.copy.withTools %></b> <%= heroStats.copy.captions.serversWithIndexedTools %></span>
+                <% } %>
+                <% if (heroStats.copy.tools != null) { %>
+                  <span><b><%= heroStats.copy.tools %></b> <%= heroStats.copy.captions.toolsIndexed %></span>
+                <% } %>
+                <% if (heroStats.copy.handshake != null) { %>
+                  <span><b><%= heroStats.copy.handshake %></b> <%= heroStats.copy.captions.serversWithSuccessfulHandshakeLast7Days %></span>
+                <% } %>
+                <% if (heroStats.copy.updated) { %>
+                  <span><b><%= heroStats.copy.updated %></b> <%= heroStats.copy.captions.catalogUpdated %></span>
+                <% } %>
+              </div>
+            <% } %>
+            <p class="dir-about__links">
+              <a href="/mcp/browse">All listings</a>
+              · <a href="/mcp/discovery/setup">Our MCP</a>
+              · <a href="/modelspend">ModelSpend</a>
+              · <a href="/mcp/badge">README badge</a>
+              · <a href="/mcp/probe">Handshake probe</a>
+              · <a href="/mcp/influzer-mcp-discovery#install">Install snippets</a>
+              · <a href="/mcp/discovery/skill">Agent skill</a>
+              · <a href="/mcp/changes">Handshake changes</a>
+            </p>
+          </section>
 
       <% if (typeof seoContent !== 'undefined' && seoContent) { %>
         <div class="dir-seo">
           <%- include('partials/seo-faq-crosslinks', { seoContent: seoContent }) %>
         </div>
       <% } %>
+        </div>
+      </div>
     </main>
 
     <%- include('partials/registry-footer') %>
 
     <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
-    <script nonce="<%= cspNonce %>" src="/js/mcp-cards.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/mcp-directory-query.js?v=<%= assetVersion %>" defer></script>
+    <script nonce="<%= cspNonce %>" src="/js/mcp-cards.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/mcp-directory-page.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
   </body>

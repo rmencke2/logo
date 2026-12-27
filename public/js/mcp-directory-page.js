@@ -1,335 +1,200 @@
 /**
- * MCP directory page — search, filters, sort, pagination.
- * Filter and sort rules live in mcp-directory-query.js.
+ * MCP directory page. The server searches the full catalog and renders the first page;
+ * this keeps the results in step with the search box and filters without a reload.
  */
 (function () {
-  const PAGE_SIZE = 60;
   const queryApi = window.mcpDirectoryQuery;
-  const grid = document.getElementById('mcpGrid');
-  if (!grid || typeof window.renderRegistryDirCard !== 'function' || !queryApi) return;
+  const cards = window.mcpDirectoryCards;
+  const page = document.getElementById('mcpDirectory');
+  const form = document.getElementById('mcpSearchForm');
+  if (!page || !form || !queryApi || !cards) return;
 
-  const countEl = document.getElementById('mcpCount');
-  const emptyEl = document.getElementById('mcpEmpty');
-  const filtersEl = document.getElementById('mcpFilters');
-  const qualityFiltersEl = document.getElementById('mcpQualityFilters');
-  const clearBtn = document.getElementById('mcpClear');
-  const clearEmptyBtn = document.getElementById('mcpClearEmpty');
-  const loadingEl = document.getElementById('mcpLoading');
-  const loadMoreBtn = document.getElementById('mcpLoadMore');
-  const searchEl = document.getElementById('mcpSearch');
-  const sortEl = document.getElementById('mcpSort');
-  const sortCaptionEl = document.getElementById('mcpSortCaption');
-  const statusEl = document.getElementById('mcpStatus');
-  const verifiedEl = document.getElementById('mcpVerified');
-  const authEl = document.getElementById('mcpAuth');
-  const transportEl = document.getElementById('mcpTransport');
-  const emptyTipEl = emptyEl ? emptyEl.querySelector('[data-empty-tip]') : null;
-  const emptyHintEl = emptyEl ? emptyEl.querySelector('[data-empty-hint]') : null;
-  const emptyBrowseEl = document.getElementById('mcpEmptyBrowse');
+  const TYPING_PAUSE_MS = 160;
+  const el = function (id) { return document.getElementById(id); };
+  const searchEl = el('mcpSearch');
+  const resultsEl = el('mcpResults');
+  const titleEl = el('mcpResultsTitle');
+  const noteEl = el('mcpResultsNote');
+  const announceEl = el('mcpAnnounce');
+  const pillsEl = el('mcpFilters');
+  const moreEl = el('mcpLoadMore');
+  const emptyEl = el('mcpEmpty');
+  const clearEl = el('mcpClear');
+  const errorEl = el('mcpError');
+  const sortEl = el('mcpSort');
+  const sortCaptionEl = el('mcpSortCaption');
+  const filterCountEl = el('mcpFilterCount');
+  const filtersPanel = el('mcpFilterPanel');
+  const selects = { status: el('mcpStatus'), verified: el('mcpVerified'), auth: el('mcpAuth'), transport: el('mcpTransport'), quality: el('mcpQuality'), sort: sortEl };
+  const scope = page.dataset.scope;
+
   let sortCaptions = {};
-  if (sortCaptionEl) {
-    try {
-      sortCaptions = JSON.parse(sortCaptionEl.getAttribute('data-captions') || '{}');
-    } catch (err) {
-      sortCaptions = {};
-    }
+  try {
+    sortCaptions = JSON.parse(sortCaptionEl.getAttribute('data-captions') || '{}');
+  } catch (err) {
+    sortCaptions = {};
   }
-  const toolsOnlyToggle = document.getElementById('mcpToolsOnly');
-  const catalogScope = grid.dataset.scope || 'top';
-  const defaultToolsOnly = grid.dataset.toolsOnly !== '0';
-  const preferredCats = (grid.dataset.preferredCats || '')
-    .split('|')
-    .map(function (s) { return s.trim(); })
-    .filter(Boolean);
 
-  const QUALITY_FILTERS = [
-    { id: 'all', label: 'All quality' },
-    { id: 'ready', label: 'Ready surface' },
-    { id: 'indexed', label: 'Tools indexed' },
-    { id: 'probed', label: 'Live probed' },
-    { id: 'auth_required', label: 'Auth required' },
-    { id: 'thin', label: 'Thin listing' },
-    { id: 'unverified', label: 'Unverified' },
-  ];
-
-  const initial = queryApi.parseDirectoryQuery(
-    Object.fromEntries(new URLSearchParams(window.location.search).entries()),
-  );
-
-  let data = { categories: [], servers: [] };
-  let servers = [];
-  let categories = ['All'];
-  let visibleCount = PAGE_SIZE;
-  let query = initial.q;
-  let category = initial.category || 'All';
-  let quality = initial.quality || 'all';
-  let status = initial.status || '';
-  let verified = initial.verified || '';
-  let auth = initial.auth || '';
-  let transport = initial.transport || '';
-  let sort = initial.sort || (sortEl ? sortEl.value : 'stars');
-  let toolsOnly = catalogScope === 'top' ? true : initial.toolsOnly == null ? defaultToolsOnly : initial.toolsOnly;
-  let viewsAvailable = false;
-  let filteredList = [];
-
-  function currentFilters() {
-    return {
-      q: query,
-      category: category,
-      status: status,
-      verified: verified,
-      auth: auth,
-      transport: transport,
-      quality: quality,
-      sort: sort,
-      toolsOnly: toolsOnly,
-    };
-  }
+  let state = queryApi.parseDirectoryQuery(Object.fromEntries(new URLSearchParams(window.location.search)));
+  let shown = Number(moreEl.dataset.shown) || 0;
+  /** The query whose rows are on the page. Differs from `state` while a new one loads. */
+  let rendered = queryApi.toQueryString(state);
+  let timer = null;
+  let request = null;
 
   function syncControls() {
-    if (searchEl) searchEl.value = query;
-    if (sortEl) sortEl.value = sort;
-    if (statusEl) statusEl.value = status;
-    if (verifiedEl) verifiedEl.value = verified;
-    if (authEl) authEl.value = auth;
-    if (transportEl) transportEl.value = transport;
-    if (toolsOnlyToggle) toolsOnlyToggle.checked = toolsOnly;
-  }
-
-  function writeUrl() {
-    const qs = queryApi.toQueryString(currentFilters(), { includeTools: catalogScope === 'all' });
-    const next = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
-    const current = window.location.pathname + window.location.search + window.location.hash;
-    if (next !== current) history.replaceState(null, '', next);
-  }
-
-  function buildCategoryList() {
-    const fromData = data.categories || [];
-    const ordered = [];
-    preferredCats.forEach(function (cat) {
-      if (fromData.indexOf(cat) >= 0 && ordered.indexOf(cat) < 0) ordered.push(cat);
-    });
-    fromData.forEach(function (cat) {
-      if (ordered.indexOf(cat) < 0) ordered.push(cat);
-    });
-    categories = ['All'].concat(ordered);
-  }
-
-  function buildFilters() {
-    if (!filtersEl) return;
-    filtersEl.innerHTML = '';
-    categories.forEach(function (cat) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'dir-pill' + (cat === category ? ' is-active' : '');
-      btn.dataset.category = cat;
-      btn.textContent = cat;
-      btn.addEventListener('click', function () {
-        category = cat;
-        filtersEl.querySelectorAll('.dir-pill').forEach(function (b) {
-          b.classList.toggle('is-active', b.dataset.category === cat);
-        });
-        render(true);
-      });
-      filtersEl.appendChild(btn);
-    });
-  }
-
-  function buildQualityFilters() {
-    if (!qualityFiltersEl) return;
-    qualityFiltersEl.innerHTML = '';
-    QUALITY_FILTERS.forEach(function (item) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'dir-pill dir-pill--quality' + (item.id === quality ? ' is-active' : '');
-      btn.dataset.quality = item.id;
-      btn.textContent = item.label;
-      btn.addEventListener('click', function () {
-        quality = item.id;
-        qualityFiltersEl.querySelectorAll('.dir-pill').forEach(function (b) {
-          b.classList.toggle('is-active', b.dataset.quality === item.id);
-        });
-        render(true);
-      });
-      qualityFiltersEl.appendChild(btn);
-    });
-  }
-
-  function hasActiveFilters() {
-    return queryApi.directoryQueryIsFiltered(currentFilters()) || (catalogScope === 'all' && toolsOnly === false);
-  }
-
-  function clearFilters() {
-    const reloadTools = catalogScope === 'all' && toolsOnly === false;
-    query = '';
-    category = 'All';
-    quality = 'all';
-    status = '';
-    verified = '';
-    auth = '';
-    transport = '';
-    sort = 'stars';
-    if (catalogScope === 'all') toolsOnly = true;
-    syncControls();
-    if (filtersEl) {
-      filtersEl.querySelectorAll('.dir-pill').forEach(function (b) {
-        b.classList.toggle('is-active', b.dataset.category === 'All');
-      });
-    }
-    if (qualityFiltersEl) {
-      qualityFiltersEl.querySelectorAll('.dir-pill').forEach(function (b) {
-        b.classList.toggle('is-active', b.dataset.quality === 'all');
-      });
-    }
-    if (reloadTools) {
-      loadCatalog();
-      return;
-    }
-    render(true);
+    if (document.activeElement !== searchEl) searchEl.value = state.q;
+    Object.keys(selects).forEach(function (key) { selects[key].value = state[key]; });
+    const relevance = sortEl.querySelector('option[value="relevance"]');
+    relevance.hidden = relevance.disabled = !state.q;
   }
 
   function updateSortCaption(key) {
-    if (!sortCaptionEl) return;
-    sortCaptionEl.textContent = sortCaptions[key] || sortCaptions[sort] || sortCaptions.stars || '';
+    sortCaptionEl.textContent = sortCaptions[key] || '';
   }
 
-  function render(resetVisible) {
-    if (resetVisible) visibleCount = PAGE_SIZE;
-    const filters = currentFilters();
-    const applied = queryApi.applyDirectoryQuery(servers, filters, {
-      now: new Date(),
-      viewsAvailable: viewsAvailable,
-      toolsOnlyDefault: toolsOnly,
-    });
-    filteredList = applied.servers;
-    const list = filteredList.slice(0, visibleCount);
-    const total = filteredList.length;
+  function show(result, append) {
+    if (append) resultsEl.insertAdjacentHTML('beforeend', cards.renderResultRows(result.servers, result.highlight));
+    else resultsEl.innerHTML = cards.renderResultRows(result.servers, result.highlight);
+    shown = result.offset + result.servers.length;
 
-    updateSortCaption(applied.captionKey);
-    writeUrl();
-    if (countEl) {
-      countEl.textContent =
-        total === servers.length
-          ? total.toLocaleString('en-US') + ' servers'
-          : total.toLocaleString('en-US') + ' of ' + servers.length.toLocaleString('en-US') + ' servers';
-    }
-    if (clearBtn) clearBtn.hidden = !hasActiveFilters();
-    if (loadMoreBtn) loadMoreBtn.hidden = visibleCount >= total || !total;
-
-    if (!total) {
-      grid.innerHTML = '';
-      grid.hidden = true;
-      if (emptyEl) {
-        emptyEl.hidden = false;
-        const copy = queryApi.emptyDirectoryMessage(filters, catalogScope);
-        if (emptyTipEl) emptyTipEl.textContent = copy.message;
-        if (emptyHintEl) emptyHintEl.textContent = copy.hint;
-        if (emptyBrowseEl) {
-          const qs = queryApi.toQueryString(filters, { includeTools: true });
-          emptyBrowseEl.hidden = catalogScope !== 'top';
-          emptyBrowseEl.href = '/mcp/all' + (qs ? '?' + qs : '');
-        }
-      }
-      return;
-    }
-
-    if (emptyEl) emptyEl.hidden = true;
-    grid.hidden = false;
-    grid.innerHTML = list.map(function (s) { return window.renderRegistryDirCard(s); }).join('');
+    // Searching puts the results first: the rest of the page steps aside.
+    page.classList.toggle('is-searching', Boolean(state.q));
+    titleEl.textContent = result.title;
+    noteEl.textContent = result.note;
+    noteEl.hidden = !result.note;
+    announceEl.textContent = result.title + '. ' + result.note;
+    pillsEl.innerHTML = cards.renderCategoryPills(result, window.location.pathname);
+    moreEl.hidden = shown >= result.total;
+    emptyEl.hidden = result.total > 0;
+    clearEl.hidden = !queryApi.directoryQueryIsFiltered(state);
+    const count = queryApi.activeFilterCount(state);
+    filterCountEl.textContent = count || '';
+    filterCountEl.hidden = !count;
+    updateSortCaption(result.caption_key);
   }
 
-  function catalogUrl() {
-    let url = '/api/mcp/catalog?scope=' + encodeURIComponent(catalogScope);
-    if (catalogScope === 'all' && !toolsOnly) url += '&tools_only=0';
-    return url;
-  }
-
-  function applyCatalog(payload) {
-    data = payload || { categories: [], servers: [] };
-    servers = data.servers || [];
-    viewsAvailable = queryApi.catalogHasViews(servers);
-    buildCategoryList();
-    buildFilters();
-    buildQualityFilters();
-    if (loadingEl) loadingEl.hidden = true;
-    render(true);
-    loadViews();
-  }
-
-  function loadViews() {
-    fetch('/api/mcp/listing-views')
-      .then(function (r) { return r.json(); })
-      .then(function (payload) {
-        if (!payload || payload.available !== true || !payload.views || typeof payload.views !== 'object') return;
-        const applied = queryApi.applyViewCounts(servers, payload.views);
-        servers = applied.servers;
-        viewsAvailable = applied.viewsAvailable;
-        render(false);
+  function load(wantMore) {
+    const query = queryApi.toQueryString(state);
+    const append = wantMore === true && query === rendered;
+    clearTimeout(timer);
+    if (request) request.abort();
+    const current = (request = new AbortController());
+    const params = new URLSearchParams(query);
+    params.set('scope', scope);
+    if (append) params.set('offset', String(shown));
+    errorEl.hidden = true;
+    page.setAttribute('aria-busy', 'true');
+    return fetch('/api/mcp/directory?' + params, { signal: current.signal })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
       })
-      .catch(function () {});
-  }
-
-  function loadCatalog() {
-    const inline = document.getElementById('mcpCatalogData');
-    const skipInline = catalogScope === 'all' && !toolsOnly;
-    if (!skipInline && inline && inline.textContent.trim()) {
-      try {
-        applyCatalog(JSON.parse(inline.textContent));
-        return;
-      } catch (_) {
-        /* fall through */
-      }
-    }
-    if (loadingEl) loadingEl.hidden = false;
-    fetch(catalogUrl())
-      .then(function (r) { return r.json(); })
-      .then(applyCatalog)
-      .catch(function () {
-        if (loadingEl) {
-          loadingEl.hidden = false;
-          loadingEl.textContent = 'Could not load catalog. Refresh to try again.';
-        }
+      .then(function (result) {
+        if (current !== request) return;
+        const firstNew = resultsEl.children.length;
+        show(result, append);
+        rendered = query;
+        if (append && resultsEl.children[firstNew]) resultsEl.children[firstNew].querySelector('a').focus({ preventScroll: true });
+      })
+      .catch(function (err) {
+        if (err.name !== 'AbortError' && current === request) errorEl.hidden = false;
+      })
+      .finally(function () {
+        if (current === request) page.removeAttribute('aria-busy');
       });
   }
 
-  if (searchEl) {
-    searchEl.addEventListener('input', function (e) {
-      query = e.target.value || '';
-      render(true);
-    });
+  /** `newEntry` adds a history step, so Back undoes a filter. Typing does not add one per letter. */
+  function change(patch, newEntry) {
+    const hadQuery = Boolean(state.q);
+    const next = Object.assign({}, state, patch);
+    // The default order depends on whether there is a search.
+    if (Boolean(next.q) !== hadQuery && state.sort === queryApi.defaultSort(state.q)) next.sort = queryApi.defaultSort(next.q);
+    state = queryApi.parseDirectoryQuery(next);
+    const qs = queryApi.toQueryString(state);
+    const url = window.location.pathname + (qs ? '?' + qs : '');
+    if (url !== window.location.pathname + window.location.search) {
+      history[newEntry ? 'pushState' : 'replaceState'](null, '', url);
+    }
+    syncControls();
   }
 
-  function bindSelect(el, assign) {
-    if (!el) return;
-    el.addEventListener('change', function (e) {
-      assign(e.target.value);
-      render(true);
+  searchEl.addEventListener('input', function () {
+    if (searchEl.value.trim() === state.q) return;
+    // Starting a search is one history step, so Back returns to the list.
+    change({ q: searchEl.value }, !state.q);
+    clearTimeout(timer);
+    if (request) request.abort();
+    timer = setTimeout(load, TYPING_PAUSE_MS);
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    change({ q: searchEl.value }, false);
+    load();
+    // Closes the phone keyboard, which covers the results.
+    if (window.matchMedia('(pointer: coarse)').matches) searchEl.blur();
+  });
+
+  Object.keys(selects).forEach(function (key) {
+    selects[key].addEventListener('change', function () {
+      const patch = {};
+      patch[key] = selects[key].value;
+      change(patch, true);
+      load();
     });
-  }
+  });
 
-  bindSelect(sortEl, function (value) { sort = value; });
-  bindSelect(statusEl, function (value) { status = value; });
-  bindSelect(verifiedEl, function (value) { verified = value; });
-  bindSelect(authEl, function (value) { auth = value; });
-  bindSelect(transportEl, function (value) { transport = value; });
-
-  if (loadMoreBtn) {
-    loadMoreBtn.addEventListener('click', function () {
-      visibleCount += PAGE_SIZE;
-      render(false);
+  pillsEl.addEventListener('click', function (event) {
+    const pill = event.target.closest('[data-category]');
+    if (!pill || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const category = pill.dataset.category;
+    change({ category: category }, true);
+    load().then(function () {
+      const again = pillsEl.querySelector('[data-category="' + CSS.escape(category) + '"]');
+      if (again) again.focus({ preventScroll: true });
     });
-  }
+  });
 
-  if (clearBtn) clearBtn.addEventListener('click', clearFilters);
-  if (clearEmptyBtn) clearEmptyBtn.addEventListener('click', clearFilters);
-
-  if (toolsOnlyToggle) {
-    toolsOnlyToggle.addEventListener('change', function () {
-      toolsOnly = toolsOnlyToggle.checked;
-      loadCatalog();
-    });
+  function clearAll(event) {
+    event.preventDefault();
+    searchEl.value = '';
+    change(queryApi.parseDirectoryQuery({}), true);
+    load();
+    searchEl.focus();
   }
+  clearEl.addEventListener('click', clearAll);
+  el('mcpClearEmpty').addEventListener('click', clearAll);
+  el('mcpRetry').addEventListener('click', function () { load(); });
+  moreEl.addEventListener('click', function (event) {
+    event.preventDefault();
+    load(true);
+  });
+
+  window.addEventListener('popstate', function () {
+    state = queryApi.parseDirectoryQuery(Object.fromEntries(new URLSearchParams(window.location.search)));
+    searchEl.value = state.q;
+    syncControls();
+    load();
+  });
+
+  document.addEventListener('click', function (event) {
+    if (filtersPanel.open && !filtersPanel.contains(event.target)) filtersPanel.open = false;
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && filtersPanel.open) {
+      filtersPanel.open = false;
+      filtersPanel.querySelector('summary').focus();
+    }
+    const typing = /^(input|textarea|select)$/i.test(event.target.tagName) || event.target.isContentEditable;
+    if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      searchEl.focus();
+      searchEl.select();
+    }
+  });
 
   syncControls();
-  loadCatalog();
 })();

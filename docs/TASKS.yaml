@@ -539,3 +539,23 @@ tasks:
       Lives in integrations/check-mcp-server and is published as its own repository, because GitHub downloads
       the whole repository of an action on every run and this one is about 100 MB.
       Version 1.0.0 was published on 26 Dec 2026. The owner tried the badge pull request on GitHub and reported that it worked.
+
+  - id: MCP-DIRECTORY-SEARCH
+    title: Search on /mcp covers the full catalog and shows results first
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - A search on /mcp or the homepage finds a listing outside the Top 100
+      - Results are the first thing under the search box, on a phone too
+      - Filters that leave nothing in the Top 100 widen to the full catalog, and the page says so
+      - The page no longer embeds the catalog (/mcp/all was 38 MB)
+      - Payment is not an input to the ranking
+    evidence:
+      - scripts/test-mcp-directory-search.js
+      - scripts/test-mcp-directory-query.js
+    blockers: []
+    notes: >
+      Search runs in services/mcpSearchService.js behind GET /api/mcp/directory. /api/mcp/search, /api/mcp/catalog
+      and the MCP tools are unchanged. Paid placements stay above the list while browsing and are hidden during a search.
+      Rollback: revert the commit. No data or schema changes.
