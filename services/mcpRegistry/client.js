@@ -92,4 +92,4 @@ function createRegistryClient({ config = defaults, fetchImpl = fetch, sleep = wa
   return { fetchPage, sleep };
 }
 
-module.exports = { createRegistryClient, RegistryError, retryAfterMs };
+module.exports = { createRegistryClient, RegistryError, retryAfterMs, readBody, USER_AGENT };

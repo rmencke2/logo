@@ -10,7 +10,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## MCP directory
 
-27 Dec 2026: the Official MCP Registry mirror (task `MCP-REGISTRY-SYNC`, `docs/decisions/0015-mirror-the-official-mcp-registry.md`) waits for the owner's review on `feat/mcp-registry-sync`. It is not deployed. Next: trust checks, after approval.
+27 Dec 2026: the Official MCP Registry mirror (task `MCP-REGISTRY-SYNC`, `docs/decisions/0015-mirror-the-official-mcp-registry.md`) waits for the owner's review on `feat/mcp-registry-sync`. It is not deployed. The trust checks (`MCP-TRUST-CHECKS`, `docs/decisions/0016-trust-tiers-for-mcp-listings.md`) are on the same branch, and the site does not use them yet. Next: show them in the pages and the API, after approval.
 
 ## Current branch
 

@@ -11,22 +11,12 @@
 const crypto = require('crypto');
 const zlib = require('zlib');
 const defaults = require('../../config/mcp-registry-sync');
+const { takeLock, keepLock, releaseLock } = require('./lock');
 const { createRegistryClient } = require('./client');
 const { normalizeRow } = require('./normalize');
 
 const COUNTS = ['inserted', 'updated', 'deprecated', 'deleted', 'skipped', 'failed'];
 const MAX_ROW_ERRORS = 20;
-
-async function takeLock(db, holder, lockMs, now) {
-  await db.run('DELETE FROM sync_lock WHERE name = ? AND expires_at <= ?', ['registry', now]);
-  const { changes } = await db.run('INSERT OR IGNORE INTO sync_lock (name, holder, expires_at) VALUES (?, ?, ?)', ['registry', holder, now + lockMs]);
-  if (!changes) throw new Error('Another registry sync is running');
-}
-
-async function keepLock(db, holder, lockMs, now) {
-  const { changes } = await db.run('UPDATE sync_lock SET expires_at = ? WHERE name = ? AND holder = ?', [now + lockMs, 'registry', holder]);
-  if (!changes) throw new Error('Lost the sync lock to another run');
-}
 
 async function saveRow(db, row, previous, at) {
   const changed = !previous || previous.payload_hash !== row.payloadHash
@@ -84,7 +74,7 @@ async function savePage(db, run, page, { at, holder, lockMs, now }) {
     }
   }
   await db.transaction(async () => {
-    await keepLock(db, holder, lockMs, now);
+    await keepLock(db, 'registry', holder, lockMs, now);
     const names = [...rows.keys()];
     const marks = names.map(() => '?').join(',');
     const known = new Map((await db.all(
@@ -191,7 +181,7 @@ async function readPage(client, filters, cursor) {
  */
 async function syncRegistry(db, { mode = 'auto', maxPages = Infinity, config = defaults, client = createRegistryClient({ config }), now = Date.now, log = () => {} } = {}) {
   const holder = crypto.randomUUID();
-  await takeLock(db, holder, config.lockMs, now());
+  await takeLock(db, 'registry', holder, config.lockMs, now());
   let run = null;
   try {
     run = await chooseRun(db, mode, config, now(), log);
@@ -214,7 +204,7 @@ async function syncRegistry(db, { mode = 'auto', maxPages = Infinity, config = d
     const at = new Date(now()).toISOString();
     if (finished) {
       await db.transaction(async () => {
-        await keepLock(db, holder, config.lockMs, now());
+        await keepLock(db, 'registry', holder, config.lockMs, now());
         if (run.mode === 'backfill') await markMissing(db, run, config, at);
         await db.run("UPDATE sync_runs SET status = 'completed', cursor = NULL, finished_at = ?, updated_at = ? WHERE id = ?", [at, at, run.id]);
       });
@@ -233,7 +223,7 @@ async function syncRegistry(db, { mode = 'auto', maxPages = Infinity, config = d
     }
     throw err;
   } finally {
-    await db.run('DELETE FROM sync_lock WHERE name = ? AND holder = ?', ['registry', holder]).catch(() => {});
+    await releaseLock(db, 'registry', holder).catch(() => {});
   }
 }
 

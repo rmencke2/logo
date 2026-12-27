@@ -43,6 +43,11 @@ Proposed, not created: versioned intelligence claims with extraction method, ver
 - `sync_runs`, `sync_lock` — filters, cursor and counts of each run; one run at a time.
 - `match_reviews` — listings whose registry record a person must choose.
 
+Trust checks (`mcp_intel_002_trust.sql`, `docs/decisions/0016-trust-tiers-for-mcp-listings.md`) are in the same file:
+
+- `signals` — the last result per address, package version, repository or advisory, and when to check again.
+- `trust_verdicts` — tier, reasons, flags and facts per listing. `trust_events` — changes of tier or flags.
+
 ## Target entities still outside the first public product
 
 Map the spec onto this store. Do not introduce a second database for product or customer data. The one exception is the rebuildable copy of the Official MCP Registry (see below). The rows below remain the product mapping. Some commercial tables already exist behind the flag. Do not recreate them.

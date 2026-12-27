@@ -564,3 +564,26 @@ tasks:
       Five other tests fail here and on main alike: handshake-diff, listing-copy, probe, scoreboard, warm-probe.
       Not deployed and not scheduled. Trust checks, new listings and changes to the pages and the API
       are later phases. Each needs the owner's go-ahead, and so does the first run on the server.
+  - id: MCP-TRUST-CHECKS
+    title: Check what an MCP listing depends on and give it a tier with reasons
+    depends_on: [MCP-REGISTRY-SYNC]
+    owner: lead
+    status: review
+    acceptance:
+      - Every tier and flag comes from config/mcp-trust-rules.js and shows its reasons
+      - Missing or old data never counts as passed, and is never presented as a finding
+      - A fault on our side or a refusal by a service keeps the old result
+      - The endpoint check connects only to the address it verified as public
+      - A publisher cannot become the vendor by writing down the vendor's name, address or repository
+      - No listing, page or API answer changes
+    evidence:
+      - scripts/test-mcp-trust-verdict.js
+      - scripts/test-mcp-trust-checks.js
+      - docs/decisions/0016-trust-tiers-for-mcp-listings.md
+    blockers: []
+    notes: >
+      Checked on 27 Dec 2026 with Node 22.24: all 56 checks of verify-native.sh pass, also with
+      MCP_STRICT_OFFICIAL=1. Live sample: 300 packages, 300 vulnerability checks and 10 repositories.
+      The endpoint check ran only against a local TLS server, because this sandbox has no DNS.
+      A separate review agent did two rounds; its main findings are fixed with tests; the owner has not reviewed yet.
+      Not deployed and not scheduled. Showing tiers on the site is the next phase and needs the owner's go-ahead.

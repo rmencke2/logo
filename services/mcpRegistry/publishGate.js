@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * Which registry servers may become new listings. This phase only reports: nothing calls it
- * to publish, and no server passes before its address or package has been checked.
+ * Which registry servers may become new listings. It only decides for the report: nothing publishes
+ * yet, and no server passes before its address or package has been checked (services/mcpTrust).
  */
 
 const { publish } = require('../../config/mcp-registry-sync');

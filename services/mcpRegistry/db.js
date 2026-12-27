@@ -8,7 +8,7 @@ const sqlite3 = require('sqlite3');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DEFAULT_PATH = path.join(ROOT, 'data', 'mcp_intel.db');
-const MIGRATIONS = ['mcp_intel_001_registry'];
+const MIGRATIONS = ['mcp_intel_001_registry', 'mcp_intel_002_trust'];
 
 function intelDbPath() {
   return process.env.MCP_INTEL_DB_PATH || DEFAULT_PATH;
