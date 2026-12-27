@@ -14,7 +14,10 @@ You do not install servers, and you do not call a listing safe.
 
 ## Connect once
 
-The human adds one custom connector:
+The fastest way is the Claude directory. The human opens the listing and adds it:
+https://claude.ai/plugins/id/plugin_01UDJbMuGNwgNu8VeCmspC1R?via=directory
+
+Or they add one custom connector:
 
 1. Claude → Settings → Connectors → Add → Custom → Web
 2. Name: `Influzer Discovery`

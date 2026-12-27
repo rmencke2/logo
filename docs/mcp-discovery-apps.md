@@ -1,7 +1,9 @@
 # Influzer MCP Discovery — MCP Apps workbench
 
 Remote endpoint: `https://www.influzer.ai/mcp/discovery`  
-Setup: https://www.influzer.ai/mcp/discovery/setup
+Setup: https://www.influzer.ai/mcp/discovery/setup  
+ChatGPT listing: https://chatgpt.com/plugins/plugin_asdk_app_6b1d8d0de6e081918352b2ac568f19a0  
+Claude listing: https://claude.ai/plugins/id/plugin_01UDJbMuGNwgNu8VeCmspC1R?via=directory
 
 ## What it does
 

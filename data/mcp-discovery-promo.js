@@ -7,6 +7,17 @@ const MCP_DISCOVERY_PAGE = 'https://www.influzer.ai/mcp/influzer-mcp-discovery';
 const MCP_DISCOVERY_SETUP = 'https://www.influzer.ai/mcp/discovery/setup';
 const MCP_DISCOVERY_STARTERS = 'https://www.influzer.ai/mcp/discovery/starters';
 
+/** Public directory listings. One click from here to a working connection. */
+const CHATGPT_LISTING_URL =
+  'https://chatgpt.com/plugins/plugin_asdk_app_6b1d8d0de6e081918352b2ac568f19a0';
+const CLAUDE_LISTING_URL =
+  'https://claude.ai/plugins/id/plugin_01UDJbMuGNwgNu8VeCmspC1R?via=directory';
+
+const DIRECTORY_INSTALLS = [
+  { id: 'chatgpt', label: 'Add to ChatGPT', url: CHATGPT_LISTING_URL },
+  { id: 'claude', label: 'Add to Claude', url: CLAUDE_LISTING_URL },
+];
+
 const CURSOR_CONFIG = {
   mcpServers: {
     'influzer-discovery': {
@@ -40,27 +51,28 @@ function listedPhrase(explicit) {
 function getDiscoveryPromo(options = {}) {
   const countPhrase = listedPhrase(options.serverCount);
   const ref = options.ref ? `?ref=${encodeURIComponent(options.ref)}` : '';
-  const setupUrl = `${MCP_DISCOVERY_SETUP}${ref}${ref ? '&' : '?'}client=claude`;
+  const setupUrl = `${MCP_DISCOVERY_SETUP}${ref}${ref ? '&' : '?'}client=cursor`;
   return {
     slug: 'influzer-mcp-discovery',
     endpoint: MCP_DISCOVERY_ENDPOINT,
     pageUrl: MCP_DISCOVERY_PAGE,
+    installs: DIRECTORY_INSTALLS,
     setupUrl,
     setupUrlBase: `${MCP_DISCOVERY_SETUP}${ref}`,
     startersUrl: `${MCP_DISCOVERY_STARTERS}${ref}`,
     provider: 'Influzer.ai',
-    statusLine: 'Live in the Claude directory',
-    eyebrow: 'Live in Claude directory · Read-only · No auth',
-    headline: 'An MCP server for MCP servers',
+    statusLine: 'Now in ChatGPT and Claude',
+    eyebrow: 'Now in ChatGPT and Claude · Read-only · No auth',
+    headline: 'Find MCP servers from inside ChatGPT or Claude',
     blurb: countPhrase
-      ? `Now in the Claude directory. Search ${countPhrase} by capability, compare options, and copy install snippets from chat — not a SAFE badge.`
-      : 'Now in the Claude directory. Search the Influzer catalog by capability, compare options, and copy install snippets from chat — not a SAFE badge.',
-    cta: 'Connect in Claude',
-    promoCta: 'Connect in Claude',
+      ? `Ask ChatGPT or Claude for the MCP server you need. Search ${countPhrase} by capability, compare options, and copy install snippets from chat — not a SAFE badge.`
+      : 'Ask ChatGPT or Claude for the MCP server you need. Search the Influzer catalog by capability, compare options, and copy install snippets from chat — not a SAFE badge.',
+    cta: 'Cursor and Claude Code setup',
+    promoCta: 'Cursor and Claude Code setup',
     secondaryCta: 'View listing',
     promoBlurb: countPhrase
-      ? `An MCP server for MCP servers — live in the Claude directory. Search ${countPhrase} by capability without leaving chat. Read-only, no auth.`
-      : 'An MCP server for MCP servers — live in the Claude directory. Search the Influzer catalog by capability without leaving chat. Read-only, no auth.',
+      ? `Ask ChatGPT or Claude for the MCP server you need. Search ${countPhrase} by capability without leaving chat. Read-only, no auth.`
+      : 'Ask ChatGPT or Claude for the MCP server you need. Search the Influzer catalog by capability without leaving chat. Read-only, no auth.',
     directoryHref: MCP_DISCOVERY_PAGE,
     featured: true,
     tools: [
@@ -81,6 +93,7 @@ function getDiscoverySetupGuide() {
     endpoint: MCP_DISCOVERY_ENDPOINT,
     pageUrl: MCP_DISCOVERY_PAGE,
     startersUrl: MCP_DISCOVERY_STARTERS,
+    installs: DIRECTORY_INSTALLS,
     cursorConfigJson: JSON.stringify(CURSOR_CONFIG, null, 2),
     claudeCodeCommand: CLAUDE_CODE_COMMAND,
     clients: [
@@ -89,10 +102,16 @@ function getDiscoverySetupGuide() {
         tab: 'Claude',
         name: 'Claude (Desktop, web, mobile)',
         summary:
-          'Live in the Claude directory. Search “Influzer MCP Discovery” under Connectors / Directory, or add the URL as a custom Web connector.',
+          'Live in the Claude directory. Open the listing and add it, or add the URL as a custom Web connector.',
+        installUrl: CLAUDE_LISTING_URL,
+        installLabel: 'Add to Claude',
         steps: [
-          'In Claude, open Connectors / Directory and search “Influzer MCP Discovery” (fastest path).',
-          'Or: Settings → Connectors → Add connector → Custom → Web (claude.ai/customize/connectors).',
+          'Open the listing with the button above. Claude asks you to sign in first.',
+          'Add Influzer MCP Discovery from the listing.',
+          'Start a new chat and ask for the kind of server you need.',
+        ],
+        manualSteps: [
+          'Settings → Connectors → Add connector → Custom → Web (claude.ai/customize/connectors).',
           'Name it “Influzer MCP Discovery”.',
           'URL: https://www.influzer.ai/mcp/discovery',
           'Leave OAuth blank — this server is read-only and needs no auth.',
@@ -107,8 +126,14 @@ function getDiscoverySetupGuide() {
         tab: 'ChatGPT',
         name: 'ChatGPT',
         summary:
-          'OpenAI directory listing is in review. Until it ships, enable Developer Mode and add our /mcp/discovery URL as a custom connector.',
+          'Live in the ChatGPT plugin directory as “Influzer Discovery”. No Developer mode needed.',
+        installUrl: CHATGPT_LISTING_URL,
+        installLabel: 'Add to ChatGPT',
         steps: [
+          'Open the listing with the button above and choose Connect. ChatGPT asks you to sign in first.',
+          'Start a new chat and ask for the kind of server you need.',
+        ],
+        manualSteps: [
           'Settings → Apps & Connectors → Advanced → enable Developer mode (beta).',
           'Connectors → Create (custom connector).',
           'Name: Influzer MCP Discovery · Description: Search the Influzer MCP directory by capability.',
@@ -116,8 +141,9 @@ function getDiscoverySetupGuide() {
           'Authentication: None — our server is public read-only.',
           'Create, approve access, then enable it per chat via + → More → Developer mode.',
         ],
-        note: 'ChatGPT directory submission is in review — not published yet. The public HTTPS endpoint already works via Developer Mode. Localhost will not work.',
+        note: 'If the plugin directory is not available on your account, use the Developer mode steps. ChatGPT needs a public HTTPS URL. Localhost will not work.',
         docsUrl: 'https://platform.openai.com/docs/mcp',
+        highlight: true,
       },
       {
         id: 'cursor',
@@ -244,6 +270,8 @@ module.exports = {
   MCP_DISCOVERY_PAGE,
   MCP_DISCOVERY_SETUP,
   MCP_DISCOVERY_STARTERS,
+  CHATGPT_LISTING_URL,
+  CLAUDE_LISTING_URL,
   getDiscoveryPromo,
   getDiscoverySetupGuide,
   getDiscoveryStarterKits,

@@ -5,16 +5,17 @@
 <% const dp = typeof discoveryPromo !== 'undefined' ? discoveryPromo : null; %>
 <% if (dp) { %>
   <aside class="discovery-banner" aria-label="Influzer MCP Discovery">
-    <p class="discovery-banner__eyebrow"><%= dp.eyebrow || 'Live in Claude directory · Read-only · No auth' %></p>
+    <p class="discovery-banner__eyebrow"><%= dp.eyebrow || 'Now in ChatGPT and Claude · Read-only · No auth' %></p>
     <h2 class="discovery-banner__title"><%= dp.headline %></h2>
     <p class="discovery-banner__text"><%= dp.blurb %></p>
+    <%- include('discovery-install-buttons', { installs: dp.installs }) %>
     <div class="discovery-banner__tools" aria-label="Available tools">
       <% (dp.tools || []).forEach(function(tool) { %>
         <span class="discovery-banner__tool"><%= tool %></span>
       <% }); %>
     </div>
     <div class="discovery-banner__actions">
-      <a class="discovery-banner__btn discovery-banner__btn--primary" href="<%= dp.setupUrl %>"><%= dp.promoCta || dp.cta || 'Connect in Claude' %></a>
+      <a class="discovery-banner__btn discovery-banner__btn--secondary" href="<%= dp.setupUrl %>"><%= dp.promoCta || dp.cta || 'Cursor and Claude Code setup' %></a>
       <a class="discovery-banner__btn discovery-banner__btn--secondary" href="<%= dp.directoryHref || dp.pageUrl %>"><%= dp.secondaryCta || 'View listing' %></a>
       <span class="discovery-banner__endpoint"><%= dp.endpoint %></span>
     </div>

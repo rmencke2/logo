@@ -30,6 +30,7 @@
     <script nonce="<%= cspNonce %>" type="application/ld+json">
       <%- JSON.stringify(jsonLd) %>
     </script>
+    <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
   </head>
   <body class="home-page">
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -80,6 +81,28 @@
     <main id="main">
     <% if (typeof businessBetaCta !== 'undefined' && businessBetaCta) { %><%- include('partials/business-assessment-cta') %><% } %>
     <div class="home-lead">
+      <section class="home-section home-discovery" id="embed" aria-labelledby="homeDiscoveryHeading">
+        <div class="home-section__head">
+          <h2 class="home-section__title" id="homeDiscoveryHeading">
+            <%= discoveryPromo && discoveryPromo.headline ? discoveryPromo.headline : 'Find MCP servers from inside ChatGPT or Claude' %>
+          </h2>
+        </div>
+        <% if (discoveryPromo && discoveryPromo.statusLine) { %>
+          <p class="home-discovery__status"><%= discoveryPromo.statusLine %></p>
+        <% } %>
+        <p class="home-section__note">
+          <%= discoveryPromo && discoveryPromo.promoBlurb ? discoveryPromo.promoBlurb : 'Now in ChatGPT and Claude. Read-only catalog search from chat — no auth.' %>
+        </p>
+        <%- include('partials/discovery-install-buttons', { installs: discoveryPromo ? discoveryPromo.installs : null }) %>
+        <p class="home-discovery__code">https://www.influzer.ai/mcp/discovery</p>
+        <p class="home-discovery__links">
+          <a class="home-discovery__cta" href="<%= discoveryPromo && discoveryPromo.setupUrl ? discoveryPromo.setupUrl : '/mcp/discovery/setup?client=cursor' %>">Cursor and Claude Code setup</a>
+          · <a href="<%= discoveryPromo && discoveryPromo.pageUrl ? discoveryPromo.pageUrl : '/mcp/influzer-mcp-discovery' %>">View listing</a>
+          · <a href="/api/v1/install/influzer-mcp-discovery">Install JSON</a>
+          · <a href="/mcp/discovery/skill">Agent skill</a>
+        </p>
+      </section>
+
       <% if (webmcpPreview && webmcpPreview.featuredSites && webmcpPreview.featuredSites.length) { %>
         <section class="home-section home-webmcp" aria-labelledby="homeWebmcpHeading">
           <div class="home-section__head">
@@ -163,27 +186,6 @@
           A handshake is a timed HTTPS request: <code>initialize</code>, then <code>tools/list</code>.
           The verification grade adds that result to indexed tools, HTTPS or local transport, and a probe timestamp inside 7 days.
           It is not a safety score. Tools are not called.
-        </p>
-      </section>
-
-      <section class="home-section home-discovery" id="embed" aria-labelledby="homeDiscoveryHeading">
-        <div class="home-section__head">
-          <h2 class="home-section__title" id="homeDiscoveryHeading">
-            <%= discoveryPromo && discoveryPromo.headline ? discoveryPromo.headline : 'An MCP server for MCP servers' %>
-          </h2>
-        </div>
-        <% if (discoveryPromo && discoveryPromo.statusLine) { %>
-          <p class="home-discovery__status"><%= discoveryPromo.statusLine %></p>
-        <% } %>
-        <p class="home-section__note">
-          <%= discoveryPromo && discoveryPromo.promoBlurb ? discoveryPromo.promoBlurb : 'Live in the Claude directory. Read-only catalog search from chat — no auth.' %>
-        </p>
-        <p class="home-discovery__code">https://www.influzer.ai/mcp/discovery</p>
-        <p class="home-discovery__links">
-          <a class="home-discovery__cta" href="<%= discoveryPromo && discoveryPromo.setupUrl ? discoveryPromo.setupUrl : '/mcp/discovery/setup?client=claude' %>">Connect in Claude</a>
-          · <a href="<%= discoveryPromo && discoveryPromo.pageUrl ? discoveryPromo.pageUrl : '/mcp/influzer-mcp-discovery' %>">View listing</a>
-          · <a href="/api/v1/install/influzer-mcp-discovery">Install JSON</a>
-          · <a href="/mcp/discovery/skill">Agent skill</a>
         </p>
       </section>
     </div>

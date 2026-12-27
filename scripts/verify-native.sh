@@ -52,6 +52,9 @@ node scripts/test-agent-readability.js
 echo "== mcp discovery relevance =="
 node scripts/test-mcp-discovery-relevance.js
 
+echo "== mcp discovery promo =="
+node scripts/test-mcp-discovery-promo.js
+
 echo "== mcp tool contract =="
 node scripts/test-mcp-tool-contract.js
 

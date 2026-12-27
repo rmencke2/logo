@@ -5,6 +5,8 @@
  * Listing pages stay HTML. The directory itself is searched through Discovery MCP.
  */
 
+const { CHATGPT_LISTING_URL, CLAUDE_LISTING_URL } = require('../data/mcp-discovery-promo');
+
 const SITE = 'https://www.influzer.ai';
 
 const HOME_SENTENCE = 'Find websites agents can actually use';
@@ -164,6 +166,8 @@ A handshake is a timed HTTPS initialize and tools/list. It is not a safety score
 - [MCP directory](${SITE}/mcp.md)
 - [WebMCP directory](${SITE}/webmcp.md)
 - [Discovery setup](${SITE}/mcp/discovery/setup)
+- [Add Discovery to ChatGPT](${CHATGPT_LISTING_URL})
+- [Add Discovery to Claude](${CLAUDE_LISTING_URL})
 - [Agent skill](${SITE}/skills/influzer-mcp/SKILL.md)
 - [Privacy](${SITE}/privacy.md)
 - [Contact](${SITE}/support.md)

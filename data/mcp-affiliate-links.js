@@ -40,7 +40,8 @@ Object.defineProperty(MCP_AFFILIATE_LINKS, 'influzer-mcp-discovery', {
       ...getDiscoveryPromo(),
       url: '/mcp/discovery/setup',
       promoHref: '/mcp/discovery/setup',
-      cta: 'Connect in Claude, ChatGPT, or Cursor →',
+      cta: 'Connect in ChatGPT, Claude, or Cursor →',
+      promoCta: 'Connect in ChatGPT, Claude, or Cursor',
     };
   },
 });
