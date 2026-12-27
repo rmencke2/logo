@@ -48,6 +48,8 @@ function buildLlmsTxt(copy = {}) {
     '',
     '## Clients',
     '- [Discovery MCP endpoint](https://www.influzer.ai/mcp/discovery) — read-only, no auth',
+    '- [Add Discovery to ChatGPT](https://www.influzer.ai/mcp/discovery/setup?client=chatgpt)',
+    '- [Add Discovery to Claude](https://www.influzer.ai/mcp/discovery/setup?client=claude)',
     '- [Discovery setup guide](https://www.influzer.ai/mcp/discovery/setup)',
     '- [Server card](https://www.influzer.ai/.well-known/mcp/server-card.json)',
     '- [Agent resource catalog](https://www.influzer.ai/.well-known/ard.json)',

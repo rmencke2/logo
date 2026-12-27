@@ -14,7 +14,10 @@ connector URL. You do not install servers, and you do not call a listing safe.
 
 ## Connect once
 
-The human turns on developer mode and adds one connector:
+The fastest way is the ChatGPT plugin directory. The human opens the listing and chooses Connect:
+https://chatgpt.com/plugins/plugin_asdk_app_6b1d8d0de6e081918352b2ac568f19a0
+
+If the directory is not available on their account, they turn on developer mode and add one connector:
 
 1. Settings → Apps & Connectors → Advanced → Developer mode ON
 2. Create custom connector

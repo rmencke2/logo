@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-    <title>Connect Influzer MCP Discovery — Claude, ChatGPT, Cursor - Influzer.ai</title>
-    <meta name="description" content="Add Influzer MCP Discovery to Claude, ChatGPT, or Cursor in minutes. Search MCP servers by tool capability from inside your AI client." />
+    <title>Connect Influzer MCP Discovery — ChatGPT, Claude, Cursor - Influzer.ai</title>
+    <meta name="description" content="Add Influzer MCP Discovery to ChatGPT or Claude from their directories, or paste one URL into Cursor. Search MCP servers by tool capability from inside your AI client." />
     <link rel="canonical" href="<%= canonicalUrl %>" />
     <%- include('partials/seo-social', {
-      ogTitle: 'Connect Influzer MCP Discovery — Claude, ChatGPT, Cursor',
-      ogDescription: 'Official read-only MCP server to search the Influzer directory from Claude, ChatGPT, or Cursor.',
+      ogTitle: 'Connect Influzer MCP Discovery — ChatGPT, Claude, Cursor',
+      ogDescription: 'Official read-only MCP server to search the Influzer directory from ChatGPT, Claude, or Cursor.',
       ogUrl: canonicalUrl,
     }) %>
     <%- include('partials/favicon-links') %>
@@ -17,6 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-setup-page.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -24,23 +25,22 @@
     <main class="setup-shell" id="main">
       <a class="setup-back" href="<%= guide.pageUrl %>">← Influzer MCP Discovery</a>
 
-      <p class="setup-eyebrow">Live in Claude directory · Remote · No auth</p>
+      <p class="setup-eyebrow">Now in ChatGPT and Claude · Remote · No auth</p>
       <h1 class="setup-title">Connect Influzer MCP Discovery</h1>
       <p class="setup-lead">
         An MCP server for MCP servers. Search the Influzer catalog by capability
-        — then compare options and copy install snippets — from Claude, Cursor, or ChatGPT.
+        — then compare options and copy install snippets — from ChatGPT, Claude, or Cursor.
         Read-only. Not a SAFE badge.
       </p>
 
-      <aside class="setup-claude-callout" aria-label="Claude directory">
-        <p class="setup-claude-callout__status">Now in the Claude directory</p>
+      <aside class="setup-claude-callout" aria-label="ChatGPT and Claude directories">
+        <p class="setup-claude-callout__status">Now in ChatGPT and Claude</p>
         <p class="setup-claude-callout__text">
-          Find <strong>Influzer MCP Discovery</strong> in Claude → Connectors / Directory,
-          or follow the Claude tab below to add the URL manually.
+          Open the listing, connect it, and ask for the server you need. No URL to paste.
         </p>
+        <%- include('partials/discovery-install-buttons', { installs: guide.installs }) %>
         <p class="setup-claude-callout__links">
-          <a href="<%= guide.pageUrl %>">View Influzer listing</a>
-          · <a href="#setup-tab-claude">Jump to Claude setup</a>
+          Using Cursor, Claude Code, or a custom connector? Copy the URL below.
         </p>
       </aside>
 
@@ -86,6 +86,9 @@
             <% } %>
           </div>
           <p class="setup-panel__intro"><%= client.summary %></p>
+          <% if (client.installUrl) { %>
+            <%- include('partials/discovery-install-buttons', { installs: [{ id: client.id, label: client.installLabel, url: client.installUrl }] }) %>
+          <% } %>
           <ol class="setup-steps">
             <% client.steps.forEach(function(step, si) { %>
               <li class="setup-step">
@@ -94,6 +97,17 @@
               </li>
             <% }); %>
           </ol>
+          <% if (client.manualSteps) { %>
+            <h3 class="setup-panel__manual">Or add the URL yourself</h3>
+            <ol class="setup-steps">
+              <% client.manualSteps.forEach(function(step, si) { %>
+                <li class="setup-step">
+                  <span class="setup-step__num" aria-hidden="true"><%= si + 1 %></span>
+                  <span><%= step %></span>
+                </li>
+              <% }); %>
+            </ol>
+          <% } %>
           <% if (codeBlock) { %>
             <p class="setup-code-label"><%= client.configLabel || 'Config' %></p>
             <pre class="setup-code"><code><%= codeBlock %></code></pre>
