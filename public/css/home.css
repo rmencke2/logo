@@ -598,6 +598,65 @@ body.registry-page.site-header-active {
   box-shadow: 0 4px 0 var(--hp-text);
 }
 
+.home-hero__search {
+  position: relative;
+}
+
+.home-hero__search-note {
+  margin: 16px 0 0;
+  font-size: 13.5px;
+  color: var(--hp-muted2);
+}
+
+.home-suggest {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 12px);
+  left: -2px;
+  right: -2px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  text-align: left;
+  background: var(--hp-card);
+  border: 1px solid var(--hp-border2);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(22, 24, 29, 0.18);
+}
+
+.home-suggest[hidden] {
+  display: none;
+}
+
+.home-suggest a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--hp-text);
+}
+
+.home-suggest a:hover,
+.home-suggest a:focus {
+  outline: none;
+  background: var(--hp-surface2);
+  color: var(--hp-text);
+}
+
+.home-suggest b {
+  display: block;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.home-suggest span {
+  display: block;
+  font-size: 13px;
+  color: var(--hp-muted2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .home-hero__search input {
   font-family: var(--hp-mono);
   font-size: 15px;
@@ -649,7 +708,8 @@ body.registry-page.site-header-active {
   padding: 0;
 }
 
-.home-hero__chip {
+.home-page .home-hero__chip {
+  display: inline-block;
   font-family: var(--hp-font);
   font-size: 12.5px;
   font-weight: 500;
@@ -1173,21 +1233,6 @@ body.registry-page.site-header-active {
   font-size: 11.5px;
   color: var(--hp-faint);
   margin-top: 3px;
-}
-
-.home-server-empty {
-  display: none;
-  text-align: center;
-  padding: 28px;
-  color: var(--hp-faint);
-  font-size: 13.5px;
-  background: var(--hp-card);
-  border: 1px dashed var(--hp-border2);
-  border-radius: 10px;
-}
-
-.home-server-empty.is-visible {
-  display: block;
 }
 
 /* Insights cards */

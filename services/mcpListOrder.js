@@ -11,6 +11,8 @@ const LIST_ORDER = {
     'Ranked by listing page views, last 7 days. Remaining rows are filled from the Top 100 in catalog order.',
   homeCatalog:
     'Ranked by Top 100 catalog order: editorial pins first, then catalog score (capped stars, official, indexed tools, listings picked by our team). Listing-page views were not available.',
+  directoryRelevance:
+    'Best match first: server name, then tool names, category and description. Top 100 and official servers rank higher among similar matches. Paying does not change rank.',
   directoryStars: 'Ranked by GitHub stars, then name.',
   directoryTools: 'Ranked by indexed tool count.',
   directoryOfficial: 'Official servers first, then name.',
@@ -28,14 +30,15 @@ const LIST_ORDER = {
     'Ranked by the catalog last_updated date, newest first. That date is not the day Influzer first saw the server.',
   directoryGrade: 'Ranked by verification grade (0–100), highest first. Not a safety score.',
   top100Membership:
-    'Top 100 membership is editorial pins first, then catalog score (capped stars, official, indexed tools, listings picked by our team, longer descriptions). Servers whose last 3 probes failed are left out. Not ordered by last handshake. Sponsored slots are the labeled row above this list.',
+    'Top 100 membership is editorial pins first, then catalog score (capped stars, official, indexed tools, listings picked by our team, longer descriptions). Servers whose last 3 probes failed are left out. Not ordered by last handshake. Sponsored slots are labeled and are never part of this list.',
   fullDirectory:
-    'This is the full catalog, not the Top 100. Sponsored slots are the labeled row above this list.',
+    'This is the full catalog, not the Top 100. Sponsored slots are labeled and are never part of this list.',
   scoreboard:
     'Organic rows follow Top 100 order: editorial pins first, then catalog score. Not ordered by last handshake. Sponsored pins sit above this table and are labeled Sponsored.',
 };
 
 const DIRECTORY_SORT_CAPTIONS = {
+  relevance: LIST_ORDER.directoryRelevance,
   stars: LIST_ORDER.directoryStars,
   popular: LIST_ORDER.directoryStars,
   tools: LIST_ORDER.directoryTools,
