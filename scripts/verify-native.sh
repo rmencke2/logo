@@ -57,6 +57,9 @@ node scripts/test-mcp-directory-query.js
 node scripts/test-mcp-directory-search.js
 node scripts/test-mcp-list-order.js
 
+echo "== mcp discovery promo =="
+node scripts/test-mcp-discovery-promo.js
+
 echo "== mcp tool contract =="
 node scripts/test-mcp-tool-contract.js
 

@@ -1,0 +1,11 @@
+<%#
+  One-click directory listings (ChatGPT, Claude).
+  Expects installs: [{ id, label, url }] from getDiscoveryPromo() or getDiscoverySetupGuide().
+%>
+<% if (typeof installs !== 'undefined' && installs && installs.length) { %>
+  <div class="discovery-install" role="group" aria-label="Add Influzer Discovery to your AI app">
+    <% installs.forEach(function(item) { %>
+      <a class="discovery-install__btn" href="<%= item.url %>" target="_blank" rel="noopener noreferrer"><%= item.label %> <span aria-hidden="true">↗</span></a>
+    <% }); %>
+  </div>
+<% } %>

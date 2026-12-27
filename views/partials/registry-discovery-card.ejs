@@ -3,14 +3,17 @@
     typeof discoveryPromo !== 'undefined' && discoveryPromo && discoveryPromo.setupUrl
       ? discoveryPromo.setupUrl
       : '/mcp/discovery/setup';
+  const discoveryInstalls =
+    typeof discoveryPromo !== 'undefined' && discoveryPromo ? discoveryPromo.installs : null;
   const discoveryBlurb =
     typeof discoveryCardBlurb !== 'undefined' && discoveryCardBlurb
       ? discoveryCardBlurb
-      : 'Our official MCP server works in Claude, Cursor & ChatGPT. No auth required.';
+      : 'Our official MCP server works in ChatGPT, Claude & Cursor. No auth required.';
 %>
 <div class="home-aside-card">
   <h3 class="home-aside-card__title">Search from inside your agent</h3>
   <p class="home-aside-card__desc"><%= discoveryBlurb %></p>
+  <%- include('discovery-install-buttons', { installs: discoveryInstalls }) %>
   <div class="home-aside-card__code">influzer.ai/mcp/discovery</div>
-  <a class="home-aside-card__btn" href="<%= discoveryHref %>">Connect in 2 minutes</a>
+  <a class="home-aside-card__btn" href="<%= discoveryHref %>">Cursor and Claude Code setup</a>
 </div>

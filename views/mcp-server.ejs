@@ -41,6 +41,7 @@
         }) %>
       </script>
     <% } %>
+    <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -513,7 +514,7 @@
           <%- include('partials/registry-newsletter', { newsletterSource: 'mcp-server-aside', newsletterId: 'newsletter' }) %>
           <%- include('partials/registry-discovery-card', {
             discoveryPromo: typeof discoveryPromo !== 'undefined' ? discoveryPromo : null,
-            discoveryCardBlurb: 'Our official MCP server finds servers like this one from inside Claude, Cursor & ChatGPT.',
+            discoveryCardBlurb: 'Our official MCP server finds servers like this one from inside ChatGPT, Claude & Cursor.',
           }) %>
         </aside>
       </main>

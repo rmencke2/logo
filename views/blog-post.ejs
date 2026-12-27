@@ -49,6 +49,7 @@
     <% if (turnstileSiteKey) { %>
       <script nonce="<%= cspNonce %>" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <% } %>
+    <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>

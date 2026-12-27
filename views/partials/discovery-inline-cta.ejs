@@ -5,11 +5,12 @@
 <% const dp = typeof discoveryPromo !== 'undefined' ? discoveryPromo : null; %>
 <% if (dp) { %>
   <aside class="discovery-inline-cta" aria-label="Influzer MCP Discovery">
-    <p class="discovery-inline-cta__eyebrow">Default discovery layer</p>
+    <p class="discovery-inline-cta__eyebrow"><%= dp.statusLine || 'Now in ChatGPT and Claude' %></p>
     <h2 class="discovery-inline-cta__title">Search MCP servers from inside your agent</h2>
     <p class="discovery-inline-cta__text"><%= dp.promoBlurb || dp.blurb %></p>
+    <%- include('discovery-install-buttons', { installs: dp.installs }) %>
     <div class="discovery-inline-cta__actions">
-      <a class="discovery-inline-cta__btn" href="<%= dp.setupUrl %>"><%= dp.promoCta || 'Connect in 2 minutes' %></a>
+      <a class="discovery-inline-cta__link" href="<%= dp.setupUrl %>"><%= dp.promoCta || 'Cursor and Claude Code setup' %></a>
       <a class="discovery-inline-cta__link" href="<%= dp.startersUrl || '/mcp/discovery/starters' %>">Starter kits</a>
       <code class="discovery-inline-cta__endpoint"><%= dp.endpoint %></code>
     </div>

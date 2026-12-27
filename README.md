@@ -28,6 +28,8 @@ npm test   # scripts/verify.sh → scripts/verify-native.sh
 
 Public endpoint: `https://www.influzer.ai/mcp/discovery` (read-only Streamable HTTP).
 
+Add it from a directory: [ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b1d8d0de6e081918352b2ac568f19a0) · [Claude](https://claude.ai/plugins/id/plugin_01UDJbMuGNwgNu8VeCmspC1R?via=directory). Other clients: [setup guide](https://www.influzer.ai/mcp/discovery/setup).
+
 Tools search / recommend / compare servers and generate install configs. On **MCP Apps** hosts (Claude / ChatGPT developer mode) they can also open an interactive workbench UI; text clients still get concise tool text. Details: [docs/mcp-discovery-apps.md](docs/mcp-discovery-apps.md).
 
 ```bash
