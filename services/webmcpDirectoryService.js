@@ -24,6 +24,7 @@ const {
 const { tryMarkdown } = require('./agentReadability');
 const { ensureMcpAppCategory } = require('./webmcp/mcpApps');
 const { applyTrust, TIER_LABELS } = require('./webmcp/webmcpScorer');
+const { liveCheckOf } = require('./webmcp/liveChecks');
 const { acceptMcpAppSubmission } = require('./webmcp/mcpAppSubmissions');
 
 const ROOT = path.join(__dirname, '..');
@@ -159,6 +160,7 @@ function siteSummary(site) {
     category_slug: site.category_slug,
     site_type: site.site_type,
     verification_status: site.verification_status,
+    live_check: liveCheckOf(site.host),
     availability_status: site.availability_status || 'active',
     favicon_url: site.favicon_url,
     tool_count: site.tool_count,
@@ -661,6 +663,7 @@ function registerWebmcpRoutes(app) {
       description: `Inspect the WebMCP tools exposed by ${site.host}, including capabilities, input schemas, implementation type, and verification status.`,
       canonicalUrl: `${SITE_BASE}/webmcp/sites/${site.host}`,
       site,
+      liveCheck: liveCheckOf(site.host),
       selectedTool: selected || null,
       related: relatedSites(site),
       scorecard: site.scorecard || null,

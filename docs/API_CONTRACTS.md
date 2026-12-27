@@ -64,6 +64,8 @@ Public, read-only, no sign-in. 300 requests per 15 minutes. See `docs/decisions/
 
 `surface_type` is `mcp_remote`, `mcp_local`, `webmcp_declarative`, `webmcp_imperative`, or null when the catalog does not say. `relationship` is `official`, `third_party` or `unknown`, always with `link_basis`. It is not the catalog's `official` field.
 
+WebMCP rows in the API above have `live_status`, `checked_at` and `last_live_at`. The sites API (`/api/webmcp/v1/sites`) has the same facts in `live_check`, with `tools_listed`, `tools_found` and `reason`. Statuses: `verified_live`, `degraded`, `not_detected`, `unreachable`, `not_checked`. They say what a page registered when we opened it, not that a tool works or is safe. See `docs/decisions/0016-webmcp-live-checks.md`.
+
 ## Rules these routes follow
 
 - One membership stores the assessment there. More than one membership requires `org_id` for that member. A body `org_id` the caller does not belong to is rejected and does not create an organization.

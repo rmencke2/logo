@@ -10,6 +10,7 @@
 const rateLimit = require('express-rate-limit');
 const { findMcpServerBySlug, getAllMcpServers } = require('./mcpDirectoryService');
 const { loadCatalog: loadWebmcpCatalog } = require('./webmcpDirectoryService');
+const { liveCheckOf } = require('./webmcp/liveChecks');
 const { hostOf, vendorDomain } = require('./vendorGraph/domain');
 const { compile, matchCapabilities } = require('./vendorGraph/capabilities');
 const store = require('./vendorGraph/store');
@@ -119,6 +120,7 @@ function presentMcp(surface) {
 function presentWebmcp(surface) {
   const site = loadWebmcpCatalog().byHost.get(surface.ref);
   if (!site) return null;
+  const live = liveCheckOf(site.host);
   const type = site.implementation === 'declarative' ? 'webmcp_declarative' : 'webmcp_imperative';
   return {
     kind: 'webmcp',
@@ -130,7 +132,9 @@ function presentWebmcp(surface) {
     recommended_when: GUIDANCE[type],
     url: site.canonical_url,
     verification_status: site.verification_status,
-    checked_at: site.last_verified_at || null,
+    live_status: live.status,
+    checked_at: live.checked_at || site.last_verified_at || null,
+    last_live_at: live.last_live_at,
     tool_count: site.tool_count || 0,
     ...link(surface),
     capabilities: capabilityList(surface),

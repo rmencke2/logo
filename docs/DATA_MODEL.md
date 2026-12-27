@@ -22,6 +22,7 @@ Directory data is JSON:
 - Claims: one JSON file per claim id, gitignored.
 - Promote requests: gitignored JSON list. Not a ledger.
 
+- WebMCP live checks: `data/webmcp-verification.json` (generated daily) has one record per host: status, dates, and counts of listed and found tools. It holds no page content.
 - Vendor graph: `data/vendor-graph.json` (generated) links listings to vendor domains and capabilities by slug or host. Hand-kept rules are in `data/vendor-overrides.json` and `data/capabilities.json`.
 
 No foreign keys tie a listing to a user except claim files that store an email and slug.

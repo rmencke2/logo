@@ -33,6 +33,8 @@
           <div class="webmcp-badges" style="margin-top:0.5rem;">
             <span class="webmcp-badge webmcp-badge--<%= site.site_type === 'demo' ? 'demo' : 'live' %>"><%= site.site_type %></span>
             <span class="webmcp-badge webmcp-badge--<%= site.verification_status === 'verified' ? 'verified' : 'unverified' %>"><%= site.verification_status === 'verified' ? (site.detection_method === 'source-inspection' ? 'Verified from source' : 'Influzer verified') : (site.verification_status === 'announced' ? 'Announced' : 'Unverified (seed import)') %></span>
+            <% const liveLabels = { verified_live: ['Tools seen', 'supported'], degraded: [liveCheck.tools_found ? 'Some tools missing' : 'Listed tools changed', 'unknown'], not_detected: ['No tools seen', 'unknown'], unreachable: ['Page unavailable', 'unsupported'] }; %>
+            <% if (liveLabels[liveCheck.status]) { %><span class="webmcp-badge webmcp-badge--<%= liveLabels[liveCheck.status][1] %>"><%= liveLabels[liveCheck.status][0] %>, <%= liveCheck.checked_at %></span><% } %>
             <span class="webmcp-badge"><%= site.category %></span>
             <span class="webmcp-badge"><%= site.tool_count %> tools</span>
             <% if (site.trust) { %><span class="webmcp-badge webmcp-badge--trust-<%= site.trust.tier %>"><%= site.trust.tier_label %> <%= site.trust.overall_score %></span><% } %>

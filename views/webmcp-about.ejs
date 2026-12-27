@@ -22,6 +22,9 @@
       <p><a href="/mcp">MCP servers</a> are durable external integrations your AI client connects to (GitHub, databases, browsers). <strong>WebMCP tools</strong> are page-scoped capabilities declared by a website itself. Influzer catalogs both — separately — so the distinction stays clear.</p>
       <h2>What “verified” means</h2>
       <p>Verified means Influzer observed the implementation (or confirmed it from a primary source). Seed imports from public directories start as <em>unverified</em> until an Influzer scan or review confirms them. Verified is not a safety endorsement.</p>
+      <h2>Live checks</h2>
+      <p>We open listed sites from time to time and note whether their tools are still there. We never run a tool. “No tools seen” can also mean that the tools appear only after you sign in or click something. A site that blocks us keeps its last result for 30 days, then shows none.</p>
+      <p>Our checker reads <code>robots.txt</code> first and calls itself <code>InfluzerWebMcpScanner</code>. To keep it out, add these two lines: <code>User-agent: InfluzerWebMcpScanner</code> and <code>Disallow: /</code>.</p>
       <h2>Answer / Act / Transact</h2>
       <p>Tool kinds are a trust taxonomy: answer (read/info), act (mutate state), transact (money or irreversible outcomes). They are classifications, not permissions.</p>
       <h2>Data sources</h2>

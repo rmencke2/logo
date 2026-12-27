@@ -579,3 +579,23 @@ tasks:
       Phase 1 of 4. Next: WebMCP verification, then the agent router, then the pages.
       Open for the owner: ask nekuda, who run webmcp.com, for permission to keep using their directory data.
       Rollback: revert the commit. No database or catalog change.
+
+  - id: WEBMCP-LIVE-CHECKS
+    title: Check that listed WebMCP sites still register their tools
+    depends_on: [VENDOR-GRAPH]
+    owner: lead
+    status: review
+    acceptance:
+      - A site is called live only after we saw at least half of the tools listed for the pages we opened
+      - robots.txt is respected on every address the page moves to, and a tool is never run
+      - A page we open cannot reach a private address or write to the repository
+      - One failed visit never marks a site unreachable
+      - The catalog, verification_status and existing URLs are unchanged
+    evidence:
+      - scripts/test-webmcp-live-checks.js
+      - scripts/test-webmcp-site-verifier-browser.js (needs Chrome, runs in GitHub Actions)
+      - docs/decisions/0016-webmcp-live-checks.md
+    blockers: []
+    notes: >
+      Phase 2 of 4. The daily job starts when this is merged to main.
+      Rollback: disable the workflow and revert the commit.
