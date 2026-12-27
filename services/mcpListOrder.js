@@ -27,6 +27,7 @@ const LIST_ORDER = {
   directoryAdded:
     'Ranked by the catalog last_updated date, newest first. That date is not the day Influzer first saw the server.',
   directoryGrade: 'Ranked by verification grade (0–100), highest first. Not a safety score.',
+  directoryTrust: 'Ranked by trust tier, then name. Caution comes last. Not a safety score.',
   top100Membership:
     'Top 100 membership is editorial pins first, then catalog score (capped stars, official, indexed tools, listings picked by our team, longer descriptions). Servers whose last 3 probes failed are left out. Not ordered by last handshake. Sponsored slots are the labeled row above this list.',
   fullDirectory:
@@ -49,6 +50,7 @@ const DIRECTORY_SORT_CAPTIONS = {
   latencyNone: LIST_ORDER.directoryLatencyNone,
   added: LIST_ORDER.directoryAdded,
   grade: LIST_ORDER.directoryGrade,
+  trust: LIST_ORDER.directoryTrust,
 };
 
 function homeListCaption(items, dynamic) {

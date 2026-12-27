@@ -201,9 +201,40 @@ async function saveVerdicts(db, verdicts, rules, at) {
   return changed;
 }
 
+/**
+ * Problems of the last days that are still open: { since, flags, tier_before }. A lower tier alone does not count.
+ * It can come from a check that we could not repeat, or from what we know about the publisher, and then the
+ * server itself did not get worse. A change of the rules starts the count again for the same reason.
+ */
+async function newProblems(db, verdicts, rules, now) {
+  const order = [...rules.tiers, rules.fallbackTier, rules.cautionTier].map((tier) => tier.id);
+  const open = new Map();
+  for (const event of await db.all('SELECT * FROM trust_events WHERE at >= ? ORDER BY id', [iso(now - rules.display.newProblemDays * DAY)])) {
+    if (event.rules_changed) { open.delete(event.slug); continue; }
+    const flags = open.get(event.slug) || new Map();
+    open.set(event.slug, flags);
+    // One problem can turn into another: "not reachable" becomes "keeps failing". Then it started with the first one.
+    const replaced = JSON.parse(event.flags_removed).map((id) => { const start = flags.get(id); flags.delete(id); return start; }).filter(Boolean);
+    const start = replaced.sort((x, y) => x.since.localeCompare(y.since))[0] || { since: event.at, tier: event.from_tier };
+    for (const id of JSON.parse(event.flags_added)) if (rules.display.newProblemFlags.includes(id)) flags.set(id, start);
+  }
+  const found = new Map();
+  for (const [slug, flags] of open) {
+    const verdict = verdicts.get(slug);
+    const ids = (verdict?.risk_flags || []).map((flag) => flag.id).filter((id) => flags.has(id));
+    if (!ids.length) continue;
+    const { since, tier } = ids.map((id) => flags.get(id)).sort((x, y) => x.since.localeCompare(y.since))[0];
+    found.set(slug, { since, flags: ids, tier_before: order.indexOf(verdict.tier) > order.indexOf(tier) ? tier : null });
+  }
+  return found;
+}
+
 /** One server per line, and replaced in one step so that a reader never sees half a file. */
-function writeSnapshot(file, verdicts, rules, at) {
-  const lines = [...verdicts].map(([slug, verdict]) => `${JSON.stringify(slug)}:${JSON.stringify(verdict)}`);
+function writeSnapshot(file, verdicts, problems, rules, at) {
+  const lines = [...verdicts].map(([slug, verdict]) => {
+    const problem = problems.get(slug);
+    return `${JSON.stringify(slug)}:${JSON.stringify(problem ? { ...verdict, new_problem: problem } : verdict)}`;
+  });
   const temporary = `${file}.${process.pid}.tmp`;
   fs.writeFileSync(temporary, `{"generated_at":${JSON.stringify(at)},"rules_version":${rules.version},"servers":{\n${lines.join(',\n')}\n}}\n`);
   fs.renameSync(temporary, file);
@@ -365,7 +396,7 @@ async function runTrust(db, {
     const at = now();
     const verdicts = new Map(subjects.map((subject) => [subject.slug, deriveVerdict(factsFor(subject, signals, { now: at, rules, dailySamples }), { now: at, rules })]));
     const changedVerdicts = await saveVerdicts(db, verdicts, rules, iso(at));
-    if (snapshotPath) writeSnapshot(snapshotPath, verdicts, rules, iso(at));
+    if (snapshotPath) writeSnapshot(snapshotPath, verdicts, await newProblems(db, verdicts, rules, at), rules, iso(at));
     return { counts, verdicts, changed: changedVerdicts, signals };
   } finally {
     await releaseLock(db, 'trust', holder).catch(() => {});

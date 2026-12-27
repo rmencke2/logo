@@ -11,6 +11,11 @@ const DAY = 24 * 60 * 60 * 1000;
 const day = (at) => String(at).slice(0, 10);
 const HEALTHY = new Set(['ok', 'auth_required']);
 
+const LICENSE = /^(\(*[\w.+-]{1,40}\)*( (AND|OR|WITH) \(*[\w.+-]{1,40}\)*){0,6}|SEE LICENSE IN [\w./-]{1,40}|(The )?(MIT|ISC|BSD|Apache|Mozilla Public)( Software)?( License)?,?( Version)?( v?\d[\d.]*)?)$/i;
+
+/** Publishers can write any sentence in this field, and AI agents read our answers. So only what looks like a license name. */
+const licenseName = (value) => (value ? (LICENSE.test(value) ? value : 'custom text') : null);
+
 /**
  * Daily checks and our own checks of one address, as one history.
  * @param {{ at: string, status: 'ok'|'auth_required'|'unreachable'|'tls_invalid' }[]} samples
@@ -75,7 +80,13 @@ function deriveVerdict(facts, { now = Date.now(), rules = defaultRules } = {}) {
   const healthFresh = Boolean(health && now - Date.parse(health.checkedAt) <= t.maxAgeDays.endpoint * DAY);
   const up = healthFresh ? HEALTHY.has(health.status) : null;
   if (up) reason('reachable', `Answered on ${day(health.checkedAt)}${health.status === 'auth_required' ? ' and asked for a login' : ''}`);
-  if (up !== null && health.days >= 2) reason('uptime', `Answered ${Math.floor(health.uptime * 100)}% of checks on ${health.days} days in the last ${t.uptimeWindowDays}`);
+  // Only a good result is a reason. The number itself is always in facts.health.
+  const good = rules.tiers.flatMap((tier) => tier.needs).filter((need) => need.uptime).sort((a, b) => a.uptime - b.uptime)[0];
+  if (up !== null && health.days >= 2) {
+    const often = `Answered ${Math.floor(health.uptime * 100)}% of checks on ${health.days} days in the last ${t.uptimeWindowDays}`;
+    if (health.uptime >= good.uptime) reason('uptime', often);
+    else if (up && health.days >= good.days) flag('often_down', often);
+  }
   if (up === false) {
     const last = health.lastHealthyAt ? `last worked on ${day(health.lastHealthyAt)}` : `and in no check of the last ${t.uptimeWindowDays} days`;
     const why = health.status === 'tls_invalid' ? 'Its certificate was not valid' : `Gave no working MCP answer${health.http ? ` (HTTP ${health.http})` : ''}`;
@@ -144,7 +155,7 @@ function deriveVerdict(facts, { now = Date.now(), rules = defaultRules } = {}) {
 
   if (facts.auth === 'unknown') flag('login_unknown', facts.openHandshake ? 'Connects without a login. Its tools may still ask for one' : 'We do not know which login it needs');
   else reason('login_known', { oauth: 'Login with OAuth', api_key: 'Needs an API key or token', none: 'Needs no login' }[facts.auth]);
-  const license = (repoSeen && relies && repo.license) || packages.find((p) => p.license)?.license || null;
+  const license = licenseName((repoSeen && relies && repo.license) || packages.find((p) => p.license)?.license);
   if (license) reason('license', `License: ${license}`);
   else if ((repoSeen && relies) || packages.some((pkg) => pkg.licenseLooked)) flag('license_unknown', 'No license found');
   if (facts.suspiciousText) flag('suspicious_text', 'Its texts contain hidden characters or instructions aimed at an AI');

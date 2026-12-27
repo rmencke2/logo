@@ -21,7 +21,12 @@
     'latency',
     'added',
     'grade',
+    'trust',
   ];
+  // Best first, as in config/mcp-trust-rules.js. The first three also match everything better.
+  const TRUST_TIERS = ['business_ready', 'production_verified', 'community_active', 'unverified', 'caution'];
+  const PUBLISHERS = ['official_vendor', 'verified_community', 'third_party_unverified'];
+  const LOGINS = ['oauth', 'api_key', 'unknown'];
   const DAY_MS = 24 * 60 * 60 * 1000;
 
   function one(value) {
@@ -39,6 +44,10 @@
     const sort = one(src.sort).trim();
     const tools = one(src.tools).trim();
     const category = one(src.category).trim();
+    const tier = one(src.tier).trim();
+    const publisher = one(src.publisher).trim();
+    const login = one(src.login).trim();
+    const works = one(src.works).trim();
     return {
       q: one(src.q).trim(),
       category: category || 'All',
@@ -46,6 +55,10 @@
       verified: verified === '7' || verified === '30' ? verified : '',
       auth: auth === 'yes' || auth === 'no' ? auth : '',
       transport: transport === 'remote' || transport === 'local' ? transport : '',
+      tier: TRUST_TIERS.indexOf(tier) >= 0 ? tier : '',
+      publisher: PUBLISHERS.indexOf(publisher) >= 0 ? publisher : '',
+      login: LOGINS.indexOf(login) >= 0 ? login : '',
+      works: works === '1' ? '1' : '',
       quality: QUALITY_VALUES.indexOf(quality) >= 0 ? quality : 'all',
       sort: SORT_VALUES.indexOf(sort) >= 0 ? sort : 'stars',
       toolsOnly: tools === '0' ? false : tools === '1' ? true : null,
@@ -61,6 +74,10 @@
     if (state.verified) params.set('verified', state.verified);
     if (state.auth) params.set('auth', state.auth);
     if (state.transport) params.set('transport', state.transport);
+    if (state.tier) params.set('tier', state.tier);
+    if (state.publisher) params.set('publisher', state.publisher);
+    if (state.login) params.set('login', state.login);
+    if (state.works) params.set('works', state.works);
     if (state.quality && state.quality !== 'all') params.set('quality', state.quality);
     if (state.sort && state.sort !== 'stars') params.set('sort', state.sort);
     if (includeTools && state.toolsOnly === false) params.set('tools', '0');
@@ -72,6 +89,7 @@
     if (state.q) return true;
     if (state.category && state.category !== 'All') return true;
     if (state.status || state.verified || state.auth || state.transport) return true;
+    if (state.tier || state.publisher || state.login || state.works) return true;
     if (state.quality && state.quality !== 'all') return true;
     if (state.sort && state.sort !== 'stars') return true;
     if (state.toolsOnly === false) return true;
@@ -109,6 +127,21 @@
     return true;
   }
 
+  /** A server without trust data matches no trust filter. */
+  function matchesTrust(server, filters) {
+    if (!filters.tier && !filters.publisher && !filters.login && !filters.works) return true;
+    const trust = server && server.trust;
+    if (!trust) return false;
+    if (filters.tier) {
+      const wanted = TRUST_TIERS.indexOf(filters.tier);
+      const has = TRUST_TIERS.indexOf(trust.tier);
+      if (wanted <= 2 ? has < 0 || has > wanted : has !== wanted) return false;
+    }
+    if (filters.publisher && trust.provenance !== filters.publisher) return false;
+    if (filters.login && trust.login !== filters.login) return false;
+    return !filters.works || trust.works === true;
+  }
+
   function matchesDirectoryFilters(server, filters, now) {
     const q = (server && server.quality) || {};
     if (filters.category && filters.category !== 'All' && server.category !== filters.category) return false;
@@ -120,6 +153,7 @@
     if (filters.transport === 'remote' && !isRemoteServer(server)) return false;
     if (filters.transport === 'local' && isRemoteServer(server)) return false;
     if (!matchesQuality(server, filters.quality)) return false;
+    if (!matchesTrust(server, filters)) return false;
     const needle = String(filters.q || '').trim().toLowerCase();
     if (!needle) return true;
     if (String(server.name || '').toLowerCase().indexOf(needle) >= 0) return true;
@@ -219,6 +253,16 @@
         return gb - ga || byName(a, b);
       });
     }
+    if (sort === 'trust') {
+      const rank = function (server) {
+        const at = TRUST_TIERS.indexOf(server.trust && server.trust.tier);
+        // Nothing known is like unverified, and better than a known problem.
+        return at < 0 ? TRUST_TIERS.indexOf('unverified') : at;
+      };
+      return copy.sort(function (a, b) {
+        return rank(a) - rank(b) || byName(a, b);
+      });
+    }
     return copy.sort(byName);
   }
 
@@ -283,6 +327,7 @@
 
   return {
     STATUS_VALUES: STATUS_VALUES,
+    TRUST_TIERS: TRUST_TIERS,
     parseDirectoryQuery: parseDirectoryQuery,
     toQueryString: toQueryString,
     directoryQueryIsFiltered: directoryQueryIsFiltered,

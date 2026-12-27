@@ -48,6 +48,8 @@ Trust checks (`mcp_intel_002_trust.sql`, `docs/decisions/0016-trust-tiers-for-mc
 - `signals` — the last result per address, package version, repository or advisory, and when to check again.
 - `trust_verdicts` — tier, reasons, flags and facts per listing. `trust_events` — changes of tier or flags.
 
+The site reads only `data/mcp-trust-snapshot.json`, which the checks write, and only with `MCP_TRUST_LAYER=1` (`docs/decisions/0017-show-trust-tiers.md`).
+
 ## Target entities still outside the first public product
 
 Map the spec onto this store. Do not introduce a second database for product or customer data. The one exception is the rebuildable copy of the Official MCP Registry (see below). The rows below remain the product mapping. Some commercial tables already exist behind the flag. Do not recreate them.

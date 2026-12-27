@@ -210,7 +210,14 @@
     return text.slice(0, max - 1) + '…';
   }
 
-  function renderRegistryDirCard(s) {
+  /** Only when the page knows the names of the tiers. "Unverified" gets no chip: it is not a finding. */
+  function trustChipHtml(s, names) {
+    const tier = s.trust && s.trust.tier;
+    if (!tier || tier === 'unverified' || !names || !names[tier]) return '';
+    return '<span class="trust-chip trust-chip--' + esc(tier) + '">' + esc(names[tier]) + '</span>';
+  }
+
+  function renderRegistryDirCard(s, trustNames) {
     return (
       '<a class="dir-card" href="/mcp/' +
       esc(s.slug) +
@@ -222,6 +229,7 @@
       esc(shortText(s.description, 140)) +
       '</p>' +
       qualityChipsHtml(s) +
+      trustChipHtml(s, trustNames) +
       '<div class="dir-card__foot">' +
       '<span class="dir-card__status">' +
       esc(statusGradeLine(s)) +

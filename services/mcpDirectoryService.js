@@ -17,6 +17,7 @@ const { mcpSlugAlias } = require('./mcpSlugAliases');
 const { mergeHandshakeEntry, listingHandshakeSvg } = require('./mcpHandshakeOverlay');
 const { computeCatalogStats, describeCatalogStats } = require('./mcpCatalogStats');
 const { strictOfficial } = require('./mcpOfficialLabel');
+const { trustBrief, trustSummary } = require('./mcpTrustView');
 const { applyListingBlocklist, loadBlockedSlugs } = require('../scripts/utils/mcp-listing-blocklist');
 
 const GENERATED_PATH = path.join(__dirname, '..', 'data', 'servers-generated.json');
@@ -709,6 +710,8 @@ function getMcpCatalogPayload(scope = 'all', opts = {}) {
         next = { ...s, quality };
       }
       if (latencies[s.slug] != null) next = { ...next, latency_ms: latencies[s.slug] };
+      const trust = trustBrief(s);
+      if (trust) next = { ...next, trust };
       return next;
     }),
     total: displayed.length,
@@ -850,6 +853,7 @@ function searchMcpServers({ q = '', scope = 'top', limit = 10 } = {}) {
     if (!hay.includes(query) && !nameHit && !slugHit && !tokenHit) continue;
 
     const withQ = attachQuality(server);
+    const trust = trustSummary(server);
     matches.push({
       slug: server.slug,
       name: server.name,
@@ -872,6 +876,7 @@ function searchMcpServers({ q = '', scope = 'top', limit = 10 } = {}) {
           }
         : null,
       url: `https://www.influzer.ai/mcp/${server.slug}`,
+      ...(trust ? { trust } : {}),
     });
     if (matches.length >= safeLimit) break;
   }

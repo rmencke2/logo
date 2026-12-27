@@ -85,6 +85,7 @@ const { directoryQueryIsFiltered } = require('../public/js/mcp-directory-query')
 const { buildVerificationSummary } = require('./mcpProbeHistory');
 const { buildLlmsTxt } = require('./llmsTxt');
 const { getMethodology } = require('../data/mcp-methodology');
+const trustView = require('./mcpTrustView');
 
 function getAllBlogPosts() {
   if (!fs.existsSync(BLOG_POSTS_DIR)) {
@@ -427,6 +428,30 @@ function buildHomeJsonLd({ heroStats, topServers, featuredPost, morePosts, descr
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
+/** Choices for the trust filters of the directory. Null hides them. */
+/** Without trust data the page does not use these, so they are not filters. */
+function isFilteredDirectory(query) {
+  if (trustView.isAvailable()) return directoryQueryIsFiltered(query);
+  const { tier, publisher, login, works, sort, ...rest } = query;
+  return directoryQueryIsFiltered(sort === 'trust' ? rest : { ...rest, sort });
+}
+
+function directorySortCaptions() {
+  const { trust, ...rest } = DIRECTORY_SORT_CAPTIONS;
+  return trustView.isAvailable() ? DIRECTORY_SORT_CAPTIONS : rest;
+}
+
+function trustFilterOptions() {
+  if (!trustView.isAvailable()) return null;
+  const pairs = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
+  return {
+    tiers: trustView.TIERS.map(({ id, label }) => ({ value: id, name: label, label: trustView.MIN_TIERS.indexOf(id) > 0 ? `${label} or better` : label })),
+    publishers: pairs(trustView.PROVENANCE_LABELS),
+    // Nothing gets "none" today: see trustMethodology.
+    logins: pairs(trustView.LOGIN_LABELS).filter(({ value }) => value !== 'none'),
+  };
+}
+
 function homeTransportKind(transport) {
   const t = String(transport || '').toLowerCase();
   if (t === 'stdio' || t === 'local') return 'Local';
@@ -537,6 +562,7 @@ function getHomeAssetVersion() {
       'briefs-page.css',
       'business-assessment.css',
       'site-header.css',
+      'mcp-trust.css',
     ];
     let latest = 0;
     for (const file of cssFiles) {
@@ -1118,6 +1144,7 @@ ${itemsXml}
     if (!server) {
       return res.status(404).json({ ok: false, error: 'not_found', slug });
     }
+    const trust = trustView.trustDetail(server);
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.json({
       ok: true,
@@ -1144,6 +1171,7 @@ ${itemsXml}
         page_url: `https://www.influzer.ai/mcp/${server.slug}`,
         directory: 'https://www.influzer.ai/mcp',
         install: buildInstallSnippets(server),
+        ...(trust ? { trust } : {}),
       },
     });
   });
@@ -1221,10 +1249,11 @@ ${itemsXml}
       : 'Search the MCP registry. Setup steps and connection URLs.';
     const seoContent = getMcpSeoContent(heroStats, { scope: 'all', pageTitle: 'Full MCP Server Directory' });
     res.render('mcp-index', {
-      noindex: directoryQueryIsFiltered(req.query),
+      noindex: isFilteredDirectory(req.query),
       catalogScope: 'all',
       listOrderNote: LIST_ORDER.fullDirectory,
-      sortCaptions: DIRECTORY_SORT_CAPTIONS,
+      sortCaptions: directorySortCaptions(),
+      trustFilters: trustFilterOptions(),
       defaultToolsOnly: true,
       heroStats,
       pageTitle: 'Full MCP Server Directory',
@@ -1278,10 +1307,11 @@ ${itemsXml}
       : 'Top 100 Model Context Protocol servers for AI development.';
     const seoContent = getMcpSeoContent(heroStats, { scope: 'top', pageTitle: 'Top 100 MCP Servers' });
     res.render('mcp-index', {
-      noindex: directoryQueryIsFiltered(req.query),
+      noindex: isFilteredDirectory(req.query),
       catalogScope: 'top',
       listOrderNote: LIST_ORDER.top100Membership,
-      sortCaptions: DIRECTORY_SORT_CAPTIONS,
+      sortCaptions: directorySortCaptions(),
+      trustFilters: trustFilterOptions(),
       defaultToolsOnly: true,
       heroStats,
       pageTitle: 'Top 100 MCP Servers',
@@ -1439,6 +1469,7 @@ ${itemsXml}
     return res.render('mcp-server', {
       server,
       installSnippets: buildInstallSnippets(server),
+      trust: trustView.trustDetail(server),
       statusBadgeSvg: listingStatusSvg(server),
       iconEmoji: getMcpIconEmoji(server.icon),
       transportLabel: transportLabel(server.transport),
@@ -1639,6 +1670,7 @@ ${itemsXml}
     const page = getMethodology();
     res.render('methodology', {
       page,
+      trust: trustView.trustMethodology(),
       assetVersion: getHomeAssetVersion(),
       navPath: req.path,
     });

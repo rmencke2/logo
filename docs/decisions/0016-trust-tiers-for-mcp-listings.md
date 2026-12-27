@@ -1,6 +1,6 @@
 # 0016 — Trust tiers that show their reasons
 
-Date: 27 Dec 2026 (Europe/Rome). Status: plan accepted by the owner; not deployed, and not shown on the site.
+Date: 27 Dec 2026 (Europe/Rome). Status: plan accepted by the owner; not deployed. How the site shows tiers: `0017-show-trust-tiers.md`.
 
 ## Context
 
@@ -45,7 +45,7 @@ Servers that did not answer are asked again at the end of a batch. A few servers
 - The check for borrowed vendor names knows the vendors in the rules only, and flags honest tools that name one, such as a connector for Shopify. It keeps them out of `business_ready` and says why.
 - Not checked: NuGet, Cargo and MCPB packages, and images on other registries. They show as unknown.
 - `scripts/validate-mcp-catalog.js` still checks an address and then lets `fetch` look it up again. Only the new check pins the address.
-- The result goes to `data/mcp-trust-snapshot.json` (about 16 MB for 15,473 listings). The site does not read it yet. Its size matters for the memory of the site.
+- The result goes to `data/mcp-trust-snapshot.json` (about 16 MB for 15,473 listings). The site reads one listing at a time from it.
 - The full volume needs a GitHub token without any permissions (`MCP_INTEL_GITHUB_TOKEN`). Without one, GitHub allows 60 calls an hour.
 
 ## Rollback

@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="/css/mcp-sponsor.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-start-here.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
+    <% if (typeof trustFilters !== 'undefined' && trustFilters) { %><link rel="stylesheet" href="/css/mcp-trust.css?v=<%= assetVersion %>" /><% } %>
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -118,6 +119,7 @@
             <option value="name">Name A–Z</option>
             <option value="tools">Most tools</option>
             <option value="official">Official first</option>
+            <% if (typeof trustFilters !== 'undefined' && trustFilters) { %><option value="trust">Trust tier</option><% } %>
           </select>
         </div>
         <p class="dir-order" id="mcpSortCaption" data-captions="<%= JSON.stringify(typeof sortCaptions !== 'undefined' && sortCaptions ? sortCaptions : {}) %>"></p>
@@ -156,6 +158,30 @@
           </select>
         </label>
       </div>
+      <% if (typeof trustFilters !== 'undefined' && trustFilters) { %>
+        <div class="dir-filter-row" role="group" aria-label="Filter by trust checks">
+          <label>Trust tier
+            <select id="mcpTrustTier">
+              <option value="">Any</option>
+              <% trustFilters.tiers.forEach(function(o) { %><option value="<%= o.value %>" data-name="<%= o.name %>"><%= o.label %></option><% }); %>
+            </select>
+          </label>
+          <label>Publisher
+            <select id="mcpPublisher">
+              <option value="">Any</option>
+              <% trustFilters.publishers.forEach(function(o) { %><option value="<%= o.value %>"><%= o.label %></option><% }); %>
+            </select>
+          </label>
+          <label>Login
+            <select id="mcpLogin">
+              <option value="">Any</option>
+              <% trustFilters.logins.forEach(function(o) { %><option value="<%= o.value %>"><%= o.label %></option><% }); %>
+            </select>
+          </label>
+          <label class="dir-filter-check"><input type="checkbox" id="mcpWorks" /> Answered the last check</label>
+          <a class="dir-filter-link" href="/methodology#trust">What the tiers mean</a>
+        </div>
+      <% } %>
 
       <div class="dir-pills" id="mcpFilters" role="group" aria-label="Filter by category"></div>
       <div class="dir-quality-row">

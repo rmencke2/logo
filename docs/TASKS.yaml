@@ -586,4 +586,25 @@ tasks:
       MCP_STRICT_OFFICIAL=1. Live sample: 300 packages, 300 vulnerability checks and 10 repositories.
       The endpoint check ran only against a local TLS server, because this sandbox has no DNS.
       A separate review agent did two rounds; its main findings are fixed with tests; the owner has not reviewed yet.
-      Not deployed and not scheduled. Showing tiers on the site is the next phase and needs the owner's go-ahead.
+      Not deployed and not scheduled.
+  - id: MCP-TRUST-DISPLAY
+    title: Show trust tiers and reasons in the pages, the API and the MCP tools
+    depends_on: [MCP-TRUST-CHECKS]
+    owner: lead
+    status: review
+    acceptance:
+      - With MCP_TRUST_LAYER off, or without a recent snapshot, every answer stays as it was
+      - A listing shows its tier, reasons, risk flags and a link to its registry record
+      - The directory filters by tier, publisher, login and working servers, and the default order does not change
+      - The nine MCP tools keep their names, and a trust filter that cannot work returns an error
+      - An allowlist pack shows its servers with an open problem, and marks new ones
+    evidence:
+      - scripts/test-mcp-trust-view.js
+      - docs/decisions/0017-show-trust-tiers.md
+    blockers: []
+    notes: >
+      Checked on 27 Dec 2026 with Node 22.24: all 57 checks of verify-native.sh pass, also with
+      MCP_TRUST_LAYER=1 and MCP_STRICT_OFFICIAL=1. Pages checked in a browser, light, dark and at phone width,
+      with a snapshot from the local sample. A separate review agent found 10 problems; all are fixed, with tests
+      for the main ones. The fixes had no second review, and the owner has not reviewed yet.
+      Not deployed. The first run of the checks on the server needs the owner's go-ahead.

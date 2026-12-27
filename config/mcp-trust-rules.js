@@ -11,7 +11,7 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 module.exports = {
-  version: 1,
+  version: 2,
 
   thresholds: {
     uptimeWindowDays: 30,
@@ -46,17 +46,17 @@ module.exports = {
   cautionTier: { id: 'caution', label: 'Caution' },
 
   needLabels: {
-    official_publisher: 'Published by the vendor itself',
-    known_publisher: 'Publisher owns the domain or the repository',
+    official_publisher: 'Publisher proved its own domain, or is a vendor that we checked',
+    known_publisher: 'Publisher proved its domain or its GitHub account',
     available: 'Answered the last check, or its package exists',
     uptime: 'Answered often enough over enough days',
-    certificate: 'Valid certificate',
-    packages_clean: 'Package checked: current, not deprecated, no serious known vulnerability',
+    certificate: 'If it runs on the web: valid certificate',
+    packages_clean: 'If it has a package: checked, not deprecated, no serious known vulnerability',
     login_known: 'Login method known',
-    maintained: 'Package maintained recently',
+    maintained: 'If it has a package: maintained recently',
     active: 'Publisher active recently',
     track_record: 'Known for long enough',
-    no_blocking_flags: 'No open risk flag',
+    no_blocking_flags: 'No serious open risk flag',
   },
 
   /**
@@ -74,6 +74,7 @@ module.exports = {
 
     missing_from_registry: 'blocking',
     not_reachable: 'blocking',
+    often_down: 'blocking',
     certificate_ending: 'blocking',
     package_not_found: 'blocking',
     repository_not_found: 'blocking',
@@ -229,6 +230,24 @@ module.exports = {
    * Country endings such as co.uk do not, and neither do the domains in `vendorNames`.
    */
   sharedHostPublishers: 10,
+
+  /** What the site shows. */
+  display: {
+    // An older snapshot means that the worker stopped. Then the site shows no trust data at all.
+    snapshotMaxAgeDays: 7,
+    // A problem that we saw for the first time in the last days is marked as new, with the tier before it.
+    newProblemDays: 30,
+    // Problems with health or security that a team using the server should know. Allowlist packs show them.
+    alertFlags: [
+      'registry_deleted', 'registry_deprecated', 'package_deprecated', 'repository_archived', 'serious_vulnerability', 'keeps_failing',
+      'missing_from_registry', 'not_reachable', 'often_down', 'certificate_ending', 'package_not_found', 'suspicious_text',
+    ],
+    // Those, and problems that are too common to show for ever.
+    newProblemFlags: [
+      'registry_deleted', 'registry_deprecated', 'package_deprecated', 'repository_archived', 'serious_vulnerability', 'keeps_failing',
+      'missing_from_registry', 'not_reachable', 'often_down', 'certificate_ending', 'package_not_found', 'suspicious_text', 'dependency_vulnerability',
+    ],
+  },
 
   /** The worker. Limits are per run. */
   worker: {

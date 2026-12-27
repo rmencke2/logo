@@ -23,6 +23,11 @@
   const verifiedEl = document.getElementById('mcpVerified');
   const authEl = document.getElementById('mcpAuth');
   const transportEl = document.getElementById('mcpTransport');
+  // These are on the page only when there is trust data.
+  const tierEl = document.getElementById('mcpTrustTier');
+  const publisherEl = document.getElementById('mcpPublisher');
+  const loginEl = document.getElementById('mcpLogin');
+  const worksEl = document.getElementById('mcpWorks');
   const emptyTipEl = emptyEl ? emptyEl.querySelector('[data-empty-tip]') : null;
   const emptyHintEl = emptyEl ? emptyEl.querySelector('[data-empty-hint]') : null;
   const emptyBrowseEl = document.getElementById('mcpEmptyBrowse');
@@ -33,6 +38,12 @@
     } catch (err) {
       sortCaptions = {};
     }
+  }
+  const trustNames = {};
+  if (tierEl) {
+    Array.prototype.forEach.call(tierEl.options, function (option) {
+      if (option.value) trustNames[option.value] = option.getAttribute('data-name');
+    });
   }
   const toolsOnlyToggle = document.getElementById('mcpToolsOnly');
   const catalogScope = grid.dataset.scope || 'top';
@@ -69,6 +80,11 @@
   let transport = initial.transport || '';
   let sort = initial.sort || (sortEl ? sortEl.value : 'stars');
   let toolsOnly = catalogScope === 'top' ? true : initial.toolsOnly == null ? defaultToolsOnly : initial.toolsOnly;
+  let tier = tierEl ? initial.tier : '';
+  let publisher = publisherEl ? initial.publisher : '';
+  let login = loginEl ? initial.login : '';
+  let works = worksEl ? initial.works : '';
+  if (sort === 'trust' && !tierEl) sort = 'stars';
   let viewsAvailable = false;
   let filteredList = [];
 
@@ -80,6 +96,10 @@
       verified: verified,
       auth: auth,
       transport: transport,
+      tier: tier,
+      publisher: publisher,
+      login: login,
+      works: works,
       quality: quality,
       sort: sort,
       toolsOnly: toolsOnly,
@@ -93,6 +113,10 @@
     if (verifiedEl) verifiedEl.value = verified;
     if (authEl) authEl.value = auth;
     if (transportEl) transportEl.value = transport;
+    if (tierEl) tierEl.value = tier;
+    if (publisherEl) publisherEl.value = publisher;
+    if (loginEl) loginEl.value = login;
+    if (worksEl) worksEl.checked = works === '1';
     if (toolsOnlyToggle) toolsOnlyToggle.checked = toolsOnly;
   }
 
@@ -168,6 +192,10 @@
     verified = '';
     auth = '';
     transport = '';
+    tier = '';
+    publisher = '';
+    login = '';
+    works = '';
     sort = 'stars';
     if (catalogScope === 'all') toolsOnly = true;
     syncControls();
@@ -235,7 +263,7 @@
 
     if (emptyEl) emptyEl.hidden = true;
     grid.hidden = false;
-    grid.innerHTML = list.map(function (s) { return window.renderRegistryDirCard(s); }).join('');
+    grid.innerHTML = list.map(function (s) { return window.renderRegistryDirCard(s, trustNames); }).join('');
   }
 
   function catalogUrl() {
@@ -312,6 +340,15 @@
   bindSelect(verifiedEl, function (value) { verified = value; });
   bindSelect(authEl, function (value) { auth = value; });
   bindSelect(transportEl, function (value) { transport = value; });
+  bindSelect(tierEl, function (value) { tier = value; });
+  bindSelect(publisherEl, function (value) { publisher = value; });
+  bindSelect(loginEl, function (value) { login = value; });
+  if (worksEl) {
+    worksEl.addEventListener('change', function () {
+      works = worksEl.checked ? '1' : '';
+      render(true);
+    });
+  }
 
   if (loadMoreBtn) {
     loadMoreBtn.addEventListener('click', function () {
