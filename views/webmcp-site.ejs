@@ -127,18 +127,21 @@
       </p>
       <p class="webmcp-note">Answer <%= site.answer_count || 0 %> · Act <%= site.act_count || 0 %> · Transact <%= site.transact_count || 0 %> · Score: <%= site.score == null ? 'Not yet scored' : site.score %></p>
 
-      <h2 style="margin-top:1.75rem;">Tool inspector</h2>
+      <h2 id="inspector" class="webmcp-inspector-title">Tool inspector</h2>
       <div class="webmcp-site-layout">
         <nav class="webmcp-tool-list" aria-label="Tools">
-          <% (site.tools || []).forEach(function(tool) { %>
-            <a class="<%= selectedTool && selectedTool.name === tool.name ? 'is-active' : '' %>" href="?tool=<%= encodeURIComponent(tool.name) %>">
+          <% (site.tools || []).forEach(function(tool, index) { %>
+            <a<% if (index === selectedIndex) { %> class="is-active" aria-current="true"<% } %> href="<%= toolLinks[index] %>#inspector">
               <strong><%= tool.name %></strong>
               <div class="webmcp-note"><%= tool.kind %> · <%= tool.implementation_type %><% if (tool.tool_surface === 'webmcp_ui_tools') { %> · UI WebMCP tool<% } %><% if (tool.tool_surface === 'server_mcp_tools') { %> · Server MCP tool<% } %></div>
             </a>
           <% }) %>
         </nav>
-        <section class="webmcp-tool-detail">
-          <% if (!selectedTool) { %>
+        <section class="webmcp-tool-detail" id="toolDetail" tabindex="-1" aria-label="Tool details">
+          <% if (!selectedTool && (site.tools || []).length) { %>
+            <h3 style="margin-top:0;">Tool not found</h3>
+            <p>We have no tool at this link for <%= site.host %>. Pick one from the list.</p>
+          <% } else if (!selectedTool) { %>
             <p>No tools listed for this site.</p>
           <% } else { %>
             <h3 style="margin-top:0;"><%= selectedTool.name %></h3>
@@ -223,19 +226,8 @@
     </main>
     <%- include('partials/registry-footer') %>
     <script nonce="<%= cspNonce %>" src="/js/site-auth.js?v=<%= assetVersion %>" defer></script>
-    <script nonce="<%= cspNonce %>">
-      (function () {
-        var btn = document.getElementById('copySchemaBtn');
-        var pre = document.getElementById('rawSchema');
-        if (!btn || !pre) return;
-        btn.addEventListener('click', function () {
-          navigator.clipboard.writeText(pre.textContent || '').then(function () {
-            btn.textContent = 'Copied';
-            setTimeout(function () { btn.textContent = 'Copy JSON'; }, 1200);
-          });
-        });
-      })();
-    </script>
+    <script nonce="<%= cspNonce %>" src="/js/webmcp-inspector.js?v=<%= assetVersion %>" defer></script>
+    <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
     <%- include('partials/connect-drawer') %>
   </body>

@@ -26,6 +26,7 @@ const { ensureMcpAppCategory } = require('./webmcp/mcpApps');
 const { applyTrust, TIER_LABELS } = require('./webmcp/webmcpScorer');
 const { liveCheckOf } = require('./webmcp/liveChecks');
 const { acceptMcpAppSubmission } = require('./webmcp/mcpAppSubmissions');
+const { toolQueries, findToolIndex } = require('./webmcp/toolLinks');
 
 const ROOT = path.join(__dirname, '..');
 const SITES_PATH = SITES_GZ_PATH;
@@ -341,6 +342,14 @@ function loadSelfToolsManifest() {
   return readJson(SELF_TOOLS_PATH, { version: 1, host: 'influzer.ai', tools: [] });
 }
 
+/** Search row -> the site tool it was copied from. Kept off the row, which the API returns. */
+const toolRowSources = new WeakMap();
+
+function toolPagePath(row) {
+  const { site, tool } = toolRowSources.get(row);
+  return `/webmcp/sites/${site.host}${toolQueries(site.tools)[site.tools.indexOf(tool)]}#inspector`;
+}
+
 function filterToolRecords(sites, query = {}) {
   const qNorm = String(query.q || '').trim().toLowerCase();
   const kind = query.kind || '';
@@ -381,6 +390,7 @@ function filterToolRecords(sites, query = {}) {
         score: site.score,
       };
       if (qNorm && !toolMatchesQuery(row, qNorm) && !siteMatchesQuery(site, qNorm)) continue;
+      toolRowSources.set(row, { site, tool });
       tools.push(row);
     }
   }
@@ -501,6 +511,7 @@ function registerWebmcpRoutes(app) {
       description: 'Search WebMCP tools across websites — names, descriptions, and input schema properties.',
       canonicalUrl: `${SITE_BASE}/webmcp/tools`,
       tools: items,
+      toolPaths: items.map(toolPagePath),
       page,
       limit,
       total,
@@ -664,9 +675,7 @@ function registerWebmcpRoutes(app) {
   app.get('/webmcp/sites/:host', async (req, res) => {
     const site = findSiteByHost(req.params.host);
     if (!site) return res.status(404).render('404', { title: 'WebMCP Site Not Found' });
-    const selected = req.query.tool
-      ? (site.tools || []).find((t) => t.name === req.query.tool) || site.tools?.[0]
-      : site.tools?.[0];
+    const selectedIndex = findToolIndex(site.tools, req.query);
     const indexable = isSitemapEligibleWebmcpHost(site.host);
     const siteRecipes = await recipesForSite(site.host);
     if (!indexable) {
@@ -679,7 +688,9 @@ function registerWebmcpRoutes(app) {
       site,
       liveCheck: liveCheckOf(site.host),
       siteRecipes,
-      selectedTool: selected || null,
+      selectedTool: selectedIndex >= 0 ? site.tools[selectedIndex] : null,
+      selectedIndex,
+      toolLinks: toolQueries(site.tools),
       related: relatedSites(site),
       // Loaded here: that module needs this one.
       relatedSurfaces: require('./vendorPages').relatedSurfacesOrNull('webmcp', site.host),
