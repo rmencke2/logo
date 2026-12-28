@@ -159,5 +159,6 @@ node scripts/test-discovery-demand.js
 node scripts/test-vendor-pages.js
 node scripts/test-mcp-recipes.js
 node scripts/test-mcp-allowlist.js
+node scripts/test-install-packages.js
 
 echo "verify-native ok"

@@ -21,6 +21,12 @@ function main() {
   );
   assert.deepEqual(stdio, { command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'] });
 
+  assert.deepEqual(parseStdioFromInstall('claude mcp add okta -- uvx okta-mcp-server'), { command: 'uvx', args: ['okta-mcp-server'] });
+  assert.deepEqual(parseStdioFromInstall('claude mcp add ga -- pipx run analytics-mcp'), { command: 'pipx', args: ['run', 'analytics-mcp'] });
+  for (const command of ['uvx --from git+https://example.com/x tool', 'pipx run --spec x tool', 'pipx install x', 'claude mcp add x --transport http https://x.example/mcp', '']) {
+    assert.equal(parseStdioFromInstall(command), null, command);
+  }
+
   const remote = buildInstallSnippets({
     slug: 'influzer-mcp-discovery',
     name: 'Influzer MCP Discovery',

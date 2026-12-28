@@ -240,7 +240,7 @@ const servers = [
     {
       official: true,
       icon: 'globe',
-      install_command: 'claude mcp add fetch -- npx -y @modelcontextprotocol/server-fetch',
+      install_command: 'claude mcp add fetch -- uvx mcp-server-fetch',
       github_url: 'https://github.com/modelcontextprotocol/servers',
     },
   ),

@@ -1,0 +1,28 @@
+name: Check install packages
+
+# Looks up the packages in our own install commands. A failed run means that a listing names a missing or a wrong package.
+on:
+  schedule:
+    - cron: '20 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - data/mcp-servers-manual.json
+      - scripts/check-install-packages.js
+      - services/mcpInstallSnippets.js
+      - .github/workflows/check-install-packages.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - run: npm ci
+      - run: node scripts/check-install-packages.js
