@@ -416,6 +416,19 @@ function buildFacetCounts(allForFacets) {
   return { categories, types };
 }
 
+/** Published recipes that use a site. The page renders without them when the database cannot answer. */
+async function recipesForSite(host) {
+  // Loaded here: the recipe service needs this module.
+  const { listRecipesForSite } = require('./mcpRecipeService');
+  const { getDatabase } = require('../database');
+  try {
+    return await listRecipesForSite(await getDatabase(), host, 8);
+  } catch (err) {
+    console.error('Site recipes load failed:', err.message);
+    return [];
+  }
+}
+
 function registerWebmcpRoutes(app) {
   const renderLocals = (req, extra = {}) => ({
     path: req.path,
@@ -648,13 +661,14 @@ function registerWebmcpRoutes(app) {
     }
   });
 
-  app.get('/webmcp/sites/:host', (req, res) => {
+  app.get('/webmcp/sites/:host', async (req, res) => {
     const site = findSiteByHost(req.params.host);
     if (!site) return res.status(404).render('404', { title: 'WebMCP Site Not Found' });
     const selected = req.query.tool
       ? (site.tools || []).find((t) => t.name === req.query.tool) || site.tools?.[0]
       : site.tools?.[0];
     const indexable = isSitemapEligibleWebmcpHost(site.host);
+    const siteRecipes = await recipesForSite(site.host);
     if (!indexable) {
       res.setHeader('X-Robots-Tag', 'noindex, follow');
     }
@@ -664,8 +678,11 @@ function registerWebmcpRoutes(app) {
       canonicalUrl: `${SITE_BASE}/webmcp/sites/${site.host}`,
       site,
       liveCheck: liveCheckOf(site.host),
+      siteRecipes,
       selectedTool: selected || null,
       related: relatedSites(site),
+      // Loaded here: that module needs this one.
+      relatedSurfaces: require('./vendorPages').relatedSurfacesOrNull('webmcp', site.host),
       scorecard: site.scorecard || null,
       noindex: !indexable,
       robotsContent: indexable ? undefined : 'noindex, follow',

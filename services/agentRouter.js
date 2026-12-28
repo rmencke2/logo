@@ -116,7 +116,7 @@ const DEFINITIONS = [
   {
     name: 'get_vetted_pack',
     description:
-      'A curated Influzer pack or reviewed recipe as a ready config. Pass a pack ("sales", "support", "finance", "ops"), a recipe slug, or a use case. Servers that did not answer the last check are left out and listed under skipped. Never contains credentials.',
+      'A curated Influzer pack or reviewed recipe as a ready config, plus websites to use in a browser session. Pass a pack ("sales", "support", "finance", "ops"), a recipe slug, or a use case. Servers that did not answer the last check are left out and listed under skipped. Never contains credentials.',
     annotations: READ_ONLY_ANNOTATIONS,
     _meta: workbenchToolMeta(),
     inputSchema: {
@@ -470,7 +470,7 @@ async function findRecipe(value) {
   try {
     const recipe = await getPublishedRecipeBySlug(await getDatabase(), value.toLowerCase());
     if (!recipe?.verified_by_influzer) return null;
-    return { id: recipe.slug, title: recipe.revision.title, slugs: recipe.revision.server_slugs, page_url: recipe.canonical_url };
+    return { id: recipe.slug, title: recipe.revision.title, slugs: recipe.revision.server_slugs, sites: recipe.revision.site_hosts, page_url: recipe.canonical_url };
   } catch (err) {
     if (/no such table/.test(err.message)) return null;
     throw err;
@@ -576,4 +576,4 @@ async function callRouterTool(name, args) {
   }
 }
 
-module.exports = { DEFINITIONS, MAX_BYTES, isRouterTool, callRouterTool };
+module.exports = { DEFINITIONS, MAX_BYTES, TIERS, isRouterTool, callRouterTool, describeMcp, describeSite, isFlagged };

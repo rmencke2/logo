@@ -1,0 +1,32 @@
+<%#
+  The panel behind every [data-connect-open] link on the page. Include once, near the end of the body.
+  Expects connectClients (app.locals), cspNonce and assetVersion.
+%>
+<% if (typeof connectClients !== 'undefined' && connectClients) { %>
+  <link rel="stylesheet" href="/css/connect-drawer.css?v=<%= assetVersion %>" />
+  <dialog class="connect-drawer" id="connectDrawer" aria-labelledby="connectDrawerTitle">
+    <div class="connect-drawer__head">
+      <h2 id="connectDrawerTitle">Connect Influzer Discovery to your agent</h2>
+      <button type="button" class="connect-drawer__close" data-connect-close aria-label="Close">×</button>
+    </div>
+    <p class="connect-drawer__lead">Your agent can then find MCP servers and WebMCP sites by itself. Read-only, no sign-in, free.</p>
+    <div class="connect-drawer__tabs" role="tablist" aria-label="Your AI app">
+      <% connectClients.forEach(function(client, i) { %>
+        <button type="button" role="tab" id="connect-tab-<%= client.id %>" aria-controls="connect-panel-<%= client.id %>" aria-selected="<%= i === 0 %>" tabindex="<%= i === 0 ? 0 : -1 %>"><%= client.label %></button>
+      <% }) %>
+    </div>
+    <% connectClients.forEach(function(client, i) { %>
+      <div class="connect-drawer__panel" role="tabpanel" id="connect-panel-<%= client.id %>" aria-labelledby="connect-tab-<%= client.id %>"<%= i === 0 ? '' : ' hidden' %>>
+        <% if (client.action) { %>
+          <a class="connect-drawer__action" href="<%= client.action.href %>"<% if (/^https:/.test(client.action.href)) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= client.action.label %></a>
+        <% } %>
+        <p><%= client.hint %></p>
+        <pre tabindex="0" aria-label="Text to copy for <%= client.label %>"><code><%= client.code %></code></pre>
+        <button type="button" class="connect-drawer__copy" data-connect-copy>Copy</button>
+      </div>
+    <% }) %>
+    <p class="connect-drawer__status" role="status" aria-live="polite"></p>
+    <p class="connect-drawer__more">Then ask: “Find a tool that can book a flight.” <a href="/mcp/discovery/setup">Full setup guide</a></p>
+  </dialog>
+  <script nonce="<%= cspNonce %>" src="/js/connect-drawer.js?v=<%= assetVersion %>" defer></script>
+<% } %>

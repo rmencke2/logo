@@ -42,6 +42,7 @@
       </script>
     <% } %>
     <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -280,6 +281,8 @@
             </div>
             <% } %>
           </section>
+
+          <%- include('partials/vendor-surfaces') %>
 
           <% if (typeof installSnippets !== 'undefined' && installSnippets && installSnippets.badge_markdown) { %>
           <section class="mcp-section" id="badge">
@@ -525,5 +528,6 @@
     <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/home-newsletter.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/mcp-server-page.js?v=<%= assetVersion %>" defer></script>
+    <%- include('partials/connect-drawer') %>
   </body>
 </html>

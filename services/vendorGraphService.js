@@ -191,6 +191,12 @@ function findVendorsByName(name) {
   return name ? [...loadGraph().byDomain.keys()].filter((domain) => domain.split('.')[0].replace(/-/g, '') === name).sort() : [];
 }
 
+/** Domains with at least one MCP server and one WebMCP site that are still listed. */
+function listVendorsWithBoth() {
+  const has = (kind, vendor) => vendor[kind].some((surface) => EXISTS[kind](surface.ref));
+  return [...loadGraph().byDomain.values()].filter((vendor) => has('mcp', vendor) && has('webmcp', vendor)).map(({ domain }) => domain).sort();
+}
+
 const getVendorOfServer = (slug, options) => {
   // Through the directory first, so a listing's old slug finds the vendor too.
   const server = findMcpServerBySlug(slug);
@@ -297,6 +303,7 @@ module.exports = {
   getVendorOfSite,
   getSurface,
   findVendorsByName,
+  listVendorsWithBoth,
   listCapabilities,
   findCapabilities,
   getCapability,

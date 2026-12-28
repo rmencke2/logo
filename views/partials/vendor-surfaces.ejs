@@ -1,0 +1,20 @@
+<%# What else the vendor of this listing offers. Expects relatedSurfaces from vendorPages.js, or null. %>
+<% const rs = typeof relatedSurfaces !== 'undefined' ? relatedSurfaces : null; %>
+<% if (rs) { const tierLabels = { verified: 'Verified', live: 'Live', listed: 'Listed' }; %>
+  <section class="surfaces" aria-labelledby="surfacesHeading">
+    <h2 id="surfacesHeading">Ways to reach <%= rs.domain %></h2>
+    <div class="surfaces__grid">
+      <% [['mcp', 'Without a browser: MCP', 'No MCP server listed.'], ['webmcp', 'In a browser: WebMCP', 'No WebMCP site listed.']].forEach(function([kind, heading, none]) { %>
+        <div>
+          <h3 class="surfaces__kind"><%= heading %></h3>
+          <% if (rs[kind].length) { %>
+            <ul class="surface-list">
+              <% rs[kind].forEach(function(row) { %><%- include('vendor-surface-row', { row, tierLabels }) %><% }) %>
+            </ul>
+          <% } else { %><p class="surfaces__note"><%= none %></p><% } %>
+        </div>
+      <% }) %>
+    </div>
+    <p class="surfaces__note"><a href="<%= rs.href %>">All <%= rs.total %> listings for <%= rs.domain %></a></p>
+  </section>
+<% } %>

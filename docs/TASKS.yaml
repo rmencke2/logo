@@ -620,3 +620,23 @@ tasks:
     notes: >
       Phase 3 of 4. The privacy page changes with this.
       Rollback: revert the commit. The table can stay, unused.
+
+  - id: VENDOR-PAGES
+    title: Vendor pages, cross-links, the connect panel, and packs and recipes with websites
+    depends_on: [AGENT-ROUTER]
+    owner: lead
+    status: review
+    acceptance:
+      - A listing page shows what else the same vendor offers, and only when there is something
+      - Search engines are given only vendors with an MCP server and a WebMCP site
+      - The connect panel works with a keyboard and on a phone, and its links work without JavaScript
+      - Old recipes, old recipe forms and the pack exports still work
+    evidence:
+      - scripts/test-vendor-pages.js
+      - scripts/test-mcp-recipes.js
+      - scripts/test-mcp-allowlist.js
+      - docs/decisions/0018-vendor-pages.md
+    blockers: []
+    notes: >
+      Phase 4 of 4. Accessibility and phone layout were checked by hand in a browser, see the decision record.
+      Rollback: revert the commit. The table can stay, unused.

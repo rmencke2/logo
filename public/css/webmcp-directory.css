@@ -111,9 +111,10 @@
 @media (min-width: 1100px) { .webmcp-grid { grid-template-columns: repeat(3, 1fr); } }
 .webmcp-pager { display: flex; gap: 0.75rem; align-items: center; justify-content: center; margin: 1.5rem 0; }
 .webmcp-pager a, .webmcp-pager span { font-size: 0.9rem; }
-.webmcp-site-layout { display: grid; gap: 1.25rem; }
+.webmcp-site-layout { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+.webmcp-tool-list, .webmcp-tool-detail { overflow-wrap: anywhere; }
 @media (min-width: 960px) {
-  .webmcp-site-layout { grid-template-columns: 280px 1fr; align-items: start; }
+  .webmcp-site-layout { grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
 }
 .webmcp-tool-list { border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; max-height: 70vh; overflow: auto; }
 .webmcp-tool-list a {

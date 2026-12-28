@@ -68,6 +68,7 @@ function listAllowlistPacks() {
     title: p.title,
     blurb: p.blurb || '',
     slug_count: Array.isArray(p.slugs) ? p.slugs.length : 0,
+    site_count: Array.isArray(p.sites) ? p.sites.length : 0,
   }));
 }
 
@@ -152,6 +153,22 @@ function allowlistRow(server) {
     cursor_entry: remoteUrl ? { url: remoteUrl } : null,
     safety_badge: null,
   };
+}
+
+/** The pack's websites for a browser session. The handshake filters are about MCP servers and do not apply. */
+function packSites(packDef) {
+  const { siteView } = require('./vendorPages'); // loaded here: it needs this module
+  return (packDef?.sites || []).map(siteView).filter((site) => site && !site.flagged && site.open_url).map((site) => ({
+    host: site.id,
+    name: site.name,
+    url: site.open_url,
+    trust_tier: site.tier,
+    publisher: site.publisher,
+    last_check: site.status,
+    checked_at: site.checked_on || null,
+    tool_count: site.tool_count,
+    page_url: `${SITE_BASE}${site.href}`,
+  }));
 }
 
 function buildAllowlistPack(options = {}) {
@@ -239,6 +256,7 @@ function buildAllowlistPack(options = {}) {
     api_url: `${SITE_BASE}/api/v1/mcp/allowlist`,
     methodology_url: `${SITE_BASE}/methodology`,
     servers: rows,
+    browser_sites: packSites(packDef),
     cursor: { mcpServers },
     available_packs: listAllowlistPacks(),
   };
@@ -318,6 +336,10 @@ function formatAllowlistMarkdown(pack) {
     lines.push(
       `| ${name} | ${row.live_status_label} | ${row.verification_grade_letter || '—'} | ${row.tool_count} | ${row.tool_desc_score ?? '—'} | ${remote} |`,
     );
+  }
+  if (pack.browser_sites?.length) {
+    lines.push('', '## Websites for a browser session', '', 'Their WebMCP tools work on the open page, so they are not part of the config below.', '');
+    for (const site of pack.browser_sites) lines.push(`- [${site.name}](${site.page_url}): ${site.url} (${site.publisher}; last check: ${site.last_check})`);
   }
   lines.push(
     '',

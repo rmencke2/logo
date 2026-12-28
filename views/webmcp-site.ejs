@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-directory-page.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/webmcp-directory.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page webmcp-page">
     <%- include('partials/home-header') %>
@@ -191,6 +192,17 @@
         </section>
       </div>
 
+      <%- include('partials/vendor-surfaces') %>
+      <%- include('partials/connect-cta') %>
+
+      <h2>Recipes using this website</h2>
+      <% if (siteRecipes.length) { %>
+        <ul>
+          <% siteRecipes.forEach(function(recipe) { %><li><a href="/recipes/<%= recipe.slug %>"><%= recipe.revision.title %></a></li><% }) %>
+        </ul>
+      <% } else { %><p class="webmcp-note">No published recipes yet for this website.</p><% } %>
+      <p><a href="/recipes/new?site=<%= encodeURIComponent(site.host) %>">Share a recipe using this website</a></p>
+
       <% if (related && related.length) { %>
         <h2>Similar websites</h2>
         <div class="webmcp-grid">
@@ -225,5 +237,6 @@
       })();
     </script>
     <%- include('partials/influzer-webmcp-script') %>
+    <%- include('partials/connect-drawer') %>
   </body>
 </html>

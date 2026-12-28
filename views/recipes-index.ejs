@@ -53,6 +53,10 @@
           <input type="text" name="server" value="<%= filters.server || '' %>" placeholder="e.g. github" />
         </label>
         <label>
+          WebMCP site
+          <input type="text" name="site" value="<%= filters.site || '' %>" placeholder="e.g. docs.stripe.com" />
+        </label>
+        <label>
           Client
           <select name="client">
             <option value="">All</option>
@@ -68,7 +72,7 @@
         <div class="recipes-status recipes-status--error" role="alert"><%= loadError %></div>
       <% } else if (!recipes.length) { %>
         <div class="recipes-status" role="status">
-          <% if (filters.q || filters.use_case || filters.server || filters.client) { %>
+          <% if (filters.q || filters.use_case || filters.server || filters.site || filters.client) { %>
             No published recipes match these filters.
             <a href="/recipes">Clear filters</a>
             or <a href="/recipes/new">share a recipe</a>.
@@ -86,7 +90,7 @@
               <p class="recipe-row__summary"><%= recipe.revision.summary %></p>
               <div class="recipe-row__meta">
                 <span class="recipe-pill recipe-pill--accent"><%= recipe.revision.use_case %></span>
-                <% (recipe.revision.servers || []).slice(0, 4).forEach(function(s) { %>
+                <% (recipe.revision.servers || []).concat(recipe.revision.sites || []).slice(0, 4).forEach(function(s) { %>
                   <span class="recipe-pill"><%= s.name %></span>
                 <% }) %>
                 <% (recipe.revision.compatible_clients || []).slice(0, 3).forEach(function(c) { %>

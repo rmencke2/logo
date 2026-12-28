@@ -66,6 +66,19 @@ Public, read-only, no sign-in. 300 requests per 15 minutes. See `docs/decisions/
 
 WebMCP rows in the API above have `live_status`, `checked_at` and `last_live_at`. The sites API (`/api/webmcp/v1/sites`) has the same facts in `live_check`, with `tools_listed`, `tools_found` and `reason`. Statuses: `verified_live`, `degraded`, `not_detected`, `unreachable`, `not_checked`. They say what a page registered when we opened it, not that a tool works or is safe. See `docs/decisions/0016-webmcp-live-checks.md`.
 
+## Vendor pages, packs and recipes with websites
+
+See `docs/decisions/0018-vendor-pages.md`. Everything here is an addition; existing fields and exports keep their meaning.
+
+| Method/path | Behavior |
+|---|---|
+| GET /vendors/{domain} | HTML. Another host of the vendor redirects (301) to its domain. 404 when unknown. `noindex` unless the vendor has an MCP server and a WebMCP site. |
+| GET /sitemap-vendors.xml | The vendors with both. |
+| GET /api/v1/mcp/allowlist?pack={id} | Also returns `browser_sites[]`: `host`, `name`, `url`, `trust_tier`, `publisher`, `last_check`, `checked_at`, `tool_count`, `page_url`. Empty without a pack. The filters do not apply to it. The Markdown export lists them; the CSV and Cursor exports hold MCP servers only. `available_packs[]` has `site_count`. |
+| GET /api/recipes, GET /recipes | Also takes `site={host}`. A revision has `site_hosts[]` and `sites[]`. |
+| POST /api/recipes, PUT /api/recipes/{id} | Also take `site_hosts[]`, at most 12 listed hosts. A recipe needs one MCP server or one website. Hosts that are not listed or are flagged give 400 with their names. A PUT without `site_hosts` keeps the recipe's websites; send `[]` to remove them. |
+| GET /api/recipes/sites/search?q= | Signed-in. At most 12 `{host, name}`. |
+
 ## Discovery MCP: tools for agents
 
 `POST /mcp/discovery`. The nine earlier tools are unchanged. Three were added at the end of the list. Each has an `outputSchema`, and answers with the same JSON as text and as `structuredContent`, at most 4 KB. See `docs/decisions/0017-agent-router.md`.
