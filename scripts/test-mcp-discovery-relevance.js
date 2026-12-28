@@ -170,6 +170,10 @@ async function main() {
   const getvda = getAllMcpServers().find((s) => String(s.slug).startsWith('ai-getvda-'));
   if (getvda) assert.equal(isGeneratedOrLowQuality(getvda), true);
   assert.equal(isGeneratedOrLowQuality(postgres), false);
+  const bare = { slug: 'x', name: 'X', tools: [], registry_name: 'com.x/mcp' };
+  assert.deepEqual(['official-registry', 'discovered', 'manual'].map((source) => isGeneratedOrLowQuality({ ...bare, source })), [true, true, false], 'a new label does not change the row');
+  assert.equal(isGeneratedOrLowQuality({ ...bare, source: 'discovered', registry_name: undefined }), false, 'not from the registry');
+  assert.equal(isGeneratedOrLowQuality({ ...bare, source: 'discovered', tools: [{ name: 'a' }] }), false, 'it has tools');
 
   // --- Golden relevance set ---
   for (const caseRow of GOLDEN) {
