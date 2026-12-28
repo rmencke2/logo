@@ -333,6 +333,12 @@
 
   /** Heading and note above the list. Used by the server and the browser, so both say the same. */
   function describeResults(result) {
+    const text = describeList(result);
+    if (!result.trust_filter_ignored) return text;
+    return { title: text.title, note: ('A trust filter could not be used, so this list is not filtered by it. ' + text.note).trim() };
+  }
+
+  function describeList(result) {
     const state = result.state;
     const inCategory = state.category && state.category !== 'All' ? ' in ' + state.category : '';
     const catalog = Number(result.total_catalog).toLocaleString('en-US');

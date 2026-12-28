@@ -81,7 +81,7 @@ const { keepFresh } = require('../utils/keepFresh');
 const { getHomeTopServersByTraffic, getDirectoryAudienceStats, getListingViewCounts } = require('./mcpListingTrafficService');
 const { readHomePreviewSync } = require('./webmcp/homePreview');
 const { LIST_ORDER, DIRECTORY_SORT_CAPTIONS, homeListCaption, presentSponsorAudience } = require('./mcpListOrder');
-const { directoryQueryIsFiltered, toQueryString, describeResults, activeFilterCount, parseDirectoryQuery, withoutTrust } = require('../public/js/mcp-directory-query');
+const { directoryQueryIsFiltered, toQueryString, describeResults, activeFilterCount, parseDirectoryQuery } = require('../public/js/mcp-directory-query');
 const { renderResultRows, renderCategoryPills } = require('../public/js/mcp-cards');
 const { searchDirectory } = require('./mcpSearchService');
 const { buildVerificationSummary } = require('./mcpProbeHistory');
@@ -430,10 +430,12 @@ function buildHomeJsonLd({ heroStats, topServers, featuredPost, morePosts, descr
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
-/** Choices for the trust filters of the directory: [value, label]. Null hides them. */
 /** Without trust data the page does not use the trust filters. */
 function isFilteredDirectory(query) {
-  return directoryQueryIsFiltered(trustView.isAvailable() ? query : withoutTrust(parseDirectoryQuery(query)));
+  if (trustView.isAvailable()) return directoryQueryIsFiltered(query);
+  const { tier, publisher, login, works, ...rest } = query;
+  if (parseDirectoryQuery(query).sort === 'trust') delete rest.sort;
+  return directoryQueryIsFiltered(rest);
 }
 
 function directorySortCaptions() {
@@ -441,6 +443,7 @@ function directorySortCaptions() {
   return trustView.isAvailable() ? DIRECTORY_SORT_CAPTIONS : rest;
 }
 
+/** Choices for the trust filters of the directory: [value, label]. Null hides them. */
 function trustFilterOptions() {
   if (!trustView.isAvailable()) return null;
   return {

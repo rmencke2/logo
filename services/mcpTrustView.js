@@ -38,14 +38,14 @@ let snapshotPath = DEFAULT_PATH;
 let index = null;
 let lookedAt = 0;
 
-/** true: the server answered the last check. false: it did not, or its package is gone. null: we do not know, as for every package: we run none. */
+/** true: the server answered the last check. false: it did not, or none of its packages exists. null: we do not know. We run no packages. */
 function worksNow(verdict) {
   const status = verdict.facts?.health?.status;
   if (status === 'ok' || status === 'auth_required') return true;
   if (status === 'unreachable' || status === 'tls_invalid') return false;
   if (status) return null;
   const has = (list, id) => (list || []).some((item) => item.id === id);
-  return has(verdict.risk_flags, 'package_not_found') ? false : null;
+  return has(verdict.risk_flags, 'package_not_found') && !has(verdict.trust_reasons, 'package_exists') ? false : null;
 }
 
 function buildIndex(file) {

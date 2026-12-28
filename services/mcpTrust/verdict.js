@@ -11,10 +11,22 @@ const DAY = 24 * 60 * 60 * 1000;
 const day = (at) => String(at).slice(0, 10);
 const HEALTHY = new Set(['ok', 'auth_required']);
 
-const LICENSE = /^(\(*[\w.+-]{1,40}\)*( (AND|OR|WITH) \(*[\w.+-]{1,40}\)*){0,6}|SEE LICENSE IN [\w./-]{1,40}|(The )?(MIT|ISC|BSD|Apache|Mozilla Public)( Software)?( License)?,?( Version)?( v?\d[\d.]*)?)$/i;
+const LICENSE_ID = /^(MIT(-0)?|ISC|0BSD|Unlicense|WTFPL|Zlib|BSL-1\.0|BSD-[1-4]-Clause(-Clear|-Patent)?|Apache-[12]\.\d|[AL]?GPL-[1-3]\.\d(-only|-or-later|\+)?|MPL-[12]\.\d|EPL-[12]\.\d|EUPL-1\.[0-2]|CC0-1\.0|CC-BY(-NC)?(-SA|-ND)?-[1-4]\.\d|BUSL-1\.1|SSPL-1\.0|Elastic-2\.0|FSL-1\.1-(MIT|ALv2|Apache-2\.0)|PolyForm-[A-Z][a-z]+(-[A-Z][a-z]+)?-1\.0\.0|Artistic-2\.0|PSF-2\.0|Python-2\.0|BlueOak-1\.0\.0|OFL-1\.1|MS-PL|UPL-1\.0|(Classpath|LLVM)-exception(-2\.0)?|Proprietary)$/i;
+const LICENSE_NAME = /^(The )?(MIT( License)?( \(MIT\))?|(New |Simplified )?BSD( [1-4]-Clause)?( License)?|Apache( Software)?( License)?,?( Version)?( v?2(\.0)?)?|[AL]?GPL ?v?[23](\.0)?\+?|ISC License|Mozilla Public License( 2\.0)?)$/i;
+const NO_LICENSE = /^(UNLICENSED|UNKNOWN|NONE|N\/A)$/i;
+const OTHER_LICENSE = 'other, see its source';
 
-/** Publishers can write any sentence in this field, and AI agents read our answers. So only what looks like a license name. */
-const licenseName = (value) => (value ? (LICENSE.test(value) ? value : 'custom text') : null);
+/**
+ * Publishers can write any sentence in this field, and AI agents read our answers. So only names that we know are shown.
+ * null: none. UNLICENSED means that nobody else may use it.
+ */
+function licenseName(value) {
+  const name = String(value || '').trim();
+  if (!name || NO_LICENSE.test(name)) return null;
+  if (name.length > 120) return OTHER_LICENSE;
+  const ids = name.replace(/[()]/g, ' ').trim().split(/ +(?:AND|OR|WITH) +| *\/ */);
+  return LICENSE_NAME.test(name) || ids.every((id) => LICENSE_ID.test(id.trim())) ? name : OTHER_LICENSE;
+}
 
 /**
  * Daily checks and our own checks of one address, as one history.
@@ -155,7 +167,7 @@ function deriveVerdict(facts, { now = Date.now(), rules = defaultRules } = {}) {
 
   if (facts.auth === 'unknown') flag('login_unknown', facts.openHandshake ? 'Connects without a login. Its tools may still ask for one' : 'We do not know which login it needs');
   else reason('login_known', { oauth: 'Login with OAuth', api_key: 'Needs an API key or token', none: 'Needs no login' }[facts.auth]);
-  const license = licenseName((repoSeen && relies && repo.license) || packages.find((p) => p.license)?.license);
+  const license = [repoSeen && relies && repo.license, ...packages.map((pkg) => pkg.license)].map(licenseName).find(Boolean) || null;
   if (license) reason('license', `License: ${license}`);
   else if ((repoSeen && relies) || packages.some((pkg) => pkg.licenseLooked)) flag('license_unknown', 'No license found');
   if (facts.suspiciousText) flag('suspicious_text', 'Its texts contain hidden characters or instructions aimed at an AI');

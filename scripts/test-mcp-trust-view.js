@@ -19,7 +19,7 @@ const query = require('../public/js/mcp-directory-query');
 const { searchDirectory } = require('../services/mcpSearchService');
 const { renderResultRows } = require('../public/js/mcp-cards');
 const { openIntelDb } = require('../services/mcpRegistry/db');
-const { runTrust } = require('../services/mcpTrust/worker');
+const { runTrust, newProblems } = require('../services/mcpTrust/worker');
 const { ServiceError } = require('../services/mcpTrust/http');
 
 const DAY = 86400000;
@@ -103,8 +103,10 @@ const tests = {
     assert.equal(view.trustDetail(null), null);
     const packaged = verdict('community_active', { status: null });
     packaged.trust_reasons = [{ id: 'package_exists', text: 'x' }];
-    write({ a: packaged, b: { ...packaged, risk_flags: [{ id: 'package_not_found', level: 'blocking', text: 'x' }] } });
+    write({ a: packaged, b: { ...packaged, trust_reasons: [], risk_flags: [{ id: 'package_not_found', level: 'blocking', text: 'x' }] } });
     assert.deepEqual([view.trustBrief({ slug: 'a' }).works, view.trustBrief({ slug: 'b' }).works], [null, false], 'a package that exists did not answer anything');
+    write({ a: { ...packaged, risk_flags: [{ id: 'package_not_found', level: 'blocking', text: 'x' }] } });
+    assert.equal(view.trustBrief({ slug: 'a' }).works, null, 'one of two packages exists');
   },
 
   async 'too old, broken and new files'() {
@@ -158,6 +160,29 @@ const tests = {
     assert.ok(last.risk_flags.some((flag) => flag.id === 'keeps_failing'));
     assert.deepEqual([last.new_problem.since, last.new_problem.tier_before], [new Date(base + 3 * DAY).toISOString(), 'production_verified']);
     await db.close();
+  },
+
+  async 'when a problem started'() {
+    const at = (day) => new Date(Date.parse('2026-12-01T00:00:00Z') + day * DAY).toISOString();
+    // [day, flags added, flags removed, tier before, rules changed]
+    const since = async (now, open, events) => {
+      const db = await openIntelDb(':memory:');
+      for (const [day, added, removed, from = 'production_verified', changed = 0] of events) {
+        await db.run('INSERT INTO trust_events (slug, at, from_tier, to_tier, flags_added, flags_removed, rules_changed) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          ['zoom', at(day), from, 'caution', JSON.stringify(added), JSON.stringify(removed), changed]);
+      }
+      const found = (await newProblems(db, new Map([['zoom', verdict('caution', { flags: open.map((id) => [id]) })]]), rules, Date.parse(at(now)))).get('zoom');
+      await db.close();
+      return found ? [found.since, found.tier_before] : null;
+    };
+    const vuln = 'serious_vulnerability';
+    assert.deepEqual(await since(21, [vuln], [[1, ['certificate_ending'], []], [20, [vuln], ['certificate_ending'], 'unverified']]), [at(20), 'unverified'], 'another problem has its own date');
+    assert.equal(await since(41, [vuln], [[0, [vuln], []], [40, [], [vuln]], [41, [vuln], [], 'unverified']]), null, 'known before a gap in our data');
+    assert.equal(await since(41, [vuln], [[40, [], [vuln]], [41, [vuln], []]]), null, 'known before the first event');
+    assert.deepEqual(await since(30, ['keeps_failing'], [[1, ['not_reachable'], []], [3, ['keeps_failing'], ['not_reachable'], 'unverified']]), [at(1), 'production_verified']);
+    assert.equal(await since(32, ['keeps_failing'], [[1, ['not_reachable'], []], [3, ['keeps_failing'], ['not_reachable'], 'unverified']]), null, 'the date does not move');
+    assert.deepEqual(await since(50, ['not_reachable'], [[1, ['not_reachable'], []], [2, [], ['not_reachable']], [49, ['not_reachable'], []]]), [at(49), 'production_verified'], 'a second outage');
+    assert.equal(await since(5, [vuln], [[4, [vuln], [], 'production_verified', 1]]), null, 'found by new rules');
   },
 
   async 'somebody writes into the file'() {
@@ -224,6 +249,13 @@ const tests = {
     assert.deepEqual(row.trust, { tier: 'caution', label: 'Caution' });
     assert.match(renderResultRows([row], []), /trust-chip--caution">Caution</);
     assert.equal(searchDirectory({ tier: 'unverified' }, { scope: 'all' }).servers[0].trust, undefined, 'unverified is no mark');
+    // A filter that cannot work is not silent.
+    const said = (input) => { const result = searchDirectory(input, { scope: 'all' }); return [Boolean(result.trust_filter_ignored), /could not be used/.test(query.describeResults(result).note)]; };
+    assert.deepEqual(said({ tier: 'business_ready' }), [false, false]);
+    assert.deepEqual(said({ tier: 'business-ready' }), [true, true]);
+    view.useSnapshot(path.join(tmp, 'none.json'));
+    assert.deepEqual([said({ works: '1' }), said({})], [[true, true], [false, false]]);
+    write(DATA);
     // Without data these parameters do nothing, as before.
     off();
     const plain = (input) => JSON.stringify(searchDirectory(input, { scope: 'all', now: new Date(0) }));

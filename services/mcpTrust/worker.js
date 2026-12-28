@@ -179,7 +179,9 @@ async function saveVerdicts(db, verdicts, rules, at) {
         const was = ids(JSON.parse(old.verdict));
         const is = ids(verdict);
         const added = [...is].filter((id) => !was.has(id));
-        const removed = [...was].filter((id) => !is.has(id));
+        // An outage does not end because we stopped looking.
+        const unseen = verdict.facts.health?.status === 'unknown';
+        const removed = [...was].filter((id) => !is.has(id) && !(unseen && OUTAGES.has(id)));
         if (old.tier !== verdict.tier || added.length || removed.length) {
           changed += 1;
           await db.run(
@@ -201,30 +203,48 @@ async function saveVerdicts(db, verdicts, rules, at) {
   return changed;
 }
 
+/** These come and go. The same one after a recovery is a new problem. Others, such as a deprecated package, are not. */
+const OUTAGES = new Set(['not_reachable', 'often_down', 'keeps_failing', 'certificate_ending']);
+/** The same problem, one step further. It started with the earlier flag. */
+const FOLLOWS = { keeps_failing: ['not_reachable', 'often_down'], registry_deleted: ['missing_from_registry'] };
+
 /**
- * Problems of the last days that are still open: { since, flags, tier_before }. A lower tier alone does not count.
- * It can come from a check that we could not repeat, or from what we know about the publisher, and then the
- * server itself did not get worse. A change of the rules starts the count again for the same reason.
+ * Problems that we first saw in the last days and that are still open: { since, flags, tier_before }. A lower tier
+ * alone does not count. It can come from a check that we could not repeat, or from what we know about the publisher,
+ * and then the server itself did not get worse. Neither does a flag that new rules added.
+ * Reads all events, because the start of a problem can be older than the period.
  */
 async function newProblems(db, verdicts, rules, now) {
   const order = [...rules.tiers, rules.fallbackTier, rules.cautionTier].map((tier) => tier.id);
-  const open = new Map();
-  for (const event of await db.all('SELECT * FROM trust_events WHERE at >= ? ORDER BY id', [iso(now - rules.display.newProblemDays * DAY)])) {
-    if (event.rules_changed) { open.delete(event.slug); continue; }
-    const flags = open.get(event.slug) || new Map();
-    open.set(event.slug, flags);
-    // One problem can turn into another: "not reachable" becomes "keeps failing". Then it started with the first one.
-    const replaced = JSON.parse(event.flags_removed).map((id) => { const start = flags.get(id); flags.delete(id); return start; }).filter(Boolean);
-    const start = replaced.sort((x, y) => x.since.localeCompare(y.since))[0] || { since: event.at, tier: event.from_tier };
-    for (const id of JSON.parse(event.flags_added)) if (rules.display.newProblemFlags.includes(id)) flags.set(id, start);
+  const wanted = new Set(rules.display.newProblemFlags);
+  const history = new Map();
+  for (const event of await db.all('SELECT * FROM trust_events ORDER BY id')) {
+    if (!verdicts.has(event.slug)) continue;
+    const seen = history.get(event.slug) || new Map();
+    history.set(event.slug, seen);
+    const wasOpen = new Set([...seen].filter(([, start]) => start.open).map(([id]) => id));
+    // With other rules, the tier before says nothing about the server.
+    if (event.rules_changed) for (const start of seen.values()) start.tier = null;
+    for (const id of JSON.parse(event.flags_removed)) {
+      // No start: it was there before the first event.
+      seen.set(id, { since: null, tier: null, ...seen.get(id), open: false });
+    }
+    for (const id of JSON.parse(event.flags_added)) {
+      const known = seen.get(id);
+      if (known && (wasOpen.has(id) || !OUTAGES.has(id))) { known.open = true; continue; }
+      const earlier = (FOLLOWS[id] || []).filter((other) => wasOpen.has(other)).map((other) => seen.get(other))[0];
+      const start = earlier || { since: event.rules_changed ? null : event.at, tier: event.rules_changed ? null : event.from_tier };
+      seen.set(id, { since: start.since, tier: start.tier, open: true });
+    }
   }
+  const from = iso(now - rules.display.newProblemDays * DAY);
   const found = new Map();
-  for (const [slug, flags] of open) {
+  for (const [slug, seen] of history) {
     const verdict = verdicts.get(slug);
-    const ids = (verdict?.risk_flags || []).map((flag) => flag.id).filter((id) => flags.has(id));
+    const ids = verdict.risk_flags.map((flag) => flag.id).filter((id) => wanted.has(id) && seen.get(id)?.since >= from);
     if (!ids.length) continue;
-    const { since, tier } = ids.map((id) => flags.get(id)).sort((x, y) => x.since.localeCompare(y.since))[0];
-    found.set(slug, { since, flags: ids, tier_before: order.indexOf(verdict.tier) > order.indexOf(tier) ? tier : null });
+    const { since, tier } = ids.map((id) => seen.get(id)).sort((x, y) => x.since.localeCompare(y.since))[0];
+    found.set(slug, { since, flags: ids, tier_before: tier && order.indexOf(verdict.tier) > order.indexOf(tier) ? tier : null });
   }
   return found;
 }
@@ -419,4 +439,4 @@ function candidateCheck({ endpoint, packages }, signals, now, rules = defaultRul
   return seen.length ? seen.includes(true) : null;
 }
 
-module.exports = { runTrust, loadSignals, candidateCheck, dueTargets, factsFor, KINDS, SNAPSHOT_PATH };
+module.exports = { runTrust, newProblems, loadSignals, candidateCheck, dueTargets, factsFor, KINDS, SNAPSHOT_PATH };

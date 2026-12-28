@@ -11,7 +11,7 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 module.exports = {
-  version: 2,
+  version: 3,
 
   thresholds: {
     uptimeWindowDays: 30,

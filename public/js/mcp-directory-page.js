@@ -101,8 +101,10 @@
       .then(function (result) {
         if (current !== request) return;
         const firstNew = resultsEl.children.length;
+        // The server could not use the trust filters. Do not leave them switched on.
+        if (result.trust_filter_ignored) change(queryApi.withoutTrust(state), false);
         show(result, append);
-        rendered = query;
+        rendered = queryApi.toQueryString(state);
         if (append && resultsEl.children[firstNew]) resultsEl.children[firstNew].querySelector('a').focus({ preventScroll: true });
       })
       .catch(function (err) {

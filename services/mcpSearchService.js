@@ -315,6 +315,8 @@ function searchDirectory(input = {}, opts = {}) {
   const now = opts.now || new Date();
   const parsed = directoryQuery.parseDirectoryQuery(input);
   const state = trustView.isAvailable() ? parsed : directoryQuery.withoutTrust(parsed);
+  // Say so, or the list looks filtered. While the layer is off these parameters mean nothing, as for any unknown one.
+  const ignoredTrust = trustView.isEnabled() && (['tier', 'publisher', 'login'].some((key) => input[key] && !state[key]) || (parsed.works && !state.works));
   const needsTrust = Boolean(state.tier || state.publisher || state.login || state.works);
   // Only when somebody asks for it. The order of a search never depends on it.
   const withTrust = (server) => ({ ...server, trust: trustView.trustBrief(server) });
@@ -405,6 +407,7 @@ function searchDirectory(input = {}, opts = {}) {
     scope,
     widened,
     corrected_to: correctedTo,
+    ...(ignoredTrust ? { trust_filter_ignored: true } : {}),
     left_category: leftCategory,
     highlight: typed,
     total: sorted.length,
