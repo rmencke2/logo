@@ -84,6 +84,10 @@ function getDiscoveryPromo(options = {}) {
       'generate_mcp_config',
       'build_mcp_stack',
       'check_mcp_server_health',
+      'generate_mcp_stack_export',
+      'resolve_agent_interface',
+      'inspect_vendor_surfaces',
+      'get_vetted_pack',
     ],
   };
 }

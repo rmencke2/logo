@@ -66,6 +66,20 @@ Public, read-only, no sign-in. 300 requests per 15 minutes. See `docs/decisions/
 
 WebMCP rows in the API above have `live_status`, `checked_at` and `last_live_at`. The sites API (`/api/webmcp/v1/sites`) has the same facts in `live_check`, with `tools_listed`, `tools_found` and `reason`. Statuses: `verified_live`, `degraded`, `not_detected`, `unreachable`, `not_checked`. They say what a page registered when we opened it, not that a tool works or is safe. See `docs/decisions/0016-webmcp-live-checks.md`.
 
+## Discovery MCP: tools for agents
+
+`POST /mcp/discovery`. The nine earlier tools are unchanged. Three were added at the end of the list. Each has an `outputSchema`, and answers with the same JSON as text and as `structuredContent`, at most 4 KB. See `docs/decisions/0017-agent-router.md`.
+
+| Tool | Input | Output |
+|---|---|---|
+| resolve_agent_interface | `intent`, and optionally `domain`, `runtime` (`headless`: MCP only, `browser`: WebMCP only, `any`), `min_trust_tier`, `official_only`, `allowlist_pack`, `limit` (default 5, max 10), `cursor` | `results[]`, `total`, `zero_result`, `next_cursor`, `hint`, `note` |
+| inspect_vendor_surfaces | `vendor_or_domain` | `vendor`, `mcp[]`, `webmcp[]`, `recommended_path`, `candidates[]`, `hint`, `note` |
+| get_vetted_pack | `pack_slug_or_use_case`, `client_format` (`raw`, `claude`, `cursor`, `vscode`) | `pack`, `config`, `servers[]`, `browser_sites[]`, `skipped[]`, `available_packs[]`, `note` |
+
+`trust_tier`: `verified` is a recent live check plus evidence that the vendor publishes it, `live` is a recent live check, `listed` is neither. None of them says a tool is safe. One request holds at most 20 JSON-RPC messages; more gives 400. A wrong argument gives `isError: true` with a sentence that says what is allowed.
+
+GET /admin/api/mcp-discovery/demand?days={n} (admins only) returns the daily counts added up: `gaps`, `categories`, `domains`, `runtimes`, `clients`.
+
 ## Rules these routes follow
 
 - One membership stores the assessment there. More than one membership requires `org_id` for that member. A body `org_id` the caller does not belong to is rejected and does not create an organization.

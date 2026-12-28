@@ -34,8 +34,10 @@ function loadGraph() {
   const file = store.readGraph();
   const byDomain = new Map();
   const vendorOf = { mcp: new Map(), webmcp: new Map() };
+  const surfaceOf = { mcp: new Map(), webmcp: new Map() };
   const byCapability = new Map();
   const index = (kind, surface, vendor) => {
+    surfaceOf[kind].set(surface.ref, surface);
     if (vendor) vendorOf[kind].set(surface.ref, vendor.domain);
     for (const tag of surface.capabilities) {
       if (!byCapability.has(tag.id)) byCapability.set(tag.id, { mcp: [], webmcp: [] });
@@ -54,7 +56,7 @@ function loadGraph() {
 
   const rules = store.readRules();
   const compiled = compile(store.readCapabilities());
-  cached = { byDomain, vendorOf, byCapability, rules, compiled, stats: file.stats };
+  cached = { byDomain, vendorOf, surfaceOf, byCapability, rules, compiled, stats: file.stats };
   return cached;
 }
 
@@ -150,8 +152,12 @@ function presentAll(kind, surfaces) {
   return rows.sort((a, b) => RELATIONSHIP_ORDER[a.relationship] - RELATIONSHIP_ORDER[b.relationship]);
 }
 
-/** @param {string} value a domain, hostname or URL */
-function getVendor(value) {
+/**
+ * @param {string} value a domain, hostname or URL
+ * @param {{all?: boolean}} [options] `all` lifts the cap on rows
+ */
+function getVendor(value, { all = false } = {}) {
+  const cap = all ? Infinity : MAX_SURFACES;
   const graph = loadGraph();
   // A hosting platform is a vendor too, although its subdomains are its customers.
   const domain = [vendorDomain(value, graph.rules), hostOf(value).replace(/^www\./, '')].find((name) => graph.byDomain.has(name));
@@ -164,16 +170,32 @@ function getVendor(value) {
     domain,
     mcp_count: mcp.length,
     webmcp_count: webmcp.length,
-    mcp: mcp.slice(0, MAX_SURFACES),
-    webmcp: webmcp.slice(0, MAX_SURFACES),
+    mcp: mcp.slice(0, cap),
+    webmcp: webmcp.slice(0, cap),
   };
 }
 
-const getVendorOfServer = (slug) => {
+/** What the graph knows about one listing, with the last live check of a website. */
+function getSurface(kind, ref) {
+  const graph = loadGraph();
+  const surface = graph.surfaceOf[kind].get(ref);
+  if (!surface) return null;
+  const row = { ...link(surface), vendor_domain: graph.vendorOf[kind].get(ref) || null, capabilities: surface.capabilities };
+  if (kind === 'mcp') return row;
+  const live = liveCheckOf(ref);
+  return { ...row, live_status: live.status, checked_at: live.checked_at };
+}
+
+/** Domains whose first label is this name: "notion" finds notion.com. */
+function findVendorsByName(name) {
+  return name ? [...loadGraph().byDomain.keys()].filter((domain) => domain.split('.')[0].replace(/-/g, '') === name).sort() : [];
+}
+
+const getVendorOfServer = (slug, options) => {
   // Through the directory first, so a listing's old slug finds the vendor too.
   const server = findMcpServerBySlug(slug);
   const domain = server && loadGraph().vendorOf.mcp.get(server.slug);
-  return domain ? getVendor(domain) : null;
+  return domain ? getVendor(domain, options) : null;
 };
 const getVendorOfSite = (host) => {
   const domain = loadGraph().vendorOf.webmcp.get(String(host || '').toLowerCase());
@@ -273,6 +295,8 @@ module.exports = {
   getVendor,
   getVendorOfServer,
   getVendorOfSite,
+  getSurface,
+  findVendorsByName,
   listCapabilities,
   findCapabilities,
   getCapability,

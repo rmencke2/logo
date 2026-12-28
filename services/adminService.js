@@ -470,6 +470,15 @@ async function initializeAdminService(app) {
   const { initializeMcpListingTrafficService } = require('./mcpListingTrafficService');
   await initializeMcpListingTrafficService(app, requireAdmin);
 
+  app.get('/admin/api/mcp-discovery/demand', requireAuth, requireAdmin, async (req, res) => {
+    try {
+      res.json(await require('./discoveryDemand').getDemandReport(req.query.days));
+    } catch (err) {
+      console.error('Error fetching discovery demand:', err);
+      res.status(500).json({ error: 'Failed to fetch discovery demand' });
+    }
+  });
+
   app.get('/admin/api/mcp-discovery/analytics', requireAuth, requireAdmin, async (req, res) => {
     try {
       const days = parseInt(req.query.days, 10) || 7;

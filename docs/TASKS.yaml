@@ -599,3 +599,24 @@ tasks:
     notes: >
       Phase 2 of 4. The daily job starts when this is merged to main.
       Rollback: disable the workflow and revert the commit.
+
+  - id: AGENT-ROUTER
+    title: Discovery tools that route an agent to an MCP server or a WebMCP site
+    depends_on: [WEBMCP-LIVE-CHECKS]
+    owner: lead
+    status: review
+    acceptance:
+      - headless returns only MCP servers, browser returns only WebMCP sites, any returns both
+      - min_trust_tier, official_only and allowlist_pack never let another listing through
+      - No match gives an empty list, and every answer is at most 4 KB and fits its outputSchema
+      - The nine earlier tools keep their names, order and answers
+      - No search text, IP address or time is stored with the demand counts
+    evidence:
+      - scripts/test-agent-router.js
+      - scripts/test-discovery-demand.js
+      - scripts/test-mcp-tool-contract.js
+      - docs/decisions/0017-agent-router.md
+    blockers: []
+    notes: >
+      Phase 3 of 4. The privacy page changes with this.
+      Rollback: revert the commit. The table can stay, unused.

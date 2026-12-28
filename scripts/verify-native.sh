@@ -145,5 +145,7 @@ bash scripts/test-publish-content.sh
 bash scripts/test-ship.sh
 node scripts/test-startup-gate.js
 node scripts/test-keep-fresh.js
+node scripts/test-agent-router.js
+node scripts/test-discovery-demand.js
 
 echo "verify-native ok"

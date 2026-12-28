@@ -1790,9 +1790,23 @@
       const days = document.getElementById('mcpDiscoveryDays').value || '7';
       container.innerHTML = '<div class="loading">Loading MCP Discovery usage…</div>';
       try {
-        const res = await fetch(`/admin/api/mcp-discovery/analytics?days=${encodeURIComponent(days)}`);
-        if (!res.ok) throw new Error('Failed to load MCP Discovery analytics');
+        const [res, demandRes] = await Promise.all([
+          fetch(`/admin/api/mcp-discovery/analytics?days=${encodeURIComponent(days)}`),
+          fetch(`/admin/api/mcp-discovery/demand?days=${encodeURIComponent(days)}`),
+        ]);
+        if (!res.ok || !demandRes.ok) throw new Error('Failed to load MCP Discovery analytics');
         const data = await res.json();
+        const demand = await demandRes.json();
+        const demandRow = (row) => `
+          <tr>
+            <td>${escapeHtml(row.label || row.key)}</td>
+            <td>${row.calls}</td>
+            <td>${row.no_match}</td>
+            <td>${row.mcp_listed ?? '—'}</td>
+            <td>${row.webmcp_listed ?? '—'}</td>
+          </tr>`;
+        const domainRows = demand.domains.map((row) => `
+          <tr><td>${escapeHtml(row.key)}</td><td>${row.calls}</td><td>${row.no_match}</td></tr>`).join('');
 
         document.getElementById('mcpDiscTotal').textContent = data.totalCalls || 0;
         document.getElementById('mcpDiscTools').textContent = data.toolCalls || 0;
@@ -1825,7 +1839,11 @@
             <td>${row.toolCalls || 0}</td>
           </tr>`).join('');
 
+        const demandHeaders = ['Category', 'Calls', 'No match', 'MCP servers listed', 'WebMCP sites listed'];
         container.innerHTML =
+          mcpDiscoveryTable('Gaps: asked for, and little or nothing to offer', demandHeaders, demand.gaps.map(demandRow).join(''), 'No gaps yet.') +
+          mcpDiscoveryTable('What agents look for', demandHeaders, demand.categories.slice(0, 25).map(demandRow).join(''), 'No requests yet.') +
+          mcpDiscoveryTable('Vendors asked for', ['Domain', 'Calls', 'No match'], domainRows, 'No vendor requests yet.') +
           mcpDiscoveryTable('By method', ['Method', 'Calls', 'Failed'], methodRows, 'No RPC methods yet.') +
           mcpDiscoveryTable('By tool', ['Tool', 'Calls', 'Failed', 'Avg time'], toolRows, 'No tool calls yet.') +
           mcpDiscoveryTable('By client', ['Client', 'Calls', 'Unique IPs'], clientRows, 'No client names recorded yet.') +
