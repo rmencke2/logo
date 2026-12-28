@@ -733,3 +733,23 @@ tasks:
     blockers: []
     notes: >
       MCP_TRUST_LAYER stays off. Rollback: revert the commit.
+
+  - id: READY-AFTER-RESTART
+    title: Pages do not hang after the directory is loaded, and a deploy waits until they answer
+    depends_on: [PUBLISHER-DECISION]
+    owner: lead
+    status: review
+    acceptance:
+      - Counting page views never holds up other queries for the whole count, and gives the same figures
+      - The homepage does not wait for the first count after a restart
+      - /readyz answers 200 only once startup work is over, and a deploy waits for it
+      - /healthz and the watchdog are unchanged
+    evidence:
+      - scripts/test-startup-gate.js
+      - scripts/test-mcp-listing-traffic.js
+      - scripts/test-wait-until-ready.sh
+      - scripts/test-ship.sh
+      - docs/decisions/0023-ready-after-restart.md
+    blockers: []
+    notes: >
+      Not measured on the live server. Rollback: revert the commit.

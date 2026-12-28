@@ -38,7 +38,8 @@ cat > "${T}/bin/ssh" <<'S'
 #!/usr/bin/env bash
 cd "${T}/home" && exec bash -c "$2"
 S
-printf '#!/usr/bin/env bash\nprintf 200\n' > "${T}/bin/curl"
+# The site: /healthz always answers, /readyz answers READY.
+printf '#!/usr/bin/env bash\ncase "$*" in */readyz) printf "${READY:-200}" ;; *) printf 200 ;; esac\n' > "${T}/bin/curl"
 chmod +x "${T}/bin/"*
 export T PATH="${T}/bin:${PATH}" SHIP_POLL_S=0
 unset PUBLISH_SSH_HOST PUBLISH_PATH PUBLISH_BASE_URL
@@ -80,7 +81,9 @@ if ship code --yes; then fail "broken deploy"; fi; merged code && said -- '--red
 rm "${T}/break-deploy"; n="$(grep -l ' code ' "${T}"/prs/* | xargs basename)"
 ship "${n}" --yes && said 'FULL DEPLOY' && called '^deploy' && ! called 'pr merge' && [[ "$(cat "${S}/server.js")" == v2 && -e "${S}/content/blog/both.json" ]] || fail "resume"; ok "a merged pull request runs only its server step"
 ship "${n}" --yes && ! called '^deploy' && said 'already has this change' || fail "second deploy"; ok "the same change is not deployed twice"
-ship "${n}" --yes --redeploy && called '^deploy' || fail "redeploy"; ok "--redeploy deploys anyway"
+READY=503; export READY; if ship "${n}" --yes --redeploy; then fail "pages still wait"; fi; ! said "==> Live" && said "not ready: it answers 503" || fail "not ready"; ok "it is not live while pages still wait"
+READY=404; ship "${n}" --yes --redeploy && said "==> Live" || fail "older version"; unset READY; ok "a version without /readyz can still be deployed"
+ship "${n}" --yes --redeploy && said "==> Live" && called '^deploy' || fail "redeploy"; ok "--redeploy deploys anyway"
 
 if ship --yes; then fail "main"; fi; said 'You are on main' || fail "main"
 if ship code --yes; then fail "already merged"; fi; said 'already in main' || fail "already merged"

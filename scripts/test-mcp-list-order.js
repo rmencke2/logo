@@ -87,8 +87,9 @@ assert.match(queryJs, /verification_grade/);
 assert.match(queryJs, /probed_at/);
 
 const traffic = read('services/mcpListingTrafficService.js');
-assert.match(traffic, /ORDER BY views DESC/);
+// What these counts give is checked against plain SQL in test-mcp-listing-traffic.js.
+assert.match(traffic, /sort\(\(a, b\) => b\.views - a\.views/);
 assert.match(traffic, /isSponsoredListing/);
-assert.match(traffic, /COUNT\(DISTINCT ip_address\) AS visitors/);
+assert.match(traffic, /visitors: visitors\.size/);
 
 console.log('list order captions OK');

@@ -54,6 +54,29 @@ function sinceIso(days = 7) {
     .slice(0, 19);
 }
 
+const SLICE_MS = 60 * 60 * 1000;
+
+/**
+ * Reads the page views of the last `days` days one hour at a time. All queries share one connection, and while one runs,
+ * any other makes the whole app wait. One count over a month can take many seconds after a restart; an hour is milliseconds.
+ * `columns` and `groupBy` are fixed SQL from this file, never input.
+ */
+async function eachHourOfViews(db, { days, columns, where = '', groupBy }, onRow) {
+  const end = Date.now();
+  const asSql = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
+  for (let from = end - days * 24 * SLICE_MS; from < end; from += SLICE_MS) {
+    const last = from + SLICE_MS >= end; // no upper limit, so views that arrive meanwhile count too
+    const rows = await dbAll(
+      db,
+      `SELECT ${columns} FROM page_views WHERE created_at > ?${last ? '' : ' AND created_at <= ?'} ${where} GROUP BY ${groupBy}`,
+      last ? [asSql(from)] : [asSql(from), asSql(from + SLICE_MS)],
+    );
+    rows.forEach(onRow);
+  }
+}
+
+const LISTING_PAGES = "AND page LIKE '/mcp/%' AND page NOT LIKE '/mcp/%/%'";
+
 function weekKey(date = new Date()) {
   // ISO week: YYYY-Www
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -111,21 +134,16 @@ async function getWeeklyListingRanking({ days = 7, limit = 50, useCache = true }
   }
 
   const db = await getDatabase();
-  const since = sinceIso(days);
-  const rows = await dbAll(
-    db,
-    `SELECT page,
-            COUNT(*) as views,
-            COUNT(DISTINCT ip_address) as unique_visitors
-     FROM page_views
-     WHERE created_at > ?
-       AND page LIKE '/mcp/%'
-       AND page NOT LIKE '/mcp/%/%'
-     GROUP BY page
-     ORDER BY views DESC
-     LIMIT 500`,
-    [since],
-  );
+  const byPage = new Map();
+  await eachHourOfViews(db, { days, columns: 'page, ip_address, COUNT(*) AS views', where: LISTING_PAGES, groupBy: 'page, ip_address' }, (row) => {
+    let entry = byPage.get(row.page);
+    if (!entry) byPage.set(row.page, (entry = { page: row.page, views: 0, visitors: new Set() }));
+    entry.views += row.views;
+    if (row.ip_address != null) entry.visitors.add(row.ip_address);
+  });
+  const rows = [...byPage.values()]
+    .sort((a, b) => b.views - a.views || (a.page < b.page ? -1 : 1))
+    .slice(0, 500);
 
   const ranked = [];
   for (const row of rows) {
@@ -138,7 +156,7 @@ async function getWeeklyListingRanking({ days = 7, limit = 50, useCache = true }
       name: server.name,
       category: server.category || '',
       views: row.views || 0,
-      unique_visitors: row.unique_visitors || 0,
+      unique_visitors: row.visitors.size,
       page: row.page,
     });
   }
@@ -204,23 +222,11 @@ function listingPageStatus(page) {
  */
 async function getListingViewCounts({ days = 7 } = {}) {
   const db = await getDatabase();
-  const since = sinceIso(days);
-  const rows = await dbAll(
-    db,
-    `SELECT page, COUNT(*) AS views
-     FROM page_views
-     WHERE created_at > ?
-       AND page LIKE '/mcp/%'
-       AND page NOT LIKE '/mcp/%/%'
-     GROUP BY page`,
-    [since],
-  );
   const views = {};
-  for (const row of rows) {
+  await eachHourOfViews(db, { days, columns: 'page, COUNT(*) AS views', where: LISTING_PAGES, groupBy: 'page' }, (row) => {
     const slug = slugFromMcpPage(row.page);
-    if (!slug) continue;
-    views[slug] = (views[slug] || 0) + (Number(row.views) || 0);
-  }
+    if (slug) views[slug] = (views[slug] || 0) + row.views;
+  });
   return views;
 }
 
@@ -400,29 +406,24 @@ async function getDirectoryAudienceStats({ days = 30 } = {}) {
   const windowDays = Math.max(1, Math.min(90, Number(days) || 30));
   try {
     const db = await getDatabase();
-    const since = sinceIso(windowDays);
-    const site = await dbGet(
-      db,
-      `SELECT COUNT(*) AS views, COUNT(DISTINCT ip_address) AS visitors
-       FROM page_views
-       WHERE created_at > ?`,
-      [since],
-    );
-    const listings = await dbGet(
-      db,
-      `SELECT COUNT(*) AS views
-       FROM page_views
-       WHERE created_at > ?
-         AND page LIKE '/mcp/%'
-         AND page NOT LIKE '/mcp/%/%'`,
-      [since],
-    );
+    const visitors = new Set();
+    let pageViews = 0;
+    let listingViews = 0;
+    await eachHourOfViews(db, {
+      days: windowDays,
+      columns: "ip_address, COUNT(*) AS views, SUM(page LIKE '/mcp/%' AND page NOT LIKE '/mcp/%/%') AS listing_views",
+      groupBy: '+ip_address', // the plus keeps SQLite from reading the whole table through the index on addresses
+    }, (row) => {
+      if (row.ip_address != null) visitors.add(row.ip_address);
+      pageViews += row.views;
+      listingViews += row.listing_views;
+    });
     return {
       available: true,
       days: windowDays,
-      visitors: Number(site?.visitors) || 0,
-      page_views: Number(site?.views) || 0,
-      listingViews: Number(listings?.views) || 0,
+      visitors: visitors.size,
+      page_views: pageViews,
+      listingViews,
     };
   } catch (err) {
     console.warn('Sponsor audience stats unavailable:', err.message || err);

@@ -19,6 +19,8 @@ const {
   getMissingListingPages,
   getWeeklyListingRanking,
   getHomeTopServersByTraffic,
+  getListingViewCounts,
+  getDirectoryAudienceStats,
   buildWeeklyCongratsEmail,
   clearTrafficCache,
   weekKey,
@@ -113,6 +115,44 @@ async function main() {
   assert.equal(home.items[0].server.slug, 'firecrawl');
   assert.equal(home.items[0].source, 'traffic');
   assert.ok(home.items.length === 6);
+
+  // Counting hour by hour gives the same figures as one query, also at the edges of an hour, and lets other queries in between.
+  const one = (sql) => new Promise((resolve, reject) => { db.db.get(sql, (err, row) => (err ? reject(err) : resolve(row))); });
+  const at = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
+  const start = Date.now();
+  for (let i = 0; i < 400; i += 1) {
+    const page = ['/', '/mcp/firecrawl', '/mcp/postgres', '/mcp/a/b', '/MCP/firecrawl'][i % 5];
+    await insertPageView(db, page, i % 7 ? `10.0.0.${i % 90}` : null, at(start - i * 3600 * 1000 * 1.5 - (i % 3) * 1000));
+  }
+  await insertPageView(db, '/mcp/firecrawl', '10.9.9.9', at(start + 5000)); // arrives while counting
+  const since = at(start - 30 * 86400 * 1000);
+  const wanted = await one(`SELECT COUNT(*) AS views, COUNT(DISTINCT ip_address) AS visitors, SUM(page LIKE '/mcp/%' AND page NOT LIKE '/mcp/%/%') AS listing FROM page_views WHERE created_at > '${since}'`);
+  await new Promise((resolve, reject) => { // the index of the live database
+    db.db.exec('CREATE INDEX IF NOT EXISTS idx_page_views_created ON page_views(created_at); CREATE INDEX IF NOT EXISTS idx_page_views_ip ON page_views(ip_address);', (err) => (err ? reject(err) : resolve()));
+  });
+  const plans = [];
+  const realAll = db.db.all.bind(db.db);
+  db.db.all = (sql, params, done) => realAll(`EXPLAIN QUERY PLAN ${sql}`, params, (err, rows) => { plans.push(...(rows || []).map((row) => row.detail)); realAll(sql, params, done); });
+  await getDirectoryAudienceStats({ days: 2 });
+  await getListingViewCounts({ days: 2 });
+  await getWeeklyListingRanking({ days: 2, useCache: false });
+  delete db.db.all;
+  const reads = plans.filter((plan) => /page_views/.test(plan));
+  assert.ok(reads.length >= 144 && reads.every((plan) => /idx_page_views_created/.test(plan)), `every hour is read by time, never the whole table: ${[...new Set(reads)]}`);
+  const order = [];
+  const [audience] = await Promise.all([
+    getDirectoryAudienceStats({ days: 30 }).then((stats) => { order.push('count'); return stats; }),
+    new Promise((resolve) => { setImmediate(resolve); }).then(() => one('SELECT 1')).then(() => order.push('page')),
+  ]);
+  assert.deepEqual(order, ['page', 'count'], 'a page does not wait for the whole count');
+  assert.deepEqual([audience.page_views, audience.visitors, audience.listingViews], [wanted.views, wanted.visitors, wanted.listing]);
+  const weekSince = at(start - 7 * 86400 * 1000);
+  const week = await one(`SELECT COUNT(*) AS views, COUNT(DISTINCT ip_address) AS visitors FROM page_views WHERE created_at > '${weekSince}' AND page = '/mcp/firecrawl'`);
+  const weekAnyCase = await one(`SELECT COUNT(*) AS views FROM page_views WHERE created_at > '${weekSince}' AND page LIKE '/mcp/firecrawl'`);
+  clearTrafficCache();
+  const [top] = await getWeeklyListingRanking({ days: 7, limit: 1 });
+  assert.deepEqual([top.page, top.views, top.unique_visitors], ['/mcp/firecrawl', week.views, week.visitors]);
+  assert.equal((await getListingViewCounts({ days: 7 })).firecrawl, weekAnyCase.views);
 
   const email = buildWeeklyCongratsEmail({
     contact: { name: 'Alex', email: 'alex@example.com' },

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const assert = require('assert');
-const { keepFresh } = require('../utils/keepFresh');
+const { keepFresh, within } = require('../utils/keepFresh');
 const settle = () => new Promise((resolve) => { setImmediate(resolve); });
 
 (async () => {
@@ -17,5 +17,12 @@ const settle = () => new Promise((resolve) => { setImmediate(resolve); });
   fail = false; answer = 'bad'; version = 2; assert.equal(await get(), 'bad', 'a change drops the kept result'); const n = calls;
   answer = 'c'; assert.equal(await get(), 'c', 'an unusable result is not kept'); assert.equal(calls, n + 1);
   fail = true; version = 3; await assert.rejects(get(), /database busy/); fail = false; assert.equal(await get(), 'c', 'a first failure is not kept');
+
+  let finish; let loads = 0;
+  const slow = keepFresh(() => { loads += 1; return new Promise((resolve) => { finish = resolve; }); }, { ttlMs: 100, now: () => 0 });
+  await assert.rejects(within(20, slow(), 'count'), /count not ready after 20 ms/);
+  finish('done'); await settle();
+  assert.equal(await within(20, slow()), 'done', 'a late result is kept for the next caller'); assert.equal(loads, 1);
+  await assert.rejects(within(20, Promise.reject(new Error('broken'))), /broken/);
   console.log('keepFresh: ok');
 })().catch((err) => { console.error(err); process.exit(1); });

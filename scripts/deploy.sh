@@ -233,27 +233,13 @@ fi
 
 pm2 save
 
-# Confirm the process is actually answering before we call deploy done.
+# Confirm that pages answer before we call the deploy done.
 if [[ "${SERVER_MODE}" == 1 ]]; then
-  echo "==> Post-deploy health check"
-  health_ok=0
-  # Loading the catalog can keep a small server busy for a while after a restart.
-  health_deadline=$((SECONDS + 90))
-  while (( SECONDS < health_deadline )); do
-    code="$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 3 --max-time 5 \
-      "http://127.0.0.1:${PORT:-4000}/healthz" 2>/dev/null || echo 000)"
-    if [[ "${code}" == "200" ]]; then
-      health_ok=1
-      break
-    fi
-    sleep 2
-  done
-  if [[ "${health_ok}" != 1 ]]; then
-    echo "ERROR: /healthz did not return 200 after deploy"
+  echo "==> Waiting until pages answer"
+  if ! bash "${SCRIPT_DIR}/wait-until-ready.sh" "http://127.0.0.1:${PORT:-4000}"; then
     pm2 status "${PM2_APP_NAME}" || true
     exit 1
   fi
-  echo "    /healthz OK"
 fi
 
 echo "==> PM2 status"

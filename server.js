@@ -40,8 +40,9 @@ registerHealthRoutes(app);
 // Webhook must see the raw body, so it is registered before the JSON parser in core.
 registerCommercialWebhook(app);
 // Everything registered below waits until startup is finished.
-const { createStartupGate, warmDirectoryData } = require('./services/startupGate');
+const { createStartupGate, warmDirectoryData, warmSearch } = require('./services/startupGate');
 const startupGate = createStartupGate();
+app.get('/readyz', startupGate.ready);
 app.use(startupGate.middleware);
 
 // Initialize all services
@@ -168,6 +169,7 @@ app.use(startupGate.middleware);
     await warmDirectoryData();
     startupGate.open();
     require('./services/staticService').warmHomeStats(); // in the background: it can take seconds
+    warmSearch().then(() => { startupGate.markReady(); console.log('✅ Ready: pages answer without delay'); });
     console.log('✅ All services initialized');
     ownerAlerts.startMcpOwnerAlerts();
     const { startWarmHandshakeProbe } = require('./services/mcpHandshakeOverlay');
