@@ -118,6 +118,7 @@ function close() {
 }
 
 const isAvailable = () => Boolean(current());
+const snapshotDate = () => current()?.generatedAt || null;
 const keyOf = (server) => String(server?.slug || '').toLowerCase();
 
 /** Small and shared, for lists and filters: { tier, provenance, login, works }. Null when nothing is known. */
@@ -255,6 +256,6 @@ function useSnapshot(file = DEFAULT_PATH) {
 }
 
 module.exports = {
-  isEnabled, isAvailable, trustBrief, trustSummary, trustDetail, trustAlert, passesTrust, trustMethodology, useSnapshot,
+  isEnabled, isAvailable, snapshotDate, trustBrief, trustSummary, trustDetail, trustAlert, passesTrust, trustMethodology, useSnapshot,
   tierLabel, TIERS, MIN_TIERS, PROVENANCE_LABELS, LOGIN_LABELS,
 };

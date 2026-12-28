@@ -3,8 +3,8 @@
 
 /**
  * Check what the trust tiers need, work out every tier, and write data/mcp-trust-snapshot.json.
- * Run it after scripts/sync-mcp-registry.js. It changes no listing and publishes nothing; the site
- * does not read the snapshot yet.
+ * Run it after scripts/sync-mcp-registry.js. It changes no listing. The site shows
+ * the snapshot with MCP_TRUST_LAYER=1. On the server, scripts/mcp-trust.sh runs both every day.
  *
  *   node scripts/enrich-mcp-trust.js                          all checks that are due, within the limits
  *   node scripts/enrich-mcp-trust.js --kinds package,vulns    only these checks: package, vulns, repo, endpoint
@@ -16,6 +16,7 @@
  * MCP_INTEL_GITHUB_TOKEN: read-only token without scopes. Without it GitHub allows 60 calls an hour.
  */
 
+require('dotenv').config({ path: require('node:path').join(__dirname, '..', '.env') });
 const { parseArgs } = require('node:util');
 const { openIntelDb } = require('../services/mcpRegistry/db');
 const { loadListings } = require('../services/mcpRegistry/listings');
