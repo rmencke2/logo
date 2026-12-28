@@ -181,6 +181,7 @@ function deriveVerdict(facts, { now = Date.now(), rules = defaultRules } = {}) {
   const met = {
     official_publisher: provenance.class === 'official_vendor',
     known_publisher: provenance.class !== 'third_party_unverified',
+    hosted: Boolean(facts.remote),
     available: facts.remote ? up : packageExists,
     certificate: facts.remote ? (tlsLeft === null ? null : tlsLeft >= t.tlsDaysLeft) : true,
     packages_clean: packagesClean,

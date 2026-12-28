@@ -39,6 +39,8 @@ Changed on 28 Dec 2026, by the owner's decision: a hosted server must have worke
 
 `business_ready` also needs 30 days in the registry, unless a person put the vendor in the rules.
 
+Since 28 Dec 2026, by the owner's decision, `business_ready` also needs a hosted server. A package on its own has no days on which it worked, so it could skip the longest wait. It can still be `production_verified`.
+
 ## Connections
 
 The endpoint check looks up the name once, refuses private addresses, and connects to that same address, also after a redirect. Other checks can only reach a fixed list of services.
