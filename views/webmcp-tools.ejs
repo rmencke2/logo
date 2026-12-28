@@ -79,8 +79,8 @@
       </form>
       <p class="webmcp-note"><%= total.toLocaleString() %> tools</p>
       <div class="webmcp-grid">
-        <% tools.forEach(function(tool) { %>
-          <a class="webmcp-card" href="/webmcp/sites/<%= tool.host %>?tool=<%= encodeURIComponent(tool.name) %>">
+        <% tools.forEach(function(tool, index) { %>
+          <a class="webmcp-card" href="<%= toolPaths[index] %>">
             <div class="webmcp-card__host"><%= tool.host %></div>
             <h2 class="webmcp-card__name"><%= tool.name %></h2>
             <p class="webmcp-card__desc"><%= (tool.description || '').slice(0, 140) %><%= (tool.description || '').length > 140 ? '…' : '' %></p>
@@ -105,6 +105,7 @@
     </main>
     <%- include('partials/registry-footer') %>
     <script nonce="<%= cspNonce %>" src="/js/site-auth.js?v=<%= assetVersion %>" defer></script>
+    <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
   </body>
 </html>
