@@ -1,6 +1,6 @@
 # 0016 — Trust tiers that show their reasons
 
-Date: 27 Dec 2026 (Europe/Rome). Status: plan accepted by the owner; not deployed. How the site shows tiers: `0017-show-trust-tiers.md`.
+Date: 27 Dec 2026 (Europe/Rome). Status: deployed on 28 Dec 2026, not shown on the site. How the site shows tiers: `0017-show-trust-tiers.md`.
 
 ## Context
 
@@ -23,6 +23,15 @@ A business wants to know whether to use an MCP server. The registry says who pub
 | `data/mcp-probe-history.json` | the daily check that already runs in GitHub Actions, which stays as it is | read only |
 
 The exact numbers are in the rules file.
+
+## How many days of checks
+
+Changed on 28 Dec 2026, by the owner's decision: a hosted server must have worked on 14 of the last 30 days for `production_verified` (was 3 days with a check) and on 30 of the last 45 for `business_ready` (was 7). The daily check covered most listings from 26 Dec 2026 on, so on 28 Dec 8,683 of 15,640 listings reached `production_verified` after three days. On the committed catalog with a local database, the new rule gives 126.
+
+- The daily check keeps 10 results for most listings, so 14 days could never be seen. Keeping more there would make a file that the site loads grow to about 28 MB. The trust run copies the results to `daily_checks` in its own database and keeps them for 45 days. It must run at least every 10 days, or results are lost.
+- The share of good answers is taken over the last 30 days. Only days with a good answer count, and a day without a check does not undo them.
+- A result belongs to the address the listing had when it was copied. A listing that moves to another address starts again. The file does not name the address, so after a move only the newest result counts for the new one. The results that were in the file before the first copy count for the address the listing had then.
+- The "often down" warning still needs 3 days only.
 
 ## Who counts as the vendor
 

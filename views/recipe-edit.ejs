@@ -85,7 +85,20 @@
             <ul class="recipe-ac__list" id="serverSearchResults"></ul>
           </div>
           <div class="recipe-server-picks" id="serverPicks"></div>
-          <p class="recipe-form__help">Select one or more existing directory servers. <a href="/mcp/submit">Server missing?</a></p>
+          <p class="recipe-form__help">Servers your steps connect to. <a href="/mcp/submit">Server missing?</a></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>WebMCP sites</legend>
+          <div class="recipe-ac">
+            <label class="recipe-form__field">
+              Search websites
+              <input type="search" id="siteSearch" autocomplete="off" placeholder="Type a website name…" />
+            </label>
+            <ul class="recipe-ac__list" id="siteSearchResults"></ul>
+          </div>
+          <div class="recipe-server-picks" id="sitePicks"></div>
+          <p class="recipe-form__help">Websites with tools your steps use in a browser. A recipe needs at least one MCP server or one website. <a href="/webmcp/submit">Website missing?</a></p>
         </fieldset>
 
         <fieldset>
@@ -173,10 +186,11 @@
         } catch (e) {}
 
         const mode = <%- JSON.stringify(mode) %>;
-        const existing = <%- JSON.stringify(recipe ? (recipe.working_revision || recipe.revision) : null) %>;
+        const existing = <%- JSON.stringify(recipe ? (recipe.working_revision || recipe.revision) : null).replace(/</g, '\\u003c') %>;
         const recipeId = <%- JSON.stringify(recipe ? recipe.id : null) %>;
         const recipeSlug = <%- JSON.stringify(recipe ? recipe.slug : null) %>;
         const prefillServer = <%- JSON.stringify(prefillServer || '') %>;
+        const prefillSite = <%- JSON.stringify(prefillSite || '') %>;
 
         function track(name, params) {
           try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
@@ -185,10 +199,7 @@
 
         const form = document.getElementById('recipeForm');
         const feedback = document.getElementById('recipeFormFeedback');
-        const picksEl = document.getElementById('serverPicks');
-        const resultsEl = document.getElementById('serverSearchResults');
         const blocksEl = document.getElementById('blocksEditor');
-        let selectedServers = [];
         let submitAction = 'draft';
 
         function showFeedback(msg, ok) {
@@ -196,53 +207,70 @@
           feedback.className = 'recipe-form__feedback ' + (ok ? 'is-ok' : 'is-error');
         }
 
-        function renderPicks() {
-          picksEl.innerHTML = '';
-          selectedServers.forEach(function (s) {
-            const chip = document.createElement('span');
-            chip.className = 'recipe-server-pick';
-            chip.innerHTML = '<span></span><button type="button" aria-label="Remove">&times;</button>';
-            chip.querySelector('span').textContent = s.name || s.slug;
-            chip.querySelector('button').addEventListener('click', function () {
-              selectedServers = selectedServers.filter(function (x) { return x.slug !== s.slug; });
-              renderPicks();
-            });
-            picksEl.appendChild(chip);
-          });
-        }
+        /** Search box, result list and chosen items. key names the field that identifies an item. */
+        function picker(prefix, key, searchUrl) {
+          const input = document.getElementById(prefix + 'Search');
+          const results = document.getElementById(prefix + 'SearchResults');
+          const picks = document.getElementById(prefix + 'Picks');
+          let chosen = [];
+          let timer = null;
 
-        function addServer(s) {
-          if (selectedServers.some(function (x) { return x.slug === s.slug; })) return;
-          selectedServers.push({ slug: s.slug, name: s.name || s.slug });
-          renderPicks();
-          resultsEl.classList.remove('is-open');
-          document.getElementById('serverSearch').value = '';
-        }
-
-        let searchTimer = null;
-        document.getElementById('serverSearch').addEventListener('input', function (e) {
-          clearTimeout(searchTimer);
-          const q = e.target.value.trim();
-          if (q.length < 1) {
-            resultsEl.classList.remove('is-open');
-            return;
+          function render() {
+            picks.replaceChildren(...chosen.map(function (item) {
+              const chip = document.createElement('span');
+              chip.className = 'recipe-server-pick';
+              const label = document.createElement('span');
+              label.textContent = item.name + (item.problem ? ' (' + item.problem + ', please remove)' : '');
+              const remove = document.createElement('button');
+              remove.type = 'button';
+              remove.textContent = '×';
+              remove.setAttribute('aria-label', 'Remove ' + item.name);
+              remove.addEventListener('click', function () {
+                chosen = chosen.filter(function (other) { return other !== item; });
+                render();
+                input.focus();
+              });
+              chip.append(label, remove);
+              return chip;
+            }));
           }
-          searchTimer = setTimeout(async function () {
-            const res = await fetch('/api/recipes/servers/search?q=' + encodeURIComponent(q), { credentials: 'same-origin' });
-            const data = await res.json();
-            resultsEl.innerHTML = '';
-            (data.results || []).forEach(function (s) {
+
+          function add(item) {
+            if (!chosen.some(function (other) { return other[key] === item[key]; })) {
+              chosen.push({ [key]: item[key], name: item.name || item[key], problem: item.problem });
+              render();
+            }
+            results.classList.remove('is-open');
+            input.value = '';
+          }
+
+          async function search(q) {
+            const res = await fetch(searchUrl + '?q=' + encodeURIComponent(q), { credentials: 'same-origin' });
+            const found = (await res.json()).results || [];
+            if (input.value.trim() !== q) return; // an older answer
+            results.replaceChildren(...found.map(function (item) {
               const li = document.createElement('li');
-              const btn = document.createElement('button');
-              btn.type = 'button';
-              btn.textContent = s.name + ' (' + s.slug + ')';
-              btn.addEventListener('click', function () { addServer(s); });
-              li.appendChild(btn);
-              resultsEl.appendChild(li);
-            });
-            resultsEl.classList.toggle('is-open', (data.results || []).length > 0);
-          }, 200);
-        });
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.textContent = item.name === item[key] ? item.name : item.name + ' (' + item[key] + ')';
+              button.addEventListener('click', function () { add(item); input.focus(); });
+              li.appendChild(button);
+              return li;
+            }));
+            results.classList.toggle('is-open', found.length > 0);
+          }
+
+          input.addEventListener('input', function () {
+            clearTimeout(timer);
+            const q = input.value.trim();
+            if (!q) return results.classList.remove('is-open');
+            timer = setTimeout(function () { search(q).catch(function () { results.classList.remove('is-open'); }); }, 200);
+          });
+          return { add: add, keys: function () { return chosen.map(function (item) { return item[key]; }); } };
+        }
+
+        const servers = picker('server', 'slug', '/api/recipes/servers/search');
+        const sites = picker('site', 'host', '/api/recipes/sites/search');
 
         function addBlock(type, data) {
           const wrap = document.createElement('div');
@@ -317,7 +345,8 @@
             tested_client_versions: fd.get('tested_client_versions'),
             tested_server_versions: fd.get('tested_server_versions'),
             compatible_clients: clients,
-            server_slugs: selectedServers.map(function (s) { return s.slug; }),
+            server_slugs: servers.keys(),
+            site_hosts: sites.keys(),
             blocks: blocks,
             submit: submitAction === 'submit',
           };
@@ -369,14 +398,15 @@
             const el = form.querySelector('input[name="compatible_clients"][value="' + c + '"]');
             if (el) el.checked = true;
           });
-          selectedServers = (existing.servers || []).map(function (s) {
-            return { slug: s.slug, name: s.name };
+          (existing.servers || []).forEach(servers.add);
+          (existing.sites || []).forEach(function (site) {
+            sites.add({ host: site.host, name: site.name, problem: !site.listed ? 'no longer listed' : site.flagged ? 'tool definitions flagged' : '' });
           });
-          renderPicks();
           (existing.blocks || []).forEach(function (b) { addBlock(b.block_type, b); });
         } else {
           addBlock('instruction');
-          if (prefillServer) addServer({ slug: prefillServer, name: prefillServer });
+          if (prefillServer) servers.add({ slug: prefillServer });
+          if (prefillSite) sites.add({ host: prefillSite });
         }
       })();
     </script>

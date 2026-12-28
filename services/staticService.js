@@ -59,7 +59,7 @@ const { registerMcpSkillRoutes } = require('./mcpSkillService');
 const { buildInstallSnippets, httpsRemoteUrl } = require('./mcpInstallSnippets');
 const { buildCodeModeSummary, buildCodeModeZip } = require('./mcpCodeModeExport');
 const { getSitePromo } = require('../data/mcp-affiliate-links');
-const { getDiscoveryPromo } = require('../data/mcp-discovery-promo');
+const { getDiscoveryPromo, getConnectClients } = require('../data/mcp-discovery-promo');
 const { getMilestonePromo } = require('../data/mcp-milestone-promo');
 const { getStartHereServers } = require('../data/mcp-start-here');
 const { getBusinessTop100Servers } = require('../data/mcp-business-top100');
@@ -77,6 +77,7 @@ const {
   listRecipesForServer,
   getSitemapRecipeEntries,
 } = require('./mcpRecipeService');
+const { relatedSurfacesOrNull, getVendorSitemapEntries } = require('./vendorPages');
 const { keepFresh } = require('../utils/keepFresh');
 const { getHomeTopServersByTraffic, getDirectoryAudienceStats, getListingViewCounts } = require('./mcpListingTrafficService');
 const { readHomePreviewSync } = require('./webmcp/homePreview');
@@ -730,6 +731,8 @@ async function renderHomepage(req, res) {
  * @param {express.Application} app - Express application instance
  */
 function initializeStaticService(app) {
+  // For the connect panel, which many pages share.
+  app.locals.connectClients = getConnectClients();
   // Set up EJS as the view engine
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, '..', 'views'));
@@ -1510,6 +1513,7 @@ ${itemsXml}
       serverRecipes: Array.isArray(serverRecipes) ? serverRecipes : [],
       discoveryPromo: getDiscoveryPromo(),
       codeMode: buildCodeModeSummary(server),
+      relatedSurfaces: relatedSurfacesOrNull('mcp', server.slug),
       assetVersion,
       navPath: req.path,
       noindex,
@@ -1874,6 +1878,10 @@ ${urls
     <loc>${SITE_BASE_URL}/sitemap-webmcp.xml</loc>
     <lastmod>${lastmod}</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>${SITE_BASE_URL}/sitemap-vendors.xml</loc>
+    <lastmod>${lastmod}</lastmod>
+  </sitemap>
 </sitemapindex>`;
     res.type('application/xml');
     res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -1897,6 +1905,12 @@ ${urls
     res.type('application/xml');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.send(renderUrlset(getWebmcpSitemapEntries()));
+  });
+
+  app.get('/sitemap-vendors.xml', (req, res) => {
+    res.type('application/xml');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(renderUrlset(getVendorSitemapEntries()));
   });
 
 

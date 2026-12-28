@@ -51,6 +51,48 @@ The flag defaults off. While it is off these routes respond 404 and do not open 
 
 `npm test` covers the flag-off 404, tenant isolation, idempotency, signature, unpaid and mismatched payments, and live-mode rejection.
 
+## Vendor graph
+
+Public, read-only, no sign-in. 300 requests per 15 minutes. See `docs/decisions/0018-vendor-graph.md`.
+
+| Method/path | Behavior |
+|---|---|
+| GET /api/v1/vendors/{domain} | The vendor's MCP servers and WebMCP sites. Any host of the vendor works. At most 50 of each; `mcp_count` and `webmcp_count` are the full numbers. 404 when unknown. |
+| GET /api/v1/vendors?mcp={slug} or ?webmcp={host} | The vendor behind one listing. 400 unless exactly one is given. |
+| GET /api/v1/capabilities | All capabilities with counts. `?q=` returns those a phrase asks for, best first. |
+| GET /api/v1/capabilities/{id} | MCP servers and WebMCP sites side by side. `limit` (default 10, max 25) and `offset` apply to each kind. |
+
+`surface_type` is `mcp_remote`, `mcp_local`, `webmcp_declarative`, `webmcp_imperative`, or null when the catalog does not say. `relationship` is `official`, `third_party` or `unknown`, always with `link_basis`. It is not the catalog's `official` field.
+
+WebMCP rows in the API above have `live_status`, `checked_at` and `last_live_at`. The sites API (`/api/webmcp/v1/sites`) has the same facts in `live_check`, with `tools_listed`, `tools_found` and `reason`. Statuses: `verified_live`, `degraded`, `not_detected`, `unreachable`, `not_checked`. They say what a page registered when we opened it, not that a tool works or is safe. See `docs/decisions/0019-webmcp-live-checks.md`.
+
+## Vendor pages, packs and recipes with websites
+
+See `docs/decisions/0021-vendor-pages.md`. Everything here is an addition; existing fields and exports keep their meaning.
+
+| Method/path | Behavior |
+|---|---|
+| GET /vendors/{domain} | HTML. Another host of the vendor redirects (301) to its domain. 404 when unknown. `noindex` unless the vendor has an MCP server and a WebMCP site. |
+| GET /sitemap-vendors.xml | The vendors with both. |
+| GET /api/v1/mcp/allowlist?pack={id} | Also returns `browser_sites[]`: `host`, `name`, `url`, `evidence_level`, `publisher`, `last_check`, `checked_at`, `tool_count`, `page_url`. Empty without a pack. The filters do not apply to it. The Markdown export lists them; the CSV and Cursor exports hold MCP servers only. `available_packs[]` has `site_count`. |
+| GET /api/recipes, GET /recipes | Also takes `site={host}`. A revision has `site_hosts[]` and `sites[]`. |
+| POST /api/recipes, PUT /api/recipes/{id} | Also take `site_hosts[]`, at most 12 listed hosts. A recipe needs one MCP server or one website. Hosts that are not listed or are flagged give 400 with their names. A PUT without `site_hosts` keeps the recipe's websites; send `[]` to remove them. |
+| GET /api/recipes/sites/search?q= | Signed-in. At most 12 `{host, name}`. |
+
+## Discovery MCP: tools for agents
+
+`POST /mcp/discovery`. This work does not change the nine earlier tools; with `MCP_TRUST_LAYER=1` some take trust filters, see `docs/decisions/0017-show-trust-tiers.md`. Three were added at the end of the list. Each has an `outputSchema`, and answers with the same JSON as text and as `structuredContent`, at most 4 KB. See `docs/decisions/0020-agent-router.md`.
+
+| Tool | Input | Output |
+|---|---|---|
+| resolve_agent_interface | `intent`, and optionally `domain`, `runtime` (`headless`: MCP only, `browser`: WebMCP only, `any`), `min_evidence_level`, `official_only`, `allowlist_pack`, `limit` (default 5, max 10), `cursor` | `results[]`, `total`, `zero_result`, `next_cursor`, `hint`, `note` |
+| inspect_vendor_surfaces | `vendor_or_domain` | `vendor`, `mcp[]`, `webmcp[]`, `recommended_path`, `candidates[]`, `hint`, `note` |
+| get_vetted_pack | `pack_slug_or_use_case`, `client_format` (`raw`, `claude`, `cursor`, `vscode`) | `pack`, `config`, `servers[]`, `browser_sites[]`, `skipped[]`, `available_packs[]`, `note` |
+
+`evidence_level` is not the trust tier of decision 0016, which covers MCP servers only and looks at more. A server with the trust tier `caution` gets the risk flag `trust_tier_caution`, is never the `recommended_path`, and is left out of packs. `evidence_level`: `verified` is a recent live check plus evidence that the vendor publishes it, `live` is a recent live check, `listed` is neither. None of them says a tool is safe. One request holds at most 20 JSON-RPC messages; more gives 400. A wrong argument gives `isError: true` with a sentence that says what is allowed.
+
+GET /admin/api/mcp-discovery/demand?days={n} (admins only) returns the daily counts added up: `gaps`, `categories`, `domains`, `runtimes`, `clients`.
+
 ## Rules these routes follow
 
 - One membership stores the assessment there. More than one membership requires `org_id` for that member. A body `org_id` the caller does not belong to is rejected and does not create an organization.

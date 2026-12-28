@@ -33,9 +33,12 @@ assert.deepEqual(card.tools.map((tool) => tool.name), [
   'get_mcp_server',
   'recommend_mcp_servers',
   'list_mcp_topics',
+  'resolve_agent_interface',
+  'inspect_vendor_surfaces',
+  'get_vetted_pack',
 ]);
-const toolsSrc = fs.readFileSync(path.join(__dirname, '..', 'services', 'mcpDiscoveryTools.js'), 'utf8');
-for (const tool of card.tools) assert.match(toolsSrc, new RegExp(`name: '${tool.name}'`));
+const offered = new Set(require('../services/mcpDiscoveryTools').TOOL_DEFINITIONS.map((tool) => tool.name));
+for (const tool of card.tools) assert.ok(offered.has(tool.name), `${tool.name} is not offered`);
 
 const ard = ardCatalog();
 assert.ok(ard.entries.some((entry) => entry.url.endsWith('/.well-known/mcp/server-card.json')));
