@@ -29,6 +29,49 @@ const CURSOR_CONFIG = {
 const CLAUDE_CODE_COMMAND =
   'claude mcp add --transport http influzer-discovery \\\n  https://www.influzer.ai/mcp/discovery';
 
+/** The same server for each client: a link that installs it where the client has one, and the text to paste. */
+function getConnectClients() {
+  const name = 'influzer-discovery';
+  const url = MCP_DISCOVERY_ENDPOINT;
+  const cursorConfig = Buffer.from(JSON.stringify({ url })).toString('base64');
+  return [
+    {
+      id: 'cursor', label: 'Cursor',
+      action: { label: 'Add to Cursor', href: `cursor://anysphere.cursor-deeplink/mcp/install?name=${name}&config=${encodeURIComponent(cursorConfig)}` },
+      hint: 'Cursor opens and asks you to confirm. Or paste this into .cursor/mcp.json:',
+      code: JSON.stringify(CURSOR_CONFIG, null, 2),
+    },
+    {
+      id: 'claude-code', label: 'Claude Code',
+      hint: 'Run this in your terminal:',
+      code: `claude mcp add --transport http ${name} ${url}`,
+    },
+    {
+      id: 'claude', label: 'Claude',
+      action: { label: 'Add to Claude', href: CLAUDE_LISTING_URL },
+      hint: 'For Claude Desktop, web and mobile. Or go to Settings, Connectors, add a custom connector and paste this address:',
+      code: url,
+    },
+    {
+      id: 'chatgpt', label: 'ChatGPT',
+      action: { label: 'Add to ChatGPT', href: CHATGPT_LISTING_URL },
+      hint: 'Or turn on Developer mode, create a custom connector without sign-in and paste this address:',
+      code: url,
+    },
+    {
+      id: 'vscode', label: 'VS Code',
+      action: { label: 'Add to VS Code', href: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name, type: 'http', url }))}` },
+      hint: 'VS Code opens and asks you to confirm. Or paste this into .mcp.json in your project:',
+      code: JSON.stringify({ mcpServers: { [name]: { type: 'http', url } } }, null, 2),
+    },
+    {
+      id: 'other', label: 'Other',
+      hint: 'Any client that speaks Streamable HTTP. No sign-in and no key. Use this address:',
+      code: url,
+    },
+  ];
+}
+
 function resolveListedCount(explicit) {
   const n = Number(explicit);
   if (Number.isFinite(n) && n >= 0) return Math.trunc(n);
@@ -84,6 +127,10 @@ function getDiscoveryPromo(options = {}) {
       'generate_mcp_config',
       'build_mcp_stack',
       'check_mcp_server_health',
+      'generate_mcp_stack_export',
+      'resolve_agent_interface',
+      'inspect_vendor_surfaces',
+      'get_vetted_pack',
     ],
   };
 }
@@ -273,6 +320,7 @@ module.exports = {
   CHATGPT_LISTING_URL,
   CLAUDE_LISTING_URL,
   getDiscoveryPromo,
+  getConnectClients,
   getDiscoverySetupGuide,
   getDiscoveryStarterKits,
 };

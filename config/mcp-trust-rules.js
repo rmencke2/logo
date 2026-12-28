@@ -11,10 +11,14 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 module.exports = {
-  version: 3,
+  version: 4,
 
   thresholds: {
     uptimeWindowDays: 30,
+    // The worker keeps the daily results this long. No tier can count days (`within`) over a longer time.
+    keepDailyChecksDays: 45,
+    // "Often down" is a warning, so it needs fewer days than a tier.
+    oftenDownAfterDays: 3,
     // A certificate that ends sooner is a risk.
     tlsDaysLeft: 14,
     // This many failed checks in a row, over at least this many hours, is "keeps failing".
@@ -28,17 +32,21 @@ module.exports = {
     maxAgeDays: { endpoint: 21, package: 21, vulns: 21, repo: 30 },
   },
 
-  /** Best first. A listing gets the first tier whose needs are all met. Any critical flag gives "caution". */
+  /**
+   * Best first. A listing gets the first tier whose needs are all met. Any critical flag gives "caution".
+   * uptime: share of good answers in the last `uptimeWindowDays`. days: different days with a good answer in the
+   * last `within` days. That is more than `days`, so that a day without a check does not undo them.
+   */
   tiers: [
     {
       id: 'business_ready',
       label: 'Business ready',
-      needs: ['official_publisher', 'available', { uptime: 0.99, days: 7 }, 'certificate', 'packages_clean', 'login_known', 'maintained', 'track_record', 'no_blocking_flags'],
+      needs: ['official_publisher', 'available', { uptime: 0.99, days: 30, within: 45 }, 'certificate', 'packages_clean', 'login_known', 'maintained', 'track_record', 'no_blocking_flags'],
     },
     {
       id: 'production_verified',
       label: 'Production verified',
-      needs: ['known_publisher', 'available', { uptime: 0.95, days: 3 }, 'packages_clean'],
+      needs: ['known_publisher', 'available', { uptime: 0.95, days: 14, within: 30 }, 'packages_clean'],
     },
     { id: 'community_active', label: 'Community active', needs: ['known_publisher', 'available', 'active'] },
   ],

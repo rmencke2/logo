@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-directory-page.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/webmcp-directory.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page webmcp-page">
     <%- include('partials/home-header') %>
@@ -33,6 +34,8 @@
           <div class="webmcp-badges" style="margin-top:0.5rem;">
             <span class="webmcp-badge webmcp-badge--<%= site.site_type === 'demo' ? 'demo' : 'live' %>"><%= site.site_type %></span>
             <span class="webmcp-badge webmcp-badge--<%= site.verification_status === 'verified' ? 'verified' : 'unverified' %>"><%= site.verification_status === 'verified' ? (site.detection_method === 'source-inspection' ? 'Verified from source' : 'Influzer verified') : (site.verification_status === 'announced' ? 'Announced' : 'Unverified (seed import)') %></span>
+            <% const liveLabels = { verified_live: ['Tools seen', 'supported'], degraded: [liveCheck.tools_found ? 'Some tools missing' : 'Listed tools changed', 'unknown'], not_detected: ['No tools seen', 'unknown'], unreachable: ['Page unavailable', 'unsupported'] }; %>
+            <% if (liveLabels[liveCheck.status]) { %><span class="webmcp-badge webmcp-badge--<%= liveLabels[liveCheck.status][1] %>"><%= liveLabels[liveCheck.status][0] %>, <%= liveCheck.checked_at %></span><% } %>
             <span class="webmcp-badge"><%= site.category %></span>
             <span class="webmcp-badge"><%= site.tool_count %> tools</span>
             <% if (site.trust) { %><span class="webmcp-badge webmcp-badge--trust-<%= site.trust.tier %>"><%= site.trust.tier_label %> <%= site.trust.overall_score %></span><% } %>
@@ -192,6 +195,17 @@
         </section>
       </div>
 
+      <%- include('partials/vendor-surfaces') %>
+      <%- include('partials/connect-cta') %>
+
+      <h2>Recipes using this website</h2>
+      <% if (siteRecipes.length) { %>
+        <ul>
+          <% siteRecipes.forEach(function(recipe) { %><li><a href="/recipes/<%= recipe.slug %>"><%= recipe.revision.title %></a></li><% }) %>
+        </ul>
+      <% } else { %><p class="webmcp-note">No published recipes yet for this website.</p><% } %>
+      <p><a href="/recipes/new?site=<%= encodeURIComponent(site.host) %>">Share a recipe using this website</a></p>
+
       <% if (related && related.length) { %>
         <h2>Similar websites</h2>
         <div class="webmcp-grid">
@@ -215,5 +229,6 @@
     <script nonce="<%= cspNonce %>" src="/js/webmcp-inspector.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
+    <%- include('partials/connect-drawer') %>
   </body>
 </html>

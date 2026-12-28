@@ -27,6 +27,11 @@ const {
   recordMcpDiscoveryCall,
 } = require('./mcpDiscoveryAnalytics');
 
+const { ensureDemandTable, recordDemand } = require('./discoveryDemand');
+
+/** The rate limit counts requests, so one request may not hold any number of calls. */
+const MAX_BATCH = 20;
+
 function getSetupAssetVersion() {
   try {
     const files = ['home.css', 'mcp-setup-page.css'];
@@ -46,7 +51,7 @@ function getSetupAssetVersion() {
 const PROTOCOL_VERSION = '2024-11-05';
 const SERVER_INFO = {
   name: 'influzer-mcp-discovery',
-  version: '1.1.0',
+  version: '1.2.0',
 };
 
 const discoveryLimiter = rateLimit({
@@ -71,7 +76,7 @@ function jsonRpcError(id, code, message) {
   return { jsonrpc: '2.0', id, error: { code, message } };
 }
 
-async function dispatchMethod(method, params) {
+async function dispatchMethod(method, params, onDemand) {
   switch (method) {
     case 'initialize':
       return {
@@ -89,7 +94,7 @@ async function dispatchMethod(method, params) {
       if (!toolName) {
         throw Object.assign(new Error('tools/call requires params.name'), { code: -32602 });
       }
-      return handleToolCall(toolName, args);
+      return handleToolCall(toolName, args, (demand) => onDemand(toolName, demand));
     }
     case 'resources/list':
       return listUiResources();
@@ -125,6 +130,7 @@ function parseJsonRpcBatch(req) {
 
 function registerMcpDiscoveryRoutes(app) {
   ensureMcpDiscoveryAnalyticsTables().catch(() => {});
+  ensureDemandTable().catch((err) => console.error('Discovery demand table:', err.message));
 
   app.get('/mcp/discovery/setup', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -158,7 +164,7 @@ function registerMcpDiscoveryRoutes(app) {
       name: SERVER_INFO.name,
       version: SERVER_INFO.version,
       description:
-        'Read-only Influzer.ai MCP directory — search, compare, generate install configs, and (on MCP Apps hosts) an interactive workbench UI. Text results always work without UI.',
+        'Read-only Influzer.ai directory of MCP servers and WebMCP sites — find what fits a task, search, compare, generate install configs, and (on MCP Apps hosts) an interactive workbench UI. Text results always work without UI.',
       transport: 'streamable-http',
       protocol: PROTOCOL_VERSION,
       endpoint: 'https://www.influzer.ai/mcp/discovery',
@@ -202,10 +208,20 @@ function registerMcpDiscoveryRoutes(app) {
       return res.status(400).json(jsonRpcError(null, -32600, 'Invalid JSON-RPC request'));
     }
 
+    if (messages.length > MAX_BATCH) {
+      return res.status(400).json(jsonRpcError(null, -32600, `At most ${MAX_BATCH} messages in one request`));
+    }
+
     const responses = [];
+    // Counting must never delay or break an answer.
+    const onDemand = (tool, demand) => {
+      recordDemand(tool, demand, req.headers['user-agent']).catch((err) => console.error('Discovery demand:', err.message));
+    };
 
     for (const msg of messages) {
       if (!msg || msg.jsonrpc !== '2.0' || !msg.method) continue;
+      // Searching is work for the CPU. Let other visitors in between two messages.
+      await new Promise((next) => { setImmediate(next); });
 
       const started = Date.now();
       const toolName = msg.method === 'tools/call' ? msg.params?.name || null : null;
@@ -222,7 +238,7 @@ function registerMcpDiscoveryRoutes(app) {
       }
 
       try {
-        const result = await dispatchMethod(msg.method, msg.params);
+        const result = await dispatchMethod(msg.method, msg.params, onDemand);
         recordMcpDiscoveryCall(req, {
           rpcMethod: msg.method,
           toolName,

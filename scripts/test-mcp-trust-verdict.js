@@ -23,7 +23,7 @@ const pkg = (extra = {}) => ({
 const repo = (extra = {}) => ({
   name: 'acme/x', owned: true, checked: true, exists: true, archived: false, license: 'MIT', lastCommitAt: ago(3), latestReleaseAt: ago(9), contributors90d: 2, advisories: 0, ...extra,
 });
-const remote = (list = samples(8), extra = {}) => ({ samples: list, tlsValidTo: ago(-60), latencyMs: 120, ...extra });
+const remote = (list = samples(40), extra = {}) => ({ samples: list, tlsValidTo: ago(-60), latencyMs: 120, ...extra });
 const base = { provenance: vendor, registry, remote: remote(), packages: [], repo: null, auth: 'oauth', transport: 'streamable-http', suspiciousText: false };
 const verdict = (extra = {}) => deriveVerdict({ ...base, ...extra }, { now: NOW });
 const flags = (v) => v.risk_flags.map((f) => f.id);
@@ -36,6 +36,15 @@ assert.equal(verdict({ remote: null, packages: [pkg()], repo: repo() }).tier, 'b
 assert.equal(verdict({ provenance: community }).tier, 'production_verified');
 assert.deepEqual(needs(verdict({ provenance: community })), ['official_publisher']);
 assert.equal(verdict({ remote: remote(samples(2)), provenance: community }).tier, 'community_active');
+// The exact number of days. A few good days are not a track record.
+assert.deepEqual([13, 14, 29, 30].map((n) => verdict({ remote: remote(samples(n)) }).tier), ['community_active', 'production_verified', 'production_verified', 'business_ready']);
+assert.deepEqual(verdict({ remote: remote(samples(13)) }).unmet_needs, [{ id: 'uptime', tier: 'production_verified', known: false }], 'not enough days yet is not a failure');
+const gaps = samples(40).filter((_, i) => i % 5 !== 0);
+assert.equal(verdict({ remote: remote(gaps) }).tier, 'business_ready', '32 days in 45: days without a check do not undo it');
+assert.equal(verdict({ remote: remote([...samples(44, 'unreachable').slice(0, 13), ...samples(1)]) }).tier, 'community_active', 'days it failed are no track record');
+assert.equal(verdict({ remote: remote([...samples(45).slice(0, 14), ...samples(1)]) }).tier, 'community_active', 'one recent check after a long gap');
+for (const tier of rules.tiers) for (const need of tier.needs) if (need.days) assert.ok(need.within > need.days && need.within <= rules.thresholds.keepDailyChecksDays);
+assert.equal(verdict({ remote: remote([...samples(60).slice(0, 13), ...samples(13)]) }).tier, 'community_active', 'days before the last 45 do not count');
 assert.equal(verdict({ provenance: stranger }).tier, 'unverified');
 assert.equal(verdict({ registry: { ...registry, status: 'deprecated' } }).tier, 'caution');
 for (const tier of rules.tiers) for (const need of tier.needs) assert.ok(rules.needLabels[typeof need === 'string' ? need : 'uptime'], 'every need has a text');
@@ -46,8 +55,8 @@ assert.equal(blank.tier, 'unverified');
 assert.deepEqual(flags(blank), ['login_unknown']);
 assert.equal(verdict({ remote: remote([]) }).tier, 'unverified');
 assert.deepEqual(flags(verdict({ remote: remote([]) })), []);
-assert.equal(verdict({ remote: remote(samples(8), { tlsValidTo: null }) }).tier, 'production_verified', 'a certificate nobody saw');
-assert.deepEqual(verdict({ remote: remote(samples(8), { tlsValidTo: null }) }).unmet_needs, [{ id: 'certificate', tier: 'business_ready', known: false }]);
+assert.equal(verdict({ remote: remote(samples(40), { tlsValidTo: null }) }).tier, 'production_verified', 'a certificate nobody saw');
+assert.deepEqual(verdict({ remote: remote(samples(40), { tlsValidTo: null }) }).unmet_needs, [{ id: 'certificate', tier: 'business_ready', known: false }]);
 assert.equal(verdict({ auth: 'unknown' }).tier, 'production_verified');
 assert.match(verdict({ auth: 'unknown', openHandshake: true }).risk_flags[0].text, /may still ask/, 'an open first call is not proof of "no login"');
 const unchecked = verdict({ packages: [pkg({ checked: false })] });
@@ -70,8 +79,10 @@ assert.equal(verdict({ remote: remote(down(3)) }).tier, 'caution');
 assert.match(verdict({ remote: remote(down(3)) }).risk_flags[0].text, /no working MCP answer in the last 3 checks, last worked on 2026-12-24/i);
 assert.deepEqual(flags(verdict({ remote: remote(down(3, 1)) })), ['not_reachable'], 'three failures on one day are one bad moment');
 assert.match(verdict({ remote: remote([{ at: ago(0), status: 'tls_invalid' }]) }).risk_flags[0].text, /certificate was not valid/);
-assert.deepEqual(flags(verdict({ remote: remote(samples(8), { tlsValidTo: ago(-5) }) })), ['certificate_ending']);
+assert.deepEqual(flags(verdict({ remote: remote(samples(40), { tlsValidTo: ago(-5) }) })), ['certificate_ending']);
 assert.ok(!verdict({ remote: remote([{ at: ago(3), status: 'unreachable' }, { at: ago(1), status: 'unreachable' }, { at: ago(0), status: 'ok' }]) }).trust_reasons.some((r) => r.id === 'uptime'), 'one good check of three is no reason for trust');
+const flaky = (n) => samples(n).map((s, i) => (i === 0 ? { ...s, status: 'unreachable' } : s));
+assert.deepEqual([2, 3].map((n) => flags(verdict({ remote: remote(flaky(n)) }))), [[], ['often_down']], 'a warning does not wait as long as a tier');
 // Any sentence fits in the license field, and agents read our answers.
 const other = 'other, see its source';
 for (const [license, shown] of [

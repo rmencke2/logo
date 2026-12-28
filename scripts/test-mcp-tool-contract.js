@@ -13,6 +13,10 @@ const EXPECTED = [
   'build_mcp_stack',
   'check_mcp_server_health',
   'generate_mcp_stack_export',
+  // Added at the end. The nine above keep their names and order.
+  'resolve_agent_interface',
+  'inspect_vendor_surfaces',
+  'get_vetted_pack',
 ];
 
 const names = TOOL_DEFINITIONS.map((tool) => tool.name);

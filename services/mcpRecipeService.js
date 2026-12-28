@@ -6,6 +6,7 @@ const { getDatabase } = require('../database');
 const { requireAuth, requireAuthPage, getOptionalAuthUser } = require('../auth');
 const { requireAdmin } = require('./adminService');
 const { findMcpServerBySlug, searchMcpServers } = require('./mcpDirectoryService');
+const { loadCatalog: loadWebmcpCatalog, filterSites } = require('./webmcpDirectoryService');
 const { clientErrorMessage } = require('../utils/safeError');
 const {
   escapeHtml,
@@ -49,6 +50,7 @@ const MAX_MD = 12000;
 const MAX_BLOCKS = 40;
 const MAX_BLOCK_BODY = 16000;
 const MAX_SERVERS = 12;
+const MAX_SITES = 12;
 const RATE_CREATE_PER_HOUR = 20;
 const RATE_REACT_PER_HOUR = 60;
 const RATE_REPORT_PER_HOUR = 20;
@@ -185,6 +187,17 @@ async function initializeRecipeTables(db) {
 
   await dbRun(
     db,
+    `CREATE TABLE IF NOT EXISTS recipe_revision_sites (
+      revision_id INTEGER NOT NULL,
+      site_host TEXT NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (revision_id, site_host),
+      FOREIGN KEY (revision_id) REFERENCES recipe_revisions(id) ON DELETE CASCADE
+    )`,
+  );
+
+  await dbRun(
+    db,
     `CREATE TABLE IF NOT EXISTS recipe_blocks (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       revision_id INTEGER NOT NULL,
@@ -232,6 +245,7 @@ async function initializeRecipeTables(db) {
   await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_recipes_author ON recipes(author_user_id)');
   await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_recipe_revisions_recipe ON recipe_revisions(recipe_id)');
   await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_recipe_rev_servers_slug ON recipe_revision_servers(server_slug)');
+  await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_recipe_rev_sites_host ON recipe_revision_sites(site_host)');
   await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_recipe_blocks_rev ON recipe_blocks(revision_id)');
   await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_recipe_reactions_recipe ON recipe_reactions(recipe_id)');
   await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_recipe_reports_status ON recipe_issue_reports(status)');
@@ -279,6 +293,16 @@ function parseServerSlugs(raw) {
   return out;
 }
 
+const isFlaggedSite = (site) => site.trust?.tier === 'flagged';
+
+/** Hosts of listed WebMCP sites. A site that is not listed, or has a critical finding, is refused. */
+function parseSiteHosts(raw) {
+  const hosts = [...new Set((Array.isArray(raw) ? raw : []).map((item) => cleanText(String(item), 253).toLowerCase()).filter(Boolean))];
+  const { byHost } = loadWebmcpCatalog();
+  const allowed = (host) => byHost.has(host) && !isFlaggedSite(byHost.get(host));
+  return { siteHosts: hosts.filter(allowed).slice(0, MAX_SITES), refused: hosts.filter((host) => !allowed(host)) };
+}
+
 function parseBlocks(raw) {
   if (!Array.isArray(raw)) return [];
   return raw.slice(0, MAX_BLOCKS).map((b, i) => {
@@ -294,7 +318,8 @@ function parseBlocks(raw) {
   });
 }
 
-function validateRecipePayload(body, { requireBlocks = true } = {}) {
+/** keepSites: what to store when the request has no site_hosts field, as from a client that does not know about websites. */
+function validateRecipePayload(body, { requireBlocks = true, keepSites = [] } = {}) {
   const errors = [];
   const title = cleanText(body?.title, MAX_TITLE);
   const summary = cleanText(body?.summary, MAX_SUMMARY);
@@ -311,13 +336,16 @@ function validateRecipePayload(body, { requireBlocks = true } = {}) {
   const authorReportsTested = Boolean(body?.author_reports_tested || lastTestedAt);
   const clients = parseClients(body?.compatible_clients);
   const serverSlugs = parseServerSlugs(body?.server_slugs || body?.servers);
+  const { siteHosts, refused } = body?.site_hosts === undefined ? { siteHosts: keepSites, refused: [] } : parseSiteHosts(body.site_hosts);
   const blocks = parseBlocks(body?.blocks);
 
   if (title.length < 8) errors.push('Title must be at least 8 characters and focus on an outcome.');
   if (summary.length < 20) errors.push('Summary must be at least 20 characters.');
   if (!USE_CASES.includes(useCase)) errors.push('Pick a valid use-case category.');
-  if (!serverSlugs.length) {
-    errors.push('Select at least one MCP server from the directory.');
+  if (refused.length) {
+    errors.push(`Remove these websites, because they are not listed or their tools are flagged: ${refused.slice(0, 5).join(', ')}.`);
+  } else if (!serverSlugs.length && !siteHosts.length) {
+    errors.push('Select at least one MCP server or WebMCP site from the directory.');
   }
   if (!clients.length) errors.push('Select at least one compatible client (reported, not verified).');
   if (!sourceRepoCheck.ok) errors.push(sourceRepoCheck.error);
@@ -363,9 +391,16 @@ function validateRecipePayload(body, { requireBlocks = true } = {}) {
       tested_server_versions: testedServerVersions,
       author_reports_tested: authorReportsTested ? 1 : 0,
       server_slugs: serverSlugs,
+      site_hosts: siteHosts,
       blocks,
     },
   };
+}
+
+async function insertSites(db, revisionId, hosts) {
+  for (const [at, host] of hosts.entries()) {
+    await dbRun(db, 'INSERT INTO recipe_revision_sites (revision_id, site_host, sort_order) VALUES (?, ?, ?)', [revisionId, host, at]);
+  }
 }
 
 async function insertRevision(db, recipeId, userId, data, moderationStatus, revisionNumber) {
@@ -406,6 +441,7 @@ async function insertRevision(db, recipeId, userId, data, moderationStatus, revi
       [revisionId, data.server_slugs[i], i],
     );
   }
+  await insertSites(db, revisionId, data.site_hosts);
   for (const block of data.blocks) {
     await dbRun(
       db,
@@ -426,6 +462,11 @@ async function loadRevision(db, revisionId) {
     'SELECT server_slug, sort_order FROM recipe_revision_servers WHERE revision_id = ? ORDER BY sort_order ASC',
     [revisionId],
   );
+  const sites = await dbAll(
+    db,
+    'SELECT site_host FROM recipe_revision_sites WHERE revision_id = ? ORDER BY sort_order ASC',
+    [revisionId],
+  );
   const blocks = await dbAll(
     db,
     'SELECT id, sort_order, block_type, title, body, language FROM recipe_blocks WHERE revision_id = ? ORDER BY sort_order ASC',
@@ -443,6 +484,11 @@ async function loadRevision(db, revisionId) {
         description: meta?.description || '',
         category: meta?.category || '',
       };
+    }),
+    site_hosts: sites.map((row) => row.site_host),
+    sites: sites.map(({ site_host: host }) => {
+      const site = loadWebmcpCatalog().byHost.get(host);
+      return { host, name: site?.name || host, listed: Boolean(site), flagged: Boolean(site && isFlaggedSite(site)) };
     }),
     blocks,
   };
@@ -489,6 +535,8 @@ function presentRevision(rev) {
     created_at: rev.created_at,
     servers: rev.servers,
     server_slugs: rev.server_slugs,
+    sites: rev.sites,
+    site_hosts: rev.site_hosts,
     blocks: rev.blocks,
     html: {
       prerequisites: renderSafeMarkdown(rev.prerequisites),
@@ -530,7 +578,7 @@ async function presentRecipe(db, recipe, { revision = null, author = null } = {}
   };
 }
 
-async function listPublishedRecipes(db, { q = '', useCase = '', server = '', client = '', limit = 50, offset = 0 } = {}) {
+async function listPublishedRecipes(db, { q = '', useCase = '', server = '', site = '', client = '', limit = 50, offset = 0 } = {}) {
   const rows = await dbAll(
     db,
     `SELECT r.* FROM recipes r
@@ -544,9 +592,10 @@ async function listPublishedRecipes(db, { q = '', useCase = '', server = '', cli
     if (!rev) continue;
     if (useCase && rev.use_case !== useCase) continue;
     if (server && !rev.server_slugs.includes(server)) continue;
+    if (site && !rev.site_hosts.includes(site)) continue;
     if (client && !rev.compatible_clients.includes(client)) continue;
     if (q) {
-      const hay = `${rev.title} ${rev.summary} ${rev.use_case} ${rev.server_slugs.join(' ')}`.toLowerCase();
+      const hay = `${rev.title} ${rev.summary} ${rev.use_case} ${rev.server_slugs.join(' ')} ${rev.site_hosts.join(' ')}`.toLowerCase();
       if (!hay.includes(q.toLowerCase())) continue;
     }
     const author = await getAuthorPublic(db, recipe.author_user_id);
@@ -627,6 +676,20 @@ async function listRecipesForServer(db, serverSlug, limit = 12) {
     out.push(await presentRecipe(db, recipe));
   }
   return out;
+}
+
+async function listRecipesForSite(db, host, limit = 12) {
+  const rows = await dbAll(
+    db,
+    `SELECT DISTINCT r.*
+     FROM recipes r
+     JOIN recipe_revision_sites s ON s.revision_id = r.published_revision_id
+     WHERE r.status = 'published' AND s.site_host = ?
+     ORDER BY COALESCE(r.published_at, r.updated_at) DESC
+     LIMIT ?`,
+    [host, limit],
+  );
+  return Promise.all(rows.map((recipe) => presentRecipe(db, recipe)));
 }
 
 async function listPendingForAdmin(db) {
@@ -725,7 +788,8 @@ async function updateRecipeDraft(db, recipeId, userId, body, { submit = false } 
     }
   }
 
-  const { errors, data } = validateRecipePayload(body);
+  const current = await loadRevision(db, recipe.pending_revision_id || recipe.published_revision_id);
+  const { errors, data } = validateRecipePayload(body, { keepSites: current?.site_hosts });
   if (errors.length) {
     const err = new Error(errors[0]);
     err.status = 400;
@@ -747,6 +811,7 @@ async function updateRecipeDraft(db, recipeId, userId, body, { submit = false } 
     if (pending && pending.moderation_status === 'draft') {
       await dbRun(db, 'DELETE FROM recipe_blocks WHERE revision_id = ?', [pending.id]);
       await dbRun(db, 'DELETE FROM recipe_revision_servers WHERE revision_id = ?', [pending.id]);
+      await dbRun(db, 'DELETE FROM recipe_revision_sites WHERE revision_id = ?', [pending.id]);
       await dbRun(
         db,
         `UPDATE recipe_revisions SET
@@ -781,6 +846,7 @@ async function updateRecipeDraft(db, recipeId, userId, body, { submit = false } 
           [pending.id, data.server_slugs[i], i],
         );
       }
+      await insertSites(db, pending.id, data.site_hosts);
       for (const block of data.blocks) {
         await dbRun(
           db,
@@ -1118,8 +1184,9 @@ function registerMcpRecipeRoutes(app) {
       const q = cleanText(String(req.query.q || ''), 120);
       const useCase = cleanText(String(req.query.use_case || ''), 60);
       const server = cleanText(String(req.query.server || ''), 120).toLowerCase();
+      const site = cleanText(String(req.query.site || ''), 253).toLowerCase();
       const client = cleanText(String(req.query.client || ''), 40);
-      const result = await listPublishedRecipes(db, { q, useCase, server, client, limit: 100 });
+      const result = await listPublishedRecipes(db, { q, useCase, server, site, client, limit: 100 });
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.render(
         'recipes-index',
@@ -1130,7 +1197,7 @@ function registerMcpRecipeRoutes(app) {
           canonicalUrl: `${SITE_BASE_URL}/recipes`,
           recipes: result.recipes,
           total: result.total,
-          filters: { q, use_case: useCase, server, client },
+          filters: { q, use_case: useCase, server, site, client },
           loadError: null,
         }),
       );
@@ -1144,7 +1211,7 @@ function registerMcpRecipeRoutes(app) {
           canonicalUrl: `${SITE_BASE_URL}/recipes`,
           recipes: [],
           total: 0,
-          filters: { q: '', use_case: '', server: '', client: '' },
+          filters: { q: '', use_case: '', server: '', site: '', client: '' },
           loadError: 'We could not load recipes right now. Please try again shortly.',
         }),
       );
@@ -1153,6 +1220,7 @@ function registerMcpRecipeRoutes(app) {
 
   app.get('/recipes/new', requireAuthPage, async (req, res) => {
     const prefillServer = cleanText(String(req.query.server || ''), 120).toLowerCase();
+    const { siteHosts: [prefillSite = ''] } = parseSiteHosts([req.query.site || '']);
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.render(
       'recipe-edit',
@@ -1164,6 +1232,7 @@ function registerMcpRecipeRoutes(app) {
         mode: 'create',
         recipe: null,
         prefillServer: findMcpServerBySlug(prefillServer) ? prefillServer : '',
+        prefillSite,
         formError: null,
       }),
     );
@@ -1205,6 +1274,7 @@ function registerMcpRecipeRoutes(app) {
         mode: 'edit',
         recipe,
         prefillServer: '',
+        prefillSite: '',
         formError: null,
       }),
     );
@@ -1333,6 +1403,7 @@ function registerMcpRecipeRoutes(app) {
         q: cleanText(String(req.query.q || ''), 120),
         useCase: cleanText(String(req.query.use_case || ''), 60),
         server: cleanText(String(req.query.server || ''), 120).toLowerCase(),
+        site: cleanText(String(req.query.site || ''), 253).toLowerCase(),
         client: cleanText(String(req.query.client || ''), 40),
         limit: Math.min(100, parseInt(req.query.limit, 10) || 50),
         offset: Math.max(0, parseInt(req.query.offset, 10) || 0),
@@ -1358,6 +1429,15 @@ function registerMcpRecipeRoutes(app) {
     } catch (error) {
       res.status(500).json({ error: clientErrorMessage(error, 'Request failed') });
     }
+  });
+
+  app.get('/api/recipes/sites/search', requireAuth, (req, res) => {
+    const q = cleanText(String(req.query.q || ''), 80);
+    if (!q) return res.json({ results: [] });
+    const word = q.toLowerCase();
+    const named = (site) => Number(`${site.host} ${site.name}`.toLowerCase().includes(word));
+    const found = filterSites({ q }).filter((site) => !isFlaggedSite(site)).sort((a, b) => named(b) - named(a));
+    return res.json({ results: found.slice(0, 12).map(({ host, name }) => ({ host, name })) });
   });
 
   app.post('/api/recipes', requireAuth, async (req, res) => {
@@ -1559,6 +1639,7 @@ module.exports = {
   validateRecipePayload,
   listPublishedRecipes,
   listRecipesForServer,
+  listRecipesForSite,
   getPublishedRecipeBySlug,
   getSitemapRecipeEntries,
   createRecipe,

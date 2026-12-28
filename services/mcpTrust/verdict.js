@@ -45,6 +45,7 @@ function summarizeHealth(samples, now, thresholds) {
     lastHealthyAt: healthy.at(-1)?.at || null,
     uptime: healthy.length / list.length,
     days: new Set(list.map((s) => day(s.at))).size,
+    goodDays: (within) => new Set(samples.filter((s) => HEALTHY.has(s.status) && Date.parse(s.at) <= now && now - Date.parse(s.at) <= within * DAY).map((s) => day(s.at))).size,
     failedInARow: failed.length,
     failedHours: failed.length ? (Date.parse(failed[0].at) - Date.parse(failed.at(-1).at)) / 3600000 : 0,
     http: list.at(-1).http || null,
@@ -97,7 +98,7 @@ function deriveVerdict(facts, { now = Date.now(), rules = defaultRules } = {}) {
   if (up !== null && health.days >= 2) {
     const often = `Answered ${Math.floor(health.uptime * 100)}% of checks on ${health.days} days in the last ${t.uptimeWindowDays}`;
     if (health.uptime >= good.uptime) reason('uptime', often);
-    else if (up && health.days >= good.days) flag('often_down', often);
+    else if (up && health.days >= t.oftenDownAfterDays) flag('often_down', often);
   }
   if (up === false) {
     const last = health.lastHealthyAt ? `last worked on ${day(health.lastHealthyAt)}` : `and in no check of the last ${t.uptimeWindowDays} days`;
@@ -197,7 +198,7 @@ function deriveVerdict(facts, { now = Date.now(), rules = defaultRules } = {}) {
     if (!facts.remote) return true;
     if (!healthFresh) return null;
     if (health.uptime < need.uptime) return false;
-    return health.days >= need.days ? true : null;
+    return health.goodDays(need.within) >= need.days ? true : null;
   };
 
   const reached = rules.tiers.findIndex((tier) => tier.needs.every((need) => check(need) === true));

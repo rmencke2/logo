@@ -20,8 +20,9 @@
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/recipes.css?v=<%= assetVersion %>" />
     <% if (typeof jsonLd !== 'undefined' && jsonLd) { %>
-      <script nonce="<%= cspNonce %>" type="application/ld+json"><%- JSON.stringify(jsonLd) %></script>
+      <script nonce="<%= cspNonce %>" type="application/ld+json"><%- JSON.stringify(jsonLd).replace(/</g, '\\u003c') %></script>
     <% } %>
+    <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page recipes-page">
     <%- include('partials/home-header') %>
@@ -64,7 +65,17 @@
       </header>
 
       <section class="recipe-section" aria-labelledby="serversHeading">
-        <h2 id="serversHeading">MCP servers used</h2>
+        <% const recipeSites = recipe.revision.sites || []; const recipeServers = recipe.revision.servers || []; %>
+        <h2 id="serversHeading"><%= recipeSites.length ? (recipeServers.length ? 'MCP servers and WebMCP sites used' : 'WebMCP sites used') : 'MCP servers used' %></h2>
+        <% if (recipeSites.length) { %>
+          <p class="recipe-note">Open these websites in a browser session. Their tools work on the open page.</p>
+          <div class="recipe-servers">
+            <% recipeSites.forEach(function(s) { %>
+              <% if (s.listed) { %><a class="recipe-server-chip" href="/webmcp/sites/<%= encodeURIComponent(s.host) %>"><%= s.name %><%= s.flagged ? ' (tool definitions flagged)' : '' %></a><% } else { %><span class="recipe-server-chip"><%= s.host %> (no longer listed)</span><% } %>
+            <% }) %>
+          </div>
+          <% if (recipeServers.length) { %><p class="recipe-note">Connect these MCP servers in your AI app.</p><% } %>
+        <% } %>
         <div class="recipe-servers">
           <% (recipe.revision.servers || []).forEach(function(s) { %>
             <a class="recipe-server-chip" href="/mcp/<%= s.slug %>" data-recipe-server-link="<%= s.slug %>"><%= s.name %></a>
@@ -81,6 +92,8 @@
           </p>
         <% } %>
       </section>
+
+      <%- include('partials/connect-cta') %>
 
       <% if (recipe.revision.prerequisites) { %>
         <section class="recipe-section">
@@ -329,5 +342,6 @@
         });
       })();
     </script>
+    <%- include('partials/connect-drawer') %>
   </body>
 </html>

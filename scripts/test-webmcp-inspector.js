@@ -5,7 +5,12 @@
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const http = require('http');
+const os = require('os');
 const path = require('path');
+
+// The page reads recipes. Use an empty database, never the local one.
+process.env.DB_PATH = path.join(os.tmpdir(), `webmcp-inspector-${process.pid}-${Date.now()}.db`);
+
 const express = require('express');
 const { toolQueries, findToolIndex } = require('../services/webmcp/toolLinks');
 const { loadCatalog, findSiteByHost, listTools, registerWebmcpRoutes } = require('../services/webmcpDirectoryService');
@@ -78,6 +83,7 @@ async function main() {
     for (const key of ['n', 'href', 'path', 'site', 'tool', 'tools']) assert.equal(key in row, false, key);
   } finally {
     server.close();
+    fs.rmSync(process.env.DB_PATH, { force: true });
   }
   console.log('webmcp inspector: ok');
 }

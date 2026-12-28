@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const defaultRules = require('../../config/mcp-trust-rules');
 const { takeLock, keepLock, releaseLock } = require('../mcpRegistry/lock');
+const { endpointKey } = require('../mcpRegistry/normalize');
 const { runPoolByHost } = require('../../scripts/utils/catalog-endpoints');
 const { scanText } = require('../mcpSourceSafety');
 const { createHttp } = require('./http');
@@ -162,6 +163,30 @@ function factsFor(subject, signals, { now, rules, dailySamples }) {
     transport: subject.transport,
     suspiciousText: texts.some((value) => scanText(value, 'description').some((f) => f.severity === 'high')),
   };
+}
+
+/** One spelling of an address. One that cannot be read as a URL stays as it is. */
+const addressOf = (endpoint) => endpointKey(endpoint) || endpoint;
+
+/**
+ * Copies new results of the daily check. The file does not say which address a result was for. When a listing
+ * has moved, only the newest result counts for the new address: the others can be from before the move.
+ */
+async function saveDailyChecks(db, subjects, dailySamples, keepAfter) {
+  await db.transaction(async () => {
+    for (const { slug, endpoint } of subjects) {
+      if (!endpoint) continue;
+      const stored = await db.all('SELECT at, endpoint FROM daily_checks WHERE slug = ? ORDER BY at', [slug]);
+      const known = new Set(stored.map((row) => row.at));
+      const added = dailySamples(slug).filter(({ at }) => at > keepAfter && !known.has(at)).sort((a, b) => (a.at < b.at ? -1 : 1));
+      const address = addressOf(endpoint);
+      const before = stored.at(-1)?.endpoint ?? address;
+      for (const [i, { at, status }] of added.entries()) {
+        await db.run('INSERT OR IGNORE INTO daily_checks (slug, at, endpoint, status) VALUES (?, ?, ?, ?)', [slug, at, i === added.length - 1 ? address : before, status]);
+      }
+    }
+    await db.run('DELETE FROM daily_checks WHERE at <= ?', [keepAfter]);
+  });
 }
 
 /** Saves all verdicts, and an event for each listing whose tier or flags changed. */
@@ -414,7 +439,13 @@ async function runTrust(db, {
     }
 
     const at = now();
-    const verdicts = new Map(subjects.map((subject) => [subject.slug, deriveVerdict(factsFor(subject, signals, { now: at, rules, dailySamples }), { now: at, rules })]));
+    await saveDailyChecks(db, subjects, dailySamples, iso(at - rules.thresholds.keepDailyChecksDays * DAY));
+    const verdicts = new Map();
+    for (const subject of subjects) {
+      // One listing at a time: all of them together would take too much memory on the server.
+      const kept = subject.endpoint ? await db.all('SELECT at, status FROM daily_checks WHERE slug = ? AND endpoint = ? ORDER BY at', [subject.slug, addressOf(subject.endpoint)]) : [];
+      verdicts.set(subject.slug, deriveVerdict(factsFor(subject, signals, { now: at, rules, dailySamples: () => kept }), { now: at, rules }));
+    }
     const changedVerdicts = await saveVerdicts(db, verdicts, rules, iso(at));
     if (snapshotPath) writeSnapshot(snapshotPath, verdicts, await newProblems(db, verdicts, rules, at), rules, iso(at));
     return { counts, verdicts, changed: changedVerdicts, signals };

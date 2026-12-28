@@ -28,6 +28,9 @@ const {
 const { lookupGithubMeta, enrichServersGithubMeta } = require('./mcpGithubMetaCache');
 const trustView = require('./mcpTrustView');
 
+const { DEFINITIONS: ROUTER_DEFINITIONS, isRouterTool, callRouterTool } = require('./agentRouter');
+const { demandOfOlderTool } = require('./discoveryDemand');
+
 const DEFAULT_LIMIT = 8;
 const MAX_LIMIT = 15;
 const MAX_COMPARE = 4;
@@ -247,6 +250,8 @@ const TOOL_DEFINITIONS = [
       required: ['slugs'],
     },
   },
+  // New tools go at the end: names and order of the others are a public contract.
+  ...ROUTER_DEFINITIONS,
 ];
 
 /** Filters that these tools take while the trust layer is on. */
@@ -976,7 +981,20 @@ function toolResult(data, isError = false) {
   };
 }
 
-async function handleToolCall(name, args) {
+/** @param {(demand: object) => void} [onDemand] told what the call looked for, to count it */
+async function handleToolCall(name, args, onDemand = () => {}) {
+  if (isRouterTool(name)) {
+    const { result, demand } = await callRouterTool(name, args || {});
+    if (demand) onDemand(demand);
+    return result;
+  }
+  const result = await callOlderTool(name, args);
+  const demand = result.isError ? null : demandOfOlderTool(name, args, result.structuredContent);
+  if (demand) onDemand(demand);
+  return result;
+}
+
+async function callOlderTool(name, args) {
   switch (name) {
     case 'search_mcp_servers':
       return toolResult(searchMcpServers(args || {}));

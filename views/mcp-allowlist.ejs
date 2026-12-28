@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="/css/mcp-directory-page.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-scoreboard.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-allowlist.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
     <% const trustAlerts = pack.trust_alerts; %>
     <% if (trustAlerts) { %><link rel="stylesheet" href="/css/mcp-trust.css?v=<%= assetVersion %>" /><% } %>
   </head>
@@ -183,6 +184,23 @@
         </table>
       </div>
 
+      <% if (pack.browser_sites.length) { %>
+        <section class="allowlist-preview" aria-labelledby="allowlistSitesHeading">
+          <h2 class="allowlist-panel__title" id="allowlistSitesHeading">Websites for a browser session</h2>
+          <p class="allowlist-panel__note">Their WebMCP tools work on the open page. The filters above and the Cursor config cover MCP servers only.</p>
+          <ul class="surface-list">
+            <% pack.browser_sites.forEach(function(site) { %>
+              <li class="surface-row">
+                <a class="surface-row__name" href="/webmcp/sites/<%= encodeURIComponent(site.host) %>"><%= site.name %></a>
+                <p class="surface-row__meta"><%= site.publisher %> · <%= site.last_check %><% if (site.checked_at) { %> on <%= site.checked_at %><% } %> · <%= site.tool_count %> tool<%= site.tool_count === 1 ? '' : 's' %></p>
+              </li>
+            <% }) %>
+          </ul>
+        </section>
+      <% } %>
+
+      <%- include('partials/connect-cta') %>
+
       <section class="allowlist-preview" aria-labelledby="allowlistPreviewHeading">
         <div class="allowlist-preview__head">
           <h2 class="allowlist-panel__title" id="allowlistPreviewHeading">Cursor <code>mcpServers</code> preview</h2>
@@ -196,5 +214,6 @@
     <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/mcp-allowlist.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" type="application/json" id="allowlistPackData"><%- JSON.stringify(pack).replace(/</g, '\\u003c') %></script>
+    <%- include('partials/connect-drawer') %>
   </body>
 </html>

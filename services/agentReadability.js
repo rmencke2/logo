@@ -32,6 +32,18 @@ const DISCOVERY_TOOLS = [
     name: 'list_mcp_topics',
     description: 'List the MCP topic guides and their hub URLs.',
   },
+  {
+    name: 'resolve_agent_interface',
+    description: 'Find the MCP servers or WebMCP sites that fit a task, with connection details, for use with or without a browser.',
+  },
+  {
+    name: 'inspect_vendor_surfaces',
+    description: 'All MCP servers and WebMCP sites listed for one vendor.',
+  },
+  {
+    name: 'get_vetted_pack',
+    description: 'A curated pack of MCP servers as a ready config.',
+  },
 ];
 
 const MARKDOWN_ALIASES = {
@@ -156,7 +168,8 @@ A handshake is a timed HTTPS initialize and tools/list. It is not a safety score
 ## How an agent should read this site
 
 - Search the directory with the Discovery MCP server at ${SITE}/mcp/discovery. It is read-only and needs no key.
-- Tools: search_mcp_servers, get_mcp_server, recommend_mcp_servers, list_mcp_topics.
+- To get one thing done, start with resolve_agent_interface. It returns MCP servers and WebMCP sites with connection details.
+- Other tools: search_mcp_servers, get_mcp_server, recommend_mcp_servers, list_mcp_topics, inspect_vendor_surfaces, get_vetted_pack.
 - Each listing page has the tool list, the connection URL, and the setup.
 - Ask for these pages as text with \`Accept: text/markdown\`, or open the \`.md\` URL.
 

@@ -45,6 +45,7 @@ function buildLlmsTxt(copy = {}) {
     '- [All WebMCP sites](https://www.influzer.ai/webmcp/browse)',
     '- [MCP sitemap](https://www.influzer.ai/sitemap-mcp.xml)',
     '- [WebMCP sitemap](https://www.influzer.ai/sitemap-webmcp.xml)',
+    '- [Vendors with an MCP server and a WebMCP site](https://www.influzer.ai/sitemap-vendors.xml), one page each at `/vendors/{domain}`',
     '',
     '## Clients',
     '- [Discovery MCP endpoint](https://www.influzer.ai/mcp/discovery) — read-only, no auth',
