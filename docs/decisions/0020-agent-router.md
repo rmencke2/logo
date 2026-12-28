@@ -23,7 +23,7 @@ The nine Discovery tools help a person choose a server. An agent in the middle o
 
 - An unusual request shows only as `other`.
 - The trust tiers of 0016 do not change the order of results. While `MCP_TRUST_LAYER` is on, a server with the tier `caution` has the flag `trust_tier_caution`, is not recommended for a vendor, and is left out of packs. `resolve_agent_interface` can still return it, with the flag.
-- **To settle before `MCP_TRUST_LAYER` goes on:** "published by" here comes from the vendor graph (0018), and the trust panel has its own, stricter proof. The panel can say "Publisher not proven" about a server that we call published by the vendor. In a test without registry records that was so for 37 of 77 servers in the Top 100.
+- *(Settled by 0022.)* **To settle before `MCP_TRUST_LAYER` goes on:** "published by" here comes from the vendor graph (0018), and the trust panel has its own, stricter proof. The panel can say "Publisher not proven" about a server that we call published by the vendor. In a test without registry records that was so for 37 of 77 servers in the Top 100.
 - `search_mcp_servers`, `recommend_mcp_servers` and `build_mcp_stack` ignore arguments they do not know, so `min_evidence_level` there does nothing.
 - The existing call log has an IP address and a time per tool call. On a quiet day, someone with access to the database could match a count to a call. The counts are for admins only.
 - A product name that is also a common word ("linear", "monday") puts that product first.

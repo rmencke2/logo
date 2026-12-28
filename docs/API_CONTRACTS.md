@@ -62,7 +62,7 @@ Public, read-only, no sign-in. 300 requests per 15 minutes. See `docs/decisions/
 | GET /api/v1/capabilities | All capabilities with counts. `?q=` returns those a phrase asks for, best first. |
 | GET /api/v1/capabilities/{id} | MCP servers and WebMCP sites side by side. `limit` (default 10, max 25) and `offset` apply to each kind. |
 
-`surface_type` is `mcp_remote`, `mcp_local`, `webmcp_declarative`, `webmcp_imperative`, or null when the catalog does not say. `relationship` is `official`, `third_party` or `unknown`, always with `link_basis`. It is not the catalog's `official` field.
+`surface_type` is `mcp_remote`, `mcp_local`, `webmcp_declarative`, `webmcp_imperative`, or null when the catalog does not say. `relationship` is `official`, `third_party` or `unknown`, always with `link_basis`. It is not the catalog's `official` field. MCP rows also have `publisher`: `official`, `basis`, `name`, `uses_name` (another vendor's name in the listing), `source` (the vendor's page, for listings a person confirmed) and `label`, the sentence shown on the pages. See `docs/decisions/0022-one-publisher-answer.md`.
 
 WebMCP rows in the API above have `live_status`, `checked_at` and `last_live_at`. The sites API (`/api/webmcp/v1/sites`) has the same facts in `live_check`, with `tools_listed`, `tools_found` and `reason`. Statuses: `verified_live`, `degraded`, `not_detected`, `unreachable`, `not_checked`. They say what a page registered when we opened it, not that a tool works or is safe. See `docs/decisions/0019-webmcp-live-checks.md`.
 
@@ -89,7 +89,7 @@ See `docs/decisions/0021-vendor-pages.md`. Everything here is an addition; exist
 | inspect_vendor_surfaces | `vendor_or_domain` | `vendor`, `mcp[]`, `webmcp[]`, `recommended_path`, `candidates[]`, `hint`, `note` |
 | get_vetted_pack | `pack_slug_or_use_case`, `client_format` (`raw`, `claude`, `cursor`, `vscode`) | `pack`, `config`, `servers[]`, `browser_sites[]`, `skipped[]`, `available_packs[]`, `note` |
 
-`evidence_level` is not the trust tier of decision 0016, which covers MCP servers only and looks at more. A server with the trust tier `caution` gets the risk flag `trust_tier_caution`, is never the `recommended_path`, and is left out of packs. `evidence_level`: `verified` is a recent live check plus evidence that the vendor publishes it, `live` is a recent live check, `listed` is neither. None of them says a tool is safe. One request holds at most 20 JSON-RPC messages; more gives 400. A wrong argument gives `isError: true` with a sentence that says what is allowed.
+`evidence_level` is not the trust tier of decision 0016, which covers MCP servers only and looks at more. A server with the trust tier `caution` gets the risk flag `trust_tier_caution`, is never the `recommended_path`, and is left out of packs. `evidence_level`: `verified` is a recent live check plus evidence that the vendor publishes it, `live` is a recent live check, `listed` is neither. None of them says a tool is safe. One request holds at most 20 JSON-RPC messages; more gives 400. The risk flag `uses_the_name_of_another_vendor` means that the listing is named after a vendor who did not publish it. A wrong argument gives `isError: true` with a sentence that says what is allowed.
 
 GET /admin/api/mcp-discovery/demand?days={n} (admins only) returns the daily counts added up: `gaps`, `categories`, `domains`, `runtimes`, `clients`.
 

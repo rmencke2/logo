@@ -110,6 +110,11 @@ function parseStdioFromInstall(installCommand) {
   if (npx) {
     return { command: 'npx', args: ['-y', npx[1]] };
   }
+  // Python packages. With an option first, such as --from, we do not know which word is the package.
+  const python = cmd.match(/\b(uvx|pipx\s+run)\s+([^\s-]\S*)/);
+  if (python) {
+    return python[1] === 'uvx' ? { command: 'uvx', args: [python[2]] } : { command: 'pipx', args: ['run', python[2]] };
+  }
   return null;
 }
 
@@ -207,7 +212,7 @@ function buildInstallSnippets(server) {
         : {
             available: false,
             label: 'Cursor',
-            summary: 'No remote URL or npx install command on this listing.',
+            summary: 'No remote URL or install command that we can turn into a config.',
             language: 'text',
             code: '',
           },
@@ -296,7 +301,7 @@ function buildInstallSnippets(server) {
         : {
             available: false,
             label: 'ACP',
-            summary: 'No HTTPS URL or parseable npx command to put in mcpServers.',
+            summary: 'No HTTPS URL or parseable install command to put in mcpServers.',
             language: 'text',
             code: '',
           },
@@ -309,7 +314,7 @@ function buildInstallSnippets(server) {
       ? remoteUrl
         ? 'Paste into .vscode/mcp.json.'
         : 'Local stdio in .vscode/mcp.json. Laptop only.'
-      : 'No remote URL or npx install command on this listing.',
+      : 'No remote URL or install command that we can turn into a config.',
     language: clients.cursor.language,
     code: clients.cursor.code,
   };

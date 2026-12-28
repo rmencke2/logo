@@ -88,7 +88,7 @@ async function main() {
     for (const row of [...getVendorView(domain).mcp, ...getVendorView(domain).webmcp]) {
       const surface = getSurface(row.kind, row.id);
       if (row.evidence_level === 'verified') assert.equal(surface.relationship, 'official');
-      assert.equal(/^(Published by|Site of) (?!someone)/.test(row.publisher), surface.relationship === 'official', row.id);
+      assert.equal(/^(Published by (?!the GitHub account)|Site of )[^"]+$/.test(row.publisher), surface.relationship === 'official', `${row.id}: ${row.publisher}`);
       if (row.status === 'Not checked') assert.equal(row.checked_on, '');
     }
   }

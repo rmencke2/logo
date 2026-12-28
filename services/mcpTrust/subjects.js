@@ -7,6 +7,7 @@ const { packageFromCommand } = require('../mcpRegistry/match');
 const { httpsRemoteUrl, isPublicServerUrl } = require('../mcpInstallSnippets');
 const { packageTarget } = require('./packages');
 const { provenanceOf, ownsRepository, sharedDomainsIn } = require('./provenance');
+const { fromStored, isCurrent, sameRecord } = require('../mcpPublisher');
 
 function groupBy(rows, key) {
   const map = new Map();
@@ -26,9 +27,10 @@ const packageRow = (row) => ({ target: packageTarget(row.registry_type, row.iden
 
 /**
  * @param {object[]} listings public listings, most important first: checks are done in this order
- * @param {{ handPicked: Set<string> }} options slugs of the listings the team chose
+ * @param {{ handPicked: Set<string>, publisherOf?: (slug: string) => object | null }} options
+ *   handPicked: slugs of the listings the team chose. publisherOf: the answer in the vendor graph, which the pages show too
  */
-async function loadSubjects(db, listings, { handPicked }) {
+async function loadSubjects(db, listings, { handPicked, publisherOf = () => null }) {
   const sharedDomains = sharedDomainsIn((await db.all("SELECT registry_name FROM registry_servers WHERE publisher_proof = 'domain'")).map((row) => row.registry_name));
   const matched = 'registry_name IN (SELECT registry_name FROM registry_servers WHERE matched_slug IS NOT NULL)';
   const records = new Map((await db.all(
@@ -49,7 +51,8 @@ async function loadSubjects(db, listings, { handPicked }) {
       const key = packageFromCommand(listing.install_command);
       if (key) pkgs = [{ target: key, name: key.slice(key.indexOf(':') + 1), version: null }];
     }
-    const provenance = provenanceOf(listing, record, { endpoint, handPicked: handPicked.has(listing.slug), sharedDomains });
+    const stored = publisherOf(listing.slug);
+    const provenance = isCurrent(stored, listing) && sameRecord(stored, record) ? fromStored(stored) : provenanceOf(listing, record, { endpoint, handPicked: handPicked.has(listing.slug), sharedDomains });
     const repo = githubRepo(listing.github_url) || githubRepo(record?.repository_url);
     const declared = [...(remote ? [remote] : []), ...(endpoint ? [] : ownPackages)].some((r) => r.declared_auth === 'api_key') ? 'api_key' : 'unknown';
     const known = { http: 'streamable-http', sse: 'sse', stdio: 'stdio' }[listing.transport];

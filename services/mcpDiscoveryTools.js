@@ -865,7 +865,7 @@ function generateMcpStackExport({ slugs, client, goal }) {
     found.push(server);
     const snippets = buildInstallSnippets(server);
     const entry = snippets.clients[selected];
-    lines.push(`- ${server.name} (\`${server.slug}\`) — ${SITE_BASE}/mcp/${server.slug}`);
+    lines.push(`- ${server.name} (\`${server.slug}\`) — ${SITE_BASE}/mcp/${server.slug}${entry?.code ? '' : ' (not in the config: follow its own setup guide)'}`);
     // Prefer parsing cursor/vscode JSON into a merged map when possible
     if ((selected === 'cursor' || selected === 'vscode') && entry?.code) {
       try {

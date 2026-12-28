@@ -8,21 +8,23 @@
 
 const { linkMcpServer, linkWebmcpSite } = require('./links');
 const { compile, tagListing } = require('./capabilities');
+const { describePublisher } = require('../mcpPublisher');
 
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
- * @param {{servers: object[], sites: object[], rules: object, capabilities: object[]}} input
+ * @param {{servers: object[], sites: object[], rules: object, capabilities: object[], publisherOf?: (slug: string) => object | null}} input
+ *   publisherOf: who published a listing, as toStored() in services/mcpPublisher.js writes it
  * @returns {{vendors: object[], unlinked: object[], review: object[], stats: object}}
  */
-function buildVendorGraph({ servers, sites, rules, capabilities }) {
+function buildVendorGraph({ servers, sites, rules, capabilities, publisherOf = () => null }) {
   const compiled = compile(capabilities);
   const vendors = new Map();
   const unlinked = [];
   const review = [];
 
-  const add = (kind, ref, listing, link) => {
-    const surface = { ref, capabilities: tagListing(listing, compiled) };
+  const add = (kind, ref, listing, link, publisher = null) => {
+    const surface = { ref, ...(publisher ? { publisher } : {}), capabilities: tagListing(listing, compiled) };
     if (link?.review) review.push({ kind, ref, domain: link.domain, reason: link.review });
     if (!link || link.review) {
       unlinked.push({ kind, ...surface });
@@ -30,10 +32,13 @@ function buildVendorGraph({ servers, sites, rules, capabilities }) {
     }
     const { domain, relationship, link_basis, link_confidence } = link;
     if (!vendors.has(domain)) vendors.set(domain, { domain, mcp: [], webmcp: [] });
-    vendors.get(domain)[kind].push({ ref, relationship, link_basis, link_confidence, capabilities: surface.capabilities });
+    vendors.get(domain)[kind].push({ ...surface, relationship, link_basis, link_confidence });
   };
 
-  for (const server of servers) add('mcp', server.slug, server, linkMcpServer(server, rules));
+  for (const server of servers) {
+    const publisher = publisherOf(server.slug);
+    add('mcp', server.slug, server, linkMcpServer(server, rules, describePublisher(publisher)), publisher);
+  }
   for (const site of sites) {
     if (site.published !== false) add('webmcp', site.host, site, linkWebmcpSite(site, rules));
   }

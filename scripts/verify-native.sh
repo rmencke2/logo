@@ -62,6 +62,7 @@ node scripts/test-mcp-discovery-promo.js
 
 echo "== vendor graph =="
 node scripts/test-vendor-graph.js
+node scripts/test-mcp-publisher.js
 
 echo "== webmcp live checks =="
 node scripts/test-webmcp-live-checks.js
@@ -162,5 +163,6 @@ node scripts/test-discovery-demand.js
 node scripts/test-vendor-pages.js
 node scripts/test-mcp-recipes.js
 node scripts/test-mcp-allowlist.js
+node scripts/test-install-packages.js
 
 echo "verify-native ok"

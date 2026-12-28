@@ -31,7 +31,8 @@ const GOLDEN = [
   { query: 'zendesk', maxTotal: 20 },
   { query: 'linear', expectTopIncludes: ['linear'], maxTotal: 40 },
   { query: 'slack', maxTotal: 80 },
-  { query: 'stripe', expectTopIncludes: ['stripe'], maxTotal: 40 },
+  // 42 on 28 Dec 2026, after a catalog refresh. All 42 were read: 33 are one publisher's Stripe servers per country, 9 have Stripe in their name or tools.
+  { query: 'stripe', expectTopIncludes: ['stripe'], maxTotal: 60 },
   { query: 'firecrawl', expectTopIncludes: ['firecrawl'], maxTotal: 40 },
   { query: 'jira', expectTopIncludes: ['jira'], maxTotal: 40 },
   { query: 'gitlab', expectTopIncludes: ['gitlab'], maxTotal: 40 },

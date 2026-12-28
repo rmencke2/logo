@@ -10,6 +10,7 @@ const { vendorDomain } = require('../services/vendorGraph/domain');
 const { linkMcpServer, linkWebmcpSite } = require('../services/vendorGraph/links');
 const { compile, tagListing, matchCapabilities, tokens } = require('../services/vendorGraph/capabilities');
 const { buildVendorGraph } = require('../services/vendorGraph/build');
+const { describePublisher } = require('../services/mcpPublisher');
 const store = require('../services/vendorGraph/store');
 const { shrunk } = require('./build-vendor-graph');
 
@@ -47,11 +48,21 @@ assert.equal(vendorDomain(null, rules), '');
 
 // --- MCP links
 const registry = (slug, endpoint, extra = {}) => ({ slug, id: slug, source: 'official-registry', official: true, mcp_endpoint: endpoint, ...extra });
-const mcp = (row) => linkMcpServer(row, rules);
+const byVendor = (name, basis = 'domain') => describePublisher({ basis, publisher: name });
+const mcp = (row, publisher) => linkMcpServer(row, rules, publisher);
 
-assert.deepEqual(mcp(registry('com-example-tools', 'https://mcp.example.com')), {
+assert.deepEqual(mcp(registry('com-example-tools', 'https://mcp.example.com'), byVendor('example.com')), {
   domain: 'example.com', relationship: 'official', link_basis: 'registry_namespace', link_confidence: 'high',
 });
+// A name alone finds the vendor. Only the publisher rules say that the vendor made it.
+assert.deepEqual(mcp(registry('com-example-tools', 'https://mcp.example.com')), {
+  domain: 'example.com', relationship: 'unknown', link_basis: 'registry_namespace', link_confidence: 'high',
+});
+assert.equal(mcp(registry('com-example-tools', 'https://mcp.example.com'), byVendor('example.com', 'vendor_name')).relationship, 'unknown');
+// A proven publisher finds its vendor page without an address, and over the docs of somebody else.
+assert.equal(mcp({ slug: 'cli', source: 'discovered', docs_url: 'https://docs.other.com' }, byVendor('www.example.com')).domain, 'example.com');
+assert.equal(mcp({ slug: 'g', source: 'manual', mcp_endpoint: 'https://gmailmcp.googleapis.com/mcp/v1' }, byVendor('gmailmcp.googleapis.com', 'vendor_address')).domain, 'google.com');
+assert.deepEqual([mcp({ slug: 'playwright-mcp' }, byVendor('microsoft.com', 'vendor_github'))].map((l) => [l.domain, l.relationship])[0], ['playwright.dev', 'official']);
 // The registry import marks every row official. Somebody's GitHub name on a domain proves nothing.
 assert.equal(mcp(registry('io-github-someone-tools', 'https://mcp.example.com')).relationship, 'unknown');
 // com.example must not vouch for com.exam, nor for an evil lookalike.
@@ -69,13 +80,23 @@ assert.equal(mcp({ slug: 'w', source: 'manual', official: true, mcp_endpoint: 'h
 // A platform's own server, and a name that still uses the vendor's old domain.
 assert.equal(mcp(registry('ai-chipp-build', 'https://build.chipp.ai/mcp')).domain, 'chipp.ai');
 assert.equal(mcp(registry('com-someone-bot', 'https://bot.chipp.ai/mcp')).domain, 'bot.chipp.ai');
-assert.equal(mcp(registry('dev-shopify-x', 'https://x.shopify.dev')).relationship, 'official');
+assert.equal(mcp(registry('dev-shopify-x', 'https://x.shopify.dev'), byVendor('shopify.dev')).domain, 'shopify.com');
 // Other publishers' servers on a marketplace are not the marketplace's.
 assert.equal(mcp(registry('com-someone-scraper', 'https://mcp.apify.com/?a=1')), null);
-assert.equal(mcp(registry('com-apify-server', 'https://mcp.apify.com')).relationship, 'official');
+assert.equal(mcp(registry('com-apify-server', 'https://mcp.apify.com')).domain, 'apify.com');
 // Overrides win, and object built-ins are not overrides.
-assert.equal(mcp({ slug: 'github', source: 'manual', mcp_endpoint: 'https://api.githubcopilot.com/mcp/' }).domain, 'github.com');
+assert.equal(mcp({ slug: 'amazon-selling-partner', source: 'manual', docs_url: 'https://other.example.com' }).domain, 'amazon.com');
 assert.equal(mcp({ slug: 'constructor', source: 'manual' }), null);
+
+// --- Who published it: the words, and the stored form
+const label = (stored, more) => describePublisher(stored, more).label;
+assert.equal(label(null), 'Publisher not confirmed');
+assert.equal(label({ basis: 'no_registry_record' }, { runsOn: 'mem0.ai' }), 'Runs on mem0.ai · publisher not confirmed');
+assert.equal(label({ basis: 'vendor_name', publisher: 'adctrl.ai', uses_name: 'google' }), 'Published by adctrl.ai · uses the name "google"');
+assert.equal(label({ basis: 'github', publisher: 'bob', uses_name: 'stripe' }), 'Published by the GitHub account bob · uses the name "stripe"');
+assert.equal(label({ basis: 'vendor_address', publisher: 'mcp.stripe.com' }), 'Published by stripe.com');
+for (const basis of ['not_proven', 'shared_host', 'other_address']) assert.equal(label({ basis, publisher: 'stripe.com', uses_name: 'stripe' }), 'Publisher not confirmed', 'a claim is not a publisher');
+assert.equal(describePublisher({ basis: 'vendor_name', publisher: 'a.b', uses_name: 'google' }).official, false);
 
 // --- WebMCP links
 const site = (host, extra = {}) => linkWebmcpSite({ host, ...extra }, rules);
@@ -120,6 +141,9 @@ assert.equal(graph.stats.vendors_with_both, 1);
 assert.deepEqual(graph.vendors[0].mcp.map((s) => s.ref), ['com-example-a', 'com-example-b']);
 assert.deepEqual(graph.vendors[0].webmcp.map((s) => s.ref), ['app.example.com'], 'an unpublished site stays out');
 assert.deepEqual(graph.unlinked.map((s) => s.ref), ['alone']);
+const known = buildVendorGraph({ ...input, publisherOf: (slug) => (slug === 'com-example-a' ? { basis: 'domain', publisher: 'example.com' } : null) });
+assert.deepEqual(known.vendors[0].mcp.map((s) => [s.relationship, s.publisher?.publisher]), [['official', 'example.com'], ['unknown', undefined]]);
+assert.equal(known.stats.mcp_official, 1);
 const again = buildVendorGraph({ ...input, servers: [...input.servers].reverse() });
 assert.equal(store.serializeGraph(again), store.serializeGraph(graph), 'input order does not change the file');
 assert.deepEqual(JSON.parse(store.serializeGraph(graph)).vendors, graph.vendors);
