@@ -1,0 +1,54 @@
+/* "Connect Influzer Discovery" panel: from the right on wide screens, from the bottom on phones. */
+.connect-drawer {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  overflow-y: auto;
+  border: 0;
+  border-left: 1px solid var(--hp-border);
+  background: var(--hp-card);
+  color: var(--hp-text);
+  font: 400 15px/1.5 var(--hp-font);
+}
+.connect-drawer::backdrop { background: rgba(15, 17, 21, 0.5); }
+.connect-drawer__head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.connect-drawer__head h2 { margin: 0; font-size: 21px; line-height: 1.25; }
+.connect-drawer button { font: inherit; cursor: pointer; }
+.connect-drawer__close {
+  flex: none; width: 44px; height: 44px; margin: -8px -8px 0 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--hp-text); font-size: 26px !important; line-height: 1;
+}
+.connect-drawer__lead, .connect-drawer__more { color: var(--hp-muted); }
+.connect-drawer__more { font-size: 14px; }
+.connect-drawer__more a { text-decoration: underline; }
+body:not(.dark) .connect-drawer__more a { color: var(--hp-accent-fg); }
+.connect-drawer__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.connect-drawer__tabs button {
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--hp-border2); border-radius: 10px;
+  background: transparent; color: var(--hp-text); font-size: 14px; font-weight: 600;
+}
+.connect-drawer__tabs button[aria-selected="true"] { background: var(--hp-text); border-color: var(--hp-text); color: var(--hp-card); }
+.connect-drawer__panel pre {
+  margin: 0 0 12px; padding: 12px; border: 1px solid var(--hp-border); border-radius: 10px;
+  background: var(--hp-surface); color: var(--hp-near); white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 400 12.5px/1.6 var(--hp-mono);
+}
+.connect-drawer__panel code { font: inherit; background: none; padding: 0; }
+.connect-drawer__copy, .registry-page .connect-drawer a.connect-drawer__action, .home-page .connect-drawer a.connect-drawer__action {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 100%;
+  min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 600; font-size: 15px;
+}
+.registry-page .connect-drawer a.connect-drawer__action, .home-page .connect-drawer a.connect-drawer__action { background: #4f46e5; color: #fff; }
+.registry-page .connect-drawer a.connect-drawer__action:hover, .home-page .connect-drawer a.connect-drawer__action:hover { background: #4338ca; }
+.connect-drawer__copy { border: 1px solid var(--hp-text); background: transparent; color: var(--hp-text); }
+.connect-drawer__status { min-height: 1.5em; margin: 10px 0 0; font-weight: 600; }
+.connect-drawer :focus-visible { outline: 3px solid var(--hp-accent); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .connect-drawer { inset: auto 0 0 0; width: 100vw; height: auto; max-height: 90dvh; padding: 20px; border-left: 0; border-top: 1px solid var(--hp-border); border-radius: 16px 16px 0 0; }
+}

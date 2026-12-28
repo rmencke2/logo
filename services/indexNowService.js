@@ -68,6 +68,7 @@ function moneyPageUrls() {
     `${SITE_BASE}/sitemap.xml`,
     `${SITE_BASE}/sitemap-mcp.xml`,
     `${SITE_BASE}/sitemap-webmcp.xml`,
+    `${SITE_BASE}/sitemap-vendors.xml`,
   ];
   for (const s of getTop100McpServers().slice(0, 40)) {
     urls.push(`${SITE_BASE}/mcp/${s.slug}`);

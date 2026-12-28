@@ -666,9 +666,49 @@
     root.appendChild(grid);
   }
 
+  /** Answers of resolve_agent_interface, inspect_vendor_surfaces and get_vetted_pack. */
+  function renderSurfaces(data) {
+    const root = document.getElementById('root');
+    root.replaceChildren();
+    const title = data.pack ? data.pack.title : data.vendor ? data.vendor.domain : 'What fits this task';
+    root.appendChild(textEl('h2', title));
+    if (data.hint) root.appendChild(textEl('p', data.hint, 'lead'));
+    const rows = [].concat(data.results || [], data.mcp || [], data.webmcp || [], data.servers || [], data.browser_sites || []);
+    if (!rows.length && !data.hint) root.appendChild(textEl('p', 'Nothing found.', 'lead'));
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    rows.forEach(function (s) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.appendChild(textEl('h3', s.name || s.id));
+      const connect = s.connect || {};
+      const where = connect.url || connect.page_url || s.page_url || [connect.command].concat(connect.args || []).filter(Boolean).join(' ');
+      if (where) card.appendChild(textEl('p', where));
+      if (s.why_selected) card.appendChild(textEl('p', s.why_selected));
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      [s.evidence_level].concat(s.risk_flags || []).filter(Boolean).forEach(function (flag) {
+        meta.appendChild(textEl('span', String(flag).replace(/_/g, ' '), 'pill'));
+      });
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+    root.appendChild(grid);
+    if (data.skipped && data.skipped.length) {
+      root.appendChild(textEl('p', 'Left out: ' + data.skipped.map(function (s) { return s.id + ' (' + s.reason.replace(/_/g, ' ') + ')'; }).join(', '), 'lead'));
+    }
+    if (data.config) {
+      const pre = document.createElement('pre');
+      pre.textContent = JSON.stringify(data.config, null, 2);
+      root.appendChild(pre);
+    }
+    if (data.note) root.appendChild(textEl('p', data.note, 'lead'));
+  }
+
   function detectView(data) {
     if (!data) return 'explorer';
     if (data.view) return data.view;
+    if (data.results || data.recommended_path || data.available_packs) return 'surfaces';
     if (data.topics) return 'topics';
     if (data.config && data.readme) return 'export';
     if (data.clients && data.selected_client) return 'config';
@@ -697,6 +737,7 @@
       case 'stack': return renderStack(data || {});
       case 'export': return renderExport(data || {});
       case 'topics': return renderTopics(data || {});
+      case 'surfaces': return renderSurfaces(data || {});
       default: return renderExplorer(data || { servers: [] });
     }
   }

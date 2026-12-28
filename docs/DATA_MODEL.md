@@ -22,6 +22,11 @@ Directory data is JSON:
 - Claims: one JSON file per claim id, gitignored.
 - Promote requests: gitignored JSON list. Not a ledger.
 
+- WebMCP live checks: `data/webmcp-verification.json` (generated daily) has one record per host: status, dates, and counts of listed and found tools. It holds no page content.
+- Vendor graph: `data/vendor-graph.json` (generated) links listings to vendor domains and capabilities by slug or host. Hand-kept rules are in `data/vendor-overrides.json` and `data/capabilities.json`.
+- Discovery demand: SQLite table `discovery_demand_daily` counts requests per day, tool, capability id, listed vendor domain, runtime, kinds found, no match, and client family. It never holds search text, an IP address or a time. Rows are deleted after 400 days.
+- Recipe websites: SQLite table `recipe_revision_sites` (`revision_id`, `site_host`, `sort_order`), next to `recipe_revision_servers`. Packs in `data/mcp-allowlist-packs.json` have an optional `sites[]` of hosts.
+
 No foreign keys tie a listing to a user except claim files that store an email and slug.
 
 ## Assessment intelligence

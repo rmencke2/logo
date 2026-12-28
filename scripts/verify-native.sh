@@ -60,6 +60,12 @@ node scripts/test-mcp-list-order.js
 echo "== mcp discovery promo =="
 node scripts/test-mcp-discovery-promo.js
 
+echo "== vendor graph =="
+node scripts/test-vendor-graph.js
+
+echo "== webmcp live checks =="
+node scripts/test-webmcp-live-checks.js
+
 echo "== mcp tool contract =="
 node scripts/test-mcp-tool-contract.js
 
@@ -148,5 +154,10 @@ bash scripts/test-publish-content.sh
 bash scripts/test-ship.sh
 node scripts/test-startup-gate.js
 node scripts/test-keep-fresh.js
+node scripts/test-agent-router.js
+node scripts/test-discovery-demand.js
+node scripts/test-vendor-pages.js
+node scripts/test-mcp-recipes.js
+node scripts/test-mcp-allowlist.js
 
 echo "verify-native ok"

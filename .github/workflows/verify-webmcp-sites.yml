@@ -1,0 +1,88 @@
+# Opens listed sites in Chrome and records which still register WebMCP tools. Never runs a tool.
+# The job that opens unknown pages cannot write to the repository. The job that writes opens no pages.
+name: Verify WebMCP sites
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: How many sites
+        default: '1350'
+  pull_request:
+    paths:
+      - services/webmcp/**
+      - scripts/*webmcp-site*
+      - .github/workflows/verify-webmcp-sites.yml
+
+permissions: {}
+
+concurrency:
+  group: webmcp-verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test in real Chrome
+        if: github.event_name == 'pull_request'
+        run: node scripts/test-webmcp-site-verifier-browser.js
+
+      - name: Check sites
+        if: github.event_name != 'pull_request'
+        env:
+          LIMIT: ${{ inputs.limit || '1350' }}
+        run: node scripts/verify-webmcp-sites.js scan --limit "$LIMIT" --out results.json
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: results
+          path: results.json
+          retention-days: 7
+
+  save:
+    needs: scan
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: results
+          path: ${{ runner.temp }}/scan
+
+      # Checks every field, and refuses a run in which most sites failed. Needs no packages.
+      - name: Merge results
+        run: node scripts/verify-webmcp-sites.js merge "$RUNNER_TEMP/scan/results.json"
+
+      - name: Commit updated data
+        run: |
+          chmod +x scripts/ci-commit-push.sh
+          scripts/ci-commit-push.sh "chore: daily WebMCP site checks" data/webmcp-verification.json

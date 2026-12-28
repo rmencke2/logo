@@ -22,6 +22,7 @@ async function warmDirectoryData() {
   const steps = {
     'WebMCP directory': () => require('./webmcpDirectoryService').loadCatalog(),
     'MCP directory': () => require('./mcpTopicService').getTopicSummaries(),
+    'vendor graph': () => require('./vendorGraphService').loadGraph(),
   };
   const started = Date.now();
   for (const [name, load] of Object.entries(steps)) {

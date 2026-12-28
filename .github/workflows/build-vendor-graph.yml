@@ -1,0 +1,42 @@
+# Links MCP servers and WebMCP sites to vendors. Reads committed JSON only: no crawling, no secrets.
+name: Build vendor graph
+
+on:
+  schedule:
+    - cron: '30 10 * * 1' # after both weekly catalog refreshes (06:00 and 07:30 UTC)
+  workflow_dispatch:
+
+concurrency:
+  group: vendor-graph-main-commits
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build-vendor-graph -- --apply
+
+      - name: Check
+        run: npm run test-vendor-graph
+
+      - name: Commit updated data
+        run: |
+          chmod +x scripts/ci-commit-push.sh
+          scripts/ci-commit-push.sh "chore: weekly vendor graph build" \
+            data/vendor-graph.json \
+            data/vendor-graph-review.json

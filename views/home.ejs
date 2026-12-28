@@ -101,7 +101,7 @@
         <%- include('partials/discovery-install-buttons', { installs: discoveryPromo ? discoveryPromo.installs : null }) %>
         <p class="home-discovery__code">https://www.influzer.ai/mcp/discovery</p>
         <p class="home-discovery__links">
-          <a class="home-discovery__cta" href="<%= discoveryPromo && discoveryPromo.setupUrl ? discoveryPromo.setupUrl : '/mcp/discovery/setup?client=cursor' %>">Cursor and Claude Code setup</a>
+          <a class="home-discovery__cta" data-connect-open href="<%= discoveryPromo && discoveryPromo.setupUrl ? discoveryPromo.setupUrl : '/mcp/discovery/setup?client=cursor' %>">Cursor and Claude Code setup</a>
           · <a href="<%= discoveryPromo && discoveryPromo.pageUrl ? discoveryPromo.pageUrl : '/mcp/influzer-mcp-discovery' %>">View listing</a>
           · <a href="/api/v1/install/influzer-mcp-discovery">Install JSON</a>
           · <a href="/mcp/discovery/skill">Agent skill</a>
@@ -207,8 +207,9 @@
                   <div class="home-recipe-row__meta">
                     <%= recipe.revision.use_case %>
                     <% if (recipe.author) { %> · <%= recipe.author.name %><% } %>
-                    <% if (recipe.revision.servers && recipe.revision.servers.length) { %>
-                      · <%= recipe.revision.servers.map(function(s) { return s.name; }).slice(0, 3).join(', ') %>
+                    <% const recipeUses = (recipe.revision.servers || []).concat(recipe.revision.sites || []); %>
+                    <% if (recipeUses.length) { %>
+                      · <%= recipeUses.map(function(s) { return s.name; }).slice(0, 3).join(', ') %>
                     <% } %>
                   </div>
                 </a>
@@ -414,5 +415,6 @@
     <% if (typeof homeText !== 'undefined' && homeText) { %><script nonce="<%= cspNonce %>" src="/js/blueprint-home-text.js?v=<%= assetVersion %>" defer></script><% } %>
     <script nonce="<%= cspNonce %>" src="/js/home-newsletter.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
+    <%- include('partials/connect-drawer') %>
   </body>
 </html>

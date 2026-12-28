@@ -631,3 +631,84 @@ tasks:
       Search runs in services/mcpSearchService.js behind GET /api/mcp/directory. /api/mcp/search, /api/mcp/catalog
       and the MCP tools are unchanged. Paid placements stay above the list while browsing and are hidden during a search.
       Rollback: revert the commit. No data or schema changes.
+
+  - id: VENDOR-GRAPH
+    title: One vendor and capability graph for MCP servers and WebMCP sites
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Every listing links to at most one vendor domain, with the evidence, and shared hosting never merges two customers
+      - A registry import alone never makes a listing official
+      - One capability request returns MCP servers and WebMCP sites side by side
+      - Existing URLs, slugs, search ranking and the nine discovery tools are unchanged
+      - The graph adds less than 25 MB of memory
+    evidence:
+      - scripts/test-vendor-graph.js
+      - docs/decisions/0018-vendor-graph.md
+    blockers: []
+    notes: >
+      Phase 1 of 4. Next: WebMCP verification, then the agent router, then the pages.
+      Open for the owner: ask nekuda, who run webmcp.com, for permission to keep using their directory data.
+      Rollback: revert the commit. No database or catalog change.
+
+  - id: WEBMCP-LIVE-CHECKS
+    title: Check that listed WebMCP sites still register their tools
+    depends_on: [VENDOR-GRAPH]
+    owner: lead
+    status: review
+    acceptance:
+      - A site is called live only after we saw at least half of the tools listed for the pages we opened
+      - robots.txt is respected on every address the page moves to, and a tool is never run
+      - A page we open cannot reach a private address or write to the repository
+      - One failed visit never marks a site unreachable
+      - The catalog, verification_status and existing URLs are unchanged
+    evidence:
+      - scripts/test-webmcp-live-checks.js
+      - scripts/test-webmcp-site-verifier-browser.js (needs Chrome, runs in GitHub Actions)
+      - docs/decisions/0019-webmcp-live-checks.md
+    blockers: []
+    notes: >
+      Phase 2 of 4. The daily job starts when this is merged to main.
+      Rollback: disable the workflow and revert the commit.
+
+  - id: AGENT-ROUTER
+    title: Discovery tools that route an agent to an MCP server or a WebMCP site
+    depends_on: [WEBMCP-LIVE-CHECKS]
+    owner: lead
+    status: review
+    acceptance:
+      - headless returns only MCP servers, browser returns only WebMCP sites, any returns both
+      - min_evidence_level, official_only and allowlist_pack never let another listing through
+      - No match gives an empty list, and every answer is at most 4 KB and fits its outputSchema
+      - The nine earlier tools keep their names, order and answers
+      - No search text, IP address or time is stored with the demand counts
+    evidence:
+      - scripts/test-agent-router.js
+      - scripts/test-discovery-demand.js
+      - scripts/test-mcp-tool-contract.js
+      - docs/decisions/0020-agent-router.md
+    blockers: []
+    notes: >
+      Phase 3 of 4. The privacy page changes with this.
+      Rollback: revert the commit. The table can stay, unused.
+
+  - id: VENDOR-PAGES
+    title: Vendor pages, cross-links, the connect panel, and packs and recipes with websites
+    depends_on: [AGENT-ROUTER]
+    owner: lead
+    status: review
+    acceptance:
+      - A listing page shows what else the same vendor offers, and only when there is something
+      - Search engines are given only vendors with an MCP server and a WebMCP site
+      - The connect panel works with a keyboard and on a phone, and its links work without JavaScript
+      - Old recipes, old recipe forms and the pack exports still work
+    evidence:
+      - scripts/test-vendor-pages.js
+      - scripts/test-mcp-recipes.js
+      - scripts/test-mcp-allowlist.js
+      - docs/decisions/0021-vendor-pages.md
+    blockers: []
+    notes: >
+      Phase 4 of 4. Accessibility and phone layout were checked by hand in a browser, see the decision record.
+      Rollback: revert the commit. The table can stay, unused.

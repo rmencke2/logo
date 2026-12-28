@@ -101,6 +101,8 @@ app.use(startupGate.middleware);
     // 3e. WebMCP Directory (sites, tools, ecosystem, public API)
     registerWebmcpRoutes(app);
     console.log('✅ WebMCP Directory routes registered');
+    require('./services/vendorGraphService').registerVendorGraphRoutes(app);
+    require('./services/vendorPages').registerVendorPageRoutes(app);
 
     // 4. Logo generation service
     initializeLogoService(app);

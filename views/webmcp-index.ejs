@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/css/mcp-directory-page.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/webmcp-directory.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-sponsor.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
   </head>
   <body class="registry-page webmcp-page">
     <%- include('partials/home-header') %>
@@ -46,6 +47,7 @@
         <div class="webmcp-cta-row">
           <a class="webmcp-btn webmcp-btn--primary" href="/webmcp/demo">Try Influzer’s WebMCP</a>
           <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/categories/chatgpt-plugin-mcp-app">ChatGPT Plugins & MCP Apps</a>
+          <a class="webmcp-btn webmcp-btn--ghost" href="/mcp/discovery/setup" data-connect-open>Connect your agent</a>
           <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/submit">Scan & list your site</a>
           <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/tools">Browse tools</a>
           <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/browse">All sites</a>
@@ -153,9 +155,11 @@
           <% } %>
         </nav>
       <% } %>
+      <%- include('partials/connect-cta') %>
     </main>
     <%- include('partials/registry-footer') %>
     <script nonce="<%= cspNonce %>" src="/js/site-auth.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
+    <%- include('partials/connect-drawer') %>
   </body>
 </html>
