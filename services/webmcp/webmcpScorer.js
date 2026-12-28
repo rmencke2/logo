@@ -772,9 +772,14 @@ function applyTrust(site, options = {}) {
   const findingsLimit = options.findingsLimit == null ? 40 : options.findingsLimit;
   const toolLimit = options.toolFindingsLimit == null ? 12 : options.toolFindingsLimit;
   site.trust = presentTrust(scored.site, findingsLimit);
-  const byName = new Map(scored.tools.map((tool) => [tool.name, tool.trust]));
+  // Names repeat within a site, so match in order and never by name alone.
+  const trustByName = new Map();
+  for (const tool of scored.tools) {
+    if (!trustByName.has(tool.name)) trustByName.set(tool.name, []);
+    trustByName.get(tool.name).push(tool.trust);
+  }
   for (const tool of site.tools || []) {
-    tool.trust = presentTrust(byName.get(tool.name), toolLimit);
+    tool.trust = presentTrust((trustByName.get(String(tool.name)) || []).shift(), toolLimit);
   }
   return site;
 }
