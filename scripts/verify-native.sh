@@ -159,6 +159,7 @@ bash scripts/test-publish-content.sh
 bash scripts/test-ship.sh
 bash scripts/test-mcp-nightly.sh
 node scripts/test-startup-gate.js
+node scripts/test-directory-load.js
 bash scripts/test-wait-until-ready.sh
 node scripts/test-keep-fresh.js
 node scripts/test-mcp-listing-traffic.js

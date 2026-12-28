@@ -195,8 +195,7 @@ function scoreToolDescriptionUsability(tools) {
   const normalizeDesc = (desc) =>
     desc
       .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\s+/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
       .trim();
 
   const SAME_WORDS = 0.85;
@@ -205,9 +204,13 @@ function scoreToolDescriptionUsability(tools) {
     // The overlap can never be larger than the size ratio, so most pairs need no counting.
     if (Math.min(a.size, b.size) / Math.max(a.size, b.size) < SAME_WORDS) return 0;
     let inter = 0;
-    for (const t of a) if (b.has(t)) inter += 1;
-    const union = a.size + b.size - inter;
-    return union ? inter / union : 0;
+    let possible = a.size;
+    for (const t of a) {
+      if (b.has(t)) { inter += 1; continue; }
+      possible -= 1;
+      if (possible / (a.size + b.size - possible) < SAME_WORDS) return 0; // cannot get there any more
+    }
+    return inter / (a.size + b.size - inter);
   };
 
   let nearIdenticalPairs = 0;

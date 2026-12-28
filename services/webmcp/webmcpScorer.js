@@ -69,6 +69,13 @@ const INJECTION_RULES = [
   },
 ];
 
+// Quick tests for the texts of all tools of all sites, which are read at every start. Nearly none has anything to report.
+/** Every text an INJECTION_RULES entry matches contains one of these. Extend it together with the rules. */
+const INJECTION_HINT = /ignore|disregard|exfiltrat|send|do not/i;
+/** The characters deceptiveKind reports. The last part is U+E0000 to U+E007F. */
+// eslint-disable-next-line no-control-regex
+const DECEPTIVE_HINT = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u180e\u200b-\u200d\u202a-\u202e\u2060\u2066-\u2069\ufeff]|\udb40[\udc00-\udc7f]/;
+
 const STATE_NAME = /^(set|update|create|delete|submit|add|remove|write|send|buy|checkout|pay|purchase|order|transfer|cancel|confirm)/i;
 
 const TIER_LABELS = {
@@ -97,8 +104,9 @@ function clamp(value) {
 }
 
 function codePointLength(value) {
-  let count = 0;
   const text = String(value ?? '');
+  if (!/[\ud800-\udbff]/.test(text)) return text.length;
+  let count = 0;
   for (let i = 0; i < text.length;) {
     const cp = text.codePointAt(i);
     count += 1;
@@ -127,6 +135,7 @@ function deceptiveKind(cp) {
 function deceptiveChars(value) {
   const found = [];
   const text = String(value ?? '');
+  if (!DECEPTIVE_HINT.test(text)) return found;
   for (let i = 0; i < text.length;) {
     const cp = text.codePointAt(i);
     const kind = deceptiveKind(cp);
@@ -265,6 +274,7 @@ function scanDeceptive(toolName, field, value, findings) {
 
 function scanInjection(toolName, field, value, findings) {
   const text = String(value || '');
+  if (!INJECTION_HINT.test(text)) return false;
   let critical = false;
   const seen = new Set();
   for (const rule of INJECTION_RULES) {
@@ -290,6 +300,7 @@ function scoreSafety(tool, findings) {
   const schema = inputSchemaOf(tool);
   if (schema) {
     walkStrings(schema, (text, path) => {
+      if (!DECEPTIVE_HINT.test(text) && !INJECTION_HINT.test(text)) return;
       // A JSON Schema pattern names the characters it rejects. Those code points
       // are the regex alphabet, not hidden prose, so they are not a safety finding.
       const leaf = String(path || '').split('.').pop();
@@ -786,6 +797,10 @@ function applyTrust(site, options = {}) {
 
 module.exports = {
   SCORER_VERSION,
+  INJECTION_RULES,
+  INJECTION_HINT,
+  DECEPTIVE_HINT,
+  deceptiveKind,
   WEIGHTS,
   DEFAULT_LIMITS,
   SPEC,

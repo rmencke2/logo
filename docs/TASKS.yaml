@@ -753,3 +753,18 @@ tasks:
     blockers: []
     notes: >
       Not measured on the live server. Rollback: revert the commit.
+
+  - id: FASTER-DIRECTORY-LOAD
+    title: Pages wait a third less while the directory loads after a restart
+    depends_on: [READY-AFTER-RESTART]
+    owner: lead
+    status: review
+    acceptance:
+      - Every listing, score, topic and search entry is the same as before
+      - Each shortcut is compared with the slow way, also for unusual catalog files
+    evidence:
+      - scripts/test-directory-load.js
+      - docs/decisions/0023-ready-after-restart.md
+    blockers: []
+    notes: >
+      Not measured on the live server. Rollback: revert the commit.
