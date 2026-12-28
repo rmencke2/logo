@@ -13,6 +13,7 @@ Nearly every WebMCP listing comes from another directory and is marked `unverifi
 - **Bad news needs two runs.** `unreachable` always does. `not_detected` does when the tools were seen before. The two runs must agree.
 - **Polite:** robots.txt first, for every address the page moves to. When robots.txt fails with a server error we stay out. We say who we are, open at most two pages, never two sites of one owner at a time, and load no images, video or fonts.
 - **A tool is never run**, and we never click or type. `verified_live` means "the page registers it", not "it works" and not "it is safe".
+- **Only reading requests are sent.** While a page is open, every request it makes other than GET, HEAD or OPTIONS is stopped, so a visit does not place an order, send a form or record a tracking event that way.
 - **Pages are hostile until shown otherwise.** Chrome keeps its own sandbox, each site has its own context, and all traffic goes through a local proxy that looks each name up once, refuses private addresses and connects to the address it checked. The job that opens pages has a read-only token. A second job without a browser checks each field and commits. It refuses a run in which more than 60% of the sites failed or more than 5% of the rows are unusable.
 
 ## Trial
@@ -22,6 +23,7 @@ On 27 Dec 2026, 20 sites were checked from a laptop: 16 live, 2 moved to another
 ## Limits
 
 - Tools that appear only after a sign-in or a click show as `not_detected`.
+- A page that needs a POST request before it registers its tools shows as `not_detected` or `degraded`.
 - Some sites block visits from data centers. They show as `not_checked`, with the reason `blocked`.
 - Only the two pages with the most listed tools are opened, and the second only when the first does not settle it. A tool listed elsewhere is not checked.
 - Results reach the website with the next deploy, like the other catalogs.
