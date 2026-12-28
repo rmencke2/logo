@@ -167,12 +167,21 @@ async function main() {
     for (const name of shown?.tools || []) assert.ok(listing.tools.some((tool) => tool.name === name), `${listing.host} has no ${name}`);
   }
 
-  // A long request costs about as much as a short one.
+  // Only the first dozen words cost time. Compared in the same run, because the speed of the machine differs.
   const letters = 'abcdefghijklmnopqrstuvwxyz';
   const long = Array.from({ length: 66 }, (_, at) => letters[at % 26] + letters[(at * 7 + Math.floor(at / 26)) % 26]).join(' ');
-  const started = performance.now();
-  await resolve({ intent: long });
-  assert.ok(performance.now() - started < 1500, `a long request took ${Math.round(performance.now() - started)} ms`);
+  const fastest = async (intent) => {
+    const times = [];
+    for (let run = 0; run < 3; run += 1) {
+      const started = performance.now();
+      await resolve({ intent });
+      times.push(performance.now() - started);
+    }
+    return Math.min(...times);
+  };
+  const dozen = await fastest(long.split(' ').slice(0, 12).join(' '));
+  const all = await fastest(long);
+  assert.ok(all < dozen * 2.5, `66 words took ${Math.round(all)} ms, 12 words ${Math.round(dozen)} ms`);
 
   // What inspect says exists, resolve can find.
   for (const domain of ['getvda.ai', 'google.com']) {
