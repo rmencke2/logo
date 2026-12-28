@@ -11,7 +11,7 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 module.exports = {
-  version: 5,
+  version: 6,
 
   thresholds: {
     uptimeWindowDays: 30,
@@ -41,7 +41,7 @@ module.exports = {
     {
       id: 'business_ready',
       label: 'Business ready',
-      needs: ['official_publisher', 'available', { uptime: 0.99, days: 30, within: 45 }, 'certificate', 'packages_clean', 'login_known', 'maintained', 'track_record', 'no_blocking_flags'],
+      needs: ['official_publisher', 'hosted', 'available', { uptime: 0.99, days: 30, within: 45 }, 'certificate', 'packages_clean', 'login_known', 'maintained', 'track_record', 'no_blocking_flags'],
     },
     {
       id: 'production_verified',
@@ -56,6 +56,7 @@ module.exports = {
   needLabels: {
     official_publisher: 'Publisher proved its own domain, or is a vendor that we checked',
     known_publisher: 'Publisher proved its domain or its GitHub account',
+    hosted: 'Runs on the web, so that we can check it every day',
     available: 'Answered the last check, or its package exists',
     uptime: 'Answered often enough over enough days',
     certificate: 'If it runs on the web: valid certificate',

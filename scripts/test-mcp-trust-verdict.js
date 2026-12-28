@@ -32,7 +32,8 @@ const needs = (v) => v.unmet_needs.map((n) => n.id);
 // Every tier
 assert.equal(verdict().tier, 'business_ready');
 assert.deepEqual(verdict().unmet_needs, []);
-assert.equal(verdict({ remote: null, packages: [pkg()], repo: repo() }).tier, 'business_ready', 'a package without a hosted server');
+const alone = verdict({ remote: null, packages: [pkg()], repo: repo() });
+assert.deepEqual([alone.tier, alone.unmet_needs], ['production_verified', [{ id: 'hosted', tier: 'business_ready', known: true }]], 'a package without a hosted server');
 assert.equal(verdict({ provenance: community }).tier, 'production_verified');
 assert.deepEqual(needs(verdict({ provenance: community })), ['official_publisher']);
 assert.equal(verdict({ remote: remote(samples(2)), provenance: community }).tier, 'community_active');
