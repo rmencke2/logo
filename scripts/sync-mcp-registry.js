@@ -15,6 +15,7 @@
  * Settings: config/mcp-registry-sync.js. File: MCP_INTEL_DB_PATH.
  */
 
+require('dotenv').config({ path: require('node:path').join(__dirname, '..', '.env') });
 const { parseArgs } = require('node:util');
 const { openIntelDb, intelDbPath } = require('../services/mcpRegistry/db');
 const { syncRegistry, COUNTS } = require('../services/mcpRegistry/sync');

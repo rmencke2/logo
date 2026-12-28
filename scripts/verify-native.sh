@@ -63,6 +63,7 @@ node scripts/test-mcp-discovery-promo.js
 echo "== vendor graph =="
 node scripts/test-vendor-graph.js
 node scripts/test-mcp-publisher.js
+bash scripts/test-mcp-trust-rollout.sh
 
 echo "== webmcp live checks =="
 node scripts/test-webmcp-live-checks.js

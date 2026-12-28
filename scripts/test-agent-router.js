@@ -189,6 +189,7 @@ async function main() {
     assert.equal(require('../services/vendorPages').mcpView('stripe').caution, true);
   } finally {
     if (layerWas === undefined) delete process.env.MCP_TRUST_LAYER; else process.env.MCP_TRUST_LAYER = layerWas;
+    trustView.useSnapshot(); // with the switch on, Stripe would stay in caution for the tests below
     fs.rmSync(snapshot, { force: true });
   }
   // The screen in chat apps shows the fields the tools really return.
