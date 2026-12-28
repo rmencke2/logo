@@ -23,7 +23,8 @@ function cleanup() {
 
 (async () => {
   const email = `verify-${process.pid}@example.com`;
-  const db = await getDatabase();
+  const [db, same] = await Promise.all([getDatabase(), getDatabase()]);
+  if (db !== same || db !== await getDatabase()) throw new Error('callers must share one connection, also at the same moment');
   const created = await db.createUser({
     email,
     passwordHash: 'not-a-real-hash',
