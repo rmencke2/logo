@@ -23,73 +23,181 @@
   </head>
   <body class="registry-page webmcp-page">
     <%- include('partials/home-header') %>
-    <main class="dir-shell" id="main" style="padding-top:1.5rem;">
-      <p class="webmcp-note"><a href="/webmcp">← WebMCP Directory</a></p>
-      <header style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin:0.75rem 0 1.25rem;">
-        <img src="<%= site.favicon_url %>" alt="" width="48" height="48" style="border-radius:10px;" />
-        <div style="flex:1;min-width:220px;">
-          <div class="webmcp-card__host"><%= site.host %></div>
-          <h1 style="margin:0.15rem 0;font-size:1.75rem;"><%= site.name %></h1>
-          <div class="webmcp-badges" style="margin-top:0.5rem;">
-            <span class="webmcp-badge webmcp-badge--<%= site.site_type === 'demo' ? 'demo' : 'live' %>"><%= site.site_type %></span>
-            <span class="webmcp-badge webmcp-badge--<%= site.verification_status === 'verified' ? 'verified' : 'unverified' %>"><%= site.verification_status === 'verified' ? (site.detection_method === 'source-inspection' ? 'Verified from source' : 'Influzer verified') : (site.verification_status === 'announced' ? 'Announced' : 'Unverified (seed import)') %></span>
-            <span class="webmcp-badge"><%= site.category %></span>
-            <span class="webmcp-badge"><%= site.tool_count %> tools</span>
-            <% if (site.trust) { %><span class="webmcp-badge webmcp-badge--trust-<%= site.trust.tier %>"><%= site.trust.tier_label %> <%= site.trust.overall_score %></span><% } %>
-            <span class="webmcp-badge"><%= site.implementation %> implementation</span>
-            <% if (site.registration_mode) { %><span class="webmcp-badge"><%= site.registration_mode %> registration</span><% } %>
-            <% (site.webmcp_api_versions || []).forEach(function(version) { %>
-              <span class="webmcp-badge"><%= version %></span>
-            <% }) %>
-            <% if (site.sdk_version) { %><span class="webmcp-badge"><%= site.sdk_version %></span><% } %>
-            <% if (site.platform_support) { %>
-              <% ['desktop', 'web', 'ios', 'android'].forEach(function(platform) { %>
-                <% const support = site.platform_support[platform]; %>
-                <span class="webmcp-badge webmcp-badge--<%= support === 'supported' ? 'supported' : (support === 'unknown' ? 'unknown' : 'unsupported') %>"><%= platform === 'ios' ? 'iOS' : platform.charAt(0).toUpperCase() + platform.slice(1) %>: <%= support === 'supported' ? 'Supported' : (support === 'unknown' ? 'Unknown' : 'Not supported') %></span>
-              <% }) %>
-            <% } %>
+    <%
+      const tierLabels = { strong: 'strong', good: 'good', 'needs-review': 'need review', flagged: 'flagged' };
+      const day = (value) => String(value || '').slice(0, 10);
+      const verification = site.verification_status === 'verified'
+        ? (site.detection_method === 'source-inspection' ? 'Verified from source' : 'Verified by Influzer')
+        : (site.verification_status === 'announced' ? 'Announced, not verified' : 'Not verified by Influzer');
+      const supportLabels = { supported: 'Supported', unknown: 'Unknown' };
+      const details = [
+        ['First seen', day(site.first_seen_at)],
+        ['Last seen', day(site.last_seen_at)],
+        ['Detected', site.detection_timestamp ? day(site.detection_timestamp) + (site.detection_method ? ` via ${site.detection_method}` : '') : ''],
+        ['Implementation', site.implementation],
+        ['Registration', site.registration_mode],
+        ['API versions', (site.webmcp_api_versions || []).join(', ')],
+        ['SDK', site.sdk_version],
+        ['Platforms', site.platform_support
+          ? [['desktop', 'Desktop'], ['web', 'Web'], ['ios', 'iOS'], ['android', 'Android']]
+            .map(([key, label]) => `${label}: ${supportLabels[site.platform_support[key]] || 'Not supported'}`).join(', ')
+          : ''],
+      ].filter((row) => row[1]);
+      const tool = page.tool;
+      const toolCount = (site.tools || []).length;
+    %>
+    <main class="dir-shell webmcp-site" id="main" data-view="<%= toolRequested ? 'tool' : 'list' %>">
+      <div class="webmcp-site__intro">
+        <p class="webmcp-site__crumbs"><a href="/webmcp">WebMCP Directory</a> / <a href="/webmcp/categories/<%= site.category_slug %>"><%= site.category %></a></p>
+        <header class="webmcp-site__head">
+          <img src="<%= site.favicon_url %>" alt="" width="52" height="52" />
+          <div class="webmcp-site__title">
+            <h1><%= site.name %></h1>
+            <% if (site.name !== site.host) { %><p class="webmcp-site__host"><%= site.host %></p><% } %>
+            <% if (site.description) { %><p class="webmcp-site__desc"><%= site.description %></p><% } %>
+            <p class="webmcp-site__meta"><%= toolCount %> <%= toolCount === 1 ? 'tool' : 'tools' %><% if (day(site.last_seen_at)) { %> · Last seen <%= day(site.last_seen_at) %><% } %> · <%= verification %><% if (site.site_type === 'demo') { %> · Demo site<% } %></p>
           </div>
-          <div class="webmcp-cta-row">
+          <div class="webmcp-site__actions">
+            <% if (site.trust) { %><a class="webmcp-site__score" href="#trust"><span data-tier="<%= site.trust.tier %>"><%= site.trust.tier_label %></span> <%= site.trust.overall_score %>/100</a><% } %>
             <a class="webmcp-btn webmcp-btn--primary" href="<%= site.canonical_url %>" rel="noopener noreferrer" target="_blank">Open website</a>
-            <a class="webmcp-btn webmcp-btn--ghost" href="/webmcp/about">How verification works</a>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      <% if (site.description) { %><p class="webmcp-prose"><%= site.description %></p><% } %>
-      <% if (site.trust) { %>
-        <section class="webmcp-trust" aria-label="Trust and quality score">
-          <details open>
-            <summary>
-              <span class="webmcp-badge webmcp-badge--trust-<%= site.trust.tier %>"><%= site.trust.tier_label %></span>
-              <strong><%= site.trust.overall_score %>/100</strong>
-              <span class="webmcp-note">Trust &amp; Quality · <%= site.trust.scorer_version %> · scored <%= String(site.trust.scored_at || '').slice(0, 10) || '—' %></span>
-            </summary>
-            <div class="webmcp-trust__scores">
-              <% [['safety', 'Safety'], ['spec_hygiene', 'Spec hygiene'], ['origin_permissions', 'Origin & permissions'], ['ui_parity', 'UI parity']].forEach(function(row) { %>
-                <% const value = site.trust.subscores ? site.trust.subscores[row[0]] : null; %>
-                <div>
-                  <div class="webmcp-note"><%= row[1] %></div>
-                  <strong><%= value == null ? 'Not observed' : value %></strong>
-                  <% if (value != null) { %><div class="webmcp-trust__meter" aria-hidden="true"><span style="width:<%= value %>%"></span></div><% } %>
-                </div>
-              <% }) %>
+      <h2 id="inspector" class="webmcp-sr">Tools</h2>
+      <div class="webmcp-inspector">
+        <section class="webmcp-inspector__list" aria-label="Tools">
+          <% if (page.showFilters) { %>
+            <div class="webmcp-finder" id="toolFinder" hidden>
+              <label for="toolSearch">Find a tool</label>
+              <input type="search" id="toolSearch" autocomplete="off" placeholder="Search by name or what it does" />
+              <div class="webmcp-finder__kinds" role="group" aria-label="What the tool does">
+                <button type="button" data-kind="" aria-pressed="true">All <span><%= toolCount %></span></button>
+                <% page.kinds.filter((kind) => kind.count).forEach(function(kind) { %>
+                  <button type="button" data-kind="<%= kind.key %>" aria-pressed="false"><%= kind.label %> <span><%= kind.count %></span></button>
+                <% }) %>
+              </div>
+              <p class="webmcp-sr" id="toolStatus" role="status"></p>
             </div>
-            <p class="webmcp-note">Strong is 90 or above with safety at 90 or above. Needs Review is 50–74, or safety below 80. A critical safety finding makes the badge Flagged. Verification is separate. Checks without a crawler snapshot stay “Not observed” and are left out of the total.</p>
-            <% if (site.trust.tier_reason) { %><p class="webmcp-trust__reason"><%= site.trust.tier_reason %></p><% } %>
-            <% if (site.trust.findings && site.trust.findings.length) { %>
-              <ul class="webmcp-trust__findings">
-                <% site.trust.findings.forEach(function(item) { %>
-                  <li data-severity="<%= item.severity %>">
-                    <span><%= item.severity %></span>
-                    <% if (item.tool_name) { %><code><%= item.tool_name %></code><% } %>
-                    <%= item.message %>
-                    <% if (item.spec_ref) { %> <a href="<%= item.spec_ref %>" rel="noopener noreferrer">source</a><% } %>
+          <% } %>
+          <div class="webmcp-tool-list" id="toolList">
+            <div class="webmcp-tool-list__note" id="issueNote" hidden><span></span><button type="button" class="webmcp-link-btn" data-clear>Clear</button></div>
+            <div class="webmcp-tool-list__empty" id="toolEmpty" hidden><p>No tools match. Try another word or clear the filters.</p><button type="button" class="webmcp-btn webmcp-btn--ghost" data-clear>Clear filters</button></div>
+            <% if (!toolCount) { %><p class="webmcp-tool-list__empty">No tools listed for this site.</p><% } %>
+            <% page.areas.forEach(function(area) { %>
+              <% if (page.grouped) { %><details open><summary><span><%= area.name %></span> <span data-count><%= area.tools.length %></span></summary><% } else { %><div><% } %>
+                <% area.tools.forEach(function(item) { %>
+                  <a<% if (item.selected) { %> aria-current="true"<% } %> href="<%= item.href %>#inspector" data-kind="<%= item.kind %>" data-issues="<%= item.issueKeys %>" data-search="<%= item.search %>">
+                    <span class="webmcp-tool-list__name"><strong><%= item.name %></strong> <span data-kind-label="<%= item.kind %>"><%= item.kindLabel %></span></span>
+                    <% if (item.summary) { %><span class="webmcp-tool-list__summary"><%= item.summary %></span><% } %>
+                  </a>
+                <% }) %>
+              <% if (page.grouped) { %></details><% } else { %></div><% } %>
+            <% }) %>
+          </div>
+        </section>
+
+        <article class="webmcp-tool-detail" id="toolDetail" tabindex="-1" aria-label="Tool details">
+          <a class="webmcp-tool-detail__back" href="/webmcp/sites/<%= site.host %>#inspector">All tools</a>
+          <% if (!selectedTool && toolCount) { %>
+            <h3 class="webmcp-tool-detail__name">Tool not found</h3>
+            <p>We have no tool at this link for <%= site.host %>. Pick one from the list.</p>
+          <% } else if (!selectedTool) { %>
+            <p>No tools listed for this site.</p>
+          <% } else { %>
+            <% if (page.grouped) { %><p class="webmcp-note"><%= tool.area %></p><% } %>
+            <div class="webmcp-tool-detail__title">
+              <h3 class="webmcp-tool-detail__name"><%= selectedTool.name %></h3>
+              <span class="webmcp-kind" data-kind-label="<%= tool.kind %>"><%= tool.kindLabel %></span>
+              <% if (selectedTool.tool_surface === 'webmcp_ui_tools') { %><span class="webmcp-badge webmcp-badge--ui">UI WebMCP tool</span><% } %>
+              <% if (selectedTool.tool_surface === 'server_mcp_tools') { %><span class="webmcp-badge webmcp-badge--server">Server MCP tool</span><% } %>
+            </div>
+            <% if (tool.kindNote) { %><p class="webmcp-note"><%= tool.kindNote %></p><% } %>
+            <p class="webmcp-tool-detail__summary"><%= tool.summary || 'The site gives no description.' %></p>
+            <% if (tool.full) { %><details><summary>Full description</summary><p class="webmcp-tool-detail__full"><%= tool.full %></p></details><% } %>
+            <div class="webmcp-tool-detail__actions">
+              <% if (tool.pageHref) { %><a class="webmcp-btn webmcp-btn--primary" href="<%= tool.pageHref %>" rel="noopener noreferrer" target="_blank">Open the page it runs on</a><% } %>
+              <button type="button" class="webmcp-btn webmcp-btn--ghost" data-copy-link hidden>Copy link</button>
+            </div>
+            <p class="webmcp-note"><%= selectedTool.tool_surface === 'server_mcp_tools' ? 'This tool runs on the site’s MCP server. It can’t be run from this page.' : 'Tools run on the website, through an AI agent in your browser. They can’t be run from this page.' %></p>
+
+            <h4>Inputs</h4>
+            <% if (tool.otherInputs) { %><p>The site describes <%= tool.inputs.length ? 'some' : 'the' %> inputs as alternatives or by reference. See the raw definition below.</p><% } %>
+            <% if (!tool.inputs.length) { %>
+              <% if (!tool.otherInputs) { %><p>None listed.</p><% } %>
+            <% } else { %>
+              <ul class="webmcp-inputs">
+                <% tool.inputs.forEach(function(input) { %>
+                  <li>
+                    <code><%= input.name %></code> <span><%= input.type || 'type not given' %></span> <strong data-required="<%= input.required %>"><%= input.required ? 'Required' : 'Optional' %></strong>
+                    <p><%= input.description || 'No description from the site.' %></p>
+                    <% if (input.options.length) { %><p>Options: <%= input.options.join(', ') %><%= input.moreOptions ? ` and ${input.moreOptions} more` : '' %></p><% } %>
                   </li>
                 <% }) %>
               </ul>
+              <div class="webmcp-tool-detail__row"><h4>Example input</h4><button type="button" class="webmcp-link-btn" data-copy="#exampleInput" hidden>Copy</button></div>
+              <pre class="webmcp-code" id="exampleInput"><%= tool.example %></pre>
+              <p class="webmcp-note">Built from the input schema. Replace the placeholder values.</p>
             <% } %>
-          </details>
+
+            <% if (selectedTool.trust) { %>
+              <h4>Quality <span><%= selectedTool.trust.overall_score %>/100, <%= selectedTool.trust.tier_label.toLowerCase() %></span></h4>
+              <% if (tool.issues.length) { %>
+                <ul class="webmcp-tool-detail__issues">
+                  <% tool.issues.forEach(function(issue) { %><li data-severity="<%= issue.severity %>"><%= issue.text %></li><% }) %>
+                </ul>
+              <% } else { %><p><%= selectedTool.trust.overall_score === 100 ? 'Nothing to improve.' : 'Nothing important to improve.' %></p><% } %>
+            <% } %>
+
+            <details class="webmcp-tool-detail__raw">
+              <summary>Raw definition</summary>
+              <p class="webmcp-note">Implementation: <%= selectedTool.implementation_type %><% if (selectedTool.registration_surface) { %> · Registered on <code><%= selectedTool.registration_surface %></code><% } %><% if (selectedTool.page_url) { %> · Page <code><%= selectedTool.page_url %></code><% } %><% if (selectedTool.source_frame_url) { %> · Frame <code><%= selectedTool.source_frame_url %></code><% } %></p>
+              <p class="webmcp-note">Annotations: <code><%= selectedTool.annotations ? JSON.stringify(selectedTool.annotations) : 'none' %></code></p>
+              <div class="webmcp-tool-detail__row"><h4>Input schema</h4><button type="button" class="webmcp-link-btn" data-copy="#rawSchema" hidden>Copy</button></div>
+              <pre class="webmcp-code" id="rawSchema"><%= JSON.stringify(selectedTool.input_schema, null, 2) %></pre>
+            </details>
+          <% } %>
+        </article>
+      </div>
+
+      <div class="webmcp-site__more">
+      <% if (site.trust) { %>
+        <section class="webmcp-quality" id="trust" aria-labelledby="trustTitle">
+          <div>
+            <h2 id="trustTitle">Trust and quality</h2>
+            <p class="webmcp-quality__lead"><strong data-tier="<%= site.trust.tier %>"><%= site.trust.tier_label %>, <%= site.trust.overall_score %>/100.</strong><% if (toolCount > 1) { %> The score follows the weakest tool in each area, so a few poor ones pull it down.<% } %></p>
+            <% if (site.trust.tier_reason) { %><p class="webmcp-quality__reason"><%= site.trust.tier_reason %></p><% } %>
+            <% if (toolCount > 1) { %>
+              <svg class="webmcp-quality__bar" viewBox="0 0 <%= toolCount %> 1" preserveAspectRatio="none" aria-hidden="true">
+                <% let x = 0; page.tiers.forEach(function(tier) { %><rect data-tier="<%= tier.key %>" x="<%= x %>" y="0" width="<%= tier.count %>" height="1"></rect><% x += tier.count; }) %>
+              </svg>
+              <ul class="webmcp-quality__key" aria-label="Tool scores">
+                <% page.tiers.forEach(function(tier) { %><li data-tier="<%= tier.key %>"><%= tier.count %> <%= tier.count === 1 && tier.key === 'needs-review' ? 'needs review' : tierLabels[tier.key] %></li><% }) %>
+              </ul>
+            <% } %>
+            <dl class="webmcp-quality__scores">
+              <% [['safety', 'Safety'], ['spec_hygiene', 'Clear definitions'], ['origin_permissions', 'Permissions'], ['ui_parity', 'Match with the page']].forEach(function(row) { %>
+                <% const value = site.trust.subscores ? site.trust.subscores[row[0]] : null; %>
+                <div><dt><%= row[1] %></dt><dd><%= value == null ? 'Not checked' : value %></dd></div>
+              <% }) %>
+            </dl>
+            <% if (page.notChecked.length) { %><p class="webmcp-note">We haven’t yet <%= page.notChecked.join(', or ') %>.</p><% } %>
+            <p class="webmcp-note">Scored <%= day(site.trust.scored_at) || '—' %> with <%= site.trust.scorer_version %>. A score is separate from verification. <a href="/webmcp/about">How we check sites</a></p>
+          </div>
+          <div>
+            <h3>What the site could improve</h3>
+            <% if (!page.issues.length && !page.siteNotes.length) { %><p><%= site.trust.overall_score === 100 ? 'Nothing' : 'Nothing important' %> to improve in what we checked.</p><% } %>
+            <ul class="webmcp-quality__issues">
+              <% page.siteNotes.forEach(function(note) { %><li><b>Site</b><span><%= note %></span></li><% }) %>
+              <% page.issues.forEach(function(issue) { %>
+                <li data-severity="<%= issue.severity %>">
+                  <b><%= issue.count %></b>
+                  <span><%= issue.label %><% if (issue.source) { %> <a href="<%= issue.source %>" rel="noopener noreferrer" aria-label="Source for: <%= issue.label %>">Source</a><% } %></span>
+                  <% if (page.showFilters) { %><button type="button" class="webmcp-link-btn" data-issue="<%= issue.key %>" data-label="<%= issue.label %>" aria-label="Show tools with: <%= issue.label %>" hidden>Show</button><% } %>
+                </li>
+              <% }) %>
+            </ul>
+          </div>
         </section>
       <% } %>
       <% const sc = typeof scorecard !== 'undefined' && scorecard ? scorecard : site.scorecard; %>
@@ -111,86 +219,13 @@
           <% } %>
         </section>
       <% } %>
-      <p class="webmcp-note">
-        First seen <%= String(site.first_seen_at || '').slice(0, 10) || '—' %>
-        · Last seen <%= String(site.last_seen_at || '').slice(0, 10) || '—' %>
-        <% if (site.provenance && site.provenance.source_name) { %>
-          · Source: <a href="<%= site.provenance.source_url || '#' %>" rel="noopener noreferrer"><%= site.provenance.source_name %></a>
-        <% } %>
-        <% if (site.detection_timestamp) { %>
-          · Detected <%= String(site.detection_timestamp).slice(0, 10) %>
-          <% if (site.detection_method) { %>via <%= site.detection_method %><% } %>
-        <% } %>
-      </p>
-      <p class="webmcp-note">Answer <%= site.answer_count || 0 %> · Act <%= site.act_count || 0 %> · Transact <%= site.transact_count || 0 %> · Score: <%= site.score == null ? 'Not yet scored' : site.score %></p>
-
-      <h2 id="inspector" class="webmcp-inspector-title">Tool inspector</h2>
-      <div class="webmcp-site-layout">
-        <nav class="webmcp-tool-list" aria-label="Tools">
-          <% (site.tools || []).forEach(function(tool, index) { %>
-            <a<% if (index === selectedIndex) { %> class="is-active" aria-current="true"<% } %> href="<%= toolLinks[index] %>#inspector">
-              <strong><%= tool.name %></strong>
-              <div class="webmcp-note"><%= tool.kind %> · <%= tool.implementation_type %><% if (tool.tool_surface === 'webmcp_ui_tools') { %> · UI WebMCP tool<% } %><% if (tool.tool_surface === 'server_mcp_tools') { %> · Server MCP tool<% } %></div>
-            </a>
-          <% }) %>
-        </nav>
-        <section class="webmcp-tool-detail" id="toolDetail" tabindex="-1" aria-label="Tool details">
-          <% if (!selectedTool && (site.tools || []).length) { %>
-            <h3 style="margin-top:0;">Tool not found</h3>
-            <p>We have no tool at this link for <%= site.host %>. Pick one from the list.</p>
-          <% } else if (!selectedTool) { %>
-            <p>No tools listed for this site.</p>
-          <% } else { %>
-            <h3 style="margin-top:0;"><%= selectedTool.name %></h3>
-            <div class="webmcp-badges">
-              <span class="webmcp-badge"><%= selectedTool.kind %></span>
-              <span class="webmcp-badge"><%= selectedTool.implementation_type %></span>
-              <% if (selectedTool.registration_surface) { %><span class="webmcp-badge"><%= selectedTool.registration_surface %></span><% } %>
-              <% if (selectedTool.tool_surface === 'webmcp_ui_tools') { %><span class="webmcp-badge webmcp-badge--ui">UI WebMCP tool</span><% } %>
-              <% if (selectedTool.tool_surface === 'server_mcp_tools') { %><span class="webmcp-badge webmcp-badge--server">Server MCP tool</span><% } %>
-              <% if (selectedTool.kind === 'transact') { %><span class="webmcp-badge webmcp-badge--transact">May require confirmation</span><% } %>
-            </div>
-            <p><%= selectedTool.description || 'No description provided.' %></p>
-            <% if (selectedTool.trust) { %>
-              <p class="webmcp-note">Tool trust <%= selectedTool.trust.overall_score %>/100 · <%= selectedTool.trust.tier_label %></p>
-              <% if (selectedTool.trust.findings && selectedTool.trust.findings.length) { %>
-                <ul class="webmcp-trust__findings">
-                  <% selectedTool.trust.findings.forEach(function(item) { %>
-                    <li data-severity="<%= item.severity %>"><span><%= item.severity %></span> <%= item.message %></li>
-                  <% }) %>
-                </ul>
-              <% } %>
-            <% } %>
-            <% if (selectedTool.page_url) { %><p class="webmcp-note">Page: <code><%= selectedTool.page_url %></code></p><% } %>
-            <% if (selectedTool.source_frame_url) { %><p class="webmcp-note">Frame: <code><%= selectedTool.source_frame_url %></code></p><% } %>
-            <% if (selectedTool.annotations) { %><p class="webmcp-note">Annotations: <code><%= JSON.stringify(selectedTool.annotations) %></code></p><% } %>
-            <h4>Input schema</h4>
-            <% const props = (selectedTool.input_schema && selectedTool.input_schema.properties) || {}; const keys = Object.keys(props); %>
-            <% if (!keys.length) { %>
-              <p class="webmcp-note">No input properties (empty object).</p>
-            <% } else { %>
-              <table class="webmcp-schema-table">
-                <thead><tr><th>Property</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
-                <tbody>
-                  <% keys.forEach(function(key) { const p = props[key] || {}; %>
-                    <tr>
-                      <td><code><%= key %></code></td>
-                      <td><%= p.type || '—' %></td>
-                      <td><%= (selectedTool.required || []).includes(key) ? 'yes' : 'no' %></td>
-                      <td><%= p.description || '—' %></td>
-                    </tr>
-                  <% }) %>
-                </tbody>
-              </table>
-            <% } %>
-            <details>
-              <summary>Raw JSON schema</summary>
-              <pre class="webmcp-code" id="rawSchema"><%= JSON.stringify(selectedTool.input_schema, null, 2) %></pre>
-              <button type="button" class="webmcp-btn webmcp-btn--ghost" id="copySchemaBtn">Copy JSON</button>
-            </details>
-          <% } %>
-        </section>
-      </div>
+      <section class="webmcp-listing">
+        <h2>Listing details</h2>
+        <dl>
+          <% details.forEach(function(row) { %><div><dt><%= row[0] %></dt><dd><%= row[1] %></dd></div><% }) %>
+          <% if (site.provenance && site.provenance.source_name) { %><div><dt>Source</dt><dd><% if (/^https?:\/\//i.test(site.provenance.source_url || '')) { %><a href="<%= site.provenance.source_url %>" rel="noopener noreferrer"><%= site.provenance.source_name %></a><% } else { %><%= site.provenance.source_name %><% } %></dd></div><% } %>
+        </dl>
+      </section>
 
       <% if (related && related.length) { %>
         <h2>Similar websites</h2>
@@ -209,6 +244,7 @@
         <li><a href="/mcp">MCP Server Directory</a></li>
         <li><a href="/webmcp/resources">WebMCP resources</a></li>
       </ul>
+      </div>
     </main>
     <%- include('partials/registry-footer') %>
     <script nonce="<%= cspNonce %>" src="/js/site-auth.js?v=<%= assetVersion %>" defer></script>

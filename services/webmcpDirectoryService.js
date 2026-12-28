@@ -26,6 +26,7 @@ const { ensureMcpAppCategory } = require('./webmcp/mcpApps');
 const { applyTrust, TIER_LABELS } = require('./webmcp/webmcpScorer');
 const { acceptMcpAppSubmission } = require('./webmcp/mcpAppSubmissions');
 const { toolQueries, findToolIndex } = require('./webmcp/toolLinks');
+const { buildSitePage } = require('./webmcp/sitePage');
 
 const ROOT = path.join(__dirname, '..');
 const SITES_PATH = SITES_GZ_PATH;
@@ -671,8 +672,8 @@ function registerWebmcpRoutes(app) {
       canonicalUrl: `${SITE_BASE}/webmcp/sites/${site.host}`,
       site,
       selectedTool: selectedIndex >= 0 ? site.tools[selectedIndex] : null,
-      selectedIndex,
-      toolLinks: toolQueries(site.tools),
+      page: buildSitePage(site, selectedIndex),
+      toolRequested: Boolean(req.query.tool),
       related: relatedSites(site),
       scorecard: site.scorecard || null,
       noindex: !indexable,
