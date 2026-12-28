@@ -2,7 +2,7 @@
 
 /**
  * Opens a listed site in Chrome and reports which WebMCP tools its pages register. It never runs a tool, clicks or
- * types. It asks robots.txt first, says who it is, opens at most two pages, and skips images, video and fonts.
+ * types, and lets only reading requests through. It asks robots.txt first, says who it is, opens at most two pages, and skips images, video and fonts.
  */
 
 const puppeteer = require('puppeteer-core');
@@ -20,6 +20,7 @@ const READ_MS = 3000;
 const SITE_MS = 60000;
 const MAX_OWN_FAILURES = 10;
 const SKIPPED = new Set(['image', 'media', 'font']);
+const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const BLOCKED_STATUS = new Set([401, 403, 407, 429]);
 const CHALLENGE = /^(just a moment|attention required|access denied|checking your browser|verifying you are human|security checkpoint|vercel security checkpoint)/i;
 
@@ -106,7 +107,8 @@ async function openPage(context, { url, expected }, { robots, agentString, resol
     await page.setRequestInterception(true);
     page.on('request', async (request) => {
       try {
-        if (SKIPPED.has(request.resourceType())) return await request.abort();
+        // A visit must not change anything on the site, so forms, orders and tracking calls are not sent.
+        if (SKIPPED.has(request.resourceType()) || !READS.has(request.method())) return await request.abort();
         // Every address the main page goes to, redirects included.
         if (request.isNavigationRequest() && request.frame() === page.mainFrame() && !(await robots(request.url()))) {
           refusedByRobots = true;
