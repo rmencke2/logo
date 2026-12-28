@@ -60,34 +60,27 @@ CLEAN=$'SECRET=a b$c"\\\\n#x\n\n# note\nLAST=1'
 printf '%s' "${SETTINGS}" > "${T}/app/.env"; chmod 600 "${T}/app/.env"
 printf '* * * * * other # influzer-watchdog\n' > "${T}/cron"
 
-trust start && trust start || fail "start"
-[[ "$(grep -c influzer-mcp-trust "${T}/cron")" == 1 && "$(grep -c influzer-watchdog "${T}/cron")" == 1 ]] || fail "start adds one job and keeps the others"
-trust stop || fail "stop"
-[[ "$(cat "${T}/cron")" == '* * * * * other # influzer-watchdog' ]] || fail "stop removes only our job"
-
-if CRON_ERROR="permission denied" trust start; then fail "an unreadable crontab must stop it"; fi
-[[ "$(cat "${T}/cron")" == '* * * * * other # influzer-watchdog' ]] || fail "an unreadable crontab is left alone"
-CRON_ERROR="no crontab for x" trust start && [[ "$(wc -l < "${T}/cron")" -eq 1 ]] || fail "start without a crontab"
-printf '* * * * * other # influzer-watchdog\n' > "${T}/cron"
-
-cat > "${T}/bin/grep" <<'S'
-#!/usr/bin/env bash
-exit 2
-S
-chmod +x "${T}/bin/grep"
-if trust start; then rm "${T}/bin/grep"; fail "a failing filter must stop it"; fi
-rm "${T}/bin/grep"
-[[ "$(cat "${T}/cron")" == '* * * * * other # influzer-watchdog' ]] || fail "a failing filter leaves the crontab alone"
-
-trust run || fail "run"
-grep -q sync-mcp-registry "${T}/calls" && grep -q enrich-mcp-trust "${T}/calls" || fail "run copies the registry, then checks"
-BREAK=sync-mcp trust run && grep -q enrich-mcp-trust "${T}/calls" && grep -q WARNING "${T}/out" || fail "the checks run after a failed copy"
-if BREAK=enrich trust run; then fail "failed checks must be reported"; fi
+for gone in start stop run; do if trust "${gone}"; then fail "the nightly job replaced ${gone}"; fi; done
+[[ "$(cat "${T}/cron")" == '* * * * * other # influzer-watchdog' ]] || fail "the switch never changes the crontab"
 
 if BREAK=mcp-trust-report trust on; then fail "on must refuse while it is too early"; fi
 [[ "$(cat "${T}/app/.env")" == "${SETTINGS}" ]] && ! grep -q pm2 "${T}/calls" || fail "a refusal changes nothing"
-if trust on; then fail "on needs the daily checks"; fi
-trust start
+if trust on; then fail "on needs the nightly checks"; fi
+grep -q "nightly checks are off" "${T}/out" || fail "it says why"
+trust status && grep -q "Nightly checks: off" "${T}/out" || fail "status without the job"
+printf '#20 2 * * * x # influzer-mcp-nightly\n' >> "${T}/cron"
+if trust on; then fail "an entry behind a # does not run"; fi
+printf '* * * * * other # influzer-watchdog\n' > "${T}/cron"
+# The entry that the installer really writes
+mkdir -p "${T}/nightly"
+PATH="${T}/bin:${PATH}" MCP_NIGHTLY_DIR="${T}/nightly" bash "${ROOT}/scripts/install-mcp-nightly-cron.sh" > /dev/null || fail "install the nightly job"
+echo 'MCP_INTEL_GITHUB_TOKEN=hidden' > "${T}/token"
+MCP_INTEL_ENV_FILE="${T}/token" trust status && grep -q "Nightly checks: on" "${T}/out" && grep -q "GitHub token: set" "${T}/out" || fail "status with the job"
+! grep -q hidden "${T}/out" || fail "the token is never printed"
+for empty in '#MCP_INTEL_GITHUB_TOKEN=x' 'MCP_INTEL_GITHUB_TOKEN=""' 'MCP_INTEL_GITHUB_TOKEN= ' 'OLD_MCP_INTEL_GITHUB_TOKEN=x'; do
+  echo "${empty}" > "${T}/token"
+  MCP_INTEL_ENV_FILE="${T}/token" trust status && grep -q "GitHub token: missing" "${T}/out" || fail "no token: ${empty}"
+done
 mkdir -p "${T}/app/logs/watchdog"; echo "$$ $(date +%s)" > "${T}/app/logs/watchdog/deploying"
 if trust on; then fail "on must wait for a deploy"; fi
 [[ "$(cat "${T}/app/.env")" == "${SETTINGS}" ]] || fail "nothing changes during a deploy"
