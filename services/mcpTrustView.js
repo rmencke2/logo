@@ -229,7 +229,7 @@ function trustMethodology() {
         label: tier.label,
         key: tier.id,
         meaning: `${tier.needs.map((need) => (typeof need === 'string' ? rules.needLabels[need]
-          : `A server on the web answered at least ${need.uptime * 100}% of checks on ${need.days} days or more`)).join('. ')}.`,
+          : `A server on the web answered at least ${need.uptime * 100}% of checks in the last ${t.uptimeWindowDays} days, and worked on ${need.days} days or more in the last ${need.within}`)).join('. ')}.`,
       })),
       { label: rules.fallbackTier.label, key: rules.fallbackTier.id, meaning: 'It misses something for each tier above, or we do not know it yet. It is not a warning.' },
       { label: rules.cautionTier.label, key: rules.cautionTier.id, meaning: 'We found a serious problem, whatever else is true: deleted or deprecated in the Official MCP Registry, a deprecated package, an archived repository that it depends on, a serious known vulnerability, or checks that keep failing.' },

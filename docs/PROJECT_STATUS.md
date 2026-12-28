@@ -10,7 +10,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## MCP directory
 
-27 Dec 2026: the Official MCP Registry mirror (task `MCP-REGISTRY-SYNC`, `docs/decisions/0015-mirror-the-official-mcp-registry.md`) waits for the owner's review on `feat/mcp-registry-sync`. It is not deployed. The trust checks (`MCP-TRUST-CHECKS`, `docs/decisions/0016-trust-tiers-for-mcp-listings.md`) and their display in the pages, the API and the MCP tools (`MCP-TRUST-DISPLAY`, `docs/decisions/0017-show-trust-tiers.md`) are on the same branch. The site looks the same until `MCP_TRUST_LAYER=1` is set. Next, each after the owner's approval: pull request, deploy, first run of the checks on the server.
+28 Dec 2026: the Official MCP Registry mirror (`MCP-REGISTRY-SYNC`, `docs/decisions/0015-mirror-the-official-mcp-registry.md`), the trust checks (`MCP-TRUST-CHECKS`, `docs/decisions/0016-trust-tiers-for-mcp-listings.md`) and their display (`MCP-TRUST-DISPLAY`, `docs/decisions/0017-show-trust-tiers.md`) are merged (pull request 336, `6509832`) and deployed. The site looks the same, because `MCP_TRUST_LAYER` and `MCP_STRICT_OFFICIAL` are off. On the server the registry copy is complete (112,249 servers, 0 failed) and the first checks ran. The tiers now need 14 and 30 days of checks (`fix/trust-tier-days`, waits for review). Next, each after the owner's approval: deploy that, run the sync and the checks daily, turn on both flags.
 
 ## Current branch
 

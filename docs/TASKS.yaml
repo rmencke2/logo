@@ -562,8 +562,8 @@ tasks:
       MCP_STRICT_OFFICIAL=1. A live backfill stored 110,897 servers with 0 failed rows. A separate review
       agent did three rounds; its findings are fixed with tests, and the owner has not reviewed yet.
       Five other tests fail here and on main alike: handshake-diff, listing-copy, probe, scoreboard, warm-probe.
-      Not deployed and not scheduled. Trust checks, new listings and changes to the pages and the API
-      are later phases. Each needs the owner's go-ahead, and so does the first run on the server.
+      Merged in pull request 336 and deployed on 28 Dec 2026 (6509832). First full copy on the server: 1,123 pages,
+      112,249 servers, 0 failed. Not scheduled. New listings are a later phase and need the owner's go-ahead.
   - id: MCP-TRUST-CHECKS
     title: Check what an MCP listing depends on and give it a tier with reasons
     depends_on: [MCP-REGISTRY-SYNC]
@@ -586,7 +586,10 @@ tasks:
       MCP_STRICT_OFFICIAL=1. Live sample: 300 packages, 300 vulnerability checks and 10 repositories.
       The endpoint check ran only against a local TLS server, because this sandbox has no DNS.
       A separate review agent did two rounds; its main findings are fixed with tests; the owner has not reviewed yet.
-      Not deployed and not scheduled.
+      Deployed on 28 Dec 2026 (6509832). A trial on the server made 20 checks of each kind with 0 faults. Not scheduled.
+      The tiers then changed to 14 and 30 days of checks (branch fix/trust-tier-days, not merged).
+      All 60 checks of verify-native.sh pass for that change; the 57 Node checks also pass with both flags on. A review agent
+      found 4 problems, fixed with tests; those fixes were not reviewed again.
   - id: MCP-TRUST-DISPLAY
     title: Show trust tiers and reasons in the pages, the API and the MCP tools
     depends_on: [MCP-TRUST-CHECKS]
@@ -608,7 +611,7 @@ tasks:
       with a snapshot from the local sample. A separate review agent found 10 problems; all are fixed, with tests
       for the main ones. A second review, of those
       fixes and of the merge with main, found 7 smaller ones, fixed with tests. The owner has not reviewed yet.
-      Not deployed. The first run of the checks on the server needs the owner's go-ahead.
+      Deployed on 28 Dec 2026 (6509832) with both flags off. Turning them on needs the owner's go-ahead.
   - id: MCP-DIRECTORY-SEARCH
     title: Search on /mcp covers the full catalog and shows results first
     depends_on: []
