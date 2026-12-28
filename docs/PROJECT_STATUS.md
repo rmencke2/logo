@@ -8,6 +8,10 @@ The premium assessment engine can generate a live Harbor Ledger report. No gener
 
 Catalog seed, deterministic assessment, and test-mode entitlement remain behind `COMMERCIAL_ASSESSMENTS`, default off. `LIVE_BILLING` is off. Nothing in this status authorizes a deploy.
 
+## MCP directory
+
+27 Dec 2026: the Official MCP Registry mirror (task `MCP-REGISTRY-SYNC`, `docs/decisions/0015-mirror-the-official-mcp-registry.md`) waits for the owner's review on `feat/mcp-registry-sync`. It is not deployed. The trust checks (`MCP-TRUST-CHECKS`, `docs/decisions/0016-trust-tiers-for-mcp-listings.md`) and their display in the pages, the API and the MCP tools (`MCP-TRUST-DISPLAY`, `docs/decisions/0017-show-trust-tiers.md`) are on the same branch. The site looks the same until `MCP_TRUST_LAYER=1` is set. Next, each after the owner's approval: pull request, deploy, first run of the checks on the server.
+
 ## Current branch
 
 - Branch: `cursor/intelligence-experiment-aee2`

@@ -15,6 +15,7 @@ const { latencyBySlug } = require('./mcpProbeHistory');
 const { getCategoryStyle } = require('../utils/mcpBranding');
 const { isGeneratedOrLowQuality, meaningfulSlugTokens } = require('./mcpDiscoveryRelevance');
 const directoryQuery = require('../public/js/mcp-directory-query');
+const trustView = require('./mcpTrustView');
 
 const PAGE_SIZE = 24;
 const MAX_PAGE_SIZE = 60;
@@ -270,6 +271,7 @@ function matchedTools(server, typed) {
 
 /** Only what a result row shows. The full catalog is about 60 MB, a row is about 0.5 kB. */
 function toRow(server, { top100Slugs, typed }) {
+  const trust = trustView.trustBrief(server);
   const quality = server.quality || {};
   const style = getCategoryStyle(server.category);
   const remote = directoryQuery.isRemoteServer(server);
@@ -289,6 +291,8 @@ function toRow(server, { top100Slugs, typed }) {
     grade: quality.verification_grade_letter || '',
     tier: quality.demoware_tier || '',
     tier_label: quality.demoware_tier_label || '',
+    // Unverified is not a warning, so it gets no mark.
+    ...(trust && trust.tier !== 'unverified' ? { trust: { tier: trust.tier, label: trustView.tierLabel(trust.tier) } } : {}),
     tile: [style.badgeBg, style.badgeText, style.badgeBgDark, style.badgeTextDark],
   };
 }
@@ -309,7 +313,13 @@ function withoutCategory(state) {
  */
 function searchDirectory(input = {}, opts = {}) {
   const now = opts.now || new Date();
-  const state = directoryQuery.parseDirectoryQuery(input);
+  const parsed = directoryQuery.parseDirectoryQuery(input);
+  const state = trustView.isAvailable() ? parsed : directoryQuery.withoutTrust(parsed);
+  // Say so, or the list looks filtered. While the layer is off these parameters mean nothing, as for any unknown one.
+  const ignoredTrust = trustView.isEnabled() && (['tier', 'publisher', 'login'].some((key) => input[key] && !state[key]) || (parsed.works && !state.works));
+  const needsTrust = Boolean(state.tier || state.publisher || state.login || state.works);
+  // Only when somebody asks for it. The order of a search never depends on it.
+  const withTrust = (server) => ({ ...server, trust: trustView.trustBrief(server) });
   state.q = state.q.slice(0, MAX_QUERY_LENGTH).trim();
   // An option of the old page. A list with it could not be continued by "Show more".
   state.toolsOnly = null;
@@ -338,7 +348,7 @@ function searchDirectory(input = {}, opts = {}) {
   }
 
   const filters = withoutCategory(state);
-  const applyFilters = (servers) => servers.filter((server) => directoryQuery.matchesDirectoryFilters(server, filters, now));
+  const applyFilters = (servers) => servers.filter((server) => directoryQuery.matchesDirectoryFilters(needsTrust ? withTrust(server) : server, filters, now));
   const inCategory = (servers) => (state.category === 'All' ? servers : servers.filter((server) => server.category === state.category));
 
   let filtered = applyFilters(pool);
@@ -374,6 +384,7 @@ function searchDirectory(input = {}, opts = {}) {
   if (latencies) {
     list = list.map((server) => (latencies[server.slug] == null ? server : { ...server, latency_ms: latencies[server.slug] }));
   }
+  if (state.sort === 'trust') list = list.map(withTrust);
   let viewsAvailable = false;
   if (state.sort === 'views') {
     const counted = directoryQuery.applyViewCounts(list, opts.views);
@@ -396,6 +407,7 @@ function searchDirectory(input = {}, opts = {}) {
     scope,
     widened,
     corrected_to: correctedTo,
+    ...(ignoredTrust ? { trust_filter_ignored: true } : {}),
     left_category: leftCategory,
     highlight: typed,
     total: sorted.length,

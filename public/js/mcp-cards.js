@@ -204,6 +204,7 @@
     if (status) {
       facts.push('<span class="dir-row__status dir-row__status--' + esc(s.status) + '">' + status + '</span>');
     }
+    if (s.trust) facts.push('<span class="trust-chip trust-chip--' + esc(s.trust.tier) + '">' + esc(s.trust.label) + '</span>');
     const matched = (s.matched_tools || []).length
       ? '<p class="dir-row__tools"><span>Matching tools</span> ' +
         s.matched_tools.map(function (name) { return '<code>' + highlight(name, words) + '</code>'; }).join(' ') +

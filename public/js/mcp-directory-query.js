@@ -22,7 +22,13 @@
     'latency',
     'added',
     'grade',
+    'trust',
   ];
+  // Best first, as in config/mcp-trust-rules.js. The first three also match everything better.
+  const TRUST_TIERS = ['business_ready', 'production_verified', 'community_active', 'unverified', 'caution'];
+  const PUBLISHERS = ['official_vendor', 'verified_community', 'third_party_unverified'];
+  const LOGINS = ['oauth', 'api_key', 'unknown'];
+  const TRUST_FILTERS = ['tier', 'publisher', 'login', 'works'];
   const DAY_MS = 24 * 60 * 60 * 1000;
 
   function one(value) {
@@ -46,6 +52,9 @@
     const tools = one(src.tools).trim();
     const category = one(src.category).trim();
     const q = one(src.q).trim();
+    const tier = one(src.tier).trim();
+    const publisher = one(src.publisher).trim();
+    const login = one(src.login).trim();
     const sortAllowed = SORT_VALUES.indexOf(sort) >= 0 && (sort !== 'relevance' || q);
     return {
       q: q,
@@ -54,10 +63,19 @@
       verified: verified === '7' || verified === '30' ? verified : '',
       auth: auth === 'yes' || auth === 'no' ? auth : '',
       transport: transport === 'remote' || transport === 'local' ? transport : '',
+      tier: TRUST_TIERS.indexOf(tier) >= 0 ? tier : '',
+      publisher: PUBLISHERS.indexOf(publisher) >= 0 ? publisher : '',
+      login: LOGINS.indexOf(login) >= 0 ? login : '',
+      works: one(src.works).trim() === '1' ? '1' : '',
       quality: QUALITY_VALUES.indexOf(quality) >= 0 ? quality : 'all',
       sort: sortAllowed ? sort : defaultSort(q),
       toolsOnly: tools === '0' ? false : tools === '1' ? true : null,
     };
+  }
+
+  /** Without trust data these are not filters: they would hide every server. */
+  function withoutTrust(state) {
+    return Object.assign({}, state, { tier: '', publisher: '', login: '', works: '', sort: state.sort === 'trust' ? defaultSort(state.q) : state.sort });
   }
 
   function toQueryString(state, opts) {
@@ -69,6 +87,7 @@
     if (state.verified) params.set('verified', state.verified);
     if (state.auth) params.set('auth', state.auth);
     if (state.transport) params.set('transport', state.transport);
+    TRUST_FILTERS.forEach(function (key) { if (state[key]) params.set(key, state[key]); });
     if (state.quality && state.quality !== 'all') params.set('quality', state.quality);
     if (state.sort && state.sort !== defaultSort(state.q)) params.set('sort', state.sort);
     if (includeTools && state.toolsOnly === false) params.set('tools', '0');
@@ -80,6 +99,7 @@
     if (state.q) return true;
     if (state.category && state.category !== 'All') return true;
     if (state.status || state.verified || state.auth || state.transport) return true;
+    if (state.tier || state.publisher || state.login || state.works) return true;
     if (state.quality && state.quality !== 'all') return true;
     if (state.sort && state.sort !== defaultSort(state.q)) return true;
     if (state.toolsOnly === false) return true;
@@ -117,6 +137,21 @@
     return true;
   }
 
+  /** A server without trust data matches no trust filter. */
+  function matchesTrust(server, filters) {
+    if (!filters.tier && !filters.publisher && !filters.login && !filters.works) return true;
+    const trust = server && server.trust;
+    if (!trust) return false;
+    if (filters.tier) {
+      const wanted = TRUST_TIERS.indexOf(filters.tier);
+      const has = TRUST_TIERS.indexOf(trust.tier);
+      if (wanted <= 2 ? has < 0 || has > wanted : has !== wanted) return false;
+    }
+    if (filters.publisher && trust.provenance !== filters.publisher) return false;
+    if (filters.login && trust.login !== filters.login) return false;
+    return !filters.works || trust.works === true;
+  }
+
   function matchesDirectoryFilters(server, filters, now) {
     const q = (server && server.quality) || {};
     if (filters.category && filters.category !== 'All' && server.category !== filters.category) return false;
@@ -128,6 +163,7 @@
     if (filters.transport === 'remote' && !isRemoteServer(server)) return false;
     if (filters.transport === 'local' && isRemoteServer(server)) return false;
     if (!matchesQuality(server, filters.quality)) return false;
+    if (!matchesTrust(server, filters)) return false;
     const needle = String(filters.q || '').trim().toLowerCase();
     if (!needle) return true;
     if (String(server.name || '').toLowerCase().indexOf(needle) >= 0) return true;
@@ -229,6 +265,16 @@
         return gb - ga || byName(a, b);
       });
     }
+    if (sort === 'trust') {
+      const rank = function (server) {
+        const at = TRUST_TIERS.indexOf(server.trust && server.trust.tier);
+        // Nothing known is like unverified, and better than a known problem.
+        return at < 0 ? TRUST_TIERS.indexOf('unverified') : at;
+      };
+      return copy.sort(function (a, b) {
+        return rank(a) - rank(b) || byName(a, b);
+      });
+    }
     return copy.sort(byName);
   }
 
@@ -281,12 +327,18 @@
   }
 
   function activeFilterCount(state) {
-    return ['status', 'verified', 'auth', 'transport'].filter(function (key) { return state[key]; }).length +
+    return ['status', 'verified', 'auth', 'transport'].concat(TRUST_FILTERS).filter(function (key) { return state[key]; }).length +
       (state.quality && state.quality !== 'all' ? 1 : 0);
   }
 
   /** Heading and note above the list. Used by the server and the browser, so both say the same. */
   function describeResults(result) {
+    const text = describeList(result);
+    if (!result.trust_filter_ignored) return text;
+    return { title: text.title, note: ('A trust filter could not be used, so this list is not filtered by it. ' + text.note).trim() };
+  }
+
+  function describeList(result) {
     const state = result.state;
     const inCategory = state.category && state.category !== 'All' ? ' in ' + state.category : '';
     const catalog = Number(result.total_catalog).toLocaleString('en-US');
@@ -326,6 +378,8 @@
 
   return {
     STATUS_VALUES: STATUS_VALUES,
+    TRUST_TIERS: TRUST_TIERS,
+    withoutTrust: withoutTrust,
     parseDirectoryQuery: parseDirectoryQuery,
     toQueryString: toQueryString,
     directoryQueryIsFiltered: directoryQueryIsFiltered,

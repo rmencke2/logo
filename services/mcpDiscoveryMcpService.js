@@ -12,7 +12,7 @@
 const rateLimit = require('express-rate-limit');
 const fs = require('fs');
 const path = require('path');
-const { TOOL_DEFINITIONS, handleToolCall } = require('./mcpDiscoveryTools');
+const { TOOL_DEFINITIONS, toolDefinitions, handleToolCall } = require('./mcpDiscoveryTools');
 const {
   serverUiCapabilities,
   listUiResources,
@@ -82,7 +82,7 @@ async function dispatchMethod(method, params) {
     case 'notifications/initialized':
       return null;
     case 'tools/list':
-      return { tools: TOOL_DEFINITIONS };
+      return { tools: toolDefinitions() };
     case 'tools/call': {
       const toolName = params?.name;
       const args = params?.arguments || {};

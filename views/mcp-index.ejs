@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="/css/mcp-sponsor.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-start-here.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
+    <% if (typeof trustFilters !== 'undefined' && trustFilters) { %><link rel="stylesheet" href="/css/mcp-trust.css?v=<%= assetVersion %>" /><% } %>
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -87,14 +88,19 @@
                       { id: 'mcpStatus', name: 'status', label: 'Last check', value: dirState.status, options: [['', 'Any result'], ['live_ok', 'Responding'], ['auth_required', 'Asked for sign-in'], ['unreachable', 'Not responding'], ['not_probed', 'Not checked yet'], ['local_unprobed', 'Local, cannot be checked']] },
                       { id: 'mcpVerified', name: 'verified', label: 'Checked', value: dirState.verified, options: [['', 'Any time'], ['7', 'Last 7 days'], ['30', 'Last 30 days']] },
                       { id: 'mcpQuality', name: 'quality', label: 'Listing detail', value: dirState.quality, options: [['all', 'Any'], ['indexed', 'Has a tool list'], ['ready', 'Ready surface'], ['probed', 'Live probed'], ['auth_required', 'Auth required'], ['thin', 'Thin listing'], ['unverified', 'Unverified']] },
-                    ].forEach(function (field) { %>
+                    ].concat(typeof trustFilters !== 'undefined' && trustFilters ? [
+                      { id: 'mcpTrustTier', name: 'tier', label: 'Trust tier', value: dirState.tier, options: [['', 'Any']].concat(trustFilters.tiers) },
+                      { id: 'mcpPublisher', name: 'publisher', label: 'Publisher', value: dirState.publisher, options: [['', 'Any']].concat(trustFilters.publishers) },
+                      { id: 'mcpLogin', name: 'login', label: 'Login method', value: dirState.login, options: [['', 'Any']].concat(trustFilters.logins) },
+                      { id: 'mcpWorks', name: 'works', label: 'Healthy', value: dirState.works, options: [['', 'Any'], ['1', 'Answered the last check']] },
+                    ] : []).forEach(function (field) { %>
                       <label for="<%= field.id %>"><%= field.label %>
                         <select id="<%= field.id %>" name="<%= field.name %>" form="mcpSearchForm">
                           <% field.options.forEach(function (o) { %><option value="<%= o[0] %>"<%= o[0] === field.value ? ' selected' : '' %>><%= o[1] %></option><% }); %>
                         </select>
                       </label>
                     <% }); %>
-                    <p>A successful check is not a safety review.</p>
+                    <p>A successful check is not a safety review.<% if (typeof trustFilters !== 'undefined' && trustFilters) { %> <a href="/methodology#trust">What the trust tiers mean</a>.<% } %></p>
                     <noscript><button type="submit" form="mcpSearchForm">Apply</button></noscript>
                   </div>
                 </details>
@@ -112,7 +118,7 @@
                       ['name', 'Name A–Z'],
                       ['tools', 'Most tools'],
                       ['official', 'Official first'],
-                    ].forEach(function (o) { %><option value="<%= o[0] %>"<%= o[0] === dirState.sort ? ' selected' : '' %><%= o[0] === 'relevance' && !isSearching ? ' hidden disabled' : '' %>><%= o[1] %></option><% }); %>
+                    ].concat(typeof trustFilters !== 'undefined' && trustFilters ? [['trust', 'Trust tier']] : []).forEach(function (o) { %><option value="<%= o[0] %>"<%= o[0] === dirState.sort ? ' selected' : '' %><%= o[0] === 'relevance' && !isSearching ? ' hidden disabled' : '' %>><%= o[1] %></option><% }); %>
                   </select>
                 </label>
               </div>
