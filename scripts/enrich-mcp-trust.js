@@ -23,6 +23,7 @@ const { getTop100McpServers } = require('../services/mcpDirectoryService');
 const { loadCuratedSlugs } = require('../services/mcpCuratedSlugs');
 const { samplesForSlug } = require('../services/mcpProbeHistory');
 const { loadSubjects } = require('../services/mcpTrust/subjects');
+const { getSurface } = require('../services/vendorGraphService');
 const { loadCandidates } = require('../services/mcpTrust/candidates');
 const { runTrust, candidateCheck, KINDS } = require('../services/mcpTrust/worker');
 const { loadBlockedSlugs } = require('./utils/mcp-listing-blocklist');
@@ -77,7 +78,7 @@ async function main() {
     }
     const catalog = loadListings();
     const curated = loadCuratedSlugs();
-    const subjects = await loadSubjects(db, byImportance(catalog.listings, curated), { handPicked: curated });
+    const subjects = await loadSubjects(db, byImportance(catalog.listings, curated), { handPicked: curated, publisherOf: (slug) => getSurface('mcp', slug)?.publisher }); // null when the listing was edited since
     const context = { ...catalog, blockedSlugs: loadBlockedSlugs() };
     const candidates = values.candidates ? await loadCandidates(db, context) : [];
     const run = await runTrust(db, {

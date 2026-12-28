@@ -2,8 +2,9 @@
 
 /** Who published a listing, and how we know. */
 
+const { createHash } = require('node:crypto');
 const rules = require('../../config/mcp-trust-rules');
-const { namespaceOf, isUnderDomain } = require('../mcpRegistry/normalize');
+const { namespaceOf, isUnderDomain, githubRepo } = require('../mcpRegistry/normalize');
 
 const under = (domain, parent) => domain === parent || domain.endsWith(`.${parent}`);
 const isSharedHost = (domain) => rules.sharedHosts.some((host) => under(domain, host));
@@ -56,15 +57,31 @@ function provesDomain(record, vendorDomain) {
   return Boolean(domain && sameVendor(domain, vendorDomain) && record.publisher_proof === 'domain');
 }
 
+/** Everything on a listing that tells people what to connect to, install or read, exactly as written. */
+function runsOf(listing) {
+  return [...new Set([listing.mcp_endpoint, listing.mcp_endpoint_template, listing.deployment_url, listing.connection_url, listing.install_command, listing.github_url].filter(Boolean))];
+}
+
+const shortHash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12);
+/** Changes when the listing says something else than on the day somebody decided who published it. */
+const fingerprint = (listing) => shortHash([listing.name, ...runsOf(listing)]);
+
+/** A person's check counts only for what that person saw. */
+function confirmedOf(listing) {
+  const entry = Object.hasOwn(rules.confirmedOfficial, listing.slug) ? rules.confirmedOfficial[listing.slug] : null;
+  return entry && JSON.stringify(runsOf(listing)) === JSON.stringify(entry.runs) ? entry : null;
+}
+
 /**
  * @param {object} listing public listing
  * @param {object|null} record its row in registry_servers
  * @param {{ endpoint: string|null, handPicked: boolean, sharedDomains?: Set<string> }} facts
  *   handPicked: the team chose this listing. sharedDomains: found in the registry, next to the list in the rules
- * @returns {{ class: 'official_vendor'|'verified_community'|'third_party_unverified', basis: string, publisher: string|null, borrowedName: string|null }}
+ * @returns {{ class: 'official_vendor'|'verified_community'|'third_party_unverified', basis: string, publisher: string|null, borrowedName: string|null, source?: string }}
  */
 function provenanceOf(listing, record, { endpoint, handPicked, sharedDomains = new Set() }) {
-  if (Object.hasOwn(rules.confirmedOfficial, listing.slug)) return { class: 'official_vendor', basis: 'confirmed', publisher: null, borrowedName: null };
+  const confirmed = confirmedOf(listing);
+  if (confirmed) return { class: 'official_vendor', basis: 'confirmed', publisher: confirmed.domain, borrowedName: null, source: confirmed.source };
   const host = endpoint && new URL(endpoint).hostname.toLowerCase();
   const runBy = host && Object.hasOwn(rules.vendorHosts, host) ? rules.vendorHosts[host] : null;
   // The name, text and package of a listing come from whoever published it, so the address alone is not enough.
@@ -98,6 +115,7 @@ function provenanceOf(listing, record, { endpoint, handPicked, sharedDomains = n
 function ownsRepository(provenance, record, repo) {
   if (!repo) return false;
   const owner = repo.split('/')[0];
+  if (provenance.basis === 'confirmed' && Object.values(rules.confirmedOfficial).some((entry) => entry.source === provenance.source && entry.runs.some((run) => githubRepo(run) === repo))) return true;
   if (record && namespaceOf(record.registry_name).type === 'github') return namespaceOf(record.registry_name).owner === owner;
   const vendor = Object.hasOwn(rules.vendorGithubOwners, owner) ? rules.vendorGithubOwners[owner] : null;
   const publisher = provenance.basis === 'vendor_address' ? rules.vendorHosts[provenance.publisher] : provenance.publisher;
@@ -118,4 +136,4 @@ function sharedDomainsIn(registryNames) {
   return new Set([...below].filter(([parent, n]) => n >= rules.sharedHostPublishers && !domains.has(parent) && !isVendor(parent)).map(([parent]) => parent));
 }
 
-module.exports = { sharedDomainsIn, provenanceOf, ownsRepository, borrowedVendorName, isSharedHost };
+module.exports = { runsOf, shortHash, fingerprint, sharedDomainsIn, provenanceOf, ownsRepository, borrowedVendorName, isSharedHost };

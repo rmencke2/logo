@@ -11,7 +11,7 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 module.exports = {
-  version: 4,
+  version: 5,
 
   thresholds: {
     uptimeWindowDays: 30,
@@ -201,8 +201,50 @@ module.exports = {
     'www.influzer.ai': 'influzer.ai',
   },
 
-  /** Listings that a person checked and found to be the vendor's own, for example { slug: 'https://where-you-saw-it' }. */
-  confirmedOfficial: {},
+  /**
+   * Listings of a vendor's own server that no other rule can prove. Checked on 28 Dec 2026.
+   * source: the vendor's own page about its MCP server. Without one, a listing does not belong here.
+   * runs: the addresses, install command and repository on the listing when we checked, exactly as written there.
+   * If one of them changes, the entry stops counting until somebody checks again.
+   */
+  confirmedOfficial: {
+    'ahrefs': { domain: 'ahrefs.com', source: 'https://docs.ahrefs.com/en/mcp/docs/introduction', runs: [] },
+    'business-central': { domain: 'microsoft.com', source: 'https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/ai/configure-mcp-server', runs: [] },
+    'cloudflare': { domain: 'cloudflare.com', source: 'https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/', runs: ['https://github.com/cloudflare/mcp-server-cloudflare'] },
+    'crowdstrike': { domain: 'crowdstrike.com', source: 'https://developer.crowdstrike.com/falcon-mcp/getting-started/installation/', runs: ['https://github.com/CrowdStrike/falcon-mcp'] },
+    'databricks': { domain: 'databricks.com', source: 'https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services', runs: [] },
+    'docusign': { domain: 'docusign.com', source: 'https://www.docusign.com/blog/developers/docusign-mcp-server-general-availability', runs: [] },
+    'dynamics-365': { domain: 'microsoft.com', source: 'https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp', runs: [] },
+    'elasticsearch': { domain: 'elastic.co', source: 'https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/mcp-server', runs: ['https://github.com/elastic/mcp-server-elasticsearch'] },
+    'entra-id': { domain: 'microsoft.com', source: 'https://learn.microsoft.com/en-us/graph/mcp-server/overview', runs: [] },
+    'freshdesk': { domain: 'freshdesk.com', source: 'https://support.freshdesk.com/support/solutions/articles/50000012670', runs: [] },
+    'glean': { domain: 'glean.com', source: 'https://developers.glean.com/guides/mcp/', runs: ['https://github.com/gleanwork/remote-mcp-server'] },
+    'google-ads': { domain: 'google.com', source: 'https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server', runs: ['claude mcp add google-ads -- pipx run google-ads-mcp', 'https://github.com/googleads/google-ads-mcp'] },
+    'google-analytics': { domain: 'google.com', source: 'https://developers.google.com/analytics/devguides/MCP', runs: ['claude mcp add google-analytics -- pipx run analytics-mcp', 'https://github.com/googleanalytics/google-analytics-mcp'] },
+    'klaviyo': { domain: 'klaviyo.com', source: 'https://developers.klaviyo.com/en/docs/klaviyo_mcp_server', runs: [] },
+    'meta-ads': { domain: 'facebook.com', source: 'https://developers.facebook.com/blog/post/2026/07/16/meta-ads-mcp-server', runs: [] },
+    'microsoft-teams': { domain: 'microsoft.com', source: 'https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-teams-tools', runs: ['https://agent365.svc.cloud.microsoft/agents/tenants/{tenantId}/servers/mcp_TeamsServer'] },
+    'n8n': { domain: 'n8n.io', source: 'https://docs.n8n.io/connect/connect-to-n8n-mcp-server', runs: ['https://{instance}/mcp-server/http', 'https://github.com/n8n-io/n8n'] },
+    'netlify': { domain: 'netlify.com', source: 'https://docs.netlify.com/build/build-with-ai/agent-setup-guides/agent-setup-overview/', runs: ['https://netlify-mcp.netlify.app/mcp', 'claude mcp add netlify --transport http https://netlify-mcp.netlify.app/mcp'] },
+    'netsuite': { domain: 'netsuite.com', source: 'https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_0714082142.html', runs: [] },
+    'okta': { domain: 'okta.com', source: 'https://developer.okta.com/docs/concepts/mcp-server/', runs: ['claude mcp add okta -- uvx okta-mcp-server', 'https://github.com/okta/okta-mcp-server'] },
+    'outlook': { domain: 'microsoft.com', source: 'https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-mail-tools', runs: ['https://agent365.svc.cloud.microsoft/agents/tenants/{tenantId}/servers/mcp_MailTools'] },
+    'pipedrive': { domain: 'pipedrive.com', source: 'https://support.pipedrive.com/en/article/mcp', runs: [] },
+    'power-bi': { domain: 'microsoft.com', source: 'https://learn.microsoft.com/en-us/power-bi/developer/mcp/mcp-servers-overview', runs: ['See Power BI MCP Learn docs for remote + modeling server setup', 'https://github.com/microsoft/powerbi-modeling-mcp'] },
+    'quickbooks': { domain: 'intuit.com', source: 'https://quickbooks.intuit.com/ai-integrations/', runs: ['https://github.com/intuit/quickbooks-online-mcp-server'] },
+    'rippling': { domain: 'rippling.com', source: 'https://www.rippling.com/platform/ai/rippling-mcp', runs: [] },
+    'semrush': { domain: 'semrush.com', source: 'https://developer.semrush.com/api/v4/semrush-mcp/overview/', runs: [] },
+    'sharepoint': { domain: 'microsoft.com', source: 'https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview', runs: ['See Microsoft Work IQ MCP docs for tenant-hosted endpoint setup', 'https://github.com/microsoft/work-iq'] },
+    'shopify': { domain: 'shopify.com', source: 'https://shopify.dev/docs/api/ai-toolkit', runs: ['https://{shop}/api/mcp'] },
+    'splunk': { domain: 'splunk.com', source: 'https://splunkbase.splunk.com/app/7931', runs: [] },
+    'tableau': { domain: 'tableau.com', source: 'https://tableau.github.io/tableau-mcp/', runs: ['claude mcp add tableau -- npx -y @tableau/mcp-server', 'https://github.com/tableau/tableau-mcp'] },
+    'woocommerce': { domain: 'woocommerce.com', source: 'https://developer.woocommerce.com/docs/features/mcp/', runs: [] },
+    'wordpress': { domain: 'wordpress.org', source: 'https://developer.wordpress.org/news/2026/02/from-abilities-to-ai-agents-introducing-the-wordpress-mcp-adapter/', runs: ['https://github.com/WordPress/mcp-adapter'] },
+    'workato': { domain: 'workato.com', source: 'https://docs.workato.com/en/mcp.html', runs: [] },
+    'workday': { domain: 'workday.com', source: 'https://blog.workday.com/en-us/trusted-agent-platform.html', runs: [] },
+    'zendesk': { domain: 'zendesk.com', source: 'https://support.zendesk.com/hc/en-us/articles/11400026079130', runs: [] },
+    'zoho-crm': { domain: 'zoho.com', source: 'https://www.zoho.com/crm/developer/mcp.html', runs: [] },
+  },
 
   /** GitHub organisations that belong to a vendor. Add one only after checking it on the vendor's own site. */
   vendorGithubOwners: {

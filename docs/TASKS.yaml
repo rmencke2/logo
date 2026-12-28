@@ -712,3 +712,23 @@ tasks:
     notes: >
       Phase 4 of 4. Accessibility and phone layout were checked by hand in a browser, see the decision record.
       Rollback: revert the commit. The table can stay, unused.
+
+  - id: PUBLISHER-DECISION
+    title: One answer to who published an MCP server, on pages, in agent tools and in trust tiers
+    depends_on: [VENDOR-PAGES]
+    owner: lead
+    status: review
+    acceptance:
+      - Pages, agent tools and trust tiers give the same publisher for every listing
+      - A listing that uses another vendor's name says so and is not official
+      - Every hand confirmation has the vendor's own page as source and lapses when the listing changes
+      - The vendor build refuses to run without a recent copy of the registry
+    evidence:
+      - scripts/test-vendor-graph.js
+      - scripts/test-vendor-pages.js
+      - scripts/test-mcp-publisher.js
+      - scripts/test-mcp-trust-view.js
+      - docs/decisions/0022-one-publisher-answer.md
+    blockers: []
+    notes: >
+      MCP_TRUST_LAYER stays off. Rollback: revert the commit.

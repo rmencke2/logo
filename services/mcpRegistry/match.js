@@ -18,9 +18,10 @@ const slugify = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+
 /** Packages that start or reach another server. */
 const LAUNCHER = /^(mcp-remote|mcp-proxy|supergateway|@smithery\/cli|@modelcontextprotocol\/inspector|tsx|ts-node)(@|$)/i;
 
-/** Package named in an install command such as "npx -y @scope/pkg@1.2.3 --flag". */
+/** Package named in an install command such as "npx -y @scope/pkg@1.2.3 --flag", also after "claude mcp add name --". */
 function packageFromCommand(command) {
-  const words = String(command || '').trim().split(/\s+/);
+  let words = String(command || '').trim().split(/\s+/);
+  if (words.slice(0, 3).join(' ') === 'claude mcp add') words = words.includes('--') ? words.slice(words.indexOf('--') + 1) : [];
   const tool = words.shift();
   const type = { npx: 'npm', uvx: 'pypi', pipx: 'pypi' }[tool];
   if (!type) return null;

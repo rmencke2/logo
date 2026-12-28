@@ -26,7 +26,8 @@ const SITE_STATUS = {
 const vendorPath = (domain) => `/vendors/${encodeURIComponent(domain)}`;
 
 function publisherLabel(kind, surface) {
-  if (surface?.relationship === 'official') return kind === 'mcp' ? `Published by ${surface.vendor_domain}` : `Site of ${surface.vendor_domain}`;
+  if (kind === 'mcp') return surface?.published_by.label || 'Publisher not confirmed';
+  if (surface?.relationship === 'official') return `Site of ${surface.vendor_domain}`;
   return surface?.relationship === 'third_party' ? 'Published by someone else' : 'Publisher not confirmed';
 }
 
@@ -42,7 +43,7 @@ function mcpView(slug) {
     name: server.name,
     href: `/mcp/${encodeURIComponent(server.slug)}`,
     evidence_level: facts?.evidence_level || 'listed',
-    publisher: publisherLabel('mcp', getSurface('mcp', server.slug)),
+    publisher: publisherLabel('mcp', getSurface('mcp', server.slug, server)),
     status: status || 'Not checked',
     checked_on: status ? String(server.quality.probed_at || '').slice(0, 10) : '',
     tool_count: (server.tools || []).length,

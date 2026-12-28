@@ -1,4 +1,4 @@
-# Links MCP servers and WebMCP sites to vendors. Reads committed JSON only: no crawling, no secrets.
+# Links MCP servers and WebMCP sites to vendors. Copies the public Official MCP Registry first, to know who published what. No secrets.
 name: Build vendor graph
 
 on:
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Copy the registry
+        run: npm run sync-mcp-registry
+
       - name: Build
         run: npm run build-vendor-graph -- --apply
 
@@ -40,3 +43,7 @@ jobs:
           scripts/ci-commit-push.sh "chore: weekly vendor graph build" \
             data/vendor-graph.json \
             data/vendor-graph-review.json
+
+      # Last, so that a lapsed confirmation is published first and then reported.
+      - name: Confirmed vendors still match their listings
+        run: npm run test-mcp-publisher

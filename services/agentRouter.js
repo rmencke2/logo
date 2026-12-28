@@ -11,7 +11,7 @@
 
 const { getAllMcpServers, findMcpServerBySlug, isInTop100 } = require('./mcpDirectoryService');
 const { loadCatalog: loadWebmcpCatalog } = require('./webmcpDirectoryService');
-const { getVendor, getVendorOfServer, findCapabilities, findVendorsByName, getSurface } = require('./vendorGraphService');
+const { getVendor, getVendorOfServer, findCapabilities, findVendorsByName, capabilitiesOf, getSurface } = require('./vendorGraphService');
 const { textRelevance, isGeneratedOrLowQuality } = require('./mcpDiscoveryRelevance');
 const { httpsRemoteUrl, httpsRemoteTemplate, parseStdioFromInstall, configKey, isPublicServerUrl } = require('./mcpInstallSnippets');
 const { loadAllowlistPacks, getAllowlistPackById } = require('./mcpAllowlistService');
@@ -195,7 +195,7 @@ function describeMcp(server) {
   const found = server.slug.length <= 200 && mcpConnect(server);
   if (!found) return null;
   const { connect, needsSetup } = found;
-  const surface = getSurface('mcp', server.slug);
+  const surface = getSurface('mcp', server.slug, server);
   const status = server.quality?.live_status || 'not_probed';
   const official = surface?.relationship === 'official';
   const live = (status === 'live_ok' || status === 'auth_required') && isRecent(server.quality?.probed_at);
@@ -204,6 +204,7 @@ function describeMcp(server) {
   if (connect.type === 'stdio') flags.push('runs_code_on_your_machine');
   if (needsSetup) flags.push('needs_setup');
   if (!official) flags.push('publisher_not_confirmed');
+  if (surface?.published_by.uses_name) flags.push('uses_the_name_of_another_vendor');
   if (!live) flags.push('no_recent_live_check');
   if (trustBrief(server)?.tier === 'caution') flags.push(CAUTION);
   return {
@@ -285,7 +286,7 @@ function whySelected(row, fit, wanted) {
   else if (fit.level < 4) reasons.push('Its name, description or tools match your words');
   if (row.evidence_level !== 'listed') reasons.push(row.kind === 'mcp' ? `it answered on ${row.checked_at.slice(0, 10)}` : `we saw its tools on ${row.checked_at}`);
   // The domain by name: a lookalike is "official" too, for its own domain.
-  if (row.official) reasons.push(row.kind === 'mcp' ? `${row.vendor} publishes it` : `it is a site of ${row.vendor}`);
+  if (row.official) reasons.push(row.kind === 'mcp' ? `${getSurface('mcp', row.id).published_by.name || row.vendor} publishes it` : `it is a site of ${row.vendor}`);
   return `${reasons.join('; ')}.`;
 }
 
@@ -317,7 +318,7 @@ async function rankedMatches({ intent: asked, runtime, pack, vendor }) {
     if (looked % 500 === 0) await new Promise((next) => { setImmediate(next); });
   };
   const consider = (listing, kind, describe, named) => {
-    const tags = getSurface(kind, listing.slug)?.capabilities || [];
+    const tags = capabilitiesOf(kind, listing.slug);
     const fit = fitOf(listing, tags, intent, wanted, named);
     if (!fit.level) return;
     const row = describe();

@@ -12,6 +12,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const rules = require('../config/mcp-trust-rules');
+const { describePublisher } = require('./mcpPublisher');
 
 const DEFAULT_PATH = path.join(__dirname, '../data/mcp-trust-snapshot.json');
 const LOOK_AGAIN_MS = 60 * 1000;
@@ -141,27 +142,25 @@ function readVerdict(server) {
   return null;
 }
 
-function provenanceLabel(verdict) {
-  const { name, known_by: knownBy } = verdict.facts.publisher;
-  if (knownBy === 'vendor_address' || knownBy === 'vendor_github') return 'Run by the vendor';
-  if (knownBy === 'confirmed') return 'Vendor checked by our team';
-  if (knownBy === 'domain') return `Publisher proved that it controls ${name}`;
-  if (knownBy === 'github') return `Publisher proved the GitHub account ${name}`;
-  return PROVENANCE_LABELS[verdict.provenance];
+/** The same words as on the vendor pages. */
+function provenanceLabel(server, verdict) {
+  const { getSurface } = require('./vendorGraphService'); // here, because that file needs this one
+  const { name, known_by: basis, uses_name: usesName } = verdict.facts.publisher;
+  return describePublisher({ basis, publisher: name, uses_name: usesName }, { runsOn: getSurface('mcp', keyOf(server), server)?.runs_on }).label;
 }
 
 /** For answers with several servers. */
 function trustSummary(server) {
   const found = readVerdict(server);
-  return found && summaryOf(found);
+  return found && summaryOf(server, found);
 }
 
-function summaryOf({ verdict, asOf }) {
+function summaryOf(server, { verdict, asOf }) {
   return {
     tier: verdict.tier,
     tier_label: tierLabel(verdict.tier),
     provenance: verdict.provenance,
-    provenance_label: provenanceLabel(verdict),
+    provenance_label: provenanceLabel(server, verdict),
     works_now: worksNow(verdict),
     risk_flags: verdict.risk_flags,
     as_of: asOf,
@@ -183,7 +182,7 @@ function trustDetail(server) {
   const { verdict } = found;
   const { registry } = verdict.facts;
   return {
-    ...summaryOf(found),
+    ...summaryOf(server, found),
     trust_reasons: verdict.trust_reasons,
     missing_for_next_tier: verdict.unmet_needs.map((need) => ({ ...need, tier_label: tierLabel(need.tier), text: rules.needLabels[need.id] || need.id })),
     facts: { ...verdict.facts, login_label: LOGIN_LABELS[verdict.facts.auth] || LOGIN_LABELS.unknown },

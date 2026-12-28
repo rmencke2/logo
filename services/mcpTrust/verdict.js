@@ -75,7 +75,7 @@ function deriveVerdict(facts, { now = Date.now(), rules = defaultRules } = {}) {
   const { provenance, registry, packages, repo } = facts;
 
   // Publisher
-  if (provenance.basis === 'confirmed') reason('official_confirmed', 'The Influzer team checked that this is the vendor\'s own server');
+  if (provenance.basis === 'confirmed') reason('official_confirmed', `The vendor writes about this server on its own page: ${provenance.source}`);
   if (provenance.basis === 'domain') reason('vendor_domain', `Published from the domain ${provenance.publisher}, which also runs the server or its site`);
   if (provenance.basis === 'vendor_address') reason('vendor_address', `Runs on the vendor's own address ${provenance.publisher}`);
   if (provenance.basis === 'vendor_github') reason('vendor_github', `Published by the GitHub organisation of ${provenance.publisher}`);
@@ -219,7 +219,7 @@ function deriveVerdict(facts, { now = Date.now(), rules = defaultRules } = {}) {
     facts: {
       auth: facts.auth,
       transport: facts.transport || 'unknown',
-      publisher: { name: provenance.publisher, known_by: provenance.basis },
+      publisher: { name: provenance.publisher, known_by: provenance.basis, uses_name: provenance.borrowedName, source: provenance.source || null },
       license,
       health: health && {
         status: healthFresh ? health.status : 'unknown',

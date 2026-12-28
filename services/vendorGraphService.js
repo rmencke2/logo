@@ -14,6 +14,7 @@ const { liveCheckOf } = require('./webmcp/liveChecks');
 const { hostOf, vendorDomain } = require('./vendorGraph/domain');
 const { compile, matchCapabilities } = require('./vendorGraph/capabilities');
 const store = require('./vendorGraph/store');
+const { describePublisher, isCurrent } = require('./mcpPublisher');
 
 const SITE_BASE = 'https://www.influzer.ai';
 const DEFAULT_LIMIT = 10;
@@ -95,11 +96,22 @@ function link(surface) {
   };
 }
 
+/** A listing can be edited between two weekly builds. The stored publisher counts only for what it said then. */
+function upToDate(surface, server) {
+  return isCurrent(surface.publisher, server) ? surface : { ...surface, publisher: null, relationship: 'unknown', link_basis: null, link_confidence: null };
+}
+
+/** The domain of its address, for listings of which we know nothing more. */
+const runsOnOf = (surface) => (surface.link_basis === 'endpoint_domain' && loadGraph().vendorOf.mcp.get(surface.ref)) || null;
+/** Who published an MCP listing, as people and agents see it. */
+const publisherOf = (surface) => describePublisher(surface.publisher, { runsOn: runsOnOf(surface) });
+
 const capabilityList = (surface) => surface.capabilities.map((tag) => ({ ...tag }));
 
-function presentMcp(surface) {
-  const server = findMcpServerBySlug(surface.ref);
-  if (!server || server.slug !== surface.ref) return null;
+function presentMcp(stored) {
+  const server = findMcpServerBySlug(stored.ref);
+  if (!server || server.slug !== stored.ref) return null;
+  const surface = upToDate(stored, server);
   const type = mcpSurfaceType(server);
   return {
     kind: 'mcp',
@@ -114,6 +126,7 @@ function presentMcp(surface) {
     checked_at: server.quality?.probed_at || null,
     tool_count: (server.tools || []).length,
     ...link(surface),
+    publisher: publisherOf(surface),
     capabilities: capabilityList(surface),
     page_url: `${SITE_BASE}/mcp/${server.slug}`,
   };
@@ -175,13 +188,20 @@ function getVendor(value, { all = false } = {}) {
   };
 }
 
-/** What the graph knows about one listing, with the last live check of a website. */
-function getSurface(kind, ref) {
+/** Only the tags, for ranking every listing. */
+const capabilitiesOf = (kind, ref) => loadGraph().surfaceOf[kind].get(ref)?.capabilities || [];
+
+/**
+ * What the graph knows about one listing, with the last live check of a website.
+ * @param {object} [server] the MCP listing, when the caller has it already
+ */
+function getSurface(kind, ref, server = null) {
   const graph = loadGraph();
-  const surface = graph.surfaceOf[kind].get(ref);
-  if (!surface) return null;
+  const stored = graph.surfaceOf[kind].get(ref);
+  if (!stored) return null;
+  const surface = kind === 'mcp' ? upToDate(stored, server || findMcpServerBySlug(ref)) : stored;
   const row = { ...link(surface), vendor_domain: graph.vendorOf[kind].get(ref) || null, capabilities: surface.capabilities };
-  if (kind === 'mcp') return row;
+  if (kind === 'mcp') return { ...row, publisher: surface.publisher || null, published_by: publisherOf(surface), runs_on: runsOnOf(surface) };
   const live = liveCheckOf(ref);
   return { ...row, live_status: live.status, checked_at: live.checked_at };
 }
@@ -302,6 +322,7 @@ module.exports = {
   getVendorOfServer,
   getVendorOfSite,
   getSurface,
+  capabilitiesOf,
   findVendorsByName,
   listVendorsWithBoth,
   listCapabilities,

@@ -91,11 +91,11 @@ const tests = {
     on();
     write(DATA);
     const stripe = view.trustDetail(server('stripe'));
-    assert.deepEqual([stripe.tier_label, stripe.provenance_label, stripe.works_now], ['Business ready', 'Run by the vendor', true]);
+    assert.deepEqual([stripe.tier_label, stripe.provenance_label, stripe.works_now], ['Business ready', 'Published by acme.com', true]);
     assert.equal(stripe.registry_url, 'https://registry.modelcontextprotocol.io/v0.1/servers/com.acme%2Fx/versions/latest');
     assert.match(stripe.note, /not a safety promise/);
     const linear = view.trustDetail(server('linear'));
-    assert.match(linear.provenance_label, /controls acme\.com/, 'a proven domain is not called the vendor');
+    assert.equal(linear.provenance_label, 'Published by acme.com', 'the name of the publisher, not "the vendor"');
     assert.deepEqual(linear.missing_for_next_tier.map((n) => [n.text, n.tier_label]), [['Login method known', 'Business ready']]);
     assert.equal(view.trustDetail(server('zoom')).new_problem.text, 'New problem, first seen on 2026-12-20. Tier before: Production verified');
     assert.equal(view.trustSummary(server('slack')).works_now, null, 'not known is not "does not work"');
