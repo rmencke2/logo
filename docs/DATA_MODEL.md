@@ -47,6 +47,7 @@ Trust checks (`mcp_intel_002_trust.sql`, `docs/decisions/0016-trust-tiers-for-mc
 
 - `signals` — the last result per address, package version, repository or advisory, and when to check again.
 - `trust_verdicts` — tier, reasons, flags and facts per listing. `trust_events` — changes of tier or flags.
+- `daily_checks` (`mcp_intel_003_daily_checks.sql`) — the daily check's results per listing and address, for 45 days.
 
 The site reads only `data/mcp-trust-snapshot.json`, which the checks write, and only with `MCP_TRUST_LAYER=1` (`docs/decisions/0017-show-trust-tiers.md`).
 

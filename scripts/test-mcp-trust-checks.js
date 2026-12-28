@@ -420,6 +420,46 @@ const tests = {
     await db.close();
   },
 
+  async 'the worker keeps the daily results longer than the file does'() {
+    const db = await openIntelDb(':memory:');
+    const T = Date.parse('2027-01-01T08:00:00Z');
+    let file = [];
+    const run = async (n, { url = 'https://mcp.acme.com/a', check = true } = {}) => {
+      const at = T + n * DAY;
+      // The file holds the last 10 results.
+      if (check) file = [...file, { at: new Date(at - 3600000).toISOString(), status: 'ok' }].slice(-10);
+      const subject = { slug: 'acme', listing: { slug: 'acme' }, record: null, provenance: { class: 'official_vendor', basis: 'vendor_address', publisher: 'acme.com', borrowedName: null },
+        endpoint: url, packages: [], repo: null, declaredAuth: 'oauth', transport: 'streamable-http' };
+      return (await runTrust(db, { subjects: [subject], kinds: [], dailySamples: () => file, snapshotPath: null, now: () => at })).verdicts.get('acme');
+    };
+    const tiers = [];
+    for (let n = 0; n < 60; n += 1) tiers.push((await run(n)).tier);
+    assert.equal(tiers.indexOf('production_verified'), 13, 'the 14th day');
+    assert.ok(tiers.slice(13).every((tier) => tier === 'production_verified'), 'and it stays');
+    assert.equal((await db.get('SELECT COUNT(*) AS n FROM daily_checks')).n, 45, 'older results are deleted');
+    assert.equal((await run(59, { check: false })).tier, 'production_verified', 'a second run on one day adds nothing');
+    assert.equal((await db.get('SELECT COUNT(*) AS n FROM daily_checks')).n, 45);
+
+    // The runs stopped for a week: the file still has those days.
+    for (let n = 60; n < 67; n += 1) file = [...file, { at: new Date(T + n * DAY - 3600000).toISOString(), status: 'ok' }].slice(-10);
+    await run(67);
+    assert.equal((await db.get('SELECT COUNT(*) AS n FROM daily_checks')).n, 45);
+
+    // Another address starts again: the results in the file were for the old one.
+    const moved = await run(68, { url: 'https://mcp.acme.com/b' });
+    assert.deepEqual([moved.tier === 'production_verified', moved.facts.health.days_checked], [false, 1]);
+    // It moves while no run copies results: nobody knows which of them were for the new address.
+    for (let n = 69; n < 76; n += 1) file = [...file, { at: new Date(T + n * DAY - 3600000).toISOString(), status: 'ok' }].slice(-10);
+    const gap = await run(76, { url: 'https://mcp.acme.com/c' });
+    assert.equal(gap.facts.health.days_checked, 1);
+    // A slash at the end is the same address, and a result that arrives late still counts.
+    await run(77, { url: 'https://mcp.acme.com/c' });
+    file = [...file, { at: new Date(T + 77 * DAY - 7200000).toISOString(), status: 'unreachable' }];
+    const late = await run(77, { url: 'https://mcp.acme.com/c/', check: false });
+    assert.deepEqual([late.facts.health.days_checked, late.facts.health.uptime_30d], [2, 0.667]);
+    await db.close();
+  },
+
   async 'the worker: a fault on our side is not thousands of dead servers'() {
     const db = await openIntelDb(':memory:');
     const subjects = Array.from({ length: 30 }, (_, i) => ({

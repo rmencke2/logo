@@ -146,7 +146,7 @@ const tests = {
     const base = Date.now() - 6 * DAY;
     const listing = { slug: 'zoom', listing: { slug: 'zoom' }, record: null, provenance: { class: 'official_vendor', basis: 'vendor_address', publisher: 'zoom.us', borrowedName: null },
       endpoint: 'https://mcp.zoom.us', packages: [], repo: null, declaredAuth: 'oauth', transport: 'streamable-http' };
-    const samples = [];
+    const samples = Array.from({ length: 14 }, (_, i) => ({ at: new Date(base - (14 - i) * DAY).toISOString(), status: 'ok' }));
     const day = async (n, status) => {
       samples.push({ at: new Date(base + n * DAY).toISOString(), status });
       await runTrust(db, { subjects: [listing], kinds: [], dailySamples: () => samples, snapshotPath: file, now: () => base + n * DAY });
