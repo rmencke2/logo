@@ -587,7 +587,8 @@ tasks:
       The endpoint check ran only against a local TLS server, because this sandbox has no DNS.
       A separate review agent did two rounds; its main findings are fixed with tests; the owner has not reviewed yet.
       Deployed on 28 Dec 2026 (6509832). A trial on the server made 20 checks of each kind with 0 faults. Not scheduled.
-      The tiers then changed to 14 and 30 days of checks (branch fix/trust-tier-days, not merged).
+      The tiers then changed to 14 and 30 days of checks (pull request 340, deployed on 28 Dec 2026). The first full run made
+      4,900 checks with 0 faults. The nightly job (scripts/run-mcp-nightly.sh) is on feat/mcp-trust-nightly, not merged.
       All 60 checks of verify-native.sh pass for that change; the 57 Node checks also pass with both flags on. A review agent
       found 4 problems, fixed with tests; those fixes were not reviewed again.
   - id: MCP-TRUST-DISPLAY

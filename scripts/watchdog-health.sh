@@ -84,7 +84,7 @@ send_alert() {
     printf '%s\n' "${body}" | mail -s "${subject}" "${ALERT_EMAIL}" || true
   fi
   # Optional Resend via local helper (best-effort; never fail the watchdog)
-  if [[ -x "${SCRIPT_DIR}/watchdog-alert-email.js" ]]; then
+  if [[ -f "${SCRIPT_DIR}/watchdog-alert-email.js" ]]; then
     node "${SCRIPT_DIR}/watchdog-alert-email.js" "${ALERT_EMAIL}" "${subject}" "${body}" >/dev/null 2>&1 || true
   fi
 }

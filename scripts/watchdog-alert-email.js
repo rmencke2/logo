@@ -13,7 +13,7 @@ async function main() {
     process.exit(0);
   }
   const key = process.env.RESEND_API_KEY;
-  if (!key) process.exit(0);
+  if (!key) throw new Error('RESEND_API_KEY is not set');
 
   const from = process.env.RESEND_FROM || process.env.EMAIL_FROM || 'Influzer Watchdog <onboarding@resend.dev>';
   const res = await fetch('https://api.resend.com/emails', {
@@ -36,4 +36,7 @@ async function main() {
   }
 }
 
-main().catch(() => process.exit(0));
+main().catch((err) => {
+  console.error('watchdog email failed', err.message);
+  process.exit(1);
+});

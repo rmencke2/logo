@@ -57,6 +57,17 @@ Servers that did not answer are asked again at the end of a batch. A few servers
 - The result goes to `data/mcp-trust-snapshot.json` (about 16 MB for 15,473 listings). The site reads one listing at a time from it.
 - The full volume needs a GitHub token without any permissions (`MCP_INTEL_GITHUB_TOKEN`). Without one, GitHub allows 60 calls an hour.
 
+## Every night
+
+`scripts/run-mcp-nightly.sh` runs on the server at 02:20 UTC: first the changes in the registry (on Sundays all of it, because only a full copy shows which servers disappeared), then the trust checks. A deploy installs the cron (`scripts/install-mcp-nightly-cron.sh`).
+
+- It has a memory cap and a low priority, stops a step that hangs, and does not start with less than 600 MB available. It restarts nothing and changes no file of the site.
+- It reads the results of the daily check from `origin/main`, because the files on the server are only as new as the last deploy or catalog sync.
+- A problem is mailed to the address of the health watchdog. A kind of check that mostly did not work counts as a problem, for example after the GitHub token has expired. A night with a problem is not a good night, and `host-health.sh` warns once a day when there was no good night for 3 days.
+- Logs of 30 nights are in `logs/mcp-nightly/`. The GitHub token is in `~/.mcp-intel.env`, outside the project.
+
+Remove the cron: `crontab -l | grep -v influzer-mcp-nightly | crontab -`. The next deploy installs it again, unless this change is reverted.
+
 ## Rollback
 
 Stop the script and delete `data/mcp-trust-snapshot.json`. The tables `signals`, `trust_verdicts` and `trust_events` are in `data/mcp_intel.db` and can be dropped.

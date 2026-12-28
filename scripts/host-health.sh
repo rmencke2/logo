@@ -30,7 +30,7 @@ send_alert() {
   if command -v mail >/dev/null 2>&1; then
     printf '%s\n' "${body}" | mail -s "${subject}" "${ALERT_EMAIL}" || true
   fi
-  if [[ -x "${SCRIPT_DIR}/watchdog-alert-email.js" ]]; then
+  if [[ -f "${SCRIPT_DIR}/watchdog-alert-email.js" ]]; then
     node "${SCRIPT_DIR}/watchdog-alert-email.js" "${ALERT_EMAIL}" "${subject}" "${body}" >/dev/null 2>&1 || true
   fi
 }
@@ -104,6 +104,26 @@ if [[ -n "${PM2_BIN}" ]]; then
 else
   problems+=("pm2_missing")
 fi
+
+# The nightly MCP job writes last_ok after a night without problems. If it stops starting at all, it cannot
+# warn by itself. One mail a day; this is not a problem of the host.
+warn_nightly() {
+  local dir="${MCP_NIGHTLY_DIR:-${PROJECT_ROOT}/logs/mcp-nightly}" ok mailed now
+  [[ -f "${dir}/last_ok" ]] || return 0
+  ok="$(cat "${dir}/last_ok" 2>/dev/null)"
+  mailed="$(cat "${dir}/last_alert" 2>/dev/null)"
+  [[ "${ok}" =~ ^[0-9]+$ ]] || ok=0
+  [[ "${mailed}" =~ ^[0-9]+$ ]] || mailed=0
+  now="$(date +%s)"
+  (( now - ok > 259200 && now - mailed > 86400 )) || return 0
+  # Without this file there would be a mail every 5 minutes.
+  echo "${now}" 2>/dev/null > "${dir}/last_alert" || return 0
+  log "MCP_NIGHTLY no good night for 3 days"
+  send_alert "[influzer] nightly MCP checks have not worked for 3 days" \
+    "The registry copy and trust checks have had no night without problems for 3 days. The website is not affected. Trust tiers disappear from the site when the last result is 7 days old. Logs on the server: ${dir}"
+}
+# After the checks of the host, and never a reason to stop.
+warn_nightly || true
 
 if (( ${#problems[@]} > 0 )); then
   log "HOST_ISSUES ${problems[*]} disk=${disk_pct}% mem_avail=${avail_mb}MB"

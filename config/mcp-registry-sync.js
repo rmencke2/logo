@@ -16,8 +16,9 @@ module.exports = {
   // Incremental runs start this long before the last completed run started: rows can change
   // while pages are read, and clocks differ. Seeing a row twice costs nothing.
   overlapMs: 15 * 60 * 1000,
-  // An unfinished run older than this starts again, because its cursor may be stale.
-  resumeWithinMs: 24 * 60 * 60 * 1000,
+  // An unfinished run older than this starts again, because its cursor may be stale. More than a day, so that
+  // the next night can go on with it.
+  resumeWithinMs: 36 * 60 * 60 * 1000,
   // Longer than the worst case for one page with all its retries.
   lockMs: 30 * 60 * 1000,
   // A row we could not read is asked for again for this long.
