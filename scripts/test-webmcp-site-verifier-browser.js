@@ -30,6 +30,16 @@ const PAGES = {
   'hanging.example': { '/': () => `${register(['search', 'buy'])}<script>document.modelContext.getTools = () => new Promise(() => {});</script>` },
   'frozen.example': { '/': () => '<title>Busy</title><script>setTimeout(() => { for (;;); }, 100);</script>' },
   'popup.example': { '/': () => `${register(['search', 'buy'])}<script>window.open('/popup');</script>` },
+  // Asks its own MCP server which tools exist, as camarasa.net does. It also tries to run one.
+  'listing.example': {
+    '/': () => `<title>Homes</title><script>
+      const ask = (method) => fetch('/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method }) });
+      ask('tools/call').catch(() => {}).then(() => ask('tools/list')).then((res) => res.json()).then(({ result }) => {
+        for (const { name } of result.tools) document.modelContext.registerTool({ name, description: name, inputSchema: { type: 'object' }, execute: () => {} });
+      });
+    </script>`,
+    '/mcp': () => JSON.stringify({ jsonrpc: '2.0', id: 1, result: { tools: [{ name: 'search' }, { name: 'buy' }] } }),
+  },
   'silent.example': { '/': () => '<title>Nothing here</title>' },
   'second.example': { '/': () => '<title>Home</title>', '/tools': () => register(['a']) },
   'closed.example': { '/robots.txt': () => 'User-agent: *\nDisallow: /', '/': () => register(['search']) },
@@ -57,7 +67,9 @@ const listen = (server) => new Promise((done) => { server.listen(0, '127.0.0.1',
 async function main() {
   const server = https.createServer({ key: fs.readFileSync(`${dir}/key.pem`), cert: fs.readFileSync(`${dir}/cert.pem`) }, (req, res) => {
     const host = req.headers.host.split(':')[0];
-    requests.push({ method: req.method, url: `${host}${req.url}`, agent: req.headers['user-agent'] });
+    const entry = { method: req.method, url: `${host}${req.url}`, agent: req.headers['user-agent'], body: '' };
+    requests.push(entry);
+    req.on('data', (chunk) => { entry.body += chunk; });
     const answer = PAGES[host]?.[req.url]?.() ?? [404, {}];
     const [status, headers] = Array.isArray(answer) ? answer : [200, { 'content-type': req.url === '/robots.txt' ? 'text/plain' : 'text/html' }];
     res.writeHead(status, headers);
@@ -95,6 +107,7 @@ async function main() {
       'hanging.example': 'verified_live',
       'frozen.example': 'unreachable:timeout',
       'popup.example': 'verified_live',
+      'listing.example': 'verified_live',
       'silent.example': 'not_detected',
       'closed.example': 'not_checked:robots',
       'jump.example': 'not_checked:robots',
@@ -115,7 +128,9 @@ async function main() {
     assert.equal(urls.filter((url) => url === 'live.example/robots.txt').length >= 1, true);
     assert.ok(requests.every((request) => /InfluzerWebMcpScanner\/[\d.]+ \(\+https:/.test(request.agent)), 'every request says who we are');
     assert.ok(!urls.includes('popup.example/popup'), 'a popup was opened');
-    assert.deepEqual([...new Set(requests.map((request) => request.method))], ['GET'], 'a request that is not a read was sent');
+    const sent = requests.filter((request) => request.method !== 'GET');
+    assert.ok(sent.length > 0);
+    for (const { method, url, body } of sent) assert.deepEqual([method, url, JSON.parse(body).method], ['POST', 'listing.example/mcp', 'tools/list'], 'a request that does not only read was sent');
     assert.equal(canaryHits, 0, 'a page reached a private address');
   } finally {
     await verifier.close();

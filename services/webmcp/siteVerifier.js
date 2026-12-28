@@ -21,10 +21,24 @@ const SITE_MS = 60000;
 const MAX_OWN_FAILURES = 10;
 const SKIPPED = new Set(['image', 'media', 'font']);
 const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
+/** What an MCP client sends to learn which tools exist. MCP sends these as POST, although they only read. */
+const MCP_LISTING = new Set(['initialize', 'notifications/initialized', 'tools/list']);
 const BLOCKED_STATUS = new Set([401, 403, 407, 429]);
 const CHALLENGE = /^(just a moment|attention required|access denied|checking your browser|verifying you are human|security checkpoint|vercel security checkpoint)/i;
 
 const sleep = (ms) => new Promise((done) => { setTimeout(done, ms); });
+
+/** @param {{ method: () => string, postData: () => string | undefined }} request */
+function onlyReads(request) {
+  if (READS.has(request.method())) return true;
+  if (request.method() !== 'POST') return false;
+  try {
+    const sent = [JSON.parse(request.postData())].flat();
+    return sent.length > 0 && sent.every((message) => message.jsonrpc === '2.0' && MCP_LISTING.has(message.method));
+  } catch {
+    return false; // no body, a form, or something else
+  }
+}
 
 function withLimit(promise, ms) {
   let timer;
@@ -107,8 +121,8 @@ async function openPage(context, { url, expected }, { robots, agentString, resol
     await page.setRequestInterception(true);
     page.on('request', async (request) => {
       try {
-        // A visit must not change anything on the site, so forms, orders and tracking calls are not sent.
-        if (SKIPPED.has(request.resourceType()) || !READS.has(request.method())) return await request.abort();
+        // A visit must not change anything on the site, so forms, orders, tracking calls and tool calls are not sent.
+        if (SKIPPED.has(request.resourceType()) || !onlyReads(request)) return await request.abort();
         // Every address the main page goes to, redirects included.
         if (request.isNavigationRequest() && request.frame() === page.mainFrame() && !(await robots(request.url()))) {
           refusedByRobots = true;
@@ -260,4 +274,4 @@ async function checkSites(sites, check, { concurrency = 5, deadline = Infinity, 
   return results;
 }
 
-module.exports = { startVerifier, checkSites, problemOf, AGENT };
+module.exports = { startVerifier, checkSites, problemOf, onlyReads, AGENT };

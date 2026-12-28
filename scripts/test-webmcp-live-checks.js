@@ -9,7 +9,19 @@ const net = require('node:net');
 const { parseRobots, isAllowed } = require('../services/webmcp/robots');
 const { publicResolver, startPublicProxy } = require('../services/webmcp/publicProxy');
 const { pagesToOpen, judge, nextRecord, mergeResults, sitesDue, serializeChecks, readChecks, liveCheckOf } = require('../services/webmcp/liveChecks');
-const { checkSites, problemOf, AGENT } = require('../services/webmcp/siteVerifier');
+const { checkSites, problemOf, onlyReads, AGENT } = require('../services/webmcp/siteVerifier');
+
+// --- which requests of a page are sent
+const sends = (method, body) => onlyReads({ method: () => method, postData: () => body });
+const message = (method, more) => ({ jsonrpc: '2.0', id: 1, method, ...more });
+for (const method of ['GET', 'HEAD', 'OPTIONS']) assert.equal(sends(method), true);
+for (const method of ['initialize', 'notifications/initialized', 'tools/list']) assert.equal(sends('POST', JSON.stringify(message(method))), true, method);
+assert.equal(sends('POST', JSON.stringify([message('initialize'), message('tools/list')])), true);
+for (const body of [
+  undefined, '', 'x', 'null', '[]', '{}', '"tools/list"', 'method=tools/list', '{"method":"tools/list"}',
+  JSON.stringify(message('tools/call', { params: { name: 'buy' } })), JSON.stringify([message('tools/list'), message('tools/call')]), JSON.stringify([[message('tools/list')], null]),
+]) assert.equal(sends('POST', body), false, String(body));
+for (const method of ['PUT', 'PATCH', 'DELETE']) assert.equal(sends(method, JSON.stringify(message('tools/list'))), false);
 
 // --- robots.txt
 const allowed = (text, path) => isAllowed(parseRobots(text), AGENT, path);
