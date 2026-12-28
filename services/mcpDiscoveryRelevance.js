@@ -155,12 +155,13 @@ function isGeneratedOrLowQuality(server) {
   const slug = String(server.slug || '').toLowerCase();
   const name = String(server.name || '').toLowerCase();
   const tools = Array.isArray(server.tools) ? server.tools.length : 0;
-  const source = String(server.source || '');
+  // The weekly import relabels some registry rows "discovered". They are the same rows.
+  const fromRegistry = server.source === 'official-registry' || (server.source === 'discovered' && Boolean(server.registry_name));
 
   if (slug.startsWith('ai-getvda-') || name.startsWith('ai.getvda/')) return true;
   if (/stack-generator$/i.test(slug)) return true;
-  if (source === 'official-registry' && tools === 0 && !server.github_url) return true;
-  if (tools === 0 && server.quality?.demoware_tier === 'thin' && source === 'official-registry') {
+  if (fromRegistry && tools === 0 && !server.github_url) return true;
+  if (tools === 0 && server.quality?.demoware_tier === 'thin' && fromRegistry) {
     return true;
   }
   return false;
