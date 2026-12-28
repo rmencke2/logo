@@ -78,7 +78,7 @@ const {
   getSitemapRecipeEntries,
 } = require('./mcpRecipeService');
 const { relatedSurfacesOrNull, getVendorSitemapEntries } = require('./vendorPages');
-const { keepFresh } = require('../utils/keepFresh');
+const { keepFresh, within } = require('../utils/keepFresh');
 const { getHomeTopServersByTraffic, getDirectoryAudienceStats, getListingViewCounts } = require('./mcpListingTrafficService');
 const { readHomePreviewSync } = require('./webmcp/homePreview');
 const { LIST_ORDER, DIRECTORY_SORT_CAPTIONS, homeListCaption, presentSponsorAudience } = require('./mcpListOrder');
@@ -496,20 +496,22 @@ function formatWeeklyViews(n) {
   return `${value} view${value === 1 ? '' : 's'}`;
 }
 
-// Both count weeks of page views, which takes seconds on the live database and holds up every other query meanwhile.
+// These count weeks of page views, which takes seconds on the live database, and longest right after a restart.
 const HOME_STATS_TTL_MS = 10 * 60 * 1000;
+/** Until the first count is done, the homepage shows the directory's own order and leaves the audience figures out. */
+const HOME_STATS_WAIT_MS = 150;
 const directoryViews = keepFresh(() => getListingViewCounts({ days: 7 }), { ttlMs: HOME_STATS_TTL_MS, name: 'directory view counts' });
 const homeTrafficTop = keepFresh(() => getHomeTopServersByTraffic(6, { days: 7 }), { ttlMs: HOME_STATS_TTL_MS, version: getAllMcpServers, name: 'home traffic ranking' });
 const homeAudience = keepFresh(() => getDirectoryAudienceStats({ days: 30 }), { ttlMs: HOME_STATS_TTL_MS, keep: (stats) => stats.available, name: 'home audience figures' });
 
-/** Called once at startup, so not even the first visitor waits. */
+/** Called once at startup, so the figures are there soon. */
 async function warmHomeStats() {
   await Promise.allSettled([homeTrafficTop(), homeAudience()]);
 }
 
 async function getHomeTopServers(limit = 6) {
   try {
-    const { items, trafficCount } = limit === 6 ? await homeTrafficTop() : await getHomeTopServersByTraffic(limit, { days: 7 });
+    const { items, trafficCount } = limit === 6 ? await within(HOME_STATS_WAIT_MS, homeTrafficTop(), 'home traffic ranking') : await getHomeTopServersByTraffic(limit, { days: 7 });
     const dynamic = trafficCount > 0;
     return {
       servers: items.map((item) =>
@@ -523,7 +525,7 @@ async function getHomeTopServers(limit = 6) {
       caption: homeListCaption(items, dynamic),
     };
   } catch (err) {
-    console.error('Weekly traffic top servers failed, falling back to catalog:', err.message || err);
+    if (!err.stillRunning) console.error('Weekly traffic top servers failed, falling back to catalog:', err.message || err);
     const preview = getMcpHomepagePreview(limit).servers || [];
     return {
       servers: preview.slice(0, limit).map((s) => mapHomeServerRow(s)),
@@ -718,7 +720,7 @@ async function renderHomepage(req, res) {
     scoreboard: buildScoreboard(),
     promoteOffer: getPromoteOffer(),
     sponsorAudience: presentSponsorAudience({
-      ...(await homeAudience()),
+      ...(await within(HOME_STATS_WAIT_MS, homeAudience(), 'home audience figures').catch(() => ({ available: false }))),
       slotsRemaining: getPromoteOffer().remaining,
     }),
     sponsorRail: presentSponsorRail(),

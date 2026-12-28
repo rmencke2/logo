@@ -421,4 +421,4 @@ function searchDirectory(input = {}, opts = {}) {
   };
 }
 
-module.exports = { PAGE_SIZE, searchDirectory, buildIndex, rank, correctQuery, editDistance };
+module.exports = { PAGE_SIZE, getIndex, searchDirectory, buildIndex, rank, correctQuery, editDistance };

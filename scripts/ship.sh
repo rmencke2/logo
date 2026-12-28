@@ -114,7 +114,7 @@ if [[ "${STATE}" != MERGED ]]; then
   echo "    wait for the checks, then merge"
 fi
 case "${PLAN}" in
-  deploy) echo "    FULL DEPLOY: the site is down for a few seconds (because of ${reason})" ;;
+  deploy) echo "    FULL DEPLOY: pages do not answer for up to a minute or so (because of ${reason})" ;;
   content) echo "    publish content only: no deploy, no restart" ;;
   nothing) echo "    nothing to do on the server" ;;
 esac
@@ -183,9 +183,12 @@ echo "==> Deploying"
 ssh "${HOST}" "cd '${REMOTE_PATH}' && ./scripts/deploy.sh main logo-generator --server" </dev/null || die "It is merged, but the deploy failed. ${retry} --redeploy"
 
 echo "==> Checking ${BASE_URL}"
+# /healthz answers while the app is still loading and pages wait. /readyz answers 200 once they do not.
 for _ in $(seq 1 12); do
-  status="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "${BASE_URL}/healthz" </dev/null || true)"
+  status="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "${BASE_URL}/readyz" </dev/null || true)"
+  # An older version, for example after a revert, has no /readyz. deploy.sh has already checked it.
+  if [[ "${status}" == 404 ]]; then status="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "${BASE_URL}/healthz" </dev/null || true)"; fi
   if [[ "${status}" == 200 ]]; then echo "==> Live"; exit 0; fi
   sleep "${POLL_S}"
 done
-die "The deploy finished, but ${BASE_URL}/healthz answers ${status}"
+die "The deploy finished, but ${BASE_URL} is not ready: it answers ${status}"

@@ -26,4 +26,11 @@ function keepFresh(load, { ttlMs, version = () => null, keep = () => true, now =
   };
 }
 
-module.exports = { keepFresh };
+/** The result if it comes within `ms`, otherwise an error. The work goes on, so a kept result is there for the next caller. */
+function within(ms, promise, name = 'value') {
+  let timer;
+  const late = new Promise((resolve, reject) => { timer = setTimeout(() => reject(Object.assign(new Error(`${name} not ready after ${ms} ms`), { stillRunning: true })), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
+module.exports = { keepFresh, within };
