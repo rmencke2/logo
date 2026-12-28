@@ -155,6 +155,7 @@ node scripts/test-business-blueprint.js
 bash scripts/test-watchdog-deploy-pause.sh
 bash scripts/test-publish-content.sh
 bash scripts/test-ship.sh
+bash scripts/test-mcp-nightly.sh
 node scripts/test-startup-gate.js
 node scripts/test-keep-fresh.js
 node scripts/test-agent-router.js

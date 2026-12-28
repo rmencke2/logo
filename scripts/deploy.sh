@@ -259,10 +259,12 @@ fi
 echo "==> PM2 status"
 pm2 status "${PM2_APP_NAME}"
 
+# Default alert inbox; override with WATCHDOG_ALERT_EMAIL in the environment.
+ALERT_EMAIL="${WATCHDOG_ALERT_EMAIL:-mencke@gmail.com}"
+
 if [[ "${SERVER_MODE}" == 1 ]] && [[ -x "${SCRIPT_DIR}/install-watchdog.sh" ]]; then
   echo "==> Ensuring health watchdog cron + swap"
-  # Default alert inbox; override with WATCHDOG_ALERT_EMAIL in the environment.
-  WATCHDOG_ALERT_EMAIL="${WATCHDOG_ALERT_EMAIL:-mencke@gmail.com}" \
+  WATCHDOG_ALERT_EMAIL="${ALERT_EMAIL}" \
     "${SCRIPT_DIR}/install-watchdog.sh" || echo "WARN: watchdog install failed"
 fi
 
@@ -274,6 +276,11 @@ fi
 if [[ "${SERVER_MODE}" == 1 ]] && [[ -x "${SCRIPT_DIR}/install-daily-x-cron.sh" ]]; then
   echo "==> Ensuring daily X listing cron"
   bash "${SCRIPT_DIR}/install-daily-x-cron.sh" || echo "WARN: daily X cron install failed"
+fi
+
+if [[ "${SERVER_MODE}" == 1 ]] && [[ -x "${SCRIPT_DIR}/install-mcp-nightly-cron.sh" ]]; then
+  echo "==> Ensuring nightly MCP cron"
+  WATCHDOG_ALERT_EMAIL="${ALERT_EMAIL}" bash "${SCRIPT_DIR}/install-mcp-nightly-cron.sh" || echo "WARN: nightly MCP cron install failed"
 fi
 
 echo "==> Current git revision"
