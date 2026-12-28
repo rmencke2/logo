@@ -20,6 +20,8 @@
     <link rel="stylesheet" href="/css/mcp-scoreboard.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-allowlist.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
+    <% const trustAlerts = pack.trust_alerts; %>
+    <% if (trustAlerts) { %><link rel="stylesheet" href="/css/mcp-trust.css?v=<%= assetVersion %>" /><% } %>
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -124,6 +126,15 @@
         <p class="allowlist-status" id="allowlistStatusMsg" role="status" aria-live="polite"></p>
       </section>
 
+      <% if (trustAlerts && trustAlerts.length) { %>
+        <section class="allowlist-alerts" aria-labelledby="allowlistAlertsHeading">
+          <h2 class="allowlist-panel__title" id="allowlistAlertsHeading"><%= trustAlerts.length %> <%= trustAlerts.length === 1 ? 'server needs' : 'servers need' %> a look</h2>
+          <ul>
+            <% trustAlerts.forEach(function(alert) { %><li><a href="/mcp/<%= alert.slug %>#trust"><%= alert.name %></a>: <%= alertText(alert) %></li><% }); %>
+          </ul>
+        </section>
+      <% } %>
+
       <div class="board-table-wrap">
         <table class="board-table" id="allowlistBoard">
           <thead>
@@ -131,6 +142,7 @@
               <th scope="col">#</th>
               <th scope="col">Server</th>
               <th scope="col">Status</th>
+              <% if (trustAlerts) { %><th scope="col">Trust</th><% } %>
               <th scope="col">Grade</th>
               <th scope="col">Tools</th>
               <th scope="col">Desc</th>
@@ -140,7 +152,7 @@
           <tbody>
             <% if (!pack.servers.length) { %>
               <tr>
-                <td colspan="7">No servers match these filters. Try Auth gate only, raise the tool-count cap, or open the <a href="/mcp/scoreboard">scoreboard</a>.</td>
+                <td colspan="<%= trustAlerts ? 8 : 7 %>">No servers match these filters. Try Auth gate only, raise the tool-count cap, or open the <a href="/mcp/scoreboard">scoreboard</a>.</td>
               </tr>
             <% } %>
             <% pack.servers.forEach(function(row, index) { %>
@@ -151,6 +163,7 @@
                   <div class="allowlist-slug"><%= row.slug %></div>
                 </td>
                 <td><span class="board-pill board-pill--<%= row.live_status %>"><%= row.live_status_label %></span></td>
+                <% if (trustAlerts) { %><td><% if (row.trust) { %><span class="trust-chip trust-chip--<%= row.trust.tier %>"><%= row.trust.tier_label %></span><% } else { %>—<% } %></td><% } %>
                 <td><%= row.verification_grade_letter || '—' %></td>
                 <td><%= row.tool_count %></td>
                 <td>

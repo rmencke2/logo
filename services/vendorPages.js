@@ -2,7 +2,7 @@
 
 /**
  * One vendor's MCP servers and WebMCP sites as people see them: the page /vendors/:domain, and the block on a
- * listing's page that shows what else the vendor offers. Trust tiers come from the agent router, so a person and
+ * listing's page that shows what else the vendor offers. Evidence levels come from the agent router, so a person and
  * an agent are told the same thing.
  */
 
@@ -11,13 +11,13 @@ const path = require('path');
 const { findMcpServerBySlug } = require('./mcpDirectoryService');
 const { loadCatalog: loadWebmcpCatalog } = require('./webmcpDirectoryService');
 const { getVendor, getSurface, listVendorsWithBoth } = require('./vendorGraphService');
-const { TIERS, describeMcp, describeSite, isFlagged } = require('./agentRouter');
+const { EVIDENCE_LEVELS, CAUTION, describeMcp, describeSite, isFlagged } = require('./agentRouter');
 
 const SITE_BASE = 'https://www.influzer.ai';
 const MAX_ROWS = 50;
 const MAX_RELATED = 4;
 
-const TIER_LABELS = { verified: 'Verified', live: 'Live', listed: 'Listed' };
+const LEVEL_LABELS = { verified: 'Verified', live: 'Live', listed: 'Listed' };
 const MCP_STATUS = { live_ok: 'Answered', auth_required: 'Answered (needs a sign-in)', unreachable: 'Did not answer' };
 const SITE_STATUS = {
   verified_live: 'Tools seen', degraded: 'Some listed tools missing', not_detected: 'No tools seen', unreachable: 'Page unavailable',
@@ -35,17 +35,19 @@ function mcpView(slug) {
   const server = findMcpServerBySlug(slug);
   if (!server) return null;
   const status = MCP_STATUS[server.quality?.live_status];
+  const facts = describeMcp(server);
   return {
     kind: 'mcp',
     id: server.slug,
     name: server.name,
     href: `/mcp/${encodeURIComponent(server.slug)}`,
-    tier: describeMcp(server)?.trust_tier || 'listed',
+    evidence_level: facts?.evidence_level || 'listed',
     publisher: publisherLabel('mcp', getSurface('mcp', server.slug)),
     status: status || 'Not checked',
     checked_on: status ? String(server.quality.probed_at || '').slice(0, 10) : '',
     tool_count: (server.tools || []).length,
     flagged: false,
+    caution: Boolean(facts?.risk_flags.includes(CAUTION)),
   };
 }
 
@@ -60,7 +62,7 @@ function siteView(host) {
     name: site.name,
     href: `/webmcp/sites/${encodeURIComponent(site.host)}`,
     open_url: /^https:\/\//i.test(site.canonical_url || '') ? site.canonical_url : null,
-    tier: describeSite(site)?.trust_tier || 'listed',
+    evidence_level: describeSite(site)?.evidence_level || 'listed',
     publisher: publisherLabel('webmcp', surface),
     status: status || 'Not checked',
     checked_on: status ? String(surface.checked_at || '').slice(0, 10) : '',
@@ -70,14 +72,14 @@ function siteView(host) {
   };
 }
 
-const byTier = (a, b) => TIERS.indexOf(b.tier) - TIERS.indexOf(a.tier);
+const byLevel = (a, b) => EVIDENCE_LEVELS.indexOf(b.evidence_level) - EVIDENCE_LEVELS.indexOf(a.evidence_level);
 
 /** @param {string} value a domain, hostname or URL */
 function getVendorView(value) {
   const vendor = getVendor(value, { all: true });
   if (!vendor) return null;
-  // The sort keeps the graph's order, vendor-published first, inside each tier.
-  const rows = (list) => list.filter(Boolean).sort(byTier).slice(0, MAX_ROWS);
+  // The sort keeps the graph's order, vendor-published first, inside each level.
+  const rows = (list) => list.filter(Boolean).sort(byLevel).slice(0, MAX_ROWS);
   return {
     domain: vendor.domain,
     href: vendorPath(vendor.domain),
@@ -145,7 +147,7 @@ function registerVendorPageRoutes(app) {
     res.setHeader('Cache-Control', 'public, max-age=300');
     return res.render('vendor', {
       vendor,
-      tierLabels: TIER_LABELS,
+      levelLabels: LEVEL_LABELS,
       title: `${vendor.domain}: MCP servers and WebMCP sites | Influzer.ai`,
       description: `The MCP servers and WebMCP sites listed for ${vendor.domain}: who publishes each one, and what our last check saw.`,
       canonicalUrl: `${SITE_BASE}${vendor.href}`,
@@ -158,5 +160,5 @@ function registerVendorPageRoutes(app) {
 }
 
 module.exports = {
-  TIER_LABELS, registerVendorPageRoutes, getVendorView, getRelatedSurfaces, relatedSurfacesOrNull, getVendorSitemapEntries, mcpView, siteView,
+  LEVEL_LABELS, registerVendorPageRoutes, getVendorView, getRelatedSurfaces, relatedSurfacesOrNull, getVendorSitemapEntries, mcpView, siteView,
 };

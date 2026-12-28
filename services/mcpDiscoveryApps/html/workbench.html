@@ -687,7 +687,7 @@
       if (s.why_selected) card.appendChild(textEl('p', s.why_selected));
       const meta = document.createElement('div');
       meta.className = 'meta';
-      [s.trust_tier].concat(s.risk_flags || []).filter(Boolean).forEach(function (flag) {
+      [s.evidence_level].concat(s.risk_flags || []).filter(Boolean).forEach(function (flag) {
         meta.appendChild(textEl('span', String(flag).replace(/_/g, ' '), 'pill'));
       });
       card.appendChild(meta);

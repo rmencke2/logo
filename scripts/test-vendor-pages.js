@@ -87,13 +87,13 @@ async function main() {
   for (const domain of both.slice(0, 60)) {
     for (const row of [...getVendorView(domain).mcp, ...getVendorView(domain).webmcp]) {
       const surface = getSurface(row.kind, row.id);
-      if (row.tier === 'verified') assert.equal(surface.relationship, 'official');
+      if (row.evidence_level === 'verified') assert.equal(surface.relationship, 'official');
       assert.equal(/^(Published by|Site of) (?!someone)/.test(row.publisher), surface.relationship === 'official', row.id);
       if (row.status === 'Not checked') assert.equal(row.checked_on, '');
     }
   }
   const told = (await callRouterTool('inspect_vendor_surfaces', { vendor_or_domain: 'stripe.com' })).result.structuredContent;
-  for (const row of told.mcp) assert.equal(mcpView(row.id).tier, row.trust_tier);
+  for (const row of told.mcp) assert.equal(mcpView(row.id).evidence_level, row.evidence_level);
   const largest = [...loadGraph().byDomain.values()].sort((a, b) => b.mcp.length - a.mcp.length)[0];
   const big = getVendorView(largest.domain);
   assert.equal(big.mcp.length, 50);

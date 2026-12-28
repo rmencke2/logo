@@ -100,7 +100,8 @@ async function assertSafePublicUrl(input, { allowHttp = false } = {}) {
   if (!net.isIP(host)) {
     let records;
     try {
-      records = await dns.lookup(host, { all: true, verbatim: true });
+      // The exact name: `host` has lost its "www.", which can be another machine.
+      records = await dns.lookup(hostname, { all: true, verbatim: true });
     } catch (cause) {
       const err = new Error('Hostname could not be resolved');
       err.lookupCode = cause.code; // ENOTFOUND: no such name. Others can be our own trouble.

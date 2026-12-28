@@ -1,0 +1,44 @@
+<%#
+  Trust tier of one listing, with the reasons. Data: trustDetail() in services/mcpTrustView.js.
+%>
+<%
+  const facts = trust.facts;
+  const day = function (iso) { return iso ? String(iso).slice(0, 10) : ''; };
+  const missing = trust.missing_for_next_tier;
+%>
+<section class="mcp-section mcp-quality-panel mcp-trust" id="trust" aria-labelledby="trustHeading">
+  <h2 id="trustHeading">Business readiness and trust</h2>
+  <p class="mcp-trust__tier"><span class="trust-chip trust-chip--<%= trust.tier %>"><%= trust.tier_label %></span></p>
+  <p class="mcp-quality-panel__lead"><%= trust.note %> <a href="/methodology#trust">What the tiers mean</a>.</p>
+  <% if (trust.new_problem) { %><p class="mcp-trust__new"><%= trust.new_problem.text %></p><% } %>
+
+  <% if (trust.risk_flags.length) { %>
+    <h3>What to look at</h3>
+    <ul class="mcp-trust__list">
+      <% trust.risk_flags.forEach(function(flag) { %>
+        <li class="mcp-trust__flag mcp-trust__flag--<%= flag.level %>"><%= flag.text %></li>
+      <% }); %>
+    </ul>
+  <% } %>
+  <% if (trust.trust_reasons.length) { %>
+    <h3>What we confirmed</h3>
+    <ul class="mcp-trust__list">
+      <% trust.trust_reasons.forEach(function(reason) { %><li class="mcp-trust__reason"><%= reason.text %></li><% }); %>
+    </ul>
+  <% } %>
+  <% if (missing.length && trust.tier !== 'caution') { %>
+    <h3>Missing for <%= missing[0].tier_label %></h3>
+    <ul class="mcp-trust__list">
+      <% missing.forEach(function(need) { %><li><%= need.text %><% if (!need.known) { %> <span class="mcp-trust__unknown">(not known yet)</span><% } %></li><% }); %>
+    </ul>
+  <% } %>
+
+  <dl class="mcp-quality-grid mcp-trust__facts">
+    <div><dt>Publisher</dt><dd><%= trust.provenance_label %></dd></div>
+    <% if (facts.health && facts.health.last_healthy_at) { %><div><dt>Last worked</dt><dd><%= day(facts.health.last_healthy_at) %></dd></div><% } %>
+    <% if (facts.health && facts.health.uptime_30d != null) { %><div><dt>Working checks, last 30 days</dt><dd><%= Math.floor(facts.health.uptime_30d * 100) %>% on <%= facts.health.days_checked %> days</dd></div><% } %>
+    <% if (facts.repository && facts.repository.last_commit_at) { %><div><dt>Last commit</dt><dd><%= day(facts.repository.last_commit_at) %></dd></div><% } %>
+    <% if (facts.registry) { %><div><dt>Official MCP Registry</dt><dd><a href="<%= trust.registry_url %>" target="_blank" rel="noopener noreferrer nofollow">Version <%= facts.registry.version %>, <%= facts.registry.status %> ↗</a></dd></div><% } %>
+  </dl>
+  <p class="mcp-quality-panel__note">Worked out on <%= day(trust.as_of) %>. Being in the Official MCP Registry does not mean that someone reviewed the server.</p>
+</section>

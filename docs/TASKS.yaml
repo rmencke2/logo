@@ -540,6 +540,78 @@ tasks:
       the whole repository of an action on every run and this one is about 100 MB.
       Version 1.0.0 was published on 26 Dec 2026. The owner tried the badge pull request on GitHub and reported that it worked.
 
+  - id: MCP-REGISTRY-SYNC
+    title: Mirror the Official MCP Registry and correct the Official mark
+    depends_on: [MCP-CHECK-ACTION]
+    owner: lead
+    status: review
+    acceptance:
+      - A backfill reads every page with the same filters, and a stopped run goes on from the last saved page
+      - An incremental run asks for changes since the last completed run started
+      - Deleted and deprecated servers keep their row with that status
+      - The sync changes no listing, pack, recipe or WebMCP file, and publishes nothing
+      - A stranger who writes down a vendor's repository or address is not linked to the vendor's listing
+      - With MCP_STRICT_OFFICIAL off, the site is unchanged
+    evidence:
+      - scripts/test-mcp-registry-sync.js
+      - scripts/test-mcp-registry-match.js
+      - docs/decisions/0015-mirror-the-official-mcp-registry.md
+    blockers: []
+    notes: >
+      Checked on 27 Dec 2026 with Node 22.24: all 54 checks of verify-native.sh pass, also with
+      MCP_STRICT_OFFICIAL=1. A live backfill stored 110,897 servers with 0 failed rows. A separate review
+      agent did three rounds; its findings are fixed with tests, and the owner has not reviewed yet.
+      Five other tests fail here and on main alike: handshake-diff, listing-copy, probe, scoreboard, warm-probe.
+      Merged in pull request 336 and deployed on 28 Dec 2026 (6509832). First full copy on the server: 1,123 pages,
+      112,249 servers, 0 failed. Not scheduled. New listings are a later phase and need the owner's go-ahead.
+  - id: MCP-TRUST-CHECKS
+    title: Check what an MCP listing depends on and give it a tier with reasons
+    depends_on: [MCP-REGISTRY-SYNC]
+    owner: lead
+    status: review
+    acceptance:
+      - Every tier and flag comes from config/mcp-trust-rules.js and shows its reasons
+      - Missing or old data never counts as passed, and is never presented as a finding
+      - A fault on our side or a refusal by a service keeps the old result
+      - The endpoint check connects only to the address it verified as public
+      - A publisher cannot become the vendor by writing down the vendor's name, address or repository
+      - No listing, page or API answer changes
+    evidence:
+      - scripts/test-mcp-trust-verdict.js
+      - scripts/test-mcp-trust-checks.js
+      - docs/decisions/0016-trust-tiers-for-mcp-listings.md
+    blockers: []
+    notes: >
+      Checked on 27 Dec 2026 with Node 22.24: all 56 checks of verify-native.sh pass, also with
+      MCP_STRICT_OFFICIAL=1. Live sample: 300 packages, 300 vulnerability checks and 10 repositories.
+      The endpoint check ran only against a local TLS server, because this sandbox has no DNS.
+      A separate review agent did two rounds; its main findings are fixed with tests; the owner has not reviewed yet.
+      Deployed on 28 Dec 2026 (6509832). A trial on the server made 20 checks of each kind with 0 faults. Not scheduled.
+      The tiers then changed to 14 and 30 days of checks (branch fix/trust-tier-days, not merged).
+      All 60 checks of verify-native.sh pass for that change; the 57 Node checks also pass with both flags on. A review agent
+      found 4 problems, fixed with tests; those fixes were not reviewed again.
+  - id: MCP-TRUST-DISPLAY
+    title: Show trust tiers and reasons in the pages, the API and the MCP tools
+    depends_on: [MCP-TRUST-CHECKS]
+    owner: lead
+    status: review
+    acceptance:
+      - With MCP_TRUST_LAYER off, or without a recent snapshot, every answer stays as it was
+      - A listing shows its tier, reasons, risk flags and a link to its registry record
+      - The directory filters by tier, publisher, login and working servers, and the default order does not change
+      - The nine MCP tools keep their names, and a trust filter that cannot work returns an error
+      - An allowlist pack shows its servers with an open problem, and marks new ones
+    evidence:
+      - scripts/test-mcp-trust-view.js
+      - docs/decisions/0017-show-trust-tiers.md
+    blockers: []
+    notes: >
+      Checked on 27 Dec 2026 with Node 22.24: all 60 checks of verify-native.sh pass, also with
+      MCP_TRUST_LAYER=1 and MCP_STRICT_OFFICIAL=1, after moving the filters to the new directory search on main. Pages checked in a browser, light, dark and at phone width,
+      with a snapshot from the local sample. A separate review agent found 10 problems; all are fixed, with tests
+      for the main ones. A second review, of those
+      fixes and of the merge with main, found 7 smaller ones, fixed with tests. The owner has not reviewed yet.
+      Deployed on 28 Dec 2026 (6509832) with both flags off. Turning them on needs the owner's go-ahead.
   - id: MCP-DIRECTORY-SEARCH
     title: Search on /mcp covers the full catalog and shows results first
     depends_on: []
@@ -573,7 +645,7 @@ tasks:
       - The graph adds less than 25 MB of memory
     evidence:
       - scripts/test-vendor-graph.js
-      - docs/decisions/0015-vendor-graph.md
+      - docs/decisions/0018-vendor-graph.md
     blockers: []
     notes: >
       Phase 1 of 4. Next: WebMCP verification, then the agent router, then the pages.
@@ -594,7 +666,7 @@ tasks:
     evidence:
       - scripts/test-webmcp-live-checks.js
       - scripts/test-webmcp-site-verifier-browser.js (needs Chrome, runs in GitHub Actions)
-      - docs/decisions/0016-webmcp-live-checks.md
+      - docs/decisions/0019-webmcp-live-checks.md
     blockers: []
     notes: >
       Phase 2 of 4. The daily job starts when this is merged to main.
@@ -607,7 +679,7 @@ tasks:
     status: review
     acceptance:
       - headless returns only MCP servers, browser returns only WebMCP sites, any returns both
-      - min_trust_tier, official_only and allowlist_pack never let another listing through
+      - min_evidence_level, official_only and allowlist_pack never let another listing through
       - No match gives an empty list, and every answer is at most 4 KB and fits its outputSchema
       - The nine earlier tools keep their names, order and answers
       - No search text, IP address or time is stored with the demand counts
@@ -615,7 +687,7 @@ tasks:
       - scripts/test-agent-router.js
       - scripts/test-discovery-demand.js
       - scripts/test-mcp-tool-contract.js
-      - docs/decisions/0017-agent-router.md
+      - docs/decisions/0020-agent-router.md
     blockers: []
     notes: >
       Phase 3 of 4. The privacy page changes with this.
@@ -635,7 +707,7 @@ tasks:
       - scripts/test-vendor-pages.js
       - scripts/test-mcp-recipes.js
       - scripts/test-mcp-allowlist.js
-      - docs/decisions/0018-vendor-pages.md
+      - docs/decisions/0021-vendor-pages.md
     blockers: []
     notes: >
       Phase 4 of 4. Accessibility and phone layout were checked by hand in a browser, see the decision record.

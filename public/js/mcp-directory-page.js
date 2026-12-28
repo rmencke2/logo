@@ -26,7 +26,15 @@
   const filterCountEl = el('mcpFilterCount');
   const filtersPanel = el('mcpFilterPanel');
   const selects = { status: el('mcpStatus'), verified: el('mcpVerified'), auth: el('mcpAuth'), transport: el('mcpTransport'), quality: el('mcpQuality'), sort: sortEl };
+  // These are on the page only when there is trust data.
+  const hasTrust = Boolean(el('mcpTrustTier'));
+  if (hasTrust) Object.assign(selects, { tier: el('mcpTrustTier'), publisher: el('mcpPublisher'), login: el('mcpLogin'), works: el('mcpWorks') });
   const scope = page.dataset.scope;
+
+  function stateFromUrl() {
+    const parsed = queryApi.parseDirectoryQuery(Object.fromEntries(new URLSearchParams(window.location.search)));
+    return hasTrust ? parsed : queryApi.withoutTrust(parsed);
+  }
 
   let sortCaptions = {};
   try {
@@ -35,7 +43,7 @@
     sortCaptions = {};
   }
 
-  let state = queryApi.parseDirectoryQuery(Object.fromEntries(new URLSearchParams(window.location.search)));
+  let state = stateFromUrl();
   let shown = Number(moreEl.dataset.shown) || 0;
   /** The query whose rows are on the page. Differs from `state` while a new one loads. */
   let rendered = queryApi.toQueryString(state);
@@ -93,8 +101,10 @@
       .then(function (result) {
         if (current !== request) return;
         const firstNew = resultsEl.children.length;
+        // The server could not use the trust filters. Do not leave them switched on.
+        if (result.trust_filter_ignored) change(queryApi.withoutTrust(state), false);
         show(result, append);
-        rendered = query;
+        rendered = queryApi.toQueryString(state);
         if (append && resultsEl.children[firstNew]) resultsEl.children[firstNew].querySelector('a').focus({ preventScroll: true });
       })
       .catch(function (err) {
@@ -174,7 +184,7 @@
   });
 
   window.addEventListener('popstate', function () {
-    state = queryApi.parseDirectoryQuery(Object.fromEntries(new URLSearchParams(window.location.search)));
+    state = stateFromUrl();
     searchEl.value = state.q;
     syncControls();
     load();

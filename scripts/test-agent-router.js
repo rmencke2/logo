@@ -70,17 +70,17 @@ async function main() {
   assert.ok((await resolve({ intent: 'flight search', runtime: 'headless' })).total > 0);
   assert.ok((await resolve({ intent: 'flight search', runtime: 'browser' })).total > 0);
 
-  // Trust tiers: each step is a subset of the one before, and every row reaches it.
+  // Evidence levels: each step is a subset of the one before, and every row reaches it.
   for (const runtime of ['headless', 'browser']) {
     let before = Infinity;
     for (const [at, tier] of ['listed', 'live', 'verified'].entries()) {
-      const answer = await resolve({ intent: 'flight search', runtime, min_trust_tier: tier, limit: 10 });
+      const answer = await resolve({ intent: 'flight search', runtime, min_evidence_level: tier, limit: 10 });
       assert.ok(answer.total <= before);
       before = answer.total;
       for (const row of answer.results) {
-        assert.ok(['listed', 'live', 'verified'].indexOf(row.trust_tier) >= at, `${row.id} is only ${row.trust_tier}`);
-        if (row.trust_tier !== 'listed') assert.ok(Date.now() - Date.parse(row.checked_at) <= 31 * 86400000, `${row.id} has an old check`);
-        if (row.trust_tier === 'verified') assert.equal(row.official, true);
+        assert.ok(['listed', 'live', 'verified'].indexOf(row.evidence_level) >= at, `${row.id} is only ${row.evidence_level}`);
+        if (row.evidence_level !== 'listed') assert.ok(Date.now() - Date.parse(row.checked_at) <= 31 * 86400000, `${row.id} has an old check`);
+        if (row.evidence_level === 'verified') assert.equal(row.official, true);
       }
     }
   }
@@ -155,7 +155,7 @@ async function main() {
     assert.equal(page.results[0].id, 'stripe');
     assert.ok(page.next_cursor);
     // A check from the future is not a recent check.
-    assert.equal((await inspectWith({ quality: { ...was.quality, probed_at: '2099-01-01T00:00:00Z' } })).trust_tier, 'listed');
+    assert.equal((await inspectWith({ quality: { ...was.quality, probed_at: '2099-01-01T00:00:00Z' } })).evidence_level, 'listed');
   } finally {
     change = {};
     Object.assign(row, was);
@@ -166,6 +166,34 @@ async function main() {
     const shown = (await call('inspect_vendor_surfaces', { vendor_or_domain: listing.host })).webmcp.find((entry) => entry.id === listing.host);
     for (const name of shown?.tools || []) assert.ok(listing.tools.some((tool) => tool.name === name), `${listing.host} has no ${name}`);
   }
+
+  // With the trust layer on, a server with a known problem says so and is neither recommended nor in a pack.
+  const snapshot = path.join(os.tmpdir(), `router-trust-${process.pid}.json`);
+  fs.writeFileSync(snapshot, `{"generated_at":"${new Date().toISOString()}","rules_version":1,"servers":{\n"stripe":${JSON.stringify({
+    tier: 'caution', provenance: 'official_vendor', trust_reasons: [], risk_flags: [{ id: 'keeps_failing', level: 'blocking', text: 'x' }], unmet_needs: [],
+    facts: { publisher: { name: 'stripe.com', known_by: 'domain' }, health: null },
+  })}\n}}\n`);
+  const trustView = require('../services/mcpTrustView');
+  const layerWas = process.env.MCP_TRUST_LAYER;
+  const caution = async () => {
+    const seen = await call('inspect_vendor_surfaces', { vendor_or_domain: 'stripe.com' });
+    const pack = await call('get_vetted_pack', { pack_slug_or_use_case: 'finance', client_format: 'cursor' });
+    return [seen.mcp.find((row) => row.id === 'stripe').risk_flags.includes('trust_tier_caution'), seen.recommended_path.headless === 'stripe', 'stripe' in pack.config.mcpServers, pack.skipped.find((row) => row.id === 'stripe')?.reason];
+  };
+  try {
+    trustView.useSnapshot(snapshot);
+    process.env.MCP_TRUST_LAYER = '0';
+    assert.deepEqual(await caution(), [false, true, true, undefined]);
+    process.env.MCP_TRUST_LAYER = '1';
+    assert.deepEqual(await caution(), [true, false, false, 'trust_tier_caution']);
+    assert.equal(require('../services/vendorPages').mcpView('stripe').caution, true);
+  } finally {
+    if (layerWas === undefined) delete process.env.MCP_TRUST_LAYER; else process.env.MCP_TRUST_LAYER = layerWas;
+    fs.rmSync(snapshot, { force: true });
+  }
+  // The screen in chat apps shows the fields the tools really return.
+  const workbench = fs.readFileSync(path.join(__dirname, '../services/mcpDiscoveryApps/html/workbench.html'), 'utf8');
+  assert.ok(workbench.includes('s.evidence_level') && !workbench.includes('trust_tier'));
 
   // Only the first dozen words cost time. Compared in the same run, because the speed of the machine differs.
   const letters = 'abcdefghijklmnopqrstuvwxyz';
@@ -240,7 +268,7 @@ async function main() {
   await refused('resolve_agent_interface', { intent: '   ' }, /characters/);
   await refused('resolve_agent_interface', { intent: ['flight'] }, /type string/);
   await refused('resolve_agent_interface', { intent: 'flight search', runtime: 'phone' }, /headless, browser, any/);
-  await refused('resolve_agent_interface', { intent: 'flight search', min_trust_tier: 'safe' }, /listed, live, verified/);
+  await refused('resolve_agent_interface', { intent: 'flight search', min_evidence_level: 'safe' }, /listed, live, verified/);
   await refused('resolve_agent_interface', { intent: 'flight search', limit: 11 }, /1 to 10/);
   await refused('resolve_agent_interface', { intent: 'flight search', limit: 2.5 }, /integer/);
   await refused('resolve_agent_interface', { intent: 'flight search', cursor: '-1' }, /cursor/);

@@ -26,6 +26,7 @@ const {
   isGeneratedOrLowQuality,
 } = require('./mcpDiscoveryRelevance');
 const { lookupGithubMeta, enrichServersGithubMeta } = require('./mcpGithubMetaCache');
+const trustView = require('./mcpTrustView');
 
 const { DEFINITIONS: ROUTER_DEFINITIONS, isRouterTool, callRouterTool } = require('./agentRouter');
 const { demandOfOlderTool } = require('./discoveryDemand');
@@ -253,6 +254,53 @@ const TOOL_DEFINITIONS = [
   ...ROUTER_DEFINITIONS,
 ];
 
+/** Filters that these tools take while the trust layer is on. */
+const TRUST_FILTER_TOOLS = new Set(['search_mcp_servers', 'recommend_mcp_servers', 'build_mcp_stack']);
+const TRUST_FILTERS = {
+  min_trust_tier: {
+    type: 'string',
+    enum: trustView.MIN_TIERS,
+    description: 'Only servers with this trust tier or a better one. A tier lists checks that passed. It is not a safety promise.',
+  },
+  provenance: {
+    type: 'string',
+    enum: Object.keys(trustView.PROVENANCE_LABELS),
+    description: 'Only this kind of publisher. official_vendor: run by the vendor, or the publisher proved its own domain, which does not mean a well-known brand. verified_community: proved its GitHub account.',
+  },
+  works_now: { type: 'boolean', description: 'true: only servers on the web that answered the last check. Leaves out local packages, because we do not run them.' },
+};
+
+/** The same tools and names. With the trust layer on, some take filters too. */
+function toolDefinitions() {
+  if (!trustView.isEnabled()) return TOOL_DEFINITIONS;
+  return TOOL_DEFINITIONS.map((tool) => (TRUST_FILTER_TOOLS.has(tool.name)
+    ? { ...tool, inputSchema: { ...tool.inputSchema, properties: { ...tool.inputSchema.properties, ...TRUST_FILTERS } } }
+    : tool));
+}
+
+/**
+ * Leaves out servers that do not pass the trust filters. An unknown value or missing trust data is an error:
+ * a list that was not filtered must not look like one that was.
+ * @returns {{ error?: string, keep: (server: object) => boolean, filters: object|null }}
+ */
+function trustFilter({ min_trust_tier: minTier, provenance, works_now: worksOnly }) {
+  const filters = {
+    ...(minTier != null ? { min_trust_tier: minTier } : {}),
+    ...(provenance != null ? { provenance } : {}),
+    ...(worksOnly != null && worksOnly !== false ? { works_now: worksOnly } : {}),
+  };
+  const keep = (server) => trustView.passesTrust(trustView.trustBrief(server), { minTier, provenance, worksOnly });
+  if (!Object.keys(filters).length) return { keep: () => true, filters: null };
+  let error;
+  for (const [name, value] of Object.entries(filters)) {
+    const allowed = TRUST_FILTERS[name].enum;
+    if (allowed && !allowed.includes(value)) error = `${name} takes ${allowed.join(', ')}`;
+  }
+  if ('works_now' in filters && worksOnly !== true) error = 'works_now takes true or false';
+  if (!error && !trustView.isAvailable()) error = 'There is no trust data right now, so the trust filters do not work. Try again without them.';
+  return { error, keep, filters };
+}
+
 function clampLimit(limit) {
   const n = Number(limit);
   if (!Number.isFinite(n) || n < 1) return DEFAULT_LIMIT;
@@ -291,6 +339,7 @@ function scoreSearch(server, query) {
 
 function summarizeServer(server, { includeTools = true } = {}) {
   const tools = server.tools || [];
+  const trust = trustView.trustSummary(server);
   const summary = {
     slug: server.slug,
     name: server.name,
@@ -304,6 +353,7 @@ function summarizeServer(server, { includeTools = true } = {}) {
     quality: summarizeQuality(server.quality),
     page_url: `${SITE_BASE}/mcp/${server.slug}`,
     directory: 'https://www.influzer.ai/mcp',
+    ...(trust ? { trust } : {}),
   };
 
   if (includeTools && tools.length) {
@@ -318,6 +368,7 @@ function summarizeServer(server, { includeTools = true } = {}) {
 
 function detailServer(server) {
   const tools = server.tools || [];
+  const trust = trustView.trustDetail(server);
   return {
     ...summarizeServer(server, { includeTools: false }),
     description: server.description,
@@ -338,18 +389,21 @@ function detailServer(server) {
     install_api: `https://www.influzer.ai/api/v1/install/${server.slug}`,
     markdown_url: `https://www.influzer.ai/embed/mcp/${server.slug}.md`,
     install: slimInstallForAgent(server),
+    ...(trust ? { trust } : {}),
   };
 }
 
-function searchMcpServers({ query, category, limit, include_generated }) {
+function searchMcpServers({ query, category, limit, include_generated, ...rest }) {
   const q = String(query || '').trim();
   if (!q) {
     return { error: 'query is required', servers: [], total_matches: 0, shown: 0 };
   }
+  const trust = trustFilter(rest);
+  if (trust.error) return { error: trust.error, servers: [], total_matches: 0, shown: 0 };
 
   const max = clampLimit(limit);
   const includeGenerated = Boolean(include_generated);
-  const pool = getAllMcpServers().filter((s) => !category || s.category === category);
+  const pool = getAllMcpServers().filter((s) => (!category || s.category === category) && trust.keep(s));
   const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
   const result = rankByRelevance(pool, q, {
     includeGenerated,
@@ -368,6 +422,7 @@ function searchMcpServers({ query, category, limit, include_generated }) {
     view: 'explorer',
     query: q,
     category: category || null,
+    ...(trust.filters ? { trust_filters: trust.filters } : {}),
     total_matches: result.total_matches,
     shown: result.shown,
     hidden_generated: result.hidden_generated,
@@ -377,7 +432,7 @@ function searchMcpServers({ query, category, limit, include_generated }) {
       ? `No good catalog match for “${q}”. Try a more specific name or set include_generated=true.`
       : null,
     servers,
-    more: result.total_matches > max ? `${SITE_BASE}/mcp/all?q=${encodeURIComponent(q)}` : null,
+    more: result.total_matches > max && !trust.filters ? `${SITE_BASE}/mcp/all?q=${encodeURIComponent(q)}` : null,
   };
 }
 
@@ -424,7 +479,9 @@ function resolveTopicSlug({ use_case, topic_slug }) {
   return null;
 }
 
-function recommendMcpServers({ use_case, topic_slug, limit, include_generated }) {
+function recommendMcpServers({ use_case, topic_slug, limit, include_generated, ...rest }) {
+  const trust = trustFilter(rest);
+  if (trust.error) return { error: trust.error, servers: [], total_matches: 0, shown: 0 };
   const max = clampLimit(limit);
   const includeGenerated = Boolean(include_generated);
   const resolvedSlug = resolveTopicSlug({ use_case, topic_slug });
@@ -433,10 +490,12 @@ function recommendMcpServers({ use_case, topic_slug, limit, include_generated })
     const { topic, servers, total, preferred_count } = getServersForTopic(resolvedSlug, {
       limit: max,
       includeGenerated,
+      keep: trust.keep,
     });
     return {
       view: 'explorer',
       use_case: use_case || null,
+      ...(trust.filters ? { trust_filters: trust.filters } : {}),
       topic_slug: resolvedSlug,
       topic_title: topic.title,
       topic_url: `${SITE_BASE}/mcp/topics/${resolvedSlug}`,
@@ -444,7 +503,8 @@ function recommendMcpServers({ use_case, topic_slug, limit, include_generated })
       shown: servers.length,
       preferred_count: preferred_count || 0,
       servers: servers.map((s) => summarizeServer(s)),
-      more: total > max ? `${SITE_BASE}/mcp/topics/${resolvedSlug}` : null,
+      // The page does not have these filters.
+      more: total > max && !trust.filters ? `${SITE_BASE}/mcp/topics/${resolvedSlug}` : null,
     };
   }
 
@@ -460,7 +520,7 @@ function recommendMcpServers({ use_case, topic_slug, limit, include_generated })
   }
 
   const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
-  const result = rankByRelevance(getAllMcpServers(), q, {
+  const result = rankByRelevance(getAllMcpServers().filter(trust.keep), q, {
     includeGenerated,
     top100Slugs,
     minTier: 1,
@@ -470,6 +530,7 @@ function recommendMcpServers({ use_case, topic_slug, limit, include_generated })
   return {
     view: 'explorer',
     use_case: q,
+    ...(trust.filters ? { trust_filters: trust.filters } : {}),
     topic_slug: null,
     topic_url: `${SITE_BASE}/mcp/topics`,
     total_matches: result.total_matches,
@@ -558,7 +619,8 @@ async function compareMcpServers({ slugs }) {
 
   let recommendation = null;
   if (servers.length >= 2) {
-    const ranked = [...servers].sort((a, b) => {
+    const caution = (s) => Number(s.trust?.tier === 'caution');
+    const bySignals = (a, b) => {
       const liveScore = (s) =>
         s.quality?.live_status === 'live_ok' ? 3 : s.quality?.live_status === 'auth_required' ? 2 : 0;
       return (
@@ -567,9 +629,12 @@ async function compareMcpServers({ slugs }) {
         (b.stars || 0) - (a.stars || 0) ||
         (b.tool_count || 0) - (a.tool_count || 0)
       );
-    });
-    const top = ranked[0];
-    recommendation = `Lean ${top.name} (${top.slug}) first among this set — stronger live/auth/popularity signals in the catalog. Re-check tools/list yourself; not a SAFE badge.`;
+    };
+    const strongest = [...servers].sort(bySignals)[0];
+    const top = [...servers].sort((a, b) => caution(a) - caution(b) || bySignals(a, b))[0];
+    if (caution(top)) recommendation = 'Every server in this set has the trust tier Caution. Read the risk flags before you choose one.';
+    else if (top !== strongest) recommendation = `Lean ${top.name} (${top.slug}) first among this set. ${strongest.name} has stronger live/auth/popularity signals, but its trust tier is Caution: read its risk flags. Re-check tools/list yourself; not a SAFE badge.`;
+    else recommendation = `Lean ${top.name} (${top.slug}) first among this set — stronger live/auth/popularity signals in the catalog. Re-check tools/list yourself; not a SAFE badge.`;
   }
 
   return {
@@ -643,16 +708,19 @@ function passesConstraints(server, constraintText) {
   return true;
 }
 
-function buildMcpStack({ goal, constraints, limit, include_generated }) {
+function buildMcpStack({ goal, constraints, limit, include_generated, ...rest }) {
   const g = String(goal || '').trim();
   if (!g) {
     return { view: 'stack', error: 'goal is required', servers: [], gaps: [] };
   }
 
+  const trust = trustFilter(rest);
+  if (trust.error) return { view: 'stack', error: trust.error, servers: [], gaps: [] };
+
   const max = Math.min(Math.max(Number(limit) || 4, 1), MAX_STACK);
   const constraintText = String(constraints || '').toLowerCase();
   const includeGenerated = Boolean(include_generated);
-  const all = getAllMcpServers().filter((s) => passesConstraints(s, constraintText));
+  const all = getAllMcpServers().filter((s) => passesConstraints(s, constraintText) && trust.keep(s));
   const top100Slugs = new Set(getTop100McpServers().map((s) => s.slug));
   const { products, residual } = extractGoalSlots(g);
 
@@ -674,7 +742,7 @@ function buildMcpStack({ goal, constraints, limit, include_generated }) {
     if (!pick) {
       gaps.push({
         product,
-        message: `No ${product} server found in the directory`,
+        message: `No ${product} server found in the directory${trust.filters ? ' that passes the trust filters' : ''}`,
       });
       continue;
     }
@@ -707,12 +775,13 @@ function buildMcpStack({ goal, constraints, limit, include_generated }) {
   }
 
   const gapText = gaps.map((x) => x.message).join('; ');
-  const names = slots.map((s) => `${s.name}←${s.role}`).join(', ') || 'none';
+  const names = slots.map((s) => `${s.name}←${s.role}${s.trust?.tier === 'caution' ? ' (trust tier: Caution)' : ''}`).join(', ') || 'none';
 
   return {
     view: 'stack',
     goal: g,
     constraints: constraints || null,
+    ...(trust.filters ? { trust_filters: trust.filters } : {}),
     servers: slots,
     gaps,
     total_matches: slots.length,
@@ -741,6 +810,7 @@ async function checkMcpServerHealth({ slug }) {
   const probe = buildProbePresentation(server, server.quality || quality);
   const metas = await enrichServersGithubMeta([server], { refresh: true, maxRefresh: 1 });
   const meta = metas[0] || lookupGithubMeta(server.github_url);
+  const trust = trustView.trustDetail(server);
 
   return {
     view: 'health',
@@ -763,6 +833,7 @@ async function checkMcpServerHealth({ slug }) {
     license: meta.license,
     last_commit: meta.last_commit,
     github_url: server.github_url || null,
+    ...(trust ? { trust } : {}),
     probe_url: remote
       ? `${SITE_BASE}/mcp/probe?url=${encodeURIComponent(remote)}`
       : `${SITE_BASE}/mcp/probe`,
@@ -851,6 +922,13 @@ function generateMcpStackExport({ slugs, client, goal }) {
   };
 }
 
+/** For hosts that show only the text. */
+function trustText(trust) {
+  if (!trust) return '';
+  const flags = trust.risk_flags.filter((flag) => flag.level !== 'info').map((flag) => flag.id);
+  return ` Trust tier: ${trust.tier_label}, publisher: ${trust.provenance}${flags.length ? `, risk flags: ${flags.join(', ')}` : ''}. Not a safety promise.`;
+}
+
 function textSummary(data) {
   if (!data || typeof data !== 'object') return String(data ?? '');
   if (data.error && !(data.servers && data.servers.length) && !data.server) {
@@ -861,17 +939,17 @@ function textSummary(data) {
   }
   if (data.server) {
     const s = data.server;
-    return `${s.name} (${s.slug}) — ${s.transport_label || s.transport || 'transport?'}, ${s.tool_count || 0} tools, auth=${s.quality?.auth_gate || '?'}. ${s.page_url || ''}`;
+    return `${s.name} (${s.slug}) — ${s.transport_label || s.transport || 'transport?'}, ${s.tool_count || 0} tools, auth=${s.quality?.auth_gate || '?'}. ${s.page_url || ''}${trustText(s.trust)}`;
   }
   if (data.view === 'compare' || data.compare) {
-    const names = (data.servers || []).map((s) => s.slug).join(', ');
+    const names = (data.servers || []).map((s) => (s.trust ? `${s.slug}: ${s.trust.tier_label}` : s.slug)).join(', ');
     return `Compare [${names}]. ${data.recommendation || ''}`.trim();
   }
   if (data.view === 'config' || data.clients) {
     return `Config for ${data.slug} (${data.selected_client || 'cursor'}). ${data.note || ''}`.trim();
   }
   if (data.view === 'health') {
-    return `Health ${data.slug}: probe=${data.probe_state || data.live_status || '?'} (${data.probe_reason || 'n/a'}), auth=${data.auth_gate || '?'}, tools=${data.tool_count ?? '?'}. ${data.note || ''}`.trim();
+    return `Health ${data.slug}: probe=${data.probe_state || data.live_status || '?'} (${data.probe_reason || 'n/a'}), auth=${data.auth_gate || '?'}, tools=${data.tool_count ?? '?'}. ${data.note || ''}`.trim() + trustText(data.trust);
   }
   if (data.view === 'export') {
     return `Stack export (${data.client}): ${(data.slugs || []).join(', ') || 'empty'}`;
@@ -881,7 +959,7 @@ function textSummary(data) {
   }
   if (Array.isArray(data.servers)) {
     const q = data.query || data.use_case || 'results';
-    const names = data.servers.map((s) => s.slug).slice(0, 8).join(', ');
+    const names = data.servers.map((s) => (s.trust ? `${s.slug} [${s.trust.tier_label}]` : s.slug)).slice(0, 8).join(', ');
     if (data.no_good_match) {
       return `No good match for “${q}”. ${data.message || ''}`.trim();
     }
@@ -943,6 +1021,7 @@ async function callOlderTool(name, args) {
 
 module.exports = {
   TOOL_DEFINITIONS,
+  toolDefinitions,
   handleToolCall,
   searchMcpServers,
   getMcpServer,

@@ -81,7 +81,7 @@ function scoreServerForTopic(topic, server) {
 
 /**
  * @param {string} topicSlug
- * @param {{ limit?: number, minScore?: number, includeGenerated?: boolean }} [opts]
+ * @param {{ limit?: number, minScore?: number, includeGenerated?: boolean, keep?: (server: object) => boolean }} [opts]
  */
 function getServersForTopic(topicSlug, opts = {}) {
   const topic = getMcpTopicBySlug(topicSlug);
@@ -90,12 +90,13 @@ function getServersForTopic(topicSlug, opts = {}) {
   const limit = opts.limit ?? 60;
   const minScore = opts.minScore ?? 18;
   const includeGenerated = Boolean(opts.includeGenerated);
+  const keep = opts.keep || (() => true);
 
   const preferred = [];
   const seen = new Set();
   for (const slug of topic.preferredSlugs || []) {
     const server = findMcpServerBySlug(slug);
-    if (!server || seen.has(server.slug)) continue;
+    if (!server || seen.has(server.slug) || !keep(server)) continue;
     if (!includeGenerated && isGeneratedOrLowQuality(server)) continue;
     seen.add(server.slug);
     preferred.push(server);
@@ -103,7 +104,7 @@ function getServersForTopic(topicSlug, opts = {}) {
 
   const top100Boost = new Set(getTop100McpServers().map((s) => s.slug));
   const ranked = getAllMcpServers()
-    .filter((server) => !seen.has(server.slug))
+    .filter((server) => !seen.has(server.slug) && keep(server))
     .filter((server) => includeGenerated || !isGeneratedOrLowQuality(server))
     .map((server) => ({
       server,

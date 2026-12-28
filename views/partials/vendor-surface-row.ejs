@@ -1,9 +1,10 @@
-<%# One listing. Expects row from vendorPages.js and tierLabels. %>
+<%# One listing. Expects row from vendorPages.js and levelLabels. %>
 <li class="surface-row<%= row.current ? ' is-current' : '' %>">
   <div class="surface-row__head">
     <% if (row.current) { %><strong class="surface-row__name" aria-current="page"><%= row.name %></strong><% } else { %><a class="surface-row__name" href="<%= row.href %>"><%= row.name %></a><% } %>
-    <span class="surface-tier surface-tier--<%= row.tier %>"><%= tierLabels[row.tier] %></span>
-    <% if (row.flagged) { %><span class="surface-tier surface-tier--flagged">Tool definitions flagged</span><% } else if (row.needs_review) { %><span class="surface-tier">Tool definitions need review</span><% } %>
+    <span class="surface-level surface-level--<%= row.evidence_level %>"><%= levelLabels[row.evidence_level] %></span>
+    <% if (row.flagged) { %><span class="surface-level surface-level--flagged">Tool definitions flagged</span><% } else if (row.needs_review) { %><span class="surface-level">Tool definitions need review</span><% } %>
+    <% if (row.caution) { %><a class="surface-level surface-level--flagged" href="/methodology#trust">Caution</a><% } %>
   </div>
   <p class="surface-row__meta">
     <% if (row.current) { %>This page · <% } %><%= row.publisher %> · <%= row.status %><% if (row.checked_on) { %> on <%= row.checked_on %><% } %> · <%= row.tool_count %> tool<%= row.tool_count === 1 ? '' : 's' %>

@@ -1,4 +1,4 @@
-# 0016 — Checking that listed WebMCP sites still have their tools
+# 0019 — Checking that listed WebMCP sites still have their tools
 
 Date: 27 Dec 2026 (Europe/Rome). Status: accepted by the owner (Phase 2 of the runtime discovery plan).
 

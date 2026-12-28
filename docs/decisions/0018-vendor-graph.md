@@ -1,4 +1,4 @@
-# 0015 — One vendor graph for MCP servers and WebMCP sites
+# 0018 — One vendor graph for MCP servers and WebMCP sites
 
 Date: 27 Dec 2026 (Europe/Rome). Status: accepted by the owner (Phase 1 of the runtime discovery plan).
 

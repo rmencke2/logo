@@ -29,7 +29,7 @@
           <% if (vendor[kind].length) { %>
             <% if (total > vendor[kind].length) { %><p class="surfaces__note">The first <%= vendor[kind].length %> of <%= total %>.</p><% } %>
             <ul class="surface-list">
-              <% vendor[kind].forEach(function(row) { %><%- include('partials/vendor-surface-row', { row: row, tierLabels: tierLabels }) %><% }) %>
+              <% vendor[kind].forEach(function(row) { %><%- include('partials/vendor-surface-row', { row: row, levelLabels: levelLabels }) %><% }) %>
             </ul>
           <% } else { %><p class="surfaces__note"><%= none %></p><% } %>
         </section>

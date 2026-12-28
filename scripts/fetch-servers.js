@@ -77,6 +77,8 @@ function toCatalogServer(partial) {
     last_updated: partial.last_updated || new Date().toISOString().slice(0, 10),
     icon: partial.icon,
     smithery_qualified_name: partial.smithery_qualified_name,
+    // Links the listing to its record in the registry mirror (services/mcpRegistry).
+    ...(partial.registry_name ? { registry_name: partial.registry_name } : {}),
     // The daily check calls this address. Manual rows take theirs from the manual file.
     ...catalogEndpoint(partial),
   });

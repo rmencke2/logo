@@ -20,6 +20,7 @@ const {
 const { badgeUrlForSlug, badgeHrefForSlug, badgeMarkdown } = require('./mcpHandshakeBadge');
 const { LIVE_STATUS_LABELS } = require('../scripts/utils/mcp-quality');
 const { LIST_ORDER } = require('./mcpListOrder');
+const { trustSummary, trustAlert, isAvailable: trustAvailable } = require('./mcpTrustView');
 
 const SITE_BASE = 'https://www.influzer.ai';
 const PACKS_PATH = path.join(__dirname, '../data/mcp-allowlist-packs.json');
@@ -123,6 +124,7 @@ function allowlistRow(server) {
   const pageUrl = `${SITE_BASE}/mcp/${encodeURIComponent(server.slug)}`;
   const installApi = `${SITE_BASE}/api/v1/install/${encodeURIComponent(server.slug)}`;
   const badgeUrl = badgeUrlForSlug(server.slug);
+  const trust = trustSummary(server);
 
   return {
     slug: server.slug,
@@ -151,6 +153,7 @@ function allowlistRow(server) {
     badge_url: badgeUrl,
     badge_markdown: badgeMarkdown({ badgeUrl, href: badgeHrefForSlug(server.slug) }),
     cursor_entry: remoteUrl ? { url: remoteUrl } : null,
+    ...(trust ? { trust } : {}),
     safety_badge: null,
   };
 }
@@ -162,7 +165,7 @@ function packSites(packDef) {
     host: site.id,
     name: site.name,
     url: site.open_url,
-    trust_tier: site.tier,
+    evidence_level: site.evidence_level,
     publisher: site.publisher,
     last_check: site.status,
     checked_at: site.checked_on || null,
@@ -220,6 +223,10 @@ function buildAllowlistPack(options = {}) {
     rows.push(row);
   }
 
+  // Also for servers of the pack that a filter left out: someone may already use them.
+  const inPack = packDef ? servers : servers.filter((server) => rows.some((row) => row.slug === server.slug));
+  const trustAlerts = trustAvailable() ? inPack.map(trustAlert).filter(Boolean) : null;
+
   const mcpServers = {};
   for (const row of rows) {
     if (row.cursor_entry && row.config_key) {
@@ -255,6 +262,7 @@ function buildAllowlistPack(options = {}) {
     page_url: `${SITE_BASE}/mcp/allowlist`,
     api_url: `${SITE_BASE}/api/v1/mcp/allowlist`,
     methodology_url: `${SITE_BASE}/methodology`,
+    ...(trustAlerts ? { trust_alerts: trustAlerts } : {}),
     servers: rows,
     browser_sites: packSites(packDef),
     cursor: { mcpServers },
@@ -278,6 +286,8 @@ function formatAllowlistCsv(pack) {
     'page_url',
     'install_api',
     'badge_url',
+    // At the end, so that the other columns keep their place.
+    ...(pack.trust_alerts ? ['trust_tier', 'trust_risk_flags'] : []),
   ];
   const escape = (value) => {
     const text = value == null ? '' : String(value);
@@ -302,6 +312,7 @@ function formatAllowlistCsv(pack) {
         row.page_url,
         row.install_api,
         row.badge_url,
+        ...(pack.trust_alerts ? [row.trust?.tier || '', (row.trust?.risk_flags || []).map((flag) => flag.id).join('|')] : []),
       ]
         .map(escape)
         .join(','),
@@ -312,6 +323,13 @@ function formatAllowlistCsv(pack) {
 
 function formatAllowlistCursorJson(pack) {
   return `${JSON.stringify(pack.cursor || { mcpServers: {} }, null, 2)}\n`;
+}
+
+/** Names and reasons can hold text that a publisher wrote. */
+const mdText = (value) => String(value).replace(/\s+/g, ' ').replace(/[\\`*_[\]<>|]/g, '\\$&');
+
+function alertText(alert) {
+  return [`${alert.tier_label}.`, alert.new_problem && `${alert.new_problem.text.replace(/\.$/, '')}.`, alert.problems.map((flag) => flag.text).join('; ')].filter(Boolean).join(' ');
 }
 
 function formatAllowlistMarkdown(pack) {
@@ -327,6 +345,7 @@ function formatAllowlistMarkdown(pack) {
     `- Servers: ${pack.total}`,
     `- Source: ${pack.page_url}`,
     '',
+    ...(pack.trust_alerts?.length ? ['## Needs a look', '', ...pack.trust_alerts.map((alert) => `- ${mdText(alert.name)}: ${mdText(alertText(alert))}`), ''] : []),
     '| Server | Status | Grade | Tools | Desc score | Remote |',
     '| --- | --- | --- | ---: | ---: | --- |',
   ];
@@ -359,9 +378,10 @@ function allowlistAssetVersion() {
   try {
     const cssPath = path.join(__dirname, '..', 'public/css/mcp-allowlist.css');
     const scoreboardCss = path.join(__dirname, '..', 'public/css/mcp-scoreboard.css');
+    const trustCss = path.join(__dirname, '..', 'public/css/mcp-trust.css');
     return String(
       Math.floor(
-        Math.max(fs.statSync(cssPath).mtimeMs, fs.statSync(scoreboardCss).mtimeMs),
+        Math.max(fs.statSync(cssPath).mtimeMs, fs.statSync(scoreboardCss).mtimeMs, fs.statSync(trustCss).mtimeMs),
       ),
     );
   } catch {
@@ -394,6 +414,7 @@ function registerMcpAllowlistRoutes(app) {
         'Export department or Top 100 MCP allowlists from Influzer handshake facts — Cursor mcpServers JSON, CSV, or Markdown. Live OK and auth-required stay separate. Not a safe-to-install badge.',
       canonicalUrl: `${SITE_BASE}/mcp/allowlist`,
       pack,
+      alertText,
       packFilter: activePack,
       statusFilter: (pack.filters.status || []).join(','),
       hostFilter: pack.filters.host,

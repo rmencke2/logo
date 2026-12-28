@@ -4,7 +4,7 @@
  * Three tools for agents that need to act now: which MCP server or WebMCP site fits a task, what one vendor offers,
  * and a curated pack as a ready config.
  *
- * Ranking: how well the listing fits the request, then trust, then the text score. Payment is not an input.
+ * Ranking: how well the listing fits the request, then evidence level, then the text score. Payment is not an input.
  * Nothing is padded: no match means an empty list. Names of tools and listings come from other people, so they are
  * cut short and stripped, and their descriptions are never passed on.
  */
@@ -15,6 +15,7 @@ const { getVendor, getVendorOfServer, findCapabilities, findVendorsByName, getSu
 const { textRelevance, isGeneratedOrLowQuality } = require('./mcpDiscoveryRelevance');
 const { httpsRemoteUrl, httpsRemoteTemplate, parseStdioFromInstall, configKey, isPublicServerUrl } = require('./mcpInstallSnippets');
 const { loadAllowlistPacks, getAllowlistPackById } = require('./mcpAllowlistService');
+const { trustBrief } = require('./mcpTrustView');
 const { READ_ONLY_ANNOTATIONS, workbenchToolMeta } = require('./mcpDiscoveryApps');
 
 const MAX_BYTES = 4096;
@@ -25,9 +26,11 @@ const MAX_WORDS = 12;
 const RECENT_DAYS = 30;
 const DAY_MS = 86400000;
 const RUNTIMES = ['headless', 'browser', 'any'];
-const TIERS = ['listed', 'live', 'verified'];
+const EVIDENCE_LEVELS = ['listed', 'live', 'verified'];
 const FORMATS = ['raw', 'claude', 'cursor', 'vscode'];
-const NOTE = 'trust_tier says what Influzer checked, not that a tool is safe. Review access before you connect.';
+/** The trust layer (decision 0017) found a problem, such as a known vulnerability. Never set while that layer is off. */
+const CAUTION = 'trust_tier_caution';
+const NOTE = 'evidence_level says what Influzer checked, not that a tool is safe. Review access before you connect.';
 
 // --- What the tools promise ------------------------------------------------------------------------------------
 
@@ -53,7 +56,7 @@ const SURFACE = {
   requires_browser_session: { type: 'boolean' },
   connect: CONNECT,
   tools: { ...listOf(text), description: 'Some known tool names, best matches first' },
-  trust_tier: { type: 'string', enum: TIERS, description: 'verified: recent live check and evidence that the vendor publishes it. live: recent live check. listed: neither.' },
+  evidence_level: { type: 'string', enum: EVIDENCE_LEVELS, description: 'verified: recent live check and evidence that the vendor publishes it. live: recent live check. listed: neither.' },
   official: { type: 'boolean', description: 'True only with evidence that the vendor publishes it' },
   checked_at: nullable,
   risk_flags: listOf(text),
@@ -64,7 +67,7 @@ const DEFINITIONS = [
   {
     name: 'resolve_agent_interface',
     description:
-      'Find how an agent can do a task right now: a remote or local MCP server, or a website with WebMCP tools. Returns connection details, known tool names, trust tier, risk flags and why each was selected. runtime "headless" returns MCP only, "browser" returns WebMCP only. Returns an empty list when nothing fits. Not a safety verdict.',
+      'Find how an agent can do a task right now: a remote or local MCP server, or a website with WebMCP tools. Returns connection details, known tool names, evidence level, risk flags and why each was selected. runtime "headless" returns MCP only, "browser" returns WebMCP only. Returns an empty list when nothing fits. Not a safety verdict.',
     annotations: READ_ONLY_ANNOTATIONS,
     _meta: workbenchToolMeta(),
     inputSchema: {
@@ -73,7 +76,7 @@ const DEFINITIONS = [
         intent: { type: 'string', minLength: 2, maxLength: 200, description: 'The task in a few words, e.g. "flight search" or "create a github issue". Leave out personal details.' },
         domain: { type: 'string', maxLength: 253, description: 'Only this vendor, e.g. "stripe.com"' },
         runtime: { type: 'string', enum: RUNTIMES, default: 'any', description: 'headless: no browser. browser: a page is or can be open. any: both.' },
-        min_trust_tier: { type: 'string', enum: TIERS, default: 'listed' },
+        min_evidence_level: { type: 'string', enum: EVIDENCE_LEVELS, default: 'listed' },
         official_only: { type: 'boolean', default: false },
         allowlist_pack: { type: 'string', maxLength: 60, description: 'Only listings in this Influzer pack, e.g. "sales"' },
         limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT, default: DEFAULT_LIMIT },
@@ -132,9 +135,9 @@ const DEFINITIONS = [
       pack: { type: ['object', 'null'], properties: { id: text, title: text, kind: { type: 'string', enum: ['pack', 'recipe'] }, page_url: text }, required: ['id', 'title', 'kind', 'page_url'], additionalProperties: false },
       client_format: { type: 'string', enum: FORMATS },
       config: { type: ['object', 'null'] },
-      servers: listOf(object({ id: text, trust_tier: { type: 'string', enum: TIERS }, risk_flags: listOf(text), connect: CONNECT }, ['id', 'trust_tier', 'risk_flags'])),
-      browser_sites: listOf(object({ id: text, page_url: text, trust_tier: { type: 'string', enum: TIERS } })),
-      skipped: listOf(object({ id: text, reason: { type: 'string', enum: ['not_listed', 'unreachable', 'no_connection_details', 'needs_setup', 'too_long', 'left_out_after_review'] } })),
+      servers: listOf(object({ id: text, evidence_level: { type: 'string', enum: EVIDENCE_LEVELS }, risk_flags: listOf(text), connect: CONNECT }, ['id', 'evidence_level', 'risk_flags'])),
+      browser_sites: listOf(object({ id: text, page_url: text, evidence_level: { type: 'string', enum: EVIDENCE_LEVELS } })),
+      skipped: listOf(object({ id: text, reason: { type: 'string', enum: ['not_listed', 'unreachable', 'no_connection_details', 'needs_setup', 'too_long', 'left_out_after_review', CAUTION] } })),
       available_packs: listOf(text),
       note: text,
     }),
@@ -182,7 +185,7 @@ function mcpConnect(server) {
   return { connect: { type: 'stdio', command: stdio.command, args: stdio.args }, needsSetup: Boolean(rest) };
 }
 
-function tierOf(live, official) {
+function levelOf(live, official) {
   if (!live) return 'listed';
   return official ? 'verified' : 'live';
 }
@@ -202,6 +205,7 @@ function describeMcp(server) {
   if (needsSetup) flags.push('needs_setup');
   if (!official) flags.push('publisher_not_confirmed');
   if (!live) flags.push('no_recent_live_check');
+  if (trustBrief(server)?.tier === 'caution') flags.push(CAUTION);
   return {
     kind: 'mcp',
     id: server.slug,
@@ -211,7 +215,7 @@ function describeMcp(server) {
     requires_browser_session: false,
     connect,
     tools: toolNames(server.tools),
-    trust_tier: tierOf(live, official),
+    evidence_level: levelOf(live, official),
     official,
     checked_at: server.quality?.probed_at || null,
     risk_flags: flags,
@@ -240,7 +244,7 @@ function describeSite(site) {
     requires_browser_session: true,
     connect: { type: 'webmcp', page_url: site.canonical_url },
     tools: toolNames(site.tools),
-    trust_tier: tierOf(live, official),
+    evidence_level: levelOf(live, official),
     official,
     checked_at: surface.checked_at,
     risk_flags: flags,
@@ -279,7 +283,7 @@ function whySelected(row, fit, wanted) {
   if (fit.level === 4) reasons.push('Your request names it');
   if (fit.tag) reasons.push(`${row.tools.includes(fit.tag.tool) ? `Tool ${fit.tag.tool}` : 'One of its tools'} fits "${wanted.find(({ id }) => id === fit.tag.id).label}"`);
   else if (fit.level < 4) reasons.push('Its name, description or tools match your words');
-  if (row.trust_tier !== 'listed') reasons.push(row.kind === 'mcp' ? `it answered on ${row.checked_at.slice(0, 10)}` : `we saw its tools on ${row.checked_at}`);
+  if (row.evidence_level !== 'listed') reasons.push(row.kind === 'mcp' ? `it answered on ${row.checked_at.slice(0, 10)}` : `we saw its tools on ${row.checked_at}`);
   // The domain by name: a lookalike is "official" too, for its own domain.
   if (row.official) reasons.push(row.kind === 'mcp' ? `${row.vendor} publishes it` : `it is a site of ${row.vendor}`);
   return `${reasons.join('; ')}.`;
@@ -344,7 +348,7 @@ async function rankedMatches({ intent: asked, runtime, pack, vendor }) {
     }
   }
   found.sort((a, b) => b.fit.level - a.fit.level
-    || TIERS.indexOf(b.row.trust_tier) - TIERS.indexOf(a.row.trust_tier)
+    || EVIDENCE_LEVELS.indexOf(b.row.evidence_level) - EVIDENCE_LEVELS.indexOf(a.row.evidence_level)
     || b.fit.score - a.fit.score
     || (a.row.id < b.row.id ? -1 : 1));
   return { found, wanted };
@@ -353,7 +357,7 @@ async function rankedMatches({ intent: asked, runtime, pack, vendor }) {
 const bytes = (value) => Buffer.byteLength(JSON.stringify(value));
 
 async function resolveAgentInterface(args) {
-  const { intent, domain, runtime = 'any', min_trust_tier: minTier = 'listed', official_only: officialOnly = false, limit = DEFAULT_LIMIT } = args;
+  const { intent, domain, runtime = 'any', min_evidence_level: minLevel = 'listed', official_only: officialOnly = false, limit = DEFAULT_LIMIT } = args;
   const start = args.cursor === undefined ? 0 : Number(args.cursor);
   if (!Number.isInteger(start) || start < 0) throw new InputError('cursor is not one of ours');
   const pack = args.allowlist_pack === undefined ? null : getAllowlistPackById(args.allowlist_pack);
@@ -362,12 +366,12 @@ async function resolveAgentInterface(args) {
   const vendor = domain === undefined ? null : getVendor(domain, { all: true });
 
   const { found, wanted } = domain !== undefined && !vendor ? { found: [], wanted: findCapabilities(intent) } : await rankedMatches({ intent, runtime, pack, vendor });
-  const matches = found.filter(({ row }) => TIERS.indexOf(row.trust_tier) >= TIERS.indexOf(minTier) && (!officialOnly || row.official));
+  const matches = found.filter(({ row }) => EVIDENCE_LEVELS.indexOf(row.evidence_level) >= EVIDENCE_LEVELS.indexOf(minLevel) && (!officialOnly || row.official));
 
   let hint = null;
   if (domain !== undefined && !vendor) hint = 'We list nothing for this domain.';
   else if (!matches.length && vendor) hint = 'This vendor is listed, but nothing fits these limits. Try inspect_vendor_surfaces.';
-  else if (!matches.length && found.length) hint = `${found.length} listings fit the task but not min_trust_tier or official_only.`;
+  else if (!matches.length && found.length) hint = `${found.length} listings fit the task but not min_evidence_level or official_only.`;
   else if (!matches.length && pack) hint = 'Nothing in this pack fits. Try without allowlist_pack.';
   else if (!matches.length) hint = 'No match. Try two or three plain words, such as "flight search".';
 
@@ -410,11 +414,14 @@ function findVendor(value) {
 
 function inspectVendorSurfaces({ vendor_or_domain: value }) {
   const { vendor, candidates } = findVendor(value.trim());
-  const order = (a, b) => TIERS.indexOf(b.trust_tier) - TIERS.indexOf(a.trust_tier) || Number(b.official) - Number(a.official) || Number(isUsable(b)) - Number(isUsable(a));
+  const order = (a, b) => EVIDENCE_LEVELS.indexOf(b.evidence_level) - EVIDENCE_LEVELS.indexOf(a.evidence_level) || Number(b.official) - Number(a.official) || Number(isUsable(b)) - Number(isUsable(a));
   const sites = loadWebmcpCatalog().byHost;
   const mcp = (vendor?.mcp || []).map((row) => describeMcp(findMcpServerBySlug(row.slug))).filter(Boolean).sort(order);
   const webmcp = (vendor?.webmcp || []).map((row) => sites.get(row.host)).filter((site) => !isFlagged(site)).map(describeSite).filter(Boolean).sort(order);
-  const best = (rows) => rows.find((row) => isUsable(row) && row.official)?.id || rows.find(isUsable)?.id || null;
+  const best = (rows) => {
+    const good = rows.filter((row) => isUsable(row) && !row.risk_flags.includes(CAUTION));
+    return (good.find((row) => row.official) || good[0])?.id || null;
+  };
 
   let hint = null;
   if (candidates.length) hint = 'Several vendors have this name. Pass one of the candidates.';
@@ -503,6 +510,7 @@ async function getVettedPack({ pack_slug_or_use_case: value, client_format: form
     if (!server) skipped.push({ id: slug, reason: 'not_listed' });
     else if (!row) skipped.push({ id: slug, reason: 'no_connection_details' });
     else if (!isUsable(row)) skipped.push({ id: slug, reason: 'unreachable' });
+    else if (row.risk_flags.includes(CAUTION)) skipped.push({ id: slug, reason: CAUTION });
     else if (row.risk_flags.includes('needs_setup') && format !== 'raw') skipped.push({ id: slug, reason: 'needs_setup' });
     else rows.push(row);
   }
@@ -512,7 +520,7 @@ async function getVettedPack({ pack_slug_or_use_case: value, client_format: form
     if (!site) skipped.push({ id: host, reason: 'not_listed' });
     else if (isFlagged(site)) skipped.push({ id: host, reason: 'left_out_after_review' });
     else if (!isUsable(row)) skipped.push({ id: host, reason: row ? 'unreachable' : 'no_connection_details' });
-    return isUsable(row) && !isFlagged(site) ? { id: row.id, page_url: row.connect.page_url, trust_tier: row.trust_tier } : null;
+    return isUsable(row) && !isFlagged(site) ? { id: row.id, page_url: row.connect.page_url, evidence_level: row.evidence_level } : null;
   }).filter(Boolean);
 
   const build = () => ({
@@ -522,7 +530,7 @@ async function getVettedPack({ pack_slug_or_use_case: value, client_format: form
     },
     client_format: format,
     config: source ? configFor(format, rows) : null,
-    servers: rows.map((row) => ({ id: row.id, trust_tier: row.trust_tier, risk_flags: row.risk_flags, ...(format === 'raw' ? { connect: row.connect } : {}) })),
+    servers: rows.map((row) => ({ id: row.id, evidence_level: row.evidence_level, risk_flags: row.risk_flags, ...(format === 'raw' ? { connect: row.connect } : {}) })),
     browser_sites: sites,
     skipped,
     available_packs: source ? [] : packIds(),
@@ -576,4 +584,4 @@ async function callRouterTool(name, args) {
   }
 }
 
-module.exports = { DEFINITIONS, MAX_BYTES, TIERS, isRouterTool, callRouterTool, describeMcp, describeSite, isFlagged };
+module.exports = { DEFINITIONS, MAX_BYTES, EVIDENCE_LEVELS, CAUTION, isRouterTool, callRouterTool, describeMcp, describeSite, isFlagged };

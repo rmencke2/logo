@@ -43,6 +43,7 @@
     <% } %>
     <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
+    <% if (typeof trust !== 'undefined' && trust) { %><link rel="stylesheet" href="/css/mcp-trust.css?v=<%= assetVersion %>" /><% } %>
   </head>
   <body class="registry-page">
     <%- include('partials/home-header') %>
@@ -314,6 +315,10 @@
               <a class="mcp-btn-outline" href="/recipes/new?server=<%= server.slug %>">Share a recipe using this server</a>
             </p>
           </section>
+
+          <% if (typeof trust !== 'undefined' && trust) { %>
+            <%- include('partials/mcp-trust-panel', { trust: trust }) %>
+          <% } %>
 
           <% if (server.quality) { %>
             <section class="mcp-section mcp-quality-panel">

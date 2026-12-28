@@ -76,6 +76,16 @@
         </ul>
       <% } %>
 
+      <% if (typeof trust !== 'undefined' && trust) { %>
+        <h2 id="trust" style="scroll-margin-top:100px;">Trust tiers</h2>
+        <ul>
+          <% trust.tiers.forEach(function(row) { %><li><strong><%= row.label %></strong> (<code><%= row.key %></code>) — <%= row.meaning %></li><% }); %>
+        </ul>
+        <ul>
+          <% trust.facts.forEach(function(item) { %><li><%= item %></li><% }); %>
+        </ul>
+      <% } %>
+
       <h2>What this does not prove</h2>
       <ul>
         <% page.notProven.forEach(function(item) { %><li><%= item %></li><% }); %>
