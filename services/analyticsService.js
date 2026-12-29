@@ -671,9 +671,11 @@ async function getAnalytics(days = 1) {
   const analytics = {};
 
   // 1. Unique visitors (by IP)
+  // The "+" matters when this is the only count: without it SQLite reads the whole table in the order of its
+  // address index, and every page waits. That froze the site for minutes a day.
   analytics.uniqueVisitors = await new Promise((resolve, reject) => {
     db.db.get(
-      'SELECT COUNT(DISTINCT ip_address) as count FROM page_views WHERE created_at > ?',
+      'SELECT COUNT(DISTINCT +ip_address) as count FROM page_views WHERE created_at > ?',
       [since],
       (err, row) => {
         if (err) reject(err);
@@ -822,7 +824,7 @@ async function getAnalytics(days = 1) {
   // 12. Unique blog visitors (by IP)
   analytics.uniqueBlogVisitors = await new Promise((resolve, reject) => {
     db.db.get(
-      `SELECT COUNT(DISTINCT ip_address) as count
+      `SELECT COUNT(DISTINCT +ip_address) as count
        FROM page_views
        WHERE created_at > ?
          AND (page LIKE '/insights/%' OR page LIKE '/blog/%')`,
