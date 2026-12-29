@@ -163,6 +163,7 @@ function buildVerificationSummary(server, now = new Date()) {
     status: quality.live_status_label || '',
     latency_ms: latency,
     auth: quality.auth_gate_label || '',
+    sign_in: quality.sign_in_value || 'Not known',
     transport: transportBits.join(', '),
     tool_count: toolCount,
     uptime_label: uptime

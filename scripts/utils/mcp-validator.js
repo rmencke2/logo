@@ -204,6 +204,8 @@ async function validateServer(server, opts = {}) {
     if (live.status === 'ok' || live.status === 'ok_empty') {
       applyTools(draft, live.tools);
       result.endpointStatus = 'ok';
+      // An empty list does not replace the stored tools, so they are not from this check.
+      if (!live.tools?.length && beforeTools.length) result.status = 'ok_empty_kept';
     } else if (live.status === 'auth_required') {
       result.endpointStatus = 'auth_required';
       if (registryFallback && canUseSmitheryRegistry(server)) {

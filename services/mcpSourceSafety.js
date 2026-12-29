@@ -7,6 +7,8 @@
  * published quietly.
  */
 
+const { oddToolNames } = require('./mcpToolText');
+
 const ZERO_WIDTH_RE = /[\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/;
 const HTML_COMMENT_RE = /<!--[\s\S]*?-->/;
 const DATA_URI_RE = /data:(?:text|application)\//i;
@@ -105,12 +107,29 @@ function scanTools(tools) {
   return findings;
 }
 
+/** Not a safety problem: the list was probably pasted in a form that we could not split. */
+function scanToolNames(tools) {
+  const odd = oddToolNames(tools);
+  const findings = [];
+  if (odd.length) {
+    pushFinding(findings, {
+      id: 'tool-name-format',
+      severity: 'medium',
+      title: `${odd.length} tool name${odd.length === 1 ? '' : 's'} may be several names, or a name with its description`,
+      field: 'tools',
+      excerpt: odd[0],
+    });
+  }
+  return findings;
+}
+
 function scanListingText({ description, setupInstructions, additionalNotes, tools } = {}) {
   const findings = [
     ...scanText(description, 'description'),
     ...scanText(setupInstructions, 'setupInstructions'),
     ...scanText(additionalNotes, 'additionalNotes'),
     ...scanTools(tools),
+    ...scanToolNames(tools),
   ];
   const highCount = findings.filter((f) => f.severity === 'high').length;
   const mediumCount = findings.filter((f) => f.severity === 'medium').length;
