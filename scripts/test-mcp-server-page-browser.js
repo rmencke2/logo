@@ -15,6 +15,11 @@ process.env.DB_PATH = path.join(os.tmpdir(), `server-page-browser-${process.pid}
 
 const express = require('express');
 const puppeteer = require('puppeteer-core');
+// The scanner only knows where Chrome is on Linux. It reads this setting when it loads.
+const MAC_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const chosenChrome = process.env.WEBMCP_CHROME_PATH || process.env.CHROME_PATH
+  || (fs.existsSync(MAC_CHROME) ? MAC_CHROME : '');
+if (chosenChrome) process.env.WEBMCP_CHROME_PATH = chosenChrome;
 const { CHROME_PATH } = require('../services/webmcp/scanner');
 const { getAllMcpServers } = require('../services/mcpDirectoryService');
 const { initializeStaticService } = require('../services/staticService');
