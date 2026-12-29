@@ -845,3 +845,21 @@ tasks:
     notes: >
       29 Dec 2026: approved by the owner. A review by a separate agent found mistakes in five lists, corrected after checking
       the sources; the corrections were not reviewed again. Rollback: revert the commit.
+
+  - id: MCP-TOOL-LIST-REPAIR-SERVER
+    title: Correct the tool lists of 41 listings that exist only on the server
+    depends_on: [MCP-TOOL-LIST-REPAIR]
+    owner: lead
+    status: review
+    acceptance:
+      - Every name comes from the source of the listing, and a listing without such a source shows no tools
+      - A deploy changes only the tools (and the check label about them), only once, and never over a newer edit
+    evidence:
+      - docs/server-page/tool-list-repair-server-only.md
+      - scripts/test-mcp-manual-preserve.js
+    blockers: []
+    notes: >
+      29 Dec 2026: approved by the owner, to be applied by the next deploy. A separate agent reviewed the lists and found
+      five listings wrongly without tools, missing Transformer tools and broken descriptions; corrected from the sources,
+      not reviewed again. Rollback: revert the commit, which stops further repairs. Lists already put in stay on the
+      server and have to be edited there; the stored names are in data/mcp-tool-repairs.json.

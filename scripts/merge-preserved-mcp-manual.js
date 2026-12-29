@@ -14,9 +14,11 @@ const path = require('path');
 
 const { loadBlockedSlugs } = require('./utils/mcp-listing-blocklist');
 const { mergeEdits } = require('./utils/mcp-listing-edits');
+const { repairTools } = require('./utils/mcp-tool-repairs');
 
 const ROOT = path.join(__dirname, '..');
 const MANUAL_PATH = path.join(ROOT, 'data', 'mcp-servers-manual.json');
+const REPAIRS_PATH = path.join(ROOT, 'data', 'mcp-tool-repairs.json');
 const preservedPath = process.argv[2];
 const blocked = loadBlockedSlugs();
 
@@ -43,6 +45,9 @@ const slugsKept = [];
 const restoredRows = [];
 const addressesKept = [];
 const editsKept = [];
+const repairs = fs.existsSync(REPAIRS_PATH) ? JSON.parse(fs.readFileSync(REPAIRS_PATH, 'utf8')) : {};
+const toolsRepaired = [];
+const toolsLeft = [];
 let changed = false;
 const addressOf = (row) => String(row.mcp_endpoint || row.deployment_url || '').trim().replace(/\/+$/, '').toLowerCase();
 
@@ -85,6 +90,9 @@ for (const server of preserved.servers) {
     continue;
   }
   if (!committedSlugs.has(server.slug)) {
+    const repair = repairTools(server, repairs);
+    if (repair === 'repaired') toolsRepaired.push(server.slug);
+    if (repair === 'changed') toolsLeft.push(server.slug);
     restoredRows.push(server);
     committedSlugs.add(server.slug);
     restored.push(server.slug);
@@ -136,6 +144,12 @@ if (changed || editsKept.length || restored.length || ownersKept.length || slugs
   fs.writeFileSync(MANUAL_PATH, `${JSON.stringify(committed, null, 2)}\n`, 'utf8');
   if (restored.length) {
     console.log(`Restored ${restored.length} local-only MCP manual listing(s): ${restored.join(', ')}`);
+  }
+  if (toolsRepaired.length) {
+    console.log(`Repaired the tool list of ${toolsRepaired.length} listing(s): ${toolsRepaired.join(', ')}`);
+  }
+  if (toolsLeft.length) {
+    console.log(`Left the tool list of ${toolsLeft.length} listing(s), it was changed since it was read: ${toolsLeft.join(', ')}`);
   }
   if (slugsKept.length) {
     console.log(`Kept old addresses for ${slugsKept.length} listing(s): ${slugsKept.join(', ')}`);

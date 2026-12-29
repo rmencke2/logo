@@ -245,7 +245,7 @@ function testDeploy() {
   const deploy = fs.mkdtempSync(path.join(tmp, 'deploy-'));
   fs.mkdirSync(path.join(deploy, 'scripts', 'utils'), { recursive: true });
   fs.mkdirSync(path.join(deploy, 'data'));
-  for (const file of ['merge-preserved-mcp-manual.js', 'utils/mcp-listing-blocklist.js', 'utils/mcp-listing-edits.js']) {
+  for (const file of ['merge-preserved-mcp-manual.js', 'utils/mcp-listing-blocklist.js', 'utils/mcp-listing-edits.js', 'utils/mcp-tool-repairs.js']) {
     fs.copyFileSync(path.join(root, 'scripts', file), path.join(deploy, 'scripts', file));
   }
   const run = (inGit, onServer) => {
