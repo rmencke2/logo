@@ -6,7 +6,7 @@ The checks run every night by themselves (`scripts/run-mcp-nightly.sh`, see the 
 
 ## Why not at once
 
-- A server on the web needs 14 days with a good answer for "Production verified" and 30 for "Business ready". Most listings have been checked daily since 26 Dec 2026, so most can reach the first from **9 Jan 2027** and the second from **25 Jan**. A missed day moves that. Listings that were checked earlier can be faster. A package without a hosted server can reach "Production verified" at once, but never "Business ready".
+- A server on the web needs 14 days with a good answer for "Production verified" and 30 for "Business ready". Most listings have been checked daily since 26 Dec 2026, so most can reach the first from **9 Jan 2027** and the second from **25 Jan**. A missed day moves that. Listings that were checked earlier can be faster. A package without a hosted server can reach "Community active" at most, because nobody has seen it at work.
 - With what we know on 28 Dec, 86 of the Top 100 would say "Unverified". Most of them lack GitHub data, which we have hardly read yet. Readers would take that for bad servers.
 
 ## 1. The nightly checks (visitors see no difference)
