@@ -8,6 +8,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { mergeManualInto, clearMcpCache } = require('../services/mcpDirectoryService');
 
+const { oddToolNames } = require('../services/mcpToolText');
+
 const ROOT = path.join(__dirname, '..');
 
 function testMergeKeepsApprovedSlug() {
@@ -158,7 +160,58 @@ function testPreserveSkipsBlocklistedSlug() {
   }
 }
 
+function testToolRepairs() {
+  const committedPath = path.join(ROOT, 'data', 'mcp-servers-manual.json');
+  const backup = fs.readFileSync(committedPath, 'utf8');
+  const repairs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mcp-tool-repairs.json'), 'utf8'));
+  const inGit = new Set(JSON.parse(backup).servers.map((server) => server.slug));
+  const names = (tools) => tools.map((tool) => tool.name);
+  for (const [slug, { from, tools }] of Object.entries(repairs)) {
+    assert.ok(!inGit.has(slug), `${slug}: a listing in git is repaired in git`);
+    assert.ok(from.length, `${slug}: says which tools it replaces`);
+    assert.deepStrictEqual(oddToolNames(tools), [], `${slug}: every tool has a plain name`);
+    assert.strictEqual(new Set(names(tools)).size, tools.length, `${slug}: no tool twice`);
+    assert.ok(tools.every((tool) => tool.description), `${slug}: every tool has a description`);
+  }
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-manual-repair-'));
+  const preservedPath = path.join(tmp, 'mcp-servers-manual.json');
+  const deploy = (servers) => {
+    fs.writeFileSync(committedPath, backup);
+    fs.writeFileSync(preservedPath, JSON.stringify({ servers }));
+    const result = spawnSync('node', [path.join(ROOT, 'scripts/merge-preserved-mcp-manual.js'), preservedPath], { encoding: 'utf8' });
+    assert.strictEqual(result.status, 0, result.stderr || result.stdout);
+    const after = JSON.parse(fs.readFileSync(committedPath, 'utf8')).servers;
+    return { out: result.stdout, rows: servers.map((server) => after.find((row) => row.slug === server.slug)) };
+  };
+  try {
+    const stored = Object.entries(repairs).map(([slug, { from }]) => ({
+      slug, name: slug, description: 'Stays', tools: from.map((name) => ({ name })), listing_check: { label: 'x' },
+    }));
+    const first = deploy(stored);
+    first.rows.forEach((row) => {
+      assert.deepStrictEqual(row.tools, repairs[row.slug].tools, `${row.slug}: repaired`);
+      assert.strictEqual(row.description, 'Stays');
+      assert.ok(!row.listing_check, `${row.slug}: the old check was about other tools`);
+    });
+    assert.match(first.out, new RegExp(`Repaired the tool list of ${stored.length} listing`));
+
+    const second = deploy(first.rows);
+    assert.deepStrictEqual(second.rows, first.rows, 'a second deploy changes nothing');
+    assert.doesNotMatch(second.out, /Repaired/);
+
+    const own = { ...stored[0], tools: [{ name: 'typed_by_the_owner', description: 'New' }] };
+    const third = deploy([own]);
+    assert.deepStrictEqual(third.rows, [own], 'tools that were changed since stay');
+    assert.match(third.out, /Left the tool list of 1 listing/);
+  } finally {
+    fs.writeFileSync(committedPath, backup);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 testMergeKeepsApprovedSlug();
+testToolRepairs();
 testPreserveScriptRestoresLocalOnly();
 testPreserveKeepsOwnerOnExistingSlug();
 testPreserveSkipsBlocklistedSlug();

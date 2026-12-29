@@ -12,11 +12,11 @@ process.env.DB_PATH = path.join(os.tmpdir(), `server-page-${process.pid}-${Date.
 const express = require('express');
 const { parseToolLines, isPlainToolName, oddToolNames, toolsToText, toolsFromForm } = require('../services/mcpToolText');
 const { validateSubmission } = require('../services/mcpSubmissionService');
-const { parseToolsFromText, updateCatalogServer } = require('../services/mcpCatalogAdminService');
+const { parseToolsFromText, updateCatalogServer, catalogServerToEditPayload, validateManualServer } = require('../services/mcpCatalogAdminService');
 const { scanListingText } = require('../services/mcpSourceSafety');
 const { computeQualitySignals, qualityRankBoost } = require('./utils/mcp-quality');
 const { validateServer } = require('./utils/mcp-validator');
-const { getAllMcpServers } = require('../services/mcpDirectoryService');
+const { getAllMcpServers, findMcpServerBySlug } = require('../services/mcpDirectoryService');
 const { getSurface } = require('../services/vendorGraphService');
 const { initializeStaticService } = require('../services/staticService');
 const recipes = require('../services/mcpRecipeService');
@@ -92,6 +92,27 @@ function testEdits() {
   }
   assert.match(fs.readFileSync(path.join(__dirname, '../public/admin.html'), 'utf8'), /src="\/js\/mcp-tool-text\.js"/);
   assert.match(fs.readFileSync(path.join(__dirname, '../views/mcp-edit-listing.ejs'), 'utf8'), /mcp-tool-text\.js[^]*mcp-edit-listing\.js/);
+}
+
+/** The repair of 29 Dec 2026, docs/server-page/tool-list-repair.md */
+function testStoredLists() {
+  const { servers } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/mcp-servers-manual.json'), 'utf8'));
+  for (const server of servers) {
+    assert.deepEqual(oddToolNames(server.tools), [], `${server.slug}: every tool has a plain name`);
+    assert.equal(new Set(names(server.tools || [])).size, (server.tools || []).length, `${server.slug}: no tool twice`);
+  }
+  const shown = findMcpServerBySlug('reactive-resume');
+  assert.equal(shown.tools.length, 44);
+  assert.equal(shown.quality.tools_source, 'catalog', 'read from the docs, not from the server');
+
+  // No source names these tools. The listing stays open for other edits, and a listing with tools cannot lose them all.
+  const without = findMcpServerBySlug('arvow');
+  assert.deepEqual(without.tools, []);
+  assert.equal(catalogServerToEditPayload(without).toolsOptional, true);
+  const row = (server) => ({ name: server.name, slug: server.slug, description: server.description, category: server.category, tools: [] });
+  validateManualServer(row(without), without);
+  assert.throws(() => validateManualServer(row(shown), shown), /At least one tool/);
+  assert.throws(() => validateManualServer(row(without)), /At least one tool/);
 }
 
 function testLaterProbe() {
@@ -190,6 +211,7 @@ async function testPage() {
   testToolSource();
   await testEmptyAnswer();
   testLaterProbe();
+  testStoredLists();
   await testPage();
   fs.rmSync(process.env.DB_PATH, { force: true });
   console.log('MCP server page tests passed');
