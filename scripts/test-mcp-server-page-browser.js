@@ -105,7 +105,7 @@ async function main() {
       document.addEventListener('click', (event) => { if (event.target.closest('a')) event.preventDefault(); });
       for (const el of document.querySelectorAll('[data-track]')) el.click();
       document.querySelector('h1').click();
-      delete window.gtag;
+      window.gtag = undefined; // delete does nothing: the tag is declared as a function
       document.querySelector('[data-track="claim_click"]').click(); // a blocked tag must not break the page
       return { seen, marked: document.querySelectorAll('[data-track]').length };
     });
