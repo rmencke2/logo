@@ -802,6 +802,7 @@ tasks:
       - docs/decisions/0024-webmcp-compat-checker.md
     blockers: []
     notes: >
-      Not deployed. Chrome was tested only in single-process mode, inside the development sandbox.
-      The CI workflow, which uses normal mode, has not run yet. An independent agent review found ten
+      Not deployed. CI passed on pull request 356 on 29 Dec 2026, including the browser tests with Chrome
+      in normal mode and its sandbox on. Not tested: blocking of private addresses against live DNS
+      rebinding or WebSocket traffic. An independent agent review found ten
       defects; all are fixed, most with a regression test. No human has reviewed the code.
