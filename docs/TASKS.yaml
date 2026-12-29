@@ -793,3 +793,18 @@ tasks:
       Fixed in b43cd716 and 4b6110a9. The security reviewer checked those fixes and found 7 more points, fixed after that
       with tests. The last fixes were not reviewed again. The commands of scripts/verify-native.sh: 77 of 77 passed.
       Not tried: real Turnstile, and Google Chrome itself (a substitute headless browser was used).
+
+  - id: DAILY-EMAIL-FREEZE
+    title: The daily analytics email no longer reads all page views
+    depends_on: [READY-AFTER-RESTART]
+    owner: lead
+    status: review
+    acceptance:
+      - Every page view query of the email and the admin traffic numbers reads only its own period
+      - The visitor counts are the same as before
+    evidence:
+      - scripts/test-analytics-queries.js
+    blockers: []
+    notes: >
+      Seen live on 29 Dec 2026: no answer from 08:00 UTC until the watchdog restarted the app two minutes later.
+      The email of the day after the deploy shows whether it is over. Rollback: revert the commit.

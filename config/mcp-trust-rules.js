@@ -11,7 +11,7 @@
 const DAY = 24 * 60 * 60 * 1000;
 
 module.exports = {
-  version: 6,
+  version: 7,
 
   thresholds: {
     uptimeWindowDays: 30,
@@ -46,7 +46,7 @@ module.exports = {
     {
       id: 'production_verified',
       label: 'Production verified',
-      needs: ['known_publisher', 'available', { uptime: 0.95, days: 14, within: 30 }, 'packages_clean'],
+      needs: ['known_publisher', 'hosted', 'available', { uptime: 0.95, days: 14, within: 30 }, 'packages_clean'],
     },
     { id: 'community_active', label: 'Community active', needs: ['known_publisher', 'available', 'active'] },
   ],

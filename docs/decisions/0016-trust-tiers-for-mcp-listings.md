@@ -39,7 +39,7 @@ Changed on 28 Dec 2026, by the owner's decision: a hosted server must have worke
 
 `business_ready` also needs 30 days in the registry, unless a person put the vendor in the rules.
 
-Since 28 Dec 2026, by the owner's decision, `business_ready` also needs a hosted server. A package on its own has no days on which it worked, so it could skip the longest wait. It can still be `production_verified`.
+By the owner's decision, `business_ready` (since 28 Dec 2026) and `production_verified` (since 29 Dec) also need a hosted server. A package on its own has no days on which it worked, so it skipped the wait: on 29 Dec, 1,426 of the 1,427 `production_verified` listings on the server were such packages, and each run added more. A package can be `community_active`. Its page still says what was checked.
 
 ## Connections
 
