@@ -140,4 +140,4 @@ async function startPublicProxy({ resolve = publicResolver(), ports = PORTS } = 
   };
 }
 
-module.exports = { publicResolver, startPublicProxy };
+module.exports = { publicResolver, startPublicProxy, isPublic };

@@ -68,6 +68,9 @@ app.use(startupGate.middleware);
     // 2. Analytics service (page views, service tracking) - must be early for tracking
     await initializeAnalyticsService(app);
 
+    // The A/B test of the submit pages. Off by default. Before the pages it can replace.
+    require('./services/submitFlow/routes').registerSubmitFlow(app);
+
     // 3. Static file service (HTML pages, static assets)
     initializeStaticService(app);
 

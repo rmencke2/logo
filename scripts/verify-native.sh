@@ -169,5 +169,7 @@ node scripts/test-vendor-pages.js
 node scripts/test-mcp-recipes.js
 node scripts/test-mcp-allowlist.js
 node scripts/test-install-packages.js
+node scripts/test-submit-flow.js
+node scripts/test-submit-flow-pages.js
 
 echo "verify-native ok"

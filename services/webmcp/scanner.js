@@ -43,6 +43,8 @@ function resolveChromePath() {
 const CHROME_PATH = resolveChromePath();
 const MAX_PAGES = Number(process.env.WEBMCP_SCAN_MAX_PAGES || 6);
 const PAGE_TIMEOUT_MS = Number(process.env.WEBMCP_SCAN_PAGE_TIMEOUT_MS || 25000);
+/** A stranger's site must not hold the only Chrome slot for long. No new page is opened after this. */
+const GUARDED_SCAN_MS = 60000;
 const SETTLE_MS = Number(process.env.WEBMCP_SCAN_SETTLE_MS || 1800);
 
 function inferKind(name, description) {
@@ -58,10 +60,21 @@ function captureBootstrap() {
   return buildCaptureBootstrap();
 }
 
-async function launchBrowser(pin) {
+/**
+ * @param {{ host: string, address: string }} pin
+ * @param {{ proxyPort: number }} [guard] for sites that strangers submit: every connection goes through our
+ *   public-only proxy, and Chrome keeps its sandbox.
+ */
+async function launchBrowser(pin, guard) {
   const args = [
-    '--no-sandbox',
-    '--disable-setuid-sandbox',
+    ...(guard ? [
+      `--proxy-server=http://127.0.0.1:${guard.proxyPort}`,
+      '--proxy-bypass-list=<-loopback>', // by default Chrome would reach localhost without the proxy
+      '--disable-quic',
+      '--webrtc-ip-handling-policy=disable_non_proxied_udp',
+      '--disable-background-networking',
+      '--disable-component-update',
+    ] : ['--no-sandbox', '--disable-setuid-sandbox']),
     '--disable-dev-shm-usage',
     '--disable-gpu',
     '--no-first-run',
@@ -69,7 +82,7 @@ async function launchBrowser(pin) {
   ];
   // Pin the submitted host to the address that passed the SSRF check so a
   // later DNS answer cannot move that host onto a private or metadata IP.
-  if (pin?.host && pin?.address && !/[\s,]/u.test(pin.host) && !/[\s,]/u.test(pin.address)) {
+  if (!guard && pin?.host && pin?.address && !/[\s,]/u.test(pin.host) && !/[\s,]/u.test(pin.address)) {
     const target = pin.address.includes(':') ? `[${pin.address}]` : pin.address;
     args.push(`--host-resolver-rules=MAP ${pin.host} ${target}`);
   }
@@ -291,8 +304,10 @@ function prioritizePaths(paths) {
  * @param {object} opts
  * @param {string} opts.url
  * @param {(patch: object) => void} [opts.onProgress]
+ * @param {{ proxyPort: number, allowRequest: (request: object) => boolean }} [opts.guard] see launchBrowser
+ * @param {number} [opts.maxPages]
  */
-async function scanWebsite({ url, onProgress = () => {} } = {}) {
+async function scanWebsite({ url, onProgress = () => {}, guard, maxPages = MAX_PAGES } = {}) {
   const started = Date.now();
   const safe = await assertSafePublicUrl(url);
   const toolsByKey = new Map();
@@ -309,19 +324,19 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
     message: 'Launching scanner…',
     elapsed_ms: 0,
     pages_scanned: 0,
-    pages_total: MAX_PAGES,
+    pages_total: maxPages,
     tools_detected: 0,
     crashes: 0,
   });
 
   try {
     const pinHost = new URL(safe.href).hostname;
-    browser = await launchBrowser({ host: pinHost, address: safe.address });
+    browser = await launchBrowser({ host: pinHost, address: safe.address }, guard);
     const page = await browser.newPage();
     await page.setRequestInterception(true);
     page.on('request', async (request) => {
       try {
-        if (await isUnsafeFetchTarget(request.url())) {
+        if ((guard && !guard.allowRequest(request)) || await isUnsafeFetchTarget(request.url())) {
           await request.abort('blockedbyclient');
           return;
         }
@@ -354,7 +369,7 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
     const queue = prioritizePaths(seed);
     const seen = new Set();
 
-    while (queue.length && pages.length < MAX_PAGES) {
+    while (queue.length && pages.length < maxPages && !(guard && Date.now() - started > GUARDED_SCAN_MS)) {
       const pagePath = queue.shift();
       if (seen.has(pagePath)) continue;
       seen.add(pagePath);
@@ -363,11 +378,11 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
       onProgress({
         status: 'running',
         phase: 'scanning',
-        message: `Reading page ${pages.length + 1} of ${MAX_PAGES}…`,
+        message: `Reading page ${pages.length + 1} of ${maxPages}…`,
         current_url: target,
         elapsed_ms: Date.now() - started,
         pages_scanned: pages.length,
-        pages_total: MAX_PAGES,
+        pages_total: maxPages,
         tools_detected: toolsByKey.size,
         crashes,
       });
@@ -421,7 +436,7 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
 
         for (const href of pageResult.anchors || []) {
           const p = normalizePagePath(href, safe.origin);
-          if (p && !seen.has(p) && queue.length + seen.size < MAX_PAGES * 3) {
+          if (p && !seen.has(p) && queue.length + seen.size < maxPages * 3) {
             if (/webmcp|theme|demo|tool|agent|mcp/i.test(p)) queue.unshift(p);
             else queue.push(p);
           }
@@ -466,11 +481,11 @@ async function scanWebsite({ url, onProgress = () => {} } = {}) {
       onProgress({
         status: 'running',
         phase: 'scanning',
-        message: `Scanned ${pages.length} / ${MAX_PAGES} pages`,
+        message: `Scanned ${pages.length} / ${maxPages} pages`,
         current_url: target,
         elapsed_ms: Date.now() - started,
         pages_scanned: pages.length,
-        pages_total: MAX_PAGES,
+        pages_total: maxPages,
         tools_detected: toolsByKey.size,
         crashes,
       });

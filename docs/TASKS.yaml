@@ -768,3 +768,25 @@ tasks:
     blockers: []
     notes: >
       Not measured on the live server. Rollback: revert the commit.
+
+  - id: SUBMIT-FLOW-TEST
+    title: A new submit flow for servers and websites, tested 50/50 against the current pages
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Every kind of input in docs/submit-flow/PROMPT.md can be submitted, also when its check fails
+      - Private addresses are never contacted, also after a redirect or a name lookup
+      - A test key is not stored, logged or returned
+      - The current pages are unchanged, and are what everyone gets while the test is off
+      - The version a visitor gets stays the same, and the split is close to 50/50
+    evidence:
+      - scripts/test-submit-flow.js
+      - scripts/test-submit-flow-pages.js
+      - docs/submit-flow/built/
+      - docs/decisions/0024-submit-flow-test.md
+    blockers:
+      - The owner approves the texts in docs/submit-flow/POLICY_DRAFT.md
+      - A website scan works on the live server with Chrome's sandbox
+    notes: >
+      Off by default. Rollback: switch it off on /admin/submit-test, or revert the commit.

@@ -440,4 +440,5 @@ async function initializeBlogFeedbackService(app) {
 
 module.exports = {
   initializeBlogFeedbackService,
+  verifyTurnstileToken,
 };

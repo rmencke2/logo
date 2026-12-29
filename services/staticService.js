@@ -1502,6 +1502,7 @@ ${itemsXml}
       server,
       installSnippets: buildInstallSnippets(server),
       trust: trustView.trustDetail(server),
+      listingLabel: require('./submitFlow/labels').publicLabel(server.listing_check),
       statusBadgeSvg: listingStatusSvg(server),
       iconEmoji: getMcpIconEmoji(server.icon),
       transportLabel: transportLabel(server.transport),
