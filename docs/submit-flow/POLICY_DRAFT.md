@@ -1,6 +1,6 @@
-# Draft texts for the submit test
+# Policy texts for the submit test
 
-Status: **not published**. The test cannot be switched on until the owner approves these texts and they are on the site. `/admin/submit-test` checks for `submit_ab` in both pages. This is a draft by an engineer, not legal advice.
+Status: approved by the owner on 29 Dec 2026 and added to `views/cookie.ejs` and `views/privacy.ejs`. They are public after the next deploy. `/admin/submit-test` checks for `submit_ab` in both pages. Written by an engineer, not legal advice.
 
 ## Does the test need consent?
 

@@ -14,7 +14,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Submit flow test
 
-29 Dec 2026: built on `feat/submit-flow-ab` (`SUBMIT-FLOW-TEST`, `docs/decisions/0024-submit-flow-test.md`), not merged or deployed. The test is off. Next, each after the owner's approval: publish the policy texts, deploy, try a website scan on the server, switch it on at `/admin/submit-test`, then look every week for at least six weeks.
+29 Dec 2026: built on `feat/submit-flow-ab` (`SUBMIT-FLOW-TEST`, `docs/decisions/0024-submit-flow-test.md`), not merged or deployed. The test is off. The owner approved the policy texts and they are on the branch. Next, each after the owner's approval: merge and deploy (this also publishes the texts), try a website scan on the server, switch it on at `/admin/submit-test`, then look every week for at least six weeks.
 
 ## Current branch
 
