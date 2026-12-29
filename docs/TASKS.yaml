@@ -769,6 +769,21 @@ tasks:
     notes: >
       Not measured on the live server. Rollback: revert the commit.
 
+  - id: DAILY-EMAIL-FREEZE
+    title: The daily analytics email no longer reads all page views
+    depends_on: [READY-AFTER-RESTART]
+    owner: lead
+    status: review
+    acceptance:
+      - Every page view query of the email and the admin traffic numbers reads only its own period
+      - The visitor counts are the same as before
+    evidence:
+      - scripts/test-analytics-queries.js
+    blockers: []
+    notes: >
+      Seen live on 29 Dec 2026: no answer from 08:00 UTC until the watchdog restarted the app two minutes later.
+      The email of the day after the deploy shows whether it is over. Rollback: revert the commit.
+
   - id: WEBMCP-COMPAT-CHECKER
     title: Check whether a site's WebMCP tools register in Chrome 162
     depends_on: []
@@ -789,4 +804,4 @@ tasks:
     notes: >
       Not deployed. Chrome was tested only in single-process mode, inside the development sandbox.
       The CI workflow, which uses normal mode, has not run yet. An independent agent review found ten
-      defects; all are fixed with regression tests. No human has reviewed the code.
+      defects; all are fixed, most with a regression test. No human has reviewed the code.
