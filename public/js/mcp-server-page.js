@@ -1,7 +1,28 @@
 /**
- * MCP server detail — copy install / endpoint to clipboard.
+ * MCP server detail — copy install / endpoint to clipboard, and count the clicks that matter.
  */
 (function () {
+  /**
+   * One Google Analytics event per click, such as listing_connect_copy. `layout` tells the old page from a new one.
+   * Without the tag (blocked, or not loaded yet) nothing is counted and the page works the same.
+   */
+  function track(event) {
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    const el = event.target.closest('[data-track]');
+    if (!el || typeof window.gtag !== 'function') return;
+    const from = el.closest('[data-track-from]');
+    const page = el.closest('[data-listing]');
+    try {
+      window.gtag('event', 'listing_' + el.getAttribute('data-track'), {
+        listing: page ? page.getAttribute('data-listing') : '',
+        from: from ? from.getAttribute('data-track-from') : '',
+        layout: '1',
+      });
+    } catch (_) { /* counting must never stop a click */ }
+  }
+  document.addEventListener('click', track);
+  document.addEventListener('auxclick', track);
+
   function flashCopied(btn) {
     const original = btn.getAttribute('data-label') || btn.textContent;
     btn.setAttribute('data-label', original);

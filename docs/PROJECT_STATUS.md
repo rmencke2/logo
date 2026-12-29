@@ -12,6 +12,14 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 28 Dec 2026: the Official MCP Registry mirror (`MCP-REGISTRY-SYNC`, `docs/decisions/0015-mirror-the-official-mcp-registry.md`), the trust checks (`MCP-TRUST-CHECKS`, `docs/decisions/0016-trust-tiers-for-mcp-listings.md`) and their display (`MCP-TRUST-DISPLAY`, `docs/decisions/0017-show-trust-tiers.md`) are merged (pull request 336, `6509832`) and deployed. The site looks the same, because `MCP_TRUST_LAYER` and `MCP_STRICT_OFFICIAL` are off. On the server the registry copy is complete (112,249 servers, 0 failed) and the first checks ran. The tiers now need 14 and 30 days of checks (pull request 340, deployed). The first full run made 4,900 checks with 0 faults: 42 `business_ready`, 367 `production_verified`, 8,400 `community_active`, 4,751 `unverified`, 2,080 `caution`. A nightly job for both is deployed (pull request 346) and first runs on 29 December. `scripts/mcp-trust.sh` (pull request 347) turns the tiers on and off, and relies on that job (`docs/MCP_TRUST_ROLLOUT.md`). The first night ended without problems. A package without a hosted server can be `community_active` at most (pull request 348 for `business_ready`; `fix/production-verified-hosted` for `production_verified`, waits for review). Next, after the owner's approval: deploy that, and look at the numbers around 7 January 2027 before turning on both flags.
 
+## Submit flow test
+
+29 Dec 2026: built on `feat/submit-flow-ab` (`SUBMIT-FLOW-TEST`, `docs/decisions/0024-submit-flow-test.md`), not merged or deployed. The test is off. The owner approved the policy texts and they are on the branch. Next, each after the owner's approval: merge and deploy (this also publishes the texts), try a website scan on the server, switch it on at `/admin/submit-test`, then look every week for at least six weeks.
+
+## Server page
+
+29 Dec 2026: part 1 (`SERVER-PAGE-BUGS`) is built on `fix/server-page-bugs`, not merged or deployed. It fixes five bugs and adds click counting. Next, each after the owner's approval: merge and deploy, repair the stored tool lists of 30 listings, then part 2 (the new layout) after at least 7 days of counts.
+
 ## Current branch
 
 - Branch: `cursor/intelligence-experiment-aee2`

@@ -728,7 +728,7 @@
       <div class="section">
         <h2>MCP Server Submissions</h2>
         <p style="color:#8e8e93;font-size:14px;margin:-8px 0 20px;">
-          Review submissions from <a href="/mcp/submit" style="color:#10a37f;">/mcp/submit</a>. Approving writes to <code>data/mcp-servers-manual.json</code> on the server. Commit that file to <code>main</code> so the next deploy keeps the listing (server deploys also re-apply any local-only manual rows that are not in git yet).
+          Review submissions from <a href="/mcp/submit" style="color:#10a37f;">/mcp/submit</a>. <a href="/admin/submit-test" style="color:#10a37f;">Submit test report and listing suggestions</a>. Approving writes to <code>data/mcp-servers-manual.json</code> on the server. Commit that file to <code>main</code> so the next deploy keeps the listing (server deploys also re-apply any local-only manual rows that are not in git yet).
         </p>
         <div class="search-bar">
           <select id="mcpStatusFilter">
@@ -982,8 +982,10 @@
           <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <button type="button" class="btn btn-sm btn-secondary" id="mcpRefreshToolsBtn" data-admin-action="refreshMcpToolsFromLive" data-admin-args="%5B%22review%22%5D">Refresh tools from live endpoint</button>
             <button type="button" class="btn btn-sm btn-secondary" data-admin-action="refreshMcpCopyFromCard" data-admin-args="%5B%22review%22%5D">Check server card</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="mcpRescanBtn" hidden data-admin-action="rescanMcpWebsite">Scan website again</button>
             <span id="mcpRefreshToolsStatus" style="font-size:12px;color:#8e8e93;"></span>
           </div>
+          <div id="mcpCheckLabel" style="margin-top:8px;font-size:13px;color:#8e8e93;"></div>
         </div>
         <div class="form-group">
           <label>Submitter</label>
@@ -1142,6 +1144,7 @@
     </div>
   </div>
 
+  <script src="/js/mcp-tool-text.js"></script>
   <script>
 
     function adminInvoke(name, args) {
@@ -2734,27 +2737,13 @@
       return `<span style="color:#10a37f;font-weight:600;">${label}</span>`;
     }
 
-    function toolsToText(tools) {
-      if (!Array.isArray(tools)) return '';
-      return tools
-        .map((t) => (t.description ? `${t.name} — ${t.description}` : t.name))
-        .join('\n');
+    // What each tools box was filled with, so that saving another field changes no tool
+    const mcpToolsFilledWith = {};
+    function fillToolsBox(box, tools) {
+      mcpToolsFilledWith[box.id] = tools || [];
+      box.value = McpToolText.toolsToText(tools);
     }
-
-    function parseToolsText(raw) {
-      return raw
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => {
-          const sep = line.includes(' — ') ? ' — ' : line.includes(' - ') ? ' - ' : null;
-          if (sep) {
-            const [name, ...rest] = line.split(sep);
-            return { name: name.trim(), description: rest.join(sep).trim() };
-          }
-          return { name: line, description: '' };
-        });
-    }
+    const readToolsBox = (box) => McpToolText.toolsFromForm(box?.value || '', mcpToolsFilledWith[box?.id]);
 
     function looksLikeMangledMcpTools(tools) {
       if (!Array.isArray(tools) || !tools.length) return false;
@@ -2815,7 +2804,7 @@
           }
           throw new Error(data.error || 'Probe failed');
         }
-        toolsEl.value = toolsToText(data.tools || []);
+        fillToolsBox(toolsEl, data.tools);
         const authNote = data.authAttempt?.reason ? ` ${data.authAttempt.reason}` : '';
         statusEl.textContent = (data.message || `Loaded ${data.toolCount || 0} tool(s).`) + authNote;
         statusEl.style.color = '#10a37f';
@@ -2860,7 +2849,7 @@
             githubUrl: (githubEl?.value || '').trim(),
             docsUrl: (docsEl?.value || '').trim(),
             description: descriptionEl?.value || '',
-            tools: parseToolsText(toolsEl?.value || ''),
+            tools: readToolsBox(toolsEl),
           }),
         });
         const data = await res.json();
@@ -2879,7 +2868,7 @@
         if (toolNames.length && Array.isArray(data.tools?.live) && data.tools.live.length) {
           bits.push('Tool text differs: ' + toolNames.join(', ') + '.');
           if (confirm(bits.filter(Boolean).join('\n') + '\n\nReplace the tools box with the server card? The description stays until you edit it.')) {
-            toolsEl.value = toolsToText(data.tools.live);
+            fillToolsBox(toolsEl, data.tools.live);
           }
         }
         if (data.liveDescription) {
@@ -3132,10 +3121,10 @@
           }
           html += `<tr>
             <td>${date}</td>
-            <td><strong>${escapeHtml(row.serverName || '')}</strong><br><span style="color:#8e8e93;font-size:12px;">${escapeHtml(row.suggestedSlug || '')}</span></td>
+            <td><strong>${escapeHtml(row.serverName || '')}</strong>${row.kind === 'webmcp' ? ' <span style="color:#8e8e93;">(WebMCP website)</span>' : ''}<br><span style="color:#8e8e93;font-size:12px;">${escapeHtml(row.suggestedSlug || '')}</span></td>
             <td>${escapeHtml(row.category || '')}</td>
             <td>${escapeHtml(row.submitterName || row.submitterEmail || '')}</td>
-            <td>${row.toolCount || 0}</td>
+            <td>${row.toolCount || 0}${row.checkLabel ? `<br><span style="color:#8e8e93;font-size:12px;">${escapeHtml(row.checkLabel)}</span>` : ''}</td>
             <td>${mcpTestAccountCell(row)}</td>
             <td>${mcpStatusBadge(row.reviewStatus)}</td>
             <td>${scanCell}</td>
@@ -3177,10 +3166,18 @@
         document.getElementById('mcpOfficial').checked = Boolean(preview.official);
         document.getElementById('mcpFeatured').checked = Boolean(preview.featured);
         document.getElementById('mcpPinTop100').checked = false;
-        document.getElementById('mcpTools').value = toolsToText(preview.tools || sub.tools || []);
+        fillToolsBox(document.getElementById('mcpTools'), preview.tools || sub.tools);
         document.getElementById('mcpRefreshToolsStatus').textContent = '';
+        // The new submit flow says how a listing was checked. Two of its labels may go live without tools.
+        window.__mcpToolsOptional = data.toolsOptional === true;
+        document.getElementById('mcpTools').required = !window.__mcpToolsOptional;
+        const isWebsite = sub.kind === 'webmcp';
+        document.getElementById('mcpTools').readOnly = isWebsite; // a website is published with the tools of its scan
+        document.getElementById('mcpCheckLabel').textContent = data.checkLabel ? `Listing will show: ${data.checkLabel}. ${isWebsite ? 'The tools come from the scan.' : 'It is left out when you change the tool names.'}` : '';
+        document.getElementById('mcpRescanBtn').hidden = !isWebsite;
+        document.getElementById('mcpRefreshToolsBtn').hidden = isWebsite;
         document.getElementById('mcpSubmitterMeta').textContent =
-          `${sub.submitterName || ''} · ${sub.submitterEmail || ''} · ${sub.submittedAt || ''}`;
+          `${sub.submitterName || ''} · ${sub.submitterEmail || ''} · ${sub.submittedAt || ''}${data.ownerAccount ? ' · Approving makes the account with this email the owner of the listing' : ''}`;
         const account = sub.testAccount || {};
         const accountBanner = document.getElementById('mcpTestAccountBanner');
         const accountNote = document.getElementById('mcpTestAccountNote');
@@ -3296,8 +3293,8 @@
     async function handleMcpApprove(event) {
       event.preventDefault();
       const id = document.getElementById('mcpReviewId').value;
-      const tools = parseToolsText(document.getElementById('mcpTools').value);
-      if (!tools.length) {
+      const tools = readToolsBox(document.getElementById('mcpTools'));
+      if (!tools.length && !window.__mcpToolsOptional) {
         alert('Add at least one tool.');
         return;
       }
@@ -3434,6 +3431,25 @@
       }
     }
 
+    async function rescanMcpWebsite() {
+      const id = document.getElementById('mcpReviewId').value;
+      const status = document.getElementById('mcpRefreshToolsStatus');
+      const btn = document.getElementById('mcpRescanBtn');
+      btn.disabled = true;
+      status.textContent = 'Scanning the website. This can take two minutes…';
+      try {
+        const res = await fetch(`/admin/api/mcp/submissions/${encodeURIComponent(id)}/rescan`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'The scan failed');
+        await openMcpReview(id);
+        status.textContent = `The scan found ${data.toolCount} tool(s).`;
+      } catch (err) {
+        status.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     async function handleMcpDismiss() {
       const id = document.getElementById('mcpReviewId').value;
       if (!confirm('Dismiss this submission?\n\nIt will leave the pending queue. Prefer "Send message & wait" if you just need tools.')) return;
@@ -3539,7 +3555,8 @@
         document.getElementById('mcpEditOfficial').checked = Boolean(server.official);
         document.getElementById('mcpEditFeatured').checked = Boolean(server.featured);
         document.getElementById('mcpEditPinTop100').checked = Boolean(server.pinnedToTop100);
-        document.getElementById('mcpEditTools').value = toolsToText(server.tools || []);
+        fillToolsBox(document.getElementById('mcpEditTools'), server.tools);
+        document.getElementById('mcpEditTools').required = !server.toolsOptional;
         document.getElementById('mcpEditRefreshToolsStatus').textContent = '';
 
         const sourceNote = server.inManual
@@ -3562,8 +3579,8 @@
     async function handleMcpCatalogSave(event) {
       event.preventDefault();
       const originalSlug = document.getElementById('mcpEditOriginalSlug').value;
-      const tools = parseToolsText(document.getElementById('mcpEditTools').value);
-      if (!tools.length) {
+      const tools = readToolsBox(document.getElementById('mcpEditTools'));
+      if (!tools.length && document.getElementById('mcpEditTools').required) {
         alert('Add at least one tool.');
         return;
       }

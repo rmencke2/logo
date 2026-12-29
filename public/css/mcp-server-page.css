@@ -44,6 +44,8 @@
   grid-template-columns: minmax(0, 1fr) 348px;
   gap: 36px;
   padding: 24px 32px 56px;
+  /* Tool names and addresses come from listings and can be one long word */
+  overflow-wrap: anywhere;
 }
 
 .mcp-detail-col {
@@ -527,10 +529,7 @@
   color: #e8eaed;
   flex: 1;
   min-width: 0;
-  overflow-x: auto;
-  white-space: nowrap;
-  /* Keep the Copy button visible; long commands scroll inside the code area */
-  scrollbar-width: thin;
+  white-space: pre-wrap;
 }
 
 .mcp-terminal--block {
@@ -734,7 +733,7 @@
 
 @media (max-width: 900px) {
   .mcp-detail-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 20px 20px 48px;
   }
 
@@ -752,7 +751,7 @@
   }
 
   .mcp-related-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

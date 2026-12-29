@@ -29,6 +29,9 @@ node scripts/test-mcp-top100-reachability.js
 echo "== mcp source fallback =="
 node scripts/test-mcp-source-fallback.js
 
+echo "== mcp server page =="
+node scripts/test-mcp-server-page.js
+
 echo "== mcp pricing =="
 node scripts/test-mcp-pricing.js
 
@@ -171,5 +174,7 @@ node scripts/test-vendor-pages.js
 node scripts/test-mcp-recipes.js
 node scripts/test-mcp-allowlist.js
 node scripts/test-install-packages.js
+node scripts/test-submit-flow.js
+node scripts/test-submit-flow-pages.js
 
 echo "verify-native ok"

@@ -154,6 +154,7 @@ function normalizeLegacyManual(server) {
     deployment_url: server.mcp_endpoint || server.deployment_url,
     install_command: server.install_command,
     owner_user_id: server.owner_user_id,
+    ...(server.listing_check ? { listing_check: server.listing_check } : {}),
     ...(pricing ? { pricing } : {}),
   });
 }

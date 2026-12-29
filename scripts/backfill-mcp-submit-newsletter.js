@@ -35,6 +35,7 @@ async function main() {
       if (statusFilter && sub.reviewStatus !== statusFilter) continue;
       const email = String(sub.submitterEmail || '').trim().toLowerCase();
       if (!email) continue;
+      if (sub.variant === 'b' && sub.newsletterOptIn !== true) continue; // the new form asks, and they did not tick the box
       emails.set(email, {
         email,
         source: sub.reviewStatus === 'approved' ? 'mcp-submit-approved' : 'mcp-submit',

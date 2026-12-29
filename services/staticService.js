@@ -77,7 +77,7 @@ const {
   listRecipesForServer,
   getSitemapRecipeEntries,
 } = require('./mcpRecipeService');
-const { relatedSurfacesOrNull, getVendorSitemapEntries } = require('./vendorPages');
+const { relatedSurfacesOrNull, publishedByOrNull, getVendorSitemapEntries } = require('./vendorPages');
 const { keepFresh, within } = require('../utils/keepFresh');
 const { getHomeTopServersByTraffic, getDirectoryAudienceStats, getListingViewCounts } = require('./mcpListingTrafficService');
 const { readHomePreviewSync } = require('./webmcp/homePreview');
@@ -1502,6 +1502,7 @@ ${itemsXml}
       server,
       installSnippets: buildInstallSnippets(server),
       trust: trustView.trustDetail(server),
+      listingLabel: require('./submitFlow/labels').publicLabel(server.listing_check),
       statusBadgeSvg: listingStatusSvg(server),
       iconEmoji: getMcpIconEmoji(server.icon),
       transportLabel: transportLabel(server.transport),
@@ -1516,6 +1517,7 @@ ${itemsXml}
       discoveryPromo: getDiscoveryPromo(),
       codeMode: buildCodeModeSummary(server),
       relatedSurfaces: relatedSurfacesOrNull('mcp', server.slug),
+      publishedBy: publishedByOrNull(server),
       assetVersion,
       navPath: req.path,
       noindex,

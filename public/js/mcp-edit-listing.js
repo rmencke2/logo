@@ -7,26 +7,8 @@
   const statusEl = document.getElementById('mcpEditStatus');
   const alertEl = document.getElementById('mcpEditAlert');
 
-  function toolsToText(tools) {
-    return (tools || [])
-      .map((t) => (t.description ? `${t.name} — ${t.description}` : t.name))
-      .join('\n');
-  }
-
-  function parseToolsText(raw) {
-    return String(raw || '')
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const sep = line.includes(' — ') ? ' — ' : line.includes(' - ') ? ' - ' : null;
-        if (sep) {
-          const [name, ...rest] = line.split(sep);
-          return { name: name.trim(), description: rest.join(sep).trim() };
-        }
-        return { name: line, description: '' };
-      });
-  }
+  const { toolsToText, toolsFromForm } = window.McpToolText;
+  let filledWith = [];
 
   async function loadListing() {
     try {
@@ -55,8 +37,10 @@
       document.getElementById('editInstallCommand').value = server.installCommand || '';
       document.getElementById('editGithubUrl').value = server.githubUrl || '';
       document.getElementById('editDocsUrl').value = server.docsUrl || '';
-      document.getElementById('editTools').value = toolsToText(server.tools || []);
+      filledWith = server.tools || [];
+      document.getElementById('editTools').value = toolsToText(filledWith);
       document.getElementById('editPricingModel').value = server.pricingModel || '';
+      document.getElementById('editTools').required = !server.toolsOptional;
       document.getElementById('editPricingSummary').value = server.pricingSummary || '';
       document.getElementById('editPricingStartingPrice').value = server.pricingStartingPrice || '';
       document.getElementById('editPricingUrl').value = server.pricingUrl || '';
@@ -75,8 +59,8 @@
     statusEl.textContent = '';
     statusEl.classList.remove('is-error', 'is-success');
 
-    const tools = parseToolsText(document.getElementById('editTools').value);
-    if (!tools.length) {
+    const tools = toolsFromForm(document.getElementById('editTools').value, filledWith);
+    if (!tools.length && document.getElementById('editTools').required) {
       statusEl.textContent = 'Add at least one tool.';
       statusEl.classList.add('is-error');
       return;

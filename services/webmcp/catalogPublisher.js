@@ -62,7 +62,8 @@ function guessCategory(tools = []) {
   return 'Uncategorized';
 }
 
-function publishScannedSite({ scanResult, scorecard, clearCache }) {
+/** @param {{ name?: string, description?: string, category?: string, check?: object }} [reviewed] what the owner wrote and a person approved */
+function publishScannedSite({ scanResult, scorecard, clearCache, reviewed = {} }) {
   if (!scanResult?.host || !Array.isArray(scanResult.tools) || !scanResult.tools.length) {
     return { published: false, reason: 'no_tools' };
   }
@@ -85,13 +86,13 @@ function publishScannedSite({ scanResult, scorecard, clearCache }) {
     }
   }
 
-  const category = previous?.category || guessCategory(scanResult.tools);
+  const category = reviewed.category || previous?.category || guessCategory(scanResult.tools);
   const site = normalizeSite(
     {
       host: scanResult.host,
-      name: previous?.name || scanResult.site_guess?.name || scanResult.host,
+      name: reviewed.name || previous?.name || scanResult.site_guess?.name || scanResult.host,
       url: scanResult.canonical_url,
-      desc: previous?.description || scanResult.site_guess?.description || '',
+      desc: reviewed.description || previous?.description || scanResult.site_guess?.description || '',
       category,
       type: 'live',
       apiSurface: 'spec',
@@ -134,8 +135,9 @@ function publishScannedSite({ scanResult, scorecard, clearCache }) {
   site.last_verified_at = now.slice(0, 10);
   site.score = scorecard?.score ?? null;
   site.grade = scorecard?.grade ?? null;
-  site.editorial_notes = `Influzer scan ${scorecard?.grade || ''} (${scorecard?.score ?? '?'}). Auto-listed after tool detection.`;
+  site.editorial_notes = `Influzer scan ${scorecard?.grade || ''} (${scorecard?.score ?? '?'}). ${reviewed.name ? 'Listed after a review.' : 'Auto-listed after tool detection.'}`;
   site.scorecard = scorecard || null;
+  if (reviewed.check) site.listing_check = reviewed.check;
 
   if (prevIdx >= 0) sites[prevIdx] = site;
   else sites.push(site);
