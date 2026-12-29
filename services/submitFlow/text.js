@@ -14,12 +14,11 @@ const line = (value, max = 200) => stripText(stripHiddenUnicode((typeof value ==
 function cleanTools(tools) {
   const seen = new Set();
   const out = [];
-  for (const tool of Array.isArray(tools) ? tools : []) {
+  for (const tool of Array.isArray(tools) ? tools.slice(0, MAX_TOOLS) : []) {
     const name = line(tool?.name, 128);
     if (!name || seen.has(name)) continue;
     seen.add(name);
     out.push({ name, description: line(tool.description || tool.title || tool.annotations?.title, 500) });
-    if (out.length >= MAX_TOOLS) break;
   }
   return out;
 }
@@ -41,7 +40,8 @@ function parseToolList(raw) {
     return tools.length ? { tools } : { tools: [], error: 'We found no tools in this JSON. Paste the tools/list answer, or write one tool per line.' };
   }
   const tools = [];
-  for (const row of text.split(/\r?\n/).slice(0, 1000)) {
+  // Cleaned before it is split: "password: hunterpass" would look like a tool with a description.
+  for (const row of stripText(text).split(/\r?\n/).slice(0, 1000)) {
     const plain = row.slice(0, 700).replace(/\s+/g, ' ').replace(/^\s*(?:[-*+•]|\d+[.)])\s+/, '').replace(/[`*]/g, '').trim();
     if (!plain) continue;
     const [, name, description] = plain.match(/^([^\s:—–|]+(?:\s*\([^)]*\))?)\s*(?::|—|–|\s-\s|\|)\s*(.*)$/) || [];

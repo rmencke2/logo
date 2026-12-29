@@ -541,9 +541,10 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
   const server = submissionToManualServer(sub, { ...body, ownerUserId: await accountOf(sub) });
   validateManualServer(server);
   const taken = findMcpServerBySlug(server.slug);
-  if (taken?.slug === server.slug && !wasAlreadyApproved) {
-    // The new flow sends the owner of a listed server to that listing. So the same slug means another server.
-    if (sub.variant === 'b') throw new Error('Another listing uses this slug. Choose another one.');
+  if (taken?.slug === server.slug) {
+    // The new flow sends the owner of a listed server to that listing. So the same slug means another server,
+    // unless this submission made that listing.
+    if (sub.variant === 'b' && !(wasAlreadyApproved && sub.approvedSlug === server.slug)) throw new Error('Another listing uses this slug. Choose another one.');
     if (taken.owner_user_id && server.owner_user_id && taken.owner_user_id !== server.owner_user_id) throw new Error('This slug belongs to a listing of another account. Choose another one.');
   }
   server.tools = sanitizeTools(server.tools);
@@ -605,7 +606,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
       if (!sub) return res.status(404).json({ error: 'Submission not found' });
       submitTest.reviewOpened(sub.id).catch(() => {});
       const website = sub.kind === 'webmcp';
-      const preview = submissionToManualServer(sub, {});
+      const preview = submissionToManualServer(sub, sub.approvedSlug ? { slug: sub.approvedSlug } : {});
       const sourceSafety =
         sub.sourceSafety && Array.isArray(sub.sourceSafety.findings)
           ? sub.sourceSafety

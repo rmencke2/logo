@@ -29,6 +29,17 @@ At least 42 days, no changes to B in between. The weekly look is for health: spl
 - People who first came to `/webmcp/submit` are shown apart, without a comparison. A counts a started scan and publishes by itself, B needs a form and a review, so A is higher there by design.
 - Switched off, only decisions about earlier submissions are still counted.
 
+## Keys in what people paste
+
+- Commands keep the program, the names of flags, the public package and values that say nothing, such as a port. Addresses lose every query value outside a short list. Everything else is replaced, and the owner is told and can type it again.
+- Free text (descriptions, tool lists) loses known key shapes only. A password in a normal sentence stays, so the reviewer still reads it.
+- Patterns have a limited length, and a test with inputs of 100 KB checks their time.
+
+## Approval
+
+- A new submission from B cannot be approved on the slug of another listing. In both versions it cannot move a listing to another account.
+- Switched off: checks and draft emails stop. A form that is already open can still be sent, so nobody loses their work.
+
 ## Known limits
 
 - Tools of servers with the older SSE connection are not read. A key is sent only as `Authorization: Bearer`.

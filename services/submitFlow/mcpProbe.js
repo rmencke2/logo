@@ -54,8 +54,15 @@ async function probeTools(url, { key, timeoutMs = 10000, checkMs = CHECK_MS, res
       until: message.id === undefined ? () => true : answered(),
     });
     // A server can send the key back. It goes before anything else is done with the text.
-    if (key) for (const form of [key, JSON.stringify(key).slice(1, -1)]) reply.text = reply.text.split(form).join(HIDDEN);
-    return { ...reply, message: reply.text ? rpcMessage(reply.text) : null };
+    // The answer is read first, because JSON can write the same key in several ways.
+    let answer = reply.text ? rpcMessage(reply.text) : null;
+    if (key) {
+      const forms = [key, encodeURIComponent(key), Buffer.from(key).toString('base64'), JSON.stringify(key).slice(1, -1)];
+      const redact = (value) => forms.reduce((text, form) => text.split(form).join(HIDDEN), value);
+      reply.text = redact(reply.text || '');
+      if (answer) answer = JSON.parse(JSON.stringify(answer), (name, value) => (typeof value === 'string' ? redact(value) : value));
+    }
+    return { ...reply, message: answer };
   };
   const needsLogin = (reply) => reply.status === 401 || (reply.status === 403 && (key || reply.headers['www-authenticate'] || !isHtml(reply)));
 

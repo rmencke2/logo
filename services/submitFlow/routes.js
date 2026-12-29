@@ -13,7 +13,7 @@ const { sign, verify, randomId } = require('./tokens');
 const { runCheck, describeInput, isListed } = require('./checks');
 const { prepareSubmission, loadCheck, mcpCategories, siteCategories, EMAIL } = require('./submit');
 const { LABELS, labelFor } = require('./labels');
-const { formatToolList, line } = require('./text');
+const { formatToolList, parseToolList, line } = require('./text');
 const { stripText } = require('./secrets');
 const { detectInput } = require('./detect');
 const { getClientIp } = require('../../utils/clientIp');
@@ -33,6 +33,13 @@ function view(check, id) {
     name: check.name, description: check.description, category: check.category, transport: check.transport, version: check.version, license: check.license, env: check.env, found: check.found,
     package: check.package, hasRepo: Boolean(check.githubUrl), tools: check.tools, toolText: ['repo', 'local'].includes(check.type) ? formatToolList(check.tools) : '', more: Boolean(check.more), listings: check.listings, choices: check.choices, label, privateAddress: /[{}]/.test(check.url || ''),
   };
+}
+
+/** A tool list for a draft. JSON is saved as lines, because cleaning it as text could break it. */
+function draftTools(raw) {
+  const text = (typeof raw === 'string' ? raw : '').slice(0, 60000);
+  const parsed = parseToolList(text);
+  return (parsed.error ? stripText(text) : formatToolList(parsed.tools)).slice(0, 20000);
 }
 
 async function isStaff(req) {
@@ -284,7 +291,7 @@ function registerSubmitFlow(app, deps = {}) {
     const found = known || detectInput(body.input);
     const token = await store.saveDraft({
       email, visitor: req.flow.visitor,
-      draft: { input: found.type === 'unknown' ? '' : line(found.shown, 300), kind: body.kind === 'website' ? 'website' : 'mcp', name: line(body.name, 200), description: stripText(line(body.description, 2000)), category: line(body.category, 80), tools: stripText(String(body.tools || '').slice(0, 20000)), link: stripText(line(body.link, 500)) },
+      draft: { input: found.type === 'unknown' ? '' : line(found.shown, 300), kind: body.kind === 'website' ? 'website' : 'mcp', name: line(body.name, 200), description: stripText(line(body.description, 2000)), category: line(body.category, 80), tools: draftTools(body.tools), link: stripText(line(body.link, 500)) },
     });
     try { await mail().sendSubmitDraftEmail({ to: email, link: `${(process.env.BASE_URL || 'https://www.influzer.ai').replace(/\/$/, '')}/mcp/submit/draft#${token}` }); } catch (err) {
       console.error('draft email failed:', err.code || err.name);

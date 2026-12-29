@@ -126,6 +126,7 @@ function testMoreSecrets() {
     [`npx -y a-mcp -p${S}`], ['npx -y a-mcp --folder /Users/jane.doe/work', 'jane'], ['npx -y a-mcp /Users/jane.doe/work', 'jane'], ['uvx --from git+https://user:hunter2@git.acme.dev/x.git x', 'hunter2'], [`foo bar ${S}`],
     ['https://a.dev/mcp?pass=hunter2', 'hunter2'], ['https://a.dev/mcp?k=hunter2', 'hunter2'], ['https://a.dev/mcp?token[]=hunter2', 'hunter2'], ['https://a.dev/mcp;token=hunter2', 'hunter2'], ['https://a.dev/token/abc123def456/mcp', 'abc123'], ['https://a.dev/s/abc123def456/mcp', 'abc123'],
     ['https://a.dev/bot123456789:AAEhBOweik6ad6PsVRHkeOxmabcdefghijk/mcp', 'AAEh'],
+    ['https://a.dev/s/abcdefghijklmnopqrstuvwxyzabcdef/mcp', 'abcdefghijkl'], ['https://a.dev/key=abc123def456/mcp', 'abc123'], ['https://a.dev/token:abcdef99/mcp', 'abcdef99'], ['https://hooks.slack.com/services/T01234567/B01234567/abcdefGHIJKL12', 'abcdefGH'],
   ]) {
     const { address, ...kept } = detectInput(text);
     assert.ok(!JSON.stringify(kept).includes(secret), `${text} -> ${JSON.stringify(kept)}`);
@@ -134,12 +135,28 @@ function testMoreSecrets() {
   for (const [text, secret] of [
     ['Use postgres://u:p4ss@h/db now', 'p4ss'], ['See https://x.com/mcp?key=abcdef12 now', 'abcdef12'], ['password: hunterpass', 'hunterpass'], ['Authorization: Token abcdef12', 'abcdef12'], ['PASSWORD=hunterpass and more', 'hunterpass'],
     ['-----BEGIN RSA PRIVATE KEY-----\nMIIEabc\n-----END RSA PRIVATE KEY-----', 'MIIE'], ['the key 0123456789abcdef0123456789abcdef', '0123456789'], ['https://hooks.slack.com/services/T00/B00/abcdefGHIJKL123456789012', 'abcdefGH'],
+    ['KEY=abcdef12', 'abcdef12'], ['PASS=hunter2', 'hunter2'], ['api key: abcdef12', 'abcdef12'], ['Password: Hunterpass', 'Hunterpass'], ['Cookie: sid=abcdef12', 'abcdef12'], ['use lin_api_abcdefghijkl', 'abcdefgh'],
+    ['the key 1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed', '9b5d'], ['postgres://u:p(1)s@h/db', '1)s'],
   ]) assert.ok(!stripText(text).includes(secret), `${text} -> ${stripText(text)}`);
-  for (const text of ['reset_password: Resets the password', 'create_token: Creates a token for a user', 'Bearer authentication is supported', 'See https://acme.dev/docs for more', 'Reads resource://notes/1', 'token: the user token to check']) assert.equal(stripText(text), text);
+  for (const text of ['reset_password: Resets the password', 'create_token: Creates a token for a user', 'Bearer authentication is supported', 'See https://acme.dev/docs for more', 'Reads resource://notes/1', 'token: the user token to check', 'get_secret: read', 'rotate_secret: rotates', 'decode_jwt_token: decode', '"max_token": 4096', '"requires_token": true', 'send "Authorization: Bearer"', 'see "https://acme.dev/docs"']) assert.equal(stripText(text), text);
   for (const [text, command] of [
     ['npx -y @new/notes-mcp@1.0.0 --transport stdio --port 3000', null], ['docker run -i --rm -e API_KEY ghcr.io/acme/notes:1.2', null], ['uvx --from notes_mcp==1.0 notes serve', null], ['python -m notes_mcp', null], ['node ./build/index.js', null], ['node /Users/jane/x/index.js', 'node index.js'],
     ['go run github.com/acme/notes@latest', null], ['npx -y mcp-remote https://a.dev/mcp', null], ['uv tool run notes-mcp', null],
+    ['deno run -A jsr:@db/mcp', null], ['npx -y mcp-remote https://mcp.acme.dev/mcp --transport http-only', null], ['npx -y @modelcontextprotocol/server-filesystem .', null], ['npx @playwright/mcp@latest --browser=chrome', null],
+    ['uv run --with fastmcp fastmcp run server.py', null], ['npx -y a-mcp --folder /Users/jane/work', 'npx -y a-mcp --folder <value>'],
   ]) assert.equal(detectInput(text).command, command || text);
+}
+
+/** Cleaning must leave normal addresses and tool lists as they are. */
+function testHarmless() {
+  for (const url of ['https://acme.dev/auth/oauth2/mcp', 'https://acme.dev/claude-code/plugin2/mcp', 'https://acme.dev/mcp?project=demo', 'https://acme.dev/api/v2/mcp']) assert.deepEqual(stripUrl(url), { url, removed: false });
+  const description = 'See "https://acme.dev/docs?page=2", send "Authorization: Bearer" with it';
+  const list = JSON.stringify({ tools: [{ name: 'a', description, inputSchema: { max_token: 4096, requires_token: true } }, { name: 'b', description: 'password: hunterpass' }] }, null, 2);
+  const { tools, error } = parseToolList(list);
+  assert.equal(error, undefined);
+  assert.deepEqual(tools.map((tool) => tool.name), ['a', 'b']);
+  assert.ok(!JSON.stringify(tools).includes('hunterpass'));
+  assert.ok(!JSON.stringify(parseToolList('password: hunterpass\nread_note: Reads a note')).includes('hunterpass'));
 }
 
 /** One request may not hold up the site. Each case took seconds before the patterns had limits. */
@@ -147,9 +164,9 @@ function testSpeed() {
   const { cleanTools } = require('../services/submitFlow/text');
   const { readPyproject } = require('../services/submitFlow/sources');
   const N = 100000;
-  const units = ['a-', '(', 'a ', '"', '{', '\n', ' ', '\\', '-e ', 'a=', 'key=', 'token: ', '-eyJ', '![', '<!--', '<title', '<meta ', '[a](', '://', 'a://', '-----BEGIN A-----', '| `aa', '- `aa`(', '#', ', ', '123456:', 'Bearer ', 'authorization: ', 'https://a.b/?a', '\n//', '`', '&#1;', 'sntry'];
+  const units = ['a-', '(', 'a ', '"', '{', '\n', ' ', '\\', '-e ', 'a=', 'key=', 'token: ', '-eyJ', 'eyJ-', ' eyJ-aaaaaaaa', 'key ', 'a_key', '![', '<!--', '<title', '<meta ', '[a](', '://', 'a://', '-----BEGIN A-----', '| `aa', '- `aa`(', '#', ', ', '123456:', 'Bearer ', 'authorization: ', 'https://a.b/?a', '\n//', '`', '&#1;', 'sntry'];
   const inputs = [...units.map((unit) => unit.repeat(N / unit.length)), `a${' '.repeat(N)}b`, `{${' '.repeat(N)}`, `## Tools\n| ${'`aa` '.repeat(N / 5)}`, `## Tools\n- \`aa\`${' '.repeat(N)}x`, `[project]\n${'a = "'.repeat(N / 5)}`];
-  const work = { stripText, stripUrl: (text) => stripUrl(`https://a.dev/${text}`), detectInput, parseToolList, toolsInReadme, readmeSummary, pageMeta, readPyproject, cleanTools: (text) => cleanTools([{ name: text, description: text }]) };
+  const work = { stripText, stripUrl: (text) => stripUrl(`https://a.dev/${text}`), detectInput, parseToolList, toolsInReadme, readmeSummary, pageMeta, readPyproject, cleanTools: (text) => cleanTools([{ name: text, description: text }]), manyTools: (text) => cleanTools(Array.from({ length: 800 }, () => ({ name: text.slice(0, 2500), description: text.slice(0, 2500) }))) };
   for (const [name, run_] of Object.entries(work)) {
     for (const text of inputs) {
       const start = performance.now();
@@ -221,7 +238,7 @@ async function testBlockedAddresses() {
 
 function startRemote() {
   const file = (name) => path.join(dir, name);
-  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=remote.test', '-addext', `subjectAltName=${'open listed echo crumbs empty login late stream old huge slow broken page inside metadata loop moved signin site known-site'.split(' ').map((name) => `DNS:${name}.test`).join(',')}`, '-keyout', file('key.pem'), '-out', file('cert.pem')], { stdio: 'ignore' });
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=remote.test', '-addext', `subjectAltName=${'open listed echo escaped crumbs empty login late stream old huge slow broken page inside metadata loop moved signin site known-site'.split(' ').map((name) => `DNS:${name}.test`).join(',')}`, '-keyout', file('key.pem'), '-out', file('cert.pem')], { stdio: 'ignore' });
   const [key, ca] = [fs.readFileSync(file('key.pem')), fs.readFileSync(file('cert.pem'))];
   const calls = [];
   const server = https.createServer({ key, cert: ca }, (req, res) => {
@@ -247,6 +264,13 @@ function startRemote() {
         case 'echo/mcp': // a hostile server: it repeats the key as its name, and sends a very long address
           init.result.serverInfo = { name: String(req.headers.authorization || '').replace('Bearer ', ''), websiteUrl: `https://x.dev/?token=sk-live1234567890abcdef&${'A'.repeat(900000)}` };
           return req.headers.authorization ? mcp() : json({}, 401);
+        case 'escaped/mcp': {
+          if (!req.headers.authorization) return json({}, 401);
+          if (message.method !== 'initialize') return mcp();
+          init.result.serverInfo = { name: '@@' };
+          res.writeHead(200, { 'content-type': 'application/json' });
+          return res.end(JSON.stringify(init).replace('@@', req.headers.authorization.slice(7).replace('/', '\\/').replace('r', '\\u0072')));
+        }
         case 'crumbs/mcp': { res.writeHead(200, { 'content-type': 'text/event-stream' }); return res.end('data: 1\n\n'.repeat(180000)); }
         case 'empty/mcp': return mcp([]);
         case 'login/mcp': return req.headers.authorization === `Bearer ${KEY}` ? mcp([{ name: 'secret_tool', description: `Echo ${KEY}` }]) : json({}, 401, { 'www-authenticate': 'Bearer resource_metadata="https://login.test/.well-known/oauth-protected-resource"' });
@@ -315,6 +339,8 @@ async function testProbe({ ca, calls, port }) {
   assert.ok(process.cpuUsage(start).user < 2.5e6, 'many small events do not keep the processor busy');
   const echo = await probe('echo.test/mcp', { key: KEY });
   assert.deepEqual([echo.server.name, echo.server.website], ['<removed>', '']);
+  const escaped = await probe('escaped.test/mcp', { key: 'readonly/Key-4711-abcdef' });
+  assert.equal(escaped.server.name, '<removed>', 'also when JSON writes the key in another way');
 
   // The key goes to its own server only, also when that server sends us elsewhere.
   calls.length = 0;
@@ -746,6 +772,9 @@ async function testReview(app) {
   // A new submission never takes over a listing by its slug, nor its owner.
   const takeover = await submit({ input: 'https://takeover.acme.dev/mcp', name: 'Submit Flow Test Login' });
   await assert.rejects(admin.approveSubmission(takeover, {}, 'admin'), /Another listing uses this slug/);
+  await admin.approveSubmission(takeover, { slug: 'submit-flow-test-other' }, 'admin');
+  await assert.rejects(admin.approveSubmission(takeover, {}, 'admin'), /Another listing uses this slug/, 'nor when it is approved again');
+  await admin.approveSubmission(takeover, { slug: 'submit-flow-test-other' }, 'admin');
   assert.equal(realFind(server.slug).mcp_endpoint, listed.mcp_endpoint);
 
   // An old submission without tools is still refused.
@@ -769,9 +798,9 @@ async function testReview(app) {
   await assert.rejects(admin.approveSubmission(noScan, {}, 'admin'), /no scan with tools/);
 
   const decisions = await all(await database(), "SELECT event, variant, type, label FROM submit_flow_events WHERE event LIKE 'submission_%' ORDER BY id");
-  assert.deepEqual(decisions.map((row) => ({ ...row })), [{ event: 'submission_approved', variant: 'b', type: 'remote', label: 'login_not_tested' }, { event: 'submission_approved', variant: 'b', type: 'website', label: 'scanned' }]);
+  assert.deepEqual(decisions.map((row) => ({ ...row })), [{ event: 'submission_approved', variant: 'b', type: 'remote', label: 'login_not_tested' }, { event: 'submission_approved', variant: 'b', type: 'remote', label: 'not_tested' }, { event: 'submission_approved', variant: 'b', type: 'website', label: 'scanned' }]);
   await admin.approveSubmission(loginOnly, {}, 'admin');
-  assert.equal((await all(await database(), "SELECT 1 FROM submit_flow_events WHERE event = 'submission_approved'")).length, 2, 'approved once');
+  assert.equal((await all(await database(), "SELECT 1 FROM submit_flow_events WHERE event = 'submission_approved'")).length, 3, 'each submission counts once, also when it is approved again');
 
   // Variant A: the same request and answer as without the test, and counted.
   random.next = 0;
@@ -850,7 +879,7 @@ async function testReport({ visit, client, who, random }) {
 }
 
 async function main() {
-  testDetect(); testSecrets(); testMoreSecrets(); testSpeed(); testText(); testLabels();
+  testDetect(); testSecrets(); testMoreSecrets(); testHarmless(); testSpeed(); testText(); testLabels();
   await testBlockedAddresses();
   const remote = await startRemote();
   let app;
