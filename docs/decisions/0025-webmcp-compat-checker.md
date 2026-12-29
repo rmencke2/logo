@@ -1,4 +1,4 @@
-# 0024: The WebMCP compatibility checker is a separate workspace
+# 0025: The WebMCP compatibility checker is a separate workspace
 
 Date: 29 December 2026. Status: proposed, awaiting owner review.
 
