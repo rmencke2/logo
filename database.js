@@ -635,20 +635,22 @@ class Database {
   }
 }
 
-let dbInstance = null;
-let database = null;
+let opening = null;
 
-async function getDatabase() {
-  if (!dbInstance) {
-    dbInstance = await initDatabase();
-    database = new Database(dbInstance);
-    
-    // Clean up expired sessions periodically
-    setInterval(() => {
-      database.deleteExpiredSessions().catch(console.error);
-    }, 60 * 60 * 1000); // Every hour
-  }
+async function openDatabase() {
+  const database = new Database(await initDatabase());
+
+  // Clean up expired sessions periodically
+  setInterval(() => {
+    database.deleteExpiredSessions().catch(console.error);
+  }, 60 * 60 * 1000); // Every hour
   return database;
+}
+
+/** One connection for everybody, also for callers that ask while it is being opened. A failure is not kept. */
+async function getDatabase() {
+  if (!opening) opening = openDatabase().catch((err) => { opening = null; throw err; });
+  return opening;
 }
 
 module.exports = { getDatabase, Database };

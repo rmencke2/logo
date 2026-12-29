@@ -61,11 +61,54 @@ function findSitesArrayStart(raw) {
   throw new Error('webmcp sites array not found');
 }
 
-function indexSitesBuffer(raw) {
-  let i = findSitesArrayStart(raw);
+const SITE_START = Buffer.from('{"host":');
+const NEXT_SITE = Buffer.from('},{"host":');
 
+/** After this many nested lists in one file, the slow way is quicker than trying again. */
+const MAX_NESTED = 50;
+
+/**
+ * Yields one site at a time, fast for files as catalogStore writes them. Inside a JSON string every quote has a backslash, so
+ * NEXT_SITE is never text. It can be in a nested list, and then the piece before it is not valid JSON and is continued to the
+ * next one. From the first site that does not look as expected, scanSites takes over. It reads any file.
+ */
+function* splitSites(raw, from) {
+  let start = from;
+  let search = from;
+  let nested = 0;
+  const looksRight = (at) => raw.subarray(at, at + SITE_START.length).equals(SITE_START); // also at the end of the file
+  while (nested <= MAX_NESTED && looksRight(start)) {
+    const next = raw.indexOf(NEXT_SITE, search);
+    if (next < 0) break; // the last site, and whatever follows the list
+    let site;
+    try {
+      site = JSON.parse(raw.toString('utf8', start, next + 1));
+    } catch {
+      nested += 1;
+      search = next + 1;
+      continue;
+    }
+    yield { site, start, end: next + 1 };
+    start = next + 2;
+    search = start;
+  }
+  yield* scanSites(raw, start);
+}
+
+function indexSitesBuffer(raw) {
   const sites = [];
   const ranges = [];
+  for (const { site, start, end } of splitSites(raw, findSitesArrayStart(raw))) {
+    if (!site || !site.host || site.published === false) continue;
+    sites.push(slimSite(site));
+    ranges.push({ host: site.host, start, end });
+  }
+  return { sites, ranges };
+}
+
+/** Finds each site by counting brackets. */
+function* scanSites(raw, from) {
+  let i = from;
   let inString = false;
   let escape = false;
   let depth = 0;
@@ -95,11 +138,7 @@ function indexSitesBuffer(raw) {
       depth -= 1;
       if (depth === 0 && objStart >= 0) {
         const objEnd = i + 1;
-        const site = JSON.parse(raw.toString('utf8', objStart, objEnd));
-        if (site && site.host && site.published !== false) {
-          sites.push(slimSite(site));
-          ranges.push({ host: site.host, start: objStart, end: objEnd });
-        }
+        yield { site: JSON.parse(raw.toString('utf8', objStart, objEnd)), start: objStart, end: objEnd };
         objStart = -1;
       }
       i += 1;
@@ -108,8 +147,6 @@ function indexSitesBuffer(raw) {
     if (c === 0x5d && depth === 0) break;
     i += 1;
   }
-
-  return { sites, ranges };
 }
 
 function loadSlimCatalog(filePath) {
@@ -131,6 +168,8 @@ function readSiteRange(filePath, range, rawBuffer) {
 }
 
 module.exports = {
+  splitSites,
+  scanSites,
   loadSlimCatalog,
   readSiteRange,
   indexSitesBuffer,

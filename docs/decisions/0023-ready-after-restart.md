@@ -35,8 +35,12 @@ These runs do not imitate a slow disk. The live server was not measured.
 - A second connection for the counts. The database does not use WAL, so a long read there blocks writes, and after one second they fail. Turning WAL on would keep deleted customer data in a side file, which the retention checks look for.
 - An index over the counted columns. It changes the live database and takes time to build during a start.
 
+## Later: faster loading
+
+29 Dec 2026. Loading took 2.1 s on the same laptop and now takes 1.4 s, with the same result for every listing. Texts get a quick test before the checks of tool texts and topics, and sites are found in the file by their first characters instead of byte by byte. `scripts/test-directory-load.js` compares each shortcut with the slow way.
+
 ## Still true
 
-Pages wait while the directory loads. Shortening that needs trust and quality scores that are worked out before the deploy, or a second process that takes over once it is ready, which needs memory the server may not have.
+Pages wait while the directory loads. Shortening that much further needs trust and quality scores that are worked out before the deploy, or a second process that takes over once it is ready, which needs memory the server may not have.
 
 Rollback: revert the commit. Nothing is stored.

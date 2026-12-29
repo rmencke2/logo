@@ -14,12 +14,13 @@ const MAX_TOOL_HITS = 3;
  * Whole words only: "rest" is not in "restaurant". Word forms count for longer
  * keywords: scrape, scraping, scraper; repository, repositories.
  */
+const stemOf = (keyword) => keyword.replace(/[esy]$/, '');
 const keywordRes = new Map();
 function hasKeyword(text, keyword) {
   let re = keywordRes.get(keyword);
   if (!re) {
     const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const stem = escape(keyword.replace(/[esy]$/, ''));
+    const stem = escape(stemOf(keyword));
     // "contacts" also means "contact". Other bare stems, such as "scrap", are different words.
     const endings = `(?:e?s|ies|ing|ed|ers?|ions?)${keyword.endsWith('s') ? '?' : ''}`;
     const forms = keyword.length >= 5 ? `|${stem}${endings}` : '';
@@ -27,6 +28,14 @@ function hasKeyword(text, keyword) {
     keywordRes.set(keyword, re);
   }
   return re.test(text);
+}
+
+/** Every form of a keyword contains its stem, so a server without any stem of a topic is not about it. */
+const stemsByTopic = new WeakMap();
+function mayMatch(topic, slug, text) {
+  let stems = stemsByTopic.get(topic);
+  if (!stems) stemsByTopic.set(topic, (stems = (topic.keywords || []).map((kw) => stemOf(String(kw).toLowerCase()))));
+  return stems.some((stem) => text.includes(stem) || slug.includes(stem));
 }
 
 /**
@@ -40,6 +49,7 @@ function hasKeyword(text, keyword) {
 function scoreServerForTopic(topic, server) {
   const text = `${server.name} ${server.description || ''}`.toLowerCase();
   const slug = String(server.slug || '').toLowerCase();
+  if (!mayMatch(topic, slug, text)) return 0;
   // Without the registry prefix, or every io-github-* listing is about GitHub.
   const slugTokens = meaningfulSlugTokens(slug);
   let score = 0;
@@ -109,9 +119,9 @@ function getServersForTopic(topicSlug, opts = {}) {
     .map((server) => ({
       server,
       score: scoreServerForTopic(topic, server),
-      tie: qualityTieBreak(server, { inTop100: top100Boost.has(server.slug) }),
     }))
     .filter((row) => row.score >= minScore)
+    .map((row) => ({ ...row, tie: qualityTieBreak(row.server, { inTop100: top100Boost.has(row.server.slug) }) }))
     .sort(
       (a, b) =>
         b.score - a.score ||
@@ -164,6 +174,8 @@ function computeTopicSummaries() {
 }
 
 module.exports = {
+  hasKeyword,
+  mayMatch,
   getServersForTopic,
   getTopicSummaries,
   computeTopicSummaries,
