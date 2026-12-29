@@ -120,6 +120,18 @@ async function main() {
     // Links to a tab, keyboard, and the page without JavaScript
     await page.setViewport({ width: 1280, height: 900 });
     const shown = () => page.$$eval('.sp-panel', (list) => list.filter((el) => el.getClientRects().length).map((el) => el.id));
+    // Scrolls there first, as a person would: the fixed top bar can cover a button, and then the click lands on the bar
+    const click = async (selector) => {
+      const covered = await page.$eval(selector, (el) => {
+        document.documentElement.style.scrollBehavior = 'auto';
+        el.scrollIntoView({ block: 'center' });
+        const box = el.getBoundingClientRect();
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return el.contains(top) ? '' : String(top && top.outerHTML).slice(0, 120);
+      });
+      assert.equal(covered, '', `${selector} is covered`);
+      await page.click(selector);
+    };
     const eleven = getAllMcpServers().find((listing) => listing.tools?.length > 4 && listing.mcp_endpoint);
     await page.goto(`${base}/mcp/${eleven.slug}#status`, { waitUntil: 'load' });
     assert.deepEqual(await shown(), ['status']);
@@ -128,15 +140,15 @@ async function main() {
     assert.deepEqual(await shown(), ['overview'], 'the arrow key goes round');
     await page.keyboard.press('End');
     assert.deepEqual(await shown(), ['status']);
-    await page.click('.sp-connect');
+    await click('.sp-connect');
     assert.deepEqual(await shown(), ['overview']);
-    await page.click('a[href="#tools"]:not([data-page-tab])');
+    await click('a[href="#tools"]:not([data-page-tab])');
     assert.deepEqual(await shown(), ['tools']);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-tools');
-    await page.click('#tab-overview');
-    await page.click('[data-show-more]');
+    await click('#tab-overview');
+    await click('[data-show-more]');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.installTab), 'claude-code');
-    await page.click('a[href="#newsletter"]');
+    await click('a[href="#newsletter"]');
     assert.equal(await page.$eval('#newsletter', (el) => el.open), true);
     await page.setJavaScriptEnabled(false);
     await page.goto(`${base}/mcp/${eleven.slug}`, { waitUntil: 'load' });
