@@ -870,7 +870,7 @@ tasks:
     title: Server page, part 2 - the new layout
     depends_on: [SERVER-PAGE-BUGS]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - One status line, three tabs and a side column, with each fact once and no empty section
       - Same address, title, description, canonical and structured data, and all three tabs in the HTML
@@ -880,6 +880,8 @@ tasks:
       - docs/server-page/new-layout.md
       - scripts/test-mcp-server-page.js
       - scripts/test-mcp-server-page-browser.js
-    blockers: [Goes live on 5 January 2027 at the earliest, after 7 days of counts on the old page]
+    blockers: []
     notes: >
-      Rollback: revert the commit. No data changes.
+      Merged and deployed on 29 Dec 2026 (pull request 360, b81a179c). 114 live pages checked, no problems.
+      The owner chose to go live before the old page had 7 days of click counts.
+      Rollback: revert pull request 360. No data changes.
