@@ -16,6 +16,10 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 29 Dec 2026: built on `feat/submit-flow-ab` (`SUBMIT-FLOW-TEST`, `docs/decisions/0024-submit-flow-test.md`), not merged or deployed. The test is off. The owner approved the policy texts and they are on the branch. Next, each after the owner's approval: merge and deploy (this also publishes the texts), try a website scan on the server, switch it on at `/admin/submit-test`, then look every week for at least six weeks.
 
+## Server page
+
+29 Dec 2026: part 1 (`SERVER-PAGE-BUGS`) is built on `fix/server-page-bugs`, not merged or deployed. It fixes five bugs and adds click counting. Next, each after the owner's approval: merge and deploy, repair the stored tool lists of 30 listings, then part 2 (the new layout) after at least 7 days of counts.
+
 ## Current branch
 
 - Branch: `cursor/intelligence-experiment-aee2`

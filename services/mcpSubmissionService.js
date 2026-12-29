@@ -9,6 +9,7 @@ const { sendMcpSubmissionEmail } = require('../emailService');
 const { getOptionalAuthUser } = require('../auth');
 const { getDatabase } = require('../database');
 const { scanListingText } = require('./mcpSourceSafety');
+const { parseToolLines } = require('./mcpToolText');
 const { httpsRemoteUrl, isPublicServerUrl } = require('./mcpInstallSnippets');
 const { findListings } = require('./mcpBadgeFinder');
 const { mcpSlugAlias } = require('./mcpSlugAliases');
@@ -48,28 +49,6 @@ function slugify(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-}
-
-function parseTools(raw) {
-  if (typeof raw !== 'string') return [];
-  const lines = raw
-    .replace(/\r\n/g, '\n')
-    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '')
-    .slice(0, MAX_TOOLS_FIELD)
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const tools = [];
-  for (const line of lines) {
-    const sep = line.includes(' — ') ? ' — ' : line.includes(' - ') ? ' - ' : null;
-    if (sep) {
-      const [name, ...rest] = line.split(sep);
-      tools.push({ name: name.trim(), description: rest.join(sep).trim() });
-    } else {
-      tools.push({ name: line, description: '' });
-    }
-  }
-  return tools;
 }
 
 function formatToolsForEmail(tools) {
@@ -117,7 +96,7 @@ function validateSubmission(body) {
   const additionalNotes = cleanText(body.additional_notes, MAX_FIELD);
   const starsRaw = cleanText(body.stars, 12);
   const official = Boolean(body.official);
-  const tools = parseTools(body.tools);
+  const tools = parseToolLines(body.tools, MAX_TOOLS_FIELD);
 
   const categories = [...getMcpCategories(), 'Other'];
 

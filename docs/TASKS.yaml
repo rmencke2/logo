@@ -808,3 +808,31 @@ tasks:
     notes: >
       Seen live on 29 Dec 2026: no answer from 08:00 UTC until the watchdog restarted the app two minutes later.
       The email of the day after the deploy shows whether it is over. Rollback: revert the commit.
+
+  - id: SERVER-PAGE-BUGS
+    title: Server page, part 1 - five bugs and click counting
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - A pasted tool list is never stored as one name, and odd names are shown to the reviewer or refused on an edit
+      - No sideways scrolling from 320px, with the longest names, addresses and commands
+      - Official shows only with a confirmed publisher, and "Read live" only when our latest check read the tools
+      - Connect, badge, claim, promote, GitHub and Docs clicks are sent to analytics
+      - The search order is the same as before
+    evidence:
+      - scripts/test-mcp-server-page.js
+      - scripts/test-mcp-server-page-browser.js
+    blockers:
+      - The stored tool lists of 30 listings are still wrong. Repairing them is a separate step that needs the owner's approval
+      - >-
+        Glued: reactive-resume, autoposting, promptessor, mutator, doop, melaya, registly, gifi,
+        noodle-biomedical-literature-discovery-mcp, fortmail, folklore-clinical-variant-interpretation-mcp, www-altftool-com,
+        thejobcafe-mcp, solana-sniper-bot-mcp, postmind. Related: agentservices, robopartpicker, vend-api-merchant,
+        youtubeapi-mcp-server, fba-prep-finder, callmemcp, yap-mcp, rooms-by-aurmada, whimbrel-medtech-analyst,
+        repostit-claude-connector, unsora, arvow, aident-loadout, getsign-mcp, eximagent.
+        Repair these before anyone edits their tools: an edit can hide the fault of mutator, folklore and noodle
+    notes: >
+      29 Dec 2026: 78 of the 79 commands of scripts/verify-native.sh passed. test-submit-flow-pages.js could not start a
+      browser in the sandbox. The layout was checked in the built-in browser: 11 pages, 8 widths, every connect tab.
+      Rollback: revert the commit. Next: part 2, the new layout, after at least 7 days of click counts.

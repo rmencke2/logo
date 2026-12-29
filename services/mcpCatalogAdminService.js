@@ -25,6 +25,7 @@ const {
 } = require('../scripts/utils/mcp-live-client');
 const { assertSafePublicUrl } = require('./webmcp/ssrf');
 const { scanListingText, sanitizeTools } = require('./mcpSourceSafety');
+const { parseToolLines: parseToolsFromText, oddToolNames, MAX_NAME } = require('./mcpToolText');
 const { redactSubmission, testAccountListFields } = require('./mcpSubmissionService');
 const { LABELS, WITHOUT_TOOLS, sameTools } = require('./submitFlow/labels');
 const submitTest = require('./submitFlow/experiment');
@@ -111,22 +112,6 @@ function listSubmissions({ status } = {}) {
     return items.filter((s) => s.reviewStatus === 'pending' || s.reviewStatus === 'changes_requested');
   }
   return items.filter((s) => s.reviewStatus === status);
-}
-
-function parseToolsFromText(raw) {
-  if (!raw || typeof raw !== 'string') return [];
-  return raw
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const sep = line.includes(' — ') ? ' — ' : line.includes(' - ') ? ' - ' : null;
-      if (sep) {
-        const [name, ...rest] = line.split(sep);
-        return { name: name.trim(), description: rest.join(sep).trim() };
-      }
-      return { name: line, description: '' };
-    });
 }
 
 function submissionToManualServer(sub, overrides = {}) {
@@ -390,6 +375,15 @@ function addOrReplaceServer(server) {
   upsertManualServer(server);
 }
 
+/** Names that were already there do not stop somebody from fixing another field. */
+function assertPlainToolNames(tools, before) {
+  const known = new Set(oddToolNames(before));
+  const odd = oddToolNames(tools).find((name) => !known.has(name));
+  if (odd === undefined) return;
+  const shown = odd.length > 60 ? `${odd.slice(0, 60)}…` : odd;
+  throw new Error(`"${shown}" does not look like one tool name. Put each tool on its own line as "name — description". A name has no spaces and at most ${MAX_NAME} characters.`);
+}
+
 function updateCatalogServer(requestedSlug, body = {}) {
   const existing = findMcpServerBySlug(requestedSlug);
   if (!existing) throw new Error('Server not found in catalog');
@@ -400,6 +394,7 @@ function updateCatalogServer(requestedSlug, body = {}) {
   const oldCheck = existing.listing_check;
   if (oldCheck && sameTools(server.tools, existing.tools)) server.listing_check = oldCheck;
   validateManualServer(server);
+  assertPlainToolNames(server.tools, existing.tools);
   if (oldCheck && !server.listing_check) server.listing_check = null; // the tools changed, so the label no longer fits
 
   const newSlug = server.slug;

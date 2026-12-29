@@ -128,6 +128,16 @@ function relatedSurfacesOrNull(kind, ref) {
   }
 }
 
+/** Who published a listing, for its own page: the same answer as in the block above. Null when we cannot tell. */
+function publishedByOrNull(server) {
+  try {
+    return getSurface('mcp', server.slug, server)?.published_by || null;
+  } catch (err) {
+    console.error('Publisher failed:', server?.slug, err.message);
+    return null;
+  }
+}
+
 function assetVersion() {
   const files = ['home.css', 'surfaces.css', 'connect-drawer.css'];
   return String(Math.floor(Math.max(...files.map((file) => fs.statSync(path.join(__dirname, '../public/css', file)).mtimeMs))));
@@ -161,5 +171,5 @@ function registerVendorPageRoutes(app) {
 }
 
 module.exports = {
-  LEVEL_LABELS, registerVendorPageRoutes, getVendorView, getRelatedSurfaces, relatedSurfacesOrNull, getVendorSitemapEntries, mcpView, siteView,
+  LEVEL_LABELS, registerVendorPageRoutes, getVendorView, getRelatedSurfaces, relatedSurfacesOrNull, publishedByOrNull, getVendorSitemapEntries, mcpView, siteView,
 };

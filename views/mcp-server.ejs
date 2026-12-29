@@ -63,7 +63,7 @@
         <p><a class="home-nav__submit" href="/mcp/submit">Submit an MCP server</a></p>
       </main>
     <% } else { %>
-      <main class="mcp-detail-main">
+      <main class="mcp-detail-main" data-listing="<%= server.slug %>">
         <div class="mcp-detail-col">
           <header class="mcp-detail-header">
             <div class="mcp-detail-icon" aria-hidden="true">
@@ -88,7 +88,9 @@
               <div class="mcp-detail-badges">
                 <span class="mcp-pill mcp-pill--cat"><%= server.category %></span>
                 <span class="mcp-pill"><%= server.transportBadge || (server.isRemote ? 'Remote' : 'Local') %></span>
-                <% if (server.official) { %><span class="mcp-pill mcp-pill--official">Official</span><% } %>
+                <%# Only with proof of who published it: the same answer as "Ways to reach" below gives. server.official is an import mark. %>
+                <% const publisher = typeof publishedBy !== 'undefined' ? publishedBy : null; %>
+                <% if (publisher && publisher.official) { %><span class="mcp-pill mcp-pill--official"><%= publisher.label %></span><% } %>
                 <% if (typeof sponsored !== 'undefined' && sponsored) { %><span class="mcp-pill mcp-pill--sponsored">Sponsored</span><% } %>
                 <% if (inTop100) { %><span class="mcp-pill">Top 100</span><% } %>
                 <% if (server.tools && server.tools.length) { %>
@@ -120,26 +122,26 @@
               <% } %>
               <div class="mcp-detail-actions">
                 <% if (server.install_command) { %>
-                  <button type="button" class="mcp-btn-primary" data-copy-install data-copy-text="<%= server.install_command %>">Install</button>
+                  <button type="button" class="mcp-btn-primary" data-copy-install data-track="connect_copy" data-track-from="header" data-copy-text="<%= server.install_command %>">Install</button>
                 <% } else if (server.connection_url) { %>
-                  <button type="button" class="mcp-btn-primary" data-copy-install data-copy-text="<%= server.connection_url %>">Copy endpoint</button>
+                  <button type="button" class="mcp-btn-primary" data-copy-install data-track="connect_copy" data-track-from="header" data-copy-text="<%= server.connection_url %>">Copy endpoint</button>
                 <% } else if (server.github_url) { %>
-                  <a class="mcp-btn-primary" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">Install from GitHub</a>
+                  <a class="mcp-btn-primary" data-track="github_click" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">Install from GitHub</a>
                 <% } %>
                 <% if (server.github_url) { %>
-                  <a class="mcp-btn-outline" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                  <a class="mcp-btn-outline" data-track="github_click" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
                 <% } %>
                 <% if (server.docs_url && server.docs_url !== server.github_url) { %>
-                  <a class="mcp-btn-outline" href="<%= server.docs_url %>" target="_blank" rel="noopener noreferrer">Docs ↗</a>
+                  <a class="mcp-btn-outline" data-track="docs_click" href="<%= server.docs_url %>" target="_blank" rel="noopener noreferrer">Docs ↗</a>
                 <% } %>
                 <% if (typeof showPromoteCta !== 'undefined' && showPromoteCta && typeof promoteOffer !== 'undefined' && promoteOffer) { %>
-                  <a class="mcp-btn-outline mcp-btn-promote" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>">
+                  <a class="mcp-btn-outline mcp-btn-promote" data-track="promote_click" data-track-from="header" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>">
                     <%= promoteOffer.sold_out ? 'Sponsored waitlist' : ('Promote · $' + promoteOffer.product.price_usd + '/mo') %>
                   </a>
                 <% } %>
               </div>
               <% if (!server.owner_user_id) { %>
-                <p class="mcp-detail-claim"><a href="/mcp/claim/<%= encodeURIComponent(server.slug) %>">Claim this listing</a> if this is your server. It is free, and you can get an email when the server stops responding.</p>
+                <p class="mcp-detail-claim"><a data-track="claim_click" href="/mcp/claim/<%= encodeURIComponent(server.slug) %>">Claim this listing</a> if this is your server. It is free, and you can get an email when the server stops responding.</p>
               <% } %>
             </div>
           </header>
@@ -158,7 +160,7 @@
                   Rank is not for sale.
                 <% } %>
               </p>
-              <a class="sponsor-pitch__cta" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>">
+              <a class="sponsor-pitch__cta" data-track="promote_click" data-track-from="banner" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>">
                 <%= promoteOffer.sold_out ? 'Join waitlist' : 'Promote this server' %>
               </a>
             </aside>
@@ -187,27 +189,27 @@
               </div>
               <% ['cursor','vscode','claude','chatgpt','claude-code','acp'].forEach(function(id, i) { %>
                 <% const client = snippets.clients[id]; %>
-                <div class="mcp-install-panel" data-install-panel="<%= id %>" <%= i === 0 ? '' : 'hidden' %>>
+                <div class="mcp-install-panel" data-track-from="<%= id %>" data-install-panel="<%= id %>" <%= i === 0 ? '' : 'hidden' %>>
                   <p class="mcp-step__help"><%= client.summary %></p>
                   <% if (client.code) { %>
                     <div class="mcp-terminal mcp-terminal--block">
                       <code><%= client.code %></code>
-                      <button type="button" class="mcp-terminal__copy" data-copy-install>Copy</button>
+                      <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install>Copy</button>
                     </div>
                   <% } %>
                 </div>
               <% }); %>
-              <div class="mcp-install-panel" data-install-panel="embed" hidden>
+              <div class="mcp-install-panel" data-track-from="embed" data-install-panel="embed" hidden>
                 <p class="mcp-step__help">Paste into a README or docs site. The widget loads snippets from Influzer — still not a SAFE badge.</p>
                 <div class="mcp-step__title">HTML widget</div>
                 <div class="mcp-terminal mcp-terminal--block">
                   <code><%= snippets.embed_html %></code>
-                  <button type="button" class="mcp-terminal__copy" data-copy-install>Copy</button>
+                  <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install>Copy</button>
                 </div>
                 <div class="mcp-step__title" style="margin-top:14px;">Markdown</div>
                 <div class="mcp-terminal mcp-terminal--block">
                   <code><%= snippets.markdown_url %></code>
-                  <button type="button" class="mcp-terminal__copy" data-copy-install data-copy-text="<%= snippets.markdown_url %>">Copy</button>
+                  <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install data-copy-text="<%= snippets.markdown_url %>">Copy</button>
                 </div>
                 <p class="mcp-step__help" style="margin-top:10px;">JSON: <a href="<%= snippets.install_api %>"><%= snippets.install_api %></a></p>
               </div>
@@ -221,7 +223,7 @@
                     <div class="mcp-step__help">Run this in your terminal, then restart your client.</div>
                     <div class="mcp-terminal">
                       <code id="mcpInstallCmd"><%= server.install_command %></code>
-                      <button type="button" class="mcp-terminal__copy" data-copy-install data-copy-text="<%= server.install_command %>">Copy</button>
+                      <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install data-copy-text="<%= server.install_command %>">Copy</button>
                     </div>
                   </div>
                 </div>
@@ -240,7 +242,7 @@
                     <div class="mcp-step__help">Paste this endpoint into Claude, ChatGPT, or Cursor MCP settings.</div>
                     <div class="mcp-terminal">
                       <code><%= server.connection_url %></code>
-                      <button type="button" class="mcp-terminal__copy" data-copy-install data-copy-text="<%= server.connection_url %>">Copy</button>
+                      <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install data-copy-text="<%= server.connection_url %>">Copy</button>
                     </div>
                   </div>
                 </div>
@@ -272,7 +274,7 @@
                     <div class="mcp-step__title">Open the project docs</div>
                     <div class="mcp-step__help">
                       <% if (server.github_url) { %>
-                        Follow the install steps in the <a href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub repository</a>.
+                        Follow the install steps in the <a data-track="github_click" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub repository</a>.
                       <% } else { %>
                         Check the server documentation for client-specific setup.
                       <% } %>
@@ -293,7 +295,7 @@
             <p class="mcp-step__help"><img alt="MCP server status" src="/api/v1/probe/badge?slug=<%= encodeURIComponent(server.slug) %>&amp;preview=1" height="20" /></p>
             <div class="mcp-terminal mcp-terminal--block">
               <code><%= installSnippets.badge_markdown %></code>
-              <button type="button" class="mcp-terminal__copy" data-copy-install>Copy</button>
+              <button type="button" class="mcp-terminal__copy" data-track="badge_copy" data-copy-install>Copy</button>
             </div>
           </section>
           <% } %>
@@ -338,8 +340,8 @@
                   </dd>
                 </div>
                 <div>
-                  <dt>Auth gate</dt>
-                  <dd><%= server.quality.auth_gate_label %></dd>
+                  <dt>Sign-in</dt>
+                  <dd><%= server.quality.sign_in_value %></dd>
                 </div>
                 <div>
                   <dt>Tools source</dt>
@@ -374,7 +376,7 @@
                 <% if (verification.latency_ms != null) { %>
                   <div><dt>Response time</dt><dd><%= verification.latency_ms %> ms</dd></div>
                 <% } %>
-                <div><dt>Auth</dt><dd><%= verification.auth %></dd></div>
+                <div><dt>Sign-in</dt><dd><%= verification.sign_in %></dd></div>
                 <div><dt>Transport</dt><dd><%= verification.transport %></dd></div>
                 <div><dt>Tools indexed</dt><dd><%= verification.tool_count %></dd></div>
                 <% if (verification.uptime_label) { %>
@@ -436,7 +438,7 @@
                 <p class="mcp-quality-footnote"><strong><%= listingCheck.text %></strong><% if (listingCheck.date) { %> on <%= listingCheck.date %><% } %>. <%= listingCheck.help %> This does not say that the server is safe.</p>
               <% } %>
               <% if (server.quality && server.quality.tools_source_label) { %>
-                <p class="mcp-quality-footnote">Tool source: <%= server.quality.tools_source_label %><% if (server.quality.probed_at) { %> · last probed <%= new Date(server.quality.probed_at).toISOString().slice(0, 10) %><% } %></p>
+                <p class="mcp-quality-footnote">Tool source: <%= server.quality.tools_source_label %><% if (server.quality.probed_at) { %> · last checked <%= new Date(server.quality.probed_at).toISOString().slice(0, 10) %><% } %></p>
               <% } %>
             <% } else { %>
               <% if (listingCheck) { %>
@@ -509,8 +511,8 @@
                 </span>
               </div>
               <div class="mcp-glance__row">
-                <span class="mcp-glance__key">Auth gate</span>
-                <span class="mcp-glance__val"><%= server.quality.auth_gate_label %></span>
+                <span class="mcp-glance__key">Sign-in</span>
+                <span class="mcp-glance__val"><%= server.quality.sign_in_value %></span>
               </div>
               <% if (server.quality.tool_desc_label) { %>
                 <div class="mcp-glance__row">

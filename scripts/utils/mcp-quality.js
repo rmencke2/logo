@@ -17,17 +17,23 @@ const LIVE_STATUS_LABELS = {
 };
 
 const AUTH_GATE_LABELS = {
-  required: 'Auth gate',
-  none_detected: 'No auth gate seen',
-  unknown: 'Auth unknown',
+  required: 'Sign-in required',
+  none_detected: 'No sign-in seen',
+  unknown: 'Sign-in unknown',
 };
 
+/** The same, next to the word "Sign-in". */
+const SIGN_IN_VALUES = { required: 'Required', none_detected: 'None seen', unknown: 'Not known' };
+
 const TOOLS_SOURCE_LABELS = {
-  live: 'tools/list (live)',
-  registry: 'Registry fallback',
-  catalog: 'Catalog tools',
+  live: 'Read live from the server',
+  registry: 'Copied from another registry',
+  catalog: 'From the listing, not confirmed by our latest check',
   none: 'No tools indexed',
 };
+
+/** Results of the daily check that compared or stored tools. A probe from a page view has none of these: it stores no tools. */
+const TOOLS_WERE_READ = new Set(['unchanged', 'tools_changed', 'newly_indexed']);
 
 const DEMOWARE_TIER_LABELS = {
   ready: 'Ready surface',
@@ -104,8 +110,12 @@ function resolveToolsSource(server, entry) {
   if (toolCount <= 0) return 'none';
 
   const method = String(entry?.validation_method || server.tools_validation_method || '');
-  if (method.includes('live_mcp')) return 'live';
-  if (method.includes('smithery') || method.includes('registry')) return 'registry';
+  // "live_mcp" says how we checked, not where the tools are from. A check that met a sign-in no answer or an empty
+  // list keeps the tools that were there, and the check of a listing added by hand never replaces its tools.
+  const kept = String(entry?.status || '').endsWith('_kept');
+  if (server.source === 'manual') return 'catalog';
+  if (/smithery|registry/.test(method) && !kept) return 'registry';
+  if (method === 'live_mcp' && entry?.endpoint_status === 'ok' && TOOLS_WERE_READ.has(entry.status)) return 'live';
   return 'catalog';
 }
 
@@ -383,6 +393,7 @@ function computeQualitySignals(server, validationEntry = null) {
     live_status_label: LIVE_STATUS_LABELS[liveStatus],
     auth_gate: authGate,
     auth_gate_label: AUTH_GATE_LABELS[authGate],
+    sign_in_value: SIGN_IN_VALUES[authGate],
     tools_source: toolsSource,
     tools_source_label: TOOLS_SOURCE_LABELS[toolsSource],
     tools_indexed: toolCount > 0,
@@ -431,8 +442,9 @@ function qualityRankBoost(quality) {
   else if (quality.live_status === 'auth_required') boost += 3;
   else if (quality.live_status === 'unreachable') boost -= 6;
 
-  if (quality.tools_source === 'live') boost += 3;
-  else if (quality.tools_source === 'none') boost -= 2;
+  // The order of results must not change with the wording of tools_source, so this asks how we checked.
+  if (quality.tools_source === 'none') boost -= 2;
+  else if (String(quality.validation_method || '').includes('live_mcp')) boost += 3;
 
   if (quality.tool_desc_usable === true) boost += 4;
   else if (quality.tool_desc_usable === false && (quality.tool_count || 0) > 0) boost -= 6;

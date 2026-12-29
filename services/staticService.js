@@ -77,7 +77,7 @@ const {
   listRecipesForServer,
   getSitemapRecipeEntries,
 } = require('./mcpRecipeService');
-const { relatedSurfacesOrNull, getVendorSitemapEntries } = require('./vendorPages');
+const { relatedSurfacesOrNull, publishedByOrNull, getVendorSitemapEntries } = require('./vendorPages');
 const { keepFresh, within } = require('../utils/keepFresh');
 const { getHomeTopServersByTraffic, getDirectoryAudienceStats, getListingViewCounts } = require('./mcpListingTrafficService');
 const { readHomePreviewSync } = require('./webmcp/homePreview');
@@ -1517,6 +1517,7 @@ ${itemsXml}
       discoveryPromo: getDiscoveryPromo(),
       codeMode: buildCodeModeSummary(server),
       relatedSurfaces: relatedSurfacesOrNull('mcp', server.slug),
+      publishedBy: publishedByOrNull(server),
       assetVersion,
       navPath: req.path,
       noindex,

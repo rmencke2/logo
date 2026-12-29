@@ -348,6 +348,7 @@ function mergeHandshakeEntry(server, stored) {
   }
   return {
     ...(entry || {}),
+    status: null, // it says what the daily check did with the tools; a probe stores none
     endpoint_status: overlay.endpoint_status || entry?.endpoint_status || null,
     validated_at: overlay.validated_at || entry?.validated_at || null,
     validation_method: overlay.validation_method || entry?.validation_method || 'live_mcp',

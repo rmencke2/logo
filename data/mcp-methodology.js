@@ -56,9 +56,9 @@ function getMethodology() {
       unknown: 'Shown for every other live status.',
     }),
     toolSources: statusRows(TOOLS_SOURCE_LABELS, {
-      live: 'The stored validation method includes live_mcp and the catalog has at least one tool.',
-      registry: 'The stored validation method mentions smithery or registry and the catalog has at least one tool.',
-      catalog: 'The catalog has tools, and the validation method is neither live nor registry.',
+      live: 'Our latest check read these tools with tools/list. Not used when that check met a sign-in, got no answer or got an empty list, or when a person added the listing.',
+      registry: 'Our latest check could not read the tools itself and took them from the Smithery registry.',
+      catalog: 'The tools come from the submission, an edit or an earlier check. Our latest check did not confirm them.',
       none: 'The catalog tools array is empty.',
     }),
     tiers: statusRows(DEMOWARE_TIER_LABELS, {

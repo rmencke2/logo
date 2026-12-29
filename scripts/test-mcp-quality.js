@@ -31,7 +31,8 @@ function main() {
   assert.equal(ready.demoware_tier, 'ready');
   assert.equal(ready.live_status, 'live_ok');
   assert.equal(ready.auth_gate, 'none_detected');
-  assert.equal(ready.tools_source, 'live');
+  // The daily check never replaces the tools of a listing added by hand, so they were not read live.
+  assert.equal(ready.tools_source, 'catalog');
   assert.equal(ready.safety_badge, null);
   assert.ok(typeof ready.tool_desc_score === 'number');
   assert.equal(ready.tool_desc_usable, true);
