@@ -134,7 +134,7 @@ async function readRepo(request, { owner, repo, folder = '' }, { token = '' } = 
 
   const server = folders[0] || { folder };
   const readmePath = files.filter((path) => /^readme(?:\.md|\.markdown|\.rst|\.txt)?$/i.test(path.split('/').pop()) && [server.folder, ''].includes(dirOf(path))).sort((a, b) => b.length - a.length)[0];
-  const readme = readmePath ? stripText(await file(readmePath)) : '';
+  const readme = readmePath ? stripText(String(await file(readmePath) || '').slice(0, 300000)) : '';
   let safePackage = null;
   if (server.package) safePackage = packageServer(server.package);
   return {
@@ -148,4 +148,4 @@ async function readRepo(request, { owner, repo, folder = '' }, { token = '' } = 
   };
 }
 
-module.exports = { readPackage, readRepo, readServerJson, readPyproject, niceName, githubUrl };
+module.exports = { asHttps, readPackage, readRepo, readServerJson, readPyproject, niceName, githubUrl };

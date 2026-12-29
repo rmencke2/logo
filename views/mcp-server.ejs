@@ -38,7 +38,7 @@
           operatingSystem: 'Web',
           url: `https://www.influzer.ai/mcp/${server.slug}`,
           featureList: (server.tools || []).slice(0, 12).map((t) => t.name),
-        }) %>
+        }).replace(/</g, '\\u003c') %>
       </script>
     <% } %>
     <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />

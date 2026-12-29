@@ -8,6 +8,8 @@
 const { rpcMessage } = require('../mcpTrust/endpoint');
 const { safeFetch } = require('./safeFetch');
 const { cleanTools, MAX_TOOLS, line } = require('./text');
+const { asHttps } = require('./sources');
+const { HIDDEN } = require('./secrets');
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const CLIENT = { name: 'influzer-mcp-validator', version: '1.0.0' };
@@ -16,6 +18,23 @@ const MAX_PAGES = 5;
 
 const isStream = (reply) => String(reply.headers['content-type'] || '').includes('text/event-stream');
 const isHtml = (reply) => /text\/html/i.test(String(reply.headers['content-type'] || '')) || /^\s*<(?:!doctype|html)/i.test(reply.text || '');
+
+/** Says when a stream holds the answer. Each event is read once, so many small events cost no more than one large one. */
+function answered() {
+  let waiting = '';
+  let tail = '';
+  return (text, reply, chunk = '') => {
+    if (!isStream(reply)) return false;
+    waiting += chunk;
+    const ended = /\n\r?\n/.test(tail + chunk);
+    tail = (tail + chunk).slice(-3);
+    if (!ended) return false;
+    const events = waiting;
+    const end = Math.max(events.lastIndexOf('\n\n'), events.lastIndexOf('\n\r\n'));
+    waiting = events.slice(end + 1);
+    return Boolean(rpcMessage(events.slice(0, end + 2)));
+  };
+}
 
 /**
  * @returns {Promise<{ status: 'ok'|'auth_required'|'sse'|'not_mcp'|'unreachable'|'error', tools: object[], more?: boolean, server?: object, html?: string, reason?: string }>}
@@ -32,8 +51,10 @@ async function probeTools(url, { key, timeoutMs = 10000, checkMs = CHECK_MS, res
     };
     const reply = await safeFetch(url, {
       method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', ...message }), bearer: key, timeoutMs, endsAt, resolve, ca, maxBytes: 2 * 1024 * 1024,
-      until: (text, res) => (message.id === undefined ? true : isStream(res) && text.includes('\n\n') && Boolean(rpcMessage(text))),
+      until: message.id === undefined ? () => true : answered(),
     });
+    // A server can send the key back. It goes before anything else is done with the text.
+    if (key) for (const form of [key, JSON.stringify(key).slice(1, -1)]) reply.text = reply.text.split(form).join(HIDDEN);
     return { ...reply, message: reply.text ? rpcMessage(reply.text) : null };
   };
   const needsLogin = (reply) => reply.status === 401 || (reply.status === 403 && (key || reply.headers['www-authenticate'] || !isHtml(reply)));
@@ -61,7 +82,7 @@ async function probeTools(url, { key, timeoutMs = 10000, checkMs = CHECK_MS, res
   session = typeof first.headers['mcp-session-id'] === 'string' ? first.headers['mcp-session-id'] : null;
   version = VERSIONS.includes(result.protocolVersion) ? result.protocolVersion : null;
   const info = result.serverInfo || {};
-  const server = { name: line(info.title || info.name, 120), description: line(info.description, 500), website: /^https:\/\//i.test(info.websiteUrl || '') ? info.websiteUrl : '' };
+  const server = { name: line(info.title || info.name, 120), description: line(info.description, 500), website: asHttps(typeof info.websiteUrl === 'string' ? info.websiteUrl : '') };
   await call({ method: 'notifications/initialized' });
 
   const tools = [];

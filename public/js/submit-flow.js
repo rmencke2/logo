@@ -339,7 +339,7 @@
 
     const top = [head(check, pill, style, title)];
     if (note) top.push(el('p', { class: 'muted', text: note, role: check.message ? 'status' : undefined }));
-    if (check.removed) top.push(el('p', { class: 'small muted', text: check.privateAddress ? 'The address holds a private key, so we took that part out. Users will need their own address.' : 'We removed a key or password from what you pasted.' }));
+    if (check.removed) top.push(el('p', { class: 'small muted', text: check.privateAddress ? 'The address holds a private key, so we took that part out. Users will need their own address.' : 'We took out keys and other values that could be private.' }));
     if (read) top.push(el('ul', { class: 'tools', tabindex: '0', 'aria-label': 'Tools' }, check.tools.map((tool) => el('li', {}, el('b', { text: tool.name }), tool.description && el('span', { text: tool.description })))));
     if (check.outcome === 'package_found') {
       top.push(card('From the package', '', el('ul', { class: 'facts' }, [

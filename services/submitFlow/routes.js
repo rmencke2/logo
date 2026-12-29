@@ -222,7 +222,8 @@ function registerSubmitFlow(app, deps = {}) {
   async function complete(req) {
     const body = req.body || {};
     const submissionKey = /^[\w-]{16,64}$/.test(body.submissionKey || '') ? body.submissionKey : null;
-    const fail = async (status, code, message, extra) => { await experiment.track('submit_error', { ...req.flow, outcome: code }); return { status, body: { ok: false, code, message, ...extra } }; };
+    const fail = async (status, code, message, extra) => { if (rateLimit.allow('event', req.net)) await experiment.track('submit_error', { ...req.flow, outcome: code }); return { status, body: { ok: false, code, message, ...extra } }; };
+    if (!rateLimit.allow('complete', req.net)) return fail(429, 'limit', 'Too many tries from this connection. Nothing was lost: try again in an hour.');
     if (String(body.website || '').trim()) return fail(400, 'spam', 'Submission rejected.');
     const { errors, existing, payload } = await prepareSubmission(body, { deps: deps.checks });
     if (errors) return fail(400, 'validation', 'Please look at the marked fields.', { errors });
@@ -232,10 +233,10 @@ function registerSubmitFlow(app, deps = {}) {
     const earlier = await experiment.earlierSubmission(submissionKey);
     if (earlier) return done(earlier);
     // Without the human check a submission is still possible, but only a few an hour.
-    const person = verify(body.pass, 'human') ? { ok: true } : body.humanToken ? await human(req) : { ok: false };
+    const person = body.pass || body.humanToken ? await human(req) : { ok: false };
     const submissions = require('../mcpSubmissionService');
     const ip = getClientIp(req);
-    const allowed = person.ok ? await submissions.checkMcpSubmitRateLimit(ip) : rateLimit.allow('unverified', req.net);
+    const allowed = person.ok ? await submissions.checkMcpSubmitRateLimit(req.net) : rateLimit.allow('unverified', req.net);
     if (!allowed) return fail(429, 'limit', 'Too many submissions from this connection. Nothing was lost: try again in an hour.');
 
     let { flow: who } = req;
@@ -272,6 +273,7 @@ function registerSubmitFlow(app, deps = {}) {
     const body = req.body || {};
     const email = String(body.email || '').trim().toLowerCase();
     if (email.length > 254 || !EMAIL.test(email)) return say(res, 400, 'validation', 'Please look at the marked fields.', { errors: { email: 'Write the email address that should get the link.' } });
+    if (!(await isOpen(req))) return say(res, 409, 'closed', 'Drafts are paused at the moment. You can still submit now with what you have.');
     const person = await human(req);
     if (!person.ok) return say(res, 403, 'human', 'We only email a link after the human check. You can still submit now with what you have.');
     // The answer is the same when an address had enough mails, so nobody learns who has a draft.

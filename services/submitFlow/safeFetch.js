@@ -59,7 +59,7 @@ function send(url, address, { method, headers, body, timeoutMs, maxBytes, ca, un
         if (size > maxBytes) { done({ ...reply, tooLarge: true }); return; }
         text += chunk;
         // Some servers keep the stream open after the answer.
-        if (until && until(text, reply)) done(reply);
+        if (until && until(text, reply, chunk)) done(reply);
       });
       res.on('end', () => done(reply));
       res.on('error', () => done(reply));

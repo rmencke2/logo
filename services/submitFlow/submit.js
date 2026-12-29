@@ -76,7 +76,7 @@ async function prepareSubmission(body, { deps: overrides } = {}) {
   const description = line(text(body.description, 8000), 2000);
   const email = text(body.email, 254).trim().toLowerCase();
   const category = text(body.category, 80);
-  const pasted = parseToolList(stripText(text(body.tools, 100000)));
+  const pasted = parseToolList(stripText(text(body.tools, 60000)));
   if (!name) errors.name = 'Write the name people know it by.';
   if (description.length < 20) errors.description = 'Say in one sentence what it does. Use at least 20 characters.';
   if (!categoriesFor(check.type).includes(category)) errors.category = 'Choose the category that fits best.';
@@ -98,7 +98,7 @@ async function prepareSubmission(body, { deps: overrides } = {}) {
   const notes = [
     `Checked: ${LABELS[label].text} (${check.type}, ${check.outcome}).`,
     check.env?.length ? `Needs: ${check.env.join(', ')}.` : '', check.license ? `License: ${check.license}.` : '', check.version ? `Version: ${check.version}.` : '',
-    check.folder ? `Folder: ${check.folder}.` : '', check.removed ? 'A key was removed from what the owner pasted.' : '', /[{}]/.test(check.url) ? 'The address held a private key, so it cannot be published as it is.' : '',
+    check.folder ? `Folder: ${check.folder}.` : '', check.removed ? 'Keys or other values were removed from what the owner pasted.' : '', /[{}]/.test(check.url) ? 'The address held a private key, so it cannot be published as it is.' : '',
   ].filter(Boolean).join(' ');
   return {
     payload: {

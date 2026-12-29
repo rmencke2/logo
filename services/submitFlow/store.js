@@ -23,7 +23,9 @@ async function saveCheck(check) {
   const db = await database();
   await purge(db);
   const id = randomId(18);
-  await run(db, 'INSERT INTO submit_flow_checks (id, created_at, expires_at, check_json) VALUES (?, ?, ?, ?)', [id, Date.now(), Date.now() + CHECK_MS, JSON.stringify(check)]);
+  const json = JSON.stringify(check);
+  if (json.length > 500000) throw Object.assign(new Error('Check too large'), { code: 'TOO_LARGE' });
+  await run(db, 'INSERT INTO submit_flow_checks (id, created_at, expires_at, check_json) VALUES (?, ?, ?, ?)', [id, Date.now(), Date.now() + CHECK_MS, json]);
   return id;
 }
 

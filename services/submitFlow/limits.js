@@ -7,7 +7,7 @@ const net = require('node:net');
 const HOUR = 60 * 60 * 1000;
 const RULES = {
   check: { max: 20, windowMs: HOUR }, key: { max: 5, windowMs: HOUR }, scan: { max: 3, windowMs: HOUR }, draft: { max: 3, windowMs: HOUR }, draftEmail: { max: 2, windowMs: 24 * HOUR },
-  allDrafts: { max: 100, windowMs: 24 * HOUR }, suggest: { max: 5, windowMs: 24 * HOUR }, unverified: { max: 2, windowMs: HOUR }, human: { max: 20, windowMs: HOUR }, pass: { max: 40, windowMs: HOUR }, event: { max: 60, windowMs: HOUR }, open: { max: 20, windowMs: HOUR },
+  allDrafts: { max: 100, windowMs: 24 * HOUR }, suggest: { max: 5, windowMs: 24 * HOUR }, unverified: { max: 2, windowMs: HOUR }, human: { max: 20, windowMs: HOUR }, pass: { max: 40, windowMs: HOUR }, event: { max: 60, windowMs: HOUR }, open: { max: 20, windowMs: HOUR }, complete: { max: 40, windowMs: HOUR },
 };
 const MAX_AT_ONCE = 6;
 const hits = new Map();

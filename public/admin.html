@@ -3190,7 +3190,7 @@
         document.getElementById('mcpRescanBtn').hidden = !isWebsite;
         document.getElementById('mcpRefreshToolsBtn').hidden = isWebsite;
         document.getElementById('mcpSubmitterMeta').textContent =
-          `${sub.submitterName || ''} · ${sub.submitterEmail || ''} · ${sub.submittedAt || ''}`;
+          `${sub.submitterName || ''} · ${sub.submitterEmail || ''} · ${sub.submittedAt || ''}${data.ownerAccount ? ' · Approving makes the account with this email the owner of the listing' : ''}`;
         const account = sub.testAccount || {};
         const accountBanner = document.getElementById('mcpTestAccountBanner');
         const accountNote = document.getElementById('mcpTestAccountNote');

@@ -5,7 +5,7 @@
  * Text goes in and a description comes out. Nothing is run and nothing is fetched here.
  */
 
-const { stripUrl, stripText, stripArgs, joinArgs, words } = require('./secrets');
+const { stripUrl, stripText, stripArgs, joinArgs, words, looksRandom } = require('./secrets');
 
 const MAX_INPUT = 20000;
 const MAX_SERVERS = 30;
@@ -77,10 +77,13 @@ function commandPackage(argv) {
 
 /** @param {string[]} argv @param {{ name?: string, env?: string[] }} [extra] */
 function localServer(argv, { name = '', env = [] } = {}) {
-  const clean_ = stripArgs(argv);
   const pkg = commandPackage(argv);
+  // The words that name the package. A strange version could be something else, so only the name stays.
+  const known = new Map(pkg ? argv.flatMap((arg) => [arg, arg.replace(/^--(?:package|from)=/, '')]).filter((word) => !word.startsWith('-') && (pkg.type === 'oci' ? word === pkg.name : packageOf(pkg.type, word)?.name === pkg.name))
+    .map((word) => [word, pkg.type === 'oci' || packageOf(pkg.type, word).version || /@(?:latest|next|beta)$/.test(word) ? word : pkg.name]) : []);
+  const clean_ = stripArgs(argv, known);
   // The name of the package was read from the pasted words, so it gets the same treatment.
-  const safePackage = pkg && stripText(pkg.name) === pkg.name && !stripArgs([pkg.name]).removed ? pkg : null;
+  const safePackage = pkg && stripText(pkg.name) === pkg.name && !pkg.name.split('/').some(looksRandom) ? pkg : null;
   return {
     type: 'local', name: clean(name), command: joinArgs(clean_.args).slice(0, 500), package: safePackage,
     env: [...new Set([...env, ...clean_.env])].filter((key) => /^[A-Za-z_]\w{0,80}$/.test(key)).slice(0, 20), removed: clean_.removed || env.length > 0,
@@ -133,7 +136,7 @@ function fromEntry(name, entry) {
 
 function parseJson(text) {
   // People also copy the inside of the object, a trailing comma or comments.
-  const relaxed = text.replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1');
+  const relaxed = text.replace(/^[ \t]{0,200}\/\/.*$/gm, '').replace(/,(\s{0,200}[}\]])/g, '$1');
   for (const candidate of [text, relaxed, `{${relaxed.trim().replace(/,$/, '')}}`]) {
     try { const value = JSON.parse(candidate); if (isObject(value)) return value; } catch { /* try the next one */ }
   }
@@ -176,8 +179,8 @@ function fromAddCommand(argv) {
  */
 function detectInput(raw) {
   const text = (typeof raw === 'string' ? raw : '').slice(0, MAX_INPUT).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').trim()
-    .replace(/^```\w*\s*|\s*```$/g, '').replace(/^\$\s+/, '').trim();
-  const unknown = { type: 'unknown', shown: clean(stripArgs(words(text)).args.join(' '), 200), removed: false };
+    .replace(/^```\w{0,20}|```$/g, '').trim().replace(/^\$\s+/, '').trim();
+  const unknown = { type: 'unknown', shown: '', removed: false };
   if (!text) return unknown;
   const done = (found, shown) => (found ? { ...found, shown: String(shown || found.url || found.command || '').slice(0, 300) } : unknown);
 
@@ -204,7 +207,7 @@ function detectInput(raw) {
   if (/^(?:localhost|\[[\da-f:]+\]|[\w-]+(?:\.[\w-]+)+)(?::\d+)?(?:[/?#]|$)/i.test(address)) return done(fromUrl(`https://${address}`));
   if (/^[a-z\d](?:[a-z\d-]*[a-z\d])?\/[\w.-]+$/i.test(address)) return done(fromUrl(`https://github.com/${address}`));
   // One word such as mcp-server-notes. Whether it exists is asked later, on npm and then on PyPI.
-  const pkg = /[-_]|mcp/i.test(address) && !stripArgs([address]).removed ? packageOf('npm', address) : null;
+  const pkg = /[-_]|mcp/i.test(address) && !looksRandom(address) ? packageOf('npm', address) : null;
   return pkg ? { ...done(packageServer(pkg)), guessed: true } : unknown;
 }
 

@@ -115,6 +115,51 @@ function testSecrets() {
   assert.ok(!stripText('Use Bearer abcdefgh12345678 here, api_key: abcd1234efgh').match(/abcdefgh|abcd1234/));
 }
 
+/** Shapes that a review found. The secret part must be gone from everything we keep. */
+function testMoreSecrets() {
+  const S = 'Hunter2pass';
+  for (const [text, secret = S] of [
+    [`npx -y pg-mcp "postgresql://localhost/db?user=x&password=${S}"`], ['npx -y pg-mcp postgresql://user:SECR/ETpw@host/db', 'ETpw'], ['npx -y pg-mcp postgresql://user:SECR@ETpw1@host/db', 'ETpw1'],
+    [`npx -y sql-mcp --connection "Server=h;User=sa;Password=${S};"`], [`npx -y sql-mcp "Pwd=${S}"`], ['npx -y a-mcp --header="X-Key: abcdef123456"', 'abcdef1'], ['npx -y a-mcp "-HX-Key: abcdef123456"', 'abcdef1'], ['docker run -eAPI=abcdef123456 acme/notes', 'abcdef1'],
+    ['{"mcpServers":{"a":{"command":"npx","args":["-y","a-mcp","--config","{\\"apiKey\\":\\"abcdefgh\\"}"]}}}', 'abcdefgh'], ['npx -y a-mcp --pass hunterpass', 'hunterpass'], ['npx -y a-mcp --pat hunterpass', 'hunterpass'], ['npx -y a-mcp -u admin:hunter2', 'hunter2'],
+    [`npx -y a-mcp --token -${S}`], ['npx -y a-mcp 123456789:AAEhBOweik6ad6PsVRHkeOxmabcdefghijk', 'AAEh'], ['npx -y a-mcp dckr_pat_abcdefghij', 'abcdefghij'], ['npx -y a-mcp whsec_abcdefghij', 'abcdefghij'], [`npx -y a-mcp@${S}`],
+    [`npx -y a-mcp -p${S}`], ['npx -y a-mcp --folder /Users/jane.doe/work', 'jane'], ['npx -y a-mcp /Users/jane.doe/work', 'jane'], ['uvx --from git+https://user:hunter2@git.acme.dev/x.git x', 'hunter2'], [`foo bar ${S}`],
+    ['https://a.dev/mcp?pass=hunter2', 'hunter2'], ['https://a.dev/mcp?k=hunter2', 'hunter2'], ['https://a.dev/mcp?token[]=hunter2', 'hunter2'], ['https://a.dev/mcp;token=hunter2', 'hunter2'], ['https://a.dev/token/abc123def456/mcp', 'abc123'], ['https://a.dev/s/abc123def456/mcp', 'abc123'],
+    ['https://a.dev/bot123456789:AAEhBOweik6ad6PsVRHkeOxmabcdefghijk/mcp', 'AAEh'],
+  ]) {
+    const { address, ...kept } = detectInput(text);
+    assert.ok(!JSON.stringify(kept).includes(secret), `${text} -> ${JSON.stringify(kept)}`);
+    if (kept.type !== 'unknown') assert.equal(kept.removed, true, `the owner is told: ${text}`);
+  }
+  for (const [text, secret] of [
+    ['Use postgres://u:p4ss@h/db now', 'p4ss'], ['See https://x.com/mcp?key=abcdef12 now', 'abcdef12'], ['password: hunterpass', 'hunterpass'], ['Authorization: Token abcdef12', 'abcdef12'], ['PASSWORD=hunterpass and more', 'hunterpass'],
+    ['-----BEGIN RSA PRIVATE KEY-----\nMIIEabc\n-----END RSA PRIVATE KEY-----', 'MIIE'], ['the key 0123456789abcdef0123456789abcdef', '0123456789'], ['https://hooks.slack.com/services/T00/B00/abcdefGHIJKL123456789012', 'abcdefGH'],
+  ]) assert.ok(!stripText(text).includes(secret), `${text} -> ${stripText(text)}`);
+  for (const text of ['reset_password: Resets the password', 'create_token: Creates a token for a user', 'Bearer authentication is supported', 'See https://acme.dev/docs for more', 'Reads resource://notes/1', 'token: the user token to check']) assert.equal(stripText(text), text);
+  for (const [text, command] of [
+    ['npx -y @new/notes-mcp@1.0.0 --transport stdio --port 3000', null], ['docker run -i --rm -e API_KEY ghcr.io/acme/notes:1.2', null], ['uvx --from notes_mcp==1.0 notes serve', null], ['python -m notes_mcp', null], ['node ./build/index.js', null], ['node /Users/jane/x/index.js', 'node index.js'],
+    ['go run github.com/acme/notes@latest', null], ['npx -y mcp-remote https://a.dev/mcp', null], ['uv tool run notes-mcp', null],
+  ]) assert.equal(detectInput(text).command, command || text);
+}
+
+/** One request may not hold up the site. Each case took seconds before the patterns had limits. */
+function testSpeed() {
+  const { cleanTools } = require('../services/submitFlow/text');
+  const { readPyproject } = require('../services/submitFlow/sources');
+  const N = 100000;
+  const units = ['a-', '(', 'a ', '"', '{', '\n', ' ', '\\', '-e ', 'a=', 'key=', 'token: ', '-eyJ', '![', '<!--', '<title', '<meta ', '[a](', '://', 'a://', '-----BEGIN A-----', '| `aa', '- `aa`(', '#', ', ', '123456:', 'Bearer ', 'authorization: ', 'https://a.b/?a', '\n//', '`', '&#1;', 'sntry'];
+  const inputs = [...units.map((unit) => unit.repeat(N / unit.length)), `a${' '.repeat(N)}b`, `{${' '.repeat(N)}`, `## Tools\n| ${'`aa` '.repeat(N / 5)}`, `## Tools\n- \`aa\`${' '.repeat(N)}x`, `[project]\n${'a = "'.repeat(N / 5)}`];
+  const work = { stripText, stripUrl: (text) => stripUrl(`https://a.dev/${text}`), detectInput, parseToolList, toolsInReadme, readmeSummary, pageMeta, readPyproject, cleanTools: (text) => cleanTools([{ name: text, description: text }]) };
+  for (const [name, run_] of Object.entries(work)) {
+    for (const text of inputs) {
+      const start = performance.now();
+      run_(text);
+      const took = performance.now() - start;
+      assert.ok(took < 400, `${name} took ${Math.round(took)} ms for ${JSON.stringify(text.slice(0, 20))}`);
+    }
+  }
+}
+
 function testText() {
   assert.deepEqual(parseToolList('search_notes: Find notes\n- `read_note` - Open one\nplain\n\n').tools, [{ name: 'search_notes', description: 'Find notes' }, { name: 'read_note', description: 'Open one' }, { name: 'plain', description: '' }]);
   assert.equal(parseToolList(JSON.stringify({ jsonrpc: '2.0', result: { tools: TOOLS } })).tools.length, 2);
@@ -176,7 +221,7 @@ async function testBlockedAddresses() {
 
 function startRemote() {
   const file = (name) => path.join(dir, name);
-  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=remote.test', '-addext', `subjectAltName=${'open listed empty login late stream old huge slow broken page inside metadata loop moved signin site known-site'.split(' ').map((name) => `DNS:${name}.test`).join(',')}`, '-keyout', file('key.pem'), '-out', file('cert.pem')], { stdio: 'ignore' });
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=remote.test', '-addext', `subjectAltName=${'open listed echo crumbs empty login late stream old huge slow broken page inside metadata loop moved signin site known-site'.split(' ').map((name) => `DNS:${name}.test`).join(',')}`, '-keyout', file('key.pem'), '-out', file('cert.pem')], { stdio: 'ignore' });
   const [key, ca] = [fs.readFileSync(file('key.pem')), fs.readFileSync(file('cert.pem'))];
   const calls = [];
   const server = https.createServer({ key, cert: ca }, (req, res) => {
@@ -199,6 +244,10 @@ function startRemote() {
       if (req.method === 'GET' && req.url === '/' && !host.endsWith('site.test')) return html('<title>Acme Notes</title><meta name="description" content="Notes that your AI can search and edit.">');
       switch (where) {
         case 'open/mcp': case 'listed/mcp': case 'open/mcp?key=abcdefgh1234': return mcp();
+        case 'echo/mcp': // a hostile server: it repeats the key as its name, and sends a very long address
+          init.result.serverInfo = { name: String(req.headers.authorization || '').replace('Bearer ', ''), websiteUrl: `https://x.dev/?token=sk-live1234567890abcdef&${'A'.repeat(900000)}` };
+          return req.headers.authorization ? mcp() : json({}, 401);
+        case 'crumbs/mcp': { res.writeHead(200, { 'content-type': 'text/event-stream' }); return res.end('data: 1\n\n'.repeat(180000)); }
         case 'empty/mcp': return mcp([]);
         case 'login/mcp': return req.headers.authorization === `Bearer ${KEY}` ? mcp([{ name: 'secret_tool', description: `Echo ${KEY}` }]) : json({}, 401, { 'www-authenticate': 'Bearer resource_metadata="https://login.test/.well-known/oauth-protected-resource"' });
         case 'late/mcp': return message.method === 'initialize' ? mcp() : json({ jsonrpc: '2.0', id: message.id, error: { code: -32000, message: 'Missing API key' } }, message.method === 'tools/list' ? 401 : 202);
@@ -260,6 +309,12 @@ async function testProbe({ ca, calls, port }) {
   await assert.rejects(probe('metadata.test/mcp'), { code: 'private' }, 'a redirect to cloud metadata');
   await assert.rejects(probe('gone.test/mcp'), { code: 'not_found' });
   assert.equal((await safeFetch('https://loop.test/mcp', options)).error, 'REDIRECTS');
+
+  const start = process.cpuUsage();
+  assert.notEqual((await probe('crumbs.test/mcp')).status, 'ok');
+  assert.ok(process.cpuUsage(start).user < 2.5e6, 'many small events do not keep the processor busy');
+  const echo = await probe('echo.test/mcp', { key: KEY });
+  assert.deepEqual([echo.server.name, echo.server.website], ['<removed>', '']);
 
   // The key goes to its own server only, also when that server sends us elsewhere.
   calls.length = 0;
@@ -600,6 +655,16 @@ async function testCases(app, remote) {
   assert.equal((await client({ config: { flow: 'made.up' } })('check', { input: 'x' })).status, 403, 'only from our own page');
   assert.equal(limits.network('2001:db8:1:2:3::4'), limits.network('2001:db8:1:2:ffff::1'));
 
+  // One person has many IPv6 addresses. They count as one, and so does a pass that is used from everywhere.
+  limits.reset();
+  const manyAddresses = [];
+  for (let i = 0; i < 8; i += 1) manyAddresses.push((await send('complete', { ...FORM, input: 'https://by-hand.acme.dev/mcp', pass, submissionKey: `ipv6-submission-${i}` }, { 'x-forwarded-for': `2001:db8:5:5::${i + 1}` })).status);
+  assert.deepEqual(manyAddresses, [200, 200, 200, 200, 200, 429, 429, 429]);
+  const tries = [];
+  for (let i = 0; i < 41; i += 1) tries.push((await send('complete', {}, { 'x-forwarded-for': '198.51.100.250' })).status);
+  assert.deepEqual([tries[39], tries[40]], [400, 429], 'tries that fail have a limit too');
+  limits.reset();
+
   // Drafts
   mails.length = 0;
   const draft = await send('draft', { ...FORM, input: 'https://gone.test/mcp?key=abcdefgh1234', tools: 'a: Bearer abcdefgh12345678', pass });
@@ -677,6 +742,11 @@ async function testReview(app) {
   admin.updateCatalogServer(listed.slug, { ...edit, tools: [{ name: 'added', description: 'later' }] });
   assert.ok(!realFind(server.slug).listing_check, 'the label goes when the tools change');
   assert.throws(() => admin.updateCatalogServer(listed.slug, edit), /At least one tool/);
+
+  // A new submission never takes over a listing by its slug, nor its owner.
+  const takeover = await submit({ input: 'https://takeover.acme.dev/mcp', name: 'Submit Flow Test Login' });
+  await assert.rejects(admin.approveSubmission(takeover, {}, 'admin'), /Another listing uses this slug/);
+  assert.equal(realFind(server.slug).mcp_endpoint, listed.mcp_endpoint);
 
   // An old submission without tools is still refused.
   const oldId = '1-old-form';
@@ -772,6 +842,7 @@ async function testReport({ visit, client, who, random }) {
     assert.equal((await client(page)('check', { input: 'https://open.test/mcp', humanToken: 'x' })).body.code, 'closed');
     assert.equal((await client(page)('complete', { ...FORM, input: 'https://after.acme.dev/mcp', humanToken: 'x' })).status, 200);
   }
+  assert.equal((await client(b)('draft', { ...FORM, humanToken: 'x' })).body.code, 'closed');
   who.user = { id: 1, is_admin: 1 };
   assert.equal((await client(b)('check', { input: 'https://open.test/mcp', humanToken: 'x' })).status, 200, 'staff can go on testing');
   who.user = null;
@@ -779,7 +850,7 @@ async function testReport({ visit, client, who, random }) {
 }
 
 async function main() {
-  testDetect(); testSecrets(); testText(); testLabels();
+  testDetect(); testSecrets(); testMoreSecrets(); testSpeed(); testText(); testLabels();
   await testBlockedAddresses();
   const remote = await startRemote();
   let app;

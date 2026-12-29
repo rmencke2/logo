@@ -540,6 +540,12 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
   const wasAlreadyApproved = sub.reviewStatus === 'approved';
   const server = submissionToManualServer(sub, { ...body, ownerUserId: await accountOf(sub) });
   validateManualServer(server);
+  const taken = findMcpServerBySlug(server.slug);
+  if (taken?.slug === server.slug && !wasAlreadyApproved) {
+    // The new flow sends the owner of a listed server to that listing. So the same slug means another server.
+    if (sub.variant === 'b') throw new Error('Another listing uses this slug. Choose another one.');
+    if (taken.owner_user_id && server.owner_user_id && taken.owner_user_id !== server.owner_user_id) throw new Error('This slug belongs to a listing of another account. Choose another one.');
+  }
   server.tools = sanitizeTools(server.tools);
 
   const sourceSafety = scanListingText({
@@ -593,7 +599,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     }
   });
 
-  app.get('/admin/api/mcp/submissions/:id', requireAuth, requireAdmin, (req, res) => {
+  app.get('/admin/api/mcp/submissions/:id', requireAuth, requireAdmin, async (req, res) => {
     try {
       const sub = readSubmissionFile(req.params.id);
       if (!sub) return res.status(404).json({ error: 'Submission not found' });
@@ -616,6 +622,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
         categories: website ? require('./submitFlow/submit').siteCategories() : [...getMcpCategories(), 'Other'],
         checkLabel: LABELS[sub.check?.label]?.text || '',
         toolsOptional: WITHOUT_TOOLS.has(sub.check?.label),
+        ownerAccount: website ? null : (await accountOf(sub)) || null,
         alreadyInCatalog: !website && Boolean(findMcpServerBySlug(preview.slug)),
       });
     } catch (err) {

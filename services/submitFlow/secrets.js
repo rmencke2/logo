@@ -2,19 +2,22 @@
 
 /**
  * Removes keys and tokens from what an owner pastes, before it is saved, logged or shown back.
- * It rather removes too much than too little: an owner can type a harmless value again.
+ * Commands and addresses keep only the parts that we know are harmless. An owner can type a harmless value again.
+ * Every pattern here has a limited length: the text comes from strangers and can be long.
  */
 
 const HIDDEN = '<removed>';
 const URL_HIDDEN = '{key}';
 
-const SECRET_NAME = /(?:api[-_]?key|access[-_]?key|private[-_]?key|key|token|secret|passw(?:or)?d|pwd|auth|authorization|credential|bearer|session|signature|sig|jwt|cookie|code)$/i;
-const KNOWN_TOKEN = /(?:\bsk-[\w-]{8,}|\b[sr]k_(?:live|test)_\w{8,}|\bgh[pousr]_\w{16,}|\bgithub_pat_\w{16,}|\bglpat-[\w-]{12,}|\bxox[a-z]-[\w-]{8,}|\bnpm_\w{16,}|\bpypi-[\w-]{16,}|\bhf_\w{16,}|\bAKIA[A-Z\d]{12,}|\bAIza[\w-]{20,}|\bya29\.[\w-]{10,}|\beyJ[\w-]{8,}\.[\w-]{8,}(?:\.[\w-]*)?|\bsntry[\w]*_[\w=]{12,}|\bshp(?:at|ss|ca)_\w{12,}|\bSG\.[\w-]{10,}\.[\w-]{10,})/;
+const SECRET_NAME = /(?:key|token|secret|pass|passwd|password|pwd|pw|pat|auth|authorization|credentials?|bearer|session|signature|sig|jwt|cookie|code)$/i;
+const KNOWN_TOKEN = /(?:\bsk-[\w-]{8,}|\b[sr]k_(?:live|test)_\w{8,}|\bwhsec_\w{8,}|\bgh[pousr]_\w{16,}|\bgithub_pat_\w{16,}|\bglpat-[\w-]{12,}|\bdckr_pat_[\w-]{8,}|\bxox[a-z]-[\w-]{8,}|\bnpm_\w{16,}|\bpypi-[\w-]{16,}|\bhf_\w{16,}|\bAKIA[A-Z\d]{12,}|\bAIza[\w-]{20,}|\bya29\.[\w-]{10,}|\beyJ[\w-]{8,2000}\.[\w-]{8,}(?:\.[\w-]*)?|\bsntry\w{0,20}_[\w=]{12,}|\bshp(?:at|ss|ca)_\w{12,}|\bSG\.[\w-]{10,200}\.[\w-]{10,}|\d{6,12}:[\w-]{30,})/;
 const KNOWN_TOKENS = new RegExp(KNOWN_TOKEN.source, 'g');
+/** Query values that say which part of a server is meant. All others can be a key. */
+const HARMLESS_QUERY = /^(?:version|v|region|lang|locale|transport|mode|format|features|toolsets?|tools|read_?only|team)$/i;
 
 /** A long value without a readable shape. Package names, words and versions are not. */
 function looksRandom(value) {
-  const text = String(value || '');
+  const text = String(value || '').slice(0, 5000);
   if (KNOWN_TOKEN.test(text)) return true;
   if (/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(text)) return true;
   if (text.length < 20 || !/^[\w+/=.~-]+$/.test(text) || !/\d/.test(text) || !/[a-z]/i.test(text)) return false;
@@ -24,7 +27,10 @@ function looksRandom(value) {
   return Math.max(...text.split(/[-_./]/).map((part) => (/\d/.test(part) ? part.length : 0))) >= 20;
 }
 
-/** @returns {{ url: string, removed: boolean }} the address without login, secret query values, secret path parts and fragment */
+/** Letters and digits that take turns, such as abc123def456 */
+const mixed = (text) => /^[a-z\d]{10,}$/i.test(text) && (text.match(/\d(?=[a-z])|[a-z](?=\d)/gi) || []).length >= 3;
+
+/** @returns {{ url: string, removed: boolean }} the address without login, fragment, secret path parts and all query values that are not known to be harmless */
 function stripUrl(raw) {
   let url;
   try { url = new URL(raw); } catch { return { url: stripText(raw), removed: false }; }
@@ -33,26 +39,45 @@ function stripUrl(raw) {
   url.password = '';
   if (url.hash) { removed ||= looksRandom(url.hash.slice(1)) || /=/.test(url.hash); url.hash = ''; }
   for (const [name, value] of [...url.searchParams]) {
-    if (value && (SECRET_NAME.test(name) || looksRandom(value) || looksRandom(name))) { url.searchParams.delete(name); removed = true; } else if (!value && looksRandom(name)) { url.searchParams.delete(name); removed = true; }
+    if (HARMLESS_QUERY.test(name) && /^[\w,.-]{1,60}$/.test(value) && !looksRandom(value) && !mixed(value)) continue;
+    url.searchParams.delete(name);
+    if (value || looksRandom(name)) removed = true;
   }
+  let before = '';
   const path = url.pathname.split('/').map((part) => {
-    let plain = part;
-    try { plain = decodeURIComponent(part); } catch { /* keep as it is */ }
-    if (!looksRandom(plain)) return part;
+    let plain = part.split(';')[0];
+    if (plain !== part) removed = true;
+    const kept = plain;
+    try { plain = decodeURIComponent(plain); } catch { /* keep as it is */ }
+    const afterName = SECRET_NAME.test(before) && /\d/.test(plain) && plain.length >= 6;
+    before = plain;
+    if (!looksRandom(plain) && !mixed(plain) && !afterName) return kept;
     removed = true;
     return URL_HIDDEN;
   }).join('/');
   return { url: `${url.origin}${path}${url.search}`, removed };
 }
 
+/** An address inside a text. Other schemes, such as postgres://, mostly hold a login. */
+function stripAddress(address) {
+  if (!/^https?:/i.test(address)) return /[@?;]/.test(address) ? `${address.slice(0, address.indexOf('://') + 3)}${HIDDEN}` : address;
+  const clean = stripUrl(address);
+  return clean.removed ? clean.url : address;
+}
+
 /** Free text such as a description, a tool list or a README excerpt. */
 function stripText(raw) {
-  return String(raw ?? '')
-    .replace(/\b(Bearer|Basic)\s+[\w+/=.~-]{8,}/gi, `$1 ${HIDDEN}`)
+  const text = String(raw ?? '');
+  return text
+    .replace(/-----BEGIN [A-Z ]{0,40}-----[\s\S]*?(?:-----END [A-Z ]{0,40}-----|$)/g, HIDDEN)
+    .replace(/(?<![a-z\d+.-])[a-z][a-z\d+.-]{1,20}:\/\/[^\s"'`<>()[\]|]{1,2000}/gi, stripAddress)
     .replace(KNOWN_TOKENS, HIDDEN)
-    .replace(/(https?:\/\/)[^\s/@"']+@/gi, '$1')
-    .replace(/\b([\w-]*(?:api[-_]?key|token|secret|password|passwd))(["']?\s*[=:]\s*["']?)([^\s"',;}<]{6,})/gi, (all, name, mid, value) => (
-      looksRandom(value) || /\d/.test(value) ? `${name}${mid}${HIDDEN}` : all));
+    .replace(/\b(authorization["']?\s{0,5}[=:]\s{0,5}["']?)(?:[a-z]{1,20}\s{1,5})?[^\s"'<]{4,}/gi, `$1${HIDDEN}`)
+    .replace(/\b(Bearer|Basic|Token)\s{1,5}([\w+/=.~-]{8,})/gi, (all, name, value) => (/\d|[a-z][A-Z]/.test(value) ? `${name} ${HIDDEN}` : all))
+    // "reset_password: Resets the password" describes a tool. "password: hunterpass" is one word at the end of its line.
+    .replace(/(?<![\w-])([\w-]{0,60}?(?:api[-_]?key|token|secret|password|passwd|pwd))(["']?\s{0,5}([=:])\s{0,5}["']?)([^\s"',;}<]{4,})/gi, (all, name, mid, sign, value, at, whole) => (
+      sign === '=' || /\d/.test(value) || looksRandom(value) || (/^[a-z]/.test(value) && /^["',;}\s]{0,3}(?:\n|$)/.test(whole.slice(at + all.length, at + all.length + 8))) ? `${name}${mid}${HIDDEN}` : all))
+    .replace(/(?<!\w)[\da-f]{32,}(?!\w)/gi, HIDDEN);
 }
 
 /** Splits a command line into words the way a shell does. Nothing is ever run. */
@@ -75,74 +100,76 @@ function words(command) {
   return out;
 }
 
-const ENV = /^([A-Za-z_]\w*)=([\s\S]*)$/;
-const ENV_FLAG = /^(?:-e|--env)$/;
-const HEADER_FLAG = /^(?:-H|--header)$/i;
-const FLAG = /^(--?[\w-]+)(?:=([\s\S]*))?$/;
+const ENV = /^([A-Za-z_]\w{0,80})=([\s\S]*)$/;
+const HARMLESS_VALUE = /^(?:\d{1,5}|true|false|yes|no|on|off|stdio|sse|https?|streamable-?http|latest|info|debug|warn|error|localhost|127\.0\.0\.1|0\.0\.0\.0)$/i;
+const FLAG = /^(--[a-z][a-z\d-]{0,40})(?:=([\s\S]*))?$/i;
+const SHORT_FLAG = /^-[a-z]{1,3}$/i;
+const SCRIPT = /^(?:[\w.@-]+[\\/]|[a-z]:\\|[\\/])*([\w.-]{1,80}\.(?:[cm]?js|ts|py|jar|sh|rb|php|dll))$/i;
 
 /**
+ * Keeps the program, its flags, the package and values that say nothing. Every other value becomes <removed>.
  * @param {string[]} args
+ * @param {Map<string, string>} [known] words that name the public package, and how to write them
  * @returns {{ args: string[], env: string[], removed: boolean }} env holds names only, never values
  */
-function stripArgs(args) {
+function stripArgs(args, known = new Map()) {
   const out = [];
   const env = [];
   let removed = false;
-  const hide = (value) => { if (value) removed = true; return HIDDEN; };
+  const hide = () => { removed = true; return HIDDEN; };
   const named = (text) => {
-    const [, name] = text.match(ENV) || [];
-    if (!name) return null;
+    const [, name, value] = text.match(ENV) || [];
+    if (!name || looksRandom(name)) return null;
     env.push(name);
-    if (text.length > name.length + 1) removed = true;
+    if (value) removed = true;
     return `${name}=${HIDDEN}`;
   };
-  let started = false; // words before the program are environment values
+  const header = (text) => { const name = text.split(/[:=]/)[0].trim(); removed = true; return `${/^[a-z][a-z-]{0,40}$/i.test(name) ? name : 'Header'}: ${HIDDEN}`; };
+  /** @param {boolean} loose a word that no flag asked for, such as "run" or "serve" */
+  const value = (word, loose) => {
+    if (known.has(word)) { removed ||= known.get(word) !== word; return known.get(word); }
+    if (HARMLESS_VALUE.test(word)) return word;
+    const [, git = '', address] = word.match(/^(git\+)?(https?:\/\/[\s\S]+)$/i) || [];
+    if (address) { const clean = stripUrl(address); removed ||= clean.removed; return `${git}${clean.url}`; }
+    const [, script] = word.match(SCRIPT) || [];
+    if (script && !looksRandom(script)) return /^[./\\]*(?:[a-z_-]{1,30}\/){0,4}[\w.-]+$/.test(word) && !word.startsWith('/') ? word : script; // no folders of someone's computer
+    if (loose && /^(?:[a-z]{1,20}(?:-[a-z]{1,20}){0,3}|\/c)$/.test(word)) return word;
+    if (loose && /^github\.com\/[\w.-]{1,40}\/[\w./-]{1,100}(?:@(?:latest|v[\d.]{1,20}))?$/.test(word) && !looksRandom(word.split('/').pop())) return word;
+    if (ENV.test(word)) return named(word) || hide();
+    return hide();
+  };
+  let program = false; // words before the program are environment values
   for (let i = 0; i < args.length; i += 1) {
     const arg = String(args[i]);
     const next = args[i + 1] === undefined ? undefined : String(args[i + 1]);
-    if (!started && ENV.test(arg)) { out.push(named(arg)); continue; }
-    if (arg !== 'env') started = true;
-    if (ENV_FLAG.test(arg) && next !== undefined) {
-      const kept = named(next);
-      if (!kept && /^\w+$/.test(next)) env.push(next);
-      out.push(arg, kept || (/^\w+$/.test(next) ? next : hide(next)));
-      i += 1;
+    const isFlag = (word) => FLAG.test(word) || SHORT_FLAG.test(word) || word === '--';
+    if (!program) {
+      if (ENV.test(arg)) { out.push(named(arg) || hide()); continue; }
+      program = arg !== 'env';
+      const file = arg.split(/[\\/]/).pop();
+      out.push(/^[\w.-]{1,60}$/.test(file) && !looksRandom(file) ? file : value(arg, false));
       continue;
     }
-    if (HEADER_FLAG.test(arg) && next !== undefined) {
-      const name = next.split(/[:=]/)[0].trim();
-      out.push(arg, `${/^[\w-]{1,60}$/.test(name) ? name : 'Header'}: ${hide(next)}`);
-      i += 1;
-      continue;
-    }
-    const [, flag, inline] = arg.match(FLAG) || [];
-    if (flag && SECRET_NAME.test(flag.replace(/^-+/, ''))) {
-      if (inline !== undefined) out.push(`${flag}=${hide(inline)}`);
-      else if (next !== undefined && !next.startsWith('-')) { out.push(flag, hide(next)); i += 1; } else out.push(flag);
-      continue;
-    }
-    if (flag && inline !== undefined) {
-      const kept = /^--?(?:env|e)$/.test(flag) ? named(inline) : null;
-      out.push(`${flag}=${kept || stripWord(inline, hide)}`);
-      continue;
-    }
-    if (ENV.test(arg) && SECRET_NAME.test(arg.split('=')[0])) { out.push(named(arg)); continue; }
-    out.push(stripWord(arg, hide));
+    const joined = arg.match(/^-e([A-Za-z_]\w*=[\s\S]*)$/);
+    if (joined) { out.push('-e', named(joined[1]) || hide()); continue; }
+    if (/^-H./.test(arg)) { out.push('-H', header(arg.slice(2))); continue; }
+    if (arg === '--') { out.push(arg); continue; }
+    const [, flag = SHORT_FLAG.test(arg) ? arg : '', inline] = arg.match(FLAG) || [];
+    if (!flag) { out.push(arg.startsWith('-') ? hide() : value(arg, true)); continue; }
+    const given = inline ?? (next !== undefined && !(isFlag(next)) ? next : undefined);
+    if (given === undefined) { out.push(flag); continue; }
+    let kept;
+    if (/^(?:-e|--env)$/.test(flag)) {
+      if (/^[A-Za-z_]\w{0,60}$/.test(given) && !looksRandom(given)) { env.push(given); kept = given; } else kept = named(given) || hide();
+    } else if (/^(?:-H|--header)$/i.test(flag)) kept = header(given);
+    else if (SECRET_NAME.test(flag)) kept = hide();
+    else if (flag === '-m' && /^[a-z][a-z_.]{0,60}$/i.test(given)) kept = given; // python -m notes_mcp
+    else if (inline === undefined && SHORT_FLAG.test(flag) && /^-(?:y|i|it|q)$/.test(flag)) kept = value(given, true); // takes no value
+    else if (inline === undefined && /^--(?:rm|yes|init|quiet|interactive)$/.test(flag)) kept = value(given, true);
+    else kept = value(given, false);
+    if (inline !== undefined) out.push(`${flag}=${kept}`); else { out.push(flag, kept); i += 1; }
   }
   return { args: out, env: [...new Set(env)], removed };
-}
-
-function stripWord(word, hide) {
-  if (/^[a-z][\w+.-]*:\/\//i.test(word)) {
-    const clean = /^https?:/i.test(word) ? stripUrl(word) : { url: word.replace(/\/\/[^/@\s]+@/, `//${HIDDEN}@`), removed: /\/\/[^/@\s]+@/.test(word) };
-    if (clean.removed) hide('x');
-    return clean.url;
-  }
-  if (/@sha256:[\da-f]{64}$/i.test(word)) return word; // an image digest is public
-  if (looksRandom(word)) return hide(word);
-  const text = stripText(word);
-  if (text !== word) hide('x');
-  return text;
 }
 
 const quoteWord = (word) => (/^[\w@%+=:,./{}<>^~*-]+$/.test(word) ? word : `"${word.replace(/(["\\])/g, '\\$1')}"`);
