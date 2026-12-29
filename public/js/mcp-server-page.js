@@ -1,9 +1,9 @@
 /**
- * MCP server detail — copy install / endpoint to clipboard, and count the clicks that matter.
+ * MCP server detail — tabs, copying, and counting the clicks that matter.
  */
 (function () {
   /**
-   * One Google Analytics event per click, such as listing_connect_copy. `layout` tells the old page from a new one.
+   * One Google Analytics event per click, such as listing_connect_copy. `layout` tells this page (2) from the one before January 2027 (1).
    * Without the tag (blocked, or not loaded yet) nothing is counted and the page works the same.
    */
   function track(event) {
@@ -16,7 +16,7 @@
       window.gtag('event', 'listing_' + el.getAttribute('data-track'), {
         listing: page ? page.getAttribute('data-listing') : '',
         from: from ? from.getAttribute('data-track-from') : '',
-        layout: '1',
+        layout: '2',
       });
     } catch (_) { /* counting must never stop a click */ }
   }
@@ -32,23 +32,92 @@
     }, 1800);
   }
 
-  document.querySelectorAll('[data-install-tab]').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const id = tab.getAttribute('data-install-tab');
-      document.querySelectorAll('[data-install-tab]').forEach((btn) => {
-        const on = btn === tab;
-        btn.classList.toggle('is-active', on);
-        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  /** One row of tabs: click, arrow keys, Home and End. `show` returns false when it does not know the tab. */
+  function tabRow(tabs, onShow) {
+    const visible = () => tabs.filter((tab) => !tab.hidden);
+    function show(tab, focus) {
+      if (!tab) return false;
+      tabs.forEach((other) => {
+        const on = other === tab;
+        other.setAttribute('aria-selected', String(on));
+        other.tabIndex = on ? 0 : -1;
+        document.getElementById(other.getAttribute('aria-controls')).classList.toggle('is-active', on);
       });
-      document.querySelectorAll('[data-install-panel]').forEach((panel) => {
-        panel.hidden = panel.getAttribute('data-install-panel') !== id;
+      if (focus) tab.focus();
+      if (onShow) onShow(tab);
+      return true;
+    }
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(tab);
+      });
+      tab.addEventListener('keydown', (event) => {
+        const list = visible();
+        const at = list.indexOf(tab);
+        if (event.key === ' ') { event.preventDefault(); show(tab); return; }
+        const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: list.length - 1 }[event.key];
+        if (to === undefined || event.metaKey || event.ctrlKey || event.altKey) return;
+        event.preventDefault();
+        show(list[(to + list.length) % list.length], true);
       });
     });
+    return show;
+  }
+
+  // The address keeps the open tab, so a link to it can be shared. It adds no step to the Back button.
+  const pageTabs = Array.from(document.querySelectorAll('[data-page-tab]'));
+  const showPage = tabRow(pageTabs, (tab) => history.replaceState(history.state, '', tab.getAttribute('href')));
+
+  /** Opens what an address such as #tools, #trust or #newsletter points at, wherever it is. */
+  function reveal(hash) {
+    const target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) return null;
+    const panel = target.closest('.sp-panel');
+    if (panel && !panel.classList.contains('is-active')) showPage(pageTabs.find((tab) => tab.getAttribute('aria-controls') === panel.id));
+    if (target.tagName === 'DETAILS') target.open = true;
+    return target;
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]:not([data-page-tab])');
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Before the browser scrolls: it cannot scroll to something hidden
+    const target = reveal(link.getAttribute('href'));
+    if (!target) return;
+    if (target.matches('.sp-panel')) {
+      event.preventDefault();
+      const tab = document.getElementById(target.getAttribute('aria-labelledby'));
+      tab.focus({ preventScroll: true });
+      tab.parentElement.scrollIntoView();
+    } else if (target.id === 'install') {
+      setTimeout(() => target.querySelector('h2').focus({ preventScroll: true }), 0);
+    }
   });
+  function openFromAddress() {
+    let target = null;
+    try { target = reveal(location.hash); } catch (_) { /* an address we cannot read opens the first tab */ }
+    if (target) target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', openFromAddress);
+  if (location.hash) openFromAddress();
+
+  const clientTabs = Array.from(document.querySelectorAll('[data-install-tab]'));
+  const showClient = tabRow(clientTabs);
+  const moreButton = document.querySelector('[data-show-more]');
+  if (moreButton) {
+    moreButton.addEventListener('click', () => {
+      const more = clientTabs.filter((tab) => tab.hasAttribute('data-more'));
+      more.forEach((tab) => { tab.hidden = false; });
+      moreButton.hidden = true;
+      showClient(more[0], true);
+    });
+  }
 
   document.querySelectorAll('[data-copy-install]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const fromCode = btn.closest('.mcp-terminal') && btn.closest('.mcp-terminal').querySelector('code');
+      const fromCode = btn.closest('.sp-copy') && btn.closest('.sp-copy').querySelector('code');
       const text = btn.getAttribute('data-copy-text') || (fromCode && fromCode.textContent) || '';
       if (!text) return;
       try {

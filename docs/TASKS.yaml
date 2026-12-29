@@ -833,7 +833,7 @@ tasks:
     title: Correct the stored tool lists of 30 listings
     depends_on: [SERVER-PAGE-BUGS]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Every name comes from the source of the listing, and a listing without such a source shows no tools
       - Only the tools of the 30 listings change
@@ -843,6 +843,7 @@ tasks:
       - scripts/test-mcp-server-page.js
     blockers: []
     notes: >
+      29 Dec 2026: merged (pull request 359, 152cb453) and deployed. All 71 live pages were compared with the approved lists: 0 differ.
       29 Dec 2026: approved by the owner. A review by a separate agent found mistakes in five lists, corrected after checking
       the sources; the corrections were not reviewed again. Rollback: revert the commit.
 
@@ -850,7 +851,7 @@ tasks:
     title: Correct the tool lists of 41 listings that exist only on the server
     depends_on: [MCP-TOOL-LIST-REPAIR]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Every name comes from the source of the listing, and a listing without such a source shows no tools
       - A deploy changes only the tools (and the check label about them), only once, and never over a newer edit
@@ -859,7 +860,26 @@ tasks:
       - scripts/test-mcp-manual-preserve.js
     blockers: []
     notes: >
+      29 Dec 2026: merged (pull request 359, 152cb453) and deployed. All 71 live pages were compared with the approved lists: 0 differ.
       29 Dec 2026: approved by the owner, to be applied by the next deploy. A separate agent reviewed the lists and found
       five listings wrongly without tools, missing Transformer tools and broken descriptions; corrected from the sources,
       not reviewed again. Rollback: revert the commit, which stops further repairs. Lists already put in stay on the
       server and have to be edited there; the stored names are in data/mcp-tool-repairs.json.
+
+  - id: SERVER-PAGE-LAYOUT
+    title: Server page, part 2 - the new layout
+    depends_on: [SERVER-PAGE-BUGS]
+    owner: lead
+    status: review
+    acceptance:
+      - One status line, three tabs and a side column, with each fact once and no empty section
+      - Same address, title, description, canonical and structured data, and all three tabs in the HTML
+      - No sideways scrolling from 320px, WCAG AA contrast in light and dark mode, tabs work with the keyboard
+      - Clicks are counted with layout 2
+    evidence:
+      - docs/server-page/new-layout.md
+      - scripts/test-mcp-server-page.js
+      - scripts/test-mcp-server-page-browser.js
+    blockers: [Goes live on 5 January 2027 at the earliest, after 7 days of counts on the old page]
+    notes: >
+      Rollback: revert the commit. No data changes.

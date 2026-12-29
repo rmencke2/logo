@@ -18,7 +18,6 @@ const {
   isSitemapEligibleMcpServer,
   hasIndexedTools,
   findMcpServerBySlug,
-  getMcpIconEmoji,
   transportLabel,
   getMcpLastUpdated,
   getMcpCatalogPayload,
@@ -52,7 +51,6 @@ const { registerMcpAllowlistRoutes } = require('./mcpAllowlistService');
 const { registerMcpHandshakeDiffRoutes } = require('./mcpHandshakeDiffService');
 const { getPromoteOffer, presentSponsorRail, isSponsoredSlug } = require('./mcpPromoteService');
 const { refreshListingHandshake, latestCheck, listingHandshakeSvg } = require('./mcpHandshakeOverlay');
-const { buildHandshakeBadgeSvg } = require('./mcpHandshakeBadge');
 const { recordBadgeClick } = require('./mcpOwnerGrowthService');
 const { registerMcpInstallRoutes } = require('./mcpInstallService');
 const { registerMcpSkillRoutes } = require('./mcpSkillService');
@@ -86,6 +84,7 @@ const { directoryQueryIsFiltered, toQueryString, describeResults, activeFilterCo
 const { renderResultRows, renderCategoryPills } = require('../public/js/mcp-cards');
 const { searchDirectory } = require('./mcpSearchService');
 const { buildVerificationSummary } = require('./mcpProbeHistory');
+const { buildServerPageView } = require('./mcpServerPageView');
 const { buildLlmsTxt } = require('./llmsTxt');
 const { getMethodology } = require('../data/mcp-methodology');
 const trustView = require('./mcpTrustView');
@@ -1462,26 +1461,16 @@ ${itemsXml}
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     return res.status(404).render('mcp-server', {
       server: null,
-      iconEmoji: '',
-      transportLabel: '',
-      catalogTotals: getMcpCatalogTotals(),
-      relatedServers: [],
-      discoveryPromo: getDiscoveryPromo(),
       assetVersion,
       navPath: req.path,
       noindex: true,
     });
   }
 
-  /**
-   * Same stored check as the README badge. When there is no recent one, the badge image
-   * checks live and this header does not, so it catches up on the next page load.
-   */
-  function listingStatusSvg(server) {
+  /** The newest stored check, the same one the README badge shows. */
+  function newestCheck(server) {
     const url = httpsRemoteUrl(server);
-    if (!url) return '';
-    const check = latestCheck({ url, slug: server.slug });
-    return buildHandshakeBadgeSvg({ liveStatus: check?.status, checkedAt: check?.checkedAt });
+    return url ? latestCheck({ url, slug: server.slug }) : null;
   }
 
   function isSearchEngineBot(ua) {
@@ -1498,26 +1487,29 @@ ${itemsXml}
     if (noindex) {
       res.setHeader('X-Robots-Tag', 'noindex, follow');
     }
+    const installSnippets = buildInstallSnippets(server);
+    const relatedSurfaces = relatedSurfacesOrNull('mcp', server.slug);
     return res.render('mcp-server', {
       server,
-      installSnippets: buildInstallSnippets(server),
+      installSnippets,
+      view: buildServerPageView({
+        server,
+        installSnippets,
+        latestCheck: newestCheck(server),
+        verification: buildVerificationSummary(server),
+        listingLabel: require('./submitFlow/labels').publicLabel(server.listing_check),
+        publishedBy: publishedByOrNull(server),
+        relatedSurfaces,
+      }),
       trust: trustView.trustDetail(server),
-      listingLabel: require('./submitFlow/labels').publicLabel(server.listing_check),
-      statusBadgeSvg: listingStatusSvg(server),
-      iconEmoji: getMcpIconEmoji(server.icon),
-      transportLabel: transportLabel(server.transport),
-      inTop100,
       sponsored,
       promoteOffer,
       showPromoteCta: Boolean(inTop100 && !sponsored),
-      catalogTotals: getMcpCatalogTotals(),
       relatedServers: getRelatedMcpServers(server, 4),
-      verification: buildVerificationSummary(server),
       serverRecipes: Array.isArray(serverRecipes) ? serverRecipes : [],
       discoveryPromo: getDiscoveryPromo(),
       codeMode: buildCodeModeSummary(server),
-      relatedSurfaces: relatedSurfacesOrNull('mcp', server.slug),
-      publishedBy: publishedByOrNull(server),
+      relatedSurfaces,
       assetVersion,
       navPath: req.path,
       noindex,

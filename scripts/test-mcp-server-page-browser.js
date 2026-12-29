@@ -75,8 +75,27 @@ async function main() {
     for (const [kind, listing] of pickListings()) {
       await page.goto(`${base}/mcp/${encodeURIComponent(listing.slug)}`, { waitUntil: 'load' });
       if (kind === 'one glued tool') assert.ok((await page.content()).includes(GLUED), 'the page shows the long name');
+      const pageTabs = await page.$$eval('[data-page-tab]', (list) => list.map((tab) => tab.id));
       for (const width of WIDTHS) {
         await page.setViewport({ width, height: 900 });
+        for (const id of pageTabs) {
+          const seen = await page.evaluate((tab) => {
+            document.getElementById(tab).click();
+            document.querySelectorAll('details').forEach((el) => { el.open = true; });
+            const shown = [...document.querySelectorAll('.sp-panel')].filter((el) => el.getClientRects().length).map((el) => el.id);
+            const limit = document.documentElement.clientWidth;
+            const wide = [...document.querySelectorAll('main *, .sp-newsletter *')].filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > limit + 1);
+            return { shown, limit, scroll: document.documentElement.scrollWidth, wide: wide.slice(0, 3).map((el) => `${el.tagName}.${el.className}`) };
+          }, id);
+          const where = `${kind} (${listing.slug}) at ${width}px, ${id}`;
+          assert.deepEqual(seen.shown, [id.replace('tab-', '')], where);
+          assert.ok(seen.scroll <= seen.limit, `${where}: scrolls to ${seen.scroll}px`);
+          assert.deepEqual(seen.wide, [], `${where}: outside the screen`);
+          if (process.env.SHOTS && [320, 1280].includes(width)) {
+            await page.screenshot({ path: path.join(process.env.SHOTS, `${kind.replace(/\W+/g, '-')}-${id}-${width}.png`), fullPage: true });
+          }
+        }
+        await page.evaluate(() => document.getElementById('tab-overview').click());
         // Every client tab, because each shows other text
         const tabs = await page.$$eval('[data-install-tab]', (list) => list.map((tab) => tab.getAttribute('data-install-tab')));
         for (const tab of tabs.length ? tabs : [null]) {
@@ -90,11 +109,34 @@ async function main() {
           assert.ok(seen.scroll <= seen.limit, `${where}: scrolls to ${seen.scroll}px`);
           assert.deepEqual(seen.wide, [], `${where}: outside the screen`);
         }
-        if (process.env.SHOTS && [320, 1280].includes(width)) {
-          await page.screenshot({ path: path.join(process.env.SHOTS, `${kind.replace(/\W+/g, '-')}-${width}.png`), fullPage: true });
-        }
       }
     }
+
+    // Links to a tab, keyboard, and the page without JavaScript
+    await page.setViewport({ width: 1280, height: 900 });
+    const shown = () => page.$$eval('.sp-panel', (list) => list.filter((el) => el.getClientRects().length).map((el) => el.id));
+    const eleven = getAllMcpServers().find((listing) => listing.tools?.length > 4 && listing.mcp_endpoint);
+    await page.goto(`${base}/mcp/${eleven.slug}#status`, { waitUntil: 'load' });
+    assert.deepEqual(await shown(), ['status']);
+    await page.focus('#tab-status');
+    await page.keyboard.press('ArrowRight');
+    assert.deepEqual(await shown(), ['overview'], 'the arrow key goes round');
+    await page.keyboard.press('End');
+    assert.deepEqual(await shown(), ['status']);
+    await page.click('.sp-connect');
+    assert.deepEqual(await shown(), ['overview']);
+    await page.click('a[href="#tools"]:not([data-page-tab])');
+    assert.deepEqual(await shown(), ['tools']);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-tools');
+    await page.click('#tab-overview');
+    await page.click('[data-show-more]');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.installTab), 'claude-code');
+    await page.click('a[href="#newsletter"]');
+    assert.equal(await page.$eval('#newsletter', (el) => el.open), true);
+    await page.setJavaScriptEnabled(false);
+    await page.goto(`${base}/mcp/${eleven.slug}`, { waitUntil: 'load' });
+    assert.deepEqual(await shown(), ['overview', 'tools', 'status'], 'without JavaScript everything is visible');
+    await page.setJavaScriptEnabled(true);
 
     // Clicks
     await page.goto(`${base}/mcp/reactive-resume`, { waitUntil: 'load' });
@@ -112,8 +154,8 @@ async function main() {
     assert.equal(events.seen.length, events.marked);
     for (const [type, name, data] of events.seen) {
       assert.equal(type, 'event');
-      assert.match(name, /^listing_(connect_copy|badge_copy|claim_click|promote_click|github_click|docs_click)$/);
-      assert.deepEqual([data.listing, data.layout], ['reactive-resume', '1']);
+      assert.match(name, /^listing_(connect_open|connect_copy|badge_copy|claim_click|promote_click|github_click|docs_click)$/);
+      assert.deepEqual([data.listing, data.layout], ['reactive-resume', '2']);
       if (name === 'listing_connect_copy') assert.ok(data.from, 'a copy says where it was made');
     }
     console.log('MCP server page browser tests passed');

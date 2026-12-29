@@ -25,8 +25,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
     <link rel="stylesheet" href="/css/mcp-server-page.css?v=<%= assetVersion %>" />
-    <link rel="stylesheet" href="/css/mcp-sponsor.css?v=<%= assetVersion %>" />
-    <link rel="stylesheet" href="/css/recipes.css?v=<%= assetVersion %>" />
     <% if (server) { %>
       <script nonce="<%= cspNonce %>" type="application/ld+json">
         <%- JSON.stringify({
@@ -41,507 +39,280 @@
         }).replace(/</g, '\\u003c') %>
       </script>
     <% } %>
-    <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
-    <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
     <% if (typeof trust !== 'undefined' && trust) { %><link rel="stylesheet" href="/css/mcp-trust.css?v=<%= assetVersion %>" /><% } %>
+    <%# Tabs hide text only when this page can also show it again. Without JavaScript everything is visible. %>
+    <script nonce="<%= cspNonce %>">document.documentElement.classList.add('sp-js');</script>
   </head>
-  <body class="registry-page">
+  <body class="registry-page server-page">
     <%- include('partials/home-header') %>
 
-    <div class="mcp-crumb">
-      <a href="/mcp">← Top 100</a>
-      <span class="mcp-crumb__sep">/</span>
-      <a href="/mcp/all">Full directory<% if (catalogTotals && catalogTotals.listedLabel) { %> (<%= catalogTotals.listedLabel %>)<% } %></a>
-      <a class="mcp-crumb__submit" href="/mcp/submit">Submit a server</a>
-    </div>
-
-    <% const listingCheck = typeof listingLabel !== 'undefined' ? listingLabel : null; %>
     <% if (!server) { %>
-      <main class="mcp-detail-main" style="display:block;padding:48px 32px;">
+      <main class="sp sp--missing">
         <h1>Server not found</h1>
         <p>This MCP server is not in the directory yet.</p>
-        <p><a class="home-nav__submit" href="/mcp/submit">Submit an MCP server</a></p>
+        <p><a href="/mcp/submit">Submit an MCP server</a></p>
       </main>
     <% } else { %>
-      <main class="mcp-detail-main" data-listing="<%= server.slug %>">
-        <div class="mcp-detail-col">
-          <header class="mcp-detail-header">
-            <div class="mcp-detail-icon" aria-hidden="true">
-              <%
-                const detailLogoRaw = server.logoUrl ? String(server.logoUrl) : '';
-                const detailLogoBlocked = /clearbit/i.test(detailLogoRaw) || detailLogoRaw.indexOf('/s2/favicons') !== -1;
-                const detailLogo = detailLogoBlocked ? '' : detailLogoRaw;
-              %>
-              <% if (detailLogo) { %>
-                <img src="<%= detailLogo %>" alt="" width="64" height="64" loading="eager"
-                  data-hide-on-error="1" />
-                <span style="display:none;width:100%;height:100%;place-items:center;"><%= server.logoInitial || server.name.charAt(0) %></span>
-              <% } else { %>
-                <%= server.logoInitial || server.name.charAt(0).toUpperCase() %>
-              <% } %>
-            </div>
-            <div class="mcp-detail-header__body">
-              <h1>
-                <%= server.name %>
-                <%- include('partials/mcp-handshake-badge', { handshakeSvg: typeof statusBadgeSvg !== 'undefined' ? statusBadgeSvg : '' }) %>
-              </h1>
-              <div class="mcp-detail-badges">
-                <span class="mcp-pill mcp-pill--cat"><%= server.category %></span>
-                <span class="mcp-pill"><%= server.transportBadge || (server.isRemote ? 'Remote' : 'Local') %></span>
-                <%# Only with proof of who published it: the same answer as "Ways to reach" below gives. server.official is an import mark. %>
-                <% const publisher = typeof publishedBy !== 'undefined' ? publishedBy : null; %>
-                <% if (publisher && publisher.official) { %><span class="mcp-pill mcp-pill--official"><%= publisher.label %></span><% } %>
-                <% if (typeof sponsored !== 'undefined' && sponsored) { %><span class="mcp-pill mcp-pill--sponsored">Sponsored</span><% } %>
-                <% if (inTop100) { %><span class="mcp-pill">Top 100</span><% } %>
-                <% if (server.tools && server.tools.length) { %>
-                  <span class="mcp-pill mcp-pill--mono"><%= server.tools.length %> tool<%= server.tools.length === 1 ? '' : 's' %></span>
-                <% } %>
-                <% if (server.quality && server.quality.badges) { %>
-                  <% server.quality.badges.forEach(function(b) { %>
-                    <span class="mcp-pill mcp-pill--quality mcp-pill--quality-<%= b.kind %>"><%= b.label %></span>
-                  <% }); %>
-                <% } %>
-              </div>
-              <p class="mcp-detail-desc"><%= server.description %></p>
-              <% if (server.pricing && (server.pricing.summary || server.pricing.starting_price || server.pricing.model_label)) { %>
-                <div class="mcp-pricing" aria-label="Pricing">
-                  <div class="mcp-pricing__label">Pricing</div>
-                  <% if (server.pricing.model_label || server.pricing.starting_price) { %>
-                    <div class="mcp-pricing__meta">
-                      <% if (server.pricing.model_label) { %><span class="mcp-pricing__model"><%= server.pricing.model_label %></span><% } %>
-                      <% if (server.pricing.starting_price) { %><span class="mcp-pricing__start"><%= server.pricing.starting_price %></span><% } %>
-                    </div>
-                  <% } %>
-                  <% if (server.pricing.summary) { %>
-                    <p class="mcp-pricing__summary"><%= server.pricing.summary %></p>
-                  <% } %>
-                  <% if (server.pricing.url) { %>
-                    <a class="mcp-pricing__link" href="<%= server.pricing.url %>" target="_blank" rel="noopener noreferrer">Official pricing ↗</a>
-                  <% } %>
+      <%
+        const offer = showPromoteCta && promoteOffer ? promoteOffer : null;
+        const badge = installSnippets && installSnippets.badge_markdown;
+        const connect = view.connect;
+        const tools = view.tools;
+        const tabs = [['overview', 'Overview']];
+        if (tools.all.length) tabs.push(['tools', 'Tools (' + tools.all.length + ')']);
+        tabs.push(['status', 'Status']);
+      %>
+      <main class="sp" data-listing="<%= server.slug %>">
+        <header class="sp-head">
+          <nav class="sp-crumb" aria-label="Breadcrumb"><a href="/mcp">MCP servers</a> / <%= server.category %></nav>
+          <h1><%= server.name %></h1>
+          <% if (server.description) { %><p class="sp-lead"><%= server.description %></p><% } %>
+          <p class="sp-statusline">
+            <span class="sp-pill sp-pill--<%= view.status.key %>"><%= view.status.label %></span>
+            <% if (view.status.checked) { %><span>Checked <time datetime="<%= view.status.at %>"><%= view.status.checked %></time></span><% } %>
+            <% if (sponsored) { %><span class="sp-pill mcp-pill--sponsored">Sponsored</span><% } %>
+          </p>
+          <div class="sp-actions">
+            <a class="sp-connect" data-track="connect_open" href="#install">Connect</a>
+            <% if (server.github_url) { %><a data-track="github_click" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><% } %>
+            <% if (view.docsUrl) { %><a data-track="docs_click" href="<%= view.docsUrl %>" target="_blank" rel="noopener noreferrer">Docs <span aria-hidden="true">↗</span></a><% } %>
+          </div>
+        </header>
+
+        <div class="sp-main">
+          <div class="sp-tabs" role="tablist" aria-label="About this server">
+            <% tabs.forEach(function([id, label], i) { %>
+              <a role="tab" id="tab-<%= id %>" href="#<%= id %>" aria-controls="<%= id %>" aria-selected="<%= i === 0 %>" tabindex="<%= i === 0 ? 0 : -1 %>" data-page-tab><%= label %></a>
+            <% }) %>
+          </div>
+
+          <div class="sp-panel is-active" role="tabpanel" id="overview" aria-labelledby="tab-overview">
+            <section class="sp-section" id="install" aria-labelledby="installHeading">
+              <h2 id="installHeading" tabindex="-1">Connect</h2>
+              <% if (connect.note) { %><p class="sp-help"><%= connect.note %></p><% } %>
+              <% if (connect.command) { %>
+                <div class="sp-copy" data-track-from="command">
+                  <p class="sp-help">Run this in your terminal, then restart your AI app.</p>
+                  <pre class="sp-code" tabindex="0" aria-label="Install command"><code><%= connect.command %></code></pre>
+                  <button type="button" class="sp-button" data-track="connect_copy" data-copy-install>Copy command</button>
                 </div>
               <% } %>
-              <div class="mcp-detail-actions">
-                <% if (server.install_command) { %>
-                  <button type="button" class="mcp-btn-primary" data-copy-install data-track="connect_copy" data-track-from="header" data-copy-text="<%= server.install_command %>">Install</button>
-                <% } else if (server.connection_url) { %>
-                  <button type="button" class="mcp-btn-primary" data-copy-install data-track="connect_copy" data-track-from="header" data-copy-text="<%= server.connection_url %>">Copy endpoint</button>
-                <% } else if (server.github_url) { %>
-                  <a class="mcp-btn-primary" data-track="github_click" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">Install from GitHub</a>
-                <% } %>
-                <% if (server.github_url) { %>
-                  <a class="mcp-btn-outline" data-track="github_click" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                <% } %>
-                <% if (server.docs_url && server.docs_url !== server.github_url) { %>
-                  <a class="mcp-btn-outline" data-track="docs_click" href="<%= server.docs_url %>" target="_blank" rel="noopener noreferrer">Docs ↗</a>
-                <% } %>
-                <% if (typeof showPromoteCta !== 'undefined' && showPromoteCta && typeof promoteOffer !== 'undefined' && promoteOffer) { %>
-                  <a class="mcp-btn-outline mcp-btn-promote" data-track="promote_click" data-track-from="header" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>">
-                    <%= promoteOffer.sold_out ? 'Sponsored waitlist' : ('Promote · $' + promoteOffer.product.price_usd + '/mo') %>
-                  </a>
-                <% } %>
-              </div>
-              <% if (!server.owner_user_id) { %>
-                <p class="mcp-detail-claim"><a data-track="claim_click" href="/mcp/claim/<%= encodeURIComponent(server.slug) %>">Claim this listing</a> if this is your server. It is free, and you can get an email when the server stops responding.</p>
-              <% } %>
-            </div>
-          </header>
-
-          <% if (typeof showPromoteCta !== 'undefined' && showPromoteCta && typeof promoteOffer !== 'undefined' && promoteOffer) { %>
-            <aside class="sponsor-pitch mcp-listing-promote" aria-label="Promote this MCP server">
-              <p>
-                <% if (promoteOffer.sold_out) { %>
-                  <b>Top 100 listing.</b> Sponsored slots are full this month — join the waitlist for a labeled homepage + scoreboard placement. Rank is not for sale.
-                <% } else { %>
-                  <b>On the Top 100.</b> Get a labeled Sponsored slot on the homepage, directory, and handshake scoreboard —
-                  $<%= promoteOffer.product.price_usd %>/mo
-                  <% if (promoteOffer.remaining) { %>
-                    · <%= promoteOffer.remaining %> open
-                  <% } %>.
-                  Rank is not for sale.
-                <% } %>
-              </p>
-              <a class="sponsor-pitch__cta" data-track="promote_click" data-track-from="banner" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>">
-                <%= promoteOffer.sold_out ? 'Join waitlist' : 'Promote this server' %>
-              </a>
-            </aside>
-          <% } %>
-
-          <section class="mcp-section" id="install">
-            <h2>How to connect</h2>
-            <% const snippets = typeof installSnippets !== 'undefined' ? installSnippets : null; %>
-            <% if (snippets && snippets.clients) { %>
-              <p class="mcp-step__help" style="margin-top:-8px;">
-                Same URL, five paste targets.
-                <% if (snippets.stdio_only) { %>Stdio / local only — Claude chat and ChatGPT need a public HTTPS endpoint.<% } %>
-                <% if (snippets.quality && snippets.quality.demoware_tier_label) { %>
-                  <%= snippets.quality.demoware_tier_label %> · <%= snippets.quality.live_status_label %>.
-                <% } %>
-                Not a safe-to-install badge.
-                <% if (snippets.probe_url) { %>
-                  <a href="/mcp/probe?url=<%= encodeURIComponent(snippets.remote_url) %>">Handshake this URL</a>
-                <% } %>
-              </p>
-              <div class="mcp-install-tabs" role="tablist" aria-label="MCP client">
-                <% ['cursor','vscode','claude','chatgpt','claude-code','acp','embed'].forEach(function(id, i) { %>
-                  <% const label = id === 'claude-code' ? 'Claude Code' : (id === 'acp' ? 'ACP' : (id === 'embed' ? 'Embed' : snippets.clients[id].label)); %>
-                  <button type="button" class="mcp-install-tab<%= i === 0 ? ' is-active' : '' %>" role="tab" aria-selected="<%= i === 0 ? 'true' : 'false' %>" data-install-tab="<%= id %>"><%= label %></button>
-                <% }); %>
-              </div>
-              <% ['cursor','vscode','claude','chatgpt','claude-code','acp'].forEach(function(id, i) { %>
-                <% const client = snippets.clients[id]; %>
-                <div class="mcp-install-panel" data-track-from="<%= id %>" data-install-panel="<%= id %>" <%= i === 0 ? '' : 'hidden' %>>
-                  <p class="mcp-step__help"><%= client.summary %></p>
-                  <% if (client.code) { %>
-                    <div class="mcp-terminal mcp-terminal--block">
-                      <code><%= client.code %></code>
-                      <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install>Copy</button>
-                    </div>
-                  <% } %>
-                </div>
-              <% }); %>
-              <div class="mcp-install-panel" data-track-from="embed" data-install-panel="embed" hidden>
-                <p class="mcp-step__help">Paste into a README or docs site. The widget loads snippets from Influzer — still not a SAFE badge.</p>
-                <div class="mcp-step__title">HTML widget</div>
-                <div class="mcp-terminal mcp-terminal--block">
-                  <code><%= snippets.embed_html %></code>
-                  <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install>Copy</button>
-                </div>
-                <div class="mcp-step__title" style="margin-top:14px;">Markdown</div>
-                <div class="mcp-terminal mcp-terminal--block">
-                  <code><%= snippets.markdown_url %></code>
-                  <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install data-copy-text="<%= snippets.markdown_url %>">Copy</button>
-                </div>
-                <p class="mcp-step__help" style="margin-top:10px;">JSON: <a href="<%= snippets.install_api %>"><%= snippets.install_api %></a></p>
-              </div>
-            <% } else { %>
-            <div class="mcp-steps">
-              <% if (server.install_command) { %>
-                <div class="mcp-step">
-                  <span class="mcp-step__num">1</span>
-                  <div>
-                    <div class="mcp-step__title">Install (Claude Code / CLI)</div>
-                    <div class="mcp-step__help">Run this in your terminal, then restart your client.</div>
-                    <div class="mcp-terminal">
-                      <code id="mcpInstallCmd"><%= server.install_command %></code>
-                      <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install data-copy-text="<%= server.install_command %>">Copy</button>
-                    </div>
+              <% if (connect.clients.length) { %>
+                <div class="sp-clients">
+                  <div class="sp-clients__tabs" role="tablist" aria-label="Your AI app">
+                    <% connect.clients.concat(connect.more, [{ id: 'embed', label: 'Embed' }]).forEach(function(client, i) { %>
+                      <button type="button" class="sp-chip" role="tab" id="client-tab-<%= client.id %>" aria-controls="client-<%= client.id %>" aria-selected="<%= i === 0 %>" tabindex="<%= i === 0 ? 0 : -1 %>" data-install-tab="<%= client.id %>"<%= i < connect.clients.length ? '' : ' data-more hidden' %>><%= client.label %></button>
+                    <% }) %>
                   </div>
+                  <button type="button" class="sp-chip" data-show-more aria-label="More ways to connect">More</button>
                 </div>
-                <div class="mcp-step">
-                  <span class="mcp-step__num">2</span>
-                  <div>
-                    <div class="mcp-step__title">Verify the tools loaded</div>
-                    <div class="mcp-step__help">Confirm <code class="mcp-inline-code">tools/list</code> returns the expected tools before relying on them in production.</div>
-                  </div>
-                </div>
-              <% } else if (server.connection_url) { %>
-                <div class="mcp-step">
-                  <span class="mcp-step__num">1</span>
-                  <div>
-                    <div class="mcp-step__title">Add the remote MCP URL</div>
-                    <div class="mcp-step__help">Paste this endpoint into Claude, ChatGPT, or Cursor MCP settings.</div>
-                    <div class="mcp-terminal">
-                      <code><%= server.connection_url %></code>
-                      <button type="button" class="mcp-terminal__copy" data-track="connect_copy" data-copy-install data-copy-text="<%= server.connection_url %>">Copy</button>
-                    </div>
-                  </div>
-                </div>
-                <div class="mcp-step">
-                  <span class="mcp-step__num">2</span>
-                  <div>
-                    <div class="mcp-step__title">Verify the tools loaded</div>
-                    <div class="mcp-step__help">Confirm <code class="mcp-inline-code">tools/list</code> returns the expected tools before relying on them in production.</div>
-                  </div>
-                </div>
-              <% } else if (server.setup_steps && server.setup_steps.length) { %>
-                <% server.setup_steps.forEach(function(step, i) { %>
-                  <div class="mcp-step">
-                    <span class="mcp-step__num"><%= i + 1 %></span>
-                    <div>
-                      <div class="mcp-step__title"><%= step.title %></div>
-                      <% if (step.text) { %>
-                        <div class="mcp-terminal" style="margin-top:10px;">
-                          <code><%= step.text %></code>
-                        </div>
-                      <% } %>
-                    </div>
-                  </div>
-                <% }); %>
-              <% } else { %>
-                <div class="mcp-step">
-                  <span class="mcp-step__num">1</span>
-                  <div>
-                    <div class="mcp-step__title">Open the project docs</div>
-                    <div class="mcp-step__help">
-                      <% if (server.github_url) { %>
-                        Follow the install steps in the <a data-track="github_click" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub repository</a>.
-                      <% } else { %>
-                        Check the server documentation for client-specific setup.
-                      <% } %>
-                    </div>
-                  </div>
-                </div>
-              <% } %>
-            </div>
-            <% } %>
-          </section>
-
-          <%- include('partials/vendor-surfaces') %>
-
-          <% if (typeof installSnippets !== 'undefined' && installSnippets && installSnippets.badge_markdown) { %>
-          <section class="mcp-section" id="badge">
-            <h2>Add the status badge to your README</h2>
-            <p class="mcp-step__help">Is this your server? The badge shows our latest check and its date: working, needs login, not responding or not checked. It updates by itself. It says whether the server answered, not whether it is safe.</p>
-            <p class="mcp-step__help"><img alt="MCP server status" src="/api/v1/probe/badge?slug=<%= encodeURIComponent(server.slug) %>&amp;preview=1" height="20" /></p>
-            <div class="mcp-terminal mcp-terminal--block">
-              <code><%= installSnippets.badge_markdown %></code>
-              <button type="button" class="mcp-terminal__copy" data-track="badge_copy" data-copy-install>Copy</button>
-            </div>
-          </section>
-          <% } %>
-
-          <section class="mcp-section mcp-recipes-block" aria-labelledby="serverRecipesHeading">
-            <h2 id="serverRecipesHeading">Recipes using this server</h2>
-            <% if (typeof serverRecipes !== 'undefined' && serverRecipes && serverRecipes.length) { %>
-              <div class="home-recipes__list">
-                <% serverRecipes.forEach(function(recipe) { %>
-                  <a class="home-recipe-row" href="/recipes/<%= recipe.slug %>">
-                    <div class="home-recipe-row__title"><%= recipe.revision.title %></div>
-                    <div class="home-recipe-row__meta"><%= recipe.revision.use_case %><% if (recipe.author) { %> · <%= recipe.author.name %><% } %></div>
-                  </a>
-                <% }) %>
-              </div>
-            <% } else { %>
-              <p class="mcp-step__help">No published recipes yet for this server.</p>
-            <% } %>
-            <p style="margin-top:0.85rem;">
-              <a class="mcp-btn-outline" href="/recipes/new?server=<%= server.slug %>">Share a recipe using this server</a>
-            </p>
-          </section>
-
-          <% if (typeof trust !== 'undefined' && trust) { %>
-            <%- include('partials/mcp-trust-panel', { trust: trust }) %>
-          <% } %>
-
-          <% if (server.quality) { %>
-            <section class="mcp-section mcp-quality-panel">
-              <h2>Listing quality</h2>
-              <p class="mcp-quality-panel__lead">Observable facts from our catalog and daily probe — not a safe-to-install badge.</p>
-              <dl class="mcp-quality-grid">
-                <div>
-                  <dt>Surface</dt>
-                  <dd><%= server.quality.demoware_tier_label %></dd>
-                </div>
-                <div>
-                  <dt>Live handshake</dt>
-                  <dd>
-                    <%= server.quality.live_status_label %>
-                    <%- include('partials/mcp-handshake-badge', { handshakeSvg: server.quality.handshake_svg, inline: true }) %>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Sign-in</dt>
-                  <dd><%= server.quality.sign_in_value %></dd>
-                </div>
-                <div>
-                  <dt>Tools source</dt>
-                  <dd><%= server.quality.tools_source_label %></dd>
-                </div>
-                <div>
-                  <dt>Tool descriptions</dt>
-                  <dd>
-                    <%= server.quality.tool_desc_label || '—' %>
-                    <% if (server.quality.tool_count != null) { %>
-                      · <%= server.quality.tool_count %> indexed
+                <% connect.clients.concat(connect.more).forEach(function(client, i) { %>
+                  <div class="sp-client sp-copy<%= i === 0 ? ' is-active' : '' %>" role="tabpanel" id="client-<%= client.id %>" aria-labelledby="client-tab-<%= client.id %>" data-track-from="<%= client.id %>" data-install-panel="<%= client.id %>">
+                    <h3 class="sp-nojs"><%= client.label %></h3>
+                    <% if (client.help) { %><p class="sp-help"><%= client.help %></p><% } %>
+                    <% if (client.steps.length) { %>
+                      <ol class="sp-steps"><% client.steps.forEach(function(step) { %><li><%= step %></li><% }) %></ol>
                     <% } %>
-                  </dd>
+                    <pre class="sp-code" tabindex="0" aria-label="Text to copy for <%= client.label %>"><code><%= client.code %></code></pre>
+                    <button type="button" class="sp-button" data-track="connect_copy" data-copy-install><%= client.copyLabel %></button>
+                  </div>
+                <% }) %>
+                <div class="sp-client" role="tabpanel" id="client-embed" aria-labelledby="client-tab-embed" data-track-from="embed" data-install-panel="embed">
+                  <h3 class="sp-nojs">Embed</h3>
+                  <p class="sp-help">Show these instructions in your own README or docs. The widget loads them from Influzer.</p>
+                  <div class="sp-copy">
+                    <pre class="sp-code" tabindex="0" aria-label="HTML widget"><code><%= installSnippets.embed_html %></code></pre>
+                    <button type="button" class="sp-button" data-track="connect_copy" data-copy-install>Copy HTML</button>
+                  </div>
+                  <div class="sp-copy">
+                    <pre class="sp-code" tabindex="0" aria-label="Address of the Markdown version"><code><%= installSnippets.markdown_url %></code></pre>
+                    <button type="button" class="sp-button" data-track="connect_copy" data-copy-install>Copy Markdown address</button>
+                  </div>
+                  <p class="sp-help">As JSON: <a href="<%= installSnippets.install_api %>"><%= installSnippets.install_api %></a></p>
                 </div>
-              </dl>
-              <p class="mcp-quality-panel__note"><%= server.quality.note %> More tools is not a better MCP. <a href="/methodology">How we verify</a>.</p>
-            </section>
-          <% } %>
-
-          <% if (typeof verification !== 'undefined' && verification) { %>
-            <section class="mcp-section" aria-labelledby="verificationHeading">
-              <h2 id="verificationHeading">Verification summary</h2>
-              <p class="mcp-quality-panel__lead">Stored signals only. <a href="/methodology">Not a safety score</a>.</p>
-              <dl class="mcp-quality-grid">
-                <% if (verification.grade_letter) { %>
-                  <div><dt>Verification grade</dt><dd><%= verification.grade_letter %> (<%= verification.grade %>)</dd></div>
-                <% } %>
-                <% if (verification.probed_at) { %>
-                  <div><dt>Last verified</dt><dd><time datetime="<%= verification.probed_at %>"><%= verification.probed_at_label %></time></dd></div>
-                <% } %>
-                <div><dt>Status</dt><dd><%= verification.status %></dd></div>
-                <% if (verification.latency_ms != null) { %>
-                  <div><dt>Response time</dt><dd><%= verification.latency_ms %> ms</dd></div>
-                <% } %>
-                <div><dt>Sign-in</dt><dd><%= verification.sign_in %></dd></div>
-                <div><dt>Transport</dt><dd><%= verification.transport %></dd></div>
-                <div><dt>Tools indexed</dt><dd><%= verification.tool_count %></dd></div>
-                <% if (verification.uptime_label) { %>
-                  <div><dt>30-day uptime</dt><dd><%= verification.uptime_label %></dd></div>
-                <% } %>
-              </dl>
-              <% if (verification.history && verification.history.length) { %>
-                <h3>Probe history</h3>
-                <ul>
-                  <% verification.history.forEach(function(sample) { %>
-                    <li>
-                      <time datetime="<%= sample.at %>"><%= sample.at %></time>
-                      · <%= sample.status %>
-                      <% if (sample.latency_ms != null) { %> · <%= sample.latency_ms %> ms<% } %>
-                    </li>
-                  <% }); %>
-                </ul>
-              <% } %>
-            </section>
-          <% } %>
-
-          <section class="mcp-section">
-            <div class="mcp-section__head">
-              <h2>Tools</h2>
-              <% if (server.tools && server.tools.length) { %>
-                <span class="mcp-section__count">(<%= server.tools.length %>)</span>
-              <% } %>
-            </div>
-            <% if (typeof codeMode !== 'undefined' && codeMode && codeMode.toolCount) { %>
-              <div class="mcp-code-mode">
-                <p>
-                  Loading every definition is about <%= codeMode.allTokensLabel %> tokens.
-                  Opening one file is about <%= codeMode.oneFileTokensLabel %>.
-                  <% if (codeMode.withSchema === codeMode.toolCount) { %>
-                    Every indexed tool includes an input schema.
-                  <% } else if (codeMode.withSchema) { %>
-                    <%= codeMode.withSchema %> of <%= codeMode.toolCount %> tools include an input schema.
-                  <% } else { %>
-                    These indexed tools have names and descriptions. Each file leaves the input open until a live tools/list includes a schema.
-                  <% } %>
-                  <% if (codeMode.truncated) { %>
-                    The download includes the first <%= codeMode.toolCount %> tools.
-                  <% } %>
+              <% } else if (!connect.command) { %>
+                <p class="sp-help">
+                  <% if (server.github_url) { %>Follow the install steps in the <a data-track="github_click" href="<%= server.github_url %>" target="_blank" rel="noopener noreferrer">GitHub repository</a>.
+                  <% } else if (view.docsUrl) { %>Follow the steps in the <a data-track="docs_click" href="<%= view.docsUrl %>" target="_blank" rel="noopener noreferrer">documentation</a>.
+                  <% } else { %>This listing does not say how to connect.<% } %>
                 </p>
-                <a class="mcp-btn-outline" href="/mcp/<%= encodeURIComponent(server.slug) %>/code-mode.zip">Download code-mode files</a>
-                <p class="mcp-quality-footnote">One server. About 4 characters per token of the name, description, and parameters. Drop the folder under <code>servers/</code>.</p>
-              </div>
-            <% } %>
-            <% if (server.tools && server.tools.length) { %>
-              <ul class="mcp-tool-list">
-                <% server.tools.forEach(function(tool) { %>
-                  <li class="mcp-tool-card">
-                    <code><%= tool.name %></code>
-                    <p><%= tool.description || 'No description provided.' %></p>
-                  </li>
-                <% }); %>
-              </ul>
-              <% if (listingCheck) { %>
-                <p class="mcp-quality-footnote"><strong><%= listingCheck.text %></strong><% if (listingCheck.date) { %> on <%= listingCheck.date %><% } %>. <%= listingCheck.help %> This does not say that the server is safe.</p>
               <% } %>
-              <% if (server.quality && server.quality.tools_source_label) { %>
-                <p class="mcp-quality-footnote">Tool source: <%= server.quality.tools_source_label %><% if (server.quality.probed_at) { %> · last checked <%= new Date(server.quality.probed_at).toISOString().slice(0, 10) %><% } %></p>
-              <% } %>
-            <% } else { %>
-              <% if (listingCheck) { %>
-                <p class="mcp-quality-footnote"><strong><%= listingCheck.text %></strong><% if (listingCheck.date) { %> on <%= listingCheck.date %><% } %>. <%= listingCheck.help %></p>
-              <% } %>
-              <p style="color:var(--hp-muted2);font-size:14px;">
-                No indexed tools yet — treat this as an unverified listing. Handshake the live <code class="mcp-inline-code">tools/list</code> before you connect.
-              </p>
-            <% } %>
-          </section>
-
-          <% if (relatedServers && relatedServers.length) { %>
-            <section class="mcp-section">
-              <h2>Related servers</h2>
-              <div class="mcp-related-grid">
-                <% relatedServers.forEach(function(rel) { %>
-                  <a class="mcp-related-card" href="/mcp/<%= rel.slug %>">
-                    <span class="mcp-related-card__icon" aria-hidden="true"><%= rel.initial %></span>
-                    <div style="min-width:0;">
-                      <div class="mcp-related-card__name"><%= rel.name %></div>
-                      <div class="mcp-related-card__desc"><%= rel.desc %></div>
-                    </div>
-                  </a>
-                <% }); %>
-              </div>
             </section>
-          <% } %>
-        </div>
 
-        <aside class="mcp-aside">
-          <div class="mcp-glance">
-            <div class="mcp-glance__label">At a glance</div>
-            <div class="mcp-glance__row">
-              <span class="mcp-glance__key">Transport</span>
-              <span class="mcp-glance__val"><%= server.isRemote ? 'Remote (HTTP)' : 'Local (stdio)' %></span>
-            </div>
-            <div class="mcp-glance__row">
-              <span class="mcp-glance__key">Category</span>
-              <span class="mcp-glance__val"><%= server.category %></span>
-            </div>
-            <div class="mcp-glance__row">
-              <span class="mcp-glance__key">Tools indexed</span>
-              <span class="mcp-glance__val"><%= (server.tools && server.tools.length) || 0 %></span>
-            </div>
-            <% if (server.pricing) { %>
-              <div class="mcp-glance__row">
-                <span class="mcp-glance__key">Pricing</span>
-                <span class="mcp-glance__val">
-                  <% if (server.pricing.url) { %>
-                    <a href="<%= server.pricing.url %>" target="_blank" rel="noopener noreferrer"><%= server.pricing.glance_value %></a>
-                  <% } else { %>
-                    <%= server.pricing.glance_value %>
-                  <% } %>
-                </span>
-              </div>
+            <% if (tools.first.length) { %>
+              <section class="sp-section" aria-labelledby="canDoHeading">
+                <h2 id="canDoHeading">What it can do</h2>
+                <ul class="sp-list<%= tools.more ? ' sp-list--short' : '' %>">
+                  <% tools.first.forEach(function(tool) { %>
+                    <li><code><%= tool.name %></code><% if (tool.description) { %><p><%= tool.description %></p><% } %></li>
+                  <% }) %>
+                </ul>
+                <% if (tools.more) { %><p class="sp-more"><a href="#tools">See all <%= tools.count %></a></p><% } %>
+              </section>
             <% } %>
-            <% if (server.quality) { %>
-              <div class="mcp-glance__row">
-                <span class="mcp-glance__key">Surface</span>
-                <span class="mcp-glance__val"><%= server.quality.demoware_tier_label %></span>
-              </div>
-              <div class="mcp-glance__row">
-                <span class="mcp-glance__key">Handshake</span>
-                <span class="mcp-glance__val">
-                  <% if (server.quality.handshake_svg) { %>
-                    <%- include('partials/mcp-handshake-badge', { handshakeSvg: server.quality.handshake_svg, inline: true }) %>
-                  <% } else { %>
-                    <%= server.quality.live_status_label %>
-                  <% } %>
-                </span>
-              </div>
-              <div class="mcp-glance__row">
-                <span class="mcp-glance__key">Sign-in</span>
-                <span class="mcp-glance__val"><%= server.quality.sign_in_value %></span>
-              </div>
-              <% if (server.quality.tool_desc_label) { %>
-                <div class="mcp-glance__row">
-                  <span class="mcp-glance__key">Tool text</span>
-                  <span class="mcp-glance__val"><%= server.quality.tool_desc_label %></span>
-                </div>
-              <% } %>
-            <% } else { %>
-              <div class="mcp-glance__row">
-                <span class="mcp-glance__key">Status</span>
-                <span class="mcp-glance__val">Catalog listing</span>
-              </div>
+
+            <% if (view.webmcp.length) { %>
+              <section class="sp-section" aria-labelledby="webmcpHeading">
+                <h2 id="webmcpHeading">Also on WebMCP</h2>
+                <ul class="sp-list">
+                  <% view.webmcp.forEach(function(site) { %>
+                    <li><a class="sp-strong" href="<%= site.href %>"><%= site.name %></a><% if (site.text) { %> · <%= site.text %><% } %></li>
+                  <% }) %>
+                </ul>
+                <p class="sp-more"><a href="<%= relatedSurfaces.href %>">All <%= relatedSurfaces.total %> listings for <%= relatedSurfaces.domain %></a></p>
+              </section>
+            <% } %>
+
+            <% if (serverRecipes.length) { %>
+              <section class="sp-section" aria-labelledby="serverRecipesHeading">
+                <h2 id="serverRecipesHeading">Recipes using this server</h2>
+                <ul class="sp-list">
+                  <% serverRecipes.forEach(function(recipe) { %>
+                    <li>
+                      <a class="sp-strong" href="/recipes/<%= recipe.slug %>"><%= recipe.revision.title %></a>
+                      <p><%= recipe.revision.use_case %><% if (recipe.author) { %> · <%= recipe.author.name %><% } %></p>
+                    </li>
+                  <% }) %>
+                </ul>
+              </section>
             <% } %>
           </div>
 
-          <%- include('partials/registry-newsletter', { newsletterSource: 'mcp-server-aside', newsletterId: 'newsletter' }) %>
-          <%- include('partials/registry-discovery-card', {
-            discoveryPromo: typeof discoveryPromo !== 'undefined' ? discoveryPromo : null,
-            discoveryCardBlurb: 'Our official MCP server finds servers like this one from inside ChatGPT, Claude & Cursor.',
-          }) %>
+          <% if (tools.all.length) { %>
+            <div class="sp-panel" role="tabpanel" id="tools" aria-labelledby="tab-tools">
+              <section class="sp-section" aria-labelledby="toolsHeading">
+                <h2 id="toolsHeading"><%= tools.count %></h2>
+                <% if (!tools.described) { %><p class="sp-help">This listing has no tool descriptions.</p><% } %>
+                <ul class="sp-list">
+                  <% tools.all.forEach(function(tool) { %>
+                    <li><code><%= tool.name %></code><% if (tool.description) { %><p><%= tool.description %></p><% } %></li>
+                  <% }) %>
+                </ul>
+                <% if (codeMode && codeMode.toolCount) { %>
+                  <p class="sp-more"><a href="/mcp/<%= encodeURIComponent(server.slug) %>/code-mode.zip">Download code-mode files</a></p>
+                  <p class="sp-help">Loading every definition is about <%= codeMode.allTokensLabel %> tokens, one file about <%= codeMode.oneFileTokensLabel %>.<% if (codeMode.truncated) { %> The download has the first <%= codeMode.toolCount %> tools.<% } %></p>
+                <% } %>
+              </section>
+            </div>
+          <% } %>
+
+          <div class="sp-panel" role="tabpanel" id="status" aria-labelledby="tab-status">
+            <section class="sp-section" aria-labelledby="statusHeading">
+              <h2 id="statusHeading">Latest check</h2>
+              <dl class="sp-facts">
+                <% view.statusRows.forEach(function(row) { %>
+                  <div>
+                    <dt><%= row.label %></dt>
+                    <dd><% if (row.datetime) { %><time datetime="<%= row.datetime %>"><%= row.value %></time><% } else { %><%= row.value %><% } %></dd>
+                    <% if (row.note) { %><dd class="sp-facts__note"><%= row.note %></dd><% } %>
+                  </div>
+                <% }) %>
+              </dl>
+              <p class="sp-more">
+                <% if (view.checkAgain) { %><a rel="nofollow" href="<%= view.checkAgain %>">Check again</a><% } %>
+                <a href="/methodology">How we check. This is not a safety rating.</a>
+              </p>
+            </section>
+
+            <% if (view.history.length) { %>
+              <section class="sp-section" aria-labelledby="historyHeading">
+                <h2 id="historyHeading">History</h2>
+                <ul class="sp-list">
+                  <% view.history.forEach(function(sample) { %><li><%= sample.text %></li><% }) %>
+                </ul>
+              </section>
+            <% } %>
+
+            <% if (trust) { %><%- include('partials/mcp-trust-panel', { trust: trust }) %><% } %>
+          </div>
+        </div>
+
+        <aside class="sp-side" aria-label="Facts and links">
+          <dl class="sp-facts">
+            <% view.side.forEach(function(row) { %>
+              <div>
+                <dt><%= row.label %></dt>
+                <dd><% if (row.href) { %><a href="<%= row.href %>"<% if (row.external) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= row.value %></a><% } else { %><%= row.value %><% } %></dd>
+                <% if (row.note) { %><dd class="sp-facts__note"><%= row.note %></dd><% } %>
+              </div>
+            <% }) %>
+          </dl>
+
+          <% if (!server.owner_user_id || badge || offer) { %>
+            <section class="sp-yours" id="badge" aria-labelledby="yoursHeading">
+              <h2 id="yoursHeading">Is this yours?</h2>
+              <% if (!server.owner_user_id) { %>
+                <p class="sp-help">Claim it free to edit it and get an email when it stops responding.</p>
+                <p><a data-track="claim_click" href="/mcp/claim/<%= encodeURIComponent(server.slug) %>">Claim this listing</a></p>
+              <% } else { %>
+                <p class="sp-help">This listing has an owner. <a href="/mcp/my-listings">Edit it in My MCP listings</a>.</p>
+              <% } %>
+              <% if (badge) { %>
+                <details>
+                  <summary>Get the README badge</summary>
+                  <p class="sp-help">It shows our latest check and its date, and updates by itself. It says whether the server answered, not whether it is safe.</p>
+                  <p><img alt="MCP server status" src="/api/v1/probe/badge?slug=<%= encodeURIComponent(server.slug) %>&amp;preview=1" height="20" loading="lazy" /></p>
+                  <div class="sp-copy">
+                    <pre class="sp-code" tabindex="0" aria-label="Badge in Markdown"><code><%= badge %></code></pre>
+                    <button type="button" class="sp-button" data-track="badge_copy" data-copy-install>Copy badge</button>
+                  </div>
+                </details>
+              <% } %>
+              <% if (offer) { %>
+                <p><a class="sp-quiet" data-track="promote_click" data-track-from="side" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>"><%= offer.sold_out ? 'Join the sponsor waitlist' : 'Sponsor · $' + offer.product.price_usd + '/mo' %></a></p>
+              <% } %>
+            </section>
+          <% } %>
+
+          <section aria-labelledby="findHeading">
+            <h2 id="findHeading">Find servers from your AI</h2>
+            <ul class="sp-links">
+              <% ((discoveryPromo && discoveryPromo.installs) || []).forEach(function(item) { %>
+                <li><a href="<%= item.url %>" target="_blank" rel="noopener noreferrer"><%= item.label %> <span aria-hidden="true">↗</span></a></li>
+              <% }) %>
+              <li><a data-connect-open href="<%= (discoveryPromo && discoveryPromo.setupUrl) || '/mcp/discovery/setup' %>">Cursor and Claude Code setup</a></li>
+            </ul>
+          </section>
+
+          <p><a class="sp-quiet" href="/recipes/new?server=<%= encodeURIComponent(server.slug) %>">Share a recipe using this server</a></p>
         </aside>
+
+        <% if (relatedServers && relatedServers.length) { %>
+          <section class="sp-related" aria-labelledby="relatedHeading">
+            <h2 id="relatedHeading">Related servers</h2>
+            <ul class="sp-list">
+              <% relatedServers.forEach(function(rel) { %>
+                <li><a class="sp-strong" href="/mcp/<%= rel.slug %>"><%= rel.name %></a><% if (rel.desc) { %><p><%= rel.desc %></p><% } %></li>
+              <% }) %>
+            </ul>
+          </section>
+        <% } %>
       </main>
+
+      <div class="sp-newsletter">
+        <details id="newsletter">
+          <summary><span>The MCP briefing, every Thursday.</span> <span class="sp-newsletter__cta">Subscribe free</span></summary>
+          <div class="home-nl" data-newsletter-source="mcp-server-line">
+            <form class="home-nl__form" data-newsletter-form novalidate>
+              <label for="newsletterEmail">Email address</label>
+              <input id="newsletterEmail" class="home-nl__input" type="email" name="email" placeholder="you@company.com" maxlength="254" autocomplete="email" required />
+              <button type="submit" class="sp-button">Subscribe</button>
+              <input class="home-nl__hp" type="text" name="website" autocomplete="off" tabindex="-1" hidden aria-label="Leave blank" />
+              <p class="home-nl__status" data-newsletter-status role="status" aria-live="polite"></p>
+            </form>
+            <p class="home-nl__success" data-newsletter-success role="status">✓ You're in — first briefing Thursday.</p>
+          </div>
+        </details>
+      </div>
     <% } %>
 
     <%- include('partials/registry-footer') %>
 
     <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
-    <script nonce="<%= cspNonce %>" src="/js/home-newsletter.js?v=<%= assetVersion %>" defer></script>
-    <script nonce="<%= cspNonce %>" src="/js/mcp-server-page.js?v=<%= assetVersion %>" defer></script>
-    <%- include('partials/connect-drawer') %>
+    <% if (server) { %>
+      <script nonce="<%= cspNonce %>" src="/js/home-newsletter.js?v=<%= assetVersion %>" defer></script>
+      <script nonce="<%= cspNonce %>" src="/js/mcp-server-page.js?v=<%= assetVersion %>" defer></script>
+      <%- include('partials/connect-drawer') %>
+    <% } %>
   </body>
 </html>

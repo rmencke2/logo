@@ -132,7 +132,9 @@ const listing = fs.readFileSync(path.join(ROOT, 'views/mcp-server.ejs'), 'utf8')
 const route = fs.readFileSync(path.join(ROOT, 'services/staticService.js'), 'utf8');
 assert.match(footer, /href="\/methodology"/);
 assert.match(badge, /href="\/methodology"/);
-assert.match(listing, /verification\.grade_letter/);
+assert.match(listing, /view\.statusRows/);
+const { statusRows } = require('../services/mcpServerPageView').buildServerPageView({ server: {}, verification: { grade: 75, grade_letter: 'B' } });
+assert.equal(statusRows.find((row) => row.label === 'Verification grade').value, 'B (75)');
 assert.match(route, /app\.get\('\/methodology'/);
 assert.match(route, /\/methodology'/);
 

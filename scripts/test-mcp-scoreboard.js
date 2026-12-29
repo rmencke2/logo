@@ -62,7 +62,7 @@ async function main() {
   const listingTpl = fs.readFileSync(path.join(__dirname, '..', 'views', 'mcp-server.ejs'), 'utf8');
   assert.match(listingTpl, /mcp-pill--sponsored/);
   assert.match(listingTpl, /showPromoteCta/);
-  assert.match(listingTpl, /mcp-listing-promote/);
+  assert.doesNotMatch(listingTpl, /mcp-listing-promote/, 'no promotion banner, only a link in the side column');
   assert.match(listingTpl, /\/mcp\/promote\?slug=/);
 
   const board = buildScoreboard();
