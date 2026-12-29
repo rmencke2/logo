@@ -768,3 +768,25 @@ tasks:
     blockers: []
     notes: >
       Not measured on the live server. Rollback: revert the commit.
+
+  - id: WEBMCP-COMPAT-CHECKER
+    title: Check whether a site's WebMCP tools register in Chrome 162
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - API shapes are verified against Chromium 162.0.8243.0 and the spec draft, with links to the lines
+      - Rules live in a versioned file and are applied for Chrome 162 and for the spec draft
+      - The checker never runs a tool or submits a form, and refuses private addresses
+      - CLI, batch mode, API with history, web page, badge and re-verification job work end to end
+    evidence:
+      - webmcp-checker/docs/api-surface.md
+      - webmcp-checker/docs/rules.md
+      - webmcp-checker/samples/fixtures.md
+      - webmcp-checker/samples/live-sites.md
+      - docs/decisions/0024-webmcp-compat-checker.md
+    blockers: []
+    notes: >
+      Not deployed. Chrome was tested only in single-process mode, inside the development sandbox.
+      The CI workflow, which uses normal mode, has not run yet. An independent agent review found ten
+      defects; all are fixed with regression tests. No human has reviewed the code.

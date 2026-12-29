@@ -1,0 +1,29 @@
+{
+  "name": "webmcp-checker",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.21"
+  },
+  "scripts": {
+    "chrome:install": "node scripts/install-chrome.ts",
+    "check": "node packages/cli/src/main.ts",
+    "fixtures:build": "node fixtures/build.ts",
+    "fixtures:serve": "node fixtures/serve.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @webmcp-checker/web typecheck",
+    "test": "pnpm run test:unit && pnpm run test:browser",
+    "test:unit": "vitest run --project unit",
+    "test:browser": "vitest run --project browser",
+    "api": "node apps/api/src/main.ts",
+    "web": "pnpm --filter @webmcp-checker/web dev",
+    "reverify": "node scripts/reverify.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@webmcp-checker/core": "workspace:*",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
