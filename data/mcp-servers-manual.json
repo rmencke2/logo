@@ -18,7 +18,7 @@
       "name": "Meta Ads",
       "slug": "meta-ads",
       "category": "Data & Analytics",
-      "description": "Official Meta-hosted Ads MCP for Facebook/Instagram ads (and related commerce connectors). Beta/preview; OAuth. Not a SAFE badge.",
+      "description": "Official Meta-hosted Ads MCP for Facebook/Instagram ads (and related commerce connectors). OAuth with your own Meta app. Not a SAFE badge.",
       "official": true,
       "transport": "http",
       "icon": "bar-chart",
@@ -41,8 +41,9 @@
           "description": "List ads in an ad set"
         }
       ],
-      "docs_url": "https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/",
-      "website": "https://www.facebook.com/business/ads"
+      "docs_url": "https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-get-started",
+      "website": "https://www.facebook.com/business/ads",
+      "mcp_endpoint": "https://mcp.facebook.com/ads"
     },
     {
       "name": "Google Ads",
@@ -218,8 +219,10 @@
           "description": "Get site audit findings"
         }
       ],
-      "docs_url": "https://docs.ahrefs.com/",
-      "website": "https://ahrefs.com"
+      "docs_url": "https://docs.ahrefs.com/en/mcp/docs/introduction",
+      "website": "https://ahrefs.com",
+      "mcp_endpoint": "https://api.ahrefs.com/mcp/mcp",
+      "install_command": "claude mcp add ahrefs --transport http https://api.ahrefs.com/mcp/mcp"
     },
     {
       "name": "ClickUp",
@@ -280,8 +283,10 @@
           "description": "Query metrics"
         }
       ],
-      "docs_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server",
-      "website": "https://www.klaviyo.com"
+      "docs_url": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server",
+      "website": "https://www.klaviyo.com",
+      "mcp_endpoint": "https://mcp.klaviyo.com/mcp",
+      "install_command": "claude mcp add klaviyo --transport http https://mcp.klaviyo.com/mcp"
     },
     {
       "name": "Semrush",
@@ -310,8 +315,10 @@
           "description": "Get organic keyword positions"
         }
       ],
-      "docs_url": "https://developer.semrush.com/api/v4/",
-      "website": "https://www.semrush.com"
+      "docs_url": "https://developer.semrush.com/api/basics/semrush-mcp/",
+      "website": "https://www.semrush.com",
+      "mcp_endpoint": "https://mcp.semrush.com/v2/mcp",
+      "install_command": "claude mcp add semrush --transport http https://mcp.semrush.com/v2/mcp"
     },
     {
       "name": "WordPress",
@@ -348,9 +355,9 @@
       "name": "Elasticsearch",
       "slug": "elasticsearch",
       "category": "Databases",
-      "description": "Official Elastic Agent Builder / Elasticsearch MCP (elastic/mcp-server-elasticsearch) for search and custom tools. Read (+ custom). Not a SAFE badge.",
+      "description": "Official Elastic Agent Builder MCP server in Kibana, for search and custom tools. It replaces the deprecated elastic/mcp-server-elasticsearch. Read (+ custom). Not a SAFE badge.",
       "official": true,
-      "transport": "stdio",
+      "transport": "http",
       "icon": "database",
       "featured": true,
       "tools": [
@@ -371,9 +378,9 @@
           "description": "Run an ES|QL query"
         }
       ],
-      "github_url": "https://github.com/elastic/mcp-server-elasticsearch",
-      "docs_url": "https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/",
-      "website": "https://www.elastic.co"
+      "docs_url": "https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/mcp-server",
+      "website": "https://www.elastic.co",
+      "mcp_endpoint_template": "https://{kibana-host}/api/agent_builder/mcp"
     },
     {
       "name": "Splunk",
@@ -468,7 +475,7 @@
       "name": "Freshdesk",
       "slug": "freshdesk",
       "category": "Communication",
-      "description": "Official Freshworks MCP for Freshdesk tickets and replies. Read/write (reply tool listed). Not a SAFE badge.",
+      "description": "Official Freshworks MCP for Freshdesk tickets and replies. API key; read/write (reply tool listed). Not a SAFE badge.",
       "official": true,
       "transport": "http",
       "icon": "message-square",
@@ -492,7 +499,8 @@
         }
       ],
       "docs_url": "https://support.freshdesk.com/support/solutions/articles/50000012670",
-      "website": "https://www.freshworks.com/freshdesk/"
+      "website": "https://www.freshworks.com/freshdesk/",
+      "mcp_endpoint_template": "https://{subdomain}.freshdesk.com/mcp"
     },
     {
       "name": "Workato",
@@ -581,8 +589,10 @@
           "description": "Search people"
         }
       ],
-      "docs_url": "https://developers.pipedrive.com/docs/mcp",
-      "website": "https://www.pipedrive.com"
+      "docs_url": "https://support.pipedrive.com/en/article/mcp",
+      "website": "https://www.pipedrive.com",
+      "mcp_endpoint": "https://mcp.pipedrive.ai/mcp",
+      "install_command": "claude mcp add pipedrive --transport http https://mcp.pipedrive.ai/mcp"
     },
     {
       "name": "Composio",
@@ -772,7 +782,7 @@
       "name": "Dynamics 365 Business Central",
       "slug": "business-central",
       "category": "Payments & Commerce",
-      "description": "Microsoft Dynamics 365 Finance / Business Central MCP — ERP reads by default; writes when admin-enabled. Entra ID OAuth. Not a SAFE badge.",
+      "description": "Microsoft Dynamics 365 Finance / Business Central MCP — ERP reads by default; writes when admin-enabled. Entra ID OAuth; the client also sends your tenant, environment and company as headers. Not a SAFE badge.",
       "official": true,
       "transport": "http",
       "icon": "credit-card",
@@ -795,8 +805,9 @@
           "description": "Run an allowed BC / Finance report"
         }
       ],
-      "docs_url": "https://learn.microsoft.com/en-us/dynamics365/business-central/",
-      "website": "https://www.microsoft.com/dynamics-365/products/business-central"
+      "docs_url": "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/ai/configure-mcp-server",
+      "website": "https://www.microsoft.com/dynamics-365/products/business-central",
+      "mcp_endpoint": "https://mcp.businesscentral.dynamics.com"
     },
     {
       "name": "Glean",
@@ -822,8 +833,9 @@
         }
       ],
       "github_url": "https://github.com/gleanwork/remote-mcp-server",
-      "docs_url": "https://developers.glean.com/guides/mcp/",
-      "website": "https://www.glean.com"
+      "docs_url": "https://docs.glean.com/user-guide/mcp/usage",
+      "website": "https://www.glean.com",
+      "mcp_endpoint_template": "https://{your-backend-domain}/mcp/{your-mcp-server-name}"
     },
     {
       "name": "Intercom",
@@ -865,7 +877,7 @@
       "name": "Databricks",
       "slug": "databricks",
       "category": "Databases",
-      "description": "Databricks managed MCP servers (Genie, SQL, AI Search, Unity Catalog functions). Read (+ UC functions). Workspace-hosted. Not a SAFE badge.",
+      "description": "Databricks managed MCP servers (Genie, SQL, AI Search, Unity Catalog functions). The address shown is for SQL; each of the others has its own. Read (+ UC functions). Workspace-hosted. Not a SAFE badge.",
       "official": true,
       "transport": "http",
       "icon": "database",
@@ -888,14 +900,15 @@
           "description": "Ask Databricks Genie about a space"
         }
       ],
-      "docs_url": "https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-servers",
-      "website": "https://www.databricks.com"
+      "docs_url": "https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services",
+      "website": "https://www.databricks.com",
+      "mcp_endpoint_template": "https://{workspace-hostname}/api/2.0/mcp/sql"
     },
     {
       "name": "Microsoft Entra ID",
       "slug": "entra-id",
       "category": "Security & Monitoring",
-      "description": "Microsoft MCP Server for Enterprise (Graph / Entra) — read-only preview for directory users, groups, and apps. Entra ID OAuth. Not a SAFE badge.",
+      "description": "Microsoft MCP Server for IT Admins (formerly MCP Server for Enterprise) — read and manage Microsoft Entra data, and read Intune data. Entra ID OAuth; an admin has to consent, and most clients need their own app registration. Not a SAFE badge.",
       "official": true,
       "transport": "http",
       "icon": "shield",
@@ -919,7 +932,8 @@
         }
       ],
       "docs_url": "https://learn.microsoft.com/en-us/graph/mcp-server/overview",
-      "website": "https://www.microsoft.com/security/business/microsoft-entra"
+      "website": "https://www.microsoft.com/security/business/microsoft-entra",
+      "mcp_endpoint": "https://mcp.svc.cloud.microsoft/admin"
     },
     {
       "name": "Okta",
@@ -980,8 +994,9 @@
           "description": "Update a NetSuite record"
         }
       ],
-      "docs_url": "https://www.netsuite.com",
-      "website": "https://www.netsuite.com"
+      "docs_url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_0714082142.html",
+      "website": "https://www.netsuite.com",
+      "mcp_endpoint_template": "https://{accountid}.suitetalk.api.netsuite.com/services/mcp/v1/all"
     },
     {
       "name": "ServiceNow",
@@ -1049,7 +1064,8 @@
         }
       ],
       "docs_url": "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/data-platform-mcp",
-      "website": "https://www.microsoft.com/dynamics-365"
+      "website": "https://www.microsoft.com/dynamics-365",
+      "mcp_endpoint_template": "https://{dataverseOrgName}.crm.dynamics.com/api/mcp"
     },
     {
       "name": "Tableau",
@@ -1110,8 +1126,9 @@
           "description": "Run an allowed Workday report"
         }
       ],
-      "docs_url": "https://blog.workday.com/en-us/trusted-agent-platform.html",
-      "website": "https://www.workday.com"
+      "docs_url": "https://doc.workday.com/admin-guide/en-us/workday-ai/agents/external-agents/connect-an-external-agent-with-workday-mcp.html",
+      "website": "https://www.workday.com",
+      "mcp_endpoint_template": "https://{agentGatewayRegionEndpoint}/{tenantName}/mcp"
     },
     {
       "name": "Zendesk",
@@ -1144,14 +1161,15 @@
           "description": "Search tickets by query"
         }
       ],
-      "docs_url": "https://www.zendesk.com",
-      "website": "https://www.zendesk.com"
+      "docs_url": "https://support.zendesk.com/hc/en-us/articles/11400026079130",
+      "website": "https://www.zendesk.com",
+      "mcp_endpoint_template": "https://{subdomain}.zendesk.com/mcp"
     },
     {
       "name": "DocuSign",
       "slug": "docusign",
       "category": "Automation",
-      "description": "Official DocuSign MCP server (GA) for eSignature, IAM/CLM workflows — envelopes, templates, and agreement actions. OAuth; read/write. Not a SAFE badge.",
+      "description": "Official DocuSign MCP server (GA) for eSignature, IAM/CLM workflows — envelopes, templates, and agreement actions. OAuth; your own client needs a DocuSign integration key. Read/write. Not a SAFE badge.",
       "official": true,
       "transport": "http",
       "icon": "file-text",
@@ -1175,7 +1193,8 @@
         }
       ],
       "docs_url": "https://www.docusign.com/blog/developers/docusign-mcp-server-general-availability",
-      "website": "https://www.docusign.com"
+      "website": "https://www.docusign.com",
+      "mcp_endpoint": "https://mcp.docusign.com/mcp"
     },
     {
       "name": "Zoom",
@@ -1246,9 +1265,9 @@
       "name": "Microsoft Power BI",
       "slug": "power-bi",
       "category": "Data & Analytics",
-      "description": "Official Microsoft Power BI MCP servers for querying and authoring semantic models/reports (DAX) and Fabric items. Entra ID OAuth; modeling tools are read/write. See Learn overview. Not a SAFE badge.",
+      "description": "Official Microsoft remote Power BI MCP server (preview) for querying semantic models with DAX. Query only; an admin has to turn it on. Entra ID OAuth. For authoring models, Microsoft has a separate server that runs on your computer (powerbi-modeling-mcp). Not a SAFE badge.",
       "official": true,
-      "transport": "stdio",
+      "transport": "http",
       "icon": "bar-chart",
       "featured": true,
       "tools": [
@@ -1263,15 +1282,11 @@
         {
           "name": "get_report",
           "description": "Get report or semantic model metadata"
-        },
-        {
-          "name": "update_model",
-          "description": "Author or update semantic model measures (requires workspace role)"
         }
       ],
       "github_url": "https://github.com/microsoft/powerbi-modeling-mcp",
-      "docs_url": "https://learn.microsoft.com/en-us/power-bi/developer/mcp/mcp-servers-overview",
-      "install_command": "See Power BI MCP Learn docs for remote + modeling server setup"
+      "docs_url": "https://learn.microsoft.com/en-us/power-bi/developer/mcp/remote-mcp-server-get-started",
+      "mcp_endpoint": "https://api.fabric.microsoft.com/v1/mcp/powerbi"
     },
     {
       "name": "Google Analytics 4",
@@ -1308,7 +1323,7 @@
       "name": "SharePoint & OneDrive (Work IQ)",
       "slug": "sharepoint",
       "category": "Files & Docs",
-      "description": "Microsoft Work IQ MCP for SharePoint and OneDrive — files, sites, lists, and semantic search across the Microsoft 365 tenant. Entra ID OAuth; read/write when admin-enabled. Companion listing to OneDrive. Not a SAFE badge.",
+      "description": "Microsoft Work IQ MCP for Microsoft 365, including SharePoint and OneDrive files. One address for all of Work IQ, so it can also reach mail, calendar and Teams chats. Entra ID OAuth; read/write. Companion listing to OneDrive. Not a SAFE badge.",
       "official": true,
       "transport": "http",
       "icon": "folder",
@@ -1333,7 +1348,7 @@
       ],
       "github_url": "https://github.com/microsoft/work-iq",
       "docs_url": "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/mcp/overview",
-      "install_command": "See Microsoft Work IQ MCP docs for tenant-hosted endpoint setup"
+      "mcp_endpoint": "https://workiq.svc.cloud.microsoft/mcp"
     },
     {
       "name": "AgentSEO",

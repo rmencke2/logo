@@ -75,6 +75,19 @@ function main() {
   assert.equal(local.badge_url, null);
   assert.equal(local.badge_markdown, null);
 
+  // An address with a blank in it is explained, never offered as a config that works.
+  const perCustomer = buildInstallSnippets({
+    slug: 'desk', name: 'Desk', transport: 'http', mcp_endpoint_template: 'https://{subdomain}.desk.example/mcp',
+  });
+  assert.equal(perCustomer.has_remote, false);
+  assert.equal(perCustomer.probe_url, null);
+  assert.equal(perCustomer.badge_url, null);
+  for (const client of ['cursor', 'claude', 'chatgpt', 'claude-code']) {
+    assert.equal(perCustomer.clients[client].available, false, client);
+    assert.match(perCustomer.clients[client].summary, /own address: https:\/\/\{subdomain\}\.desk\.example\/mcp/, client);
+  }
+  assert.doesNotMatch(perCustomer.markdown, /No public HTTPS/);
+
   const { snippetsForSlug } = require('../services/mcpInstallService');
   const live = snippetsForSlug('influzer-mcp-discovery');
   assert.ok(live);

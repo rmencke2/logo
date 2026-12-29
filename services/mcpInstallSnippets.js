@@ -189,7 +189,10 @@ function buildInstallSnippets(server) {
   const installApi = `${SITE_BASE}/api/v1/install/${server.slug}`;
   const markdownUrl = `${SITE_BASE}/embed/mcp/${server.slug}.md`;
 
-  const chatUnavailable =
+  const template = remoteUrl ? null : httpsRemoteTemplate(server);
+  const ownAddress = template
+    && `Every customer has their own address: ${template}. Fill in your own values, as the vendor's docs describe, and add it as a remote MCP server.`;
+  const chatUnavailable = ownAddress ||
     'This listing has no public HTTPS MCP URL. Claude and ChatGPT connectors cannot reach localhost / stdio. Use Cursor or Claude Code, or ask the vendor for a remote endpoint.';
 
   const clients = {
@@ -212,7 +215,7 @@ function buildInstallSnippets(server) {
         : {
             available: false,
             label: 'Cursor',
-            summary: 'No remote URL or install command that we can turn into a config.',
+            summary: ownAddress || 'No remote URL or install command that we can turn into a config.',
             language: 'text',
             code: '',
           },
@@ -278,7 +281,7 @@ function buildInstallSnippets(server) {
         : {
             available: false,
             label: 'Claude Code',
-            summary: 'No install command or remote URL on this listing.',
+            summary: ownAddress || 'No install command or remote URL on this listing.',
             language: 'text',
             code: '',
           },
@@ -328,7 +331,7 @@ function buildInstallSnippets(server) {
     '',
     `## Connect ${server.name} (MCP)`,
     '',
-    remoteUrl ? `Remote URL: \`${remoteUrl}\`` : 'No public HTTPS MCP URL on this listing (stdio / docs only).',
+    remoteUrl ? `Remote URL: \`${remoteUrl}\`` : ownAddress || 'No public HTTPS MCP URL on this listing (stdio / docs only).',
     '',
     `Quality: ${quality.demoware_tier_label || 'Unverified'} · Handshake: ${quality.live_status_label || 'Not probed'} · Auth: ${quality.auth_gate_label || 'Unknown'}`,
     '',
