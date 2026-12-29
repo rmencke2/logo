@@ -51,7 +51,7 @@ async function main() {
   }
 
   assert.match(read('views/home.ejs'), /discovery-install-buttons/);
-  for (const view of ['home', 'mcp-index', 'mcp-server', 'blog-post', 'news-item', 'mcp-discovery-setup']) {
+  for (const view of ['home', 'mcp-index', 'blog-post', 'news-item', 'mcp-discovery-setup']) {
     assert.ok(read(`views/${view}.ejs`).includes('/css/discovery-install.css'), `${view} needs the button styles`);
   }
 

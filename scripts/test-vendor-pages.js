@@ -110,7 +110,8 @@ async function main() {
   // --- Cross-links
   const mcpPage = await get('/mcp/stripe');
   assert.equal(mcpPage.status, 200);
-  assert.match(mcpPage.html, /Ways to reach stripe\.com/);
+  assert.match(mcpPage.html, /Also on WebMCP/);
+  assert.match(mcpPage.html, /href="\/vendors\/stripe\.com"/);
   assert.match(mcpPage.html, /href="\/webmcp\/sites\/docs\.stripe\.com"/);
   const sitePage = await get('/webmcp/sites/docs.stripe.com');
   assert.equal(sitePage.status, 200);

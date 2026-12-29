@@ -10,6 +10,7 @@ const {
   attachPricingDisplay,
   PRICING_MODELS,
 } = require('../services/mcpPricing');
+const { buildServerPageView } = require('../services/mcpServerPageView');
 const { clearMcpCache, findMcpServerBySlug } = require('../services/mcpDirectoryService');
 
 function testNormalize() {
@@ -81,8 +82,11 @@ function testAgentseoListing() {
   assert.strictEqual(server.pricing.model_label, 'Paid');
 
   const tpl = fs.readFileSync(path.join(__dirname, '../views/mcp-server.ejs'), 'utf8');
-  assert.match(tpl, /server\.pricing/);
-  assert.match(tpl, /mcp-pricing/);
+  assert.match(tpl, /view\.side/);
+  const { side } = buildServerPageView({ server });
+  assert.deepStrictEqual(side.filter((row) => row.label === 'Pricing').map((row) => [row.value, row.href, row.note]), [[
+    [server.pricing.model_label, server.pricing.starting_price].filter(Boolean).join(' · '), server.pricing.url, server.pricing.summary,
+  ]]);
 
   const ownerTpl = fs.readFileSync(path.join(__dirname, '../views/mcp-edit-listing.ejs'), 'utf8');
   assert.match(ownerTpl, /editPricingSummary/);

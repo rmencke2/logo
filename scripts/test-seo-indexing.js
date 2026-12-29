@@ -99,8 +99,14 @@ async function main() {
   );
   assert.match(mcpServerTpl, /noindex:\s*typeof noindex/);
   assert.match(mcpServerTpl, /listingDescription/);
-  assert.match(mcpServerTpl, /'vscode'/);
-  assert.match(mcpServerTpl, /verification\.history/);
+  assert.match(mcpServerTpl, /view\.history/);
+  const { connect, history } = require('../services/mcpServerPageView').buildServerPageView({
+    server: { slug: 'x', name: 'X' },
+    installSnippets: require('../services/mcpInstallSnippets').buildInstallSnippets({ slug: 'x', name: 'X', mcp_endpoint: 'https://example.com/mcp' }),
+    verification: { history: [{ at: '2026-12-29T08:30:00Z', status: 'ok', latency_ms: 5 }] },
+  });
+  assert.ok(connect.clients.some((client) => client.id === 'vscode'));
+  assert.equal(history.length, 1);
 
   const staticSrc = fs.readFileSync(
     path.join(__dirname, '..', 'services', 'staticService.js'),

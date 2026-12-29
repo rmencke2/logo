@@ -27,15 +27,6 @@ function renderLogoPartial(server) {
   });
 }
 
-function renderDetailIcon(server) {
-  const page = fs.readFileSync(path.join(ROOT, 'views/mcp-server.ejs'), 'utf8');
-  const start = page.indexOf('<div class="mcp-detail-icon"');
-  const end = page.indexOf('</div>', start);
-  assert.ok(start !== -1 && end !== -1, 'detail icon markup missing');
-  const tpl = page.slice(start, end + '</div>'.length);
-  return ejs.render(tpl, { server });
-}
-
 function renderClientCard(server) {
   const code = fs.readFileSync(path.join(ROOT, 'public/js/mcp-cards.js'), 'utf8');
   const context = {};
@@ -71,10 +62,8 @@ assert.ok(!noLogoPartial.includes('<img'), 'logo partial omits the image when th
 assert.ok(noLogoPartial.includes('is-visible'), 'letter tile is visible when there is no logo');
 assert.ok(noLogoPartial.includes('>N<'), 'letter tile uses the server initial');
 
-const noLogoDetail = renderDetailIcon(noLogo);
-assertNoLogoCdn(noLogoDetail, 'detail icon');
-assert.ok(!noLogoDetail.includes('<img'), 'detail icon omits the image when there is no logo');
-assert.ok(noLogoDetail.includes('N'), 'detail icon shows the letter');
+// The page of a listing shows no logo at all, so it cannot ask a logo host for one
+assert.ok(!/logoUrl|logoFallbackUrl/.test(fs.readFileSync(path.join(ROOT, 'views/mcp-server.ejs'), 'utf8')), 'no logo on the listing page');
 
 const noLogoCard = renderClientCard(noLogo);
 assertNoLogoCdn(noLogoCard, 'client card');
@@ -93,7 +82,6 @@ const poisoned = attachBranding({
 assert.ok(!poisoned.logoUrl, 'a stored Clearbit URL is not emitted');
 assert.ok(!poisoned.logoFallbackUrl, 'a stored favicon-proxy URL is not emitted');
 assertNoLogoCdn(renderLogoPartial(poisoned), 'poisoned partial');
-assertNoLogoCdn(renderDetailIcon(poisoned), 'poisoned detail');
 assertNoLogoCdn(
   renderClientCard({
     ...poisoned,
@@ -144,9 +132,6 @@ assert.strictEqual(synento.docs_url, 'https://synento.com');
 const synentoPartial = renderLogoPartial(synento);
 assert.ok(synentoPartial.includes(`src="${SYNENTO_LOGO}"`), 'Synento partial uses the local icon');
 assertNoLogoCdn(synentoPartial, 'Synento partial');
-const synentoDetail = renderDetailIcon(synento);
-assert.ok(synentoDetail.includes(`src="${SYNENTO_LOGO}"`), 'Synento detail page uses the local icon');
-assertNoLogoCdn(synentoDetail, 'Synento detail');
 const synentoCard = renderClientCard(synento);
 assert.ok(synentoCard.includes(`src="${SYNENTO_LOGO}"`), 'Synento card uses the local icon');
 assertNoLogoCdn(synentoCard, 'Synento card');
