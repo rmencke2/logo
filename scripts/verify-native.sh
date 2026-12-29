@@ -163,6 +163,8 @@ node scripts/test-directory-load.js
 bash scripts/test-wait-until-ready.sh
 node scripts/test-keep-fresh.js
 node scripts/test-mcp-listing-traffic.js
+echo "== analytics queries =="
+node scripts/test-analytics-queries.js
 node scripts/test-agent-router.js
 node scripts/test-discovery-demand.js
 node scripts/test-vendor-pages.js
