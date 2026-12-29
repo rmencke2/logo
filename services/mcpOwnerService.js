@@ -183,7 +183,7 @@ function registerMcpOwnerRoutes(app) {
   app.put('/api/mcp/my-listings/:slug', requireAuth, requireVerified, (req, res) => {
     try {
       const server = editBodyToManualServer(req.body || {});
-      validateManualServer(server);
+      validateManualServer(server, findMcpServerBySlug(req.params.slug));
       const result = updateOwnedListing(req.user.id, req.params.slug, req.body || {});
       res.json({
         success: true,

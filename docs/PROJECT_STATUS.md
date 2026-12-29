@@ -18,7 +18,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Server page
 
-29 Dec 2026: part 1 (`SERVER-PAGE-BUGS`) is built on `fix/server-page-bugs`, not merged or deployed. It fixes five bugs and adds click counting. Next, each after the owner's approval: merge and deploy, repair the stored tool lists of 30 listings, then part 2 (the new layout) after at least 7 days of counts.
+29 Dec 2026: part 1 (`SERVER-PAGE-BUGS`) is merged (pull request 358) and deployed. It fixes five bugs and adds click counting. The tool lists of 30 listings are corrected on `fix/mcp-tool-lists` (`MCP-TOOL-LIST-REPAIR`), not merged or deployed. Next, each after the owner's approval: merge and deploy that, then part 2 (the new layout) after at least 7 days of counts.
 
 ## Current branch
 

@@ -264,7 +264,7 @@ function catalogServerToEditPayload(server) {
     featured: Boolean(server.featured),
     icon: server.icon || 'globe',
     tools: server.tools || [],
-    toolsOptional: !server.tools?.length && WITHOUT_TOOLS.has(server.listing_check?.label),
+    toolsOptional: !server.tools?.length,
     pricing: pricing || null,
     pricingModel: pricing?.model || '',
     pricingSummary: pricing?.summary || '',
@@ -310,11 +310,13 @@ function editBodyToManualServer(body) {
   return server;
 }
 
-function validateManualServer(server) {
+/** `existing` is the listing before an edit. When it has no tools, because no source names them, other fields can still change. */
+function validateManualServer(server, existing = null) {
   if (!server.name || !server.slug || !server.description) {
     throw new Error('Server name, slug, and description are required');
   }
-  if (!server.tools?.length && !WITHOUT_TOOLS.has(server.listing_check?.label)) {
+  const hadNone = existing && !existing.tools?.length;
+  if (!server.tools?.length && !hadNone && !WITHOUT_TOOLS.has(server.listing_check?.label)) {
     throw new Error('At least one tool is required');
   }
   const categories = [...getMcpCategories(), 'Other'];
@@ -393,7 +395,7 @@ function updateCatalogServer(requestedSlug, body = {}) {
   const server = editBodyToManualServer(body);
   const oldCheck = existing.listing_check;
   if (oldCheck && sameTools(server.tools, existing.tools)) server.listing_check = oldCheck;
-  validateManualServer(server);
+  validateManualServer(server, existing);
   assertPlainToolNames(server.tools, existing.tools);
   if (oldCheck && !server.listing_check) server.listing_check = null; // the tools changed, so the label no longer fits
 
