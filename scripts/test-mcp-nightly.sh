@@ -21,7 +21,7 @@ N
 cat > "${T}/bin/crontab" <<'C'
 #!/usr/bin/env bash
 F="$(cd "$(dirname "$0")/.." && pwd)/crontab"
-if [[ "$1" == -l ]]; then cat "${F}" 2>/dev/null; else cat > "${F}.new"; mv "${F}.new" "${F}"; fi
+if [[ "$1" == -l ]]; then [[ -z "${CRON_ERROR:-}" ]] || { echo "${CRON_ERROR}" >&2; exit 1; }; cat "${F}"; else cat > "${F}.new"; mv "${F}.new" "${F}"; fi
 C
 chmod +x "${T}/bin/node" "${T}/bin/crontab"
 
@@ -89,12 +89,23 @@ if command -v flock >/dev/null 2>&1; then
   echo "ok: one at a time"
 fi
 
-echo "0 * * * * other # keep-me" > "${T}/crontab"
+install() { PATH="${T}/bin:${PATH}" MCP_NIGHTLY_DIR="${S}" WATCHDOG_ALERT_EMAIL=a@example.test bash "${ROOT}/scripts/install-mcp-nightly-cron.sh" >/dev/null; }
+OTHERS=$'MAILTO=x\n\n0 * * * * other # keep-me'
+printf '%s\n' "${OTHERS}" > "${T}/crontab"
+if CRON_ERROR="permission denied" install; then fail "an unreadable crontab must stop it"; fi
+printf '#!/bin/sh\nexit 2\n' > "${T}/bin/grep"; chmod +x "${T}/bin/grep"
+if install; then rm "${T}/bin/grep"; fail "a failing filter must stop it"; fi
+rm "${T}/bin/grep"
+[[ "$(cat "${T}/crontab")" == "${OTHERS}" ]] || fail "then the other jobs stay"
+echo "0 7 * * * x/scripts/mcp-trust.sh run # influzer-mcp-trust" >> "${T}/crontab"
 rm -f "${S}/last_ok"
-for _ in 1 2; do PATH="${T}/bin:${PATH}" MCP_NIGHTLY_DIR="${S}" WATCHDOG_ALERT_EMAIL=a@example.test bash "${ROOT}/scripts/install-mcp-nightly-cron.sh" >/dev/null; done
-[[ "$(grep -c influzer-mcp-nightly "${T}/crontab")" == 1 ]] && grep -q keep-me "${T}/crontab" || fail "one entry, and the others stay"
+install && install || fail "install"
+[[ "$(grep -c influzer-mcp-nightly "${T}/crontab")" == 1 ]] && [[ "$(sed '$d' "${T}/crontab")" == "${OTHERS}" ]] || fail "one entry, without the job it replaced, and the others stay"
 grep -q "^20 2 \* \* \* WATCHDOG_ALERT_EMAIL=a@example.test NODE_BIN=${T}/bin/node bash ${ROOT}/scripts/run-mcp-nightly.sh " "${T}/crontab" || fail "the cron entry"
+cp "${T}/crontab" "${T}/before"; env -u WATCHDOG_ALERT_EMAIL PATH="${T}/bin:${PATH}" MCP_NIGHTLY_DIR="${S}" bash "${ROOT}/scripts/install-mcp-nightly-cron.sh" >/dev/null
+cmp -s "${T}/before" "${T}/crontab" || fail "installing it by hand keeps the address"
 [[ -s "${S}/last_ok" ]] || fail "the warning starts to count at the installation"
+CRON_ERROR="no crontab for x" install && [[ "$(wc -l < "${T}/crontab")" -eq 1 ]] || fail "install without a crontab"
 echo "ok: the cron"
 
 # host-health.sh finds node in PATH. Its other checks are about a Linux server and may fail here.

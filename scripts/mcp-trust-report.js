@@ -10,7 +10,7 @@ process.env.MCP_TRUST_LAYER = '1'; // for this process only
 const { getAllMcpServers, getTop100McpServers } = require('../services/mcpDirectoryService');
 const { isAvailable, snapshotDate, trustBrief, tierLabel, TIERS } = require('../services/mcpTrustView');
 
-/** The daily job must have worked today or yesterday. The site itself accepts 7 days. */
+/** The nightly job must have worked today or yesterday. The site itself accepts 7 days. */
 const MAX_AGE_HOURS = 48;
 /** With more of the Top 100 at "Unverified", readers would take missing checks for bad servers. */
 const MAX_UNVERIFIED = 50;
@@ -19,7 +19,7 @@ const MAX_UNVERIFIED = 50;
 function reasonsToWait({ ageHours, unverified }) {
   if (ageHours === null) return ['There is no usable snapshot. Run the checks first'];
   const reasons = [];
-  if (ageHours > MAX_AGE_HOURS) reasons.push(`The last checks are ${Math.round(ageHours)} hours old. Look at logs/mcp-trust.log`);
+  if (ageHours > MAX_AGE_HOURS) reasons.push(`The last checks are ${Math.round(ageHours)} hours old. Look at logs/mcp-nightly/`);
   if (unverified > MAX_UNVERIFIED) reasons.push(`${unverified} of the Top 100 would say "Unverified" (at most ${MAX_UNVERIFIED})`);
   return reasons;
 }
