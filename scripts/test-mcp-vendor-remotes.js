@@ -53,9 +53,27 @@ const EXPECTED = {
   mongodb: 'https://mcp.mongodb.com',
   salesforce: 'https://api.salesforce.com/platform/mcp/v1/platform/sobject-all',
   'mercado-libre': 'https://mcp.mercadolibre.com/mcp',
+  ahrefs: 'https://api.ahrefs.com/mcp/mcp',
+  klaviyo: 'https://mcp.klaviyo.com/mcp',
+  pipedrive: 'https://mcp.pipedrive.ai/mcp',
+  semrush: 'https://mcp.semrush.com/v2/mcp',
+  'business-central': 'https://mcp.businesscentral.dynamics.com',
+  docusign: 'https://mcp.docusign.com/mcp',
+  'entra-id': 'https://mcp.svc.cloud.microsoft/admin',
+  'meta-ads': 'https://mcp.facebook.com/ads',
+  'power-bi': 'https://api.fabric.microsoft.com/v1/mcp/powerbi',
+  sharepoint: 'https://workiq.svc.cloud.microsoft/mcp',
 };
 
 const TEMPLATES = {
+  databricks: 'https://{workspace-hostname}/api/2.0/mcp/sql',
+  'dynamics-365': 'https://{dataverseOrgName}.crm.dynamics.com/api/mcp',
+  elasticsearch: 'https://{kibana-host}/api/agent_builder/mcp',
+  freshdesk: 'https://{subdomain}.freshdesk.com/mcp',
+  glean: 'https://{your-backend-domain}/mcp/{your-mcp-server-name}',
+  netsuite: 'https://{accountid}.suitetalk.api.netsuite.com/services/mcp/v1/all',
+  workday: 'https://{agentGatewayRegionEndpoint}/{tenantName}/mcp',
+  zendesk: 'https://{subdomain}.zendesk.com/mcp',
   shopify: 'https://{shop}/api/mcp',
   n8n: 'https://{instance}/mcp-server/http',
   'microsoft-teams':
