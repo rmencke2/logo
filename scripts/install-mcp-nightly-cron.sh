@@ -22,16 +22,24 @@ mkdir -p "${STATE_DIR}"
 # The warning about nights that did not work counts from here.
 [[ -f "${STATE_DIR}/last_ok" ]] || date +%s > "${STATE_DIR}/last_ok"
 
+# Stops when the list cannot be read or filtered: writing it back would delete the other jobs.
+if ! jobs="$(crontab -l 2>/dev/null)"; then
+  [[ "$(crontab -l 2>&1 || true)" == *"no crontab"* ]] || { echo "ERROR: cannot read the crontab, so nothing changed"; exit 1; }
+  jobs=""
+fi
+
+# Installed again by hand, without an address: keep the one it has. Without it no problem is mailed.
+ALERT_EMAIL="${WATCHDOG_ALERT_EMAIL:-$(sed -nE 's/^[^#].*WATCHDOG_ALERT_EMAIL=([^ ]+) .*# influzer-mcp-nightly$/\1/p' <<<"${jobs}" | tail -n 1)}"
+[[ -n "${ALERT_EMAIL}" ]] || echo "WARN: no WATCHDOG_ALERT_EMAIL, so problems are only in the log"
 ALERT_LINE=""
-[[ -z "${WATCHDOG_ALERT_EMAIL:-}" ]] || ALERT_LINE="WATCHDOG_ALERT_EMAIL=${WATCHDOG_ALERT_EMAIL} "
+[[ -z "${ALERT_EMAIL}" ]] || ALERT_LINE="WATCHDOG_ALERT_EMAIL=${ALERT_EMAIL} "
 CRON_ENTRY="20 2 * * * ${ALERT_LINE}NODE_BIN=${NODE_BIN} bash ${PROJECT_ROOT}/scripts/run-mcp-nightly.sh >> ${STATE_DIR}/cron.log 2>&1 ${MARKER}"
 
-existing="$(crontab -l 2>/dev/null || true)"
-filtered="$(printf '%s\n' "${existing}" | grep -v 'influzer-mcp-nightly' || true)"
-{
-  printf '%s\n' "${filtered}"
-  printf '%s\n' "${CRON_ENTRY}"
-} | sed '/^$/N;/^\n$/D' | crontab -
+kept=""; code=0
+# influzer-mcp-trust: the marker of an earlier job for the same checks, replaced by this one.
+if [[ -n "${jobs}" ]]; then kept="$(grep -av -e 'influzer-mcp-nightly' -e '# influzer-mcp-trust$' <<<"${jobs}")" || code=$?; fi
+(( code < 2 )) || { echo "ERROR: cannot filter the crontab, so nothing changed"; exit 1; }
+printf '%s\n' "${kept:+${kept}$'\n'}${CRON_ENTRY}" | crontab -
 
 echo "==> Nightly MCP cron installed"
 crontab -l | grep 'influzer-mcp-nightly' || true

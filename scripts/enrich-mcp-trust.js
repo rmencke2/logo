@@ -4,7 +4,7 @@
 /**
  * Check what the trust tiers need, work out every tier, and write data/mcp-trust-snapshot.json.
  * Run it after scripts/sync-mcp-registry.js. It changes no listing. The site shows
- * the snapshot with MCP_TRUST_LAYER=1. On the server, scripts/mcp-trust.sh runs both every day.
+ * the snapshot with MCP_TRUST_LAYER=1. On the server, scripts/run-mcp-nightly.sh runs both every night.
  *
  *   node scripts/enrich-mcp-trust.js                          all checks that are due, within the limits
  *   node scripts/enrich-mcp-trust.js --kinds package,vulns    only these checks: package, vulns, repo, endpoint
