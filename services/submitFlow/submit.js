@@ -31,6 +31,8 @@ async function loadCheck(id) {
   return tools.length ? { ...check, outcome: 'scanned', tools } : check;
 }
 
+/** Checks that did not find out what it is */
+const UNREAD = new Set(['unreachable', 'busy', 'failed', 'unknown', 'private']);
 const INTERNAL_NAME = /(?:^|\.)(?:localhost|local|internal|intranet|lan|home|corp|test|example|invalid)\.?$/i;
 /** By its name only: nothing is contacted. */
 function isPublicAddress(address) {
@@ -63,9 +65,12 @@ async function prepareSubmission(body, { deps: overrides } = {}) {
   // A finished check has looked the address up and dropped a private one. Without it, only the name can be judged.
   const lookedUp = check === stored && !['busy', 'failed', 'by_hand'].includes(check.outcome);
   if (check.url && !lookedUp && !isPublicAddress(check.url)) check = { ...check, type: 'unknown', url: '', transport: 'unknown', outcome: 'private' };
-  if (!stored && body.kind === 'website' && check.url) check = { ...check, type: 'website', transport: 'unknown' };
   check = withLink(check, text(body.link, 500).trim(), errors);
-  if (!stored && body.kind === 'website' && check.type === 'unknown' && check.docsUrl) check = { ...check, type: 'website', url: check.docsUrl, docsUrl: '' };
+  // Nothing was read, so what the owner says it is counts.
+  if (body.kind === 'website' && check.type !== 'website' && (!stored || UNREAD.has(check.outcome))) {
+    check = { ...check, type: 'website', transport: 'unknown', url: check.type === 'remote' && check.url ? check.url : check.docsUrl, docsUrl: '', package: null, command: '' };
+    if (!check.url) errors.link ||= 'Write the address of the website, such as https://www.example.com.';
+  }
 
   const name = line(text(body.name, 400), 200);
   const description = line(text(body.description, 8000), 2000);
@@ -104,7 +109,7 @@ async function prepareSubmission(body, { deps: overrides } = {}) {
       setupInstructions: check.command ? `Command: ${check.command}` : '', additionalNotes: notes, stars: check.stars ? String(check.stars) : '', official: false,
       tools, toolsFormatted: formatToolList(tools), testAccount: null,
       variant: 'b', detectedType: check.type, check: { label, at: String(check.checkedAt).slice(0, 10) }, newsletterOptIn: body.newsletter === true,
-      ...(website ? { kind: 'webmcp', siteUrl: check.url, scanId: check.outcome === 'scanned' ? check.scanId : null } : {}),
+      ...(website ? { kind: 'webmcp', siteUrl: check.url, githubUrl: safeUrl(check.githubUrl), scanId: check.outcome === 'scanned' ? check.scanId : null } : {}),
     },
   };
 }

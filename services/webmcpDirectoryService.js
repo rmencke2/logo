@@ -696,6 +696,7 @@ function registerWebmcpRoutes(app) {
       // Loaded here: that module needs this one.
       relatedSurfaces: require('./vendorPages').relatedSurfacesOrNull('webmcp', site.host),
       scorecard: site.scorecard || null,
+      listingLabel: require('./submitFlow/labels').publicLabel(site.listing_check),
       noindex: !indexable,
       robotsContent: indexable ? undefined : 'noindex, follow',
     }));

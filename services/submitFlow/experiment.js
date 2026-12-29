@@ -72,10 +72,10 @@ async function assign(req, res, { staff = false, random = () => require('node:cr
   if (isBot(req)) return plain;
   if (['a', 'b'].includes(wanted)) {
     writeCookie(res, { variant: wanted, qa: true });
-    return { variant: wanted, visitor: null, counted: false, touched: true };
+    return { variant: wanted, visitor: null, counted: false, touched: true, qa: true };
   }
   const known = readCookie(req);
-  if (known?.qa) return { variant: known.variant, visitor: null, counted: false, touched: true };
+  if (known?.qa) return { variant: known.variant, visitor: null, counted: false, touched: true, qa: true };
   if (staff || !on) return { ...plain, touched: true };
   if (known?.visitor) return { variant: known.variant, visitor: known.visitor, counted: true, touched: true };
   if (isPrefetch(req) || req.method !== 'GET') return { ...plain, touched: true };
@@ -84,11 +84,12 @@ async function assign(req, res, { staff = false, random = () => require('node:cr
   return { ...fresh, counted: true, touched: true };
 }
 
-/** Counts one event. Only fixed words are stored, so nothing a person typed can end up here. Never throws. */
+/** Counts one event. Only fixed words are stored, so nothing a person typed can end up here. Never throws. While the test is off only decisions count. */
 async function track(event, { variant, visitor, entry = null, type = null, outcome = null, label = null }) {
   if (!EVENTS.has(event) || !['a', 'b'].includes(variant) || !visitor) return;
   const word = (value) => (WORD.test(String(value || '')) ? value : null);
   try {
+    if (!event.startsWith('submission_') && !(await loadState()).on) return;
     await run(await database(), 'INSERT INTO submit_flow_events (at, variant, visitor, event, entry, type, outcome, label) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       [new Date().toISOString(), variant, visitor, event, word(entry), word(type), word(outcome), word(label)]);
   } catch (err) { console.error('submit test event not counted:', err.code || err.name); }
@@ -100,9 +101,10 @@ async function earlierSubmission(submissionKey) {
   return (await get(await database(), 'SELECT reference FROM submit_flow_submissions WHERE submission_key = ?', [submissionKey]))?.reference || null;
 }
 
-async function rememberSubmission({ reference, submissionKey = null, variant, visitor, type, label = null, newsletter = false }) {
-  await run(await database(), 'INSERT OR IGNORE INTO submit_flow_submissions (reference, submission_key, variant, visitor, type, label, newsletter, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    [reference, submissionKey, variant, visitor || null, type, label, newsletter ? 1 : 0, new Date().toISOString()]);
+/** @param {{ listed?: boolean }} submission listed: it was in the directory already, so its approval adds nothing new */
+async function rememberSubmission({ listed = false, reference, submissionKey = null, variant, visitor, type, label = null, newsletter = false }) {
+  await run(await database(), 'INSERT OR IGNORE INTO submit_flow_submissions (reference, submission_key, variant, visitor, type, label, newsletter, listed, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [reference, submissionKey, variant, (await loadState()).on ? visitor || null : null, type, label, newsletter ? 1 : 0, listed ? 1 : 0, new Date().toISOString()]);
 }
 
 /** Called when a reviewer opens a submission. The time until the decision is the review time. */
@@ -126,13 +128,13 @@ async function recordDecision(reference, status) {
   } catch (err) { console.error('submit test decision not counted:', err.code || err.name); }
 }
 
-/** Variant A publishes a WebMCP site by itself when its scan finds tools. That is its approval. */
+/** The form of variant A publishes a WebMCP site by itself when its scan finds tools. That is its approval. */
 async function syncScans(db) {
-  const open = await all(db, "SELECT reference FROM submit_flow_submissions WHERE variant = 'a' AND type = 'website' AND decision IS NULL");
+  const open = await all(db, "SELECT reference FROM submit_flow_submissions WHERE reference LIKE 'scan-%' AND decision IS NULL");
   if (!open.length) return;
   for (const { reference } of open) {
     const scan = await get(db, 'SELECT status, published FROM webmcp_scans WHERE id = ?', [reference.replace(/^scan-/, '')]).catch(() => null);
-    if (scan?.status === 'completed') await recordDecision(reference, scan.published ? 'approved' : 'dismissed');
+    if (['completed', 'failed'].includes(scan?.status)) await recordDecision(reference, scan.published ? 'approved' : 'dismissed');
   }
 }
 
@@ -173,43 +175,48 @@ async function report({ now = Date.now() } = {}) {
   await run(db, 'DELETE FROM submit_flow_events WHERE at < ?', [new Date(now - KEEP_DAYS * DAY).toISOString()]);
   const settings = await loadState();
   const since = settings.startedAt || '9999';
-  const visitors = await all(db, "SELECT variant, visitor, MIN(at) AS first, MIN(entry) AS entry FROM submit_flow_events WHERE event = 'submit_view' AND at >= ? GROUP BY variant, visitor", [since]);
+  const visitors = await all(db, "SELECT variant, visitor, MIN(at) AS first, entry FROM submit_flow_events WHERE event = 'submit_view' AND at >= ? GROUP BY variant, visitor", [since]);
   const events = await all(db, 'SELECT variant, visitor, event, type, outcome, label, at FROM submit_flow_events WHERE at >= ?', [since]);
   const submissions = await all(db, 'SELECT * FROM submit_flow_submissions WHERE visitor IS NOT NULL AND created_at >= ?', [since]);
-  const seen = new Set(visitors.map((row) => `${row.variant}|${row.visitor}`));
   const both = visitors.length - new Set(visitors.map((row) => row.visitor)).size;
-  const arms = {};
-  for (const variant of ['a', 'b']) {
-    const mine = events.filter((row) => row.variant === variant && seen.has(`${variant}|${row.visitor}`));
-    const people = (event, extra = () => true) => new Set(mine.filter((row) => row.event === event && extra(row)).map((row) => row.visitor)).size;
-    const sent = submissions.filter((row) => row.variant === variant);
-    const n = visitors.filter((row) => row.variant === variant).length;
+  /** One variant, for everyone or for those who first came to one of the two pages */
+  const arm = (variant, entry) => {
+    const people = visitors.filter((row) => row.variant === variant && (!entry || row.entry === entry));
+    const ids = new Set(people.map((row) => row.visitor));
+    const mine = events.filter((row) => row.variant === variant && ids.has(row.visitor));
+    const sent = submissions.filter((row) => row.variant === variant && ids.has(row.visitor));
     const decided = sent.filter((row) => row.decision);
-    const types = [...new Set(sent.map((row) => row.type))].sort();
-    arms[variant] = {
-      visitors: n, visitorsMcp: visitors.filter((row) => row.variant === variant && row.entry === 'mcp').length, visitorsWebmcp: visitors.filter((row) => row.variant === variant && row.entry === 'webmcp').length,
-      checked: people('submit_check_started'), step2: people('submit_step2_view'), completed: people('submit_completed'), approved: people('submission_approved'), errors: people('submit_error'),
+    const distinct = (rows) => new Set(rows.map((row) => row.visitor)).size;
+    const count = (event, extra = () => true) => distinct(mine.filter((row) => row.event === event && extra(row)));
+    const tally = (values) => Object.entries(values.reduce((sum, value) => ({ ...sum, [value]: (sum[value] || 0) + 1 }), {})).sort((x, y) => y[1] - x[1]);
+    // B sends the owner of a listed server to that listing. A lets them submit it again. Neither adds a listing, so neither counts.
+    const fresh = sent.filter((row) => !row.listed);
+    return {
+      visitors: people.length, checked: count('submit_check_started'), step2: count('submit_step2_view'), errors: count('submit_error'),
+      completed: distinct(fresh), approved: distinct(fresh.filter((row) => row.decision === 'approved')),
+      alreadyListed: new Set([...sent.filter((row) => row.listed), ...mine.filter((row) => row.outcome === 'already_listed')].map((row) => row.visitor)).size,
       submissions: sent.length, decided: decided.length, approvedSubmissions: decided.filter((row) => row.decision === 'approved').length, waiting: sent.length - decided.length,
-      newsletter: new Set(sent.filter((row) => row.newsletter).map((row) => row.visitor)).size, reviewSeconds: median(decided.map((row) => row.review_seconds).filter((value) => value !== null)),
-      types: types.map((type) => ({ type, submissions: sent.filter((row) => row.type === type).length, approved: sent.filter((row) => row.type === type && row.decision === 'approved').length, rejected: sent.filter((row) => row.type === type && row.decision === 'rejected').length })),
-      labels: Object.entries(sent.reduce((sum, row) => ({ ...sum, [row.label || 'none']: (sum[row.label || 'none'] || 0) + 1 }), {})),
-      outcomes: Object.entries(mine.filter((row) => row.event === 'submit_check_result').reduce((sum, row) => ({ ...sum, [`${row.type}: ${row.outcome}`]: (sum[`${row.type}: ${row.outcome}`] || 0) + 1 }), {})).sort((x, y) => y[1] - x[1]),
-      errorKinds: Object.entries(mine.filter((row) => row.event === 'submit_error').reduce((sum, row) => ({ ...sum, [row.outcome || 'other']: (sum[row.outcome || 'other'] || 0) + 1 }), {})).sort((x, y) => y[1] - x[1]),
+      newsletter: distinct(sent.filter((row) => row.newsletter)), reviewSeconds: median(decided.map((row) => row.review_seconds).filter((value) => value !== null)),
+      types: [...new Set(sent.map((row) => row.type))].sort().map((type) => ({ type, submissions: sent.filter((row) => row.type === type).length, approved: sent.filter((row) => row.type === type && row.decision === 'approved').length, rejected: sent.filter((row) => row.type === type && row.decision === 'rejected').length })),
+      labels: tally(sent.map((row) => row.label || 'none')),
+      outcomes: tally(mine.filter((row) => row.event === 'submit_check_result').map((row) => `${row.type}: ${row.outcome}`)),
+      errorKinds: tally(mine.filter((row) => row.event === 'submit_error').map((row) => row.outcome || 'other')),
     };
-  }
+  };
+  const compare = (x, y, field) => difference({ x: x[field], n: x.visitors }, { x: y[field], n: y.visitors });
+  const pair = (entry) => { const [x, y] = [arm('a', entry), arm('b', entry)]; return { a: x, b: y, compare: { completed: compare(x, y, 'completed'), approved: compare(x, y, 'approved') } }; };
   const start = settings.startedAt ? Date.parse(settings.startedAt) : null;
   const days = start ? Math.floor((now - start) / DAY) : 0;
   const weeks = start ? Array.from({ length: Math.floor(days / 7) + 1 }, (unused, i) => {
     const [from, to] = [new Date(start + i * 7 * DAY).toISOString(), new Date(start + (i + 1) * 7 * DAY).toISOString()];
     const within = (at) => at >= from && at < to;
-    const count = (variant, event) => new Set(events.filter((row) => row.variant === variant && row.event === event && within(row.at)).map((row) => row.visitor)).size;
-    return { week: i + 1, from: from.slice(0, 10), a: { visitors: visitors.filter((row) => row.variant === 'a' && within(row.first)).length, completed: count('a', 'submit_completed') }, b: { visitors: visitors.filter((row) => row.variant === 'b' && within(row.first)).length, completed: count('b', 'submit_completed') } };
+    const count = (variant) => new Set(submissions.filter((row) => row.variant === variant && !row.listed && within(row.created_at)).map((row) => row.visitor)).size;
+    return { week: i + 1, from: from.slice(0, 10), a: { visitors: visitors.filter((row) => row.variant === 'a' && within(row.first)).length, completed: count('a') }, b: { visitors: visitors.filter((row) => row.variant === 'b' && within(row.first)).length, completed: count('b') } };
   }) : [];
-  const { a, b } = arms;
-  const compare = (field) => difference({ x: a[field], n: a.visitors }, { x: b[field], n: b.visitors });
+  const { a, b } = pair(null);
   return {
     on: settings.on, startedAt: settings.startedAt, days, minDays: MIN_DAYS, endDate: start ? new Date(start + MIN_DAYS * DAY).toISOString().slice(0, 10) : null, readable: days >= MIN_DAYS,
-    arms, weeks, split: splitHealth(a.visitors, b.visitors), both, compare: { completed: compare('completed'), approved: compare('approved'), errors: compare('errors') },
+    arms: { a, b }, mcp: pair('mcp'), webmcp: pair('webmcp'), weeks, split: splitHealth(a.visitors, b.visitors), both,
   };
 }
 

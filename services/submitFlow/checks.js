@@ -61,6 +61,15 @@ function findExisting({ url = '', githubUrl = '', package: pkg = null }, deps) {
   return none;
 }
 
+/** Would this add nothing new? Used for the submissions of both variants. Never throws. */
+function isListed({ url, githubUrl, package: pkg, website }, deps = defaults()) {
+  try {
+    if (website) return Boolean(deps.findSite(new URL(website).hostname.replace(/^www\./, '')));
+    // Another server in a known repository is a new listing, as long as it has its own address or package.
+    return findExisting(url || pkg ? { url, package: pkg } : { githubUrl }, deps).listings.length > 0;
+  } catch { return false; }
+}
+
 function category(name, description, deps) {
   const guess = require('../../scripts/utils/normalize').mapCategory(name, description);
   return deps.mcpCategories().includes(guess) ? guess : '';
@@ -194,4 +203,4 @@ function describeInput(input, { choice } = {}) {
   return record(shared);
 }
 
-module.exports = { runCheck, describeInput, findExisting, defaults };
+module.exports = { isListed, runCheck, describeInput, findExisting, defaults };

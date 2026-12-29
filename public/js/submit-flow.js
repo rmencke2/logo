@@ -71,23 +71,25 @@
   }
 
   // ---- screens ----
-  function show(...children) {
-    run += 1;
+  // Every screen is one step for the Back button. A screen keeps its own fields, so nothing typed is lost. null is step 1.
+  const pages = [null];
+  function place(nodes) {
+    run += 1; // a late answer belongs to the screen before
     idle();
-    start.hidden = true;
-    screen.hidden = false;
-    screen.replaceChildren(...children.flat().filter(Boolean));
+    start.hidden = Boolean(nodes);
+    screen.hidden = !nodes;
+    screen.replaceChildren(...(nodes || []));
     window.scrollTo(0, 0);
-    screen.querySelector('h1')?.focus({ preventScroll: true });
+    if (nodes) screen.querySelector('h1')?.focus({ preventScroll: true }); else input.focus();
   }
-  function showStart() {
-    run += 1;
-    idle();
-    screen.hidden = true;
-    screen.replaceChildren();
-    start.hidden = false;
-    input.focus();
+  function go(nodes) {
+    pages.push(nodes);
+    window.history.pushState({ page: pages.length - 1 }, '');
+    place(nodes);
   }
+  const show = (...children) => go(children.flat().filter(Boolean));
+  const showStart = () => go(null);
+  window.addEventListener('popstate', (event) => { if (!event.state && window.location.hash) return; place(pages[event.state?.page ?? 0] || null); });
   let timers = [];
   /** Says what is happening. After 15 seconds there is a way on without waiting. */
   function busy(button, lines, onByHand) {
@@ -167,14 +169,15 @@
   });
   $('addYours').addEventListener('click', (event) => { if (config.draft) return; event.preventDefault(); showStart(); });
 
-  async function doCheck(body, trigger) {
+  /** @param {object} [typed] what the owner wrote already, to keep it on the next screen */
+  async function doCheck(body, trigger, typed) {
     const mine = run;
-    const manual = (message) => byHandScreen(body, message);
+    const manual = (message) => byHandScreen(body, message, {}, typed);
     busy(trigger, ['Connecting…', 'Reading the tools…'], () => manual());
     const answer = await send('check', body, { human: true });
     if (mine !== run) return;
     idle();
-    if (answer.ok) { route(answer.check, body); return; }
+    if (answer.ok) { route(answer.check, body, typed); return; }
     if (['empty', 'too_long', 'network', 'expired'].includes(answer.code)) { showMessage(answer.message); return; }
     manual(answer.message);
   }
@@ -186,35 +189,35 @@
     if (place) place.replaceChildren(box); else screen.append(box);
   }
 
-  function route(check, body) {
-    if (check.outcome === 'already_listed') return listedScreen(check, body);
-    if (check.outcome === 'choose') return chooseScreen(check, body);
-    if (check.outcome === 'website') return websiteScreen(check, body);
-    return stepTwo(check, body);
+  function route(check, body, typed) {
+    if (check.outcome === 'already_listed') return listedScreen(check, body, typed);
+    if (check.outcome === 'choose') return chooseScreen(check, body, typed);
+    if (check.outcome === 'website') return websiteScreen(check, body, typed);
+    return stepTwo(check, body, typed);
   }
 
-  function chooseScreen(check, body) {
+  function chooseScreen(check, body, typed) {
     const repo = check.type === 'repo';
     const options = check.choices.map((choice, i) => el('label', { class: 'choice' }, el('input', { type: 'radio', name: 'server', value: String(i), checked: i === 0 }), el('span', { text: choice.text })));
     const go = el('button', { class: 'button button--primary button--wide', type: 'submit', text: 'Continue' });
     const picker = el('form', { class: 'stack', on: { submit: (event) => {
       event.preventDefault();
       const { value } = check.choices[Number(new FormData(event.target).get('server'))];
-      doCheck({ ...body, ...(repo ? { folder: value } : { choice: value }) }, go);
+      doCheck({ ...body, ...(repo ? { folder: value } : { choice: value }) }, go, typed);
     } } }, el('fieldset', { class: 'card' }, el('legend', { class: 'sr', text: 'Which server?' }), el('h2', { text: 'Which server?', 'aria-hidden': 'true' }), el('p', { class: 'card__text', text: 'Pick one. You can add the next one afterwards.' }), ...options), go);
     show(head(check, repo ? 'GitHub repo · read' : 'mcp.json · read', 'owner', `We found ${check.choices.length} servers`), picker, el('div', { 'data-errors': true }), again());
   }
 
-  function websiteScreen(check, body) {
-    const scan = button('Scan my site', () => doScan(check, body, scan), { class: 'button button--primary button--wide' });
+  function websiteScreen(check, body, typed) {
+    const scan = button('Scan my site', () => doScan(check, body, scan, typed), { class: 'button button--primary button--wide' });
     show(head(check, 'Website', 'neutral', 'Does this website have WebMCP tools?'),
       card('Scan the website', 'We open a few public pages and read the tools they offer. A person reviews it before it is listed.', scan),
       card('Is it an MCP server?', 'Then paste the address that AI apps connect to. It often ends in /mcp.', button('Paste another address', showStart)),
-      el('div', { 'data-errors': true }), el('button', { class: 'link', type: 'button', text: 'Fill it in myself', on: { click: () => byHandScreen({ ...body, kind: 'website' }, '', check) } }));
+      el('div', { 'data-errors': true }), el('button', { class: 'link', type: 'button', text: 'Fill it in myself', on: { click: () => byHandScreen({ ...body, kind: 'website' }, '', check, typed) } }));
   }
-  async function doScan(check, body, trigger) {
+  async function doScan(check, body, trigger, typed) {
     const mine = run;
-    const manual = (message) => byHandScreen({ ...body, kind: 'website' }, message, check);
+    const manual = (message) => byHandScreen({ ...body, kind: 'website' }, message, check, typed);
     busy(trigger, ['Opening your website…', 'Reading the tools…'], () => manual());
     const started = await send('scan', { checkId: check.checkId }, { human: true });
     if (mine !== run) return;
@@ -224,13 +227,13 @@
       if (mine !== run) return;
       const answer = await send('scan-status', { checkId: check.checkId, count: true });
       if (mine !== run) return;
-      if (answer.ok && answer.done) { stepTwo(answer.check, { ...body, kind: 'website' }); return; }
+      if (answer.ok && answer.done) { stepTwo(answer.check, { ...body, kind: 'website' }, typed); return; }
       if (!answer.ok && answer.code !== 'network') { manual(answer.message); return; }
     }
     manual('The scan took too long. You can fill it in yourself.');
   }
 
-  function listedScreen(check, body) {
+  function listedScreen(check, body, typed) {
     const one = check.listings.length === 1;
     const site = check.listings[0].kind === 'webmcp';
     const blocks = check.listings.map((item) => el('section', { class: 'card card--strong' },
@@ -240,9 +243,9 @@
       button('Suggest a change', () => suggestScreen(check, item, body)),
       el('a', { href: item.url, text: 'See the listing' })));
     const differs = { repository: 'Mine is another server in this repository', package: null, address: null, website: null }[check.matchedBy];
-    const rescan = site && check.checkId && button('Scan my site again', (event) => doScan(check, body, event.target), { class: 'button button--primary button--wide' });
+    const rescan = site && check.checkId && button('Scan my site again', (event) => doScan(check, body, event.target, typed), { class: 'button button--primary button--wide' });
     show(head(check, 'Already listed', 'owner', one ? 'This one is already listed' : 'These are already listed'), blocks, rescan,
-      differs && el('button', { class: 'link', type: 'button', text: differs, on: { click: (event) => doCheck({ ...body, another: true }, event.target) } }), el('div', { 'data-errors': true }), again());
+      differs && el('button', { class: 'link', type: 'button', text: differs, on: { click: (event) => doCheck({ ...body, another: true }, event.target, typed) } }), el('div', { 'data-errors': true }), again());
   }
 
   function suggestScreen(check, item, body) {
@@ -262,7 +265,7 @@
       else if (!answer.errors) showMessage(answer.message);
     } } },
     field('topic', 'What should change?', select(topics, '', 'Choose one')), field('note', 'What is right instead?', el('textarea', { maxlength: '500', rows: '3' }), 'Do not write keys or personal data.'), el('div', { 'data-errors': true }), go);
-    show(head(check, null, '', `Suggest a change to ${item.name}`), suggestion, el('button', { class: 'link', type: 'button', text: 'Back', on: { click: () => listedScreen(check, body) } }));
+    show(head(check, null, '', `Suggest a change to ${item.name}`), suggestion, el('button', { class: 'link', type: 'button', text: 'Back', on: { click: () => window.history.back() } }));
   }
 
   // ---- step 2 ----
@@ -306,8 +309,8 @@
   };
   const CAN_SAVE = ['private', 'unreachable', 'not_mcp', 'unknown', 'busy', 'failed', 'repo_missing', 'repo_unread', 'scan_failed', 'by_hand', 'package_missing', 'no_package'];
 
-  function byHandScreen(body, message, known = {}) {
-    stepTwo({ type: body.kind === 'website' ? 'website' : 'unknown', outcome: 'by_hand', shown: known.shown || String(body.input || '').slice(0, 200), name: known.name || '', description: known.description || '', category: '', tools: [], env: [], found: [], toolText: '', label: 'not_tested', message, byHand: true, checkId: known.checkId }, body);
+  function byHandScreen(body, message, known = {}, typed) {
+    stepTwo({ type: body.kind === 'website' ? 'website' : 'unknown', outcome: 'by_hand', shown: known.shown || String(body.input || '').slice(0, 200), name: known.name || '', description: known.description || '', category: '', tools: [], env: [], found: [], toolText: '', label: 'not_tested', message, byHand: true, checkId: known.checkId }, body, typed);
   }
 
   function stepTwo(check, body, saved = {}) {
@@ -316,7 +319,10 @@
     const read = ['answered', 'scanned'].includes(check.outcome);
     const [pill, style, title] = (TITLES[check.outcome] || TITLES.by_hand)(check);
     const note = check.message || NOTES[check.outcome];
-    const values = { name: check.name, description: check.description, category: check.category, tools: check.toolText, ...saved };
+    const values = { name: check.name, description: check.description, category: check.category, tools: check.toolText, ...Object.fromEntries(Object.entries(saved).filter(([, value]) => value)) };
+    // The check could not tell what it is, so the owner says it.
+    const asks = !website && (check.byHand || ['unreachable', 'busy', 'failed', 'unknown', 'private'].includes(check.outcome));
+    const looksLikeSite = /^(?:https?:\/\/)?[\w-]+(?:\.[\w-]+)+(?:[/?#:]|$)/i.test(body.input || '') && !/github\.com|npmjs\.com|pypi\.org/i.test(body.input);
     const needsLink = check.byHand || ['private', 'unknown', 'no_package', 'package_missing', 'failed', 'busy', 'draft', 'repo_missing'].includes(check.outcome);
 
     const tools = read ? null : toolBox(values.tools);
@@ -341,7 +347,7 @@
       ].filter(Boolean).map((text) => el('li', { text })))));
     }
     if (check.outcome === 'repo_read') top.push(card('Found', '', el('ul', { class: 'facts' }, [...check.found, check.license && `License: ${check.license}`].filter(Boolean).map((text) => el('li', { text })), !check.found.length && el('li', { text: 'The name and description of the repo' }))));
-    if (check.outcome === 'needs_login') top.push(keyCard(check, body, () => fields()));
+    if (check.outcome === 'needs_login') top.push(keyCard(check, body, () => ({ ...fields(), token: saved.token })));
 
     const toolField = tools && (check.type === 'repo'
       ? field('tools', check.toolText ? 'Tools found in the README (edit if wrong)' : 'Tools (one per line)', tools)
@@ -351,10 +357,10 @@
     const skip = check.outcome === 'needs_login' && el('button', { class: 'link', type: 'button', text: 'Skip. Submit without tools', on: { click: () => { tools.value = ''; showLabel(); details.querySelector('[name=name]').focus(); } } });
 
     const categories = () => select((kindIsSite() ? config.siteCategories : config.mcpCategories).map((name) => [name, name]), values.category, 'Choose one');
-    let kind = body.kind || (check.byHand && config.entry === 'webmcp' ? 'website' : 'mcp');
-    const kindIsSite = () => website || (check.byHand && kind === 'website');
+    let kind = body.kind || (asks && config.entry === 'webmcp' && looksLikeSite ? 'website' : 'mcp');
+    const kindIsSite = () => website || (asks && kind === 'website');
     const categoryField = el('div', {}, field('category', 'Category', categories()));
-    const kinds = check.byHand && !check.checkId && el('fieldset', { class: 'field' }, el('legend', { text: 'What is it?' }), [['mcp', 'MCP server'], ['website', 'Website with WebMCP tools']].map(([value, text]) => el('label', { class: 'choice' },
+    const kinds = asks && el('fieldset', { class: 'field' }, el('legend', { text: 'What is it?' }), [['mcp', 'MCP server'], ['website', 'Website with WebMCP tools']].map(([value, text]) => el('label', { class: 'choice' },
       el('input', { type: 'radio', name: 'kind', value, checked: value === kind, on: { change: () => { kind = value; categoryField.replaceChildren(field('category', 'Category', categories())); } } }), el('span', { text }))));
 
     const submit = el('button', { class: 'button button--primary button--wide', type: 'submit', text: 'Submit listing' });
@@ -384,12 +390,12 @@
       details.querySelector('.error--box')?.remove();
       setErrors(details, answer.errors);
       if (answer.ok) doneScreen(answer);
-      else if (answer.code === 'already_listed') listedScreen({ ...check, checkId: null, listings: answer.listings, matchedBy: answer.matchedBy }, body);
+      else if (answer.code === 'already_listed') listedScreen({ ...check, checkId: null, listings: answer.listings, matchedBy: answer.matchedBy }, body, { ...fields(), token: saved.token });
       else if (!answer.errors) showMessage(answer.message);
     }
     if (tools) tools.addEventListener('input', showLabel);
     showLabel();
-    show(...top, details, CAN_SAVE.includes(check.outcome) && saveCard(check, body, fields), check.outcome === 'draft' && body.input && button('Check it again', (event) => doCheck({ input: body.input }, event.target)), again());
+    show(...top, details, CAN_SAVE.includes(check.outcome) && saveCard(check, body, fields), check.outcome === 'draft' && body.input && button('Check it again', (event) => doCheck({ input: body.input }, event.target, { ...fields(), token: saved.token })), again());
     count('submit_step2_view', { type: check.type });
   }
 
@@ -408,7 +414,7 @@
       key.value = '';
       if (answer.ok) {
         const typed = current();
-        stepTwo(answer.check, body, Object.fromEntries(['name', 'description', 'category'].filter((name) => typed[name]).map((name) => [name, typed[name]])));
+        stepTwo(answer.check, body, { name: typed.name, description: typed.description, category: typed.category, token: typed.token });
       } else setErrors(keyForm, { key: answer.message });
     } } }, field('key', 'API key or bearer token', key), go);
     return card('Use a read-only test key', 'Used for one check. We never store it.', keyForm);
@@ -456,18 +462,18 @@
   }
 
   // ---- the link in a draft email ----
-  async function openDraft() {
-    const secret = window.location.hash.slice(1);
-    window.history.replaceState(null, '', window.location.pathname);
+  async function openDraft(secret = window.location.hash.slice(1)) {
     busy(null, ['Opening your draft…']);
     const answer = await send('draft-open', { token: secret });
     idle();
+    if (answer.code !== 'network') window.history.replaceState(null, '', window.location.pathname); // the secret does not stay in the address
     if (!answer.ok) {
-      show(head({}, null, '', 'We could not open this draft'), el('p', { class: 'muted', text: answer.message }), el('a', { class: 'button button--primary', href: '/mcp/submit', text: 'Start again' }));
+      show(head({}, null, '', 'We could not open this draft'), el('p', { class: 'muted', text: answer.message }),
+        answer.code === 'network' && button('Try again', () => openDraft(secret)), el('a', { class: 'button button--primary', href: '/mcp/submit', text: 'Start again' }));
       return;
     }
     const { draft } = answer;
-    stepTwo({ type: 'unknown', outcome: 'draft', shown: draft.input, tools: [], env: [], found: [], toolText: '', label: 'not_tested', byHand: true }, { input: draft.input }, { ...draft, token: secret });
+    stepTwo({ type: 'unknown', outcome: 'draft', shown: draft.input, tools: [], env: [], found: [], toolText: '', label: 'not_tested', byHand: true }, { input: draft.input, kind: draft.kind }, { ...draft, token: secret });
   }
   if (config.draft) openDraft(); else fit();
 }());

@@ -488,7 +488,7 @@ async function approveWebsite(id, sub, body, reviewedBy) {
   const { publishScannedSite } = require('./webmcp/catalogPublisher');
   const scan = sub.scanId ? await getScan(sub.scanId) : null;
   if (!scan?.result?.tools?.length) throw new Error('There is no scan with tools for this website. Scan it again, or ask the owner.');
-  const reviewed = { name: body.serverName || sub.serverName, description: body.description || sub.description, category: body.category || sub.category };
+  const reviewed = { name: body.serverName || sub.serverName, description: body.description || sub.description, category: body.category || sub.category, check: sub.check };
   const result = publishScannedSite({ scanResult: scan.result, scorecard: scan.scorecard, clearCache: require('./webmcpDirectoryService').clearWebmcpCache, reviewed });
   if (!result.published) throw new Error('The website could not be published');
   const pageUrl = `/webmcp/sites/${encodeURIComponent(result.host)}`;
@@ -632,17 +632,18 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
         req.user?.email || req.user?.name || 'admin',
       );
       const slug = result.slug || result.server?.slug;
+      const website = result.slug === null; // Sponsored and recipes are for MCP servers
       let message = `Added ${result.server.name} to the catalog`;
       if (result.emailSent) {
         message +=
-          '. Approval email sent to submitter (includes Sponsored placement + Share a recipe CTAs).';
+          website ? '. Scan report sent to submitter.' : '. Approval email sent to submitter (includes Sponsored placement + Share a recipe CTAs).';
       } else if (result.emailError) {
         message += `. Warning: approval email failed (${result.emailError}).`;
       }
       res.json({
         success: true,
         message,
-        nextSteps: slug
+        nextSteps: slug && !website
           ? {
               promoteUrl: `/mcp/promote?slug=${encodeURIComponent(slug)}`,
               recipeUrl: `/recipes/new?server=${encodeURIComponent(slug)}`,
@@ -721,7 +722,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
       const tools = (scan?.result?.tools || []).map((tool) => ({ name: tool.name, description: tool.description || '' }));
       if (!tools.length) return res.status(422).json({ error: 'The scan found no tools on this website.' });
       const { filePath, id, ...data } = readSubmissionFile(req.params.id);
-      fs.writeFileSync(filePath, `${JSON.stringify({ ...data, scanId, tools, check: { label: 'scanned', at: new Date().toISOString().slice(0, 10) } }, null, 2)}\n`, 'utf8');
+      fs.writeFileSync(filePath, `${JSON.stringify({ ...data, scanId, tools, sourceSafety: scanListingText({ description: data.description, tools }), check: { label: 'scanned', at: new Date().toISOString().slice(0, 10) } }, null, 2)}\n`, 'utf8');
       return res.json({ success: true, id, toolCount: tools.length });
     } catch (err) {
       return res.status(err.code === 'BUSY' ? 503 : 400).json({ error: err.code === 'BUSY' ? 'Another scan is running. Try again in a minute.' : 'The scan could not start.' });
@@ -888,6 +889,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     try {
       const server = submissionToManualServer({ tools: [] }, req.body || {});
       validateManualServer(server);
+      server.listing_check ??= null; // these tools were typed here, so an older label is not about them
       addOrReplaceServer(server);
       syncTop100Pin(server.slug, Boolean(req.body.pinToTop100));
       res.json({

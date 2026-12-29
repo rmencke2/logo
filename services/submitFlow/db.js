@@ -11,7 +11,7 @@ const TABLES = [
   `CREATE INDEX IF NOT EXISTS idx_submit_flow_events_visitor ON submit_flow_events(visitor)`,
   // Connects a submission with its variant, so that a decision weeks later counts for the right one.
   `CREATE TABLE IF NOT EXISTS submit_flow_submissions (
-    reference TEXT PRIMARY KEY, submission_key TEXT UNIQUE, variant TEXT NOT NULL, visitor TEXT, type TEXT, label TEXT, newsletter INTEGER NOT NULL DEFAULT 0,
+    reference TEXT PRIMARY KEY, submission_key TEXT UNIQUE, variant TEXT NOT NULL, visitor TEXT, type TEXT, label TEXT, newsletter INTEGER NOT NULL DEFAULT 0, listed INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL, decision TEXT, decided_at TEXT, review_opened_at TEXT, review_seconds INTEGER)`,
   `CREATE TABLE IF NOT EXISTS submit_flow_checks (id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, check_json TEXT NOT NULL, scan_id TEXT)`,
   `CREATE TABLE IF NOT EXISTS submit_flow_drafts (token_hash TEXT PRIMARY KEY, email_hash TEXT NOT NULL, visitor TEXT, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, draft_json TEXT NOT NULL)`,

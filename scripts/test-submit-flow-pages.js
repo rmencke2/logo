@@ -109,6 +109,15 @@ async function walk(browser, base, device, viewport) {
   assert.equal(await page.$eval('[name=newsletter]', (node) => node.checked), false);
   assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H1', 'a screen reader starts at the new heading');
   await look('02-remote-no-login');
+  // Back and forward keep what was typed
+  await fill('name', 'Typed name');
+  await page.goBack();
+  await waitText('Add your server or website');
+  assert.equal(await page.$eval('#input', (node) => node.value), 'https://open.test/mcp');
+  await page.goForward();
+  await waitText('It works. We read 2 tools.');
+  assert.equal(await page.$eval('[name=name]', (node) => node.value), 'Typed name');
+  await fill('name', 'Notes MCP');
   await press('Submit listing');
   await waitText('Write an email address');
   assert.equal(await page.$eval('[name=name]', (node) => node.value), 'Notes MCP', 'typed values stay');
@@ -189,6 +198,9 @@ async function walk(browser, base, device, viewport) {
   assert.equal(await page.$eval('[name=name]', (node) => node.value), 'Kept name');
   assert.equal(new URL(page.url()).hash, '', 'the secret leaves the address bar');
   await look('06-draft-opened');
+  await press('Check it again');
+  await waitText('Nothing answered at this address');
+  assert.equal(await page.$eval('[name=name]', (node) => node.value), 'Kept name', 'also after another check');
   await open(`/mcp/submit/draft#${'0'.repeat(64)}`);
   await waitText('We could not open this draft');
   await inspect('06-draft-gone');

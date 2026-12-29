@@ -561,6 +561,16 @@ async function testCases(app, remote) {
   assert.equal((await complete({ input: 'https://shop.acme.dev', kind: 'website', category: 'Commerce' })).status, 200);
   assert.equal(lastSubmission().kind, 'webmcp');
 
+  // Nothing could be read: the owner says that it is a website
+  const lost = await check('https://gone.test/');
+  assert.equal(lost.outcome, 'unreachable');
+  assert.equal((await complete({ checkId: lost.checkId, kind: 'website', category: 'Commerce' })).status, 200);
+  assert.deepEqual([lastSubmission().kind, lastSubmission().siteUrl], ['webmcp', 'https://gone.test/']);
+  sent = await complete({ input: 'acme/shop', kind: 'website', category: 'Commerce' });
+  assert.deepEqual(Object.keys(sent.body.errors), ['link'], 'a repository is no website');
+  assert.equal((await complete({ input: 'acme/shop', kind: 'website', category: 'Commerce', link: 'https://shop.acme.dev' })).status, 200);
+  assert.equal((await complete({ checkId: open.checkId, kind: 'website', category: 'Commerce' })).status, 400, 'what we read counts more than what is said');
+
   // Fields, double submits, spam, limits
   sent = await complete({ checkId: open.checkId, name: '', description: 'short', category: 'Nope', email: 'x' });
   assert.deepEqual(Object.keys(sent.body.errors).sort(), ['category', 'description', 'email', 'name']);
@@ -683,6 +693,8 @@ async function testReview(app) {
   const website = await admin.approveSubmission(siteId, { category: 'Commerce' }, 'admin');
   assert.equal(website.pageUrl, '/webmcp/sites/site.test');
   assert.equal(mails.at(-1).name, 'sendWebmcpScanReportEmail');
+  const { readSitesCatalog, SITES_GZ_PATH } = require('../services/webmcp/catalogStore');
+  assert.equal(readSitesCatalog(SITES_GZ_PATH).sites.find((row) => row.host === 'site.test').listing_check.label, 'scanned', 'the label is on the website listing too');
   const noScan = await submit({ input: 'https://no-scan.acme.dev', kind: 'website', category: 'Commerce' });
   await assert.rejects(admin.approveSubmission(noScan, {}, 'admin'), /no scan with tools/);
 
@@ -701,13 +713,26 @@ async function testReview(app) {
   assert.equal((await old_({}, a.cookie, '203.0.113.5')).status, 400);
   assert.equal(lastSubmission().variant, undefined);
   await new Promise((resolve) => { setTimeout(resolve, 50); });
+  // Something that is listed already is no new listing, and staff do not count.
+  const events = async () => (await all(await database(), "SELECT 1 FROM submit_flow_submissions WHERE variant = 'a'")).length;
+  const relisted = await old_({ ...form, primary_url: 'https://listed.test/mcp' }, a.cookie, '203.0.113.7');
+  await new Promise((resolve) => { setTimeout(resolve, 50); });
+  assert.equal((await get(await database(), 'SELECT listed FROM submit_flow_submissions WHERE reference = ?', [relisted.body.reference])).listed, 1);
+  const known = await events();
+  app.who.user = { id: 1, is_admin: 1 };
+  assert.equal((await old_(form, a.cookie, '203.0.113.8')).status, 200);
+  app.who.user = null;
+  await new Promise((resolve) => { setTimeout(resolve, 50); });
+  assert.equal(await events(), known, 'a submission of staff is not counted');
   await admin.approveSubmission(counted.body.reference, {}, 'admin');
   await new Promise((resolve) => { setTimeout(resolve, 50); });
   const mine_ = (await all(await database(), "SELECT event, type, outcome FROM submit_flow_events WHERE variant = 'a' AND event != 'submit_view' ORDER BY id")).map((row) => [row.event, row.type, row.outcome]);
-  assert.deepEqual(mine_, [['submit_completed', 'remote', null], ['submit_error', 'unknown', 'http_400'], ['submission_approved', 'remote', null]]);
+  assert.deepEqual(mine_, [['submit_completed', 'remote', null], ['submit_error', 'unknown', 'http_400'], ['submit_completed', 'remote', null], ['submission_approved', 'remote', null]]);
 }
 
-async function testReport({ visit }) {
+async function testReport({ visit, client, who, random }) {
+  random.next = 1;
+  const openPage = await visit('/mcp/submit');
   const result = await experiment.report();
   assert.ok(result.on && result.arms.a.visitors && result.arms.b.visitors);
   assert.deepEqual([result.arms.a.completed, result.arms.a.approved, result.arms.a.newsletter], [1, 1, 1]);
@@ -730,11 +755,27 @@ async function testReport({ visit }) {
   const told = ['cookie.ejs', 'privacy.ejs'].every((view) => real.readFileSync(path.join(__dirname, '..', 'views', view), 'utf8').includes('submit_ab'));
   assert.equal(missing({}).length, told ? 0 : 1);
 
+  assert.equal(result.arms.a.visitors, result.mcp.a.visitors + result.webmcp.a.visitors);
+  assert.ok(result.arms.a.alreadyListed >= 1 && result.arms.b.alreadyListed >= 1);
+
   // Off again: everyone gets A at once, also people who had B.
   const b = await visit('/mcp/submit?submit_variant=b');
   await experiment.setOn(false, 'test');
   assert.equal((await visit('/mcp/submit', { cookie: b.cookie })).variant, 'a');
   assert.deepEqual([(await visit('/mcp/submit')).variant, (await visit('/mcp/submit')).set], ['a', null]);
+
+  // The checks stop too, for pages that are still open and for the page that opens drafts. Submitting by hand goes on, uncounted.
+  const count = async () => (await all(await database(), 'SELECT * FROM submit_flow_events')).length;
+  const before = await count();
+  for (const page of [b, openPage, await visit('/mcp/submit/draft')]) {
+    limits.reset();
+    assert.equal((await client(page)('check', { input: 'https://open.test/mcp', humanToken: 'x' })).body.code, 'closed');
+    assert.equal((await client(page)('complete', { ...FORM, input: 'https://after.acme.dev/mcp', humanToken: 'x' })).status, 200);
+  }
+  who.user = { id: 1, is_admin: 1 };
+  assert.equal((await client(b)('check', { input: 'https://open.test/mcp', humanToken: 'x' })).status, 200, 'staff can go on testing');
+  who.user = null;
+  assert.equal(await count(), before);
 }
 
 async function main() {

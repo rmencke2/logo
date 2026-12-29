@@ -62,7 +62,7 @@ function guessCategory(tools = []) {
   return 'Uncategorized';
 }
 
-/** @param {{ name?: string, description?: string, category?: string }} [reviewed] what the owner wrote and a person approved */
+/** @param {{ name?: string, description?: string, category?: string, check?: object }} [reviewed] what the owner wrote and a person approved */
 function publishScannedSite({ scanResult, scorecard, clearCache, reviewed = {} }) {
   if (!scanResult?.host || !Array.isArray(scanResult.tools) || !scanResult.tools.length) {
     return { published: false, reason: 'no_tools' };
@@ -137,6 +137,7 @@ function publishScannedSite({ scanResult, scorecard, clearCache, reviewed = {} }
   site.grade = scorecard?.grade ?? null;
   site.editorial_notes = `Influzer scan ${scorecard?.grade || ''} (${scorecard?.score ?? '?'}). ${reviewed.name ? 'Listed after a review.' : 'Auto-listed after tool detection.'}`;
   site.scorecard = scorecard || null;
+  if (reviewed.check) site.listing_check = reviewed.check;
 
   if (prevIdx >= 0) sites[prevIdx] = site;
   else sites.push(site);

@@ -3184,8 +3184,9 @@
         // The new submit flow says how a listing was checked. Two of its labels may go live without tools.
         window.__mcpToolsOptional = data.toolsOptional === true;
         document.getElementById('mcpTools').required = !window.__mcpToolsOptional;
-        document.getElementById('mcpCheckLabel').textContent = data.checkLabel ? `Listing will show: ${data.checkLabel}. It is left out when you change the tool names.` : '';
         const isWebsite = sub.kind === 'webmcp';
+        document.getElementById('mcpTools').readOnly = isWebsite; // a website is published with the tools of its scan
+        document.getElementById('mcpCheckLabel').textContent = data.checkLabel ? `Listing will show: ${data.checkLabel}. ${isWebsite ? 'The tools come from the scan.' : 'It is left out when you change the tool names.'}` : '';
         document.getElementById('mcpRescanBtn').hidden = !isWebsite;
         document.getElementById('mcpRefreshToolsBtn').hidden = isWebsite;
         document.getElementById('mcpSubmitterMeta').textContent =

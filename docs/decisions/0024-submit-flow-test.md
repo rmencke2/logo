@@ -7,7 +7,7 @@
 - `/mcp/submit` and `/webmcp/submit` keep their addresses. While the test is on, the server gives half of the visitors the new flow (B) and the other half the current page (A).
 - The switch is on `/admin/submit-test`. It works without a restart. Off means that everyone gets A with the next page view, no cookie is set and nothing is counted. It refuses to start until the policy pages name the cookie and the Turnstile keys are set.
 - B writes the same submission files and uses the same review queue. New fields: `variant`, `detectedType`, `check`, `newsletterOptIn`, and for websites `kind`, `siteUrl`, `scanId`.
-- A label says how a listing was checked, never that it is safe. It goes to the listing with its date and disappears when the tools change.
+- A label says how a listing was checked, never that it is safe. It goes to the listing with its date, on websites too, and disappears when the tools change.
 - An approved listing may have no tools only with the label "Login needed" or "Not tested".
 - A website from B waits for a review. A still publishes by itself, so the report shows websites separately.
 - B subscribes to the newsletter only people who tick the box.
@@ -23,7 +23,11 @@
 
 ## Reading the result
 
-At least 42 days, no changes to B in between. The weekly look is for health: split (warning at p < 0.001), errors, approval rate, review time. The winner is read once, at the end, from approved submissions for each visitor.
+At least 42 days, no changes to B in between. The weekly look is for health: split (warning at p < 0.001), errors, approval rate, review time. The winner is read once, at the end: visitors with an approved **new** listing, of all visitors who first came to `/mcp/submit`.
+
+- Something that is listed already does not count, in both versions. A lets people submit it again, B sends them to the listing.
+- People who first came to `/webmcp/submit` are shown apart, without a comparison. A counts a started scan and publishes by itself, B needs a form and a review, so A is higher there by design.
+- Switched off, only decisions about earlier submissions are still counted.
 
 ## Known limits
 

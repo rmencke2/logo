@@ -10,7 +10,7 @@ const rateLimit = require('./limits');
 const experiment = require('./experiment');
 const store = require('./store');
 const { sign, verify, randomId } = require('./tokens');
-const { runCheck, describeInput } = require('./checks');
+const { runCheck, describeInput, isListed } = require('./checks');
 const { prepareSubmission, loadCheck, mcpCategories, siteCategories, EMAIL } = require('./submit');
 const { LABELS, labelFor } = require('./labels');
 const { formatToolList, line } = require('./text');
@@ -46,7 +46,7 @@ function registerSubmitFlow(app, deps = {}) {
   const check = deps.runCheck || runCheck;
   const mail = () => deps.email || require('../../emailService');
 
-  function render(req, res, { entry, visitor = null, counted = false, draft = false }) {
+  function render(req, res, { entry, visitor = null, qa = false, draft = false }) {
     if (!req.app.get('view engine')) { req.app.set('view engine', 'ejs'); req.app.set('views', path.join(__dirname, '..', '..', 'views')); }
     const mcp = entry === 'mcp';
     if (draft) res.set('X-Robots-Tag', 'noindex');
@@ -55,7 +55,7 @@ function registerSubmitFlow(app, deps = {}) {
       title: mcp ? 'Submit an MCP Server — Influzer.ai' : 'Scan & list your WebMCP website | Influzer.ai',
       canonicalUrl: `https://www.influzer.ai/${mcp ? 'mcp' : 'webmcp'}/submit`, draft, cspNonce: res.locals.cspNonce || '', assetVersion: assetVersion(),
       config: {
-        flow: sign({ kind: 'flow', visitor: counted ? visitor : null, qa: counted ? 0 : 1, entry }, FLOW_MS), siteKey: process.env.TURNSTILE_SITE_KEY || '', entry, draft,
+        flow: sign({ kind: 'flow', visitor, qa: qa ? 1 : 0, entry }, FLOW_MS), siteKey: process.env.TURNSTILE_SITE_KEY || '', entry, draft,
         labels: Object.fromEntries(Object.entries(LABELS).map(([key, label]) => [key, { text: label.text, style: label.style }])), mcpCategories: mcpCategories(), siteCategories: siteCategories(), topics: store.TOPICS,
         account: Boolean(req.session?.userId || req.user),
       },
@@ -75,20 +75,27 @@ function registerSubmitFlow(app, deps = {}) {
   app.get('/mcp/submit', page('mcp'));
   app.get('/webmcp/submit', page('webmcp'));
   // The link in a draft email. The secret part follows a #, so it never reaches a server log.
-  app.get('/mcp/submit/draft', (req, res) => { res.set('Cache-Control', 'private, no-store'); res.set('Referrer-Policy', 'no-referrer'); render(req, res, { entry: 'mcp', draft: true }); });
+  app.get('/mcp/submit/draft', (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    res.set('Referrer-Policy', 'no-referrer');
+    const known = experiment.readCookie(req);
+    render(req, res, { entry: 'mcp', draft: true, visitor: known?.variant === 'b' && !known.qa ? known.visitor : null });
+  });
 
   /** Counts what variant A sends, without touching the request or the answer. */
   const watch = (kind) => async (req, res, next) => {
     let known = null;
     try { known = (await experiment.loadState()).on ? experiment.readCookie(req) : null; } catch { /* not counted */ }
-    if (!known?.visitor || experiment.isBot(req)) return next();
+    if (!known?.visitor || experiment.isBot(req) || await isStaff(req)) return next();
     const { json } = res;
+    const { primary_url: address, github_url: githubUrl } = req.body || {};
+    const listed = kind === 'mcp' ? isListed({ url: typeof address === 'string' ? address.trim() : '', githubUrl: String(githubUrl || '') }) : isListed({ website: /^https?:/i.test(req.body?.url || '') ? req.body.url : `https://${req.body?.url || ''}` });
     res.json = function counted(body) {
       const reference = kind === 'mcp' ? body?.reference : body?.scan?.id && `scan-${body.scan.id}`;
       const type = kind === 'webmcp' ? 'website' : { http: 'remote', sse: 'remote', stdio: 'local' }[req.body?.transport] || 'unknown';
       const work = async () => {
         if (reference) {
-          await experiment.rememberSubmission({ reference, variant: known.variant, visitor: known.visitor, type, newsletter: kind === 'mcp' || req.body?.newsletter !== false });
+          await experiment.rememberSubmission({ listed, reference, variant: known.variant, visitor: known.visitor, type, newsletter: kind === 'mcp' || req.body?.newsletter !== false });
           await experiment.track('submit_completed', { ...known, type });
         }
         if (res.statusCode >= 400) await experiment.track('submit_error', { ...known, type, outcome: `http_${res.statusCode}` });
@@ -110,6 +117,7 @@ function registerSubmitFlow(app, deps = {}) {
     if (!values) return say(res, 403, 'expired', 'This page was open for a long time. Copy what you typed and reload the page.');
     req.flow = { variant: 'b', visitor: values.visitor || null, entry: values.entry, qa: Boolean(values.qa) };
     req.net = rateLimit.network(getClientIp(req));
+    if (req.flow.visitor && await isStaff(req)) req.flow.visitor = null;
     try { return await handler(req, res); } catch (err) {
       console.error('submit flow request failed:', req.path, err.code || err.name); // no message: it can repeat what was pasted
       return say(res, 500, 'error', 'Something went wrong on our side. What you typed is still here. Please try again.');
@@ -127,7 +135,8 @@ function registerSubmitFlow(app, deps = {}) {
   }
   const needHuman = (res) => say(res, 403, 'human', 'We could not confirm that you are a person. You can still fill it in yourself.');
   const tooMany = (res) => say(res, 429, 'limit', 'That was a lot of checks in a short time. You can fill it in yourself, or try again in an hour.');
-  const isOpen = async (req) => req.flow.qa || (await experiment.loadState()).on;
+  /** Off stops the checks at once, also for pages that are still open. Staff can go on testing. */
+  const isOpen = async (req) => (await experiment.loadState()).on || (req.flow.qa && await isStaff(req));
 
   async function answer(req, res, result, pass) {
     const id = await store.saveCheck(result);
@@ -234,13 +243,14 @@ function registerSubmitFlow(app, deps = {}) {
     if (draft?.visitor) who = { ...who, visitor: draft.visitor };
     const user = await require('../../auth').getOptionalAuthUser(req).catch(() => null);
     const saved = {
-      ...payload, ip, submittedAt: new Date(now()).toISOString(), reviewStatus: 'pending', ...(who.visitor ? {} : { qa: true }), ...(person.ok ? {} : { humanCheck: 'missing' }),
+      ...payload, ip, submittedAt: new Date(now()).toISOString(), reviewStatus: 'pending', ...(req.flow.qa ? { qa: true } : {}), ...(person.ok ? {} : { humanCheck: 'missing' }),
       sourceSafety: require('../mcpSourceSafety').scanListingText({ description: payload.description, setupInstructions: '', additionalNotes: '', tools: payload.tools }), ...(user?.id ? { submitterUserId: user.id, submitterName: user.name || '' } : {}),
     };
+    const listed = payload.kind === 'webmcp' ? isListed({ website: payload.siteUrl }) : false; // others were stopped above
     const reference = path.basename(submissions.persistSubmission(saved), '.json');
     // It is saved. From here on nothing may look like a failure to the owner.
     const later = [
-      experiment.rememberSubmission({ reference, submissionKey, variant: 'b', visitor: who.visitor, type: payload.detectedType, label: payload.check.label, newsletter: payload.newsletterOptIn }),
+      experiment.rememberSubmission({ listed, reference, submissionKey, variant: 'b', visitor: who.visitor, type: payload.detectedType, label: payload.check.label, newsletter: payload.newsletterOptIn }),
       experiment.track('submit_completed', { ...who, type: payload.detectedType, label: payload.check.label }),
       payload.newsletterOptIn ? require('../newsletterService').subscribeToNewsletter(payload.submitterEmail, 'submit-flow', ip) : null,
       draft ? store.deleteDraft(body.draftToken) : null,
@@ -272,7 +282,7 @@ function registerSubmitFlow(app, deps = {}) {
     const found = known || detectInput(body.input);
     const token = await store.saveDraft({
       email, visitor: req.flow.visitor,
-      draft: { input: found.type === 'unknown' ? '' : line(found.shown, 300), name: line(body.name, 200), description: stripText(line(body.description, 2000)), category: line(body.category, 80), tools: stripText(String(body.tools || '').slice(0, 20000)), link: stripText(line(body.link, 500)) },
+      draft: { input: found.type === 'unknown' ? '' : line(found.shown, 300), kind: body.kind === 'website' ? 'website' : 'mcp', name: line(body.name, 200), description: stripText(line(body.description, 2000)), category: line(body.category, 80), tools: stripText(String(body.tools || '').slice(0, 20000)), link: stripText(line(body.link, 500)) },
     });
     try { await mail().sendSubmitDraftEmail({ to: email, link: `${(process.env.BASE_URL || 'https://www.influzer.ai').replace(/\/$/, '')}/mcp/submit/draft#${token}` }); } catch (err) {
       console.error('draft email failed:', err.code || err.name);
