@@ -38,7 +38,7 @@
           operatingSystem: 'Web',
           url: `https://www.influzer.ai/mcp/${server.slug}`,
           featureList: (server.tools || []).slice(0, 12).map((t) => t.name),
-        }) %>
+        }).replace(/</g, '\\u003c') %>
       </script>
     <% } %>
     <link rel="stylesheet" href="/css/discovery-install.css?v=<%= assetVersion %>" />
@@ -55,6 +55,7 @@
       <a class="mcp-crumb__submit" href="/mcp/submit">Submit a server</a>
     </div>
 
+    <% const listingCheck = typeof listingLabel !== 'undefined' ? listingLabel : null; %>
     <% if (!server) { %>
       <main class="mcp-detail-main" style="display:block;padding:48px 32px;">
         <h1>Server not found</h1>
@@ -431,10 +432,16 @@
                   </li>
                 <% }); %>
               </ul>
+              <% if (listingCheck) { %>
+                <p class="mcp-quality-footnote"><strong><%= listingCheck.text %></strong><% if (listingCheck.date) { %> on <%= listingCheck.date %><% } %>. <%= listingCheck.help %> This does not say that the server is safe.</p>
+              <% } %>
               <% if (server.quality && server.quality.tools_source_label) { %>
                 <p class="mcp-quality-footnote">Tool source: <%= server.quality.tools_source_label %><% if (server.quality.probed_at) { %> · last probed <%= new Date(server.quality.probed_at).toISOString().slice(0, 10) %><% } %></p>
               <% } %>
             <% } else { %>
+              <% if (listingCheck) { %>
+                <p class="mcp-quality-footnote"><strong><%= listingCheck.text %></strong><% if (listingCheck.date) { %> on <%= listingCheck.date %><% } %>. <%= listingCheck.help %></p>
+              <% } %>
               <p style="color:var(--hp-muted2);font-size:14px;">
                 No indexed tools yet — treat this as an unverified listing. Handshake the live <code class="mcp-inline-code">tools/list</code> before you connect.
               </p>

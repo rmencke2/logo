@@ -142,6 +142,49 @@ async function startWebmcpScan({
   return getScan(id);
 }
 
+/**
+ * A scan for the new submit flow: no account, no email, no newsletter and nothing published. A person reviews it first.
+ * It shares the one Chrome slot with the other scans.
+ * @returns {Promise<string>} the scan's id
+ */
+async function startReviewScan({ url, ip, scan = scanForReview }) {
+  await ensureScanTables();
+  if (activeScans >= MAX_CONCURRENT_SCANS) throw Object.assign(new Error('A scan is already running.'), { code: 'BUSY' });
+  activeScans += 1;
+  try {
+    const safe = await assertSafePublicUrl(url);
+    const id = await createScan({ url: safe.href, host: safe.host, email: null, relationship: 'review', ip });
+    setImmediate(async () => {
+      try {
+        const result = await scan(safe.href, (patch) => { updateScanProgress(id, patch).catch(() => {}); });
+        const scorecard = buildScorecard({ tools: result.tools, pagesScanned: result.pages_scanned, crashes: result.crashes, host: result.host });
+        result.journeys = suggestJourneys(result.tools, result.host);
+        await finishScan(id, { status: 'completed', result: { ...result, scorecard, publish_reason: 'waits_for_review' }, scorecard, published: false, newsletter: false, error: null });
+      } catch (err) {
+        console.error('WebMCP review scan failed:', id, err.name);
+        await finishScan(id, { status: 'failed', result: null, scorecard: null, published: false, newsletter: false, error: 'Scan failed' }).catch(() => {});
+      } finally {
+        activeScans = Math.max(0, activeScans - 1);
+      }
+    });
+    return id;
+  } catch (err) {
+    activeScans = Math.max(0, activeScans - 1);
+    throw err;
+  }
+}
+
+async function scanForReview(url, onProgress) {
+  const { startPublicProxy } = require('./publicProxy');
+  const { onlyReads } = require('./siteVerifier');
+  const proxy = await startPublicProxy();
+  try {
+    return await scanWebsite({ url, onProgress, maxPages: 4, guard: { proxyPort: proxy.port, allowRequest: onlyReads } });
+  } finally {
+    await proxy.close();
+  }
+}
+
 async function runScanJob(id, { url, email, newsletterOptIn, clearCache }) {
   if (running.has(id)) return;
   running.add(id);
@@ -243,6 +286,7 @@ async function runScanJob(id, { url, email, newsletterOptIn, clearCache }) {
 
 module.exports = {
   startWebmcpScan,
+  startReviewScan,
   getScan,
   publicScanView,
   RATE_LIMIT_PER_HOUR,

@@ -430,6 +430,22 @@ async function sendMcpSubmissionEmail(submission) {
   }
 }
 
+/** The link to a saved draft. It holds no text from the person who asked for it, so it cannot carry a message to a stranger. */
+async function sendSubmitDraftEmail({ to, link }) {
+  ensureMcpEmailTransportReady();
+  return deliverEmail({
+    from: getFromAddress(),
+    to,
+    subject: 'Your saved listing on Influzer.ai',
+    html: `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;line-height:1.6;color:#333;"><div style="max-width:600px;margin:0 auto;padding:20px;">
+      <p>You asked us to save a listing that you started on Influzer.ai.</p>
+      <p><a href="${escapeHtml(link)}">Continue your listing</a></p>
+      <p style="font-size:14px;color:#666;">The link works for 7 days. After that we delete the draft. If you did not ask for this, you can ignore this email: nothing was published and you were not added to a list.</p>
+    </div></body></html>`,
+    text: `You asked us to save a listing that you started on Influzer.ai.\n\nContinue your listing: ${link}\n\nThe link works for 7 days. After that we delete the draft. If you did not ask for this, you can ignore this email: nothing was published and you were not added to a list.`,
+  });
+}
+
 async function sendMcpFeedbackEmail({ submission, note }) {
   ensureMcpEmailTransportReady();
 
@@ -1389,6 +1405,7 @@ module.exports = {
   sendPasswordResetEmail,
   sendMcpSubmissionEmail,
   sendMcpFeedbackEmail,
+  sendSubmitDraftEmail,
   sendMcpApprovalEmail,
   sendMcpClaimEmail,
   buildMcpApprovalEmailContent,

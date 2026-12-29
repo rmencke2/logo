@@ -769,6 +769,31 @@ tasks:
     notes: >
       Not measured on the live server. Rollback: revert the commit.
 
+  - id: SUBMIT-FLOW-TEST
+    title: A new submit flow for servers and websites, tested 50/50 against the current pages
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Every kind of input in docs/submit-flow/PROMPT.md can be submitted, also when its check fails
+      - Private addresses are never contacted, also after a redirect or a name lookup
+      - A test key is not stored, logged or returned
+      - The current pages are unchanged, and are what everyone gets while the test is off
+      - The version a visitor gets stays the same, and the split is close to 50/50
+    evidence:
+      - scripts/test-submit-flow.js
+      - scripts/test-submit-flow-pages.js
+      - docs/submit-flow/built/
+      - docs/decisions/0024-submit-flow-test.md
+    blockers:
+      - A website scan works on the live server with Chrome's sandbox
+    notes: >
+      Off by default. Rollback: switch it off on /admin/submit-test, or revert the commits.
+      29 Dec 2026: a correctness review (13 findings) and a security review (10 findings) by separate agents.
+      Fixed in b43cd716 and 4b6110a9. The security reviewer checked those fixes and found 7 more points, fixed after that
+      with tests. The last fixes were not reviewed again. The commands of scripts/verify-native.sh: 77 of 77 passed.
+      Not tried: real Turnstile, and Google Chrome itself (a substitute headless browser was used).
+
   - id: DAILY-EMAIL-FREEZE
     title: The daily analytics email no longer reads all page views
     depends_on: [READY-AFTER-RESTART]

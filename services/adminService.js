@@ -464,6 +464,7 @@ async function initializeAdminService(app) {
   });
 
   registerMcpCatalogAdminRoutes(app, requireAdmin);
+  require('./submitFlow/admin').registerSubmitFlowAdmin(app, { requireAuth, requireAdmin });
   registerMcpClaimAdminRoutes(app, requireAdmin);
   require('./mcpOwnerGrowthService').registerOwnerGrowthAdminRoutes(app, requireAdmin);
 

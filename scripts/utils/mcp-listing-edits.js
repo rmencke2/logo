@@ -54,6 +54,8 @@ function mergeEdits(row, server, { git = row, gitAddressWins = false } = {}) {
     else row[field] = server[field];
     kept[field] = from;
   }
+  // How the tools were checked belongs to the tools.
+  if (kept.tools) { if (server.listing_check) row.listing_check = server.listing_check; else delete row.listing_check; }
   // A row copied from the server into git can carry an old note.
   delete row.edited;
   if (Object.keys(kept).length) row.edited = kept;

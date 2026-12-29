@@ -26,6 +26,8 @@ const {
 const { assertSafePublicUrl } = require('./webmcp/ssrf');
 const { scanListingText, sanitizeTools } = require('./mcpSourceSafety');
 const { redactSubmission, testAccountListFields } = require('./mcpSubmissionService');
+const { LABELS, WITHOUT_TOOLS, sameTools } = require('./submitFlow/labels');
+const submitTest = require('./submitFlow/experiment');
 const {
   probeEndpointForTools,
   DEFAULT_ACCOUNTS_PATH,
@@ -95,6 +97,8 @@ function listSubmissions({ status } = {}) {
         ...testAccountListFields(full.testAccount),
         reviewNote: full.reviewNote || null,
         feedbackSentAt: full.feedbackSentAt || null,
+        kind: full.kind || 'mcp',
+        checkLabel: LABELS[full.check?.label]?.text || '',
         sourceSafetyHigh: Number(full.sourceSafety?.highCount || 0),
         sourceSafetyMedium: Number(full.sourceSafety?.mediumCount || 0),
       };
@@ -162,6 +166,9 @@ function submissionToManualServer(sub, overrides = {}) {
     server.install_command = primaryUrl;
   }
 
+  // The label describes the tool list we checked. It does not go with another one.
+  if (LABELS[sub.check?.label] && sameTools(tools, sub.tools)) server.listing_check = { label: sub.check.label, at: sub.check.at };
+
   const ownerUserId = overrides.ownerUserId ?? sub.submitterUserId;
   if (ownerUserId) {
     server.owner_user_id = ownerUserId;
@@ -183,12 +190,14 @@ function upsertManualServer(server) {
     if (!server.hidden) delete merged.hidden;
     // pricing: null clears; undefined (omitted) keeps previous
     if (server.pricing === null) delete merged.pricing;
+    if (server.listing_check === null) delete merged.listing_check;
     if (server.pricing === undefined && manual.servers[idx].pricing) {
       merged.pricing = manual.servers[idx].pricing;
     }
     manual.servers[idx] = merged;
   } else {
     if (server.pricing === null) delete server.pricing;
+    if (server.listing_check === null) delete server.listing_check;
     manual.servers.unshift(server);
   }
   writeManualFile(manual);
@@ -270,6 +279,7 @@ function catalogServerToEditPayload(server) {
     featured: Boolean(server.featured),
     icon: server.icon || 'globe',
     tools: server.tools || [],
+    toolsOptional: !server.tools?.length && WITHOUT_TOOLS.has(server.listing_check?.label),
     pricing: pricing || null,
     pricingModel: pricing?.model || '',
     pricingSummary: pricing?.summary || '',
@@ -319,7 +329,7 @@ function validateManualServer(server) {
   if (!server.name || !server.slug || !server.description) {
     throw new Error('Server name, slug, and description are required');
   }
-  if (!server.tools?.length) {
+  if (!server.tools?.length && !WITHOUT_TOOLS.has(server.listing_check?.label)) {
     throw new Error('At least one tool is required');
   }
   const categories = [...getMcpCategories(), 'Other'];
@@ -387,7 +397,10 @@ function updateCatalogServer(requestedSlug, body = {}) {
   const originalSlug = existing.slug;
 
   const server = editBodyToManualServer(body);
+  const oldCheck = existing.listing_check;
+  if (oldCheck && sameTools(server.tools, existing.tools)) server.listing_check = oldCheck;
   validateManualServer(server);
+  if (oldCheck && !server.listing_check) server.listing_check = null; // the tools changed, so the label no longer fits
 
   const newSlug = server.slug;
   const manualRow = findManualServer(originalSlug);
@@ -463,15 +476,77 @@ function markSubmission(id, status, meta = {}) {
   if (meta.note !== undefined) data.reviewNote = meta.note;
   if (meta.feedbackSentAt) data.feedbackSentAt = meta.feedbackSentAt;
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  submitTest.recordDecision(id, status).catch(() => {});
+}
+
+/** The new submit flow asks for the newsletter with a box. Without the tick nobody is subscribed. */
+const wantsNewsletter = (sub) => sub.variant !== 'b' || sub.newsletterOptIn === true;
+
+/** A website from the new submit flow: publishes the scan that the reviewer saw. */
+async function approveWebsite(id, sub, body, reviewedBy) {
+  const { getScan } = require('./webmcp/scanStore');
+  const { publishScannedSite } = require('./webmcp/catalogPublisher');
+  const scan = sub.scanId ? await getScan(sub.scanId) : null;
+  if (!scan?.result?.tools?.length) throw new Error('There is no scan with tools for this website. Scan it again, or ask the owner.');
+  const reviewed = { name: body.serverName || sub.serverName, description: body.description || sub.description, category: body.category || sub.category, check: sub.check };
+  const result = publishScannedSite({ scanResult: scan.result, scorecard: scan.scorecard, clearCache: require('./webmcpDirectoryService').clearWebmcpCache, reviewed });
+  if (!result.published) throw new Error('The website could not be published');
+  const pageUrl = `/webmcp/sites/${encodeURIComponent(result.host)}`;
+  const wasAlreadyApproved = sub.reviewStatus === 'approved';
+  markSubmission(id, 'approved', { approvedSlug: result.host, reviewedBy });
+  if (sub.submitterEmail && wantsNewsletter(sub)) await subscribeAfterApproval(sub.submitterEmail);
+  let emailSent = false;
+  let emailError = null;
+  if (!wasAlreadyApproved && sub.submitterEmail) {
+    const { sendWebmcpScanReportEmail } = require('../emailService');
+    const base = 'https://www.influzer.ai';
+    try {
+      const mail = await sendWebmcpScanReportEmail({ to: sub.submitterEmail, host: result.host, url: scan.result.canonical_url, scorecard: scan.scorecard, result: scan.result, published: true, directoryUrl: `${base}${pageUrl}`, scanUrl: `${base}${pageUrl}`, demoUrl: `${base}/webmcp/demo` });
+      emailSent = mail?.success !== false;
+      if (!emailSent) emailError = mail.reason;
+    } catch (err) {
+      emailError = err.message || 'Failed to send approval email';
+    }
+  }
+  return { server: { name: reviewed.name, slug: result.host }, slug: null, pageUrl, emailSent, emailError, sourceSafety: scanListingText({ tools: scan.result.tools }) };
+}
+
+async function subscribeAfterApproval(email) {
+  try {
+    const { subscribeToNewsletter } = require('./newsletterService');
+    await subscribeToNewsletter(email, 'mcp-submit-approved', 'admin-approve');
+  } catch (err) {
+    console.error('Newsletter subscribe on MCP approve failed:', err.message);
+  }
+}
+
+/** Someone who made an account with the same verified address after submitting can edit the listing. */
+async function accountOf(sub) {
+  if (sub.variant !== 'b' || sub.submitterUserId || !sub.submitterEmail) return undefined;
+  try {
+    const db = await require('../database').getDatabase();
+    const user = await db.getUserByEmail(sub.submitterEmail);
+    return user?.email_verified && !user.is_blocked ? user.id : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 async function approveSubmission(id, body = {}, reviewedBy = '') {
   const sub = readSubmissionFile(id);
   if (!sub) throw new Error('Submission not found');
+  if (sub.kind === 'webmcp') return approveWebsite(id, sub, body, reviewedBy);
 
   const wasAlreadyApproved = sub.reviewStatus === 'approved';
-  const server = submissionToManualServer(sub, body);
+  const server = submissionToManualServer(sub, { ...body, ownerUserId: await accountOf(sub) });
   validateManualServer(server);
+  const taken = findMcpServerBySlug(server.slug);
+  if (taken?.slug === server.slug) {
+    // The new flow sends the owner of a listed server to that listing. So the same slug means another server,
+    // unless this submission made that listing.
+    if (sub.variant === 'b' && !(wasAlreadyApproved && sub.approvedSlug === server.slug)) throw new Error('Another listing uses this slug. Choose another one.');
+    if (taken.owner_user_id && server.owner_user_id && taken.owner_user_id !== server.owner_user_id) throw new Error('This slug belongs to a listing of another account. Choose another one.');
+  }
   server.tools = sanitizeTools(server.tools);
 
   const sourceSafety = scanListingText({
@@ -479,6 +554,7 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
     tools: server.tools,
   });
 
+  server.listing_check ??= null; // an older label belongs to the tool list that this one replaces
   addOrReplaceServer(server);
   // Written down, because the registry can drop the older row that shows the connection.
   const previousSlugs = collectOldSlugs(server.slug);
@@ -492,14 +568,7 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
     reviewedBy,
   });
 
-  if (sub.submitterEmail) {
-    try {
-      const { subscribeToNewsletter } = require('./newsletterService');
-      await subscribeToNewsletter(sub.submitterEmail, 'mcp-submit-approved', 'admin-approve');
-    } catch (err) {
-      console.error('Newsletter subscribe on MCP approve failed:', err.message);
-    }
-  }
+  if (sub.submitterEmail && wantsNewsletter(sub)) await subscribeAfterApproval(sub.submitterEmail);
 
   let emailSent = false;
   let emailError = null;
@@ -531,11 +600,13 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     }
   });
 
-  app.get('/admin/api/mcp/submissions/:id', requireAuth, requireAdmin, (req, res) => {
+  app.get('/admin/api/mcp/submissions/:id', requireAuth, requireAdmin, async (req, res) => {
     try {
       const sub = readSubmissionFile(req.params.id);
       if (!sub) return res.status(404).json({ error: 'Submission not found' });
-      const preview = submissionToManualServer(sub, {});
+      submitTest.reviewOpened(sub.id).catch(() => {});
+      const website = sub.kind === 'webmcp';
+      const preview = submissionToManualServer(sub, sub.approvedSlug ? { slug: sub.approvedSlug } : {});
       const sourceSafety =
         sub.sourceSafety && Array.isArray(sub.sourceSafety.findings)
           ? sub.sourceSafety
@@ -549,8 +620,11 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
         submission: redactSubmission(sub),
         preview,
         sourceSafety,
-        categories: [...getMcpCategories(), 'Other'],
-        alreadyInCatalog: Boolean(findMcpServerBySlug(preview.slug)),
+        categories: website ? require('./submitFlow/submit').siteCategories() : [...getMcpCategories(), 'Other'],
+        checkLabel: LABELS[sub.check?.label]?.text || '',
+        toolsOptional: WITHOUT_TOOLS.has(sub.check?.label),
+        ownerAccount: website ? null : (await accountOf(sub)) || null,
+        alreadyInCatalog: !website && Boolean(findMcpServerBySlug(preview.slug)),
       });
     } catch (err) {
       console.error('MCP submission detail error:', err);
@@ -566,17 +640,18 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
         req.user?.email || req.user?.name || 'admin',
       );
       const slug = result.slug || result.server?.slug;
+      const website = result.slug === null; // Sponsored and recipes are for MCP servers
       let message = `Added ${result.server.name} to the catalog`;
       if (result.emailSent) {
         message +=
-          '. Approval email sent to submitter (includes Sponsored placement + Share a recipe CTAs).';
+          website ? '. Scan report sent to submitter.' : '. Approval email sent to submitter (includes Sponsored placement + Share a recipe CTAs).';
       } else if (result.emailError) {
         message += `. Warning: approval email failed (${result.emailError}).`;
       }
       res.json({
         success: true,
         message,
-        nextSteps: slug
+        nextSteps: slug && !website
           ? {
               promoteUrl: `/mcp/promote?slug=${encodeURIComponent(slug)}`,
               recipeUrl: `/recipes/new?server=${encodeURIComponent(slug)}`,
@@ -636,6 +711,29 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     } catch (err) {
       console.error('MCP dismiss error:', err);
       res.status(400).json({ error: err.message || 'Failed to dismiss submission' });
+    }
+  });
+
+  // A website from the new submit flow whose scan failed or found nothing. The reviewer can try again.
+  app.post('/admin/api/mcp/submissions/:id/rescan', requireAuth, requireAdmin, async (req, res) => {
+    try {
+      const sub = readSubmissionFile(req.params.id);
+      if (sub?.kind !== 'webmcp' || !sub.siteUrl) return res.status(404).json({ error: 'This is not a website submission' });
+      const { startReviewScan, getScan } = require('./webmcp/scanService');
+      const scanId = await startReviewScan({ url: sub.siteUrl, ip: 'admin' });
+      const until = Date.now() + 150000;
+      let scan;
+      do {
+        await new Promise((resolve) => { setTimeout(resolve, 1500); });
+        scan = await getScan(scanId);
+      } while (!['completed', 'failed'].includes(scan?.status) && Date.now() < until);
+      const tools = (scan?.result?.tools || []).map((tool) => ({ name: tool.name, description: tool.description || '' }));
+      if (!tools.length) return res.status(422).json({ error: 'The scan found no tools on this website.' });
+      const { filePath, id, ...data } = readSubmissionFile(req.params.id);
+      fs.writeFileSync(filePath, `${JSON.stringify({ ...data, scanId, tools, sourceSafety: scanListingText({ description: data.description, tools }), check: { label: 'scanned', at: new Date().toISOString().slice(0, 10) } }, null, 2)}\n`, 'utf8');
+      return res.json({ success: true, id, toolCount: tools.length });
+    } catch (err) {
+      return res.status(err.code === 'BUSY' ? 503 : 400).json({ error: err.code === 'BUSY' ? 'Another scan is running. Try again in a minute.' : 'The scan could not start.' });
     }
   });
 
@@ -799,6 +897,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     try {
       const server = submissionToManualServer({ tools: [] }, req.body || {});
       validateManualServer(server);
+      server.listing_check ??= null; // these tools were typed here, so an older label is not about them
       addOrReplaceServer(server);
       syncTop100Pin(server.slug, Boolean(req.body.pinToTop100));
       res.json({

@@ -74,6 +74,7 @@
       <h2 id="inspector" class="webmcp-sr">Tools</h2>
       <div class="webmcp-inspector">
         <section class="webmcp-inspector__list" aria-label="Tools">
+          <% if (typeof listingLabel !== 'undefined' && listingLabel) { %><p><strong><%= listingLabel.text %></strong><% if (listingLabel.date) { %> on <%= listingLabel.date %><% } %>. <%= listingLabel.help %> This does not say that the site is safe.</p><% } %>
           <% if (page.showFilters) { %>
             <div class="webmcp-finder" id="toolFinder" hidden>
               <label for="toolSearch">Find a tool</label>

@@ -57,6 +57,7 @@
       document.getElementById('editDocsUrl').value = server.docsUrl || '';
       document.getElementById('editTools').value = toolsToText(server.tools || []);
       document.getElementById('editPricingModel').value = server.pricingModel || '';
+      document.getElementById('editTools').required = !server.toolsOptional;
       document.getElementById('editPricingSummary').value = server.pricingSummary || '';
       document.getElementById('editPricingStartingPrice').value = server.pricingStartingPrice || '';
       document.getElementById('editPricingUrl').value = server.pricingUrl || '';
@@ -76,7 +77,7 @@
     statusEl.classList.remove('is-error', 'is-success');
 
     const tools = parseToolsText(document.getElementById('editTools').value);
-    if (!tools.length) {
+    if (!tools.length && document.getElementById('editTools').required) {
       statusEl.textContent = 'Add at least one tool.';
       statusEl.classList.add('is-error');
       return;

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Submit test — admin</title>
+  <style>
+    body { margin: 0; background: #fafaf7; color: #17181d; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+    h1 { font-size: 28px; margin: 0 0 4px; } h3 { font-size: 17px; margin: 20px 0 4px; } h2 { font-size: 20px; margin: 36px 0 8px; }
+    p { margin: 6px 0; } .muted { color: #5c5e66; }
+    .box { padding: 14px 16px; border: 1px solid #e4e3dd; border-left: 6px solid #8a8980; border-radius: 8px; background: #fff; margin: 12px 0; }
+    .bad { border-left-color: #b3261e; } .good { border-left-color: #11603a; }
+    .scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; background: #fff; } th, td { text-align: left; padding: 8px 12px; border: 1px solid #e4e3dd; vertical-align: top; } thead th { background: #f1f0eb; }
+    button { min-height: 44px; padding: 8px 16px; border: 1px solid #17181d; border-radius: 8px; background: #fff; font: 600 15px system-ui; cursor: pointer; } a { color: #2456d6; }
+  </style>
+</head>
+<body>
+<%
+  const { a, b } = report.arms;
+  const share = (x, n) => (n ? (100 * x / n).toFixed(1) + '%' : '–');
+  const gap = (d) => (d ? (d.value >= 0 ? '+' : '') + (100 * d.value).toFixed(1) + ' points (likely between ' + (100 * d.low).toFixed(1) + ' and ' + (100 * d.high).toFixed(1) + ')' : '–');
+  const list = (pairs) => pairs.map(([name, n]) => (labels[name] ? labels[name].text : name) + ': ' + n).join(', ') || 'none';
+  const minutes = (s) => (s === null ? '–' : s < 90 ? s + ' s' : Math.round(s / 60) + ' min');
+%>
+<main>
+  <p><a href="/admin">← Admin</a></p>
+  <h1>Submit test</h1>
+  <p class="muted">A is the current page, B is the new flow. Bots, staff and QA visits are left out.</p>
+
+  <div class="box <%= report.on ? 'good' : '' %>">
+    <strong><%= report.on ? 'The test is on. Visitors are split 50/50.' : 'The test is off. Everyone gets the current page.' %></strong>
+    <% if (report.startedAt) { %><p>Started <%= report.startedAt.slice(0, 10) %>. Day <%= report.days %> of at least <%= report.minDays %>. Earliest day to read the result: <%= report.endDate %>.</p><% } %>
+    <% missing.forEach((text) => { %><p><strong>Before you switch it on:</strong> <%= text %></p><% }) %>
+    <form method="post" action="<%= page %>/switch"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="on" value="<%= report.on ? '0' : '1' %>" />
+      <button type="submit" <%= !report.on && missing.length ? 'disabled' : '' %>><%= report.on ? 'Switch everyone back to A now' : 'Start the test' %></button></form>
+  </div>
+
+  <h2>Weekly check: is the test healthy?</h2>
+  <div class="box <%= report.split.status === 'drift' ? 'bad' : report.split.status === 'ok' ? 'good' : '' %>">
+    <strong>Split: <%= a.visitors %> visitors in A, <%= b.visitors %> in B.</strong>
+    <% if (report.split.status === 'drift') { %><p><strong>The split is too far from 50/50. Do not trust the result.</strong> Something assigns or counts the two pages differently. Find out what before you go on.</p>
+    <% } else if (report.split.status === 'ok') { %><p>That fits a 50/50 split.</p><% } else { %><p>Too few visitors to judge the split. This works from 100 visitors.</p><% } %>
+    <% if (report.both) { %><p><%= report.both %> visitor(s) saw both pages. This should be 0.</p><% } %>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Safety numbers</th><th>A</th><th>B</th></tr></thead>
+    <tbody>
+      <tr><th>Visitors with an error</th><td><%= a.errors %> (<%= share(a.errors, a.visitors) %>)</td><td><%= b.errors %> (<%= share(b.errors, b.visitors) %>)</td></tr>
+      <tr><th>Kinds of errors</th><td><%= list(a.errorKinds) %></td><td><%= list(b.errorKinds) %></td></tr>
+      <tr><th>Approved, of all decided</th><td><%= a.approvedSubmissions %> of <%= a.decided %> (<%= share(a.approvedSubmissions, a.decided) %>)</td><td><%= b.approvedSubmissions %> of <%= b.decided %> (<%= share(b.approvedSubmissions, b.decided) %>)</td></tr>
+      <tr><th>Rejected (this includes spam)</th><td><%= a.decided - a.approvedSubmissions %></td><td><%= b.decided - b.approvedSubmissions %></td></tr>
+      <tr><th>Waiting for review</th><td><%= a.waiting %></td><td><%= b.waiting %></td></tr>
+      <tr><th>Review time, middle value</th><td><%= minutes(a.reviewSeconds) %></td><td><%= minutes(b.reviewSeconds) %></td></tr>
+      <tr><th>Newsletter signups</th><td><%= a.newsletter %></td><td><%= b.newsletter %></td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">A signs everyone up for the newsletter. B only signs up people who tick the box, so fewer signups in B are expected. A's errors are those our server reports. Its page also stops some mistakes in the browser, and those are not counted.</p>
+
+  <h2>Result<%= report.readable ? '' : ' so far. Do not pick a winner yet' %></h2>
+  <% if (!report.readable) { %><p class="muted">Numbers move a lot in the first weeks. Decide once, after <%= report.minDays %> days and when most submissions are reviewed.</p><% } %>
+  <% [['MCP servers: people who first came to /mcp/submit', report.mcp, true], ['Websites: people who first came to /webmcp/submit', report.webmcp, false]].forEach(([title, part, fair]) => { %>
+  <h3><%= title %></h3>
+  <% if (!fair) { %><p class="muted">Read this one apart. In A a started scan counts as completed, and a site with tools is published by itself. In B a person fills in the form and we review it. So A's numbers are higher by design.</p><% } %>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>A</th><th>B</th><th>B compared with A</th></tr></thead>
+    <tbody>
+      <tr><th>Visitors</th><td><%= part.a.visitors %></td><td><%= part.b.visitors %></td><td></td></tr>
+      <tr><th>Visitors with an approved new listing<%= fair ? ' (main goal)' : '' %></th><td><%= part.a.approved %> (<%= share(part.a.approved, part.a.visitors) %>)</td><td><%= part.b.approved %> (<%= share(part.b.approved, part.b.visitors) %>)</td><td><%= fair ? gap(part.compare.approved) : '' %></td></tr>
+      <tr><th>Visitors who submitted a new listing</th><td><%= part.a.completed %> (<%= share(part.a.completed, part.a.visitors) %>)</td><td><%= part.b.completed %> (<%= share(part.b.completed, part.b.visitors) %>)</td><td><%= fair ? gap(part.compare.completed) : '' %></td></tr>
+      <tr><th>Visitors whose server or site was listed already</th><td><%= part.a.alreadyListed %></td><td><%= part.b.alreadyListed %></td><td></td></tr>
+      <tr><th>Started a check</th><td>–</td><td><%= part.b.checked %></td><td></td></tr>
+      <tr><th>Saw step 2</th><td>–</td><td><%= part.b.step2 %></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <% }) %>
+  <p class="muted">New listings only. A lets people submit something that is listed already, and B sends them to that listing. Neither adds a listing, so it does not count as a result.</p>
+
+  <h2>By type</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Version</th><th>Type</th><th>Submissions</th><th>Approved</th><th>Rejected</th></tr></thead>
+    <tbody>
+      <% [['A', a], ['B', b]].forEach(([name, arm]) => { arm.types.forEach((row) => { %><tr><td><%= name %></td><td><%= row.type %></td><td><%= row.submissions %></td><td><%= row.approved %></td><td><%= row.rejected %></td></tr><% }); }); %>
+      <% if (!a.types.length && !b.types.length) { %><tr><td colspan="5">No submissions yet</td></tr><% } %>
+    </tbody>
+  </table></div>
+  <p class="muted">Compare websites with care: A publishes a scanned website by itself, B waits for a review. A does not ask for a repo type, so repos in A count as local, remote or unknown.</p>
+  <p>Labels in B: <%= list(b.labels) %></p>
+  <p>Check results in B: <%= list(b.outcomes) %></p>
+
+  <h2>By week</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Week</th><th>From</th><th>New visitors A</th><th>New visitors B</th><th>Completed A</th><th>Completed B</th></tr></thead>
+    <tbody><% report.weeks.forEach((row) => { %><tr><td><%= row.week %></td><td><%= row.from %></td><td><%= row.a.visitors %></td><td><%= row.b.visitors %></td><td><%= row.a.completed %></td><td><%= row.b.completed %></td></tr><% }) %>
+    <% if (!report.weeks.length) { %><tr><td colspan="6">The test has not started</td></tr><% } %></tbody>
+  </table></div>
+
+  <h2 id="suggestions">Suggestions for listings</h2>
+  <p class="muted">Grouped by listing, the most reported first. They disappear by themselves after 30 days, so nothing here has to be done.</p>
+  <% suggestions.forEach((group) => { const url = (group.kind === 'webmcp' ? '/webmcp/sites/' : '/mcp/') + encodeURIComponent(group.slug); %>
+    <div class="box"><strong><a href="<%= url %>"><%= group.slug %></a></strong> · <%= group.times %> time(s)
+      <ul><% group.notes.forEach((note) => { %><li><strong><%= note.topic %>:</strong> <%= note.note %><%= note.times > 1 ? ' (' + note.times + ' times)' : '' %> <span class="muted"><%= note.at %></span></li><% }) %></ul>
+      <form method="post" action="<%= page %>/suggestions"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="kind" value="<%= group.kind %>" /><input type="hidden" name="slug" value="<%= group.slug %>" /><button type="submit">Done, remove</button></form></div>
+  <% }) %>
+  <% if (!suggestions.length) { %><p>None at the moment.</p><% } %>
+</main>
+</body>
+</html>

@@ -464,6 +464,7 @@ module.exports = {
   isReservedMcpPath,
   mcpSlugAlias,
   checkMcpSubmitRateLimit,
+  persistSubmission,
   validateSubmission,
   submissionNotification,
   bearerFromSubmission,
