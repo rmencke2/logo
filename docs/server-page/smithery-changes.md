@@ -1,6 +1,6 @@
 # Smithery listings: what happens to each one
 
-30 December 2026. **Approved by the owner on 30 December 2026, with the proposals for the 27 uncertain ones, and applied on the branch `docs/smithery-listings`. Not live until the owner ships it.**
+30 December 2026. **Approved by the owner on 30 December 2026, with the proposals for the 27 uncertain ones, and live since that day (pull request 370). The last three listings follow on `fix/smithery-on-hold`.**
 
 The table is [smithery-changes.csv](smithery-changes.csv): one row for each listing, with what happens to it, where it goes, the source, the test answer and a note. Why these listings are dead is in [smithery-listings.md](smithery-listings.md).
 
