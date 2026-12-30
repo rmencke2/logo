@@ -144,10 +144,10 @@ async function startWebmcpScan({
 
 /**
  * A scan for the new submit flow: no account, no email, no newsletter and nothing published. A person reviews it first.
- * It shares the one Chrome slot with the other scans.
+ * It shares the one Chrome slot with the other scans. Owners of a listing use it too, with the pages we know and `onDone`.
  * @returns {Promise<string>} the scan's id
  */
-async function startReviewScan({ url, ip, scan = scanForReview }) {
+async function startReviewScan({ url, ip, scan = scanForReview, paths, onDone = () => {} }) {
   await ensureScanTables();
   if (activeScans >= MAX_CONCURRENT_SCANS) throw Object.assign(new Error('A scan is already running.'), { code: 'BUSY' });
   activeScans += 1;
@@ -156,12 +156,14 @@ async function startReviewScan({ url, ip, scan = scanForReview }) {
     const id = await createScan({ url: safe.href, host: safe.host, email: null, relationship: 'review', ip });
     setImmediate(async () => {
       try {
-        const result = await scan(safe.href, (patch) => { updateScanProgress(id, patch).catch(() => {}); });
+        const result = await scan(safe.href, (patch) => { updateScanProgress(id, patch).catch(() => {}); }, paths);
         const scorecard = buildScorecard({ tools: result.tools, pagesScanned: result.pages_scanned, crashes: result.crashes, host: result.host });
         result.journeys = suggestJourneys(result.tools, result.host);
         await finishScan(id, { status: 'completed', result: { ...result, scorecard, publish_reason: 'waits_for_review' }, scorecard, published: false, newsletter: false, error: null });
+        onDone({ result, scorecard });
       } catch (err) {
         console.error('WebMCP review scan failed:', id, err.name);
+        try { onDone({ result: null, scorecard: null }); } catch (failure) { console.error('WebMCP scan result not saved:', id, failure.message); }
         await finishScan(id, { status: 'failed', result: null, scorecard: null, published: false, newsletter: false, error: 'Scan failed' }).catch(() => {});
       } finally {
         activeScans = Math.max(0, activeScans - 1);
@@ -174,12 +176,12 @@ async function startReviewScan({ url, ip, scan = scanForReview }) {
   }
 }
 
-async function scanForReview(url, onProgress) {
+async function scanForReview(url, onProgress, paths) {
   const { startPublicProxy } = require('./publicProxy');
   const { onlyReads } = require('./siteVerifier');
   const proxy = await startPublicProxy();
   try {
-    return await scanWebsite({ url, onProgress, maxPages: 4, guard: { proxyPort: proxy.port, allowRequest: onlyReads } });
+    return await scanWebsite({ url, onProgress, paths, maxPages: paths ? 6 : 4, guard: { proxyPort: proxy.port, allowRequest: onlyReads } });
   } finally {
     await proxy.close();
   }

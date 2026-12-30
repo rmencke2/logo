@@ -267,7 +267,13 @@
         </dl>
 
         <section class="sp-yours" aria-labelledby="yoursHeading">
-          <h2 id="yoursHeading">Have a site with tools?</h2>
+          <h2 id="yoursHeading"><%= site.host.includes('.') ? 'Is this your site?' : 'Have a site with tools?' %></h2>
+          <% if (claimed) { %>
+            <p class="sp-help">This listing has an owner. <a rel="nofollow" href="/webmcp/claim/<%= encodeURIComponent(site.host) %>">Manage it</a>.</p>
+          <% } else if (site.host.includes('.')) { %>
+            <p class="sp-help">Claim it free to edit the description and ask for a new scan.</p>
+            <p><a data-track="claim_click" rel="nofollow" href="/webmcp/claim/<%= encodeURIComponent(site.host) %>">Claim this listing</a></p>
+          <% } %>
           <p><a data-track="add_site_click" href="/webmcp/submit">Add another site</a></p>
         </section>
 

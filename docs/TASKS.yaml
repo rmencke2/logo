@@ -933,3 +933,18 @@ tasks:
     notes: >
       Decision: docs/decisions/0025-sponsor-approval.md. No payment setting, price or webhook changed. Rollback: revert the commit; the requests file stays readable.
 
+  - id: CLAIM-WEBSITE
+    title: WebMCP page, part 4 - claim a website, edit its description, ask for a scan
+    depends_on: [SPONSOR-SPOT]
+    owner: lead
+    status: review
+    acceptance:
+      - Control of the exact host is proved with a file or a DNS record
+      - Owners edit the description at once and ask for a scan, both rate limited, with a history and a way to take it back
+      - Claiming changes no score, and the tracked catalog is not written
+    evidence:
+      - scripts/test-webmcp-claims.js
+    blockers: []
+    notes: >
+      Decision: docs/decisions/0026-website-owners.md. All commands of verify-native.sh passed on 30 Dec 2026 except test-submit-flow-pages.js, which needs to start Chrome and could not in the sandbox. No real site was scanned. Rollback: revert the commit; the claim files stay readable.
+
