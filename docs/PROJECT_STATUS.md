@@ -20,7 +20,9 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 29 Dec 2026: part 1 (`SERVER-PAGE-BUGS`) and the repaired tool lists of 71 listings (`MCP-TOOL-LIST-REPAIR`, `MCP-TOOL-LIST-REPAIR-SERVER`, pull request 359) are merged and deployed; the live pages match the approved lists. Part 2, the new layout (`SERVER-PAGE-LAYOUT`, `docs/server-page/new-layout.md`), is merged and deployed too (pull request 360, `b81a179c`); 114 live pages were checked without problems. The owner chose to go live before the old page had 7 days of click counts, so there is less than a day of numbers to compare with.
 
-30 Dec 2026: the server addresses of 14 listings are corrected (`MCP-ADDRESS-REPAIR`, `docs/server-page/address-repair.md`), merged and deployed (pull request 363, `cf80bc4e`); all 14 live pages were checked without problems. CorpusIQ and Arcmira (`MCP-ADDRESS-REPAIR-CORPUSIQ`) are corrected on `fix/corpusiq-arcmira`, not merged or deployed. Next: the owner ships it.
+30 Dec 2026: the server addresses of 14 listings are corrected (`MCP-ADDRESS-REPAIR`, `docs/server-page/address-repair.md`), merged and deployed (pull request 363, `cf80bc4e`); all 14 live pages were checked without problems. CorpusIQ and Arcmira (`MCP-ADDRESS-REPAIR-CORPUSIQ`) are corrected, merged and deployed too (pull request 364, `a3559da1`); both live pages show the new address and the second CorpusIQ page redirects.
+
+30 Dec 2026: the 448 listings whose Smithery hosting ended (`MCP-SMITHERY-LISTINGS`, `docs/server-page/smithery-changes.md`) are redirected, moved, given install steps or unlisted on the branch `docs/smithery-listings`. Approved by the owner, not merged or deployed. Three listings wait for a test from our server.
 
 ## Current branch
 

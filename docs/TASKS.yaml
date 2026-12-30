@@ -888,16 +888,38 @@ tasks:
     title: Correct the address of CorpusIQ and Arcmira, and list CorpusIQ once
     depends_on: [MCP-ADDRESS-REPAIR]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Both addresses come from the vendor's own source and answer as an MCP server or ask for a sign-in
       - /mcp/io-corpusiq-multi-source-mcp redirects to /mcp/corpusiq, also after later deploys
     evidence:
       - docs/server-page/address-repair.md
       - scripts/test-mcp-manual-preserve.js
-    blockers: [Waits for the owner to ship it]
+    blockers: []
     notes: >
+      Merged and deployed on 30 Dec 2026 (pull request 364, a3559da1). Both live pages checked, and the second
+      CorpusIQ page redirects.
       Rollback: revert the commit. The second CorpusIQ page then comes back.
+
+  - id: MCP-SMITHERY-LISTINGS
+    title: Move or unlist the 448 listings whose Smithery hosting ended
+    depends_on: [MCP-ADDRESS-REPAIR]
+    owner: lead
+    status: in_progress
+    acceptance:
+      - No public listing has an address on run.tools or server.smithery.ai, also after two deploys and two refreshes
+      - Each listing ends as in the table the owner approved, and every redirect leads to a listing
+    evidence:
+      - docs/server-page/smithery-changes.md
+      - docs/server-page/smithery-changes.csv
+      - scripts/test-mcp-source-fallback.js
+    blockers:
+      - The owner ships it with git ship docs/smithery-listings
+      - pipeworx-gateway, pipeworx-pipeworx and defi-io-smartcontract wait for a test from our server
+    notes: >
+      Approved by the owner on 30 Dec 2026. Independently reviewed; the findings are fixed.
+      If main has newer data files first, take those and run scripts/apply-smithery-changes.js again.
+      Rollback: revert the commits.
 
   - id: SERVER-PAGE-LAYOUT
     title: Server page, part 2 - the new layout

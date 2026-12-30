@@ -199,6 +199,9 @@ function qualityScore(s) {
   return score;
 }
 
+/** Smithery has closed: its rows are kept by hand, and an imported row must not take their page. */
+const takesKeptPage = (existing, s) => existing.source === 'smithery' && ['official-registry', 'discovered'].includes(s.source);
+
 /**
  * @param {CatalogServer[]} servers
  * @returns {CatalogServer[]}
@@ -228,7 +231,7 @@ function dedupeServers(servers) {
     }
 
     if (existing) {
-      if (qualityScore(s) > qualityScore(existing)) {
+      if (!takesKeptPage(existing, s) && qualityScore(s) > qualityScore(existing)) {
         const idx = out.indexOf(existing);
         if (idx >= 0) out[idx] = s;
         for (const key of keys) {
@@ -317,7 +320,7 @@ function top100RankScore(s, curated = null) {
  * @param {Set<string>} pinnedSlugs
  */
 function isEligibleForTop100(s, pinnedSlugs) {
-  if (s.hidden) return false;
+  if (s.hidden || s.address_pending) return false;
   if (pinnedSlugs.has(s.slug)) return true;
   if (s.source === 'manual') return true;
   return (s.tools?.length || 0) > 0;
