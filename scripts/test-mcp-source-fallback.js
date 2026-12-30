@@ -81,7 +81,7 @@ for (const slug of decided) assert.ok(!bySlug.has(slug) && mcpSlugAlias(slug), `
 // A listing that now runs on the user's computer is not called remote, and a new registry row does not take its page.
 const local = row('local', { transport: 'stdio', github_url: 'https://github.com/a/local' });
 assert.strictEqual(isRemoteServer(local), false);
-assert.deepStrictEqual(dedupeServers([local, { ...local, slug: 'io-a-local', id: 'io-a-local', source: 'official-registry' }]).map((s) => s.slug), ['local']);
+assert.deepStrictEqual(dedupeServers([local, { ...local, slug: 'io-a-local', id: 'io-a-local', source: 'official-registry', description: 'A longer description.' }]).map((s) => s.slug), ['local']);
 
 // Glama's API terms do not allow its data in a competing directory (docs/decisions/0014).
 for (const file of ['fetch-servers.js', '../services/mcpExternalSources.js', '../data/mcp-external-sources.json']) {

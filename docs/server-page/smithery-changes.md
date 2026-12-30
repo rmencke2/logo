@@ -18,7 +18,7 @@ The owner corrected this:
 
 - `intake-triage-steadyfetch` is unlisted, because the maker of the package is unknown.
 - Six new addresses belonged to a listing we already have, so each pair is one listing now. `nexgendata-apify-` github, google-maps, finance, legal and redfin stay and take the place of `com-thenextgennexus-...`. `slmusayev-tls-radar` redirects to `com-tlsradar-tlsradar`. No other changed listing shares its address with another one.
-- `pipeworx-gateway`, `pipeworx-pipeworx` and `defi-io-smartcontract` are on hold until their address is tested from our server. Meanwhile their pages show no address and lead to the maker's repository. They stay out of the Top 100.
+- `pipeworx-gateway`, `pipeworx-pipeworx` and `defi-io-smartcontract` are on hold until their address is tested from our server. Meanwhile their pages give no address to connect to and lead to the maker's repository. The maker's own description of `defi-io-smartcontract` still names `https://mcp.smarts.md`. They stay out of the Top 100.
 
 There are 448 listings, not 442. Five more on `server.smithery.ai` are only in `data/mcp-servers-discovered.json`, and `gautamgb-mcpindex` has no address at all, only a link to its old Smithery page. It is counted in the first column.
 

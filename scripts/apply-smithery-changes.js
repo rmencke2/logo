@@ -57,7 +57,8 @@ function changed(server, row) {
     if (tools.length) Object.assign(next, { tools, tools_validated_at: toolsReadAt, tools_validation_method: 'live_mcp' });
   } else if (row.decision === 'on hold') {
     // Its address waits for a test. Until then the page leads to the maker's repository.
-    next.transport = 'unknown';
+    next.transport = 'http';
+    next.address_pending = true; // keeps it out of the Top 100
   } else {
     next.transport = 'stdio';
     if (row.install_command) next.install_command = row.install_command;
@@ -101,8 +102,7 @@ if (touched.size) {
   const history = readJson('mcp-probe-history.json');
   for (const slug of touched) {
     delete state.servers[slug];
-    // The failed checks of a listing on hold keep it out of the Top 100 until its address is known.
-    if (table.get(slug).decision !== 'on hold') delete history.samples[slug];
+    delete history.samples[slug];
   }
   fs.writeFileSync(file('mcp-validation-state.json'), `${JSON.stringify(state, null, 2)}\n`);
   const lines = Object.entries(history.samples).map(([slug, list]) => `${JSON.stringify(slug)}:${JSON.stringify(list)}`);

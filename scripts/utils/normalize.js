@@ -191,14 +191,16 @@ function qualityScore(s) {
   score += Math.min(s.stars || 0, 5000);
   if (s.source === 'manual') score += 500;
   if (s.source === 'official-registry') score += 200;
-  // Kept by hand since Smithery closed. As much as a registry row, so a new one does not take its page.
-  if (s.source === 'smithery') score += 200;
+  if (s.source === 'smithery') score += 120;
   if (s.source === 'glama') score += 30;
   if (s.source === 'mcpservers-org') score += 10;
   if (s.source === 'discovered') score += 5;
   if (s.github_url) score += 20;
   return score;
 }
+
+/** Smithery has closed: its rows are kept by hand, and an imported row must not take their page. */
+const takesKeptPage = (existing, s) => existing.source === 'smithery' && ['official-registry', 'discovered'].includes(s.source);
 
 /**
  * @param {CatalogServer[]} servers
@@ -229,7 +231,7 @@ function dedupeServers(servers) {
     }
 
     if (existing) {
-      if (qualityScore(s) > qualityScore(existing)) {
+      if (!takesKeptPage(existing, s) && qualityScore(s) > qualityScore(existing)) {
         const idx = out.indexOf(existing);
         if (idx >= 0) out[idx] = s;
         for (const key of keys) {
@@ -318,7 +320,7 @@ function top100RankScore(s, curated = null) {
  * @param {Set<string>} pinnedSlugs
  */
 function isEligibleForTop100(s, pinnedSlugs) {
-  if (s.hidden) return false;
+  if (s.hidden || s.address_pending) return false;
   if (pinnedSlugs.has(s.slug)) return true;
   if (s.source === 'manual') return true;
   return (s.tools?.length || 0) > 0;
