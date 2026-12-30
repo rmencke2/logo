@@ -107,6 +107,7 @@ const MCP_SLUG_ALIASES = {
   googledrive: 'google-drive',
   'ckbk-subwayinfo-nyc': 'subwayinfo',
   'ai-smithery-exa-labs-exa-code-mcp': 'exa',
+  'pipeworx-pipeworx': 'pipeworx-gateway',
   'slmusayev-tls-radar': 'com-tlsradar-tlsradar',
   // The registry's copies of these five have the same address. data/mcp-listing-blocklist.json hides them.
   'com-thenextgennexus-github-mcp-server': 'nexgendata-apify-github-mcp-server',
