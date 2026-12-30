@@ -216,7 +216,10 @@ function testAddressRepairs() {
   const repairs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mcp-address-repairs.json'), 'utf8'));
   const inGit = JSON.parse(backup).servers;
   const packagePage = /^https?:\/\/(www\.)?(npmjs\.com|github\.com|pypi\.org)\//;
-  for (const row of inGit) assert.doesNotMatch(row.mcp_endpoint || '', packagePage, `${row.slug}: a package page is no server address`);
+  for (const row of inGit) {
+    assert.doesNotMatch(row.mcp_endpoint || '', packagePage, `${row.slug}: a package page is no server address`);
+    assert.doesNotMatch(row.mcp_endpoint || '', /[?&]utm_/, `${row.slug}: a link to a web page is no server address`);
+  }
   for (const [slug, { from, to }] of Object.entries(repairs)) {
     assert.ok(!inGit.some((row) => row.slug === slug), `${slug}: a listing in git is repaired in git`);
     assert.strictEqual(new URL(to).protocol, 'https:', slug);
@@ -272,7 +275,17 @@ function testAddressRepairs() {
   }
 }
 
+/** The registry's own row for CorpusIQ is the same server, so its page leads to the listing here. */
+function testCorpusiqIsOneListing() {
+  clearMcpCache();
+  const { getAllMcpServers, findMcpServerBySlug } = require('../services/mcpDirectoryService');
+  const slugs = getAllMcpServers().filter((row) => /corpusiq\.io/.test(row.mcp_endpoint || '')).map((row) => row.slug);
+  assert.deepStrictEqual(slugs, ['corpusiq']);
+  assert.strictEqual(findMcpServerBySlug('io-corpusiq-multi-source-mcp').slug, 'corpusiq');
+}
+
 testMergeKeepsApprovedSlug();
+testCorpusiqIsOneListing();
 testToolRepairs();
 testAddressRepairs();
 testPreserveScriptRestoresLocalOnly();
