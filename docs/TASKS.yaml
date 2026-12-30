@@ -885,3 +885,17 @@ tasks:
       Merged and deployed on 29 Dec 2026 (pull request 360, b81a179c). 114 live pages checked, no problems.
       The owner chose to go live before the old page had 7 days of click counts.
       Rollback: revert pull request 360. No data changes.
+
+  - id: HEADER-CURRENT-SECTION
+    title: WebMCP page, part 1 - the header marks the current section
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - The current section has its own colour and aria-current="page", and no menu item changes
+      - On a phone the current section shows next to the logo while the menu is closed, from 320px
+    evidence:
+      - scripts/test-header-section.js
+    blockers: []
+    notes: >
+      Brief: docs/webmcp-page/PROMPT.md. Checked in the app's browser at 320, 390 and 1280px, light and dark. Rollback: revert the commit.

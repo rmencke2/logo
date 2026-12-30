@@ -366,7 +366,7 @@ async function main() {
   assert.equal(form.includes('?token='), false);
   assert.match(
     form,
-    /<a href="\/mcp" class="home-nav__link">MCP Servers<\/a>\s*<a href="\/mcp\/check" class="home-nav__link is-active">Check server<\/a>/,
+    /<a href="\/mcp" class="home-nav__link">MCP Servers<\/a>\s*<a href="\/mcp\/check" class="home-nav__link is-active" aria-current="page">Check server<\/a>/,
   );
   assert.doesNotMatch(form, /<a href="\/mcp\/discovery\/setup" class="home-nav__link is-active">/);
 
@@ -376,7 +376,7 @@ async function main() {
   });
   assert.match(
     siteHeader,
-    /<a href="\/mcp" class="site-header-link">MCP Servers<\/a>\s*<a href="\/mcp\/check" class="site-header-link is-active">Check server<\/a>/,
+    /<a href="\/mcp" class="site-header-link">MCP Servers<\/a>\s*<a href="\/mcp\/check" class="site-header-link is-active" aria-current="page">Check server<\/a>/,
   );
   assert.doesNotMatch(siteHeader, /onclick=/);
 
@@ -388,7 +388,7 @@ async function main() {
     });
     assert.match(
       header,
-      /<nav class="home-nav__links" id="mainSiteNav" aria-label="Main">\s*<a href="\/mcp" class="home-nav__link[^"]*">MCP Servers<\/a>\s*<a href="\/mcp\/check" class="home-nav__link">Check server<\/a>/,
+      /<nav class="home-nav__links" id="mainSiteNav" aria-label="Main">\s*<a href="\/mcp" class="home-nav__link[^"]*"[^>]*>MCP Servers<\/a>\s*<a href="\/mcp\/check" class="home-nav__link">Check server<\/a>/,
     );
     assert.equal(header.includes('onclick='), false);
   }
@@ -565,7 +565,7 @@ async function assertHttpGate() {
     const anon = await request(port, { path: '/mcp/check' });
     assert.equal(anon.status, 200);
     assert.match(anon.body, /Sign in to check a server/);
-    assert.match(anon.body, /<a href="\/mcp\/check" class="home-nav__link is-active">Check server<\/a>/);
+    assert.match(anon.body, /<a href="\/mcp\/check" class="home-nav__link is-active" aria-current="page">Check server<\/a>/);
     assert.equal(anon.body.includes('name="url"'), false);
 
     const anonPost = await request(port, {
