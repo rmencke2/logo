@@ -24,6 +24,10 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 30 Dec 2026: the 448 listings whose Smithery hosting ended (`MCP-SMITHERY-LISTINGS`, `docs/server-page/smithery-changes.md`) are redirected, moved, given install steps or unlisted, merged and deployed (pull request 370, `c5d3a655`); all of their live pages were checked without problems. The last three, which waited for a test from our server, went live the same day (`06afb9b9`), and both addresses answer from the live site.
 
+## Memory restarts
+
+30 Dec 2026: the live app restarted four times because it passed its limit of 800 MB while many pages were opened. On `fix/memory-restarts` (`MEMORY-RESTARTS`) the limit is 1100 MB, and probe samples are saved at most once a minute instead of on every page view. Not merged or deployed.
+
 ## Current branch
 
 - Branch: `cursor/intelligence-experiment-aee2`

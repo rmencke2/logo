@@ -13,8 +13,9 @@ module.exports = {
       cwd: __dirname,
       instances: 1,
       exec_mode: 'fork',
-      // The server has 2GB. The app alone reaches about 480MB soon after starting, so 450M restarted it over and over.
-      max_memory_restart: process.env.PM2_MAX_MEMORY || '800M',
+      // The server has 2GB. The app uses about 640MB soon after starting, and a burst of page views took it past 800M
+      // four times on 30 Dec 2026. Each restart is a short stretch of 502 errors.
+      max_memory_restart: process.env.PM2_MAX_MEMORY || '1100M',
       exp_backoff_restart_delay: 2000,
       max_restarts: 20,
       min_uptime: 10000,

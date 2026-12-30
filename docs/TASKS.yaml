@@ -921,6 +921,26 @@ tasks:
       If main has newer data files first, take those and run scripts/apply-smithery-changes.js again.
       Rollback: revert the commits.
 
+  - id: MEMORY-RESTARTS
+    title: Stop the restarts at the memory limit during a burst of page views
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - The memory limit leaves room above the 640 MB the app uses after starting, on a server with 2 GB
+      - A page view that checks a listed server does not rewrite the probe history file
+      - A failed write does not stop the site, and samples still waiting are saved when a script ends
+    evidence:
+      - ecosystem.config.cjs
+      - services/mcpProbeHistory.js
+      - scripts/test-mcp-probe-queue.js
+    blockers: []
+    notes: >
+      The PM2 log shows four memory restarts on 30 Dec 2026 (09:24, 09:26 and twice at 10:37 UTC) at 846 to 870 MB, with
+      a limit of 800 MB. Local copies showed no leak; they did not reproduce the restart itself. After the deploy, look at
+      the PM2 log for "max-memory-restart" again. Not looked at: the watchdog restart of 29 Dec 2026, 08:02 UTC.
+      Rollback: revert the commit, or set PM2_MAX_MEMORY.
+
   - id: SERVER-PAGE-LAYOUT
     title: Server page, part 2 - the new layout
     depends_on: [SERVER-PAGE-BUGS]

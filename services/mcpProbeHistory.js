@@ -80,6 +80,37 @@ function appendProbeSamples(samples) {
   return incoming.length;
 }
 
+let queued = [];
+let queueTimer = null;
+
+function flushProbeSamples() {
+  clearTimeout(queueTimer);
+  queueTimer = null;
+  if (!queued.length) return 0;
+  const batch = queued;
+  queued = [];
+  try {
+    return appendProbeSamples(batch);
+  } catch (err) {
+    console.warn('Probe history append failed:', err.message || err);
+    return 0;
+  }
+}
+
+/**
+ * For the running site. An append reads and rewrites the whole file, and the next page view parses it again, so samples
+ * are saved together, at most once per waitMs. A forced restart loses the ones still waiting.
+ */
+function queueProbeSamples(samples, { waitMs = 60 * 1000 } = {}) {
+  const incoming = Array.isArray(samples) ? samples : [];
+  if (!incoming.length) return;
+  queued.push(...incoming);
+  if (queueTimer) return;
+  queueTimer = setTimeout(flushProbeSamples, waitMs);
+  queueTimer.unref(); // a script that probes must still be able to end
+}
+process.on('exit', flushProbeSamples);
+
 function samplesForSlug(slug) {
   const key = String(slug || '').trim().toLowerCase();
   if (!key) return [];
@@ -219,6 +250,8 @@ module.exports = {
   unreachableSlugs,
   HISTORY_PATH,
   appendProbeSamples,
+  queueProbeSamples,
+  flushProbeSamples,
   samplesForSlug,
   uptimeFromSamples,
   latestLatencyMs,

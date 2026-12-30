@@ -357,8 +357,8 @@ async function probeMcpUrl(rawUrl, opts = {}) {
   });
 
   try {
-    const { appendProbeSamples } = require('./mcpProbeHistory');
-    appendProbeSamples(
+    const { queueProbeSamples } = require('./mcpProbeHistory');
+    queueProbeSamples(
       (inconclusive ? [] : catalogHits(safe.href)).map((hit) => ({
         slug: hit.slug,
         at: probedAt,
