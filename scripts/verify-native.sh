@@ -32,6 +32,9 @@ node scripts/test-mcp-source-fallback.js
 echo "== mcp server page =="
 node scripts/test-mcp-server-page.js
 
+echo "== header section =="
+node scripts/test-header-section.js
+
 echo "== mcp pricing =="
 node scripts/test-mcp-pricing.js
 

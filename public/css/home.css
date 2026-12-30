@@ -198,10 +198,21 @@ body.registry-page.site-header-active {
   text-decoration: none;
 }
 
-.home-nav__link:hover,
-.home-nav__link.is-active {
+.home-nav__link:hover {
   background: var(--hp-surface2);
   color: var(--hp-text);
+}
+
+/* Two classes, so the page's own link colours cannot win */
+.home-nav .home-nav__link.is-active {
+  background: #e7edfc;
+  color: #1b3f9c;
+  font-weight: 600;
+}
+
+.dark .home-nav .home-nav__link.is-active {
+  background: #22315c;
+  color: #d3defe;
 }
 
 .home-nav__right {
@@ -1668,7 +1679,8 @@ body.registry-page.site-header-active {
     max-width: none;
   }
 
-  .home-nav__links {
+  /* Menu closed: only the current section shows, next to the logo */
+  .home-nav:not(.is-open) .home-nav__link:not(.is-active) {
     display: none;
   }
 

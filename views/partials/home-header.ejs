@@ -30,13 +30,13 @@
       </button>
       <a href="/" class="home-nav__brand">influzer<span class="home-nav__brand-dot">.ai</span></a>
       <nav class="home-nav__links" id="mainSiteNav" aria-label="Main">
-        <a href="/mcp" class="home-nav__link<%= activeDirectory ? ' is-active' : '' %>">MCP Servers</a>
-        <a href="/mcp/check" class="home-nav__link<%= activeCheck ? ' is-active' : '' %>">Check server</a>
-        <a href="/webmcp" class="home-nav__link<%= activeWebmcp ? ' is-active' : '' %>">WebMCP</a>
-        <a href="/recipes" class="home-nav__link<%= activeRecipes ? ' is-active' : '' %>">Recipes</a>
-        <a href="/mcp/discovery/setup" class="home-nav__link<%= activeOurMcp ? ' is-active' : '' %>">Our MCP</a>
-        <a href="/insights" class="home-nav__link<%= activeInsights ? ' is-active' : '' %>">Insights</a>
-        <a href="/news" class="home-nav__link<%= activeBriefs ? ' is-active' : '' %>">Briefs</a>
+        <a href="/mcp" class="home-nav__link<%= activeDirectory ? ' is-active' : '' %>"<% if (activeDirectory) { %> aria-current="page"<% } %>>MCP Servers</a>
+        <a href="/mcp/check" class="home-nav__link<%= activeCheck ? ' is-active' : '' %>"<% if (activeCheck) { %> aria-current="page"<% } %>>Check server</a>
+        <a href="/webmcp" class="home-nav__link<%= activeWebmcp ? ' is-active' : '' %>"<% if (activeWebmcp) { %> aria-current="page"<% } %>>WebMCP</a>
+        <a href="/recipes" class="home-nav__link<%= activeRecipes ? ' is-active' : '' %>"<% if (activeRecipes) { %> aria-current="page"<% } %>>Recipes</a>
+        <a href="/mcp/discovery/setup" class="home-nav__link<%= activeOurMcp ? ' is-active' : '' %>"<% if (activeOurMcp) { %> aria-current="page"<% } %>>Our MCP</a>
+        <a href="/insights" class="home-nav__link<%= activeInsights ? ' is-active' : '' %>"<% if (activeInsights) { %> aria-current="page"<% } %>>Insights</a>
+        <a href="/news" class="home-nav__link<%= activeBriefs ? ' is-active' : '' %>"<% if (activeBriefs) { %> aria-current="page"<% } %>>Briefs</a>
       </nav>
     </div>
     <div class="home-nav__right">
