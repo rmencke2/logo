@@ -191,7 +191,8 @@ function qualityScore(s) {
   score += Math.min(s.stars || 0, 5000);
   if (s.source === 'manual') score += 500;
   if (s.source === 'official-registry') score += 200;
-  if (s.source === 'smithery') score += 120;
+  // Kept by hand since Smithery closed. As much as a registry row, so a new one does not take its page.
+  if (s.source === 'smithery') score += 200;
   if (s.source === 'glama') score += 30;
   if (s.source === 'mcpservers-org') score += 10;
   if (s.source === 'discovered') score += 5;

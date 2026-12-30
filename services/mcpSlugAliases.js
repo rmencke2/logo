@@ -104,10 +104,16 @@ const MCP_SLUG_ALIASES = {
   'ai-smithery-plainyogurt21-clintrials-mcp': 'plainyogurt21-clintrials-mcp',
   googlesheets: 'google-sheets',
   googlecalendar: 'google-calendar',
-  'pipeworx-pipeworx': 'pipeworx-gateway',
   googledrive: 'google-drive',
   'ckbk-subwayinfo-nyc': 'subwayinfo',
   'ai-smithery-exa-labs-exa-code-mcp': 'exa',
+  'slmusayev-tls-radar': 'com-tlsradar-tlsradar',
+  // The registry's copies of these five have the same address. data/mcp-listing-blocklist.json hides them.
+  'com-thenextgennexus-github-mcp-server': 'nexgendata-apify-github-mcp-server',
+  'com-thenextgennexus-google-maps-mcp-server': 'nexgendata-apify-google-maps-mcp-server',
+  'com-thenextgennexus-finance-mcp-server': 'nexgendata-apify-finance-mcp-server',
+  'com-thenextgennexus-legal-mcp-server': 'nexgendata-apify-legal-mcp-server',
+  'com-thenextgennexus-redfin-mcp-server': 'nexgendata-apify-redfin-mcp-server',
 };
 
 function mcpSlugAlias(slug) {

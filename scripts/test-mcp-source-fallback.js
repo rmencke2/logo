@@ -70,13 +70,18 @@ for (const file of ['servers-generated.json', 'mcp-servers-discovered.json', 'mc
   const rows = catalogRows(file);
   assert.strictEqual(withoutEndedHosts(rows).length, rows.length, `${file} has no address on ended hosting`);
 }
-const { getAllMcpServers } = require('../services/mcpDirectoryService');
 const { mcpSlugAlias } = require('../services/mcpSlugAliases');
-const listed = new Set(getAllMcpServers().map((s) => s.slug));
-const decisions = fs.readFileSync(path.join(__dirname, '../docs/server-page/smithery-changes.csv'), 'utf8')
-  .split('\n').filter((line) => /,redirect,[^,]*,[^,]*$/.test(line)).map((line) => line.split(',')[0]);
-assert.strictEqual(decisions.length, 54);
-for (const slug of decisions) assert.ok(!listed.has(slug) && listed.has(mcpSlugAlias(slug)), `${slug} leads to a listing`);
+const { isRemoteServer } = require('../utils/mcpBranding');
+const bySlug = new Map(catalogRows('servers-generated.json').map((s) => [s.slug, s]));
+const decided = fs.readFileSync(path.join(__dirname, '../docs/server-page/smithery-changes.csv'), 'utf8').split('\n')
+  .map((line) => line.split(',')).filter((cells) => cells.at(-3) === 'redirect').map((cells) => cells[0]);
+assert.strictEqual(decided.length, 54);
+for (const slug of decided) assert.ok(!bySlug.has(slug) && mcpSlugAlias(slug), `${slug} is a redirect`);
+
+// A listing that now runs on the user's computer is not called remote, and a new registry row does not take its page.
+const local = row('local', { transport: 'stdio', github_url: 'https://github.com/a/local' });
+assert.strictEqual(isRemoteServer(local), false);
+assert.deepStrictEqual(dedupeServers([local, { ...local, slug: 'io-a-local', id: 'io-a-local', source: 'official-registry' }]).map((s) => s.slug), ['local']);
 
 // Glama's API terms do not allow its data in a competing directory (docs/decisions/0014).
 for (const file of ['fetch-servers.js', '../services/mcpExternalSources.js', '../data/mcp-external-sources.json']) {

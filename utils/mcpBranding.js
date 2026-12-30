@@ -263,7 +263,6 @@ function isRemoteServer(server) {
   const t = String(server.transport || '').toLowerCase();
   if (t === 'http' || t === 'sse') return true;
   if (server.mcp_endpoint || server.deployment_url || server.connection_url) return true;
-  if (server.smithery_page_url || server.source === 'smithery') return true;
   return false;
 }
 

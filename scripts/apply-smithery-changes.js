@@ -6,9 +6,8 @@
  * The daily check rewrites the same files, so when main has moved on: take the files from main and
  * run this again. Running it twice changes nothing more. Redirects are in services/mcpSlugAliases.js.
  *
- * Usage: node scripts/apply-smithery-changes.js [tools.json]
- *   tools.json: { "<address>": [{ name, description }] }, read from the new addresses. Without it the
- *   stored tools stay until the next daily check.
+ * Usage: node scripts/apply-smithery-changes.js
+ * docs/server-page/smithery-tools.json holds the tools that the new addresses reported.
  */
 
 const fs = require('fs');
@@ -36,11 +35,14 @@ function readTable() {
   });
 }
 
+/** The server itself reports 27 tools now. */
+const NEW_DESCRIPTION = { 'oblipali-sms-marketing': ['22 tools available', '27 tools available'] };
+
 /** Everything that was about the Smithery address, or came from a check of it. */
 const STALE = ['mcp_endpoint', 'deployment_url', 'connection_url', 'primary_url', 'docs_url', 'setup_steps', 'setup_summary',
   'install_command', 'smithery_qualified_name', 'smithery_page_url', 'tools_validated_at', 'tools_validation_method', 'mcp_live_name', 'provenance'];
 
-function changed(server, row, toolsByAddress) {
+function changed(server, row) {
   const next = { ...server };
   for (const key of STALE) delete next[key];
   // The weekly refresh reads registry rows again and drops them with their old address. It keeps these.
@@ -53,19 +55,22 @@ function changed(server, row, toolsByAddress) {
     next.mcp_endpoint = row.target;
     const tools = normalizeTools(toolsByAddress[row.target]);
     if (tools.length) Object.assign(next, { tools, tools_validated_at: toolsReadAt, tools_validation_method: 'live_mcp' });
+  } else if (row.decision === 'on hold') {
+    // Its address waits for a test. Until then the page leads to the maker's repository.
+    next.transport = 'unknown';
   } else {
     next.transport = 'stdio';
     if (row.install_command) next.install_command = row.install_command;
   }
+  if (NEW_DESCRIPTION[next.slug]) next.description = next.description.replace(...NEW_DESCRIPTION[next.slug]);
   return attachSetupInfo(next);
 }
 
 const table = new Map(readTable().map((row) => [row.listing, row]));
-const toolsByAddress = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) : {};
-const toolsReadAt = process.argv[2] ? fs.statSync(process.argv[2]).mtime.toISOString() : null;
+const { read_at: toolsReadAt, tools: toolsByAddress } = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/server-page/smithery-tools.json'), 'utf8'));
 const catalog = readJson('servers-generated.json');
 const discovered = readJson('mcp-servers-discovered.json');
-const count = { 'new address': 0, 'install steps': 0, removed: 0 };
+const count = { 'new address': 0, 'install steps': 0, 'on hold': 0, removed: 0 };
 const touched = new Set();
 
 catalog.servers = catalog.servers.flatMap((server) => {
@@ -79,7 +84,7 @@ catalog.servers = catalog.servers.flatMap((server) => {
     return [];
   }
   count[row.decision] += 1;
-  return [changed(server, row, toolsByAddress)];
+  return [changed(server, row)];
 });
 
 const isOldCopy = (row) => table.has(row.slug) && hasEndedAddress(row);
@@ -96,7 +101,8 @@ if (touched.size) {
   const history = readJson('mcp-probe-history.json');
   for (const slug of touched) {
     delete state.servers[slug];
-    delete history.samples[slug];
+    // The failed checks of a listing on hold keep it out of the Top 100 until its address is known.
+    if (table.get(slug).decision !== 'on hold') delete history.samples[slug];
   }
   fs.writeFileSync(file('mcp-validation-state.json'), `${JSON.stringify(state, null, 2)}\n`);
   const lines = Object.entries(history.samples).map(([slug, list]) => `${JSON.stringify(slug)}:${JSON.stringify(list)}`);

@@ -12,7 +12,13 @@ The table is [smithery-changes.csv](smithery-changes.csv): one row for each list
 | To confirm | 24 | 3 | 27 | 24 |
 | Unlist | 48 | 118 | 166 | 48 |
 
-With the 27 decided, the totals are 54 redirects, 140 new addresses, 85 with install steps and 169 unlisted. The columns `decision`, `docs` and `install_command` in the table say what was applied.
+The table above is the proposal. What was applied, in the columns `decision`, `docs` and `install_command` of the CSV: 54 redirects, 137 new addresses, 84 with install steps, 170 unlisted and 3 on hold.
+
+The owner corrected this:
+
+- `intake-triage-steadyfetch` is unlisted, because the maker of the package is unknown.
+- Six new addresses belonged to a listing we already have, so each pair is one listing now. `nexgendata-apify-` github, google-maps, finance, legal and redfin stay and take the place of `com-thenextgennexus-...`. `slmusayev-tls-radar` redirects to `com-tlsradar-tlsradar`. No other changed listing shares its address with another one.
+- `pipeworx-gateway`, `pipeworx-pipeworx` and `defi-io-smartcontract` are on hold until their address is tested from our server. Meanwhile their pages show no address and lead to the maker's repository. They stay out of the Top 100.
 
 There are 448 listings, not 442. Five more on `server.smithery.ai` are only in `data/mcp-servers-discovered.json`, and `gautamgb-mcpindex` has no address at all, only a link to its old Smithery page. It is counted in the first column.
 
@@ -128,20 +134,22 @@ Check the visits of these in the Search tab of `/admin` first. Visits are not kn
 
 ## How it was applied
 
-- `node scripts/apply-smithery-changes.js [tools.json]` reads the table and changes `data/servers-generated.json` and `data/mcp-servers-discovered.json`. It also removes the stored checks of these listings, because they were about the old address. Running it twice changes nothing more.
+- `node scripts/apply-smithery-changes.js` reads the table and `smithery-tools.json` (what the new addresses reported) and changes `data/servers-generated.json` and `data/mcp-servers-discovered.json`. It also removes the stored checks of these listings, because they were about the old address. Running it twice changes nothing more.
 - The daily check rewrites the same data files. **If main has moved on before this ships, take those data files from main and run the script again**, instead of merging them by hand.
-- Redirects are in `services/mcpSlugAliases.js`. Unlisted pages answer 404 with noindex.
-- Changed listings have the source `smithery`, so the weekly refresh keeps them as they are. Rows that came from the registry lose the "official" mark: anyone can publish there.
-- 31 listings have an install command, only where the maker's documentation shows that package run with `npx` or `uvx`. Where it needs a key, the command says `KEY=your_value`. The setup files for Cursor and VS Code on the page do not show the key: that is how the page works for every listing. The other 54 lead to the maker's repository or package page.
+- Redirects are in `services/mcpSlugAliases.js`. The five `com-thenextgennexus-...` copies are also in `data/mcp-listing-blocklist.json`, so the registry does not bring them back. Unlisted pages answer 404 with noindex.
+- Changed listings have the source `smithery`, so the weekly refresh keeps them as they are. If a maker later adds the same repository to the registry, our page stays. Rows that came from the registry lose the "official" mark: anyone can publish there.
+- 31 listings have an install command, only where the maker's documentation shows that package run with `npx` or `uvx`. Where it needs a key, the command says `KEY=your_value`. The setup files for Cursor and VS Code on the page do not show the key: that is how the page works for every listing. The other 53 lead to the maker's repository or package page.
 - `services/mcpEndedHosts.js` names the two hosts that have ended. The weekly refresh and the importer for other directories leave out every row with such an address, and no longer ask Smithery.
 
 ## Checks
 
 - 448 of 448 listings are as decided. No page outside the table disappeared.
 - Two deploys in a row, with an approval that exists only on the server, and then two refreshes: no dead address, no lost page, and every new address and command stayed.
-- All 121 new addresses without a sign-in answered again on 30 December with their tools. The listings have those tools now.
-- `gateway.pipeworx.io` and `smarts.md` did not answer from here. Both addresses are in the maker's own README. If one is dead, the daily check says so on the page.
-- `brave`, `bouch-uk-due-diligence`, `adamamer20-paper-search-mcp-openai`, `pipeworx-gateway`, `pubmed` and `onesignal-onesignal` are back in the Top 100, where they were until Smithery closed. The ranking was not changed. They push out the six that came in for them: `google-cloud`, `google-sheets`, `jira`, `keboola`, `mem0` and `mercado-libre`.
+- The 120 new addresses without a sign-in answered again on 30 December, and the listings have the tools they reported. The other 17 ask for a sign-in and keep the tools we had. In the description of `oblipali-sms-marketing`, 22 tools became 27, the number its server reports.
+- `gateway.pipeworx.io` and `smarts.md` do not answer from here (connection fault), but the makers' READMEs name both addresses.
+- `dev-kaimeilabs-guardian-engine` stays listed and has the same maker as the unlisted `kaimeilabs-guardian-engine`. Its address answered 404 to our test, so there is no redirect.
+- Not checked: claims, owners and approvals that exist only on the server. In the files here, none of the 448 listings has an owner.
+- `brave`, `bouch-uk-due-diligence`, `adamamer20-paper-search-mcp-openai`, `pubmed` and `onesignal-onesignal` are back in the Top 100, where they were until Smithery closed. The ranking was not changed. They push out five that came in for them: `google-sheets`, `jira`, `keboola`, `mem0` and `mercado-libre`.
 
 Proposal, no workflow was changed: remove the line `SMITHERY_MAX_PAGES: 150` from `.github/workflows/refresh-mcp-catalog.yml`. Nothing reads it any more in the refresh, and it does no harm.
 
