@@ -18,257 +18,302 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
-    <link rel="stylesheet" href="/css/mcp-directory-page.css?v=<%= assetVersion %>" />
-    <link rel="stylesheet" href="/css/webmcp-directory.css?v=<%= assetVersion %>" />
-    <link rel="stylesheet" href="/css/surfaces.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/mcp-server-page.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/webmcp-site-page.css?v=<%= assetVersion %>" />
+    <%# Tabs hide text only when this page can also show it again. Without JavaScript everything is visible. %>
+    <script nonce="<%= cspNonce %>">document.documentElement.classList.add('sp-js');</script>
   </head>
-  <body class="registry-page webmcp-page">
+  <body class="registry-page server-page webmcp-site-page">
     <%- include('partials/home-header') %>
     <%
-      const tierLabels = { strong: 'strong', good: 'good', 'needs-review': 'need review', flagged: 'flagged' };
-      const day = (value) => String(value || '').slice(0, 10);
-      const verification = site.verification_status === 'verified'
-        ? (site.detection_method === 'source-inspection' ? 'Verified from source' : 'Verified by Influzer')
-        : (site.verification_status === 'announced' ? 'Announced, not verified' : 'Not verified by Influzer');
-      const liveLabel = {
-        verified_live: 'Tools seen',
-        degraded: liveCheck.tools_found ? 'Some tools missing' : 'Listed tools changed',
-        not_detected: 'No tools seen',
-        unreachable: 'Page unavailable',
-      }[liveCheck.status];
-      const supportLabels = { supported: 'Supported', unknown: 'Unknown' };
-      const details = [
-        ['First seen', day(site.first_seen_at)],
-        ['Last seen', day(site.last_seen_at)],
-        ['Detected', site.detection_timestamp ? day(site.detection_timestamp) + (site.detection_method ? ` via ${site.detection_method}` : '') : ''],
-        ['Implementation', site.implementation],
-        ['Registration', site.registration_mode],
-        ['API versions', (site.webmcp_api_versions || []).join(', ')],
-        ['SDK', site.sdk_version],
-        ['Platforms', site.platform_support
-          ? [['desktop', 'Desktop'], ['web', 'Web'], ['ios', 'iOS'], ['android', 'Android']]
-            .map(([key, label]) => `${label}: ${supportLabels[site.platform_support[key]] || 'Not supported'}`).join(', ')
-          : ''],
-      ].filter((row) => row[1]);
       const tool = page.tool;
-      const toolCount = (site.tools || []).length;
+      const quality = view.quality;
+      const tabs = [['overview', 'Overview'], ['tools', 'Tools (' + view.toolCount + ')'], ['quality', 'Quality']];
+      const openTab = toolRequested ? 'tools' : 'overview';
+      const sc = scorecard && scorecard.grade ? scorecard : null;
     %>
-    <main class="dir-shell webmcp-site" id="main" data-view="<%= toolRequested ? 'tool' : 'list' %>">
-      <div class="webmcp-site__intro">
-        <p class="webmcp-site__crumbs"><a href="/webmcp">WebMCP Directory</a> / <a href="/webmcp/categories/<%= site.category_slug %>"><%= site.category %></a></p>
-        <header class="webmcp-site__head">
-          <img src="<%= site.favicon_url %>" alt="" width="52" height="52" />
-          <div class="webmcp-site__title">
-            <h1><%= site.name %></h1>
-            <% if (site.name !== site.host) { %><p class="webmcp-site__host"><%= site.host %></p><% } %>
-            <% if (site.description) { %><p class="webmcp-site__desc"><%= site.description %></p><% } %>
-            <p class="webmcp-site__meta"><%= toolCount %> <%= toolCount === 1 ? 'tool' : 'tools' %><% if (day(site.last_seen_at)) { %> · Last seen <%= day(site.last_seen_at) %><% } %> · <%= verification %><% if (liveLabel) { %> · <span<% if (liveCheck.status !== 'verified_live') { %> class="webmcp-site__warn"<% } %>><%= liveLabel %>, <%= liveCheck.checked_at %></span><% } %><% if (site.site_type === 'demo') { %> · Demo site<% } %></p>
-          </div>
-          <div class="webmcp-site__actions">
-            <% if (site.trust) { %><a class="webmcp-site__score" href="#trust"><span data-tier="<%= site.trust.tier %>"><%= site.trust.tier_label %></span> <%= site.trust.overall_score %>/100</a><% } %>
-            <a class="webmcp-btn webmcp-btn--primary" href="<%= site.canonical_url %>" rel="noopener noreferrer" target="_blank">Open website</a>
-          </div>
-        </header>
-      </div>
+    <main class="sp" id="main" data-listing="<%= site.host %>" data-listing-type="webmcp">
+      <header class="sp-head">
+        <nav class="sp-crumb" aria-label="Breadcrumb"><a href="/webmcp">WebMCP</a><% if (site.category) { %> / <a href="/webmcp/categories/<%= site.category_slug %>"><%= site.category %></a><% } %></nav>
+        <h1><%= site.name %></h1>
+        <% if (site.name !== site.host) { %><p class="ws-host"><%= site.host %></p><% } %>
+        <% if (view.lead) { %><p class="sp-lead"><%= view.lead %></p><% } %>
+        <p class="sp-statusline">
+          <% if (view.status.down) { %><span class="sp-pill sp-pill--down">Not responding</span><% } %>
+          <span class="sp-pill" data-tier="<%= view.status.tier %>"><%= view.status.label %></span>
+          <span><%= view.status.facts %></span>
+          <% if (view.status.warning) { %><span class="ws-warning"><%= view.status.warning %></span><% } %>
+        </p>
+        <div class="sp-actions">
+          <a class="sp-connect" data-track="open_website" data-track-from="header" href="<%= site.canonical_url %>" target="_blank" rel="noopener noreferrer">Open website <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
 
-      <h2 id="inspector" class="webmcp-sr">Tools</h2>
-      <div class="webmcp-inspector">
-        <section class="webmcp-inspector__list" aria-label="Tools">
-          <% if (typeof listingLabel !== 'undefined' && listingLabel) { %><p><strong><%= listingLabel.text %></strong><% if (listingLabel.date) { %> on <%= listingLabel.date %><% } %>. <%= listingLabel.help %> This does not say that the site is safe.</p><% } %>
-          <% if (page.showFilters) { %>
-            <div class="webmcp-finder" id="toolFinder" hidden>
-              <label for="toolSearch">Find a tool</label>
-              <input type="search" id="toolSearch" autocomplete="off" placeholder="Search by name or what it does" />
-              <div class="webmcp-finder__kinds" role="group" aria-label="What the tool does">
-                <button type="button" data-kind="" aria-pressed="true">All <span><%= toolCount %></span></button>
-                <% page.kinds.filter((kind) => kind.count).forEach(function(kind) { %>
-                  <button type="button" data-kind="<%= kind.key %>" aria-pressed="false"><%= kind.label %> <span><%= kind.count %></span></button>
-                <% }) %>
-              </div>
-              <p class="webmcp-sr" id="toolStatus" role="status"></p>
-            </div>
-          <% } %>
-          <div class="webmcp-tool-list" id="toolList">
-            <div class="webmcp-tool-list__note" id="issueNote" hidden><span></span><button type="button" class="webmcp-link-btn" data-clear>Clear</button></div>
-            <div class="webmcp-tool-list__empty" id="toolEmpty" hidden><p>No tools match. Try another word or clear the filters.</p><button type="button" class="webmcp-btn webmcp-btn--ghost" data-clear>Clear filters</button></div>
-            <% if (!toolCount) { %><p class="webmcp-tool-list__empty">No tools listed for this site.</p><% } %>
-            <% page.areas.forEach(function(area) { %>
-              <% if (page.grouped) { %><details open><summary><span><%= area.name %></span> <span data-count><%= area.tools.length %></span></summary><% } else { %><div><% } %>
-                <% area.tools.forEach(function(item) { %>
-                  <a<% if (item.selected) { %> aria-current="true"<% } %> href="<%= item.href %>#inspector" data-kind="<%= item.kind %>" data-issues="<%= item.issueKeys %>" data-search="<%= item.search %>">
-                    <span class="webmcp-tool-list__name"><strong><%= item.name %></strong> <span data-kind-label="<%= item.kind %>"><%= item.kindLabel %></span></span>
-                    <% if (item.summary) { %><span class="webmcp-tool-list__summary"><%= item.summary %></span><% } %>
-                  </a>
-                <% }) %>
-              <% if (page.grouped) { %></details><% } else { %></div><% } %>
-            <% }) %>
-          </div>
-        </section>
-
-        <article class="webmcp-tool-detail" id="toolDetail" tabindex="-1" aria-label="Tool details">
-          <a class="webmcp-tool-detail__back" href="/webmcp/sites/<%= site.host %>#inspector">All tools</a>
-          <% if (!selectedTool && toolCount) { %>
-            <h3 class="webmcp-tool-detail__name">Tool not found</h3>
-            <p>We have no tool at this link for <%= site.host %>. Pick one from the list.</p>
-          <% } else if (!selectedTool) { %>
-            <p>No tools listed for this site.</p>
-          <% } else { %>
-            <% if (page.grouped) { %><p class="webmcp-note"><%= tool.area %></p><% } %>
-            <div class="webmcp-tool-detail__title">
-              <h3 class="webmcp-tool-detail__name"><%= selectedTool.name %></h3>
-              <span class="webmcp-kind" data-kind-label="<%= tool.kind %>"><%= tool.kindLabel %></span>
-              <% if (selectedTool.tool_surface === 'webmcp_ui_tools') { %><span class="webmcp-badge webmcp-badge--ui">UI WebMCP tool</span><% } %>
-              <% if (selectedTool.tool_surface === 'server_mcp_tools') { %><span class="webmcp-badge webmcp-badge--server">Server MCP tool</span><% } %>
-            </div>
-            <% if (tool.kindNote) { %><p class="webmcp-note"><%= tool.kindNote %></p><% } %>
-            <p class="webmcp-tool-detail__summary"><%= tool.summary || 'The site gives no description.' %></p>
-            <% if (tool.full) { %><details><summary>Full description</summary><p class="webmcp-tool-detail__full"><%= tool.full %></p></details><% } %>
-            <div class="webmcp-tool-detail__actions">
-              <% if (tool.pageHref) { %><a class="webmcp-btn webmcp-btn--primary" href="<%= tool.pageHref %>" rel="noopener noreferrer" target="_blank">Open the page it runs on</a><% } %>
-              <button type="button" class="webmcp-btn webmcp-btn--ghost" data-copy-link hidden>Copy link</button>
-            </div>
-            <p class="webmcp-note"><%= selectedTool.tool_surface === 'server_mcp_tools' ? 'This tool runs on the site’s MCP server. It can’t be run from this page.' : 'Tools run on the website, through an AI agent in your browser. They can’t be run from this page.' %></p>
-
-            <h4>Inputs</h4>
-            <% if (tool.otherInputs) { %><p>The site describes <%= tool.inputs.length ? 'some' : 'the' %> inputs as alternatives or by reference. See the raw definition below.</p><% } %>
-            <% if (!tool.inputs.length) { %>
-              <% if (!tool.otherInputs) { %><p>None listed.</p><% } %>
-            <% } else { %>
-              <ul class="webmcp-inputs">
-                <% tool.inputs.forEach(function(input) { %>
-                  <li>
-                    <code><%= input.name %></code> <span><%= input.type || 'type not given' %></span> <strong data-required="<%= input.required %>"><%= input.required ? 'Required' : 'Optional' %></strong>
-                    <p><%= input.description || 'No description from the site.' %></p>
-                    <% if (input.options.length) { %><p>Options: <%= input.options.join(', ') %><%= input.moreOptions ? ` and ${input.moreOptions} more` : '' %></p><% } %>
-                  </li>
-                <% }) %>
-              </ul>
-              <div class="webmcp-tool-detail__row"><h4>Example input</h4><button type="button" class="webmcp-link-btn" data-copy="#exampleInput" hidden>Copy</button></div>
-              <pre class="webmcp-code" id="exampleInput"><%= tool.example %></pre>
-              <p class="webmcp-note">Built from the input schema. Replace the placeholder values.</p>
-            <% } %>
-
-            <% if (selectedTool.trust) { %>
-              <h4>Quality <span><%= selectedTool.trust.overall_score %>/100, <%= selectedTool.trust.tier_label.toLowerCase() %></span></h4>
-              <% if (tool.issues.length) { %>
-                <ul class="webmcp-tool-detail__issues">
-                  <% tool.issues.forEach(function(issue) { %><li data-severity="<%= issue.severity %>"><%= issue.text %></li><% }) %>
-                </ul>
-              <% } else { %><p><%= selectedTool.trust.overall_score === 100 ? 'Nothing to improve.' : 'Nothing important to improve.' %></p><% } %>
-            <% } %>
-
-            <details class="webmcp-tool-detail__raw">
-              <summary>Raw definition</summary>
-              <p class="webmcp-note">Implementation: <%= selectedTool.implementation_type %><% if (selectedTool.registration_surface) { %> · Registered on <code><%= selectedTool.registration_surface %></code><% } %><% if (selectedTool.page_url) { %> · Page <code><%= selectedTool.page_url %></code><% } %><% if (selectedTool.source_frame_url) { %> · Frame <code><%= selectedTool.source_frame_url %></code><% } %></p>
-              <p class="webmcp-note">Annotations: <code><%= selectedTool.annotations ? JSON.stringify(selectedTool.annotations) : 'none' %></code></p>
-              <div class="webmcp-tool-detail__row"><h4>Input schema</h4><button type="button" class="webmcp-link-btn" data-copy="#rawSchema" hidden>Copy</button></div>
-              <pre class="webmcp-code" id="rawSchema"><%= JSON.stringify(selectedTool.input_schema, null, 2) %></pre>
-            </details>
-          <% } %>
-        </article>
-      </div>
-
-      <div class="webmcp-site__more">
-      <% if (site.trust) { %>
-        <section class="webmcp-quality" id="trust" aria-labelledby="trustTitle">
-          <div>
-            <h2 id="trustTitle">Trust and quality</h2>
-            <p class="webmcp-quality__lead"><strong data-tier="<%= site.trust.tier %>"><%= site.trust.tier_label %>, <%= site.trust.overall_score %>/100.</strong><% if (toolCount > 1) { %> The score follows the weakest tool in each area, so a few poor ones pull it down.<% } %></p>
-            <% if (site.trust.tier_reason) { %><p class="webmcp-quality__reason"><%= site.trust.tier_reason %></p><% } %>
-            <% if (toolCount > 1) { %>
-              <svg class="webmcp-quality__bar" viewBox="0 0 <%= toolCount %> 1" preserveAspectRatio="none" aria-hidden="true">
-                <% let x = 0; page.tiers.forEach(function(tier) { %><rect data-tier="<%= tier.key %>" x="<%= x %>" y="0" width="<%= tier.count %>" height="1"></rect><% x += tier.count; }) %>
-              </svg>
-              <ul class="webmcp-quality__key" aria-label="Tool scores">
-                <% page.tiers.forEach(function(tier) { %><li data-tier="<%= tier.key %>"><%= tier.count %> <%= tier.count === 1 && tier.key === 'needs-review' ? 'needs review' : tierLabels[tier.key] %></li><% }) %>
-              </ul>
-            <% } %>
-            <dl class="webmcp-quality__scores">
-              <% [['safety', 'Safety'], ['spec_hygiene', 'Clear definitions'], ['origin_permissions', 'Permissions'], ['ui_parity', 'Match with the page']].forEach(function(row) { %>
-                <% const value = site.trust.subscores ? site.trust.subscores[row[0]] : null; %>
-                <div><dt><%= row[1] %></dt><dd><%= value == null ? 'Not checked' : value %></dd></div>
-              <% }) %>
-            </dl>
-            <% if (page.notChecked.length) { %><p class="webmcp-note">We haven’t yet <%= page.notChecked.join(', or ') %>.</p><% } %>
-            <p class="webmcp-note">Scored <%= day(site.trust.scored_at) || '—' %> with <%= site.trust.scorer_version %>. A score is separate from verification. <a href="/webmcp/about">How we check sites</a></p>
-          </div>
-          <div>
-            <h3>What the site could improve</h3>
-            <% if (!page.issues.length && !page.siteNotes.length) { %><p><%= site.trust.overall_score === 100 ? 'Nothing' : 'Nothing important' %> to improve in what we checked.</p><% } %>
-            <ul class="webmcp-quality__issues">
-              <% page.siteNotes.forEach(function(note) { %><li><b>Site</b><span><%= note %></span></li><% }) %>
-              <% page.issues.forEach(function(issue) { %>
-                <li data-severity="<%= issue.severity %>">
-                  <b><%= issue.count %></b>
-                  <span><%= issue.label %><% if (issue.source) { %> <a href="<%= issue.source %>" rel="noopener noreferrer" aria-label="Source for: <%= issue.label %>">Source</a><% } %></span>
-                  <% if (page.showFilters) { %><button type="button" class="webmcp-link-btn" data-issue="<%= issue.key %>" data-label="<%= issue.label %>" aria-label="Show tools with: <%= issue.label %>" hidden>Show</button><% } %>
-                </li>
-              <% }) %>
-            </ul>
-          </div>
-        </section>
-      <% } %>
-      <% const sc = typeof scorecard !== 'undefined' && scorecard ? scorecard : site.scorecard; %>
-      <% if (sc && sc.grade) { %>
-        <section class="webmcp-site-scorecard" aria-label="Influzer scorecard">
-          <div class="webmcp-site-scorecard__top">
-            <div class="webmcp-scan__grade-mark"><%= sc.readiness || sc.grade %></div>
-            <div>
-              <p class="webmcp-scan__grade-label"><%= sc.label || 'Scorecard' %></p>
-              <p class="webmcp-note"><%= sc.score %>/100<%= sc.blurb ? ` · ${sc.blurb}` : '' %> · scored <%= sc.graded_at || '—' %></p>
-            </div>
-          </div>
-          <% if (sc.findings && sc.findings.length) { %>
-            <ul class="webmcp-scan__findings">
-              <% sc.findings.slice(0, 6).forEach(function(f) { %>
-                <li data-tone="<%= f.tone || 'warn' %>"><%= f.text %></li>
-              <% }) %>
-            </ul>
-          <% } %>
-        </section>
-      <% } %>
-      <section class="webmcp-listing">
-        <h2>Listing details</h2>
-        <dl>
-          <% details.forEach(function(row) { %><div><dt><%= row[0] %></dt><dd><%= row[1] %></dd></div><% }) %>
-          <% if (site.provenance && site.provenance.source_name) { %><div><dt>Source</dt><dd><% if (/^https?:\/\//i.test(site.provenance.source_url || '')) { %><a href="<%= site.provenance.source_url %>" rel="noopener noreferrer"><%= site.provenance.source_name %></a><% } else { %><%= site.provenance.source_name %><% } %></dd></div><% } %>
-        </dl>
-      </section>
-
-      <%- include('partials/vendor-surfaces') %>
-      <%- include('partials/connect-cta') %>
-
-      <h2>Recipes using this website</h2>
-      <% if (siteRecipes.length) { %>
-        <ul>
-          <% siteRecipes.forEach(function(recipe) { %><li><a href="/recipes/<%= recipe.slug %>"><%= recipe.revision.title %></a></li><% }) %>
-        </ul>
-      <% } else { %><p class="webmcp-note">No published recipes yet for this website.</p><% } %>
-      <p><a href="/recipes/new?site=<%= encodeURIComponent(site.host) %>">Share a recipe using this website</a></p>
-
-      <% if (related && related.length) { %>
-        <h2>Similar websites</h2>
-        <div class="webmcp-grid">
-          <% related.forEach(function(site) { %>
-            <%- include('partials/webmcp-site-card', { site }) %>
+      <div class="sp-main">
+        <div class="sp-tabs" role="tablist" aria-label="About this website">
+          <% tabs.forEach(function([id, label]) { %>
+            <a role="tab" id="tab-<%= id %>" href="#<%= id %>" aria-controls="<%= id %>" aria-selected="<%= id === openTab %>" data-page-tab><%= label %></a>
           <% }) %>
         </div>
-      <% } %>
 
-      <h2>Related on Influzer</h2>
-      <ul>
-        <li><a href="/insights/what-is-webmcp-agents-navigate-websites">What is WebMCP?</a></li>
-        <li><a href="/insights/get-started-with-mcp-servers">Get started with MCP servers</a></li>
-        <li><a href="/insights/what-is-model-context-protocol">What is MCP?</a></li>
-        <li><a href="/mcp">MCP Server Directory</a></li>
-        <li><a href="/webmcp/resources">WebMCP resources</a></li>
-      </ul>
+        <div class="sp-panel<%= openTab === 'overview' ? ' is-active' : '' %>" role="tabpanel" id="overview" aria-labelledby="tab-overview">
+          <% if (view.about) { %>
+            <section class="sp-section" aria-labelledby="aboutHeading">
+              <h2 id="aboutHeading">About</h2>
+              <p><%= view.about %></p>
+            </section>
+          <% } %>
+
+          <section class="sp-section" aria-labelledby="useHeading">
+            <h2 id="useHeading">How to use it</h2>
+            <ol class="ws-steps">
+              <li>Open <%= site.host %> in a browser with a WebMCP-capable agent.</li>
+              <li>Ask your agent for what you need.</li>
+              <li>Check before it changes or deletes anything.</li>
+            </ol>
+            <p class="sp-help">The tools run on the website, through your agent. They can’t be run from this page.</p>
+          </section>
+
+          <section class="sp-section" aria-labelledby="canDoHeading">
+            <h2 id="canDoHeading">What it can do</h2>
+            <% if (!view.toolCount) { %>
+              <p class="sp-help">No tools listed for this site.</p>
+            <% } else { %>
+              <dl class="sp-facts ws-actions">
+                <% view.actions.forEach(function(row) { %><div><dt><%= row.label %></dt><dd><%= row.count %></dd></div><% }) %>
+              </dl>
+              <p class="sp-more"><a href="#tools"><%= view.toolCount === 1 ? 'See the tool' : 'Browse all ' + view.toolWords %></a></p>
+            <% } %>
+          </section>
+
+          <% if (view.mcp.length) { %>
+            <section class="sp-section" aria-labelledby="mcpHeading">
+              <h2 id="mcpHeading">Also on MCP</h2>
+              <ul class="sp-list">
+                <% view.mcp.forEach(function(server) { %>
+                  <li><a class="sp-strong" href="<%= server.href %>"><%= server.name %></a><% if (server.text) { %> · <%= server.text %><% } %></li>
+                <% }) %>
+              </ul>
+              <p class="sp-more"><a href="<%= relatedSurfaces.href %>">All <%= relatedSurfaces.total %> listings for <%= relatedSurfaces.domain %></a></p>
+            </section>
+          <% } %>
+
+          <% if (siteRecipes.length) { %>
+            <section class="sp-section" aria-labelledby="recipesHeading">
+              <h2 id="recipesHeading">Recipes using this website</h2>
+              <ul class="sp-list">
+                <% siteRecipes.forEach(function(recipe) { %><li><a class="sp-strong" href="/recipes/<%= recipe.slug %>"><%= recipe.revision.title %></a></li><% }) %>
+              </ul>
+            </section>
+          <% } %>
+        </div>
+
+        <div class="sp-panel<%= openTab === 'tools' ? ' is-active' : '' %>" role="tabpanel" id="tools" aria-labelledby="tab-tools">
+          <%# Old links end in #inspector: that is the opened tool, or the whole list when the link names no tool %>
+          <section class="sp-section ws-tools"<% if (!toolRequested || !selectedTool) { %> id="inspector"<% } %> aria-labelledby="toolsHeading">
+            <h2 class="ws-sr" id="toolsHeading"><%= view.toolWords %></h2>
+            <% if (page.showFilters) { %>
+              <div class="ws-finder" id="toolFinder" hidden>
+                <label class="ws-sr" for="toolSearch">Search tools by name or what they do</label>
+                <input type="search" id="toolSearch" autocomplete="off" placeholder="Search <%= view.toolWords %>" />
+                <div class="ws-kinds" role="group" aria-label="What the tool does">
+                  <button type="button" class="sp-chip" data-kind="" aria-pressed="true">All <span><%= view.toolCount %></span></button>
+                  <% page.kinds.filter((kind) => kind.count).forEach(function(kind) { %>
+                    <button type="button" class="sp-chip" data-kind="<%= kind.key %>" aria-pressed="false"><%= kind.key === 'changes' ? 'Changes' : kind.label %> <span><%= kind.count %></span></button>
+                  <% }) %>
+                </div>
+                <p class="ws-sr" id="toolStatus" role="status"></p>
+              </div>
+            <% } %>
+            <% if (toolRequested && !selectedTool) { %>
+              <div class="ws-notice" id="toolMissing"><h3>Tool not found</h3><p class="sp-help">We have no tool at this link for <%= site.host %>.<%= view.toolCount ? ' Pick one from the list.' : '' %></p></div>
+            <% } %>
+            <div id="toolList" class="ws-list">
+              <div class="ws-notice" id="issueNote" hidden><span></span> <button type="button" class="ws-link" data-clear>Clear</button></div>
+              <div class="ws-notice" id="toolEmpty" hidden><p>No tools match. Try another word or clear the filters.</p><button type="button" class="ws-link" data-clear>Clear filters</button></div>
+              <% if (!view.toolCount) { %><p class="sp-help">No tools listed for this site.</p><% } %>
+              <% page.areas.forEach(function(area) { %>
+                <section class="ws-area"<%= area.more ? ' data-more' : '' %>>
+                  <% if (page.grouped) { %><h3 class="ws-area__name"><span><%= area.name %></span> <span data-count><%= area.tools.length %></span></h3><% } %>
+                  <ul>
+                    <% area.tools.forEach(function(item) { %>
+                      <li class="ws-tool<%= item.selected ? ' is-open' : '' %>"<% if (item.selected && toolRequested) { %> id="inspector"<% } %><%= item.more ? ' data-more' : '' %> data-kind="<%= item.kind %>" data-issues="<%= item.issueKeys %>" data-search="<%= item.search %>">
+                        <a class="ws-tool__link" href="<%= item.href %>#inspector" aria-expanded="<%= item.selected %>">
+                          <span class="ws-tool__name"><code><%= item.name %></code> <span class="ws-kind" data-kind-label="<%= item.kind %>"><%= item.kindLabel %></span></span>
+                          <% if (item.summary) { %><span class="ws-tool__summary"><%= item.summary %></span><% } %>
+                        </a>
+                        <% if (item.selected) { %>
+                          <div class="ws-detail" id="toolDetail">
+                            <p><%= tool.summary || 'The site gives no description.' %></p>
+                            <% if (tool.full) { %><details><summary>Full description</summary><p class="ws-detail__full"><%= tool.full %></p></details><% } %>
+                            <% if (tool.kindNote) { %><p class="sp-help"><%= tool.kindNote %></p><% } %>
+                            <p class="sp-help">
+                              Inputs: <%= tool.inputs.length || (tool.otherInputs ? 'see the raw definition' : 'none listed') %><% if (selectedTool.trust) { %> · Quality <%= selectedTool.trust.overall_score %>/100<% } %><% if (selectedTool.tool_surface === 'webmcp_ui_tools') { %> · UI WebMCP tool<% } else if (selectedTool.tool_surface === 'server_mcp_tools') { %> · Server MCP tool<% } %>
+                            </p>
+                            <% if (tool.inputs.length) { %>
+                              <% if (tool.otherInputs) { %><p class="sp-help">The site describes some inputs as alternatives or by reference. See the raw definition.</p><% } %>
+                              <ul class="ws-inputs">
+                                <% tool.inputs.forEach(function(input) { %>
+                                  <li>
+                                    <code><%= input.name %></code> <span class="sp-help"><%= input.type || 'type not given' %> · <%= input.required ? 'required' : 'optional' %></span>
+                                    <p class="sp-help"><%= input.description || 'No description from the site.' %><% if (input.options.length) { %> Options: <%= input.options.join(', ') %><%= input.moreOptions ? ` and ${input.moreOptions} more` : '' %>.<% } %></p>
+                                  </li>
+                                <% }) %>
+                              </ul>
+                              <details>
+                                <summary>Example input</summary>
+                                <p class="sp-help">Built from the input schema. Replace the placeholder values.</p>
+                                <pre class="sp-code" id="exampleInput" tabindex="0" aria-label="Example input"><code><%= tool.example %></code></pre>
+                                <button type="button" class="ws-link" data-copy="#exampleInput" hidden>Copy example</button>
+                              </details>
+                            <% } %>
+                            <% if (tool.issues.length) { %>
+                              <details>
+                                <summary><%= tool.issues.length === 1 ? '1 thing' : tool.issues.length + ' things' %> to improve</summary>
+                                <ul class="ws-issues"><% tool.issues.forEach(function(issue) { %><li data-severity="<%= issue.severity %>"><%= issue.text %></li><% }) %></ul>
+                              </details>
+                            <% } %>
+                            <details>
+                              <summary>Raw definition</summary>
+                              <p class="sp-help">Implementation: <%= selectedTool.implementation_type %><% if (selectedTool.registration_surface) { %> · Registered on <code><%= selectedTool.registration_surface %></code><% } %><% if (selectedTool.page_url) { %> · Page <code><%= selectedTool.page_url %></code><% } %><% if (selectedTool.source_frame_url) { %> · Frame <code><%= selectedTool.source_frame_url %></code><% } %></p>
+                              <p class="sp-help">Annotations: <code><%= selectedTool.annotations ? JSON.stringify(selectedTool.annotations) : 'none' %></code></p>
+                              <pre class="sp-code" id="rawSchema" tabindex="0" aria-label="Input schema"><code><%= JSON.stringify(selectedTool.input_schema, null, 2) %></code></pre>
+                              <button type="button" class="ws-link" data-copy="#rawSchema" hidden>Copy input schema</button>
+                            </details>
+                            <p class="ws-detail__links">
+                              <% if (tool.pageHref) { %><a data-track="open_website" data-track-from="tool" href="<%= tool.pageHref %>" target="_blank" rel="noopener noreferrer">Open the page it runs on <span aria-hidden="true">↗</span></a><% } %>
+                              <button type="button" class="ws-link" data-copy-link hidden>Copy link</button>
+                            </p>
+                            <p class="sp-help"><%= selectedTool.tool_surface === 'server_mcp_tools' ? 'This tool runs on the site’s MCP server. It can’t be run from this page.' : 'It runs on the website, through an AI agent in your browser. It can’t be run from this page.' %></p>
+                          </div>
+                        <% } %>
+                      </li>
+                    <% }) %>
+                  </ul>
+                  <% if (area.moreTools) { %><button type="button" class="ws-link ws-more" data-show-tools>Show <%= area.moreTools %> more<%= page.grouped ? ' on this page' : '' %></button><% } %>
+                </section>
+              <% }) %>
+              <% if (page.moreAreaTools) { %><button type="button" class="ws-link ws-more" data-show-areas>Show other pages (<%= page.moreAreaTools %> <%= page.moreAreaTools === 1 ? 'tool' : 'tools' %>)</button><% } %>
+            </div>
+          </section>
+        </div>
+
+        <div class="sp-panel" role="tabpanel" id="quality" aria-labelledby="tab-quality">
+          <section class="sp-section" id="trust" aria-labelledby="trustHeading">
+            <% if (!quality) { %>
+              <h2 id="trustHeading">No score yet</h2>
+              <p class="sp-help">We score a site once we have read its tool definitions.</p>
+            <% } else { %>
+              <h2 class="ws-score" id="trustHeading"><strong><%= quality.score %></strong> / 100 · <%= quality.label %></h2>
+              <% if (view.toolCount > 1) { %><p class="sp-help">The score follows the weakest tool in each area, so a few poor ones pull it down.</p><% } %>
+              <% if (quality.reason) { %><p class="sp-help"><%= quality.reason %></p><% } %>
+              <% if (view.toolCount > 1) { %>
+                <svg class="ws-bar" viewBox="0 0 <%= view.toolCount %> 1" preserveAspectRatio="none" aria-hidden="true">
+                  <% let x = 0; quality.tiers.forEach(function(tier) { %><rect data-bar="<%= tier.key %>" x="<%= x %>" y="0" width="<%= tier.count %>" height="1"></rect><% x += tier.count; }) %>
+                </svg>
+                <p class="ws-key"><%= quality.tiers.map((tier) => tier.text).join(' · ') %></p>
+              <% } %>
+              <dl class="sp-facts">
+                <% quality.subscores.forEach(function(row) { %><div><dt><%= row.label %></dt><dd><%= row.value %></dd></div><% }) %>
+              </dl>
+              <% if (page.notChecked.length) { %><p class="sp-help ws-gap">We haven’t yet <%= page.notChecked.join(', or ') %>.</p><% } %>
+            <% } %>
+            <p class="sp-more"><a href="/webmcp/about">How we check sites. A score is not verification.</a></p>
+          </section>
+
+          <% if (quality) { %>
+            <section class="sp-section" aria-labelledby="improveHeading">
+              <h2 id="improveHeading">What the site could improve</h2>
+              <% if (!quality.improvements.length) { %><p class="sp-help"><%= quality.nothing %></p><% } else { %>
+                <ul class="ws-improve">
+                  <% quality.improvements.forEach(function(issue, i) { %>
+                    <li<%= i >= quality.first ? ' data-more' : '' %><% if (issue.severity) { %> data-severity="<%= issue.severity %>"<% } %>>
+                      <b><%= issue.count %></b>
+                      <span><%= issue.label %><% if (issue.source) { %> <a href="<%= issue.source %>" rel="noopener noreferrer" aria-label="Source for: <%= issue.label %>">Source</a><% } %></span>
+                      <% if (issue.key && page.showFilters) { %><button type="button" class="ws-link" data-issue="<%= issue.key %>" data-label="<%= issue.label %>" aria-label="Show tools with: <%= issue.label %>" hidden>Show</button><% } %>
+                    </li>
+                  <% }) %>
+                </ul>
+                <% if (quality.improvements.length > quality.first) { %><button type="button" class="ws-link ws-more" data-show-improvements>Show all <%= quality.improvements.length %></button><% } %>
+              <% } %>
+            </section>
+          <% } %>
+
+          <% if (sc) { %>
+            <section class="sp-section" aria-labelledby="scanHeading">
+              <h2 id="scanHeading">Scan: <%= sc.label || 'Scorecard' %> (<%= sc.readiness || sc.grade %>)</h2>
+              <p class="sp-help"><%= sc.score %>/100<%= sc.blurb ? ` · ${sc.blurb}` : '' %> · scored <%= sc.graded_at || '—' %></p>
+              <% if (sc.findings && sc.findings.length) { %><ul class="ws-issues"><% sc.findings.slice(0, 6).forEach(function(finding) { %><li><%= finding.text %></li><% }) %></ul><% } %>
+            </section>
+          <% } %>
+
+          <% if (view.technical.length || quality) { %>
+            <section class="sp-section" aria-labelledby="technicalHeading">
+              <h2 id="technicalHeading">Technical details</h2>
+              <dl class="sp-facts">
+                <% view.technical.forEach(function(row) { %><div><dt><%= row.label %></dt><dd><%= row.value %></dd><% if (row.note) { %><dd class="sp-facts__note"><%= row.note %></dd><% } %></div><% }) %>
+                <% if (quality) { %><div><dt>Scored</dt><dd><%= [quality.scored, quality.scorer].filter(Boolean).join(' with ') %></dd></div><% } %>
+              </dl>
+            </section>
+          <% } %>
+        </div>
+      </div>
+
+      <aside class="sp-side" aria-label="Facts and links">
+        <dl class="sp-facts">
+          <% view.side.forEach(function(row) { %>
+            <div><dt><%= row.label %></dt><dd><% if (row.href) { %><a href="<%= row.href %>"<% if (row.external) { %> rel="noopener noreferrer"<% } %>><%= row.value %></a><% } else { %><%= row.value %><% } %></dd></div>
+          <% }) %>
+        </dl>
+
+        <section class="sp-yours" aria-labelledby="yoursHeading">
+          <h2 id="yoursHeading">Have a site with tools?</h2>
+          <p><a data-track="add_site_click" href="/webmcp/submit">Add another site</a></p>
+        </section>
+
+        <section aria-labelledby="findHeading">
+          <h2 id="findHeading">Find sites from your AI</h2>
+          <ul class="sp-links">
+            <% discoveryPromo.installs.forEach(function(item) { %>
+              <li><a href="<%= item.url %>" target="_blank" rel="noopener noreferrer"><%= item.label %> <span aria-hidden="true">↗</span></a></li>
+            <% }) %>
+            <li><a data-connect-open href="<%= discoveryPromo.setupUrl %>">Cursor and Claude Code setup</a></li>
+          </ul>
+        </section>
+
+        <p><a class="sp-quiet" href="/recipes/new?site=<%= encodeURIComponent(site.host) %>">Share a recipe using this website</a></p>
+      </aside>
+
+      <div class="sp-related">
+        <% if (related.length) { %>
+          <section aria-labelledby="similarHeading">
+            <h2 id="similarHeading">Similar websites</h2>
+            <ul class="sp-list">
+              <% related.forEach(function(other) { %>
+                <li><a class="sp-strong" href="/webmcp/sites/<%= other.host %>"><%= other.name %></a><p><%= other.tool_count %> <%= other.tool_count === 1 ? 'tool' : 'tools' %></p></li>
+              <% }) %>
+            </ul>
+          </section>
+        <% } %>
+        <section aria-labelledby="guidesHeading">
+          <h2 id="guidesHeading">Related on Influzer</h2>
+          <ul class="sp-links">
+            <li><a href="/insights/what-is-webmcp-agents-navigate-websites">What is WebMCP?</a></li>
+            <li><a href="/insights/get-started-with-mcp-servers">Get started with MCP servers</a></li>
+            <li><a href="/insights/what-is-model-context-protocol">What is MCP?</a></li>
+            <li><a href="/mcp">MCP Server Directory</a></li>
+            <li><a href="/webmcp/resources">WebMCP resources</a></li>
+          </ul>
+        </section>
       </div>
     </main>
+
+    <%- include('partials/newsletter-line', { newsletterSource: 'webmcp-site-line' }) %>
     <%- include('partials/registry-footer') %>
-    <script nonce="<%= cspNonce %>" src="/js/site-auth.js?v=<%= assetVersion %>" defer></script>
-    <script nonce="<%= cspNonce %>" src="/js/webmcp-inspector.js?v=<%= assetVersion %>" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
+    <script nonce="<%= cspNonce %>" src="/js/home-newsletter.js?v=<%= assetVersion %>" defer></script>
+    <script nonce="<%= cspNonce %>" src="/js/mcp-server-page.js?v=<%= assetVersion %>" defer></script>
+    <script nonce="<%= cspNonce %>" src="/js/webmcp-inspector.js?v=<%= assetVersion %>" defer></script>
     <%- include('partials/influzer-webmcp-script') %>
     <%- include('partials/connect-drawer') %>
   </body>
