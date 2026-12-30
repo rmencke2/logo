@@ -15,7 +15,8 @@ const express = require('express');
 const { toolQueries, findToolIndex } = require('../services/webmcp/toolLinks');
 const { buildSitePage, toolKind, areaName, summarize, exampleInput, toolPageHref } = require('../services/webmcp/sitePage');
 const { applyTrust } = require('../services/webmcp/webmcpScorer');
-const { loadCatalog, findSiteByHost, listTools, registerWebmcpRoutes } = require('../services/webmcpDirectoryService');
+const { siteStates } = require('./fixtures/webmcp-site-states');
+const { loadCatalog, findSiteByHost, listTools, registerWebmcpRoutes, sitePageLocals } = require('../services/webmcpDirectoryService');
 
 const queryOf = (href) => Object.fromEntries(new URLSearchParams(href));
 const views = path.join(__dirname, '..', 'views');
@@ -116,6 +117,44 @@ for (const file of [...fs.readdirSync(views).filter((f) => /^webmcp-.*\.ejs$/.te
   assert.equal(source.split('/js/registry.js').length - 1, 1, `${file} loads registry.js once`);
 }
 
+/** Each state of the brief, on an invented site. */
+async function testStates(app) {
+  const render = (state, query) => new Promise((resolve, reject) => {
+    app.render('webmcp-site', { cspNonce: 'n', assetVersion: 'v', connectClients: null, navPath: '/webmcp', ...sitePageLocals(state.site, { ...state, query }) },
+      (err, html) => (err ? reject(err) : resolve(html)));
+  });
+  const states = siteStates();
+  const pages = {};
+  for (const [name, state] of Object.entries(states)) {
+    const html = await render(state);
+    pages[name] = html;
+    assert.equal((html.match(/class="sp-connect"/g) || []).length, 1, `${name}: one solid button`);
+    assert.doesNotMatch(html, />\s*(undefined|null|NaN)\s*</, name);
+    assert.ok(html.includes(`Tools (${state.site.tools.length})`), name);
+  }
+  assert.match(pages['no-score'], /No score yet/);
+  assert.doesNotMatch(pages['no-score'], /What the site could improve/);
+  assert.match(pages['no-tools'], /No tools listed for this site/);
+  assert.doesNotMatch(pages['no-tools'], /id="toolFinder"/);
+  assert.match(pages['one-tool'], />See the tool</);
+  assert.doesNotMatch(pages['one-tool'], /weakest tool/);
+  assert.match(pages['hundreds-of-tools'], /id="toolFinder"/);
+  assert.match(pages['hundreds-of-tools'], /data-show-areas/);
+  assert.doesNotMatch(pages['no-description'], /class="sp-lead"/);
+  assert.match(pages['no-description'], /The site gives no description/);
+  assert.match(pages['not-responding'], /sp-pill--down">Not responding/);
+  assert.doesNotMatch(pages['one-tool'], /Not responding/);
+  assert.match(pages['also-on-mcp'], /Also on MCP[\s\S]*Example MCP[\s\S]*3 tools · Working on 29 Dec 2026/);
+  assert.doesNotMatch(pages['one-tool'], /Also on MCP/);
+
+  // A link to a tool in the part of a long list that starts closed still shows it.
+  const deep = await render(states['hundreds-of-tools'], { tool: 'tool_299' });
+  const row = deep.match(/<li class="ws-tool is-open" id="inspector"[^>]*>/)[0];
+  assert.doesNotMatch(row, /data-more/);
+  const area = deep.slice(0, deep.indexOf(row)).match(/<section class="ws-area"[^>]*>/g).pop();
+  assert.doesNotMatch(area, /data-more/);
+}
+
 async function main() {
   const app = express();
   app.set('view engine', 'ejs');
@@ -128,7 +167,8 @@ async function main() {
     const res = await fetch(`http://127.0.0.1:${server.address().port}${url}`);
     return { status: res.status, html: await res.text() };
   };
-  const activeLinks = (html) => html.match(/<a aria-current="true"/g) || [];
+  const openTools = (html) => html.match(/<li class="ws-tool is-open"/g) || [];
+  const selectedTab = (html) => html.match(/id="tab-(\w+)"[^>]*aria-selected="true"/)[1];
 
   try {
     const host = loadCatalog().sites.find((s) => new Set(s.tools.map((t) => t.name)).size < s.tools.length).host;
@@ -138,22 +178,32 @@ async function main() {
 
     const first = await get(`/webmcp/sites/${host}`);
     assert.equal(first.status, 200);
-    assert.equal(activeLinks(first.html).length, 1);
+    assert.equal(openTools(first.html).length, 1);
+    assert.equal(selectedTab(first.html), 'overview');
     assert.match(first.html, /src="\/js\/webmcp-inspector\.js/);
     assert.ok(first.html.includes(`href="${hrefs[repeat].replace('&', '&amp;')}#inspector"`));
 
     const second = await get(`/webmcp/sites/${host}${hrefs[repeat]}`);
-    assert.equal(activeLinks(second.html).length, 1, 'only the chosen repeat is highlighted');
-    assert.ok(second.html.includes(`<a aria-current="true" href="${hrefs[repeat].replace('&', '&amp;')}#inspector"`));
+    assert.equal(openTools(second.html).length, 1, 'only the chosen repeat is open');
+    assert.ok(second.html.includes(`href="${hrefs[repeat].replace('&', '&amp;')}#inspector" aria-expanded="true"`));
+    assert.equal(selectedTab(second.html), 'tools', 'an old tool link opens the Tools tab');
+    for (const page of [first, second]) assert.equal(page.html.split('id="inspector"').length - 1, 1);
+    assert.match(second.html, /<li class="ws-tool is-open" id="inspector"/, 'the browser jumps to the opened tool');
 
     const missing = await get(`/webmcp/sites/${host}?tool=no-such-tool-here`);
     assert.equal(missing.status, 200);
     assert.match(missing.html, /Tool not found/);
-    assert.equal(activeLinks(missing.html).length, 0);
+    assert.equal(openTools(missing.html).length, 0);
+    assert.equal(selectedTab(missing.html), 'tools');
 
-    // Phones show the list first, and the tool once one is chosen.
-    assert.match(first.html, /data-view="list"/);
-    assert.match(second.html, /data-view="tool"/);
+    // All tools and all three tabs are in the server's HTML, and the head keeps its texts.
+    assert.equal((first.html.match(/class="ws-tool[ "]/g) || []).length, site.tools.length);
+    for (const id of ['overview', 'tools', 'quality']) assert.match(first.html, new RegExp(`role="tabpanel" id="${id}"`));
+    assert.ok(first.html.includes(`<link rel="canonical" href="https://www.influzer.ai/webmcp/sites/${host}" />`));
+    assert.match(first.html, /WebMCP Tools, Schemas &amp; Agent Capabilities \| Influzer\.ai<\/title>/);
+    assert.match(first.html, /<meta name="description" content="Inspect the WebMCP tools exposed by /);
+
+    await testStates(app);
 
     // Search results link to the same tool the site page opens, and API rows gain no fields.
     const search = await get(`/webmcp/tools?site=${host}&limit=100&page=${Math.floor(repeat / 100) + 1}`);

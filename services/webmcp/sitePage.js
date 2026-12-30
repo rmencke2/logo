@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * What /webmcp/sites/:host shows, worked out from one catalog record: tools
+ * The tools of /webmcp/sites/:host, worked out from one catalog record: tools
  * grouped by the page they run on, plain-language findings, and an example input.
  * Tool text comes from other sites. Nothing here marks it safe; the view escapes it.
  */
@@ -42,6 +42,11 @@ const NOT_CHECKED = {
   UI_NOT_CAPTURED: 'compared the tools with the site’s own buttons and forms',
   ORIGIN_NOT_CAPTURED: 'checked which scripts add the tools',
 };
+
+/** A long list starts with this many tools of each page it shows. The rest is one click away. */
+const FIRST_TOOLS = 5;
+/** Shorter lists are shown whole, without search. */
+const SHORT_LIST = 8;
 
 const SEVERITY_RANK = { critical: 0, warning: 1, info: 2 };
 
@@ -216,6 +221,20 @@ function describeTool(tool, site, area) {
   };
 }
 
+/** Marks what a long list leaves out at first. Never the open tool, and never a rest of one. */
+function markMore(areas) {
+  let shown = 0;
+  for (const area of areas) {
+    const open = area.tools.some((tool) => tool.selected);
+    area.more = shown >= FIRST_TOOLS && !open;
+    if (!area.more) shown += Math.min(area.tools.length, FIRST_TOOLS);
+    if (area.tools.length > FIRST_TOOLS + 1) {
+      area.tools.forEach((tool, i) => { tool.more = i >= FIRST_TOOLS && !tool.selected; });
+    }
+    area.moreTools = area.tools.filter((tool) => tool.more).length;
+  }
+}
+
 function buildSitePage(site, selectedIndex) {
   const tools = site.tools || [];
   const links = toolQueries(tools);
@@ -243,12 +262,15 @@ function buildSitePage(site, selectedIndex) {
     });
   });
 
+  if (tools.length > SHORT_LIST) markMore([...areas.values()]);
+
   const selected = tools[selectedIndex];
   const siteFindings = ((site.trust && site.trust.findings) || []).filter((f) => !f.tool_name);
   return {
     areas: [...areas.values()],
     grouped: areas.size > 1,
-    showFilters: tools.length > 8,
+    moreAreaTools: [...areas.values()].filter((area) => area.more).reduce((sum, area) => sum + area.tools.length, 0),
+    showFilters: tools.length > SHORT_LIST,
     kinds: Object.keys(KINDS).map((key) => ({ key, label: KINDS[key], count: kindCounts[key] })),
     tiers: ['strong', 'good', 'needs-review', 'flagged']
       .filter((key) => tierCounts[key])

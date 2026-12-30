@@ -1,0 +1,94 @@
+/* The page of one WebMCP site. The layout, tabs and side column come from mcp-server-page.css. */
+
+.ws-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.webmcp-site-page [hidden] { display: none !important; }
+.sp .ws-host { color: var(--sp-muted); }
+.sp input:focus-visible { outline: 3px solid var(--sp-link); outline-offset: 2px; }
+
+/* ---- Status ---- */
+.sp-pill[data-tier='strong'], .sp-pill[data-tier='good'] { background: #dcf5e4; color: #14532d; }
+.sp-pill[data-tier='needs-review'] { background: #fdeed8; color: #7c4303; }
+.sp-pill[data-tier='flagged'] { background: #ffe4e6; color: #881337; }
+.dark .sp-pill[data-tier='strong'], .dark .sp-pill[data-tier='good'] { background: #14361f; color: #a7e8bd; }
+.dark .sp-pill[data-tier='needs-review'] { background: #40280c; color: #fbcf94; }
+.dark .sp-pill[data-tier='flagged'] { background: #47141f; color: #fecdd3; }
+.ws-warning { color: #7c4303; font-weight: 600; }
+.dark .ws-warning { color: #fbcf94; }
+
+/* ---- Overview ---- */
+.sp-side .sp-quiet { display: inline-block; margin-top: 14px; }
+.ws-steps { margin: 0 0 10px; padding: 0; list-style: none; counter-reset: step; }
+.ws-steps li { display: flex; gap: 14px; padding: 8px 0; counter-increment: step; }
+.ws-steps li::before { content: counter(step); flex: 0 0 10px; color: var(--sp-link); font-weight: 700; }
+.sp .ws-actions dt { color: var(--sp-text); }
+.sp .ws-actions > div { font-size: 15px; }
+
+/* ---- Search and filters ---- */
+.ws-finder input { box-sizing: border-box; width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid #8b8d94; border-radius: 8px; background: var(--sp-card); color: var(--sp-text); font: 16px var(--hp-font); }
+.ws-finder input::placeholder { color: var(--sp-muted); opacity: 1; }
+.ws-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sp-chip[aria-pressed='true'] { background: var(--sp-text); border-color: var(--sp-text); color: var(--sp-page); }
+.sp .ws-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 16px; padding: 10px 16px; border: 1px solid var(--sp-line); border-radius: 8px; background: var(--sp-card); }
+.sp .ws-notice h3 { margin: 0; flex-basis: 100%; }
+.ws-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--sp-link); font: 600 15px var(--hp-font); text-align: left; cursor: pointer; }
+.ws-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* These buttons need the script */
+html:not(.sp-js) .ws-more { display: none; }
+
+/* ---- Tools ---- */
+.ws-list ul, .ws-improve { margin: 0; padding: 0; list-style: none; }
+.sp .ws-area__name { display: flex; justify-content: space-between; gap: 16px; margin: 30px 0 6px; font-size: 16px; }
+.ws-area__name [data-count] { color: var(--sp-muted); }
+.sp-js .ws-list:not(.is-filtering) [data-more],
+.sp-js .ws-improve [data-more],
+.ws-list.is-filtering .ws-more { display: none; }
+.ws-tool { border-bottom: 1px solid var(--sp-line); scroll-margin-top: 110px; }
+.registry-page .sp a.ws-tool__link { display: block; padding: 13px 0; color: var(--sp-text); font-weight: 400; }
+.registry-page .sp a.ws-tool__link:hover { color: var(--sp-text); text-decoration: none; }
+.ws-tool__link:hover code { text-decoration: underline; text-underline-offset: 3px; }
+.ws-tool__name { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ws-tool__name code { min-width: 0; font: 13.5px/1.6 var(--hp-mono); }
+.ws-tool__summary { display: block; color: var(--sp-muted); font-size: 14.5px; }
+.ws-kind { flex: none; padding: 1px 8px; border-radius: 6px; background: #eceae3; color: #3c3f47; font-size: 13px; font-weight: 600; }
+.ws-kind[data-kind-label='changes'] { background: #fdeed8; color: #7c4303; }
+.ws-kind[data-kind-label='sensitive'] { background: #ffe4e6; color: #881337; }
+.dark .ws-kind { background: #2c313b; color: #d5d8de; }
+.dark .ws-kind[data-kind-label='changes'] { background: #40280c; color: #fbcf94; }
+.dark .ws-kind[data-kind-label='sensitive'] { background: #47141f; color: #fecdd3; }
+.ws-tool.is-open { margin: 6px 0; padding: 4px 18px 14px; border: 1px solid var(--sp-text); border-radius: 14px; background: var(--sp-card); }
+.ws-tool.is-open .ws-tool__summary { display: none; }
+.registry-page .sp .is-open a.ws-tool__link { padding-bottom: 4px; }
+.ws-tool[aria-busy='true'] { opacity: 0.6; }
+.sp .ws-detail > * { margin: 0 0 4px; }
+.ws-detail__full { white-space: pre-line; }
+.ws-detail summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--sp-link); font-weight: 600; cursor: pointer; }
+.sp .ws-detail__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
+.ws-detail__links a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.ws-detail code { font-family: var(--hp-mono); font-size: 13px; }
+.ws-inputs li { padding: 10px 0; border-top: 1px solid var(--sp-line); }
+.ws-issues { margin: 0; padding-left: 20px; color: var(--sp-muted); }
+
+/* ---- Quality ---- */
+.sp .ws-score { color: var(--sp-muted); font-size: 18px; font-weight: 600; }
+.ws-score strong { color: var(--sp-text); font-size: 42px; line-height: 1; letter-spacing: -0.02em; }
+.ws-bar { display: block; width: 100%; height: 10px; margin: 16px 0 6px; border-radius: 5px; }
+.sp .ws-key { margin-bottom: 12px; color: var(--sp-muted); font-size: 13.5px; }
+.ws-bar [data-bar='strong'] { fill: #0f5f59; }
+.ws-bar [data-bar='good'] { fill: #5fb3aa; }
+.ws-bar [data-bar='needs-review'] { fill: #d97706; }
+.ws-bar [data-bar='flagged'] { fill: #be123c; }
+.dark .ws-bar [data-bar='strong'] { fill: #5eead4; }
+.dark .ws-bar [data-bar='good'] { fill: #2a8a80; }
+.sp .ws-gap { margin-top: 10px; }
+.ws-improve li { display: flex; align-items: center; gap: 18px; min-height: 58px; border-bottom: 1px solid var(--sp-line); }
+.ws-improve b { flex: 0 0 34px; }
+.ws-improve span { flex: 1; min-width: 0; }
+.ws-improve li[data-severity='critical'] span { color: #9f1239; font-weight: 600; }
+.dark .ws-improve li[data-severity='critical'] span { color: #fda4af; }
+
+.sp-related section + section { margin-top: 40px; }
+
+@media (max-width: 560px) {
+  .ws-tool.is-open { padding: 4px 14px 12px; }
+  .ws-kind { font-size: 12.5px; }
+}
