@@ -916,3 +916,20 @@ tasks:
     blockers: []
     notes: >
       All commands of verify-native.sh passed except test-submit-flow-pages.js, which needs to start Chrome and could not in the sandbox. Widths, contrast and clicks were checked in the app's browser on 30 Dec 2026. Rollback: revert the commit.
+
+  - id: SPONSOR-SPOT
+    title: WebMCP page, part 3 - sponsor box, broader form and owner approval
+    depends_on: [WEBMCP-SITE-LAYOUT]
+    owner: lead
+    status: review
+    acceptance:
+      - The two $249 slots also show in a labelled box on WebMCP and MCP server pages, with rel="sponsored noopener"
+      - Nothing is shown before the owner approves it on /admin/sponsors
+      - No ranking, score, verification or tool answer changes
+    evidence:
+      - scripts/test-sponsor-spot.js
+    blockers:
+      - The owner has to accept the new Sponsored Placement Terms (version 2026-12-30) before release
+    notes: >
+      Decision: docs/decisions/0025-sponsor-approval.md. No payment setting, price or webhook changed. Rollback: revert the commit; the requests file stays readable.
+

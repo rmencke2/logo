@@ -26,10 +26,11 @@
     <main class="setup-shell" id="main">
       <a class="setup-back" href="/mcp/scoreboard">← Handshake scoreboard</a>
       <p class="setup-eyebrow">Sponsored placement · not a SAFE badge</p>
-      <h1 class="setup-title">Promote an MCP server</h1>
+      <h1 class="setup-title">Promote your site, product or service</h1>
       <p class="setup-lead">
         Two labeled slots, <b>$<%= offer.product.price_usd %></b> / month each.
-        You sit at the top of the homepage, the directory, and the handshake scoreboard.
+        You sit at the top of the homepage, the directories, and the handshake scoreboard, and in a small box on every listing page.
+        We check each ad before it is shown.
         Sold out that is <b>$<%= offer.monthly_if_sold_out_usd %></b> / month — enough to run the directory.
         You buy traffic and a Sponsored label. You do not buy <code>live_ok</code>.
       </p>
@@ -40,10 +41,10 @@
       </p>
 
       <% if (paid) { %>
-        <p class="promote-flash promote-flash--ok">Payment received. We place the labeled cards on the next cycle (subject to the <a href="/mcp/promote/terms">Sponsored Placement Terms</a>) and email <code>hello@influzer.ai</code> confirmation.</p>
+        <p class="promote-flash promote-flash--ok">Payment received. We now check your ad by the <a href="/mcp/promote/terms">Sponsored Placement Terms</a>, and it is shown once we approve it. If we refuse it, you get a full refund. Questions: <code>hello@influzer.ai</code>.</p>
       <% } %>
       <% if (canceled) { %>
-        <p class="promote-flash">Checkout canceled. The slot is still open if you want it.</p>
+        <p class="promote-flash">Checkout canceled. You have not paid anything.</p>
       <% } %>
 
       <% const kit = typeof mediaKit !== 'undefined' && mediaKit ? mediaKit : (offer.media_kit || null); %>
@@ -218,37 +219,43 @@
         </section>
 
         <form class="promote-form" id="promoteForm" <%= offer.sold_out ? 'hidden' : '' %>>
-          <label>
-            Work email
-            <input type="email" name="email" required autocomplete="email" />
-          </label>
+          <% const preset = typeof presetServer !== 'undefined' && presetServer ? presetServer : null; %>
           <label>
             Company
-            <input type="text" name="company" maxlength="120" />
+            <input type="text" name="company" required maxlength="<%= limits.company %>" autocomplete="organization" />
           </label>
           <label>
-            Influzer slug (optional)
-            <input type="text" name="slug" placeholder="asana" autocomplete="off" value="<%= typeof presetSlug !== 'undefined' && presetSlug ? presetSlug : '' %>" />
+            Work email
+            <input type="email" name="email" required maxlength="254" autocomplete="email" />
           </label>
           <label>
-            HTTPS MCP URL (if no slug)
-            <input type="url" name="url" placeholder="https://mcp.example.com/mcp" />
+            Name to show in the ad
+            <input type="text" name="name" required maxlength="<%= limits.name %>" value="<%= preset ? preset.name.slice(0, limits.name) : '' %>" />
           </label>
           <label>
-            Note
-            <textarea name="note" rows="3" maxlength="500" placeholder="Dates, listing to pin, invoice needs"></textarea>
+            One line about it (up to <%= limits.line %> characters)
+            <input type="text" name="line" required maxlength="<%= limits.line %>" />
+          </label>
+          <label>
+            Link (https)
+            <input type="url" name="link" required maxlength="500" placeholder="https://example.com" pattern="https://.*" title="A link that starts with https://" value="<%= preset ? 'https://www.influzer.ai/mcp/' + preset.slug : '' %>" />
+          </label>
+          <% if (preset) { %><input type="hidden" name="slug" value="<%= preset.slug %>" /><% } %>
+          <label>
+            Note (optional)
+            <textarea name="note" rows="3" maxlength="<%= limits.note %>" placeholder="Dates, invoice needs"></textarea>
           </label>
           <label class="promote-accept">
             <input type="checkbox" name="accept_terms" value="1" required />
             <span>
               I agree to the
               <a href="<%= offer.terms_path || '/mcp/promote/terms' %>" target="_blank" rel="noopener noreferrer">Sponsored Placement Terms</a>
-              (no porn, gambling, scams, malware, hate, or illegal ads; Influzer may remove violating ads and keep fees already paid).
+              (no porn, gambling, scams, malware, hate, or illegal ads; Influzer checks the ad before it is shown, and may remove violating ads and keep fees already paid).
             </span>
           </label>
           <input type="text" name="website" class="promote-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button type="submit" class="probe-form__submit" id="promoteSubmit">Subscribe $<%= offer.product.price_usd %>/month · labeled top placement</button>
-          <p class="setup-note" id="promoteStatus">Stripe Checkout when configured. Otherwise we invoice <%= offer.contact %>.</p>
+          <p class="setup-note" id="promoteStatus">You pay on Stripe first. We show the ad once we have checked it, and refund you in full if we refuse it.</p>
         </form>
       </div>
     </main>

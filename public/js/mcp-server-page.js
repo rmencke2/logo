@@ -23,12 +23,31 @@
     const el = event.target.closest('[data-track]');
     if (!el) return;
     const from = el.closest('[data-track-from]');
-    send(el.getAttribute('data-track'), el.closest('[data-listing]'), { from: from ? from.getAttribute('data-track-from') : '' });
+    const ad = el.closest('[data-sponsor]');
+    send(el.getAttribute('data-track'), el.closest('[data-listing]'), {
+      from: from ? from.getAttribute('data-track-from') : '',
+      ...(ad && { sponsor: ad.getAttribute('data-sponsor') }),
+    });
   }
   // What is not one click, such as a search. Sent by the scripts of the page.
   document.addEventListener('listing-track', (event) => send(event.detail.name, document.querySelector('[data-listing]'), event.detail.data));
   document.addEventListener('click', track);
   document.addEventListener('auxclick', track);
+
+  // One view when at least half of the ad has been on the screen for a second
+  const ad = document.querySelector('[data-sponsor]');
+  if (ad && 'IntersectionObserver' in window) {
+    let timer = null;
+    const watcher = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (!entry.isIntersecting) return;
+      timer = setTimeout(() => {
+        watcher.disconnect();
+        send('sponsor_view', ad.closest('[data-listing]'), { sponsor: ad.getAttribute('data-sponsor') });
+      }, 1000);
+    }, { threshold: 0.5 });
+    watcher.observe(ad);
+  }
 
   function flashCopied(btn) {
     const original = btn.getAttribute('data-label') || btn.textContent;
