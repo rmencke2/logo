@@ -938,7 +938,8 @@ tasks:
     notes: >
       The PM2 log shows four memory restarts on 30 Dec 2026 (09:24, 09:26 and twice at 10:37 UTC) at 846 to 870 MB, with
       a limit of 800 MB. Local copies showed no leak; they did not reproduce the restart itself. After the deploy, look at
-      the PM2 log for "max-memory-restart" again. Not looked at: the watchdog restart of 29 Dec 2026, 08:02 UTC.
+      the PM2 log for "max-memory-restart" again,
+      and at free -m: the nightly job skips itself when less than 600 MB is available. Independently reviewed. Not looked at: the watchdog restart of 29 Dec 2026, 08:02 UTC.
       Rollback: revert the commit, or set PM2_MAX_MEMORY.
 
   - id: SERVER-PAGE-LAYOUT

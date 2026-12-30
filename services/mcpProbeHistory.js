@@ -99,7 +99,7 @@ function flushProbeSamples() {
 
 /**
  * For the running site. An append reads and rewrites the whole file, and the next page view parses it again, so samples
- * are saved together, at most once per waitMs. A forced restart loses the ones still waiting.
+ * are saved together, at most once per waitMs. A stop or restart by PM2 loses the ones still waiting.
  */
 function queueProbeSamples(samples, { waitMs = 60 * 1000 } = {}) {
   const incoming = (Array.isArray(samples) ? samples : []).map(normalizeSample).filter(Boolean);

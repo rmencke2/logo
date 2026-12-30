@@ -351,6 +351,7 @@ async function main() {
   assert.equal(seeded.statusCode, 200);
   assert.match(String(seeded.body), /working · /);
 
+  require('../services/mcpProbeHistory').flushProbeSamples(); // now, or it writes the file again after the cleanup
   console.log('mcp handshake badge tests passed');
 }
 

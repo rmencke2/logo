@@ -26,7 +26,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Memory restarts
 
-30 Dec 2026: the live app restarted four times because it passed its limit of 800 MB while many pages were opened. On `fix/memory-restarts` (`MEMORY-RESTARTS`) the limit is 1100 MB, and probe samples are saved at most once a minute instead of on every page view. Not merged or deployed.
+30 Dec 2026: the live app restarted four times because it passed its limit of 800 MB while many pages were opened. On `fix/memory-restarts` (`MEMORY-RESTARTS`) the limit is 1000 MB, and probe samples are saved at most once a minute instead of on every page view. Not merged or deployed.
 
 ## Current branch
 
