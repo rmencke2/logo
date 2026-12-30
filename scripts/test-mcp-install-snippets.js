@@ -94,6 +94,14 @@ function main() {
   assert.equal(live.slug, 'influzer-mcp-discovery');
   assert.equal(live.has_remote, true);
 
+  // A shell reads ? and & in an address without quotes as its own signs
+  const command = (url) => {
+    const { clients } = buildInstallSnippets({ slug: 'a', name: 'A', transport: 'http', mcp_endpoint: url });
+    return Object.values(clients).map((client) => client.code || '').find((code) => code.startsWith('claude mcp add'));
+  };
+  assert.match(command('https://a.test/mcp?profile=team&x=1'), /\n  'https:\/\/a\.test\/mcp\?profile=team&x=1'$/);
+  assert.match(command('https://a.test/mcp'), /\n  https:\/\/a\.test\/mcp$/);
+
   console.log('mcp install snippets tests passed');
 }
 

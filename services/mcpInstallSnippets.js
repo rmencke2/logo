@@ -160,8 +160,13 @@ function acpStdioJson(key, stdio) {
   );
 }
 
+/** A shell reads ?, & and * in an address as its own signs, so such an address goes in quotes. */
+function shellUrl(url) {
+  return /^[\w:/.@%+=,~-]+$/.test(url) ? url : `'${String(url).replace(/'/g, '%27')}'`;
+}
+
 function claudeCodeHttp(key, url) {
-  return `claude mcp add --transport http ${key} \\\n  ${url}`;
+  return `claude mcp add --transport http ${key} \\\n  ${shellUrl(url)}`;
 }
 
 function markdownBlock(title, lang, code) {
