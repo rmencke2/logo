@@ -332,17 +332,17 @@ async function testPage() {
   const ejs = require('ejs');
   const render = (more) => ejs.renderFile(path.join(__dirname, '../views/mcp-server.ejs'), {
     server: listing, installSnippets: buildInstallSnippets(listing), view: buildServerPageView({ server: listing, installSnippets: buildInstallSnippets(listing) }),
-    trust: null, sponsored: false, showPromoteCta: false, promoteOffer: null, relatedServers: [], serverRecipes: [], discoveryPromo: null, codeMode: null,
+    trust: null, sponsored: false, sponsorBox: null, relatedServers: [], serverRecipes: [], discoveryPromo: null, codeMode: null,
     relatedSurfaces: null, assetVersion: '1', cspNonce: 'n', navPath: '/mcp/x', ...more,
   });
   assert.match(await render({ sponsored: true }), />Sponsored<\/span>/);
   assert.doesNotMatch(signIn, />Sponsored<\/span>/);
   const recipe = { slug: 'r', revision: { title: 'A <b>recipe</b>', use_case: 'Research' }, author: null };
   assert.match(await render({ serverRecipes: [recipe] }), /Recipes using this server[^]*A &lt;b&gt;recipe/);
-  assert.match(await render({ showPromoteCta: true, promoteOffer: { sold_out: true, product: { price_usd: 1 } } }), /Join the sponsor waitlist/);
+  assert.doesNotMatch(await render({}), /data-sponsor/);
 
   // What we count: each action once per control, with the listing and the place
-  const counted = await render({ showPromoteCta: true, promoteOffer: { product: { price_usd: 249 } } });
+  const counted = await render({ sponsorBox: { open: true, price_usd: 249 } });
   for (const event of ['connect_open', 'connect_copy', 'badge_copy', 'claim_click', 'promote_click', 'github_click', 'docs_click']) assert.match(counted, new RegExp(`data-track="${event}"`), event);
   assert.match(signIn, /<main[^>]*data-listing="reactive-resume"/);
   for (const [button] of signIn.matchAll(/<button[^>]*data-copy-install[^>]*>/g)) assert.match(button, /data-track="(connect|badge)_copy"/, button);

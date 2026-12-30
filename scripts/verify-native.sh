@@ -32,6 +32,9 @@ node scripts/test-mcp-source-fallback.js
 echo "== mcp server page =="
 node scripts/test-mcp-server-page.js
 
+echo "== header section =="
+node scripts/test-header-section.js
+
 echo "== mcp pricing =="
 node scripts/test-mcp-pricing.js
 
@@ -147,6 +150,10 @@ node scripts/test-webmcp-api-generations.js
 echo "== webmcp chatgpt plugin category =="
 node scripts/test-webmcp-mcp-apps.js
 
+echo "== sponsor spot =="
+node scripts/test-sponsor-spot.js
+echo "== webmcp website claims =="
+node scripts/test-webmcp-claims.js
 echo "== webmcp tool inspector =="
 node scripts/test-webmcp-inspector.js
 

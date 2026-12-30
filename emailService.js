@@ -1340,6 +1340,51 @@ async function sendMcpClaimEmail(claim) {
   });
 }
 
+/** To the owner only. The sponsor's words go in as plain text. */
+async function sendSponsorRequestEmail(request) {
+  if (!isEmailConfigured()) return { success: false, reason: 'email_not_configured' };
+  ensureMcpEmailTransportReady();
+  const lines = [
+    `Company: ${request.company || '(not given)'}`,
+    `Email: ${request.email}`,
+    `Name to show: ${request.name}`,
+    `Line: ${request.blurb}`,
+    `Link: ${request.href}`,
+    `Note: ${request.note || '(none)'}`,
+    '',
+    'They may not have paid yet. The page below shows it. Nothing is shown on the site before you approve it:',
+    'https://www.influzer.ai/admin/sponsors',
+  ];
+  return deliverEmail({
+    from: getFromAddress(),
+    to: process.env.MCP_SUBMISSION_EMAIL || 'mencke@gmail.com',
+    replyTo: request.email,
+    subject: `[Sponsor] ${request.name}`,
+    text: lines.join('\n'),
+    html: `<pre style="font-family:Arial,sans-serif;white-space:pre-wrap;">${escapeHtml(lines.join('\n'))}</pre>`,
+  });
+}
+
+/** To the owner of Influzer: somebody claimed a website, or changed its text, which is live at once. */
+async function sendSiteOwnerEmail({ kind, host, email, text }) {
+  if (!isEmailConfigured()) return { success: false, reason: 'email_not_configured' };
+  ensureMcpEmailTransportReady();
+  const lines = [
+    `Listing: https://www.influzer.ai/webmcp/sites/${host}`,
+    `Account: ${email}`,
+    text,
+    '',
+    'It is live. To take it back: https://www.influzer.ai/admin/claimed-sites',
+  ];
+  return deliverEmail({
+    from: getFromAddress(),
+    to: process.env.MCP_SUBMISSION_EMAIL || 'mencke@gmail.com',
+    subject: kind === 'claimed' ? `[WebMCP] ${host} was claimed` : `[WebMCP] New description for ${host}`,
+    text: lines.join('\n'),
+    html: `<pre style="font-family:Arial,sans-serif;white-space:pre-wrap;">${escapeHtml(lines.join('\n'))}</pre>`,
+  });
+}
+
 function formatAlertTime(value) {
   const at = new Date(value);
   return Number.isNaN(at.getTime()) ? 'unknown time' : `${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
@@ -1408,6 +1453,8 @@ module.exports = {
   sendSubmitDraftEmail,
   sendMcpApprovalEmail,
   sendMcpClaimEmail,
+  sendSponsorRequestEmail,
+  sendSiteOwnerEmail,
   buildMcpApprovalEmailContent,
   sendBlogNewsletterEmail,
   sendWebmcpScanReportEmail,

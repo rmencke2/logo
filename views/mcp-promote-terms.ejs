@@ -24,7 +24,7 @@
     <%- include('partials/home-header') %>
 
     <main class="setup-shell" id="main">
-      <a class="setup-back" href="/mcp/promote">← Promote an MCP server</a>
+      <a class="setup-back" href="/mcp/promote">← Promote your site, product or service</a>
       <p class="setup-eyebrow">Advertising rules · version <%= terms.version %></p>
       <h1 class="setup-title"><%= terms.title %></h1>
       <p class="setup-lead">
@@ -38,8 +38,13 @@
         <h2>1. What you are buying</h2>
         <p>
           A labeled advertising placement — not a ranking, not a SAFE badge, and not a handshake result.
-          Influzer may refuse any creative or listing that is unclear, misleading, or off-topic for an MCP developer directory.
+          Influzer may refuse any ad that is unclear, misleading, or of no use to people who build with or use AI.
         </p>
+        <ul>
+          <% terms.where.forEach(function(item) { %>
+            <li><%= item %></li>
+          <% }); %>
+        </ul>
       </section>
 
       <section class="promote-terms-block">
@@ -65,29 +70,38 @@
       </section>
 
       <section class="promote-terms-block">
-        <h2>4. Removal, cancellation, and fees</h2>
+        <h2>4. Payment and approval</h2>
+        <ul>
+          <% terms.approval.forEach(function(item) { %>
+            <li><%= item %></li>
+          <% }); %>
+        </ul>
+      </section>
+
+      <section class="promote-terms-block">
+        <h2>5. Removal, cancellation, and fees</h2>
         <ul>
           <% terms.removal_rights.forEach(function(item) { %>
             <li><%= item %></li>
           <% }); %>
         </ul>
         <p>
-          Practically: if the ad is porn, gambling, a scam, malware, hate, illegal, or otherwise banned,
+          Practically: if a live ad is porn, gambling, a scam, malware, hate, illegal, or otherwise banned,
           we can take it down immediately, cancel the subscription, and <b>keep money already paid</b> for that period.
         </p>
       </section>
 
       <section class="promote-terms-block">
-        <h2>5. Your warranties</h2>
+        <h2>6. Your warranties</h2>
         <p>
-          You confirm you have the right to advertise the listing, that the MCP URL and copy are accurate,
+          You confirm you have the right to advertise what the ad is for, that the link and text are accurate,
           and that the placement will not violate these terms for the whole subscription period.
-          If the listing changes into a prohibited category after purchase, tell us or we may still remove it under §4.
+          If it changes into a prohibited category after purchase, tell us or we may still remove it under §5.
         </p>
       </section>
 
       <section class="promote-terms-block">
-        <h2>6. Contact</h2>
+        <h2>7. Contact</h2>
         <p>
           Questions or appeals:
           <a href="mailto:<%= terms.contact %>?subject=Sponsored%20placement%20terms"><%= terms.contact %></a>.

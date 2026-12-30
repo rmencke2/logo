@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claim <%= site.host %> | Influzer.ai</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <%- include('partials/favicon-links') %>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/mcp-server-page.css?v=<%= assetVersion %>" />
+    <link rel="stylesheet" href="/css/webmcp-site-page.css?v=<%= assetVersion %>" />
+  </head>
+  <body class="registry-page server-page webmcp-site-page">
+    <%- include('partials/home-header') %>
+    <%
+      const mine = claim && claim.status === 'approved';
+      const base = '/webmcp/claim/' + encodeURIComponent(site.host);
+      const listing = '/webmcp/sites/' + encodeURIComponent(site.host);
+      const outcomes = {
+        running: 'The scan is running. Load this page again in a few minutes.',
+        updated: 'The last scan updated your listing.',
+        no_tools: 'The last scan found no tools, so your listing did not change.',
+        failed: 'The last scan did not finish, so your listing did not change.',
+        too_large: 'Your site has more tools than we can list, so your listing did not change.',
+        other_host: 'Your site sent the scan to another domain, so your listing did not change.',
+      };
+    %>
+    <main class="sp ws-claim" id="main">
+      <nav class="sp-crumb" aria-label="Breadcrumb"><a href="/webmcp">WebMCP</a> / <a href="<%= listing %>"><%= site.host %></a></nav>
+      <h1><%= mine ? 'Your listing' : 'Claim this listing' %></h1>
+      <p class="ws-host"><%= site.host %></p>
+      <div role="status"><% if (message) { %><p class="ws-notice"><%= message %></p><% } %></div>
+      <% if (error) { %><p class="ws-notice ws-notice--bad" role="alert"><%= error %></p><% } %>
+
+      <% if (mine) { %>
+        <section class="sp-section" aria-labelledby="textHeading">
+          <h2 id="textHeading">Description</h2>
+          <form method="post" action="<%= base %>/description">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <label for="description">What visitors can do on your site, in up to <%= maxDescription %> characters</label>
+            <textarea id="description" name="description" rows="4" maxlength="<%= maxDescription %>" aria-describedby="descriptionHelp"><%= description %></textarea>
+            <p class="sp-help" id="descriptionHelp">It goes live at once. Leave it empty to show our own text: “<%= site.listed_description || 'none' %>”</p>
+            <button type="submit" class="sp-connect">Save</button>
+          </form>
+        </section>
+        <section class="sp-section" aria-labelledby="scanHeading">
+          <h2 id="scanHeading">New scan</h2>
+          <p>We open your site and read its tools. Your score can go up or down. If we find every listed tool, the listing says “Verified by Influzer”.</p>
+          <% if (scan.outcome) { %>
+            <p><%= outcomes[scan.outcome] %><% if (scan.outcome === 'updated') { %> We found <%= scan.tools %> <%= scan.tools === 1 ? 'tool' : 'tools' %>.<% if (scan.kept) { %> <%= scan.kept %> listed <%= scan.kept === 1 ? 'tool was' : 'tools were' %> on pages we could not check, and stayed.<% } } %></p>
+          <% } %>
+          <% if (wait) { %>
+            <p class="sp-help">You can ask for the next scan after <%= nextScan %>.</p>
+          <% } else { %>
+            <form method="post" action="<%= base %>/scan"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" class="sp-button">Ask for a new scan</button></form>
+          <% } %>
+        </section>
+        <p class="sp-more"><a href="<%= listing %>">See your listing</a></p>
+      <% } else if (taken) { %>
+        <p>This listing already has an owner. If that is a mistake, email <a href="mailto:hello@influzer.ai">hello@influzer.ai</a>.</p>
+      <% } else if (!verified) { %>
+        <p>Verify the email address of your account (<%= email %>) first. Then come back to this page.</p>
+      <% } else if (!claim) { %>
+        <p>It is free. Show us that you control <%= site.host %>, and you can edit its description and ask for a new scan. Claiming does not change the score.</p>
+        <form method="post" action="<%= base %>/start"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" class="sp-connect">Start</button></form>
+      <% } else { %>
+        <p>Put this line in <strong>one</strong> of the two places below. Then check.</p>
+        <pre class="sp-code" tabindex="0" aria-label="Line to publish"><code><%= places.line %></code></pre>
+        <section class="sp-section" aria-labelledby="fileHeading">
+          <h2 id="fileHeading">A file on your site</h2>
+          <p>A text file with the line, at <%= places.files.length > 1 ? 'one of these addresses' : 'this address' %>:</p>
+          <ul class="sp-list"><% places.files.forEach(function(url) { %><li><code><%= url %></code></li><% }) %></ul>
+        </section>
+        <section class="sp-section" aria-labelledby="dnsHeading">
+          <h2 id="dnsHeading">Or a DNS record</h2>
+          <p>A TXT record with the line, for this name:</p>
+          <ul class="sp-list"><li><code><%= places.record %></code></li></ul>
+        </section>
+        <form class="sp-section" method="post" action="<%= base %>/check"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" class="sp-connect">Check now</button></form>
+      <% } %>
+    </main>
+    <%- include('partials/registry-footer') %>
+    <script nonce="<%= cspNonce %>" src="/js/registry.js?v=<%= assetVersion %>" defer></script>
+  </body>
+</html>

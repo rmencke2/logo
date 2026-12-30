@@ -42,13 +42,13 @@
       <a href="/" class="site-header-brand">Influzer.ai</a>
     </div>
     <nav class="site-header-nav" id="mainSiteNav" aria-label="Main">
-      <a href="/mcp" class="site-header-link<%= activeMcp ? ' is-active' : '' %>">MCP Servers</a>
-      <a href="/mcp/check" class="site-header-link<%= activeCheck ? ' is-active' : '' %>">Check server</a>
-      <a href="/webmcp" class="site-header-link<%= activeWebmcp ? ' is-active' : '' %>">WebMCP</a>
-      <a href="/recipes" class="site-header-link<%= activeRecipes ? ' is-active' : '' %>">Recipes</a>
-      <a href="/mcp/discovery/setup" class="site-header-link<%= path.startsWith('/mcp/discovery') || path.startsWith('/mcp/probe') ? ' is-active' : '' %>">Our MCP</a>
-      <a href="/insights" class="site-header-link<%= activeInsights ? ' is-active' : '' %>">Insights</a>
-      <a href="/news" class="site-header-link<%= activeNews ? ' is-active' : '' %>">Briefs</a>
+      <a href="/mcp" class="site-header-link<%= activeMcp ? ' is-active' : '' %>"<% if (activeMcp) { %> aria-current="page"<% } %>>MCP Servers</a>
+      <a href="/mcp/check" class="site-header-link<%= activeCheck ? ' is-active' : '' %>"<% if (activeCheck) { %> aria-current="page"<% } %>>Check server</a>
+      <a href="/webmcp" class="site-header-link<%= activeWebmcp ? ' is-active' : '' %>"<% if (activeWebmcp) { %> aria-current="page"<% } %>>WebMCP</a>
+      <a href="/recipes" class="site-header-link<%= activeRecipes ? ' is-active' : '' %>"<% if (activeRecipes) { %> aria-current="page"<% } %>>Recipes</a>
+      <a href="/mcp/discovery/setup" class="site-header-link<%= path.startsWith('/mcp/discovery') || path.startsWith('/mcp/probe') ? ' is-active' : '' %>"<% if (path.startsWith('/mcp/discovery') || path.startsWith('/mcp/probe')) { %> aria-current="page"<% } %>>Our MCP</a>
+      <a href="/insights" class="site-header-link<%= activeInsights ? ' is-active' : '' %>"<% if (activeInsights) { %> aria-current="page"<% } %>>Insights</a>
+      <a href="/news" class="site-header-link<%= activeNews ? ' is-active' : '' %>"<% if (activeNews) { %> aria-current="page"<% } %>>Briefs</a>
       <div class="site-header-dropdown" id="toolsDropdown">
         <button
           type="button"

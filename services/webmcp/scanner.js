@@ -306,8 +306,9 @@ function prioritizePaths(paths) {
  * @param {(patch: object) => void} [opts.onProgress]
  * @param {{ proxyPort: number, allowRequest: (request: object) => boolean }} [opts.guard] see launchBrowser
  * @param {number} [opts.maxPages]
+ * @param {string[]} [opts.paths] pages known to have tools, opened first after the start page
  */
-async function scanWebsite({ url, onProgress = () => {}, guard, maxPages = MAX_PAGES } = {}) {
+async function scanWebsite({ url, onProgress = () => {}, guard, maxPages = MAX_PAGES, paths = [] } = {}) {
   const started = Date.now();
   const safe = await assertSafePublicUrl(url);
   const toolsByKey = new Map();
@@ -365,7 +366,7 @@ async function scanWebsite({ url, onProgress = () => {}, guard, maxPages = MAX_P
           return '/';
         }
       })();
-    const seed = startPath === '/' ? ['/'] : [startPath, '/'];
+    const seed = [...new Set([startPath, '/', ...paths])];
     const queue = prioritizePaths(seed);
     const seen = new Set();
 
