@@ -54,7 +54,6 @@
       </main>
     <% } else { %>
       <%
-        const offer = showPromoteCta && promoteOffer ? promoteOffer : null;
         const badge = installSnippets && installSnippets.badge_markdown;
         const connect = view.connect;
         const tools = view.tools;
@@ -238,7 +237,7 @@
             <% }) %>
           </dl>
 
-          <% if (!server.owner_user_id || badge || offer) { %>
+          <% if (!server.owner_user_id || badge) { %>
             <section class="sp-yours" id="badge" aria-labelledby="yoursHeading">
               <h2 id="yoursHeading">Is this yours?</h2>
               <% if (!server.owner_user_id) { %>
@@ -258,11 +257,10 @@
                   </div>
                 </details>
               <% } %>
-              <% if (offer) { %>
-                <p><a class="sp-quiet" data-track="promote_click" data-track-from="side" href="/mcp/promote?slug=<%= encodeURIComponent(server.slug) %>"><%= offer.sold_out ? 'Join the sponsor waitlist' : 'Sponsor · $' + offer.product.price_usd + '/mo' %></a></p>
-              <% } %>
             </section>
           <% } %>
+
+          <%- include('partials/sponsor-box', { sponsorBox }) %>
 
           <section aria-labelledby="findHeading">
             <h2 id="findHeading">Find servers from your AI</h2>

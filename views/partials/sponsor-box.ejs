@@ -1,0 +1,13 @@
+<%# One small, labelled ad in the side column. Pass sponsorBox from presentSponsorBox(). Styles are in mcp-server-page.css. %>
+<% if (sponsorBox) { %>
+  <section class="sp-sponsor<%= sponsorBox.open ? ' sp-sponsor--open' : '' %>" aria-labelledby="sponsorLabel" data-sponsor="<%= sponsorBox.open ? 'open' : sponsorBox.name %>">
+    <h2 class="sp-sponsor__label" id="sponsorLabel"><%= sponsorBox.open ? 'Sponsored spot' : 'Sponsored' %></h2>
+    <% if (sponsorBox.open) { %>
+      <p>Your site, product or service here.</p>
+      <p><a data-track="promote_click" data-track-from="sponsor_box" href="/mcp/promote">Promote · $<%= sponsorBox.price_usd %>/mo</a></p>
+    <% } else { %>
+      <p><a data-track="sponsor_click" data-track-from="sponsor_box" href="<%= sponsorBox.href %>"<% if (sponsorBox.external) { %> target="_blank" rel="<%= sponsorBox.rel %>"<% } %>><%= sponsorBox.name %><% if (sponsorBox.external) { %> <span aria-hidden="true">↗</span><% } %></a></p>
+      <p><%= sponsorBox.blurb %></p>
+    <% } %>
+  </section>
+<% } %>

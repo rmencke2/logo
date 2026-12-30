@@ -171,7 +171,7 @@ async function main() {
     assert.equal(events.seen.length, events.marked);
     for (const [type, name, data] of events.seen) {
       assert.equal(type, 'event');
-      assert.match(name, /^listing_(connect_open|connect_copy|badge_copy|claim_click|promote_click|github_click|docs_click)$/);
+      assert.match(name, /^listing_(connect_open|connect_copy|badge_copy|claim_click|promote_click|sponsor_click|github_click|docs_click)$/);
       assert.deepEqual([data.listing, data.layout], ['reactive-resume', '2']);
       if (name === 'listing_connect_copy') assert.ok(data.from, 'a copy says where it was made');
     }

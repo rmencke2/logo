@@ -51,7 +51,7 @@
     pending = request;
     if (from) from.setAttribute('aria-busy', 'true');
     try {
-      const res = await fetch(url, { signal: request.signal });
+      const res = await fetch(url, { signal: request.signal, headers: { 'X-Tool-Only': '1' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const page = new DOMParser().parseFromString(await res.text(), 'text/html');
       const index = Array.from(page.querySelectorAll('#toolList .ws-tool')).findIndex((row) => row.classList.contains('is-open'));

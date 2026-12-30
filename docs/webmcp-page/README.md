@@ -20,3 +20,14 @@ Google Analytics events, with `listing` (the host), `type: webmcp` and `layout: 
 ## Moved, and where to
 
 Detected, Registration, API versions, SDK, Platforms, the last visit and the check at submission are under Technical details on the Quality tab. The box with the vendor's other listings is now "Also on MCP" on Overview, or "Same vendor" in the side column. Similar websites show only their name and number of tools. The website icon is gone (approved by the owner, 30 Dec 2026).
+
+## The sponsor box
+
+In the side column of WebMCP site pages and MCP server pages: `views/partials/sponsor-box.ejs`. It uses the same two $249 slots as the other placements. One sponsor is always shown, two take turns, and with none it is the open spot.
+
+1. The form on `/mcp/promote` saves a request and starts the payment. The owner gets an email.
+2. Nothing is shown yet. A slot is held from the moment somebody starts to pay (the checkout closes after 31 minutes) and stays held once it is paid. With a Stripe payment link or an invoice we cannot see who pays: then a slot is only taken at approval.
+3. The owner approves or refuses it on `/admin/sponsors`. The page asks Stripe whether it was paid, and only reads there: refunds and cancellations are done by hand in Stripe. A refused sponsor who paid, also after the refusal, stays on the page under "refund these" until you say that it is done.
+4. "Stop showing" ends it. A subscription that ends in Stripe does not end the ad by itself.
+
+Requests are in `data/mcp-promote-requests.json` on the server (not in git, or set `MCP_PROMOTE_REQUESTS_PATH`). Counted: `listing_sponsor_view` (half of the box on the screen for a second), `listing_sponsor_click`, `listing_promote_click`, each with `sponsor`. `scripts/test-sponsor-spot.js` checks that no tool answer, ranking or score changes.

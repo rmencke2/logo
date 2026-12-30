@@ -61,9 +61,8 @@ async function main() {
   assert.match(termsTpl, /keep money already paid/i);
   const listingTpl = fs.readFileSync(path.join(__dirname, '..', 'views', 'mcp-server.ejs'), 'utf8');
   assert.match(listingTpl, /mcp-pill--sponsored/);
-  assert.match(listingTpl, /showPromoteCta/);
+  assert.match(listingTpl, /partials\/sponsor-box/);
   assert.doesNotMatch(listingTpl, /mcp-listing-promote/, 'no promotion banner, only a link in the side column');
-  assert.match(listingTpl, /\/mcp\/promote\?slug=/);
 
   const board = buildScoreboard();
   assert.equal(board.total, 100);
@@ -111,7 +110,7 @@ async function main() {
   assert.equal(slotsRemaining() >= 1, true);
   assert.ok(offer.excludes.some((line) => /SAFE/i.test(line)));
   assert.equal(offer.product.name, 'Sponsored placement');
-  assert.equal(offer.placements.length, 5);
+  assert.equal(offer.placements.length, 6);
   assert.ok(offer.includes.some((line) => /homepage/i.test(line)));
   assert.ok(offer.includes.some((line) => /\/mcp/i.test(line)));
   assert.ok(offer.includes.some((line) => /webmcp/i.test(line)));

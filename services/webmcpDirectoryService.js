@@ -13,7 +13,7 @@ const { requireAuth, requireVerified } = require('../auth');
 const { getRequestUser } = require('../utils/rateLimitBypass');
 const { getClientIp } = require('../utils/clientIp');
 const { ensureScanTables } = require('./webmcp/scanStore');
-const { getPromoteOffer, presentSponsorRail } = require('./mcpPromoteService');
+const { getPromoteOffer, presentSponsorRail, presentSponsorBox } = require('./mcpPromoteService');
 const { describeWebmcpCoverage } = require('./webmcp/coverage');
 const { loadSlimCatalog, readSiteRange } = require('./webmcp/catalogIndex');
 const {
@@ -443,7 +443,7 @@ async function recipesForSite(host) {
 }
 
 /** What the page of one site needs. Apart from the route, so examples and tests can show sites that are not in the catalog. */
-function sitePageLocals(site, { query = {}, liveCheck, siteRecipes = [], related = [], relatedSurfaces = null }) {
+function sitePageLocals(site, { query = {}, liveCheck, siteRecipes = [], related = [], relatedSurfaces = null, sponsorBox = presentSponsorBox() }) {
   const selectedIndex = findToolIndex(site.tools, query);
   const page = buildSitePage(site, selectedIndex);
   const listingLabel = require('./submitFlow/labels').publicLabel(site.listing_check);
@@ -461,6 +461,7 @@ function sitePageLocals(site, { query = {}, liveCheck, siteRecipes = [], related
     relatedSurfaces,
     scorecard: site.scorecard || null,
     discoveryPromo: getDiscoveryPromo(),
+    sponsorBox,
   };
 }
 
@@ -712,6 +713,8 @@ function registerWebmcpRoutes(app) {
         related: relatedSites(site),
         // Loaded here: that module needs this one.
         relatedSurfaces: require('./vendorPages').relatedSurfacesOrNull('webmcp', site.host),
+        // The page's own script takes only the tool from this answer: no sponsor loses a turn
+        ...(req.get('x-tool-only') ? { sponsorBox: null } : {}),
       }),
       noindex: !indexable,
       robotsContent: indexable ? undefined : 'noindex, follow',

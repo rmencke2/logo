@@ -21,7 +21,9 @@ const {
   formatProspectsTsv,
   presentSponsorRail,
   submitPromoteRequest,
+  LIMITS,
 } = require('./mcpPromoteService');
+const { sendSponsorRequestEmail } = require('../emailService');
 const { LIST_ORDER } = require('./mcpListOrder');
 
 const STATUS_ORDER = ['live_ok', 'auth_required', 'unreachable', 'not_probed', 'local_unprobed'];
@@ -193,9 +195,9 @@ function registerMcpScoreboardRoutes(app) {
       .toLowerCase()
       .replace(/^\/mcp\//, '');
     res.render('mcp-promote', {
-      pageTitle: 'Promote an MCP server',
+      pageTitle: 'Promote your site, product or service',
       metaDescription:
-        'Sponsored placement media kit: audience, labeled slots on the homepage, directory, and handshake scoreboard for $249 / month. Not a SAFE badge. Ads must follow Sponsored Placement Terms.',
+        'Sponsored placement for people who build with AI: labeled slots on the homepage, directories, listing pages, and handshake scoreboard for $249 / month. Not a SAFE badge. Ads must follow Sponsored Placement Terms.',
       canonicalUrl: 'https://www.influzer.ai/mcp/promote',
       offer,
       mediaKit: offer.media_kit,
@@ -204,6 +206,8 @@ function registerMcpScoreboardRoutes(app) {
       paid: String(req.query.paid || '') === '1',
       canceled: String(req.query.canceled || '') === '1',
       presetSlug,
+      presetServer: presetSlug ? findMcpServerBySlug(presetSlug) : null,
+      limits: LIMITS,
       assetVersion: scoreboardAssetVersion(),
       navPath: req.path,
     });
@@ -244,12 +248,13 @@ function registerMcpScoreboardRoutes(app) {
       if (String(req.body?.website || '').trim()) {
         return res.status(400).json({ ok: false, error: 'Rejected.' });
       }
-      const result = await submitPromoteRequest(req.body || {});
+      const result = await submitPromoteRequest(req.body || {}, { notify: sendSponsorRequestEmail });
       res.json(result);
     } catch (err) {
+      if (!err.status) console.error('Promote request failed:', err);
       res.status(err.status || 500).json({
         ok: false,
-        error: err.message || 'Promote request failed',
+        error: err.status ? err.message : 'The request was not saved. Email hello@influzer.ai.',
         safety_badge: null,
       });
     }
