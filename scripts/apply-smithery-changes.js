@@ -40,7 +40,7 @@ const NEW_DESCRIPTION = { 'oblipali-sms-marketing': ['22 tools available', '27 t
 
 /** Everything that was about the Smithery address, or came from a check of it. */
 const STALE = ['mcp_endpoint', 'deployment_url', 'connection_url', 'primary_url', 'docs_url', 'setup_steps', 'setup_summary',
-  'install_command', 'smithery_qualified_name', 'smithery_page_url', 'tools_validated_at', 'tools_validation_method', 'mcp_live_name', 'provenance'];
+  'install_command', 'smithery_qualified_name', 'smithery_page_url', 'tools_validated_at', 'tools_validation_method', 'mcp_live_name', 'provenance', 'address_pending'];
 
 function changed(server, row) {
   const next = { ...server };
@@ -77,7 +77,7 @@ const touched = new Set();
 catalog.servers = catalog.servers.flatMap((server) => {
   const row = table.get(server.slug);
   // A row that no longer has the old address was changed before, here or by someone else.
-  if (!row || (!hasEndedAddress(server) && !String(server.docs_url).includes('smithery.ai/servers'))) return [server];
+  if (!row || (!server.address_pending && !hasEndedAddress(server) && !String(server.docs_url).includes('smithery.ai/servers'))) return [server];
   touched.add(server.slug);
   if (row.decision === 'redirect' && mcpSlugAlias(server.slug) !== row.target) throw new Error(`No redirect for ${server.slug}`);
   if (row.decision === 'redirect' || row.decision === 'unlist') {

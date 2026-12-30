@@ -12,13 +12,13 @@ The table is [smithery-changes.csv](smithery-changes.csv): one row for each list
 | To confirm | 24 | 3 | 27 | 24 |
 | Unlist | 48 | 118 | 166 | 48 |
 
-The table above is the proposal. What was applied, in the columns `decision`, `docs` and `install_command` of the CSV: 54 redirects, 137 new addresses, 84 with install steps, 170 unlisted and 3 on hold.
+The table above is the proposal. What was applied, in the columns `decision`, `docs` and `install_command` of the CSV: 55 redirects, 139 new addresses, 84 with install steps and 170 unlisted.
 
 The owner corrected this:
 
 - `intake-triage-steadyfetch` is unlisted, because the maker of the package is unknown.
 - Six new addresses belonged to a listing we already have, so each pair is one listing now. `nexgendata-apify-` github, google-maps, finance, legal and redfin stay and take the place of `com-thenextgennexus-...`. `slmusayev-tls-radar` redirects to `com-tlsradar-tlsradar`. No other changed listing shares its address with another one.
-- `pipeworx-gateway`, `pipeworx-pipeworx` and `defi-io-smartcontract` are on hold until their address is tested from our server. Meanwhile their pages give no address to connect to and lead to the maker's repository. The maker's own description of `defi-io-smartcontract` still names `https://mcp.smarts.md`. They stay out of the Top 100.
+- `pipeworx-gateway`, `pipeworx-pipeworx` and `defi-io-smartcontract` were on hold at first. The owner then tested both addresses from our server, and they answer. So `pipeworx-gateway` and `defi-io-smartcontract` have their address, and `pipeworx-pipeworx` redirects to `pipeworx-gateway`. The maker's own description of `defi-io-smartcontract` also names `https://mcp.smarts.md`.
 
 There are 448 listings, not 442. Five more on `server.smithery.ai` are only in `data/mcp-servers-discovered.json`, and `gautamgb-mcpindex` has no address at all, only a link to its old Smithery page. It is counted in the first column.
 
@@ -146,7 +146,7 @@ Check the visits of these in the Search tab of `/admin` first. Visits are not kn
 - 448 of 448 listings are as decided. No page outside the table disappeared.
 - Two deploys in a row, with an approval that exists only on the server, and then two refreshes: no dead address, no lost page, and every new address and command stayed.
 - The 120 new addresses without a sign-in answered again on 30 December, and the listings have the tools they reported. The other 17 ask for a sign-in and keep the tools we had. In the description of `oblipali-sms-marketing`, 22 tools became 27, the number its server reports.
-- `gateway.pipeworx.io` and `smarts.md` do not answer from here (connection fault), but the makers' READMEs name both addresses.
+- `gateway.pipeworx.io` and `smarts.md` do not answer from here (connection fault). They answer from our server, and the makers' READMEs name both addresses. Their tools are the ones we had, until the daily check reads them.
 - `dev-kaimeilabs-guardian-engine` stays listed and has the same maker as the unlisted `kaimeilabs-guardian-engine`. Its address answered 404 to our test, so there is no redirect.
 - Not checked: claims, owners and approvals that exist only on the server. In the files here, none of the 448 listings has an owner.
 - `brave`, `bouch-uk-due-diligence`, `adamamer20-paper-search-mcp-openai`, `pubmed` and `onesignal-onesignal` are back in the Top 100, where they were until Smithery closed. The ranking was not changed. They push out five that came in for them: `google-sheets`, `jira`, `keboola`, `mem0` and `mercado-libre`.
