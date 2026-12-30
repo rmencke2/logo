@@ -5,5 +5,21 @@
     dataLayer.push(arguments);
   }
   gtag('js', new Date());
-  gtag('config', 'G-Q8WMQQWLT7');
+  // An address can hold what somebody typed: a search, a link, an email. Google's tag reads the address by itself, also when it
+  // changes later, so its own off switch stays on from the first such address until the next page load.
+  (function (id) {
+    if (!(('ga-disable-' + id) in window)) { // some pages include this file twice
+      var typed = /[?&](q|s|search|query|keyword|url|email|token|host|site|server)=[^&]/i;
+      var off = false;
+      Object.defineProperty(window, 'ga-disable-' + id, { get: function () { return (off = off || typed.test(location.search)); } });
+      ['pushState', 'replaceState'].forEach(function (name) {
+        var real = history[name];
+        history[name] = function () { real.apply(history, arguments); off = off || typed.test(location.search); };
+      });
+    }
+    // Of other addresses it gets the page and the campaign names.
+    var keep = [];
+    new URLSearchParams(location.search).forEach(function (value, name) { if (/^(utm_[a-z]+|gclid|gbraid|wbraid|srsltid|ref)$/.test(name)) keep.push(name + '=' + encodeURIComponent(value)); });
+    gtag('config', id, { page_location: location.origin + location.pathname + (keep.length ? '?' + keep.join('&') : '') });
+  })('G-Q8WMQQWLT7');
 </script>

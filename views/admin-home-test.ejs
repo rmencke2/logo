@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Homepage test — admin</title>
+  <style>
+    body { margin: 0; background: #fafaf7; color: #17181d; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+    h1 { font-size: 28px; margin: 0 0 4px; } h2 { font-size: 20px; margin: 36px 0 8px; }
+    p { margin: 6px 0; } .muted { color: #5c5e66; }
+    .box { padding: 14px 16px; border: 1px solid #e4e3dd; border-left: 6px solid #8a8980; border-radius: 8px; background: #fff; margin: 12px 0; }
+    .bad { border-left-color: #b3261e; } .good { border-left-color: #11603a; }
+    form { display: inline-block; margin: 8px 8px 0 0; }
+    .scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; background: #fff; } th, td { text-align: left; padding: 8px 12px; border: 1px solid #e4e3dd; vertical-align: top; } thead th { background: #f1f0eb; }
+    button { min-height: 44px; padding: 8px 16px; border: 1px solid #17181d; border-radius: 8px; background: #fff; font: 600 15px system-ui; cursor: pointer; } button:disabled { opacity: 0.5; cursor: default; } a { color: #2456d6; }
+  </style>
+</head>
+<body>
+<%
+  const { mode, baseline, test } = report;
+  const share = (x, n) => (n ? (100 * x / n).toFixed(1) + '%' : '–');
+  const gap = (d) => (d ? (d.value >= 0 ? '+' : '') + (100 * d.value).toFixed(1) + ' points (likely between ' + (100 * d.low).toFixed(1) + ' and ' + (100 * d.high).toFixed(1) + ')' : '–');
+  const ms = (value) => (value === null ? '–' : value >= 1000 ? (value / 1000).toFixed(1) + ' s' : value + ' ms');
+  const NAMES = { home_search: 'Searched', home_listing_open: 'Opened a listing', home_ai_connect: 'Clicked a button to connect an AI app', home_submit_start: 'Started a submission', home_browse: 'Opened a directory (not part of the main goal)', home_sponsor_view: 'Saw the ads', home_sponsor_click: 'Clicked an ad (or "Promote")', home_ai_plan_click: 'Opened the $49 AI plan', newsletter_signup: 'Signed up for the newsletter' };
+  const button = (text, to, fresh) => '<form method="post" action="' + page + '/switch"><input type="hidden" name="_csrf" value="' + csrfToken + '" /><input type="hidden" name="mode" value="' + to + '" />' + (fresh ? '<input type="hidden" name="fresh" value="1" />' : '') + '<button type="submit"' + (to !== 'off' && missing.length ? ' disabled' : '') + '>' + text + '</button></form>';
+%>
+<main>
+  <p><a href="/admin">← Admin</a> · <a href="/admin/submit-test">Submit test</a></p>
+  <h1>Homepage test</h1>
+  <p class="muted">A is the current homepage, B the simpler one. Only browsers that ran the page's script count. Bots, staff and visits with ?home_variant= are left out.</p>
+
+  <div class="box <%= mode === 'off' ? '' : 'good' %>">
+    <strong><%= { off: 'Off. Everyone gets the current homepage and nothing is counted.', count: 'Counting. Everyone gets the current homepage.', test: 'The test is on. Visitors are split 50/50.' }[mode] %></strong>
+    <% missing.forEach((text) => { %><p><strong>Before you start:</strong> <%= text %></p><% }) %>
+    <div>
+      <% if (mode !== 'off') { %><%- button('Switch everyone back to A now', 'off') %><% } %>
+      <% if (mode === 'off') { %>
+        <%- button(baseline ? 'Go on counting A' : '1. Count A for a week', 'count') %>
+        <% if (test) { %><%- button('Go on with the stopped test', 'test') %><% } %>
+      <% } %>
+      <% if (mode !== 'test') { %><%- button(test ? 'Start a new test from zero' : '2. Start the test', 'test', true) %><% } %>
+    </div>
+  </div>
+
+  <h2>Today's rate, before the test</h2>
+  <% if (baseline) { %>
+    <p><strong><%= baseline.useful %> of <%= baseline.visitors %> visitors (<%= share(baseline.useful, baseline.visitors) %>)</strong> did something useful since <%= baseline.since.slice(0, 10) %>.</p>
+    <% if (baseline.planned) { %><p>To see a difference of <%= 100 * report.difference %> points, the test needs about <strong><%= baseline.planned.toLocaleString('en-US') %> visitors in each version</strong>.</p><% } %>
+    <% if (mode === 'count' && baseline.days < baseline.minDays) { %><p class="muted">Day <%= baseline.days %> of <%= baseline.minDays %>. Wait for a full week, because weekends differ.</p><% } %>
+  <% } else { %><p>Not counted yet.</p><% } %>
+
+  <% if (test) { %>
+  <% const [all] = test.parts; %>
+  <h2>Is the test healthy?</h2>
+  <div class="box <%= all.split.status === 'drift' ? 'bad' : all.split.status === 'ok' ? 'good' : '' %>">
+    <strong>Split: <%= all.a.visitors %> visitors in A, <%= all.b.visitors %> in B.</strong>
+    <% if (all.split.status === 'drift') { %><p><strong>The split is too far from 50/50. Do not trust the result.</strong> Something assigns or counts the two pages differently. Find out what before you go on.</p>
+    <% } else if (all.split.status === 'ok') { %><p>That fits a 50/50 split.</p><% } else { %><p>Too few visitors to judge the split. This works from 100 visitors.</p><% } %>
+    <% if (test.both) { %><p><%= test.both %> visitor(s) saw both pages. This should be 0.</p><% } %>
+  </div>
+  <div class="box">
+    <strong><%= test.readable ? 'You can read the result now.' : 'Do not pick a winner yet.' %></strong>
+    <p>Started <%= test.since.slice(0, 10) %>. Day <%= test.days %> of at least <%= test.minDays %>. Planned: <%= test.planned.toLocaleString('en-US') %> visitors in each version.</p>
+    <p class="muted">B wins when the main goal is clearly up (the whole likely range is above 0) and none of the safety numbers is clearly down. Do not change B before that. Stop early only when something is broken.</p>
+  </div>
+
+  <% test.parts.forEach((part) => { const { a, b } = part; %>
+    <h2><%= { all: 'Everyone', desktop: 'Computers', mobile: 'Phones and tablets' }[part.device] %></h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>A</th><th>B</th><th>B compared with A</th></tr></thead>
+      <tbody>
+        <tr><th>Visitors</th><td><%= a.visitors %></td><td><%= b.visitors %></td><td></td></tr>
+        <tr><th>Did something useful (main goal)</th><td><%= a.useful %> (<%= share(a.useful, a.visitors) %>)</td><td><%= b.useful %> (<%= share(b.useful, b.visitors) %>)</td><td><%= gap(part.compare.useful) %></td></tr>
+        <% Object.keys(NAMES).forEach((name) => { %><tr><th><%= NAMES[name] %></th><td><%= a.events[name] %> (<%= share(a.events[name], a.visitors) %>)</td><td><%= b.events[name] %> (<%= share(b.events[name], b.visitors) %>)</td><td><%= gap(part.compare[name]) %></td></tr><% }) %>
+        <tr><th>Sent a listing later</th><td><%= a.submitted %> (<%= share(a.submitted, a.visitors) %>)</td><td><%= b.submitted %> (<%= share(b.submitted, b.visitors) %>)</td><td><%= gap(part.compare.submitted) %></td></tr>
+        <tr><th>$49 plans ordered / paid (counts only)</th><td><%= a.orders %> / <%= a.paid === null ? '–' : a.paid %></td><td><%= b.orders %> / <%= b.paid === null ? '–' : b.paid %></td><td>Too few to prove anything</td></tr>
+        <% if (part.speed) { %>
+          <tr><th>Main content shown (LCP)</th><td><%= ms(part.speed.a.lcp) %></td><td><%= ms(part.speed.b.lcp) %></td><td>Lower is better. <%= part.speed.a.n %> and <%= part.speed.b.n %> page views</td></tr>
+          <tr><th>Answer to a click (INP)</th><td><%= ms(part.speed.a.inp) %></td><td><%= ms(part.speed.b.inp) %></td><td>Lower is better</td></tr>
+          <tr><th>Layout shift (CLS)</th><td><%= part.speed.a.cls === null ? '–' : part.speed.a.cls %></td><td><%= part.speed.b.cls === null ? '–' : part.speed.b.cls %></td><td>Lower is better</td></tr>
+        <% } %>
+      </tbody>
+    </table></div>
+  <% }) %>
+  <p class="muted">"Useful" is one visitor who searched, opened a listing, clicked a button to connect an AI app or started a submission, counted once. Speed is the value that three of four page views stay under. Newsletter signups and $49 plans are too rare to prove a difference: read them as counts. A sends people to a directory to search there, B has the search on the page. If B wins only because of that, "Opened a directory" is much lower in B.</p>
+
+  <h2>Details</h2>
+  <p>Buttons and links used in A: <%= all.a.details.map((row) => row.event + ' ' + row.detail + ': ' + row.n).join(', ') || 'none' %></p>
+  <p>Buttons and links used in B: <%= all.b.details.map((row) => row.event + ' ' + row.detail + ': ' + row.n).join(', ') || 'none' %></p>
+  <p>Listings sent, by version of the submit page: from A <%= all.a.submitVersions.a %> old, <%= all.a.submitVersions.b %> new, <%= all.a.submitVersions.none %> unknown. From B <%= all.b.submitVersions.a %> old, <%= all.b.submitVersions.b %> new, <%= all.b.submitVersions.none %> unknown.</p>
+  <% } %>
+</main>
+</body>
+</html>

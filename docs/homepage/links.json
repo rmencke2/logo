@@ -1,0 +1,13 @@
+{
+  "about": "Links of homepage A that homepage B does not have. scripts/test-home-test.js fails when another one goes missing. The owner decides on this list before release.",
+  "not_linked_in_b": [
+    { "pattern": "^#newsletter$", "what": "The Subscribe button in the header of A", "instead": "The newsletter line is in the footer of B" },
+    { "pattern": "^/insights/(?!webmcp-vs-mcp-which-do-you-need$|rss\\.xml$)[a-z0-9-]+$", "what": "The featured insight, when it is not one of the two newest", "instead": "Read: the two newest, and All insights" },
+    { "pattern": "^/mcp/influzer-mcp-discovery#install$", "what": "The install part of our own listing", "instead": "The listing itself, Setup guide and Install JSON are in the footer" },
+    { "pattern": "^/mcp/[a-z0-9-]+$", "what": "Single servers: Start here has six instead of eight, and Top servers this week is gone", "instead": "Search, Top 100 and Full MCP directory" },
+    { "pattern": "^/webmcp/sites/[^/]+$", "what": "Single websites, if B shows others than A", "instead": "Search and All WebMCP sites" },
+    { "pattern": "^/recipes/[a-z0-9-]+$", "what": "Four single recipes, or Share a recipe when there are none", "instead": "Recipes" },
+    { "pattern": "^https://(?!claude\\.ai/|chatgpt\\.com/|github\\.com/rmencke2/).*utm_source=influzer", "what": "Around the web: articles on other sites", "instead": "Briefs" },
+    { "pattern": "^https://github\\.com/rmencke2/modelspend/releases$", "what": "ModelSpend releases", "instead": "ModelSpend on GitHub" }
+  ]
+}

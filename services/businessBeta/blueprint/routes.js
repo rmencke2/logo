@@ -166,6 +166,7 @@ function registerBlueprintRoutes(app, deps = {}) {
       if (made.duplicate) return res.redirect(303, `${PATH}/order/${made.reference}`);
       // Only a total goes up. Which version led to this order is not stored with it. A failed count never stops an order.
       await homeText.record(db, body.home_text, 'order', { env, now: deps.now }).catch(() => console.error('home text count failed'));
+      await require('../../homeTest/experiment').rememberOutcome(req, 'order', made.reference); // which homepage came first. Never throws.
       setAccess(req, res, made.reference, made.token);
       if (req.session) { req.session.blueprintLinks = { ...(req.session.blueprintLinks || {}), [made.reference]: made.token }; }
       require('./alerts').sendAlert(db, { reference: made.reference, kind: 'blueprint_submitted' }, { env, mailer: deps.mailer, now: deps.now }).catch(() => {});

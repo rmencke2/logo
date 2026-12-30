@@ -292,7 +292,7 @@
     <section class="home-board" id="scoreboard" aria-labelledby="homeBoardHeading">
       <div class="home-board__inner">
         <div class="home-board__copy">
-          <p class="home-board__eyebrow">No VC · No tracking · No pay-to-rank</p>
+          <p class="home-board__eyebrow">No VC · No pay-to-rank</p>
           <h2 class="home-board__title" id="homeBoardHeading">Influzer is run by one person and funded by its sponsors.</h2>
         </div>
         <div class="home-board__fund">
@@ -414,6 +414,7 @@
     <script nonce="<%= cspNonce %>" src="/js/home.js?v=<%= assetVersion %>" defer></script>
     <% if (typeof homeText !== 'undefined' && homeText) { %><script nonce="<%= cspNonce %>" src="/js/blueprint-home-text.js?v=<%= assetVersion %>" defer></script><% } %>
     <script nonce="<%= cspNonce %>" src="/js/home-newsletter.js?v=<%= assetVersion %>" defer></script>
+    <% if (typeof homeTestScript !== 'undefined' && homeTestScript) { %><script nonce="<%= cspNonce %>" src="/js/home-test.js?v=<%= assetVersion %>" defer></script><% } %>
     <%- include('partials/influzer-webmcp-script') %>
     <%- include('partials/connect-drawer') %>
   </body>

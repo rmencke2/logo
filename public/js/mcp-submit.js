@@ -242,5 +242,19 @@
     }
   });
 
+  /** What was typed on the homepage goes into the field it fits. */
+  function prefill() {
+    const value = window.takeSubmitPrefill?.();
+    if (!value) return;
+    // "io.github.name/server" is a name in the MCP registry and "server.py" a file. Neither is an address.
+    const bare = /^[\w-]+(\.[\w-]+)+([/:?#]\S*)?$/.test(value) && !/^(io|com)\.git(hub|lab)\./i.test(value) && !/^[\w.-]+\.(py|js|mjs|cjs|ts|json|sh|toml|ya?ml)$/i.test(value);
+    const url = bare ? `https://${value}` : value;
+    let name = 'setup_instructions';
+    if (/^https?:\/\/\S+$/i.test(url) && isValidHttpUrl(url) && url.length <= 500) name = /^https?:\/\/(www\.)?github\.com\//i.test(url) ? 'github_url' : 'primary_url';
+    const field = form.elements[name];
+    if (field && !field.value) field.value = name === 'setup_instructions' ? value : url;
+  }
+
+  prefill();
   initAuthState();
 })();

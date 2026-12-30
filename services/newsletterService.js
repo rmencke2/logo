@@ -706,7 +706,8 @@ async function initializeNewsletterService(app) {
       }
 
       try {
-        await subscribeToNewsletter(email, source, ip);
+        const result = await subscribeToNewsletter(email, source, ip);
+        res.locals.newSubscriber = Boolean(result?.success && !result.already); // for the homepage test, the answer stays the same
       } catch (error) {
         if (String(error.message || '').includes('UNIQUE constraint failed')) {
           return res.json({ success: true, message: 'You are already subscribed.' });
