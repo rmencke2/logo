@@ -151,7 +151,7 @@ assert.deepEqual(JSON.parse(store.serializeGraph({ vendors: [], unlinked: [], st
 assert.deepEqual(shrunk({ mcp_linked: 100, webmcp_linked: 100 }, { mcp_linked: 79, webmcp_linked: 81 }), ['mcp_linked']);
 assert.deepEqual(shrunk(null, { mcp_linked: 1, webmcp_linked: 1 }), []);
 
-// --- Memory: production restarts at 800 MB, so the graph may add 25 MB at most
+// --- Memory: production restarts at 1000 MB, so the graph may add 25 MB at most
 function memoryOfGraph() {
   const { execFileSync } = require('node:child_process');
   const code = `
