@@ -150,11 +150,12 @@ function testScoreboardBadgeAges() {
 async function testUnclearReplyIsNotDown() {
   const { getAllMcpServers } = require('../services/mcpDirectoryService');
   const { httpsRemoteUrl } = require('../services/mcpInstallSnippets');
-  const { samplesForSlug } = require('../services/mcpProbeHistory');
+  const { samplesForSlug, flushProbeSamples } = require('../services/mcpProbeHistory');
   const server = getAllMcpServers().find((row) => httpsRemoteUrl(row) && !/\/sse\/?$/.test(httpsRemoteUrl(row)));
   const ask = async (live) => {
     clearHandshakeOverlay();
     clearHandshakeBadgeCache();
+    flushProbeSamples(); // so a sample of the round before does not count in this one
     fs.writeFileSync(historyPath, '{"samples":{}}');
     const opts = { fetchLiveMcpTools: async () => ({ tools: [], ...live }) };
     // The image uses an unlisted address, because a listed one may have a stored check from today.

@@ -102,7 +102,7 @@ function flushProbeSamples() {
  * are saved together, at most once per waitMs. A forced restart loses the ones still waiting.
  */
 function queueProbeSamples(samples, { waitMs = 60 * 1000 } = {}) {
-  const incoming = Array.isArray(samples) ? samples : [];
+  const incoming = (Array.isArray(samples) ? samples : []).map(normalizeSample).filter(Boolean);
   if (!incoming.length) return;
   queued.push(...incoming);
   if (queueTimer) return;
@@ -115,7 +115,13 @@ function samplesForSlug(slug) {
   const key = String(slug || '').trim().toLowerCase();
   if (!key) return [];
   const list = cachedHistory().samples[key];
-  return Array.isArray(list) ? list : [];
+  const saved = Array.isArray(list) ? list : [];
+  const waiting = queued.filter((sample) => sample.slug === key);
+  if (!waiting.length) return saved;
+  // A page or badge shows a check at once, also before it is saved
+  return [...saved, ...waiting.map(({ at, status, latency_ms }) => ({ at, status, latency_ms }))]
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .slice(-MAX_SAMPLES);
 }
 
 /** Consecutive failed probes before a server leaves the Top 100. */

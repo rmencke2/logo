@@ -27,7 +27,9 @@ async function main() {
     await probeMcpUrl(server.mcp_endpoint, { fetchLiveMcpTools: async () => ({ status: 'ok', httpStatus: 200, latency_ms: 5, tools: [] }) });
   }
   assert.equal(fs.readFileSync(file, 'utf8'), before, 'a probe does not write the file');
+  for (const server of listed) assert.equal(history.samplesForSlug(server.slug).at(-1).latency_ms, 5, 'but pages show it at once');
   assert.ok(history.flushProbeSamples() >= 3);
+  for (const server of listed) assert.equal(history.samplesForSlug(server.slug).length, 1, 'and not twice after saving');
   for (const server of listed) assert.equal(saved()[server.slug.toLowerCase()].length, 1, server.slug);
 
   // Samples queued together are written once, by the timer
