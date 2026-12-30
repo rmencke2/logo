@@ -49,7 +49,7 @@ const { registerMcpServerCheckRoutes } = require('./mcpServerCheck');
 const { registerMcpScoreboardRoutes, buildScoreboard } = require('./mcpScoreboardService');
 const { registerMcpAllowlistRoutes } = require('./mcpAllowlistService');
 const { registerMcpHandshakeDiffRoutes } = require('./mcpHandshakeDiffService');
-const { getPromoteOffer, presentSponsorRail, isSponsoredSlug } = require('./mcpPromoteService');
+const { getPromoteOffer, presentSponsorRail, presentSponsorBox, isSponsoredSlug } = require('./mcpPromoteService');
 const { refreshListingHandshake, latestCheck, listingHandshakeSvg } = require('./mcpHandshakeOverlay');
 const { recordBadgeClick } = require('./mcpOwnerGrowthService');
 const { registerMcpInstallRoutes } = require('./mcpInstallService');
@@ -1480,10 +1480,7 @@ ${itemsXml}
   }
 
   function renderMcpListingPage(req, res, server, serverRecipes, assetVersion, { noindex = false } = {}) {
-    const inTop100 = isInTop100(server.slug);
     const sponsored = isSponsoredSlug(server.slug);
-    // Lean offer — listing CTA only needs price / scarcity, not the full media kit.
-    const promoteOffer = getPromoteOffer();
     if (noindex) {
       res.setHeader('X-Robots-Tag', 'noindex, follow');
     }
@@ -1503,8 +1500,7 @@ ${itemsXml}
       }),
       trust: trustView.trustDetail(server),
       sponsored,
-      promoteOffer,
-      showPromoteCta: Boolean(inTop100 && !sponsored),
+      sponsorBox: presentSponsorBox(),
       relatedServers: getRelatedMcpServers(server, 4),
       serverRecipes: Array.isArray(serverRecipes) ? serverRecipes : [],
       discoveryPromo: getDiscoveryPromo(),

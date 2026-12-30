@@ -1,0 +1,16 @@
+<%# One line above the footer. Pass newsletterSource. Needs /css/mcp-server-page.css and /js/home-newsletter.js. %>
+<div class="sp-newsletter">
+  <details id="newsletter">
+    <summary><span>The MCP briefing, every Thursday.</span> <span class="sp-newsletter__cta">Subscribe free</span></summary>
+    <div class="home-nl" data-newsletter-source="<%= newsletterSource %>">
+      <form class="home-nl__form" data-newsletter-form novalidate>
+        <label for="newsletterEmail">Email address</label>
+        <input id="newsletterEmail" class="home-nl__input" type="email" name="email" placeholder="you@company.com" maxlength="254" autocomplete="email" required />
+        <button type="submit" class="sp-button">Subscribe</button>
+        <input class="home-nl__hp" type="text" name="website" autocomplete="off" tabindex="-1" hidden aria-label="Leave blank" />
+        <p class="home-nl__status" data-newsletter-status role="status" aria-live="polite"></p>
+      </form>
+      <p class="home-nl__success" data-newsletter-success role="status">✓ You're in — first briefing Thursday.</p>
+    </div>
+  </details>
+</div>

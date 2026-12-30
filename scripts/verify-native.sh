@@ -150,6 +150,10 @@ node scripts/test-webmcp-api-generations.js
 echo "== webmcp chatgpt plugin category =="
 node scripts/test-webmcp-mcp-apps.js
 
+echo "== sponsor spot =="
+node scripts/test-sponsor-spot.js
+echo "== webmcp website claims =="
+node scripts/test-webmcp-claims.js
 echo "== webmcp tool inspector =="
 node scripts/test-webmcp-inspector.js
 

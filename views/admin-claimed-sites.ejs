@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Claimed websites — admin</title>
+  <style>
+    body { margin: 0; background: #fafaf7; color: #17181d; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; overflow-wrap: anywhere; }
+    h1 { font-size: 28px; margin: 0 0 4px; } p { margin: 6px 0; } .muted { color: #5c5e66; }
+    .box { padding: 14px 16px; border: 1px solid #e4e3dd; border-radius: 8px; background: #fff; margin: 12px 0; }
+    form { display: inline-flex; margin: 8px 12px 0 0; }
+    button { min-height: 44px; padding: 8px 16px; border: 1px solid #17181d; border-radius: 8px; background: #fff; font: 600 15px system-ui; cursor: pointer; } a { color: #2456d6; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="/admin">← Admin</a></p>
+  <h1>Claimed websites</h1>
+  <p class="muted">Owners proved that they control the domain. Their description goes live at once. Remove it here if it breaks the rules.</p>
+  <% if (!claims.length) { %><p>No website is claimed yet.</p><% } %>
+  <% claims.forEach((claim) => { %>
+    <div class="box">
+      <strong><a href="/webmcp/sites/<%= encodeURIComponent(claim.host) %>"><%= claim.host %></a></strong>
+      <p class="muted"><%= claim.email %> · <%= claim.method === 'dns' ? 'DNS record' : 'file' %> · <%= day(claim.approved_at) %></p>
+      <p><%= claim.description || 'No text from the owner.' %></p>
+      <% if (claim.history.length) { %><details><summary>Changes (<%= claim.history.length %>)</summary><ul><% claim.history.slice().reverse().forEach((entry) => { %><li><%= day(entry.at, { time: true }) %>: <%= entry.after || '(removed)' %></li><% }) %></ul></details><% } %>
+      <% if (claim.description) { %><form method="post" action="<%= page %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="id" value="<%= claim.id %>" /><button name="action" value="text">Remove text</button></form><% } %>
+      <form method="post" action="<%= page %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="id" value="<%= claim.id %>" /><button name="action" value="owner">Remove owner</button></form>
+    </div>
+  <% }) %>
+</main>
+</body>
+</html>

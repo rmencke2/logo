@@ -1,103 +1,131 @@
 /**
- * WebMCP site page: open a tool without leaving your place in the list, and
- * search or filter the list. Every tool is a normal link and phones switch
- * between list and tool from the server, so the page works without this script.
+ * The Tools tab of a WebMCP site: open a tool in its place in the list, and search or filter the list.
+ * Every tool is a normal link, so the page works without this script. The tabs are in mcp-server-page.js.
  */
 (function () {
   const main = document.getElementById('main');
   const list = document.getElementById('toolList');
-  if (!list || !document.getElementById('toolDetail')) return;
+  if (!list) return;
 
-  // One column below this width: list or tool, not both. Matches webmcp-directory.css.
-  const phone = window.matchMedia('(max-width: 959px)');
-  const links = Array.from(list.querySelectorAll('a'));
-  const groups = Array.from(list.querySelectorAll('details'));
+  const rows = Array.from(list.querySelectorAll('.ws-tool'));
+  const areas = Array.from(list.querySelectorAll('.ws-area'));
+  const linkOf = (row) => row.querySelector('.ws-tool__link');
+  const openRow = () => list.querySelector('.ws-tool.is-open');
   let pending = null;
   let shown = window.location.search;
-  let listPlace = null;
 
-  /* ---- Opening a tool ---- */
+  /** Counted in mcp-server-page.js. Never what somebody typed. */
+  function track(name, data) {
+    document.dispatchEvent(new CustomEvent('listing-track', { detail: { name, data } }));
+  }
 
-  function showCurrentInList() {
-    const link = links.find((a) => a.hasAttribute('aria-current'));
-    if (!link || link.hidden) return;
-    const group = link.closest('details');
-    if (group) group.open = true;
-    const box = list.getBoundingClientRect();
-    const row = link.getBoundingClientRect();
-    if (!box.height || (row.top >= box.top + 44 && row.bottom <= box.bottom)) return;
-    list.scrollTop += row.top - box.top - (box.height - row.height) / 2;
+  function openToolsTab() {
+    const tab = document.getElementById('tab-tools');
+    if (tab.getAttribute('aria-selected') !== 'true') tab.click();
   }
 
   function revealButtons() {
-    document.querySelectorAll('[data-copy], [data-copy-link], [data-issue]').forEach((btn) => { btn.hidden = false; });
+    main.querySelectorAll('[data-copy], [data-copy-link], [data-issue]').forEach((btn) => { btn.hidden = false; });
   }
 
-  async function show(url, { push }) {
+  /* ---- Opening a tool ---- */
+
+  function close(row) {
+    if (!row) return;
+    row.classList.remove('is-open');
+    linkOf(row).setAttribute('aria-expanded', 'false');
+    const detail = row.querySelector('#toolDetail');
+    if (detail) detail.remove();
+  }
+
+  /** Closing a tool above moves everything up. Keep the tool that was clicked where it is on the screen. */
+  function keepInPlace(row, change) {
+    const before = row.getBoundingClientRect().top;
+    change();
+    window.scrollBy({ top: row.getBoundingClientRect().top - before, behavior: 'instant' });
+  }
+
+  async function show(url, { push, from }) {
     if (pending) pending.abort();
     const request = new AbortController();
     pending = request;
-    const current = document.getElementById('toolDetail');
-    current.setAttribute('aria-busy', 'true');
+    if (from) from.setAttribute('aria-busy', 'true');
     try {
-      const res = await fetch(url, { signal: request.signal });
+      const res = await fetch(url, { signal: request.signal, headers: { 'X-Tool-Only': '1' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const page = new DOMParser().parseFromString(await res.text(), 'text/html');
-      const next = page.getElementById('toolDetail');
-      if (!next) throw new Error('No tool details in the response');
-      const view = page.getElementById('main').dataset.view;
-      const index = Array.from(page.querySelectorAll('#toolList a')).findIndex((a) => a.hasAttribute('aria-current'));
+      const index = Array.from(page.querySelectorAll('#toolList .ws-tool')).findIndex((row) => row.classList.contains('is-open'));
+      const detail = page.getElementById('toolDetail');
+      const row = rows[index];
+      if (!row || !detail) throw new Error('No tool details in the response');
 
-      // After Forward the browser has already moved the page, so keep the place saved earlier.
-      if (push && view === 'tool' && main.dataset.view === 'list') listPlace = [window.scrollY, list.scrollTop];
-      const cameFrom = links.find((a) => a.hasAttribute('aria-current'));
-      current.replaceWith(document.adoptNode(next));
-      main.dataset.view = view;
-      links.forEach((link, i) => {
-        if (i === index) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      });
+      const place = () => {
+        close(openRow());
+        row.removeAttribute('data-more');
+        row.closest('.ws-area').removeAttribute('data-more');
+        row.classList.add('is-open');
+        linkOf(row).setAttribute('aria-expanded', 'true');
+        row.append(document.adoptNode(detail));
+      };
+      if (from) keepInPlace(row, place);
+      else place();
+      const missing = document.getElementById('toolMissing');
+      if (missing) missing.remove();
       revealButtons();
       // Like a normal link, opening the current address again adds no history entry.
       if (push && url !== window.location.href) window.history.pushState(null, '', url);
       shown = window.location.search;
-
-      if (phone.matches && view === 'list') {
-        if (listPlace) {
-          window.scrollTo(0, listPlace[0]);
-          list.scrollTop = listPlace[1];
-        }
-        if (push && cameFrom) cameFrom.focus({ preventScroll: true });
-        return;
+      if (push) track('tool_open');
+      else if (shown) {
+        openToolsTab();
+        row.scrollIntoView();
       }
-      showCurrentInList();
-      if (push) next.focus({ preventScroll: true });
-      const top = next.getBoundingClientRect().top;
-      if (phone.matches) window.scrollTo(0, 0);
-      else if (push && (top < 0 || top > window.innerHeight / 2)) next.scrollIntoView({ block: 'start' });
     } catch (err) {
       if (request.signal.aborted) return;
       // Let the browser load it. After Back or Forward the address already matches, so reload.
       if (window.location.href === url) window.location.reload();
       else window.location.assign(url);
     } finally {
-      if (pending === request) {
-        pending = null;
-        current.removeAttribute('aria-busy');
-      }
+      if (from) from.removeAttribute('aria-busy');
+      if (pending === request) pending = null;
     }
   }
 
-  main.addEventListener('click', (e) => {
-    const link = e.target.closest('#toolList a, .webmcp-tool-detail__back');
+  list.addEventListener('click', (e) => {
+    const link = e.target.closest('.ws-tool__link');
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    show(link.href, { push: true });
+    const row = link.closest('.ws-tool');
+    if (!row.classList.contains('is-open')) {
+      show(link.href, { push: true, from: row });
+      return;
+    }
+    if (pending) pending.abort();
+    close(row);
+    window.history.replaceState(null, '', `${window.location.pathname}#tools`);
+    shown = '';
   });
 
   window.addEventListener('popstate', () => {
     // Also fires for #hash changes, which keep the same tool.
     if (window.location.search !== shown || pending) show(window.location.href, { push: false });
+  });
+
+  /* ---- The rest of a long list ---- */
+
+  function showMore(items, focusOn) {
+    items.forEach((item) => item.removeAttribute('data-more'));
+    const target = items[0] && items[0].querySelector(focusOn);
+    if (target) target.focus();
+  }
+
+  main.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-show-tools], [data-show-areas], [data-show-improvements]');
+    if (!btn) return;
+    btn.hidden = true;
+    if (btn.hasAttribute('data-show-tools')) showMore(Array.from(btn.closest('.ws-area').querySelectorAll('.ws-tool[data-more]')), 'a');
+    else if (btn.hasAttribute('data-show-areas')) showMore(areas.filter((area) => area.hasAttribute('data-more')), 'a');
+    else showMore(Array.from(document.querySelectorAll('.ws-improve [data-more]')), 'a, button');
   });
 
   /* ---- Search and filters ---- */
@@ -110,37 +138,30 @@
     const status = document.getElementById('toolStatus');
     let kind = '';
     let issue = '';
-    let closedBefore = null;
+    let typing = null;
 
     const applyFilters = () => {
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
       const filtering = Boolean(words.length || kind || issue);
       const counts = { '': 0 };
       let visible = 0;
-      links.forEach((link) => {
-        const matches = words.every((word) => link.dataset.search.includes(word))
-          && (!issue || link.dataset.issues.split(' ').includes(issue));
+      rows.forEach((row) => {
+        const matches = words.every((word) => row.dataset.search.includes(word))
+          && (!issue || row.dataset.issues.split(' ').includes(issue));
         if (matches) {
           counts[''] += 1;
-          counts[link.dataset.kind] = (counts[link.dataset.kind] || 0) + 1;
+          counts[row.dataset.kind] = (counts[row.dataset.kind] || 0) + 1;
         }
-        link.hidden = !(matches && (!kind || link.dataset.kind === kind));
-        if (!link.hidden) visible += 1;
+        row.hidden = !(matches && (!kind || row.dataset.kind === kind));
+        if (!row.hidden) visible += 1;
       });
-
-      // Matches in a closed group would be invisible, so open all groups while filtering.
-      if (filtering && !closedBefore) closedBefore = groups.filter((group) => !group.open);
-      groups.forEach((group) => {
-        const count = group.querySelectorAll('a:not([hidden])').length;
-        group.hidden = !count;
-        group.querySelector('[data-count]').textContent = count;
-        if (filtering) group.open = true;
+      list.classList.toggle('is-filtering', filtering);
+      areas.forEach((area) => {
+        const count = area.querySelectorAll('.ws-tool:not([hidden])').length;
+        area.hidden = !count;
+        const label = area.querySelector('[data-count]');
+        if (label) label.textContent = count;
       });
-      if (!filtering && closedBefore) {
-        closedBefore.forEach((group) => { group.open = false; });
-        closedBefore = null;
-      }
-
       kindButtons.forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.kind === kind));
         btn.querySelector('span').textContent = counts[btn.dataset.kind] || 0;
@@ -148,10 +169,14 @@
       note.hidden = !issue;
       document.getElementById('toolEmpty').hidden = visible > 0;
       status.textContent = filtering ? `${visible} ${visible === 1 ? 'tool' : 'tools'} found` : '';
-      list.scrollTop = 0;
+      return visible;
     };
 
-    input.addEventListener('input', applyFilters);
+    input.addEventListener('input', () => {
+      const visible = applyFilters();
+      clearTimeout(typing);
+      if (input.value.trim()) typing = setTimeout(() => track('tool_search', { results: visible }), 1000);
+    });
     kindButtons.forEach((btn) => btn.addEventListener('click', () => {
       kind = btn.dataset.kind;
       applyFilters();
@@ -169,9 +194,10 @@
       issue = btn.dataset.issue;
       note.querySelector('span').textContent = btn.dataset.label;
       applyFilters();
-      document.getElementById('inspector').scrollIntoView({ block: 'start' });
-      const first = links.find((link) => !link.hidden);
-      if (first) first.focus({ preventScroll: true });
+      openToolsTab();
+      document.querySelector('.sp-tabs').scrollIntoView();
+      const first = rows.find((row) => !row.hidden);
+      if (first) linkOf(first).focus({ preventScroll: true });
     }));
     finder.hidden = false;
     // Browsers can restore the typed search after Back or a reload.
@@ -184,8 +210,7 @@
     const btn = e.target.closest('[data-copy], [data-copy-link]');
     if (!btn) return;
     const target = btn.dataset.copy ? document.querySelector(btn.dataset.copy) : null;
-    const current = links.find((link) => link.hasAttribute('aria-current'));
-    const text = target ? target.textContent : (current ? current.href : window.location.href);
+    const text = target ? target.textContent : linkOf(btn.closest('.ws-tool')).href;
     const label = btn.dataset.label || btn.textContent;
     btn.dataset.label = label;
     const say = (message) => {
@@ -197,5 +222,7 @@
   });
 
   revealButtons();
-  showCurrentInList();
+  // With #inspector the browser goes to the opened tool by itself. Links without it need this.
+  const asked = !window.location.hash && new URLSearchParams(shown).has('tool') && openRow();
+  if (asked) asked.scrollIntoView({ behavior: 'instant' });
 })();

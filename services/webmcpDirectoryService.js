@@ -13,7 +13,7 @@ const { requireAuth, requireVerified } = require('../auth');
 const { getRequestUser } = require('../utils/rateLimitBypass');
 const { getClientIp } = require('../utils/clientIp');
 const { ensureScanTables } = require('./webmcp/scanStore');
-const { getPromoteOffer, presentSponsorRail } = require('./mcpPromoteService');
+const { getPromoteOffer, presentSponsorRail, presentSponsorBox } = require('./mcpPromoteService');
 const { describeWebmcpCoverage } = require('./webmcp/coverage');
 const { loadSlimCatalog, readSiteRange } = require('./webmcp/catalogIndex');
 const {
@@ -28,6 +28,8 @@ const { liveCheckOf } = require('./webmcp/liveChecks');
 const { acceptMcpAppSubmission } = require('./webmcp/mcpAppSubmissions');
 const { toolQueries, findToolIndex } = require('./webmcp/toolLinks');
 const { buildSitePage } = require('./webmcp/sitePage');
+const { buildSitePageView } = require('./webmcpSitePageView');
+const { getDiscoveryPromo } = require('../data/mcp-discovery-promo');
 
 const ROOT = path.join(__dirname, '..');
 const SITES_PATH = SITES_GZ_PATH;
@@ -79,7 +81,7 @@ function clearWebmcpCache() {
 }
 
 function loadCatalog() {
-  if (cache) return cache;
+  if (cache && Date.now() < cache.until) return cache;
   const meta = readJson(META_PATH, {});
   const categoriesFile = readJson(CATEGORIES_PATH, { categories: [] });
   const ecosystem = readJson(ECOSYSTEM_PATH, { entries: [] });
@@ -104,7 +106,11 @@ function loadCatalog() {
     slim.byHost.set(listing.host, listing);
   }
 
+  const owned = applyOwners(slim);
+
   cache = {
+    owned,
+    until: Math.min(...[...owned.values()].map((own) => own.until), Infinity), // when the first scan of an owner stops counting
     sites: slim.sites,
     byHost: slim.byHost,
     rangeByHost: slim.rangeByHost,
@@ -119,6 +125,47 @@ function loadCatalog() {
   };
   fullSiteCache = new Map();
   return cache;
+}
+
+/**
+ * Lays what owners changed over the catalog: their own description, and the result of a scan they asked for.
+ * @returns {Map<string, { description: string, until: number, listed: object, range: object }>} by host. `listed` is the catalog's own record.
+ */
+function applyOwners(slim) {
+  const owned = new Map();
+  let listings;
+  try {
+    listings = require('./webmcp/siteOwners').ownedListings();
+  } catch (err) {
+    console.error('WebMCP owners could not be read:', err.message);
+    return owned;
+  }
+  for (const [host, own] of listings) {
+    const listed = slim.byHost.get(host);
+    if (!listed) continue;
+    owned.set(host, { description: own.description, until: own.until, listed: { ...listed }, range: slim.rangeByHost.get(host) });
+    let site = listed;
+    // A later scan that was published in the catalog itself wins
+    const { source_name: source, imported_at: imported } = listed.provenance || {};
+    if (own.site && !(source === 'influzer-scan' && imported > own.scannedAt)) {
+      site = { ...own.site, description: listed.description };
+      applyTrust(site, { findingsLimit: 8, toolFindingsLimit: 4 });
+      slim.sites[slim.sites.indexOf(listed)] = site;
+      slim.byHost.set(host, site);
+      slim.rangeByHost.delete(host);
+    }
+    if (own.description) site.description = own.description;
+  }
+  return owned;
+}
+
+/** The catalog's own record, without what the owner changed: the base for a new scan. */
+function listedSite(host) {
+  const site = findSiteByHost(host);
+  const catalog = loadCatalog();
+  const own = site && catalog.owned.get(site.host);
+  if (!own) return site;
+  return own.range ? readSiteRange(catalog.sitesPath || SITES_PATH, own.range, catalog.raw) : own.listed;
 }
 
 function rememberFullSite(host, site) {
@@ -335,6 +382,8 @@ function findSiteByHost(hostOrSlug) {
     ? readSiteRange(catalog.sitesPath || SITES_PATH, range, catalog.raw)
     : catalog.byHost.get(host);
   applyTrust(full, { findingsLimit: 40, toolFindingsLimit: 12 });
+  const own = catalog.owned.get(host);
+  if (own?.description) full.description = own.description;
   if (range) rememberFullSite(host, full);
   return full;
 }
@@ -438,6 +487,30 @@ async function recipesForSite(host) {
     console.error('Site recipes load failed:', err.message);
     return [];
   }
+}
+
+/** What the page of one site needs. Apart from the route, so examples and tests can show sites that are not in the catalog. */
+function sitePageLocals(site, { query = {}, liveCheck, siteRecipes = [], related = [], relatedSurfaces = null, sponsorBox = presentSponsorBox(), claimed = loadCatalog().owned.has(site.host) }) {
+  const selectedIndex = findToolIndex(site.tools, query);
+  const page = buildSitePage(site, selectedIndex);
+  const listingLabel = require('./submitFlow/labels').publicLabel(site.listing_check);
+  return {
+    title: `${site.name} WebMCP Tools, Schemas & Agent Capabilities | Influzer.ai`,
+    description: `Inspect the WebMCP tools exposed by ${site.host}, including capabilities, input schemas, implementation type, and verification status.`,
+    canonicalUrl: `${SITE_BASE}/webmcp/sites/${site.host}`,
+    site,
+    siteRecipes,
+    selectedTool: selectedIndex >= 0 ? site.tools[selectedIndex] : null,
+    page,
+    view: buildSitePageView({ site, page, liveCheck, listingLabel, relatedSurfaces }),
+    toolRequested: Boolean(query.tool),
+    related,
+    relatedSurfaces,
+    scorecard: site.scorecard || null,
+    discoveryPromo: getDiscoveryPromo(),
+    sponsorBox,
+    claimed,
+  };
 }
 
 function registerWebmcpRoutes(app) {
@@ -673,30 +746,34 @@ function registerWebmcpRoutes(app) {
     }
   });
 
+  require('./webmcp/siteOwnerRoutes').registerSiteOwnerRoutes(app, {
+    findSite: (host) => {
+      const site = findSiteByHost(host);
+      return site && { ...site, listed_description: listedSite(site.host).description };
+    },
+    listedSite,
+    clearCache: clearWebmcpCache,
+    assetVersion: () => process.env.ASSET_VERSION || Date.now().toString(36),
+  });
+
   app.get('/webmcp/sites/:host', async (req, res) => {
     const site = findSiteByHost(req.params.host);
     if (!site) return res.status(404).render('404', { title: 'WebMCP Site Not Found' });
-    const selectedIndex = findToolIndex(site.tools, req.query);
     const indexable = isSitemapEligibleWebmcpHost(site.host);
-    const siteRecipes = await recipesForSite(site.host);
     if (!indexable) {
       res.setHeader('X-Robots-Tag', 'noindex, follow');
     }
     res.render('webmcp-site', renderLocals(req, {
-      title: `${site.name} WebMCP Tools, Schemas & Agent Capabilities | Influzer.ai`,
-      description: `Inspect the WebMCP tools exposed by ${site.host}, including capabilities, input schemas, implementation type, and verification status.`,
-      canonicalUrl: `${SITE_BASE}/webmcp/sites/${site.host}`,
-      site,
-      liveCheck: liveCheckOf(site.host),
-      siteRecipes,
-      selectedTool: selectedIndex >= 0 ? site.tools[selectedIndex] : null,
-      page: buildSitePage(site, selectedIndex),
-      toolRequested: Boolean(req.query.tool),
-      related: relatedSites(site),
-      // Loaded here: that module needs this one.
-      relatedSurfaces: require('./vendorPages').relatedSurfacesOrNull('webmcp', site.host),
-      scorecard: site.scorecard || null,
-      listingLabel: require('./submitFlow/labels').publicLabel(site.listing_check),
+      ...sitePageLocals(site, {
+        query: req.query,
+        liveCheck: liveCheckOf(site.host),
+        siteRecipes: await recipesForSite(site.host),
+        related: relatedSites(site),
+        // Loaded here: that module needs this one.
+        relatedSurfaces: require('./vendorPages').relatedSurfacesOrNull('webmcp', site.host),
+        // The page's own script takes only the tool from this answer: no sponsor loses a turn
+        ...(req.get('x-tool-only') ? { sponsorBox: null } : {}),
+      }),
       noindex: !indexable,
       robotsContent: indexable ? undefined : 'noindex, follow',
     }));
@@ -933,8 +1010,10 @@ module.exports = {
   filterSiteRecords,
   filterToolRecords,
   findSiteByHost,
+  listedSite,
   listTools,
   registerWebmcpRoutes,
+  sitePageLocals,
   getWebmcpSitemapEntries,
   getWebmcpSitemapSites,
   getWebmcpSitemapHostSet,

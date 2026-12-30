@@ -1,27 +1,53 @@
 /**
- * MCP server detail — tabs, copying, and counting the clicks that matter.
+ * The page of one MCP server or one WebMCP site — tabs, copying, and counting the clicks that matter.
  */
 (function () {
   /**
    * One Google Analytics event per click, such as listing_connect_copy. `layout` tells this page (2) from the one before January 2027 (1).
    * Without the tag (blocked, or not loaded yet) nothing is counted and the page works the same.
    */
-  function track(event) {
-    if (event.type === 'auxclick' && event.button !== 1) return;
-    const el = event.target.closest('[data-track]');
-    if (!el || typeof window.gtag !== 'function') return;
-    const from = el.closest('[data-track-from]');
-    const page = el.closest('[data-listing]');
+  function send(name, page, data) {
+    if (typeof window.gtag !== 'function') return;
     try {
-      window.gtag('event', 'listing_' + el.getAttribute('data-track'), {
+      window.gtag('event', 'listing_' + name, {
         listing: page ? page.getAttribute('data-listing') : '',
-        from: from ? from.getAttribute('data-track-from') : '',
+        type: (page && page.getAttribute('data-listing-type')) || 'mcp',
         layout: '2',
+        ...data,
       });
     } catch (_) { /* counting must never stop a click */ }
   }
+
+  function track(event) {
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    const el = event.target.closest('[data-track]');
+    if (!el) return;
+    const from = el.closest('[data-track-from]');
+    const ad = el.closest('[data-sponsor]');
+    send(el.getAttribute('data-track'), el.closest('[data-listing]'), {
+      from: from ? from.getAttribute('data-track-from') : '',
+      ...(ad && { sponsor: ad.getAttribute('data-sponsor') }),
+    });
+  }
+  // What is not one click, such as a search. Sent by the scripts of the page.
+  document.addEventListener('listing-track', (event) => send(event.detail.name, document.querySelector('[data-listing]'), event.detail.data));
   document.addEventListener('click', track);
   document.addEventListener('auxclick', track);
+
+  // One view when at least half of the ad has been on the screen for a second
+  const ad = document.querySelector('[data-sponsor]');
+  if (ad && 'IntersectionObserver' in window) {
+    let timer = null;
+    const watcher = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (!entry.isIntersecting) return;
+      timer = setTimeout(() => {
+        watcher.disconnect();
+        send('sponsor_view', ad.closest('[data-listing]'), { sponsor: ad.getAttribute('data-sponsor') });
+      }, 1000);
+    }, { threshold: 0.5 });
+    watcher.observe(ad);
+  }
 
   function flashCopied(btn) {
     const original = btn.getAttribute('data-label') || btn.textContent;
@@ -35,6 +61,8 @@
   /** One row of tabs: click, arrow keys, Home and End. `show` returns false when it does not know the tab. */
   function tabRow(tabs, onShow) {
     const visible = () => tabs.filter((tab) => !tab.hidden);
+    // Without this script every tab can be reached with the Tab key
+    tabs.forEach((tab) => { tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1; });
     function show(tab, focus) {
       if (!tab) return false;
       tabs.forEach((other) => {
