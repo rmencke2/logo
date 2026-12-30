@@ -48,7 +48,7 @@ done
 needs() {
   case "$1" in
     content/blog/*|content/news/*|public/images/blog/*) echo content ;;
-    docs/*.md|README.md|AGENTS.md|.github/*|scripts/test-*|scripts/testing/*) echo nothing ;; # not all of docs/: the app reads a logo there
+    docs/*.md|docs/TASKS.yaml|README.md|AGENTS.md|.github/*|scripts/test-*|scripts/testing/*) echo nothing ;; # not all of docs/: the app reads a logo there
     scripts/ship.sh|scripts/publish-content.sh|scripts/verify*.sh) echo nothing ;; # run on a laptop or in CI only
     *) echo deploy ;;
   esac
