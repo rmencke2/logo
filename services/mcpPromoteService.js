@@ -2,7 +2,9 @@
 
 /**
  * Paid Sponsored placements. Ads, not quality. Two $249 slots ≈ $500/month hosting.
- * Buyers sit labeled at the top of homepage, /mcp, and the handshake scoreboard.
+ * Buyers sit labeled at the top of homepage, /mcp, and the handshake scoreboard, and in the side column of listing pages.
+ * They pay first, and the owner approves each one on /admin/sponsors before it is shown.
+ * Never use this module for anything an MCP or WebMCP tool answers. scripts/test-sponsor-spot.js checks that.
  */
 
 const fs = require('fs');
@@ -10,11 +12,11 @@ const path = require('path');
 const { findMcpServerBySlug, getTop100McpServers } = require('./mcpDirectoryService');
 const { remoteHostPresentation } = require('./mcpInstallSnippets');
 const { getPromoteTerms, hasAcceptedPromoteTerms, TERMS_VERSION, TERMS_PATH } = require('./mcpPromoteTerms');
+const requests = require('./sponsorRequests');
 
 const SITE_BASE = 'https://www.influzer.ai';
 const SLOTS_PATH = path.join(__dirname, '..', 'data', 'mcp-promote-slots.json');
 const MEDIA_KIT_PATH = path.join(__dirname, '..', 'data', 'mcp-sponsor-media-kit.json');
-const DEFAULT_REQUESTS_PATH = path.join(__dirname, '..', 'data', 'mcp-promote-requests.json');
 const PROSPECT_STATUSES = new Set(['live_ok', 'auth_required']);
 const DEFAULT_PROSPECT_LIMIT = 25;
 
@@ -41,7 +43,7 @@ const PLACEMENTS = [
   {
     id: 'webmcp',
     label: 'WebMCP directory',
-    where: 'Top of /webmcp — labeled Sponsored MCP ad (WebMCP is not MCP)',
+    where: 'Top of /webmcp — labeled Sponsored, not a WebMCP listing',
   },
   {
     id: 'scoreboard',
@@ -49,9 +51,14 @@ const PLACEMENTS = [
     where: 'Pinned above the handshake table — not mixed into rank',
   },
   {
+    id: 'listing-pages',
+    label: 'Every listing page',
+    where: 'Small labeled box in the side column of all MCP server and WebMCP site pages. Two sponsors take turns',
+  },
+  {
     id: 'listing',
     label: 'Your listing',
-    where: 'Sponsored pill on the listing page so the ad is labeled there too',
+    where: 'If you are listed: a Sponsored pill on that page, so the ad is labeled there too',
   },
 ];
 
@@ -78,8 +85,23 @@ function isSlotActive(slot, now = Date.now()) {
   return Boolean(slot.slug || slot.name || slot.href);
 }
 
+/** What is sold and live: slots kept in git first, then the requests the owner approved. */
 function getActivePins(now = Date.now()) {
-  return loadConfig().slots.filter((s) => isSlotActive(s, now)).slice(0, loadConfig().product.max_concurrent);
+  const { slots, product } = loadConfig();
+  const approved = requests.listRequestsSafe().filter((request) => request.status === 'live');
+  return [...slots, ...approved].filter((s) => isSlotActive(s, now)).slice(0, product.max_concurrent);
+}
+
+/** A link to one of our own pages stays inside the site. */
+function ownPath(href) {
+  const path = href.startsWith(`${SITE_BASE}/`) ? href.slice(SITE_BASE.length) : '';
+  return path && !/^\/[/\\]/.test(path) ? path : href; // a browser reads //example.com as another site
+}
+
+/** The listing an ad is for, when its link is the address of a listing. That page then gets the Sponsored label. */
+function listingOf(href) {
+  const [, slug] = /^https:\/\/(?:www\.)?influzer\.ai\/mcp\/([a-z0-9-]+)\/?$/i.exec(href) || [];
+  return (slug && findMcpServerBySlug(slug.toLowerCase())) || null;
 }
 
 function isSponsoredSlug(slug, now = Date.now()) {
@@ -93,8 +115,8 @@ function isSponsoredSlug(slug, now = Date.now()) {
 
 function presentPin(slot) {
   const server = slot?.slug ? findMcpServerBySlug(slot.slug) : null;
-  const name = (server && server.name) || slot?.name || 'Sponsored listing';
-  const href = slot?.href || (server ? `/mcp/${server.slug}` : slot?.url || '/mcp/promote');
+  const name = slot?.name || (server && server.name) || 'Sponsored listing';
+  const href = ownPath(slot?.href || (server ? `/mcp/${server.slug}` : slot?.url || '/mcp/promote'));
   const sourceBlurb = slot?.blurb || (server && server.description) || 'Paid placement. Handshake facts are not for sale.';
   const external = /^https:\/\//i.test(href);
   return {
@@ -104,13 +126,13 @@ function presentPin(slot) {
     name,
     blurb: String(sourceBlurb).replace(/\s+/g, ' ').trim().slice(0, 180),
     href,
-    cta: server ? 'Open listing' : 'Visit',
+    cta: external ? 'Visit' : 'Open listing',
     initial: String(name).charAt(0).toUpperCase() || 'S',
     category: (server && server.category) || '',
     sponsor_label: 'Sponsored',
     sponsored: true,
     safety_badge: null,
-    rel: external ? 'noopener noreferrer sponsored' : undefined,
+    rel: external ? 'sponsored noopener' : undefined,
     external,
   };
 }
@@ -120,8 +142,8 @@ function presentOpenSlot(product = DEFAULT_PRODUCT) {
     filled: false,
     open: true,
     slug: null,
-    name: 'Your server here',
-    blurb: `Labeled Sponsored on the homepage, /mcp, /webmcp, and handshake scoreboard. $${product.price_usd}/month. Rank is not for sale.`,
+    name: 'Your site, product or service here',
+    blurb: `Labeled Sponsored on the homepage, /mcp, /webmcp, listing pages, and handshake scoreboard. $${product.price_usd}/month. Rank is not for sale.`,
     href: '/mcp/promote',
     cta: 'Buy this slot',
     initial: '+',
@@ -137,7 +159,7 @@ function presentOpenSlot(product = DEFAULT_PRODUCT) {
 function presentSponsorRail(now = Date.now()) {
   const { product } = loadConfig();
   const filled = getActivePins(now).map(presentPin);
-  const remaining = Math.max(0, product.max_concurrent - filled.length);
+  const remaining = slotsRemaining(now);
   const open = Array.from({ length: remaining }, () => presentOpenSlot(product));
   return {
     filled,
@@ -151,9 +173,24 @@ function presentSponsorRail(now = Date.now()) {
   };
 }
 
+let turn = 0;
+
+/** The box in the side column of a listing page. Two sponsors take turns. Null when both slots are sold and none is live yet. */
+function presentSponsorBox(now = Date.now()) {
+  const { product } = loadConfig();
+  const pins = getActivePins(now);
+  if (pins.length) {
+    turn = (turn + 1) % pins.length;
+    return presentPin(pins[turn]);
+  }
+  return slotsRemaining(now) ? { open: true, price_usd: product.price_usd } : null;
+}
+
+/** A slot is taken while its sponsor is live, while a sponsor waits for approval, and while somebody is paying. */
 function slotsRemaining(now = Date.now()) {
   const { product } = loadConfig();
-  return Math.max(0, product.max_concurrent - getActivePins(now).length);
+  const waiting = requests.listRequestsSafe().filter((request) => requests.holdsSlot(request, now)).length;
+  return Math.max(0, product.max_concurrent - getActivePins(now).length - waiting);
 }
 
 /**
@@ -283,14 +320,17 @@ function getPromoteOffer(now = Date.now(), opts = {}) {
     includes: [
       `Labeled Sponsored card at the top of the homepage ($${product.price_usd}/mo)`,
       'Labeled Sponsored card at the top of /mcp and /mcp/all',
-      'Labeled Sponsored card at the top of /webmcp (MCP ad, not a WebMCP listing)',
+      'Labeled Sponsored card at the top of /webmcp (an ad, not a WebMCP listing)',
+      'Labeled Sponsored box on every MCP server and WebMCP site page (two sponsors take turns)',
       'Labeled Sponsored pin above the handshake scoreboard',
-      'Sponsored pill on your listing page',
+      'Sponsored pill on your own listing page, if you have one',
     ],
     excludes: [
       'Not a SAFE or “approved” badge',
       'Does not change live_ok / auth_required / unreachable',
-      'Does not buy Top 100 catalog rank',
+      'Does not buy Top 100 catalog rank, a score or verification',
+      'Never shown in answers of our MCP server, plugins or tools',
+      'Not shown before we approve it',
     ],
     terms: getPromoteTerms(),
     terms_path: TERMS_PATH,
@@ -306,19 +346,38 @@ function getPromoteOffer(now = Date.now(), opts = {}) {
   return offer;
 }
 
-function requestsPath() {
-  return process.env.MCP_PROMOTE_REQUESTS_PATH || DEFAULT_REQUESTS_PATH;
+const LIMITS = { company: 120, name: 60, line: 90, note: 500 };
+
+function bad(message) {
+  return Object.assign(new Error(message), { status: 400 });
 }
 
-function appendRequest(record) {
-  const filePath = requestsPath();
-  const current = readJson(filePath, []);
-  const list = Array.isArray(current) ? current : [];
-  list.push(record);
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(list, null, 2) + '\n');
+/** One line of plain text. Characters that hide or turn text around have no place in an ad. */
+function cleanLine(value, label, max) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (/[\p{Cc}\p{Cf}\p{Co}]/u.test(text.replace(/\u200d/g, ''))) throw bad(`${label} has hidden characters. Type it again without them.`);
+  if (text.length > max) throw bad(`${label} can have ${max} characters at most.`);
+  return text;
 }
 
+function cleanLink(value) {
+  let url;
+  try {
+    url = new URL(String(value || '').trim());
+  } catch {
+    throw bad('A full HTTPS link is required, such as https://example.com.');
+  }
+  if (url.protocol !== 'https:') throw bad('The link must start with https://');
+  if (url.username || url.password || url.port || url.href.length > 500 || !/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/i.test(url.hostname)) {
+    throw bad('The link must be a public web address without a password or port.');
+  }
+  return url.href;
+}
+
+/**
+ * A website, product or service needs a company, a name, one line and a link.
+ * An MCP server that is listed here can send only its slug: the rest comes from the listing.
+ */
 function validatePromoteInput(body) {
   const email = String(body?.email || '')
     .trim()
@@ -327,34 +386,35 @@ function validatePromoteInput(body) {
     .trim()
     .toLowerCase()
     .replace(/^\/mcp\//, '');
-  const company = String(body?.company || '').trim().slice(0, 120);
-  const url = String(body?.url || '').trim();
-  const note = String(body?.note || '').trim().slice(0, 500);
-  if (!hasAcceptedPromoteTerms(body)) {
-    const err = new Error('You must accept the Sponsored Placement Terms before checkout.');
-    err.status = 400;
-    throw err;
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    const err = new Error('A real email is required.');
-    err.status = 400;
-    throw err;
-  }
-  if (url && !/^https:\/\//i.test(url)) {
-    const err = new Error('MCP URL must be https://');
-    err.status = 400;
-    throw err;
-  }
+  if (!hasAcceptedPromoteTerms(body)) throw bad('You must accept the Sponsored Placement Terms before checkout.');
+  if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) throw bad('A real email is required.');
+  const server = slug ? findMcpServerBySlug(slug) : null;
+  if (slug && !server) throw bad('Unknown listing slug. Submit the server first, or leave the slug out.');
+
+  const company = cleanLine(body?.company, 'Company', LIMITS.company);
+  const name = cleanLine(body?.name, 'The name', LIMITS.name) || (server ? server.name.slice(0, LIMITS.name) : '');
+  const line = cleanLine(body?.line, 'The line of text', LIMITS.line) || (server ? String(server.description || '').replace(/\s+/g, ' ').trim().slice(0, LIMITS.line) : '');
+  if (!server && !company) throw bad('Your company is required.');
+  if (!name) throw bad('The name to show is required.');
+  if (!line) throw bad('One line about it is required.');
+  const listingUrl = server ? `${SITE_BASE}/mcp/${server.slug}` : '';
+  const href = cleanLink(body?.link || listingUrl || body?.url);
   return {
     email,
-    slug,
+    slug: listingOf(href)?.slug || '',
     company,
-    url,
-    note,
+    name,
+    blurb: line,
+    href,
+    note: String(body?.note || '').trim().slice(0, LIMITS.note),
     accept_terms: true,
     terms_version: TERMS_VERSION,
   };
 }
+
+/** Stripe keeps a checkout open for at least 30 minutes. The slot is held a little longer. */
+const CHECKOUT_MS = 31 * 60 * 1000;
+const HOLD_MS = CHECKOUT_MS + 4 * 60 * 1000;
 
 async function createStripeCheckout(input) {
   const secret = process.env.STRIPE_SECRET_KEY;
@@ -367,9 +427,11 @@ async function createStripeCheckout(input) {
     ? String(process.env.STRIPE_PROMOTE_MODE || 'subscription')
     : 'payment';
   params.set('mode', mode);
+  params.set('expires_at', String(Math.floor((Date.now() + CHECKOUT_MS) / 1000)));
   params.set('success_url', `${SITE_BASE}/mcp/promote?paid=1`);
   params.set('cancel_url', `${SITE_BASE}/mcp/promote?canceled=1`);
   params.set('customer_email', input.email);
+  params.set('client_reference_id', input.id);
   params.set('metadata[slug]', input.slug || '');
   params.set('metadata[company]', input.company || '');
   params.set('metadata[product]', product.id);
@@ -385,7 +447,7 @@ async function createStripeCheckout(input) {
     params.set('line_items[0][price_data][product_data][name]', `${product.name} (${product.interval_days} days)`);
     params.set(
       'line_items[0][price_data][product_data][description]',
-      'Labeled Sponsored placement on the Influzer homepage, /mcp, /webmcp, and handshake scoreboard. Not a SAFE badge.',
+      'Labeled Sponsored placement on the Influzer homepage, /mcp, /webmcp, listing pages, and handshake scoreboard, after approval. Not a SAFE badge.',
     );
   }
 
@@ -406,45 +468,55 @@ async function createStripeCheckout(input) {
   return { id: json.id, url: json.url };
 }
 
-async function submitPromoteRequest(body) {
+/** @param {{ notify?: (request: object) => Promise<unknown> }} options */
+async function submitPromoteRequest(body, { notify } = {}) {
+  const input = validatePromoteInput(body);
+  // Somebody may have paid since the last look
+  await requests.refreshPayments();
+  const same = requests.listRequests().find((request) => request.checkout_url && request.payment === 'unknown' && requests.holdsSlot(request)
+    && ['email', 'company', 'name', 'blurb', 'href'].every((key) => request[key] === input[key]));
   const offer = getPromoteOffer();
+  if (same) return promoteAnswer(offer, same.checkout_url); // back from the checkout: the same one is still open
   if (offer.sold_out) {
-    const err = new Error('Both sponsored slots are taken this month. Email hello@influzer.ai to waitlist.');
+    const err = new Error('Both sponsored slots are taken, or being paid for right now. Try again in half an hour, or email hello@influzer.ai to waitlist.');
     err.status = 409;
     throw err;
   }
-  const input = validatePromoteInput(body);
-  if (input.slug && !findMcpServerBySlug(input.slug)) {
-    const err = new Error('Unknown listing slug. Submit the server first, or leave slug blank and send the HTTPS URL.');
-    err.status = 400;
-    throw err;
-  }
 
-  const record = {
+  const now = new Date().toISOString();
+  const request = requests.addRequest({
     ...input,
-    created_at: new Date().toISOString(),
+    created_at: now,
     product_id: offer.product.id,
     price_usd: offer.product.price_usd,
     terms_path: TERMS_PATH,
-    terms_accepted_at: new Date().toISOString(),
-  };
-  appendRequest(record);
+    terms_accepted_at: now,
+    // From here nobody else can start to pay for this slot
+    ...(process.env.STRIPE_SECRET_KEY ? { holds_until: new Date(Date.now() + HOLD_MS).toISOString() } : {}),
+  });
 
   const paymentLink = process.env.STRIPE_PROMOTE_PAYMENT_LINK || null;
-  let checkout = null;
+  let checkout;
   try {
-    checkout = await createStripeCheckout(input);
+    checkout = await createStripeCheckout(request);
   } catch (err) {
-    if (process.env.STRIPE_SECRET_KEY) throw err;
+    requests.updateRequest(request.id, { status: 'failed' });
+    throw err;
   }
+  if (checkout?.id) requests.updateRequest(request.id, { checkout_id: checkout.id, checkout_url: checkout.url });
+  if (notify) Promise.resolve(notify(request)).catch((err) => console.error('Sponsor request email failed:', err.message));
 
+  return promoteAnswer(offer, checkout?.url || paymentLink);
+}
+
+function promoteAnswer(offer, checkoutUrl) {
   return {
     ok: true,
-    remaining: slotsRemaining() - (checkout || paymentLink ? 0 : 0),
-    checkout_url: checkout?.url || paymentLink,
-    invoice: !checkout && !paymentLink,
+    remaining: offer.remaining,
+    checkout_url: checkoutUrl,
+    invoice: !checkoutUrl,
     contact: 'hello@influzer.ai',
-    note: 'Sponsored placement is an ad on the homepage, directory, and scoreboard. Handshake status is not for sale. Policy violations may be removed without refund.',
+    note: 'Sponsored placement is an ad. We check each one before it is shown. Handshake status is not for sale. Policy violations may be removed without refund.',
     terms_version: TERMS_VERSION,
     terms_path: TERMS_PATH,
     safety_badge: null,
@@ -457,6 +529,7 @@ module.exports = {
   presentPin,
   presentOpenSlot,
   presentSponsorRail,
+  presentSponsorBox,
   isSponsoredSlug,
   slotsRemaining,
   getSponsorMediaKit,
@@ -468,6 +541,7 @@ module.exports = {
   isSlotActive,
   DEFAULT_PRODUCT,
   PLACEMENTS,
+  LIMITS,
   getPromoteTerms,
   TERMS_VERSION,
   TERMS_PATH,

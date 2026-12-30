@@ -33,16 +33,6 @@
 
   if (!form) return;
 
-  try {
-    const params = new URLSearchParams(window.location.search || '');
-    const slug = (params.get('slug') || '').trim();
-    if (slug && form.elements.namedItem('slug') && !form.elements.namedItem('slug').value) {
-      form.elements.namedItem('slug').value = slug;
-    }
-  } catch {
-    /* ignore */
-  }
-
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form).entries());
@@ -65,7 +55,7 @@
         return;
       }
       status.textContent =
-        'Request saved. We will invoice hello@influzer.ai — set STRIPE_SECRET_KEY on the server for instant Checkout.';
+        'Request saved. We will email you about the payment. The ad is shown after that, once we have checked it.';
     } catch {
       status.textContent = 'Network error. Email hello@influzer.ai.';
       submit.disabled = false;

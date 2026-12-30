@@ -932,3 +932,52 @@ tasks:
     blockers: []
     notes: >
       Brief: docs/webmcp-page/PROMPT.md. Checked in the app's browser at 320, 390 and 1280px, light and dark. Rollback: revert the commit.
+
+  - id: WEBMCP-SITE-LAYOUT
+    title: WebMCP page, part 2 - tabs, one tool list and a side column
+    depends_on: [HEADER-CURRENT-SECTION]
+    owner: lead
+    status: review
+    acceptance:
+      - Every element of the old page has a place, and ?tool=name#inspector opens that tool
+      - Tool names and all tabs are in the server HTML; URL, title, meta description and canonical are unchanged
+      - No sideways scrolling from 320px and WCAG AA contrast in light and dark
+    evidence:
+      - scripts/test-webmcp-inspector.js
+      - scripts/fixtures/webmcp-site-states.js
+      - docs/webmcp-page/README.md
+    blockers: []
+    notes: >
+      All commands of verify-native.sh passed except test-submit-flow-pages.js, which needs to start Chrome and could not in the sandbox. Widths, contrast and clicks were checked in the app's browser on 30 Dec 2026. Rollback: revert the commit.
+
+  - id: SPONSOR-SPOT
+    title: WebMCP page, part 3 - sponsor box, broader form and owner approval
+    depends_on: [WEBMCP-SITE-LAYOUT]
+    owner: lead
+    status: review
+    acceptance:
+      - The two $249 slots also show in a labelled box on WebMCP and MCP server pages, with rel="sponsored noopener"
+      - Nothing is shown before the owner approves it on /admin/sponsors
+      - No ranking, score, verification or tool answer changes
+    evidence:
+      - scripts/test-sponsor-spot.js
+    blockers:
+      - The owner has to accept the new Sponsored Placement Terms (version 2026-12-30) before release
+    notes: >
+      Decision: docs/decisions/0025-sponsor-approval.md. No payment setting, price or webhook changed. Rollback: revert the commit; the requests file stays readable.
+
+  - id: CLAIM-WEBSITE
+    title: WebMCP page, part 4 - claim a website, edit its description, ask for a scan
+    depends_on: [SPONSOR-SPOT]
+    owner: lead
+    status: review
+    acceptance:
+      - Control of the exact host is proved with a file or a DNS record
+      - Owners edit the description at once and ask for a scan, both rate limited, with a history and a way to take it back
+      - Claiming changes no score, and the tracked catalog is not written
+    evidence:
+      - scripts/test-webmcp-claims.js
+    blockers: []
+    notes: >
+      Decision: docs/decisions/0026-website-owners.md. All commands of verify-native.sh passed on 30 Dec 2026 except test-submit-flow-pages.js, which needs to start Chrome and could not in the sandbox. No real site was scanned. Rollback: revert the commit; the claim files stay readable.
+
