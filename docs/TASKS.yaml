@@ -866,6 +866,23 @@ tasks:
       not reviewed again. Rollback: revert the commit, which stops further repairs. Lists already put in stay on the
       server and have to be edited there; the stored names are in data/mcp-tool-repairs.json.
 
+  - id: MCP-ADDRESS-REPAIR
+    title: Correct the server address of 14 listings
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - Each address comes from the vendor's own source and answers as an MCP server or asks for a sign-in
+      - For the nine on the server, a deploy keeps an address or a command that was changed since
+      - Check results of the old address do not count
+    evidence:
+      - docs/server-page/address-repair.md
+      - scripts/test-mcp-manual-preserve.js
+    blockers: [Waits for the owner to ship it]
+    notes: >
+      Nine of the listings exist only on the server, so a deploy applies them.
+      Rollback: see docs/server-page/address-repair.md.
+
   - id: SERVER-PAGE-LAYOUT
     title: Server page, part 2 - the new layout
     depends_on: [SERVER-PAGE-BUGS]

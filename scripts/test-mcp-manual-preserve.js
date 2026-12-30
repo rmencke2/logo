@@ -186,7 +186,7 @@ function testToolRepairs() {
   };
   try {
     const stored = Object.entries(repairs).map(([slug, { from }]) => ({
-      slug, name: slug, description: 'Stays', tools: from.map((name) => ({ name })), listing_check: { label: 'x' },
+      slug, name: slug, description: 'Stays', mcp_endpoint: 'https://own.example/mcp', tools: from.map((name) => ({ name })), listing_check: { label: 'x' },
     }));
     const first = deploy(stored);
     first.rows.forEach((row) => {
@@ -210,8 +210,71 @@ function testToolRepairs() {
   }
 }
 
+function testAddressRepairs() {
+  const committedPath = path.join(ROOT, 'data', 'mcp-servers-manual.json');
+  const backup = fs.readFileSync(committedPath, 'utf8');
+  const repairs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/mcp-address-repairs.json'), 'utf8'));
+  const inGit = JSON.parse(backup).servers;
+  const packagePage = /^https?:\/\/(www\.)?(npmjs\.com|github\.com|pypi\.org)\//;
+  for (const row of inGit) assert.doesNotMatch(row.mcp_endpoint || '', packagePage, `${row.slug}: a package page is no server address`);
+  for (const [slug, { from, to }] of Object.entries(repairs)) {
+    assert.ok(!inGit.some((row) => row.slug === slug), `${slug}: a listing in git is repaired in git`);
+    assert.strictEqual(new URL(to).protocol, 'https:', slug);
+    assert.doesNotMatch(to, packagePage, slug);
+    assert.notStrictEqual(from, to, slug);
+  }
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-manual-address-'));
+  const preservedPath = path.join(tmp, 'mcp-servers-manual.json');
+  const deploy = (servers) => {
+    fs.writeFileSync(committedPath, backup);
+    fs.writeFileSync(preservedPath, JSON.stringify({ servers }));
+    const result = spawnSync('node', [path.join(ROOT, 'scripts/merge-preserved-mcp-manual.js'), preservedPath], { encoding: 'utf8' });
+    assert.strictEqual(result.status, 0, result.stderr || result.stdout);
+    const after = JSON.parse(fs.readFileSync(committedPath, 'utf8')).servers;
+    return { out: result.stdout, rows: servers.map((server) => after.find((row) => row.slug === server.slug)) };
+  };
+  try {
+    const stored = Object.entries(repairs).map(([slug, { from }]) => ({
+      slug, name: slug, description: 'Stays.', transport: from ? 'http' : 'stdio', owner_user_id: 7, ...(from ? { mcp_endpoint: from } : {}),
+    }));
+    const first = deploy(stored);
+    first.rows.forEach((row) => {
+      const { from, to, add_to_description: extra } = repairs[row.slug];
+      assert.strictEqual(row.mcp_endpoint, to, row.slug);
+      assert.strictEqual(row.transport, 'http', row.slug);
+      assert.strictEqual(row.address_change.from, from, `${row.slug}: results from before are about the old address`);
+      assert.strictEqual(row.description, extra ? `Stays. ${extra}` : 'Stays.');
+      assert.strictEqual(row.owner_user_id, 7);
+    });
+    assert.match(first.out, new RegExp(`Repaired the server address of ${stored.length} listing`));
+
+    const second = deploy(first.rows);
+    assert.deepStrictEqual(second.rows, first.rows, 'a second deploy changes nothing');
+    assert.doesNotMatch(second.out, /server address of/);
+
+    const { nextAddressChange } = require('../services/mcpAddressChange');
+    const repaired = first.rows.find((row) => repairs[row.slug].from);
+    const { from, to } = repairs[repaired.slug];
+    const restored = { ...repaired, mcp_endpoint: from, address_change: nextAddressChange(repaired.address_change, to, from) };
+    assert.deepStrictEqual(deploy([restored]).rows, [restored], 'the old address stays when somebody put it back');
+    const renamed = { ...stored.find((row) => !row.mcp_endpoint), hidden: true };
+    assert.deepStrictEqual(deploy([renamed]).rows, [renamed], 'what a rename left behind gets no address');
+
+    const own = { ...stored[0], mcp_endpoint: 'https://owner.example/mcp' };
+    const local = { ...stored.find((row) => !row.mcp_endpoint), install_command: 'npx own-server' };
+    const third = deploy([own, local]);
+    assert.deepStrictEqual(third.rows, [own, local], 'an address or a command that was entered since stays');
+    assert.match(third.out, /Left the server address of 2 listing/);
+  } finally {
+    fs.writeFileSync(committedPath, backup);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 testMergeKeepsApprovedSlug();
 testToolRepairs();
+testAddressRepairs();
 testPreserveScriptRestoresLocalOnly();
 testPreserveKeepsOwnerOnExistingSlug();
 testPreserveSkipsBlocklistedSlug();
