@@ -64,6 +64,20 @@ for (const guarded of [
   "previousLive.filter((server) => server.source === 'smithery')",
 ]) assert.ok(fetcher.includes(guarded), `the refresh uses ${guarded}`);
 
+// The catalog files have no such listing left, and each page that was sent elsewhere arrives at a listing.
+const catalogRows = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', name), 'utf8')).servers;
+for (const file of ['servers-generated.json', 'mcp-servers-discovered.json', 'mcp-servers-manual.json']) {
+  const rows = catalogRows(file);
+  assert.strictEqual(withoutEndedHosts(rows).length, rows.length, `${file} has no address on ended hosting`);
+}
+const { getAllMcpServers } = require('../services/mcpDirectoryService');
+const { mcpSlugAlias } = require('../services/mcpSlugAliases');
+const listed = new Set(getAllMcpServers().map((s) => s.slug));
+const decisions = fs.readFileSync(path.join(__dirname, '../docs/server-page/smithery-changes.csv'), 'utf8')
+  .split('\n').filter((line) => /,redirect,[^,]*,[^,]*$/.test(line)).map((line) => line.split(',')[0]);
+assert.strictEqual(decisions.length, 54);
+for (const slug of decisions) assert.ok(!listed.has(slug) && listed.has(mcpSlugAlias(slug)), `${slug} leads to a listing`);
+
 // Glama's API terms do not allow its data in a competing directory (docs/decisions/0014).
 for (const file of ['fetch-servers.js', '../services/mcpExternalSources.js', '../data/mcp-external-sources.json']) {
   assert.ok(!/glama/i.test(fs.readFileSync(path.join(__dirname, file), 'utf8')), `${file} does not use Glama`);

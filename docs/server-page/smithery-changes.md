@@ -1,6 +1,6 @@
 # Smithery listings: what happens to each one
 
-30 December 2026. **Waits for the owner's approval. No listing has been changed.**
+30 December 2026. **Approved by the owner on 30 December 2026, with the proposals for the 27 uncertain ones, and applied on the branch `docs/smithery-listings`. Not live until the owner ships it.**
 
 The table is [smithery-changes.csv](smithery-changes.csv): one row for each listing, with what happens to it, where it goes, the source, the test answer and a note. Why these listings are dead is in [smithery-listings.md](smithery-listings.md).
 
@@ -11,6 +11,8 @@ The table is [smithery-changes.csv](smithery-changes.csv): one row for each list
 | Install steps | 31 | 52 | 83 | 30 |
 | To confirm | 24 | 3 | 27 | 24 |
 | Unlist | 48 | 118 | 166 | 48 |
+
+With the 27 decided, the totals are 54 redirects, 140 new addresses, 85 with install steps and 169 unlisted. The columns `decision`, `docs` and `install_command` in the table say what was applied.
 
 There are 448 listings, not 442. Five more on `server.smithery.ai` are only in `data/mcp-servers-discovered.json`, and `gautamgb-mcpindex` has no address at all, only a link to its old Smithery page. It is counted in the first column.
 
@@ -124,16 +126,23 @@ Check the visits of these in the Search tab of `/admin` first. Visits are not kn
 | Repository has no steps to run it without Smithery | 12 |
 | Other, see the note in the table | 10 |
 
-## Code that is ready
+## How it was applied
 
-`services/mcpEndedHosts.js` names the two hosts that have ended. The weekly refresh leaves out every row with such an address, whether it comes from a source, the last catalog or the discovered file, and it no longer asks Smithery. The importer for other directories follows the same rule. In a simulation of two refreshes in a row, 442 dead rows went to 0, no other row was lost because of the rule, and a listing with a new address kept it.
+- `node scripts/apply-smithery-changes.js [tools.json]` reads the table and changes `data/servers-generated.json` and `data/mcp-servers-discovered.json`. It also removes the stored checks of these listings, because they were about the old address. Running it twice changes nothing more.
+- The daily check rewrites the same data files. **If main has moved on before this ships, take those data files from main and run the script again**, instead of merging them by hand.
+- Redirects are in `services/mcpSlugAliases.js`. Unlisted pages answer 404 with noindex.
+- Changed listings have the source `smithery`, so the weekly refresh keeps them as they are. Rows that came from the registry lose the "official" mark: anyone can publish there.
+- 31 listings have an install command, only where the maker's documentation shows that package run with `npx` or `uvx`. Where it needs a key, the command says `KEY=your_value`. The setup files for Cursor and VS Code on the page do not show the key: that is how the page works for every listing. The other 54 lead to the maker's repository or package page.
+- `services/mcpEndedHosts.js` names the two hosts that have ended. The weekly refresh and the importer for other directories leave out every row with such an address, and no longer ask Smithery.
 
-Ship this only together with the listing changes. On its own, the next weekly refresh would remove these listings instead of moving them.
+## Checks
 
-No workflow was changed. Proposal: remove the line `SMITHERY_MAX_PAGES: 150` from `.github/workflows/refresh-mcp-catalog.yml`. Nothing reads it any more in the refresh, and it does no harm.
+- 448 of 448 listings are as decided. No page outside the table disappeared.
+- Two deploys in a row, with an approval that exists only on the server, and then two refreshes: no dead address, no lost page, and every new address and command stayed.
+- All 121 new addresses without a sign-in answered again on 30 December with their tools. The listings have those tools now.
+- `gateway.pipeworx.io` and `smarts.md` did not answer from here. Both addresses are in the maker's own README. If one is dead, the daily check says so on the page.
+- `brave`, `bouch-uk-due-diligence`, `adamamer20-paper-search-mcp-openai`, `pipeworx-gateway`, `pubmed` and `onesignal-onesignal` are back in the Top 100, where they were until Smithery closed. The ranking was not changed. They push out the six that came in for them: `google-cloud`, `google-sheets`, `jira`, `keboola`, `mem0` and `mercado-libre`.
 
-## After approval
+Proposal, no workflow was changed: remove the line `SMITHERY_MAX_PAGES: 150` from `.github/workflows/refresh-mcp-catalog.yml`. Nothing reads it any more in the refresh, and it does no harm.
 
-1. Change the listings on this branch, also in `data/mcp-servers-discovered.json`: the live site reads that file itself.
-2. Simulate two deploys and a refresh, run the checks, and get an independent review.
-3. The owner ships with `git ship`.
+Rollback: revert the commits. The listings then come back with their dead addresses.
