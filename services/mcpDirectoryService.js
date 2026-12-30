@@ -293,16 +293,19 @@ const repositoryOf = (server) => String(server.github_url || '').trim().toLowerC
 /**
  * The registry can still hold a row that a listing here replaced, with an address its owner has
  * moved away from. It is that row only when repository and address are as they were written down:
- * another server can get the same slug later.
+ * another server can get the same slug later. A row without a repository can get one later, so then
+ * the address decides.
  */
 function dropOldRegistryRows(bySlug, previousSlugs, slug) {
   if (!Array.isArray(previousSlugs) || !previousSlugs.length) return;
   const old = new Map(previousSlugs.map((entry) => [entry.slug, entry]));
   for (const [key, server] of bySlug) {
     const entry = server.slug !== slug && old.get(server.slug);
-    if (!entry || repositoryOf(server) !== entry.repository) continue;
+    if (!entry) continue;
     const address = listingAddress(server);
-    if (!address || entry.addresses.includes(address)) bySlug.delete(key);
+    const knownAddress = Boolean(address) && entry.addresses.includes(address);
+    const sameRepository = repositoryOf(server) === entry.repository;
+    if (sameRepository ? !address || knownAddress : !entry.repository && knownAddress) bySlug.delete(key);
   }
 }
 

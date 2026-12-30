@@ -54,7 +54,9 @@ Approved by the owner on 30 December. Both are in git.
 | `corpusiq` | home page | `https://mcp2.corpusiq.io/mcp` | Open, 121 tools |
 | `arcmira` | docs page | `https://mcp.arcmira.com/mcp` | Asks for sign-in |
 
-CorpusIQ was listed twice. The registry's copy, `io-corpusiq-multi-source-mcp`, had the right address and showed 50 tools (a limit of ours). `corpusiq` stays, with its own description and category, and gets the 121 tools its server lists. Its `previous_slugs` hides the registry's copy and redirects that page. Descriptions over 300 characters are cut at a sentence, and a closing instruction to AI clients that many of them repeat (about an attribution footer) is left out.
+CorpusIQ was listed twice. The registry's copy, `io-corpusiq-multi-source-mcp`, had the right address and showed 50 tools (a limit of ours). `corpusiq` stays, with its own description and category, and gets the 121 tools its server lists. Its `previous_slugs` hides the registry's copy and redirects that page. Descriptions over 300 characters are cut, at a sentence where there is one, and a closing instruction to AI clients that many of them repeat (about an attribution footer) is left out.
+
+A separate agent reviewed this change on 30 December and found no blockers. The registry's newest record of CorpusIQ names a repository, which would have brought the second page back after a refresh; `dropOldRegistryRows` now goes by the address when no repository was written down. That fix was not reviewed again. Open: the description says "Read only" and that no customer data is stored, while 16 of the tools are not marked read-only, such as `canonical_facts_set`. The text is unchanged until the owner decides.
 
 ## Rollback
 
