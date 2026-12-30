@@ -47,7 +47,7 @@ Merged and deployed on 30 December 2026 (pull request 363, `cf80bc4e`). All 14 l
 
 ## CorpusIQ and Arcmira
 
-Approved by the owner on 30 December. Both are in git.
+Approved by the owner on 30 December. Both are in git. Merged and deployed on 30 December 2026 (pull request 364, `a3559da1`). Both live pages show the new address, and `/mcp/io-corpusiq-multi-source-mcp` redirects to `/mcp/corpusiq`.
 
 | Listing | Before | Now | Answer |
 |---|---|---|---|

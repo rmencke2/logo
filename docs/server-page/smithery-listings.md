@@ -1,5 +1,7 @@
 # Listings on Smithery's hosting (`run.tools`): what happened and what to do
 
+> What happens to each listing is now in [smithery-changes.md](smithery-changes.md), which replaces the options below. Two addresses were corrected there and in the CSV on 30 December.
+
 30 Dec 2026. Report only: no listing, code or workflow was changed. Every listing with its result is in [smithery-listings.csv](smithery-listings.csv).
 
 ## In short

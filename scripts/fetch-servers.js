@@ -26,12 +26,9 @@ const MANUAL_PATH = path.join(ROOT, 'data', 'mcp-servers-manual.json');
 const LEGACY_MANUAL_PATH = path.join(ROOT, 'data', 'mcp-servers.json');
 const LAST_UPDATED_PATH = path.join(ROOT, 'data', 'last-updated.json');
 
-const SMITHERY_BASE = 'https://api.smithery.ai/servers';
 const AWESOME_README =
   'https://raw.githubusercontent.com/wong2/awesome-mcp-servers/main/README.md';
 
-const SMITHERY_PAGE_SIZE = 100;
-const SMITHERY_MAX_PAGES = Number(process.env.SMITHERY_MAX_PAGES) || 150;
 const MCPSERVERS_BASE = 'https://mcpservers.org';
 const MCPSERVERS_MAX_PAGES = Number(process.env.MCPSERVERS_MAX_PAGES) || 100;
 const MCPSERVERS_PAGE_DELAY_MS = Number(process.env.MCPSERVERS_PAGE_DELAY_MS) || 250;
@@ -82,64 +79,6 @@ function toCatalogServer(partial) {
     // The daily check calls this address. Manual rows take theirs from the manual file.
     ...catalogEndpoint(partial),
   });
-}
-
-// ——— Smithery ———
-
-async function fetchSmitheryServers() {
-  console.log('\n📡 Smithery: listing servers…');
-  const servers = [];
-  let page = 1;
-  let totalPages = 1;
-
-  while (page <= SMITHERY_MAX_PAGES && page <= totalPages) {
-    const url = `${SMITHERY_BASE}?page=${page}&pageSize=${SMITHERY_PAGE_SIZE}`;
-    let data;
-    try {
-      data = await fetchJson(url);
-    } catch (err) {
-      console.error(`❌ Smithery page ${page} failed:`, err.message);
-      break;
-    }
-
-    totalPages = data.pagination?.totalPages || totalPages;
-    const batch = data.servers || [];
-
-    for (const item of batch) {
-      const qn = item.qualifiedName || item.namespace;
-      const homepage = item.homepage || '';
-      const gh =
-        homepage.includes('github.com') ? homepage : item.repository?.url || undefined;
-
-      servers.push(
-        toCatalogServer({
-          id: slugify(qn || item.displayName),
-          slug: slugify(qn || item.displayName),
-          name: item.displayName || qn,
-          description: item.description || '',
-          category: mapCategory(item.displayName || '', item.description || ''),
-          official: Boolean(item.verified),
-          transport: item.remote ? 'http' : 'stdio',
-          tools: [],
-          github_url: gh,
-          docs_url: item.homepage || `https://smithery.ai/servers/${qn}`,
-          stars: item.useCount || item.score || 0,
-          source: 'smithery',
-          smithery_qualified_name: qn,
-        }),
-      );
-    }
-
-    if (page % 10 === 0 || page === 1) {
-      console.log(`   … page ${page}/${Math.min(totalPages, SMITHERY_MAX_PAGES)} (${servers.length} servers)`);
-    }
-
-    page += 1;
-    await sleep(150);
-  }
-
-  console.log(`✅ Smithery: ${servers.length} servers normalized`);
-  return servers;
 }
 
 // ——— Awesome MCP README ———
@@ -494,13 +433,6 @@ async function main() {
   const manual = loadManualServers();
   console.log(`📦 Manual seed: ${manual.length} servers`);
 
-  let smithery = [];
-  try {
-    smithery = await fetchSmitheryServers();
-  } catch (err) {
-    console.error('❌ Smithery pipeline error:', err.message);
-  }
-
   let awesome = [];
   try {
     awesome = await fetchAwesomeMcpServers();
@@ -522,16 +454,19 @@ async function main() {
     console.error('❌ Official MCP Registry error:', err.message);
   }
 
-  const discovered = loadDiscoveredOverlay();
+  // The registry and older files still hold listings whose hosting has ended.
+  const { withoutEndedHosts } = require('../services/mcpEndedHosts');
+  const discovered = withoutEndedHosts(loadDiscoveredOverlay());
   console.log(`📦 Discovered overlay: ${discovered.length} servers`);
 
   const { withSourceFallback } = require('./utils/source-fallback');
-  const keep = (source, rows) => withSourceFallback(source, rows, previousServers);
-  const smitherySource = keep('smithery', smithery);
+  const previousLive = withoutEndedHosts(previousServers);
+  const keep = (source, rows) => withSourceFallback(source, withoutEndedHosts(rows), previousLive);
 
   const combined = [
     ...manual,
-    ...smitherySource.servers,
+    // Smithery's directory has closed, so there is nothing to fetch. What got another address stays.
+    ...previousLive.filter((server) => server.source === 'smithery'),
     ...keep('awesome-mcp', awesome).servers,
     ...keep('mcpservers-org', mcpservers).servers,
     ...keep('official-registry', officialRegistry).servers,
@@ -556,14 +491,7 @@ async function main() {
   const { carryCheckedTools, catalogJson } = require('./utils/catalog-endpoints');
   console.log(`Kept checked tools on ${carryCheckedTools(servers, previousServers)} server(s)`);
 
-  const { enrichSmitheryTools } = require('./utils/enrich-tools');
   const { attachSetupInfo } = require('./utils/setup-info');
-  // Kept rows already have their tools. Asking a source that is down for each one only times out.
-  await enrichSmitheryTools(servers, {
-    delayMs: 80,
-    logEvery: 25,
-    allSmithery: smitherySource.kept === 0,
-  });
   for (let i = 0; i < servers.length; i++) {
     servers[i] = attachSetupInfo(servers[i]);
   }

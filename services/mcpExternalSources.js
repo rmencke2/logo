@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { withoutEndedHosts } = require('./mcpEndedHosts');
 const {
   slugify,
   normalizeGithubUrl,
@@ -523,7 +524,7 @@ async function runAdapter(source) {
   }
   try {
     const result = await fn(source);
-    return { ok: true, error: null, candidates: result.candidates || [], meta: result.meta || {} };
+    return { ok: true, error: null, candidates: withoutEndedHosts(result.candidates || []), meta: result.meta || {} };
   } catch (err) {
     return { ok: false, error: err.message || String(err), candidates: [], meta: {} };
   }

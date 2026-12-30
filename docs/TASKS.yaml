@@ -888,15 +888,17 @@ tasks:
     title: Correct the address of CorpusIQ and Arcmira, and list CorpusIQ once
     depends_on: [MCP-ADDRESS-REPAIR]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Both addresses come from the vendor's own source and answer as an MCP server or ask for a sign-in
       - /mcp/io-corpusiq-multi-source-mcp redirects to /mcp/corpusiq, also after later deploys
     evidence:
       - docs/server-page/address-repair.md
       - scripts/test-mcp-manual-preserve.js
-    blockers: [Waits for the owner to ship it]
+    blockers: []
     notes: >
+      Merged and deployed on 30 Dec 2026 (pull request 364, a3559da1). Both live pages checked, and the second
+      CorpusIQ page redirects.
       Rollback: revert the commit. The second CorpusIQ page then comes back.
 
   - id: SERVER-PAGE-LAYOUT
