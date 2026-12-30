@@ -18,7 +18,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Server page
 
-29 Dec 2026: part 1 (`SERVER-PAGE-BUGS`) and the repaired tool lists of 71 listings (`MCP-TOOL-LIST-REPAIR`, `MCP-TOOL-LIST-REPAIR-SERVER`, pull request 359) are merged and deployed; the live pages match the approved lists. Part 2, the new layout (`SERVER-PAGE-LAYOUT`, `docs/server-page/new-layout.md`), is built on `feat/server-page-layout`, not merged or deployed. Next, after the owner's approval: ship it on 5 January 2027 or later, when the old page has 7 days of click counts.
+29 Dec 2026: part 1 (`SERVER-PAGE-BUGS`) and the repaired tool lists of 71 listings (`MCP-TOOL-LIST-REPAIR`, `MCP-TOOL-LIST-REPAIR-SERVER`, pull request 359) are merged and deployed; the live pages match the approved lists. Part 2, the new layout (`SERVER-PAGE-LAYOUT`, `docs/server-page/new-layout.md`), is merged and deployed too (pull request 360, `b81a179c`); 114 live pages were checked without problems. The owner chose to go live before the old page had 7 days of click counts, so there is less than a day of numbers to compare with.
 
 ## Current branch
 

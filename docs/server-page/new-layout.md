@@ -40,6 +40,10 @@ A separate agent reviewed the change (29 Dec 2026): all 15,302 listings built an
 
 `listing_connect_open` (new: the Connect button), `listing_connect_copy`, `listing_badge_copy`, `listing_claim_click`, `listing_promote_click`, `listing_github_click`, `listing_docs_click`. `layout` is `2` on this page and `1` on the page before it. The old Connect button copied the address at once, so compare all copies, not the button.
 
-## Going live
+## Live since 29 December 2026
 
-Not before 5 January 2027, so the old page has 7 days of counts, or when the owner sends the older numbers. No data changes, so rollback is a revert of the commit.
+Pull request 360, deployed as `b81a179c`. The plan was to wait until 5 January 2027, so the old page had 7 days of counts; the owner chose to go live at once. Counting began on 29 December, so there is less than a day of numbers for the old page.
+
+Before the merge, `scripts/test-mcp-server-page-browser.js` passed in Chrome. After the deploy, 114 live pages of every kind had no problems; on the live Reactive Resume page the tabs work and all 14 counted controls send their event with layout 2. Dark mode was not checked again on the live site.
+
+No data changes, so rollback is a revert of pull request 360.
