@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <%# Search in both directories. No analytics tag here: the address holds what somebody typed. %>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search MCP servers and WebMCP sites | Influzer.ai</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <%- include('partials/home-b-head') %>
+  </head>
+  <body class="home-page home-b">
+    <%- include('partials/home-b-header') %>
+    <main class="hb hb--search" id="main">
+      <h1><% if (!result.q) { %>What should your AI do?<% } else if (result.failed) { %>Search is not available right now<% } else if (!result.total) { %>Nothing found for “<%= result.q %>”<% } else { %>Results for “<%= result.q %>”<% } %></h1>
+      <%- include('partials/home-b-search', { q: result.q }) %>
+      <% if (!result.q) { %>
+        <p class="hb-note">Type a task, an app or a name. For example “send an email”, “Postgres” or “book a flight”.</p>
+      <% } else if (result.failed) { %>
+        <p class="hb-note">Please try again in a minute, or open a directory below.</p>
+      <% } else if (!result.total) { %>
+        <p class="hb-note">Try fewer or other words. If it is missing, <a href="/mcp/submit">add it</a>.</p>
+      <% } %>
+      <% if (!result.q || !result.total) { %>
+        <ul class="hb-pills"><li><a href="/mcp">MCP servers</a></li><li><a href="/webmcp">WebMCP sites</a></li><li><a href="/mcp/topics">Guides</a></li></ul>
+      <% } %>
+      <% if (result.q && !result.failed) { %>
+        <% [['servers', 'MCP servers', 'mcp', 'MCP', '/mcp'], ['sites', 'WebMCP sites', 'webmcp', 'WebMCP', '/webmcp']].forEach(([key, title, kind, tag, home]) => { const found = result[key]; %>
+          <% if (!found) { %>
+            <section><h2><%= title %></h2><p class="hb-note">This search is not available right now. <a href="<%= home %>">Open the directory</a></p></section>
+          <% } else if (result.total) { %>
+            <section>
+              <h2><%= title %> <span class="hb-count"><%= found.total.toLocaleString('en-US') %></span></h2>
+              <% if (found.corrected) { %><p class="hb-note">Nothing matches “<%= result.q %>”, so these are for “<%= found.corrected %>”.</p><% } %>
+              <% if (!found.total) { %><p class="hb-note">No matches here. <a href="<%= home %>">Browse all <%= title %></a></p><% } else { %>
+                <ul class="hb-rows">
+                  <% found.rows.forEach((row) => { %>
+                    <li class="hb-row"><div><a href="<%= row.href %>"><%= row.name %></a><% if (row.text) { %><p><%= row.text %></p><% } %><% if (row.line) { %><p class="hb-row__line"><%= row.line %></p><% } %></div><span class="hb-tag hb-tag--<%= kind %>"><%= tag %></span></li>
+                  <% }) %>
+                </ul>
+                <% if (found.total > found.rows.length) { %><p class="hb-more"><a href="<%= found.more %>">See all <%= found.total.toLocaleString('en-US') %> <%= title %></a></p><% } %>
+              <% } %>
+            </section>
+          <% } %>
+        <% }) %>
+      <% } %>
+    </main>
+    <%- include('partials/home-b-footer', { newsletterSource: 'search', planPrice: '' }) %>
+  </body>
+</html>

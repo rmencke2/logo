@@ -980,3 +980,19 @@ tasks:
     notes: >
       Decision: docs/decisions/0026-website-owners.md. All commands of verify-native.sh passed on 30 Dec 2026 except test-submit-flow-pages.js, which needs to start Chrome and could not in the sandbox. No real site was scanned. Rollback: revert the commit; the claim files stay readable.
 
+  - id: HOME-AB-TEST
+    title: Simpler homepage, tested 50/50 against today's
+    depends_on: [CLAIM-WEBSITE]
+    owner: lead
+    status: review
+    acceptance:
+      - Off by default, and off means today's homepage for everyone
+      - Assignment on the server is sticky and near 50/50; bots, staff and QA are not counted
+      - No typed text reaches the counts or Google Analytics
+      - Every internal link of A is in B or on the list for the owner
+    evidence:
+      - scripts/test-home-test.js
+      - docs/homepage/README.md
+    blockers: []
+    notes: >
+      Decision: docs/decisions/0027-homepage-test.md. Not deployed and not switched on. Before the test: BUSINESS_BLUEPRINT_HOME_TEST off, submit test restarted. Rollback: switch off on /admin/home-test, or revert the commit.

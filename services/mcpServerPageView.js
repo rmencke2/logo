@@ -207,4 +207,4 @@ function buildServerPageView({ server, installSnippets: snippets = null, latestC
   };
 }
 
-module.exports = { buildServerPageView, day, FIRST_TOOLS };
+module.exports = { buildServerPageView, day, FIRST_TOOLS, STATUS };

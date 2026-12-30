@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <%# Homepage B of the A/B test (services/homeTest). Everything up to the structured data matches views/home.ejs. %>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= seo.pageTitle %></title>
+    <meta name="description" content="<%= seo.metaDescription %>" />
+    <meta name="keywords" content="<%= seo.metaKeywords %>" />
+    <meta name="author" content="Influzer.ai" />
+    <link rel="canonical" href="https://www.influzer.ai/" />
+    <link rel="alternate" type="text/markdown" href="https://www.influzer.ai/index.md" />
+    <link rel="alternate" type="application/rss+xml" title="Influzer.ai Insights" href="https://www.influzer.ai/insights/rss.xml" />
+    <%- include('partials/favicon-links') %>
+    <%- include('partials/home-b-head') %>
+    <%- include('partials/seo-social', {
+      ogTitle: seo.pageTitle,
+      ogDescription: seo.metaDescription,
+      ogUrl: 'https://www.influzer.ai/',
+      ogImage: seo.ogImage,
+      ogImageAlt: 'Influzer.ai — find a server, see its tools, get the setup.',
+      skipGa: true, // favicon-links has the tag already
+    }) %>
+    <script nonce="<%= cspNonce %>" type="application/ld+json">
+      <%- JSON.stringify(jsonLd) %>
+    </script>
+  </head>
+  <body class="home-page home-b">
+    <%- include('partials/home-b-header') %>
+    <main class="hb" id="main">
+      <section class="hb-hero" aria-labelledby="hbTitle">
+        <h1 id="hbTitle">Give your AI the right tools</h1>
+        <p class="hb-sub">Find MCP servers and websites with WebMCP tools.</p>
+        <%- include('partials/home-b-search', { q: '' }) %>
+        <% if (page.counts) { %><p class="hb-counts"><%= page.counts %></p><% } %>
+        <div class="hb-connect" role="group" aria-labelledby="hbAsk">
+          <strong id="hbAsk">Or ask from your AI app:</strong>
+          <% page.connect.installs.slice().sort((a, b) => b.id.localeCompare(a.id)).forEach((item) => { %><a class="hb-button" href="<%= item.url %>" target="_blank" rel="noopener noreferrer"><%= item.label %></a><% }) %>
+          <a class="hb-connect__more" data-connect-open href="<%= page.connect.setupUrl %>">Cursor, Claude Code</a>
+        </div>
+      </section>
+
+      <% if (page.sponsors.items.length || page.plan) { %>
+        <div class="hb-paid">
+          <% if (page.sponsors.items.length) { %>
+            <section class="hb-sponsors" aria-labelledby="hbSponsored">
+              <h2 id="hbSponsored">Sponsored</h2>
+              <ul>
+                <% page.sponsors.items.forEach((item) => { %>
+                  <% if (item.open) { %>
+                    <li class="hb-ad hb-ad--open"><span>Your site, product or service here</span> <a href="<%= item.href %>">Promote · $<%= page.sponsors.price %>/mo</a></li>
+                  <% } else { %>
+                    <li class="hb-ad"><a href="<%= item.href %>"<% if (item.external) { %> target="_blank"<% } %> rel="sponsored noopener"><%= item.name %></a> <span><%= item.blurb %></span></li>
+                  <% } %>
+                <% }) %>
+              </ul>
+            </section>
+          <% } %>
+          <% if (page.plan) { %><p class="hb-plan">Want a plan for your business? <a href="/business-assessment?from=home-b">Get your AI plan, <%= page.plan.price %></a></p><% } %>
+        </div>
+      <% } %>
+
+      <% if (page.rows.length) { %>
+        <section class="hb-start" aria-labelledby="hbStart">
+          <h2 id="hbStart">Start here</h2>
+          <% const kinds = new Set(page.rows.map((row) => row.kind)); %>
+          <% if (kinds.size > 1) { %>
+            <%# Radio buttons and CSS: the filter works before any script and with the arrow keys. %>
+            <fieldset class="hb-filter">
+              <legend class="hb-sr">Show</legend>
+              <% [['all', 'All'], ['mcp', 'MCP servers'], ['webmcp', 'WebMCP sites']].forEach(([value, text]) => { %><label><input type="radio" name="kind" value="<%= value %>" id="hbShow-<%= value %>" autocomplete="off"<%= value === 'all' ? ' checked' : '' %> /><span><%= text %></span></label><% }) %>
+            </fieldset>
+          <% } %>
+          <ul class="hb-rows">
+            <% page.rows.forEach((row) => { %>
+              <li class="hb-row hb-row--<%= row.kind %><%= row.first ? ' is-first' : '' %>">
+                <div><a href="<%= row.href %>"><%= row.name %></a><% if (row.line) { %><p><%= row.line %></p><% } %></div>
+                <span class="hb-tag hb-tag--<%= row.kind %>"><%= row.tag %></span>
+              </li>
+            <% }) %>
+          </ul>
+          <p class="hb-more"><a class="hb-more__mcp" href="/mcp/all">Browse the full directory</a><a class="hb-more__web" href="/webmcp">Browse all WebMCP sites</a></p>
+        </section>
+      <% } else { %>
+        <p class="hb-more"><a href="/mcp/all">Browse the full directory</a></p>
+      <% } %>
+
+      <section class="hb-add" aria-labelledby="hbAdd">
+        <h2 id="hbAdd">Built a server or a WebMCP site?</h2>
+        <p>List it free. Paste one link to start.</p>
+        <%# The field has no name, so what is pasted never gets into an address. home-b.js hands it over. %>
+        <form id="homeAdd" action="/mcp/submit" method="get">
+          <label class="hb-sr" for="homeAddInput">URL, repo, package or command</label>
+          <input class="hb-input" id="homeAddInput" type="text" placeholder="URL, repo, package or command" maxlength="2000" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          <button class="hb-button hb-button--dark" type="submit">Add yours</button>
+        </form>
+        <p class="hb-add__site">Only a website with WebMCP tools? <a href="/webmcp/submit">Add your site here</a></p>
+      </section>
+
+      <section aria-labelledby="hbJobs">
+        <h2 id="hbJobs">Browse by job</h2>
+        <ul class="hb-pills"><% page.jobs.forEach(([name, href]) => { %><li><a href="<%= href %>"><%= name %></a></li><% }) %></ul>
+      </section>
+
+      <section aria-labelledby="hbRead">
+        <h2 id="hbRead">Read</h2>
+        <% if (page.posts.length) { %><ul class="hb-posts"><% page.posts.forEach((post) => { %><li><a href="/insights/<%= post.slug %>"><%= post.title %></a></li><% }) %></ul><% } %>
+        <p class="hb-more"><a href="/insights">All insights</a></p>
+      </section>
+    </main>
+    <%- include('partials/home-b-footer', { newsletterSource: 'home-b', planPrice: page.plan ? page.plan.price : '' }) %>
+    <% if (homeTestScript) { %><script nonce="<%= cspNonce %>" src="/js/home-test.js?v=<%= assetVersion %>" defer></script><% } %>
+    <%- include('partials/influzer-webmcp-script') %>
+    <%- include('partials/connect-drawer') %>
+  </body>
+</html>

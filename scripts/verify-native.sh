@@ -184,5 +184,6 @@ node scripts/test-mcp-allowlist.js
 node scripts/test-install-packages.js
 node scripts/test-submit-flow.js
 node scripts/test-submit-flow-pages.js
+node scripts/test-home-test.js
 
 echo "verify-native ok"

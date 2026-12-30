@@ -1,0 +1,14 @@
+<%# First in the body: the saved theme is there before anything is drawn. %>
+<script nonce="<%= cspNonce %>">try { if (localStorage.getItem('influzer-home-theme') === 'dark') document.body.classList.add('dark'); } catch (_) {}</script>
+<a class="hb-skip" href="#main">Skip to main content</a>
+<header class="hb-top">
+  <div class="hb-top__inner">
+    <a class="hb-logo" href="/">influzer.ai</a>
+    <nav class="hb-nav" aria-label="Main">
+      <a href="/mcp">MCP servers</a>
+      <a href="/webmcp">WebMCP</a>
+      <a href="/mcp/topics">Guides</a>
+    </nav>
+    <a class="hb-button hb-top__add" href="/mcp/submit"><span aria-hidden="true">+&nbsp;</span>Add yours</a>
+  </div>
+</header>

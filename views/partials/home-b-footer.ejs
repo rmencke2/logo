@@ -1,0 +1,75 @@
+<%# Every page that homepage A links to and the page above does not. Expects newsletterSource, cspNonce and assetVersion. %>
+<%
+  const columns = [
+    ['Directory', [
+      ['MCP servers', '/mcp'], ['WebMCP sites', '/webmcp'], ['Top 100', '/mcp'], ['Scoreboard', '/mcp/scoreboard'], ['Full MCP directory', '/mcp/all'], ['All MCP listings', '/mcp/browse'], ['All WebMCP sites', '/webmcp/browse'],
+      ['Business Top 100', '/mcp/business'], ['Topic guides', '/mcp/topics'], ['What changed', '/mcp/changes'], ['How we verify', '/methodology'],
+    ]],
+    ['For owners', [
+      ['Add yours', '/mcp/submit'], ['My listings', '/mcp/my-listings'], ['Check a server', '/mcp/check'], ['Handshake probe', '/mcp/probe'], ['README badge', '/mcp/badge'], ['Promote', '/mcp/promote'],
+    ]],
+    ['For your AI', [
+      ['Our MCP server', '/mcp/influzer-mcp-discovery'], ['Setup guide', '/mcp/discovery/setup'], ['Agent skill', '/mcp/discovery/skill'], ['Install JSON', '/api/v1/install/influzer-mcp-discovery'], ['WebMCP demo', '/webmcp/demo'], ['Allowlist packs', '/mcp/allowlist'],
+      ['Sales pack', '/mcp/allowlist?pack=sales'], ['Support pack', '/mcp/allowlist?pack=support'], ['Finance pack', '/mcp/allowlist?pack=finance'], ['Ops pack', '/mcp/allowlist?pack=ops'],
+    ]],
+    ['More', [
+      ['Recipes', '/recipes'], ['Insights', '/insights'], ['WebMCP vs MCP', '/insights/webmcp-vs-mcp-which-do-you-need'], ['Briefs', '/news'],
+      ...(planPrice ? [[`AI plan for your business, ${planPrice}`, '/business-assessment?from=home-b'], ['AI plan examples', '/business-assessment/examples']] : []),
+      ['ModelSpend', '/modelspend'], ['ModelSpend on GitHub', 'https://github.com/rmencke2/modelspend'], ['About', '/about'], ['Support', '/support'], ['RSS', '/insights/rss.xml'],
+    ]],
+    ['Free tools', [
+      ['Logo', '/logo-generator'], ['Favicon', '/favicon-generator'], ['Video to GIF', '/video-to-gif'], ['AVI to MP4', '/video-converter'], ['Meme generator', '/meme-generator'],
+    ]],
+  ];
+%>
+<footer class="hb-foot">
+  <div class="hb-foot__inner">
+    <details class="hb-news" id="newsletter">
+      <summary>The MCP briefing, every Thursday. <span>Subscribe free</span></summary>
+      <div class="home-nl" data-newsletter-source="<%= newsletterSource %>">
+        <form class="home-nl__form" data-newsletter-form novalidate>
+          <label for="newsletterEmail">Email address</label>
+          <input id="newsletterEmail" class="hb-input" type="email" name="email" placeholder="you@company.com" maxlength="254" autocomplete="email" required />
+          <button type="submit" class="hb-button">Subscribe</button>
+          <input class="home-nl__hp" type="text" name="website" autocomplete="off" tabindex="-1" hidden aria-label="Leave blank" />
+          <p class="home-nl__status" data-newsletter-status role="status" aria-live="polite"></p>
+        </form>
+        <p class="home-nl__success" data-newsletter-success role="status">✓ You're in — first briefing Thursday.</p>
+      </div>
+    </details>
+    <nav class="hb-columns" aria-label="Footer">
+      <% columns.forEach(([title, links]) => { %>
+        <div>
+          <h2><%= title %></h2>
+          <ul>
+            <% links.forEach(([text, href]) => { %><li><a href="<%= href %>"<% if (/^https:/.test(href)) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= text %></a></li><% }) %>
+          </ul>
+        </div>
+      <% }) %>
+      <div id="siteHeaderAuth">
+        <h2>Account</h2>
+        <ul id="siteHeaderAuthGuest"><li><a href="/login" id="siteHeaderLoginLink">Log in</a></li></ul>
+        <ul id="siteHeaderAuthUser" hidden>
+          <li class="hb-who" id="siteHeaderUserEmail"></li>
+          <li><a href="/mcp/my-listings">My MCP listings</a></li>
+          <li><a href="/recipes/mine">My recipes</a></li>
+          <li><a href="/admin" id="siteHeaderAdminLink" hidden>Admin dashboard</a></li>
+          <li><button type="button" class="hb-link" id="siteHeaderLogoutBtn">Log out</button></li>
+        </ul>
+      </div>
+    </nav>
+    <p>Run by one person and funded by sponsors. Paying never changes rank.</p>
+    <div class="hb-foot__last">
+      <label>Language
+        <select id="homeLanguageSelector">
+          <% [['en', 'English'], ['da', 'Dansk'], ['sv', 'Svenska'], ['de', 'Deutsch'], ['it', 'Italiano'], ['es', 'Español'], ['fr', 'Français'], ['nl', 'Nederlands']].forEach(([code, name]) => { %><option value="<%= code %>"<% if (code !== 'en') { %> lang="<%= code %>"<% } %>><%= name %></option><% }) %>
+        </select>
+      </label>
+      <button type="button" class="hb-link" id="hbTheme" aria-pressed="false" hidden>Dark mode</button>
+      <span>© 2026 Influzer.ai · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
+    </div>
+  </div>
+</footer>
+<script nonce="<%= cspNonce %>" src="/js/home-b.js?v=<%= assetVersion %>" defer></script>
+<script nonce="<%= cspNonce %>" src="/js/site-auth.js?v=<%= assetVersion %>" defer></script>
+<script nonce="<%= cspNonce %>" src="/js/home-newsletter.js?v=<%= assetVersion %>" defer></script>

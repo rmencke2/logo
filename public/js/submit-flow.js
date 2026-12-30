@@ -475,5 +475,9 @@
     const { draft } = answer;
     stepTwo({ type: 'unknown', outcome: 'draft', shown: draft.input, tools: [], env: [], found: [], toolText: '', label: 'not_tested', byHand: true }, { input: draft.input, kind: draft.kind }, { ...draft, token: secret });
   }
-  if (config.draft) openDraft(); else fit();
+  if (config.draft) openDraft();
+  else {
+    if (!input.value) input.value = window.takeSubmitPrefill?.() || ''; // from the homepage. The person still presses the button.
+    fit();
+  }
 }());

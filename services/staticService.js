@@ -88,6 +88,8 @@ const { buildServerPageView } = require('./mcpServerPageView');
 const { buildLlmsTxt } = require('./llmsTxt');
 const { getMethodology } = require('../data/mcp-methodology');
 const trustView = require('./mcpTrustView');
+const homeTest = require('./homeTest/experiment');
+const { homeB } = require('./homeTest/page');
 
 function getAllBlogPosts() {
   if (!fs.existsSync(BLOG_POSTS_DIR)) {
@@ -568,6 +570,7 @@ function getHomeAssetVersion() {
       'business-assessment.css',
       'site-header.css',
       'mcp-trust.css',
+      'home-b.css',
     ];
     let latest = 0;
     for (const file of cssFiles) {
@@ -645,7 +648,25 @@ function getRelatedMcpServers(server, limit = 4) {
   });
 }
 
-async function renderHomepage(req, res) {
+/** Title, description and structured data are the same for both homepages of the A/B test. */
+function renderHomepageB(res, shared) {
+  const { businessBlueprintEnabled, OFFER } = require('./businessBeta/blueprint/offer');
+  const page = homeB({
+    preview: () => getHomeWebmcpPreview(6),
+    picks: () => getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }).servers,
+    findServer: findMcpServerBySlug,
+    serverCount: () => shared.heroStats.serversListed,
+    sponsors: presentSponsorRail,
+    connect: () => getDiscoveryPromo({ ref: 'home', serverCount: shared.heroStats.totalServers }),
+    posts: getAllBlogPosts,
+    plan: () => (businessBlueprintEnabled() && require('./businessBeta/flags').businessBetaCtaShown() ? { price: `$${OFFER.amount_cents / 100}` } : null),
+  });
+  return new Promise((resolve, reject) => {
+    res.render('home-b', { ...shared, page }, (err, html) => (err ? reject(err) : resolve(html)));
+  });
+}
+
+async function renderHomepage(req, res, home = { variant: 'a', counted: false }) {
   const topServersPayload = await getHomeTopServers(6);
   const topServers = topServersPayload.servers;
   const heroStats = getMcpHeroStats();
@@ -677,6 +698,19 @@ async function renderHomepage(req, res) {
     seoContent.faqs,
     `${SITE_BASE_URL}/`,
   );
+  // "private" while the page depends on the visitor, so no shared cache gives one visitor the other's page.
+  res.setHeader('Cache-Control', `${home.touched ? 'private, ' : ''}no-cache, no-store, must-revalidate`);
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  let counted = home.counted;
+  if (home.variant === 'b') {
+    try {
+      return res.send(await renderHomepageB(res, { heroStats, seo, jsonLd, homeTestScript: counted, assetVersion: getHomeAssetVersion() }));
+    } catch (err) {
+      console.error('Homepage B failed, showing A:', err.message);
+      counted = false; // A would be counted as B
+    }
+  }
   let homeRecipes = [];
   try {
     const db = await getDatabase();
@@ -685,9 +719,6 @@ async function renderHomepage(req, res) {
   } catch (err) {
     console.error('Home recipes load failed:', err.message || err);
   }
-  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  res.setHeader('Pragma', 'no-cache');
-  res.setHeader('Expires', '0');
   res.render('home', {
     heroStats,
     catalogCopy,
@@ -723,6 +754,7 @@ async function renderHomepage(req, res) {
       slotsRemaining: getPromoteOffer().remaining,
     }),
     sponsorRail: presentSponsorRail(),
+    homeTestScript: counted,
     assetVersion: getHomeAssetVersion(),
   });
 }
@@ -815,7 +847,9 @@ function initializeStaticService(app) {
     res.render('reset-password');
   });
 
-  app.get('/', (req, res) => {
+  require('./siteSearch').registerSiteSearch(app, { assetVersion: getHomeAssetVersion });
+
+  app.get('/', async (req, res) => {
     if (req.query.signup === 'true') {
       const params = new URLSearchParams(req.query);
       return res.redirect(302, `/logo-generator?${params.toString()}`);
@@ -827,7 +861,16 @@ function initializeStaticService(app) {
       return res.redirect(302, `/login${qs ? `?${qs}` : ''}`);
     }
     if (tryMarkdown(req, res)) return;
-    renderHomepage(req, res).catch((err) => {
+    let home;
+    try {
+      // Two tests on one page would spoil both. While the $49 wording test runs, this one pauses.
+      if (!require('./businessBeta/blueprint/homeText').testOn()) home = await homeTest.assign(req, res);
+      else if (homeTest.readCookie(req)?.qa) home = { variant: 'a', counted: false, touched: true };
+      if (home?.touched) { res.vary('Cookie'); res.vary('User-Agent'); }
+    } catch (err) {
+      console.error('home test assignment failed:', err.code || err.name);
+    }
+    renderHomepage(req, res, home).catch((err) => {
       console.error('Homepage render failed:', err);
       res.status(500).render('404', { title: 'Unavailable' });
     });

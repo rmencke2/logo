@@ -55,6 +55,7 @@
       <p class="small muted foot">ChatGPT plugin or MCP App? <a href="/webmcp/submit?form=plugin#mcpAppForm">Use its own form</a>. How we use what you send: <a href="/privacy">Privacy</a>.</p>
     </main>
     <script type="application/json" id="config"><%- JSON.stringify(config).replace(/</g, '\\u003c') %></script>
+    <script nonce="<%= cspNonce %>" src="/js/submit-prefill.js" defer></script>
     <script nonce="<%= cspNonce %>" src="/js/submit-flow.js?v=<%= assetVersion %>" defer></script>
   </body>
 </html>
