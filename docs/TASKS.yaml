@@ -870,7 +870,7 @@ tasks:
     title: Correct the server address of 14 listings
     depends_on: []
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Each address comes from the vendor's own source and answers as an MCP server or asks for a sign-in
       - For the nine on the server, a deploy keeps an address or a command that was changed since
@@ -878,10 +878,26 @@ tasks:
     evidence:
       - docs/server-page/address-repair.md
       - scripts/test-mcp-manual-preserve.js
+    blockers: []
+    notes: >
+      Merged and deployed on 30 Dec 2026 (pull request 363, cf80bc4e). All 14 live pages checked, no problems.
+      Nine of the listings exist only on the server, so the deploy applied them.
+      Rollback: see docs/server-page/address-repair.md.
+
+  - id: MCP-ADDRESS-REPAIR-CORPUSIQ
+    title: Correct the address of CorpusIQ and Arcmira, and list CorpusIQ once
+    depends_on: [MCP-ADDRESS-REPAIR]
+    owner: lead
+    status: review
+    acceptance:
+      - Both addresses come from the vendor's own source and answer as an MCP server or ask for a sign-in
+      - /mcp/io-corpusiq-multi-source-mcp redirects to /mcp/corpusiq, also after later deploys
+    evidence:
+      - docs/server-page/address-repair.md
+      - scripts/test-mcp-manual-preserve.js
     blockers: [Waits for the owner to ship it]
     notes: >
-      Nine of the listings exist only on the server, so a deploy applies them.
-      Rollback: see docs/server-page/address-repair.md.
+      Rollback: revert the commit. The second CorpusIQ page then comes back.
 
   - id: SERVER-PAGE-LAYOUT
     title: Server page, part 2 - the new layout

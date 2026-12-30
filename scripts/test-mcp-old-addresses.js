@@ -239,6 +239,20 @@ function testBareRegistryRows() {
   }
 }
 
+/** The registry can add a repository to a row that had none. It is still the row that was replaced here. */
+function testRegistryRowGetsRepository() {
+  const address = 'https://one.test/mcp';
+  const kept = { ...row('kept', 'kept', address), previous_slugs: [{ slug: 'reg', repository: '', addresses: [address], at: '2026-12-30T09:00:00.000Z' }] };
+  const slugs = () => directory.getAllMcpServers().map((s) => s.slug).sort();
+  for (const repository of ['', 'manifest']) {
+    catalog({ generated: [row('reg', repository, address)], manual: [kept] });
+    assert.deepEqual(slugs(), ['kept'], repository || 'no repository');
+    assert.equal(find('reg'), 'kept');
+  }
+  catalog({ generated: [row('reg', 'other', 'https://two.test/mcp')], manual: [kept] });
+  assert.deepEqual(slugs(), ['kept', 'reg'], 'another server under that slug stays');
+}
+
 /** A deploy resets the file to the one in git, then puts the server's changes back. */
 function testDeploy() {
   const root = path.join(__dirname, '..');
@@ -593,6 +607,7 @@ async function testPages() {
   await testReusedSlug();
   testRegistryReusesSlug();
   testBareRegistryRows();
+  testRegistryRowGetsRepository();
   testDeploy();
   testNewAddressStartsClean();
   testOwners();
