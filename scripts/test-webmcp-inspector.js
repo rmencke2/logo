@@ -144,6 +144,9 @@ async function testStates(app) {
   assert.match(pages['no-description'], /The site gives no description/);
   assert.match(pages['not-responding'], /sp-pill--down">Not responding/);
   assert.doesNotMatch(pages['one-tool'], /Not responding/);
+  assert.match(pages.claimed, /This listing has an owner/);
+  assert.doesNotMatch(pages.claimed, /Claim this listing/);
+  assert.match(pages['one-tool'], /data-track="claim_click" rel="nofollow" href="\/webmcp\/claim\/one-tool\.example"/);
   assert.match(pages['also-on-mcp'], /Also on MCP[\s\S]*Example MCP[\s\S]*3 tools · Working on 29 Dec 2026/);
   assert.doesNotMatch(pages['one-tool'], /Also on MCP/);
 

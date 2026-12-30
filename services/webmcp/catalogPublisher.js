@@ -62,30 +62,8 @@ function guessCategory(tools = []) {
   return 'Uncategorized';
 }
 
-/** @param {{ name?: string, description?: string, category?: string, check?: object }} [reviewed] what the owner wrote and a person approved */
-function publishScannedSite({ scanResult, scorecard, clearCache, reviewed = {} }) {
-  if (!scanResult?.host || !Array.isArray(scanResult.tools) || !scanResult.tools.length) {
-    return { published: false, reason: 'no_tools' };
-  }
-
-  const now = new Date().toISOString();
-  const sitesFile = readSitesFile();
-  const sites = Array.isArray(sitesFile.sites) ? sitesFile.sites.slice() : [];
-  const prevIdx = sites.findIndex((s) => s.host === scanResult.host);
-  const previous = prevIdx >= 0 ? sites[prevIdx] : null;
-
-  // Never overwrite first-party Influzer curated tools with a thinner scan
-  if (scanResult.host === 'influzer.ai' && previous?.provenance?.source_name === 'influzer.ai') {
-    if ((previous.tool_count || 0) >= scanResult.tools.length) {
-      return {
-        published: true,
-        reason: 'first_party_preserved',
-        host: scanResult.host,
-        site: previous,
-      };
-    }
-  }
-
+/** A finished scan as a catalog record. Name, text and category stay as they were, unless a person reviewed new ones. */
+function buildScannedSite({ scanResult, scorecard, previous = null, reviewed = {}, now }) {
   const category = reviewed.category || previous?.category || guessCategory(scanResult.tools);
   const site = normalizeSite(
     {
@@ -138,6 +116,34 @@ function publishScannedSite({ scanResult, scorecard, clearCache, reviewed = {} }
   site.editorial_notes = `Influzer scan ${scorecard?.grade || ''} (${scorecard?.score ?? '?'}). ${reviewed.name ? 'Listed after a review.' : 'Auto-listed after tool detection.'}`;
   site.scorecard = scorecard || null;
   if (reviewed.check) site.listing_check = reviewed.check;
+  return site;
+}
+
+/** @param {{ name?: string, description?: string, category?: string, check?: object }} [reviewed] what the owner wrote and a person approved */
+function publishScannedSite({ scanResult, scorecard, clearCache, reviewed = {} }) {
+  if (!scanResult?.host || !Array.isArray(scanResult.tools) || !scanResult.tools.length) {
+    return { published: false, reason: 'no_tools' };
+  }
+
+  const now = new Date().toISOString();
+  const sitesFile = readSitesFile();
+  const sites = Array.isArray(sitesFile.sites) ? sitesFile.sites.slice() : [];
+  const prevIdx = sites.findIndex((s) => s.host === scanResult.host);
+  const previous = prevIdx >= 0 ? sites[prevIdx] : null;
+
+  // Never overwrite first-party Influzer curated tools with a thinner scan
+  if (scanResult.host === 'influzer.ai' && previous?.provenance?.source_name === 'influzer.ai') {
+    if ((previous.tool_count || 0) >= scanResult.tools.length) {
+      return {
+        published: true,
+        reason: 'first_party_preserved',
+        host: scanResult.host,
+        site: previous,
+      };
+    }
+  }
+
+  const site = buildScannedSite({ scanResult, scorecard, previous, reviewed, now });
 
   if (prevIdx >= 0) sites[prevIdx] = site;
   else sites.push(site);
@@ -182,6 +188,7 @@ function publishScannedSite({ scanResult, scorecard, clearCache, reviewed = {} }
 }
 
 module.exports = {
+  buildScannedSite,
   publishScannedSite,
   guessCategory,
 };

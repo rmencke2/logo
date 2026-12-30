@@ -62,6 +62,7 @@ function siteStates() {
     },
     'no-description': { site: applyTrust(site('no-description.example', [tool('search', { description: '' })], { description: '' })), liveCheck: LIVE },
     'not-responding': { site: applyTrust(site('gone.example', [tool('search')])), liveCheck: { status: 'unreachable', checked_at: '2026-12-28T06:00:00Z' } },
+    claimed: { site: applyTrust(site('claimed.example', [tool('search')])), liveCheck: LIVE, claimed: true },
     'also-on-mcp': {
       site: applyTrust(site('both.example', [tool('search')])),
       liveCheck: LIVE,

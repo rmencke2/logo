@@ -81,7 +81,7 @@ function clearWebmcpCache() {
 }
 
 function loadCatalog() {
-  if (cache) return cache;
+  if (cache && Date.now() < cache.until) return cache;
   const meta = readJson(META_PATH, {});
   const categoriesFile = readJson(CATEGORIES_PATH, { categories: [] });
   const ecosystem = readJson(ECOSYSTEM_PATH, { entries: [] });
@@ -106,7 +106,11 @@ function loadCatalog() {
     slim.byHost.set(listing.host, listing);
   }
 
+  const owned = applyOwners(slim);
+
   cache = {
+    owned,
+    until: Math.min(...[...owned.values()].map((own) => own.until), Infinity), // when the first scan of an owner stops counting
     sites: slim.sites,
     byHost: slim.byHost,
     rangeByHost: slim.rangeByHost,
@@ -121,6 +125,47 @@ function loadCatalog() {
   };
   fullSiteCache = new Map();
   return cache;
+}
+
+/**
+ * Lays what owners changed over the catalog: their own description, and the result of a scan they asked for.
+ * @returns {Map<string, { description: string, until: number, listed: object, range: object }>} by host. `listed` is the catalog's own record.
+ */
+function applyOwners(slim) {
+  const owned = new Map();
+  let listings;
+  try {
+    listings = require('./webmcp/siteOwners').ownedListings();
+  } catch (err) {
+    console.error('WebMCP owners could not be read:', err.message);
+    return owned;
+  }
+  for (const [host, own] of listings) {
+    const listed = slim.byHost.get(host);
+    if (!listed) continue;
+    owned.set(host, { description: own.description, until: own.until, listed: { ...listed }, range: slim.rangeByHost.get(host) });
+    let site = listed;
+    // A later scan that was published in the catalog itself wins
+    const { source_name: source, imported_at: imported } = listed.provenance || {};
+    if (own.site && !(source === 'influzer-scan' && imported > own.scannedAt)) {
+      site = { ...own.site, description: listed.description };
+      applyTrust(site, { findingsLimit: 8, toolFindingsLimit: 4 });
+      slim.sites[slim.sites.indexOf(listed)] = site;
+      slim.byHost.set(host, site);
+      slim.rangeByHost.delete(host);
+    }
+    if (own.description) site.description = own.description;
+  }
+  return owned;
+}
+
+/** The catalog's own record, without what the owner changed: the base for a new scan. */
+function listedSite(host) {
+  const site = findSiteByHost(host);
+  const catalog = loadCatalog();
+  const own = site && catalog.owned.get(site.host);
+  if (!own) return site;
+  return own.range ? readSiteRange(catalog.sitesPath || SITES_PATH, own.range, catalog.raw) : own.listed;
 }
 
 function rememberFullSite(host, site) {
@@ -337,6 +382,8 @@ function findSiteByHost(hostOrSlug) {
     ? readSiteRange(catalog.sitesPath || SITES_PATH, range, catalog.raw)
     : catalog.byHost.get(host);
   applyTrust(full, { findingsLimit: 40, toolFindingsLimit: 12 });
+  const own = catalog.owned.get(host);
+  if (own?.description) full.description = own.description;
   if (range) rememberFullSite(host, full);
   return full;
 }
@@ -443,7 +490,7 @@ async function recipesForSite(host) {
 }
 
 /** What the page of one site needs. Apart from the route, so examples and tests can show sites that are not in the catalog. */
-function sitePageLocals(site, { query = {}, liveCheck, siteRecipes = [], related = [], relatedSurfaces = null, sponsorBox = presentSponsorBox() }) {
+function sitePageLocals(site, { query = {}, liveCheck, siteRecipes = [], related = [], relatedSurfaces = null, sponsorBox = presentSponsorBox(), claimed = loadCatalog().owned.has(site.host) }) {
   const selectedIndex = findToolIndex(site.tools, query);
   const page = buildSitePage(site, selectedIndex);
   const listingLabel = require('./submitFlow/labels').publicLabel(site.listing_check);
@@ -462,6 +509,7 @@ function sitePageLocals(site, { query = {}, liveCheck, siteRecipes = [], related
     scorecard: site.scorecard || null,
     discoveryPromo: getDiscoveryPromo(),
     sponsorBox,
+    claimed,
   };
 }
 
@@ -696,6 +744,16 @@ function registerWebmcpRoutes(app) {
     } catch (err) {
       res.status(500).json({ ok: false, error: clientErrorMessage(err, 'Scan lookup failed') });
     }
+  });
+
+  require('./webmcp/siteOwnerRoutes').registerSiteOwnerRoutes(app, {
+    findSite: (host) => {
+      const site = findSiteByHost(host);
+      return site && { ...site, listed_description: listedSite(site.host).description };
+    },
+    listedSite,
+    clearCache: clearWebmcpCache,
+    assetVersion: () => process.env.ASSET_VERSION || Date.now().toString(36),
   });
 
   app.get('/webmcp/sites/:host', async (req, res) => {
@@ -952,6 +1010,7 @@ module.exports = {
   filterSiteRecords,
   filterToolRecords,
   findSiteByHost,
+  listedSite,
   listTools,
   registerWebmcpRoutes,
   sitePageLocals,

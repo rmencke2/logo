@@ -1,6 +1,6 @@
 # The page of one WebMCP site
 
-Brief: [PROMPT.md](PROMPT.md). Screens it was drawn from: `screenshots/`.
+Brief: [PROMPT.md](PROMPT.md). Screens it was drawn from: `screenshots/`. The result, on 30 Dec 2026: `built/` (the sponsor in it is invented).
 
 - `views/webmcp-site.ejs` lays the page out. `services/webmcpSitePageView.js` decides the words around the tools, and `services/webmcp/sitePage.js` describes the tools and findings.
 - Layout, tabs, side column and click counting are shared with the MCP server page (`mcp-server-page.css` and `.js`). Only this page: `webmcp-site-page.css` and `webmcp-inspector.js`.
@@ -31,3 +31,14 @@ In the side column of WebMCP site pages and MCP server pages: `views/partials/sp
 4. "Stop showing" ends it. A subscription that ends in Stripe does not end the ad by itself.
 
 Requests are in `data/mcp-promote-requests.json` on the server (not in git, or set `MCP_PROMOTE_REQUESTS_PATH`). Counted: `listing_sponsor_view` (half of the box on the screen for a second), `listing_sponsor_click`, `listing_promote_click`, each with `sponsor`. `scripts/test-sponsor-spot.js` checks that no tool answer, ranking or score changes.
+
+## Claiming a website
+
+"Claim this listing" in the side column leads to `/webmcp/claim/<host>`. It needs an account with a verified email address.
+
+1. The account gets one line, `influzer-claim <code>`. It goes in `/.well-known/influzer-claim.txt` on the site, or in a TXT record for `_influzer-claim.<host>`. Only the exact listed host counts, because sites on shared hosts have strangers as neighbours. An email address on the domain is not a proof here.
+2. The owner can edit the description (300 characters, plain text, 10 changes a day). It is live at once, and Influzer's owner gets an email. An empty text brings back ours. Text with hidden characters is refused, and so is text that plainly gives orders to AI apps. That second check is a best effort: the email to the owner is the safety net.
+3. The owner can ask for a new scan: one a day, or again after an hour when a scan changed nothing. It uses the same guarded browser as the submit flow. The score can go up or down.
+4. A scan opens up to 6 pages, starting with those we know have tools. A listed tool only disappears when its page was really read (a 2xx answer, no redirect elsewhere) and the tool was not there. Tools whose page we do not know, or could not read, stay, and then the site does not become "Verified by Influzer". A scan without tools, or with more than 500, changes nothing.
+
+`services/webmcp/siteOwners.js` keeps one file per claim, and one for its last scan, in `data/webmcp-claims/` on the server (not in git, or set `WEBMCP_CLAIMS_DIR`). The tracked catalog is never written: `loadCatalog()` lays the owners' texts and scans over it. A scan counts for 30 days, like our other checks, and gives way to a later scan that was published in the catalog. Each scan starts from the catalog's own record, never from an earlier scan. `/admin/claimed-sites` lists the owners and the history of their texts, and can take back a text or a claim. Counted: `listing_claim_click`. Tests: `scripts/test-webmcp-claims.js`.
