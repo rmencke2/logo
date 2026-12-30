@@ -69,9 +69,11 @@ rm stray.txt; [[ "$(cat "${T}/title")" == "Add a post" ]] || fail "title"
 branch gone; git rm -q content/blog/old.json; save "Remove a post"
 ship --yes && [[ ! -e "${S}/content/blog/old.json" ]] && ! called '^deploy' || fail "removing a post"; ok "a removed post goes away without a deploy"
 
-branch words; echo hi > docs/a.md; save "Docs"
+branch words; echo hi > docs/a.md; echo hi > docs/TASKS.yaml; save "Docs"
 before="$(git -C "${S}" rev-parse HEAD)"
 ship --yes && merged words && ! called '^deploy' && [[ "$(git -C "${S}" rev-parse HEAD)" == "${before}" ]] || fail "docs"; ok "docs are merged and the server is left alone"
+branch other; echo hi > docs/other.yaml; save "Another file"
+ship --dry-run && said 'FULL DEPLOY' || fail "other files in docs"; ok "other files in docs still get a deploy"; git checkout -q main
 
 branch code; echo v2 > server.js; echo '{}' > content/blog/both.json; save "Change the app"; git checkout -q main
 CHECKS=fail; export CHECKS; if ship code --yes; then fail "failed checks"; fi; ! merged code && ! called '^deploy' && ! called 'pr merge' || fail "failed checks merged"; ok "failed checks stop everything"
