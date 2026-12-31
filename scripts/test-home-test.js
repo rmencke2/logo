@@ -170,11 +170,11 @@ async function main() {
     await wipe();
     await experiment.setMode('test');
     const { cookie } = await site('/');
-    for (const query of ['event=home_search', 'event=home_listing_open&detail=mcp', 'event=home_ai_connect&detail=claude', 'event=home_speed&lcp=812.4&inp=40&cls=12']) assert.equal((await say(query, { cookie })).status, 204);
-    for (const query of ['event=home_search&detail=my+secret+search', 'event=home_listing_open&detail=me@example.com', 'event=typed+text', 'event=newsletter_signup', 'event=constructor', 'event=home_view&event=home_view', 'event=home_speed&lcp=x', 'event=home_speed&lcp=&inp=&cls=', '']) assert.equal((await say(query, { cookie })).status, 204);
+    for (const query of ['event=home_search', 'event=home_listing_open&detail=mcp', 'event=home_ai_connect&detail=claude', 'event=voice_started', 'event=voice_submitted', 'event=voice_error&detail=network', 'event=home_speed&lcp=812.4&inp=40&cls=12']) assert.equal((await say(query, { cookie })).status, 204);
+    for (const query of ['event=home_search&detail=my+secret+search', 'event=home_listing_open&detail=me@example.com', 'event=typed+text', 'event=newsletter_signup', 'event=constructor', 'event=home_view&event=home_view', 'event=home_speed&lcp=x', 'event=voice_submitted&detail=send+an+email', 'event=voice_error&detail=something+else', 'event=home_speed&lcp=&inp=&cls=', '']) assert.equal((await say(query, { cookie })).status, 204);
     assert.equal((await say('event=home_view', { cookie, headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);
     const rows = await events();
-    assert.deepEqual(rows.map((row) => [row.event, row.detail]), [['home_search', null], ['home_listing_open', 'mcp'], ['home_ai_connect', 'claude']]);
+    assert.deepEqual(rows.map((row) => [row.event, row.detail]), [['home_search', null], ['home_listing_open', 'mcp'], ['home_ai_connect', 'claude'], ['voice_started', null], ['voice_submitted', null], ['voice_error', 'network']]);
     assert.deepEqual(Object.keys(rows[0]).sort(), ['at', 'detail', 'device', 'event', 'id', 'run', 'variant', 'visitor'].sort());
     const speed = await all(await database(), 'SELECT * FROM home_test_speed');
     assert.equal(speed.length, 1);
