@@ -175,6 +175,7 @@ app.use(startupGate.middleware);
     await warmDirectoryData();
     startupGate.open();
     require('./services/staticService').warmHomeStats(); // in the background: it can take seconds
+    require('./services/sponsorAudience').startSponsorAudience();
     warmSearch().then(() => { startupGate.markReady(); console.log('✅ Ready: pages answer without delay'); });
     console.log('✅ All services initialized');
     ownerAlerts.startMcpOwnerAlerts();
