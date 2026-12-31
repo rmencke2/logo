@@ -32,6 +32,10 @@ const MODES = ['off', 'count', 'test'];
 const EVENTS = {
   home_view: [],
   home_search: [],
+  // Voice input of the search box, on the homepage and on /search. Never what was said.
+  voice_started: [],
+  voice_submitted: [],
+  voice_error: ['not-allowed', 'service-not-allowed', 'no-speech', 'audio-capture', 'network', 'other'],
   home_listing_open: ['mcp', 'webmcp'],
   home_ai_connect: ['claude', 'chatgpt', 'cursor', 'vscode', 'setup'],
   home_submit_start: ['mcp', 'webmcp', 'form'],

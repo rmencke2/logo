@@ -57,6 +57,12 @@
 .hb-search button { min-height: 46px; padding: 0 28px; border: 0; border-radius: 8px; background: var(--b-action); color: #fff; font: 600 16px var(--hp-font); cursor: pointer; }
 .hb-search button:hover { background: #1c46b3; }
 .home-b .hb-search button:focus-visible { outline-color: var(--b-text); }
+/* Voice input: public/js/voice-search.js adds these where the browser can listen. */
+.hb-search .hb-mic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 46px; padding: 0; background: none; color: var(--b-muted); }
+.hb-search .hb-mic:hover { background: var(--b-line); color: var(--b-text); }
+.hb-search.is-listening .hb-mic, .hb-search.is-listening .hb-mic:hover { background: var(--b-error); color: var(--b-card); }
+.hb-voice-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hb-voice-status.is-error { position: static; width: auto; height: auto; clip-path: none; margin-top: 10px !important; color: var(--b-error); font-size: 15px; }
 .hb-counts { margin-top: 10px !important; color: var(--b-muted); font-size: 14px; }
 .hb-connect { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 30px; }
 .hb-connect__more { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; }
@@ -141,11 +147,19 @@
   .hb > section { margin-top: 48px; }
   .hb-sub { font-size: 17px; }
   .hb-search, .hb-add form { flex-direction: column; }
+  .hb-search.has-voice { flex-flow: row wrap; }
+  .hb-search.has-voice input { padding-right: 0; text-overflow: ellipsis; }
+  .hb-search .hb-mic { margin-left: -8px; }
+  .hb-search.has-voice [type='submit'] { flex-basis: 100%; }
   .hb-add .hb-input { flex: none; }
   .hb-connect { flex-direction: column; align-items: stretch; gap: 8px; }
   .hb-connect__more { justify-content: center; }
   .hb-sponsors ul { grid-template-columns: minmax(0, 1fr); }
   .hb-add { padding: 22px 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hb-search.is-listening .hb-mic { animation: hb-listening 1.4s ease-out infinite; }
+  @keyframes hb-listening { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--b-error) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
 }
 @media (prefers-reduced-motion: no-preference) { .hb-button, .hb-filter span, .hb-pills a { transition: background-color 0.15s, border-color 0.15s; } }
 .home-b .hb-add__site { margin-top: 12px; font-size: 15px; }
