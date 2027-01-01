@@ -798,7 +798,7 @@ tasks:
     title: The daily analytics email no longer reads all page views
     depends_on: [READY-AFTER-RESTART]
     owner: lead
-    status: review
+    status: done
     acceptance:
       - Every page view query of the email and the admin traffic numbers reads only its own period
       - The visitor counts are the same as before
@@ -807,7 +807,14 @@ tasks:
     blockers: []
     notes: >
       Seen live on 29 Dec 2026: no answer from 08:00 UTC until the watchdog restarted the app two minutes later.
-      The email of the day after the deploy shows whether it is over. Rollback: revert the commit.
+      Merged on 29 Dec 2026 (pull request 355, 7da0d1e9). The watchdog log shows no failure at 08:00 UTC on 30 and 31 Dec
+      and 1 Jan. It looks once a minute, so a freeze of seconds would not show.
+      Independent review on 1 Jan 2027: nothing wrong with the change. On 1.5 million made-up page views the visitor count
+      went from 1.7 s to 5 ms with the same result, and the test fails on the old code.
+      Found in the review, older than this change and still open: "since" is written in another date format than the
+      stored rows, so the first calendar day drops out and the email at 08:00 UTC counts about 8 hours, not 24. The
+      admin traffic numbers have the same mistake. Long periods on the admin traffic and referrer pages are still slow,
+      and an email missed at 08:00 is not sent later. Rollback: revert the commit.
 
   - id: SERVER-PAGE-BUGS
     title: Server page, part 1 - five bugs and click counting
@@ -939,8 +946,8 @@ tasks:
       ws 8.23.4, minimatch 11.0.31, glob 15.0.20, tar 8.2.3, path-scurry 4.1.8 and @isaacs/nonrecursive-glob-match 1.1.14,
       all published before 30 Dec 2026; versions only hours old were left out on purpose. Low risk before the update: ws
       talks only to the server's own Chrome, and no code of ours or of google-gax was found to use the others at run time.
-      The review found that the deploy's second try (npm install) could never start; that is repaired
-      on fix/deploy-install-fallback, not merged yet.
+      The review found that the deploy's second try (npm install) could never start; that is repaired,
+      merged and deployed on 1 Jan 2027 (pull request 383, 8be73d3e). Tested with stand-ins only; no deploy has needed it.
       Not tested with a real Chrome here. The deploy stops the app, runs npm ci and builds sqlite3, so the site is down
       for minutes. Rollback: revert the commit, which needs the same long deploy.
 
@@ -963,10 +970,11 @@ tasks:
       small edits. The PM2 log shows six memory restarts that day before the deploy (09:24, 09:26, twice at 10:37, 12:09
       and 12:21 UTC) at 843 to 870 MB, with a limit of 800 MB. Local copies showed no leak; they did not reproduce the
       restart itself.
-      Still to confirm after a day or so of normal traffic: no new "max-memory-restart" line in the PM2 log, and at least
-      600 MB available in free -m, because the nightly job skips itself below that. If it restarts again, reduce what the
-      app keeps in memory; do not raise the limit.
-      Not looked at: the watchdog restart of 29 Dec 2026, 08:02 UTC.
+      Confirmed on 1 Jan 2027, 15:38 UTC: no new "max-memory-restart" line in the PM2 log after two days, with runs of
+      about 21 and 29 hours; the four restarts since then were deploys. 1215 MB was available, measured 14 minutes after a
+      deploy; the nightly job skips itself below 600 MB. If it restarts again, reduce what the app keeps in memory; do not
+      raise the limit.
+      The watchdog restart of 29 Dec 2026, 08:02 UTC, had another cause: DAILY-EMAIL-FREEZE.
       Rollback: revert pull request 375, or set PM2_MAX_MEMORY.
 
   - id: SERVER-PAGE-LAYOUT
