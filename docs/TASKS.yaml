@@ -925,17 +925,22 @@ tasks:
     title: Update six packages with public security advisories
     depends_on: []
     owner: lead
-    status: review
+    status: done
     acceptance:
       - npm audit reports no vulnerabilities, and only these six entries of the lock file change
       - The native checks pass with the new versions installed
+      - If npm ci fails in a deploy, npm install runs
     evidence:
       - package-lock.json
+      - scripts/test-deploy-install-fallback.sh
     blockers: []
     notes: >
+      Merged and deployed on 1 Jan 2027 (pull request 382, b06fec28).
       ws 8.23.4, minimatch 11.0.31, glob 15.0.20, tar 8.2.3, path-scurry 4.1.8 and @isaacs/nonrecursive-glob-match 1.1.14,
       all published before 30 Dec 2026; versions only hours old were left out on purpose. Low risk before the update: ws
       talks only to the server's own Chrome, and no code of ours or of google-gax was found to use the others at run time.
+      The review found that the deploy's second try (npm install) could never start; that is repaired
+      on fix/deploy-install-fallback, not merged yet.
       Not tested with a real Chrome here. The deploy stops the app, runs npm ci and builds sqlite3, so the site is down
       for minutes. Rollback: revert the commit, which needs the same long deploy.
 

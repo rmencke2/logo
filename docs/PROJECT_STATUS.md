@@ -26,7 +26,7 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Package advisories
 
-1 Jan 2027: six packages with public security advisories are updated on `fix/package-advisories` (`PACKAGE-ADVISORIES-JAN`). Not merged or deployed. The deploy takes the site down for minutes, because it installs packages.
+1 Jan 2027: six packages with public security advisories are updated (`PACKAGE-ADVISORIES-JAN`), merged and deployed (pull request 382, `b06fec28`). The site was down for about two minutes, because the deploy installs packages. The deploy's second install try, which could never start, is repaired on `fix/deploy-install-fallback`; that is not merged yet.
 
 ## Memory restarts
 
