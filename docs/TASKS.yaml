@@ -1091,3 +1091,23 @@ tasks:
       Owner decision of 1 Jan 2027. A daily count from page_views gave 93,724 visitors in 7 days, mostly scrapers with browser user agents. Google Analytics gave
       2,019 users but 121 engaged sessions of 2,114. That count is removed; its table sponsor_audience stays in the live database, unused, with one row of totals.
       Rollback: revert the commit.
+
+  - id: MCP-REVIEW-EVIDENCE
+    title: Show the reviewer what we can check about an MCP submission
+    depends_on: [SUBMIT-FLOW-TEST]
+    owner: lead
+    status: review
+    acceptance:
+      - The review window and the table show a result for an open server, a server with sign-in, a package or repository, and a dead or non-MCP address
+      - Unknown, claimed and verified are different states, and an unchecked or blocked result never counts as passed
+      - No check approves, dismisses, sends mail or shows a stored credential
+      - The public submit flow behaves as before
+    evidence:
+      - scripts/test-mcp-review-evidence.js
+      - docs/decisions/0029-review-evidence.md
+    blockers: []
+    notes: >
+      Not deployed, and not tried on a real submission. Checked in a browser with synthetic submissions. All commands of verify-native.sh passed on 1 Jan 2027 except
+      test-submit-flow-pages.js, which cannot start Chrome in the sandbox and failed there before this change too. An independent agent reviewed the first version; its ten findings were
+      fixed and have tests, except the race between two opened submissions, which was checked in the browser. The fixes themselves had no second review.
+      Rollback: revert the commit; the extra field reviewFacts in submission files is then ignored.
