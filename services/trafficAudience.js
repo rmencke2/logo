@@ -84,6 +84,14 @@ const AUDIENCE_CASE_SQL = `
   END
 `;
 
+/** Exclude APIs, health, and crawler noise from “site” traffic panels. */
+const SITE_TRAFFIC_SQL = `
+  page NOT LIKE '/api/%'
+  AND page NOT LIKE '/admin%'
+  AND page NOT LIKE '/.well-known/%'
+  AND page NOT IN ('/robots.txt', '/healthz', '/health', '/favicon.ico', '/sitemap.xml')
+`;
+
 function classifyUserAgent(userAgent) {
   const ua = String(userAgent || '').toLowerCase();
   const agentHints = [
@@ -156,5 +164,6 @@ module.exports = {
   SEO_BOT_UA_SQL,
   HUMAN_UA_SQL,
   AUDIENCE_CASE_SQL,
+  SITE_TRAFFIC_SQL,
   classifyUserAgent,
 };
