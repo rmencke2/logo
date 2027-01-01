@@ -129,10 +129,6 @@ if ! command -v npm >/dev/null 2>&1; then
   exit 1
 fi
 
-install_deps() {
-  npm install --omit=dev "$@"
-}
-
 DEPS_HASH_FILE="${PROJECT_ROOT}/.deploy-deps-hash"
 NPM_CI_TIMEOUT_S="${NPM_CI_TIMEOUT_S:-480}"
 lock_hash=""
@@ -169,6 +165,7 @@ if [[ "${skip_npm_install}" == 0 ]]; then
   export npm_config_jobs="${npm_config_jobs:-1}"
   export JOBS="${JOBS:-1}"
 
+  # Takes a program, not a function of this script: timeout cannot start those.
   run_with_timeout() {
     local secs="$1"
     shift
@@ -183,14 +180,14 @@ if [[ "${skip_npm_install}" == 0 ]]; then
     echo "    using npm ci (valid package-lock.json, timeout ${NPM_CI_TIMEOUT_S}s, jobs=${npm_config_jobs})"
     if ! run_with_timeout "${NPM_CI_TIMEOUT_S}" npm ci "${npm_ci_args[@]}"; then
       echo "WARN: npm ci failed or timed out; falling back to npm install"
-      if ! run_with_timeout "${NPM_CI_TIMEOUT_S}" install_deps; then
+      if ! run_with_timeout "${NPM_CI_TIMEOUT_S}" npm install --omit=dev; then
         echo "ERROR: dependency install failed. App left stopped — fix node_modules before restart."
         exit 1
       fi
     fi
   else
     echo "    using npm install (no valid package-lock.json)"
-    if ! run_with_timeout "${NPM_CI_TIMEOUT_S}" install_deps; then
+    if ! run_with_timeout "${NPM_CI_TIMEOUT_S}" npm install --omit=dev; then
       echo "ERROR: npm install failed or timed out"
       exit 1
     fi
