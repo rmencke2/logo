@@ -13,7 +13,6 @@ const { findMcpServerBySlug, getTop100McpServers } = require('./mcpDirectoryServ
 const { remoteHostPresentation } = require('./mcpInstallSnippets');
 const { getPromoteTerms, hasAcceptedPromoteTerms, TERMS_VERSION, TERMS_PATH } = require('./mcpPromoteTerms');
 const requests = require('./sponsorRequests');
-const { getSponsorAudience } = require('./sponsorAudience');
 
 const SITE_BASE = 'https://www.influzer.ai';
 const SLOTS_PATH = path.join(__dirname, '..', 'data', 'mcp-promote-slots.json');
@@ -195,12 +194,11 @@ function slotsRemaining(now = Date.now()) {
 }
 
 /**
- * Public media kit for /mcp/promote: audience figures counted once a day, plus live scarcity.
- * Until the first count is done, the figures in the file are shown with the date in the file.
+ * Public media kit for /mcp/promote: where the ad sits, plus live scarcity. No traffic figures: most visits are bots with browser
+ * user agents, in page_views and in Google Analytics alike, and sponsors pay on the strength of this page. The three fields stay for readers of the API.
  */
 function getSponsorMediaKit(now = Date.now()) {
   const curated = readJson(MEDIA_KIT_PATH, {});
-  const counted = getSponsorAudience();
   const offerBits = (() => {
     const { product } = loadConfig();
     const remaining = slotsRemaining(now);
@@ -223,10 +221,10 @@ function getSponsorMediaKit(now = Date.now()) {
     if (remoteHostPresentation(server).kind === 'fixed') httpsHosts += 1;
   }
   return {
-    as_of: counted?.as_of || curated.as_of || null,
-    methodology: counted?.methodology || curated.methodology || '',
+    as_of: null,
+    methodology: '',
     pitch: curated.pitch || null,
-    audience: counted ? { ...curated.audience, ...counted.audience } : curated.audience || null,
+    audience: null,
     intent_surfaces: Array.isArray(curated.intent_surfaces) ? curated.intent_surfaces : [],
     placements: PLACEMENTS.map((p) => ({
       ...p,

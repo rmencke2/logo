@@ -1062,18 +1062,18 @@ tasks:
     notes: >
       Decision: docs/decisions/0027-homepage-test.md. Not deployed and not switched on. Before the test: BUSINESS_BLUEPRINT_HOME_TEST off, submit test restarted. Rollback: switch off on /admin/home-test, or revert the commit.
 
-  - id: MEDIA-KIT-LIVE
-    title: Count the audience figures of the sponsor media kit once a day
+  - id: MEDIA-KIT-NO-TRAFFIC
+    title: Show no traffic figures to sponsors
     depends_on: [SPONSOR-SPOT]
     owner: lead
     status: review
     acceptance:
-      - /mcp/promote and /api/v1/promote/media-kit show figures counted from page_views, with the date of the count
-      - A failed or empty count keeps the last good figures and their own date
-      - The fields of the public API stay the same
+      - /mcp/promote and /api/v1/promote/media-kit make no claim about visitors or page views
+      - The fields of the public API stay, with null or empty values
     evidence:
-      - scripts/test-sponsor-audience.js
+      - scripts/test-sponsor-spot.js
     blockers: []
     notes: >
-      Adds one table, sponsor_audience, with one row of totals and no addresses. Until the first count after the first deploy, the figures of 17 Oct 2026
-      are shown with that date. Rollback: revert the commit; the table can stay.
+      Owner decision of 1 Jan 2027. A daily count from page_views gave 93,724 visitors in 7 days, mostly scrapers with browser user agents. Google Analytics gave
+      2,019 users but 121 engaged sessions of 2,114. That count is removed; its table sponsor_audience stays in the live database, unused, with one row of totals.
+      Rollback: revert the commit.

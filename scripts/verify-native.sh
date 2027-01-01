@@ -153,7 +153,6 @@ node scripts/test-webmcp-mcp-apps.js
 
 echo "== sponsor spot =="
 node scripts/test-sponsor-spot.js
-node scripts/test-sponsor-audience.js
 echo "== webmcp website claims =="
 node scripts/test-webmcp-claims.js
 echo "== webmcp tool inspector =="

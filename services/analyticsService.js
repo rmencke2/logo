@@ -12,7 +12,7 @@ const {
   getMcpDiscoveryAnalytics,
 } = require('./mcpDiscoveryAnalytics');
 const { normalizeUtm, extractUtms } = require('./utmHelpers');
-const { AUDIENCE_CASE_SQL, SITE_TRAFFIC_SQL } = require('./trafficAudience');
+const { AUDIENCE_CASE_SQL } = require('./trafficAudience');
 const nodemailer = require('nodemailer');
 const https = require('https');
 const fs = require('fs');
@@ -327,6 +327,14 @@ async function initializeAnalyticsTables(db) {
     });
   });
 }
+
+/** Exclude APIs, health, and crawler noise from “site” traffic panels. */
+const SITE_TRAFFIC_SQL = `
+  page NOT LIKE '/api/%'
+  AND page NOT LIKE '/admin%'
+  AND page NOT LIKE '/.well-known/%'
+  AND page NOT IN ('/robots.txt', '/healthz', '/health', '/favicon.ico', '/sitemap.xml')
+`;
 
 function dbGet(db, sql, params = []) {
   return new Promise((resolve, reject) => {

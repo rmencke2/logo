@@ -119,8 +119,7 @@ async function main() {
 
   const kitOffer = getPromoteOffer(Date.now(), { includeMediaKit: true });
   assert.ok(kitOffer.media_kit);
-  assert.ok(kitOffer.media_kit.audience);
-  assert.equal(kitOffer.media_kit.audience.human_uv_7d, 8806);
+  assert.equal(kitOffer.media_kit.audience, null);
   assert.ok(kitOffer.media_kit.placements.some((p) => p.see_live === '/mcp'));
   assert.ok(kitOffer.prospects);
   assert.ok(kitOffer.prospects.items.length >= 1);
