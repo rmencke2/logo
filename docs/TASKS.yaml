@@ -1101,13 +1101,14 @@ tasks:
       - The review window and the table show a result for an open server, a server with sign-in, a package or repository, and a dead or non-MCP address
       - Unknown, claimed and verified are different states, and an unchecked or blocked result never counts as passed
       - No check approves, dismisses, sends mail or shows a stored credential
+      - Docs link, GitHub stars and the install command of an npm page are found, filled in only when sure, and saved only when the reviewer publishes
       - The public submit flow behaves as before
     evidence:
       - scripts/test-mcp-review-evidence.js
       - docs/decisions/0029-review-evidence.md
     blockers: []
     notes: >
-      Not deployed, and not tried on a real submission. Checked in a browser with synthetic submissions. All commands of verify-native.sh passed on 1 Jan 2027 except
+      The checks are live since 1 Jan 2027. "Found for this listing" is not deployed, was tried on well-known public packages and not on a real submission, and was reviewed by an independent agent: its ten findings were fixed, and those fixes had no second review. Checked in a browser with synthetic submissions. All commands of verify-native.sh passed on 1 Jan 2027 except
       test-submit-flow-pages.js, which cannot start Chrome in the sandbox and failed there before this change too. An independent agent reviewed the first version; its ten findings were
       fixed and have tests, except the race between two opened submissions, which was checked in the browser. The fixes themselves had no second review.
       Rollback: revert the commit; the extra field reviewFacts in submission files is then ignored.

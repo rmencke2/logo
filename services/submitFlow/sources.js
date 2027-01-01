@@ -25,6 +25,13 @@ function niceName(raw) {
   return base.split(/[-_.]+/).filter(Boolean).map((word) => (/^(?:mcp|api|ai|sql|aws|gcp|crm|seo|pdf|csv|ui|io|cli|llm|url|sdk)$/i.test(word) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1))).join(' ');
 }
 
+/** Whether npx finds one command to run: the only one, or the one with the name of the package. */
+function npxRuns(data) {
+  if (typeof data.bin === 'string') return Boolean(data.bin);
+  const commands = isObject(data.bin) ? Object.keys(data.bin) : [];
+  return commands.length === 1 || commands.includes(String(data.name || '').split('/').pop());
+}
+
 /** What in the package itself says that it is an MCP server. A name with "mcp" in it says nothing. */
 function npmSign(data) {
   const sdk = Object.keys({ ...data.dependencies, ...data.peerDependencies }).find((name) => /^@modelcontextprotocol\/|^fastmcp$|^mcp-framework$/.test(name));
@@ -42,7 +49,8 @@ async function readPackage(request, pkg) {
     if (status !== 200 || !data?.version) return null;
     return {
       type: 'npm', name: pkg.name, version: line(data.version, 40), description: line(data.description, 500), license: line(typeof data.license === 'string' ? data.license : data.license?.type, 60),
-      githubUrl: githubUrl(data.repository), docsUrl: asHttps(data.homepage), page: `https://www.npmjs.com/package/${pkg.name}`, tools: [], sign: npmSign(data),
+      githubUrl: githubUrl(data.repository), docsUrl: asHttps(data.homepage), page: `https://www.npmjs.com/package/${pkg.name}`, tools: [], sign: npmSign(data), runs: npxRuns({ ...data, name: pkg.name }),
+      folder: line(data.repository?.directory, 200).replace(/^[./]+|\/+$/g, ''),
     };
   }
   if (pkg.type === 'pypi') {
@@ -90,7 +98,9 @@ const isMcpPackage = (data) => isObject(data) && typeof data.name === 'string' &
  * @param {{ owner: string, repo: string, folder?: string }} repo
  * @returns {Promise<object|null>} null: not public, or not there. `servers` has more than one entry when the owner has to choose.
  */
-async function readRepo(request, { owner, repo, folder = '' }, { token = '' } = {}) {
+async function readRepo(request, { owner, repo, folder: asked = '' }, { token = '' } = {}) {
+  // A package can name the folder. With ".." in it, the request would go to another repository.
+  const folder = asked.split(/[\\/]/).some((part) => /^\.{1,2}$/.test(part)) ? '' : asked;
   const base = `https://api.github.com/repos/${enc(owner)}/${enc(repo)}`;
   const headers = { 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
   const { status, data } = await request(base, { headers });
@@ -151,7 +161,7 @@ async function readRepo(request, { owner, repo, folder = '' }, { token = '' } = 
     ...facts, servers: [server], folder: server.folder || '', name: server.name || niceName(repo),
     description: server.description || line(data.description, 500) || readmeSummary(readme), license: license || server.license || '',
     docsUrl: asHttps(data.homepage), remote: server.remote || null, env: server.env || [], package: safePackage?.package || null, command: safePackage?.command || '',
-    tools: toolsInReadme(readme),
+    tools: toolsInReadme(readme), readmeFolder: readme ? dirOf(readmePath) : '',
     found: [
       readme && 'README', server.card && 'server.json', server.packageJson && 'package.json', server.pyproject && 'pyproject.toml',
     ].filter(Boolean),
