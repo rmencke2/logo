@@ -26,11 +26,11 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 ## Package advisories
 
-1 Jan 2027: six packages with public security advisories are updated (`PACKAGE-ADVISORIES-JAN`), merged and deployed (pull request 382, `b06fec28`). The site was down for about two minutes, because the deploy installs packages. The deploy's second install try, which could never start, is repaired on `fix/deploy-install-fallback`; that is not merged yet.
+1 Jan 2027: six packages with public security advisories are updated (`PACKAGE-ADVISORIES-JAN`), merged and deployed (pull request 382, `b06fec28`). The site was down for about two minutes, because the deploy installs packages. The deploy's second install try, which could never start, is repaired, merged and deployed too (pull request 383, `8be73d3e`).
 
 ## Memory restarts
 
-30 Dec 2026: the live app restarted six times because it passed its limit of 800 MB, during bursts of page views and in normal use. The limit is now 1000 MB, and probe samples are saved at most once a minute instead of on every page view (`MEMORY-RESTARTS`). Merged and deployed at 13:10 UTC (pull request 375, `a8fcc08c`); the pages checked afterwards answer normally. Not proven yet: it needs a day or so of normal traffic without a new "max-memory-restart" line in the PM2 log.
+30 Dec 2026: the live app restarted six times because it passed its limit of 800 MB, during bursts of page views and in normal use. The limit is now 1000 MB, and probe samples are saved at most once a minute instead of on every page view (`MEMORY-RESTARTS`). Merged and deployed at 13:10 UTC (pull request 375, `a8fcc08c`); the pages checked afterwards answer normally. Confirmed on 1 Jan 2027: two days of normal traffic without a memory restart; the four restarts since then were deploys.
 
 ## Current branch
 
