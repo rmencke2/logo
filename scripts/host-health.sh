@@ -37,13 +37,18 @@ send_alert() {
 
 problems=()
 
+# The first line is a header, each further line an active swap. Do not test the size with -s: files in /proc always have size 0.
+swap_active() {
+  awk 'NR > 1 { found = 1 } END { exit !found }' "${1:-/proc/swaps}" 2>/dev/null
+}
+
 # Swap must stay on — without it, npm/deploy can OOM the host.
-if [[ ! -s /proc/swaps ]] || [[ "$(wc -l </proc/swaps)" -lt 2 ]]; then
+if ! swap_active; then
   if [[ -x "${SCRIPT_DIR}/ensure-swap.sh" ]]; then
     log "SWAP missing — attempting ensure-swap.sh"
     bash "${SCRIPT_DIR}/ensure-swap.sh" >>"${LOG_FILE}" 2>&1 || true
   fi
-  if [[ ! -s /proc/swaps ]] || [[ "$(wc -l </proc/swaps)" -lt 2 ]]; then
+  if ! swap_active; then
     problems+=("swap_inactive")
   fi
 fi

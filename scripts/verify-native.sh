@@ -167,6 +167,7 @@ node scripts/test-business-beta-retention.js
 node scripts/test-business-assessment-founder.js
 node scripts/test-business-blueprint.js
 bash scripts/test-watchdog-deploy-pause.sh
+bash scripts/test-host-health-swap.sh
 bash scripts/test-publish-content.sh
 bash scripts/test-ship.sh
 bash scripts/test-mcp-nightly.sh
