@@ -299,19 +299,9 @@
           <p class="home-board__lead">
             Every handshake, crawl, and index rebuild costs money. Two sponsor slots a month keep the registry free — and never touch the ranking.
           </p>
-          <% if (typeof sponsorAudience !== 'undefined' && sponsorAudience && sponsorAudience.available) { %>
-            <ul class="home-board__audience">
-              <% if (sponsorAudience.visitorsLabel != null) { %>
-                <li><b><%= sponsorAudience.visitorsLabel %></b> <%= sponsorAudience.visitorsCaption %></li>
-              <% } %>
-              <% if (sponsorAudience.listingViewsLabel != null) { %>
-                <li><b><%= sponsorAudience.listingViewsLabel %></b> <%= sponsorAudience.listingViewsCaption %></li>
-              <% } %>
-              <% if (sponsorAudience.slotsRemainingLabel != null) { %>
-                <li><b><%= sponsorAudience.slotsRemainingLabel %></b> <%= sponsorAudience.slotsCaption %></li>
-              <% } %>
-            </ul>
-          <% } %>
+          <ul class="home-board__audience">
+            <li><b><%= promoteOffer.remaining %></b> <%= promoteOffer.remaining === 1 ? 'sponsor slot open' : 'sponsor slots open' %></li>
+          </ul>
           <div class="home-board__actions">
             <a class="home-board__btn home-board__btn--primary" href="/mcp/promote">Promote your server · $<%= promoteOffer.product.price_usd %></a>
             <a class="home-board__btn home-board__btn--ghost" href="/mcp/promote">How slots work</a>

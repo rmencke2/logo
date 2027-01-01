@@ -1068,10 +1068,11 @@ tasks:
     owner: lead
     status: review
     acceptance:
-      - /mcp/promote and /api/v1/promote/media-kit make no claim about visitors or page views
+      - /mcp/promote, /api/v1/promote/media-kit and the sponsor box of the homepage make no claim about visitors or page views
       - The fields of the public API stay, with null or empty values
     evidence:
       - scripts/test-sponsor-spot.js
+      - scripts/test-mcp-list-order.js
     blockers: []
     notes: >
       Owner decision of 1 Jan 2027. A daily count from page_views gave 93,724 visitors in 7 days, mostly scrapers with browser user agents. Google Analytics gave

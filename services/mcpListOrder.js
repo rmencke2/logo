@@ -3,8 +3,6 @@
  * Sponsored slots are a separate labeled rail. They are not a rank.
  */
 
-const { formatExactCount } = require('./mcpCatalogStats');
-
 const LIST_ORDER = {
   homeTraffic: 'Ranked by listing page views, last 7 days.',
   homeTrafficFill:
@@ -62,34 +60,8 @@ function homeListCaption(items, dynamic) {
   return filled ? LIST_ORDER.homeTrafficFill : LIST_ORDER.homeTraffic;
 }
 
-/**
- * Sponsor block figures. Null labels are omitted. Never invent a visitor or click count.
- * listing page views are rows in page_views for /mcp/:slug, not outbound clicks.
- */
-function presentSponsorAudience({
-  available = false,
-  visitors = null,
-  listingViews = null,
-  slotsRemaining = null,
-} = {}) {
-  if (!available) {
-    return { available: false, visitorsLabel: null, listingViewsLabel: null, slotsRemainingLabel: null };
-  }
-  const slots = Number(slotsRemaining);
-  return {
-    available: true,
-    visitorsLabel: formatExactCount(visitors),
-    listingViewsLabel: formatExactCount(listingViews),
-    slotsRemainingLabel: formatExactCount(slotsRemaining),
-    visitorsCaption: 'visitors, last 30 days',
-    listingViewsCaption: 'listing page views, last 30 days',
-    slotsCaption: slots === 1 ? 'sponsor slot open' : 'sponsor slots open',
-  };
-}
-
 module.exports = {
   LIST_ORDER,
   DIRECTORY_SORT_CAPTIONS,
   homeListCaption,
-  presentSponsorAudience,
 };

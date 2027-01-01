@@ -398,45 +398,6 @@ async function getHomeTopServersByTraffic(limit = 6, { days = 7 } = {}) {
   };
 }
 
-/**
- * Real page_views totals for the sponsor block. available is false when the
- * query cannot run — callers must hide the figures.
- */
-async function getDirectoryAudienceStats({ days = 30 } = {}) {
-  const windowDays = Math.max(1, Math.min(90, Number(days) || 30));
-  try {
-    const db = await getDatabase();
-    const visitors = new Set();
-    let pageViews = 0;
-    let listingViews = 0;
-    await eachHourOfViews(db, {
-      days: windowDays,
-      columns: "ip_address, COUNT(*) AS views, SUM(page LIKE '/mcp/%' AND page NOT LIKE '/mcp/%/%') AS listing_views",
-      groupBy: '+ip_address', // the plus keeps SQLite from reading the whole table through the index on addresses
-    }, (row) => {
-      if (row.ip_address != null) visitors.add(row.ip_address);
-      pageViews += row.views;
-      listingViews += row.listing_views;
-    });
-    return {
-      available: true,
-      days: windowDays,
-      visitors: visitors.size,
-      page_views: pageViews,
-      listingViews,
-    };
-  } catch (err) {
-    console.warn('Sponsor audience stats unavailable:', err.message || err);
-    return {
-      available: false,
-      days: windowDays,
-      visitors: null,
-      page_views: null,
-      listingViews: null,
-    };
-  }
-}
-
 async function wasCongratsSent(db, week, slug, email) {
   const row = await dbGet(
     db,
@@ -680,7 +641,6 @@ module.exports = {
   getWeeklyListingRanking,
   getListingViewCounts,
   getHomeTopServersByTraffic,
-  getDirectoryAudienceStats,
   resolveListingContacts,
   sendWeeklyTrafficCongrats,
   buildWeeklyCongratsEmail,
