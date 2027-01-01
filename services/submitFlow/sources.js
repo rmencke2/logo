@@ -25,6 +25,16 @@ function niceName(raw) {
   return base.split(/[-_.]+/).filter(Boolean).map((word) => (/^(?:mcp|api|ai|sql|aws|gcp|crm|seo|pdf|csv|ui|io|cli|llm|url|sdk)$/i.test(word) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1))).join(' ');
 }
 
+/** What in the package itself says that it is an MCP server. A name with "mcp" in it says nothing. */
+function npmSign(data) {
+  const sdk = Object.keys({ ...data.dependencies, ...data.peerDependencies }).find((name) => /^@modelcontextprotocol\/|^fastmcp$|^mcp-framework$/.test(name));
+  return sdk ? `depends on ${line(sdk, 100)}` : typeof data.mcpName === 'string' && data.mcpName ? `declares the MCP name ${line(data.mcpName, 150)}` : '';
+}
+function pypiSign(info) {
+  const sdk = (Array.isArray(info.requires_dist) ? info.requires_dist : []).map((item) => String(item).match(/^(?:mcp|fastmcp)(?![\w.-])/i)?.[0]).find(Boolean);
+  return sdk ? `depends on ${sdk}` : '';
+}
+
 /** @returns {Promise<object|null>} null: there is no such public package. Throws when the service cannot be asked. */
 async function readPackage(request, pkg) {
   if (pkg.type === 'npm') {
@@ -32,7 +42,7 @@ async function readPackage(request, pkg) {
     if (status !== 200 || !data?.version) return null;
     return {
       type: 'npm', name: pkg.name, version: line(data.version, 40), description: line(data.description, 500), license: line(typeof data.license === 'string' ? data.license : data.license?.type, 60),
-      githubUrl: githubUrl(data.repository), docsUrl: asHttps(data.homepage), page: `https://www.npmjs.com/package/${pkg.name}`, tools: [],
+      githubUrl: githubUrl(data.repository), docsUrl: asHttps(data.homepage), page: `https://www.npmjs.com/package/${pkg.name}`, tools: [], sign: npmSign(data),
     };
   }
   if (pkg.type === 'pypi') {
@@ -42,7 +52,7 @@ async function readPackage(request, pkg) {
     const links = Object.values(isObject(info.project_urls) ? info.project_urls : {}).concat(info.home_page || []);
     return {
       type: 'pypi', name: pkg.name, version: line(info.version, 40), description: line(info.summary, 500), license: line(info.license_expression, 60) || (String(info.license || '').length <= 40 ? line(info.license, 40) : ''),
-      githubUrl: links.map(githubUrl).find(Boolean) || '', docsUrl: asHttps(info.home_page), page: `https://pypi.org/project/${pkg.name}/`, tools: toolsInReadme(info.description),
+      githubUrl: links.map(githubUrl).find(Boolean) || '', docsUrl: asHttps(info.home_page), page: `https://pypi.org/project/${pkg.name}/`, tools: toolsInReadme(info.description), sign: pypiSign(info),
     };
   }
   return undefined; // an image: we do not look it up

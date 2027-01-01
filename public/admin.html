@@ -443,6 +443,24 @@
       background: #b45309;
       color: #fff;
     }
+    .mcp-review { border: 1px solid #2a2a2a; border-radius: 8px; margin: 0 0 20px; padding: 14px 16px; }
+    .mcp-review-head { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+    .mcp-review-head h4 { margin: 0; }
+    .mcp-review-date { color: #a1a1a6; flex: 1; font-size: 13px; min-width: 150px; }
+    .mcp-review ul { list-style: none; margin: 10px 0 0; padding: 0; }
+    .mcp-review li.mcp-check { border-top: 1px solid #2a2a2a; display: grid; gap: 4px 12px; grid-template-columns: 170px 1fr; padding: 10px 0; }
+    .mcp-check-body { font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+    .mcp-check-body summary { color: #a1a1a6; cursor: pointer; font-size: 13px; margin-top: 4px; }
+    .mcp-check-body details ul { color: #c7c7cc; font-size: 13px; list-style: disc; margin: 6px 0 0 18px; }
+    .mcp-check-body a { color: #93c5fd; }
+    .mcp-state { border: 1px solid currentColor; border-radius: 6px; display: inline-block; font-size: 12px; font-weight: 600; line-height: 1.4; padding: 2px 8px; }
+    .mcp-state--verified, .mcp-state--ready { color: #34d399; }
+    .mcp-state--clear, .mcp-state--claimed, .mcp-state--unknown, .mcp-state--unchecked, .mcp-state--local { color: #c7c7cc; }
+    .mcp-state--signin { color: #93c5fd; }
+    .mcp-state--attention { color: #fbbf24; }
+    .mcp-state--failed { color: #ff7b72; }
+    .mcp-row-note { color: #a1a1a6; font-size: 12px; margin-top: 4px; }
+    @media (max-width: 640px) { .mcp-review li.mcp-check { grid-template-columns: 1fr; } }
     .mcp-tools-preview {
       background: #1f1f1f;
       border: 1px solid #2a2a2a;
@@ -739,6 +757,7 @@
             <option value="all">All</option>
           </select>
           <button type="button" class="btn btn-primary" data-admin-action="loadMcpSubmissions">Refresh</button>
+          <button type="button" class="btn btn-secondary" id="mcpCheckAllBtn" hidden data-admin-action="checkAllMcpSubmissions"></button>
         </div>
         <div id="mcpSubmissionsContainer">
           <div class="loading">Loading submissions...</div>
@@ -924,6 +943,15 @@
       <h3>Review MCP submission</h3>
       <div id="mcpTestAccountBanner" style="margin:0 0 12px;font-size:14px;color:#8e8e93;">No test account on this submission.</div>
       <div id="mcpReviewAlert"></div>
+      <section class="mcp-review" aria-labelledby="mcpReviewChecksTitle">
+        <div class="mcp-review-head">
+          <h4 id="mcpReviewChecksTitle">Checks</h4>
+          <span id="mcpReviewOverall"></span>
+          <span class="mcp-review-date" id="mcpReviewDate" role="status"></span>
+          <button type="button" class="btn btn-sm btn-secondary" id="mcpRunChecksBtn" data-admin-action="runMcpReviewChecks">Check again</button>
+        </div>
+        <ul id="mcpReviewChecks"></ul>
+      </section>
       <form id="mcpReviewForm" data-admin-submit="handleMcpApprove">
         <input type="hidden" id="mcpReviewId" />
         <div class="form-group">
@@ -3107,7 +3135,7 @@
         const withAccount = data.submissions.filter((row) => row.testAccountProvided).length;
         let html = `<p style="margin:0 0 12px;font-size:13px;color:#8e8e93;">${withAccount} of ${data.submissions.length} include a test account. The secret stays off this list.</p>`;
         html += `<table><thead><tr>
-          <th>Submitted</th><th>Server</th><th>Category</th><th>From</th><th>Tools</th><th>Test account</th><th>Status</th><th>Source scan</th><th></th>
+          <th>Submitted</th><th>Server</th><th>Category</th><th>From</th><th>Tools</th><th>Test account</th><th>Status</th><th>Checks</th><th>Source scan</th><th></th>
         </tr></thead><tbody>`;
         for (const row of data.submissions) {
           const date = row.submittedAt ? new Date(row.submittedAt).toLocaleString() : '—';
@@ -3127,24 +3155,146 @@
             <td>${row.toolCount || 0}${row.checkLabel ? `<br><span style="color:#8e8e93;font-size:12px;">${escapeHtml(row.checkLabel)}</span>` : ''}</td>
             <td>${mcpTestAccountCell(row)}</td>
             <td>${mcpStatusBadge(row.reviewStatus)}</td>
+            <td data-mcp-review-cell="${escapeHtml(row.id)}">${mcpReviewCell(row.review, row.reviewStatus)}</td>
             <td>${scanCell}</td>
             <td><button class="btn btn-sm btn-secondary" ${adminInvoke('openMcpReview', [row.id])}>Review</button></td>
           </tr>`;
         }
         html += '</tbody></table>';
         container.innerHTML = html;
+        uncheckedMcpIds = data.submissions.filter((row) => mcpIsOpen(row.reviewStatus) && !row.review?.checkedAt).map((row) => row.id);
+        showMcpCheckAll();
       } catch (err) {
         container.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
       }
     }
 
+    // ---- Checks of a submission. They inform the reviewer and never approve, dismiss or send anything.
+    const MCP_CHECKED_FIELDS = { endpoint: 'mcpEndpoint', transport: 'mcpTransport', installCommand: 'mcpInstallCommand', githubUrl: 'mcpGithubUrl', docsUrl: 'mcpDocsUrl' };
+    const MCP_CHECKS_FRESH_MS = 24 * 60 * 60 * 1000;
+    let uncheckedMcpIds = [];
+    let mcpCheckingAll = false;
+    let mcpLoadedFields = {}; // the form as it was opened
+    let mcpCheckedFields = {}; // the form as it was last checked
+    let mcpCheckRun = 0;
+    let mcpOpening = 0;
+
+    const mcpIsOpen = (status) => ['pending', 'changes_requested'].includes(status || 'pending');
+    const mcpFormFields = () => Object.fromEntries(Object.entries(MCP_CHECKED_FIELDS).map(([name, id]) => [name, document.getElementById(id).value.trim()]));
+    const mcpState = (state, label) => `<span class="mcp-state mcp-state--${String(state).replace(/[^a-z]/g, '')}">${escapeHtml(label)}</span>`;
+
+    function mcpReviewCell(review, reviewStatus) {
+      if (!review || (!review.checkedAt && !mcpIsOpen(reviewStatus))) return '<span style="color:#8e8e93;">—</span>';
+      const notes = (review.reasons || []).slice(0, 3);
+      if ((review.reasons || []).length > 3) notes.push(`${review.reasons.length - 3} more`);
+      if (review.checkedAt) notes.push(`Checked ${new Date(review.checkedAt).toLocaleDateString()}`);
+      return mcpState(review.status, review.label) + notes.map((note) => `<div class="mcp-row-note">${escapeHtml(note)}</div>`).join('');
+    }
+
+    function mcpEvidence(item) {
+      if (typeof item === 'string') return escapeHtml(item);
+      const url = String(item?.url || '');
+      if (/^\/[a-z]/i.test(url)) return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(item.text)}</a>`;
+      if (!/^https?:\/\//i.test(url)) return escapeHtml(`${item?.text || ''} ${url}`);
+      return `${escapeHtml(item.text)}: <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer nofollow">${escapeHtml(url)}</a>`;
+    }
+
+    function renderMcpReview(review, note = '') {
+      document.getElementById('mcpReviewOverall').innerHTML = mcpState(review.status, review.label);
+      // Also counts what the live server says, so that the question before publishing covers it.
+      window.__mcpSourceSafetyHigh = Math.max(window.__mcpSourceSafetyHigh || 0, ...review.checks.map((item) => item.high || 0));
+      document.getElementById('mcpReviewDate').textContent = note || (review.checkedAt ? `Checked ${new Date(review.checkedAt).toLocaleString()}` : 'The addresses were not checked yet.');
+      document.getElementById('mcpReviewChecks').innerHTML = review.checks.map((item) => `<li class="mcp-check">
+          <div>${mcpState(item.state, item.label)}</div>
+          <div class="mcp-check-body"><strong>${escapeHtml(item.title)}.</strong> ${escapeHtml(item.summary)}
+            ${item.evidence.length ? `<details${['failed', 'attention'].includes(item.state) ? ' open' : ''}><summary>What we saw</summary><ul>${item.evidence.map((row) => `<li>${mcpEvidence(row)}</li>`).join('')}</ul></details>` : ''}
+          </div></li>`).join('');
+    }
+
+    async function postMcpCheck(id, changes) {
+      const res = await fetch(`/admin/api/mcp/submissions/${encodeURIComponent(id)}/check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(changes || {}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'The checks could not be finished.');
+      if (data.saved) {
+        const cell = [...document.querySelectorAll('[data-mcp-review-cell]')].find((node) => node.dataset.mcpReviewCell === id);
+        if (cell) cell.innerHTML = mcpReviewCell(data.review);
+        uncheckedMcpIds = uncheckedMcpIds.filter((other) => other !== id);
+        showMcpCheckAll();
+      }
+      return data;
+    }
+
+    async function runMcpReviewChecks() {
+      const id = document.getElementById('mcpReviewId').value;
+      const btn = document.getElementById('mcpRunChecksBtn');
+      const status = document.getElementById('mcpReviewDate');
+      const fields = mcpFormFields();
+      const changes = Object.fromEntries(Object.entries(fields).filter(([name, value]) => value !== mcpLoadedFields[name]));
+      const run = ++mcpCheckRun;
+      const current = () => run === mcpCheckRun && document.getElementById('mcpReviewId').value === id;
+      btn.disabled = true;
+      status.textContent = 'Checking the addresses. This can take up to a minute…';
+      try {
+        const data = await postMcpCheck(id, changes);
+        if (!current()) return;
+        mcpCheckedFields = fields;
+        renderMcpReview(data.review, data.saved ? '' : 'Checked with your changes. This result is not stored.');
+        noteMcpFieldChanges();
+      } catch (err) {
+        if (current()) status.textContent = err.message;
+      } finally {
+        if (current()) btn.disabled = false;
+      }
+    }
+
+    /** A result says nothing about an address that was typed afterwards. */
+    function noteMcpFieldChanges() {
+      const fields = mcpFormFields();
+      if (Object.keys(fields).every((name) => fields[name] === mcpCheckedFields[name])) return;
+      document.getElementById('mcpReviewDate').textContent = 'You changed an address after this check. Use "Check again" to check the new one.';
+    }
+    document.getElementById('mcpReviewForm').addEventListener('input', (event) => {
+      if (Object.values(MCP_CHECKED_FIELDS).includes(event.target.id)) noteMcpFieldChanges();
+    });
+
+    function showMcpCheckAll() {
+      const btn = document.getElementById('mcpCheckAllBtn');
+      btn.hidden = !uncheckedMcpIds.length && !mcpCheckingAll;
+      btn.disabled = mcpCheckingAll;
+      btn.textContent = mcpCheckingAll ? `Checking… ${uncheckedMcpIds.length} left` : `Check ${uncheckedMcpIds.length} not checked yet`;
+    }
+
+    /** One after the other, so that the server never has many checks at once. */
+    async function checkAllMcpSubmissions() {
+      if (mcpCheckingAll) return;
+      mcpCheckingAll = true;
+      const failed = [];
+      try {
+        for (const id of [...uncheckedMcpIds]) {
+          if (!uncheckedMcpIds.includes(id)) continue;
+          showMcpCheckAll();
+          try { await postMcpCheck(id); } catch { failed.push(id); }
+        }
+      } finally {
+        mcpCheckingAll = false;
+        showMcpCheckAll();
+      }
+      if (failed.length) alert(`${failed.length} submission(s) could not be checked. They still say "Not checked".`);
+    }
+
     async function openMcpReview(id) {
-      document.getElementById('mcpReviewAlert').innerHTML = '';
-      document.getElementById('mcpReviewId').value = id;
+      const opening = ++mcpOpening;
       try {
         const res = await fetch(`/admin/api/mcp/submissions/${encodeURIComponent(id)}`);
         if (!res.ok) throw new Error('Failed to load submission');
         const data = await res.json();
+        if (opening !== mcpOpening) return; // another submission was opened in the meantime
+        document.getElementById('mcpReviewAlert').innerHTML = '';
+        document.getElementById('mcpReviewId').value = id;
         const sub = data.submission;
         const preview = data.preview;
 
@@ -3284,7 +3434,14 @@
             </div>`;
         }
 
+        mcpLoadedFields = mcpFormFields();
+        mcpCheckedFields = mcpLoadedFields;
+        mcpCheckRun += 1; // an answer for the submission that was open before is not shown here
+        document.getElementById('mcpRunChecksBtn').disabled = false;
+        renderMcpReview(data.review);
         document.getElementById('mcpReviewModal').classList.add('active');
+        const age = Date.now() - new Date(data.review.checkedAt || 0).getTime();
+        if (mcpIsOpen(sub.reviewStatus) && age > MCP_CHECKS_FRESH_MS) runMcpReviewChecks();
       } catch (err) {
         alert(err.message);
       }

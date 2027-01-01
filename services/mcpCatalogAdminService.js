@@ -29,6 +29,7 @@ const { parseToolLines: parseToolsFromText, oddToolNames, MAX_NAME } = require('
 const { redactSubmission, testAccountListFields } = require('./mcpSubmissionService');
 const { LABELS, WITHOUT_TOOLS, sameTools } = require('./submitFlow/labels');
 const submitTest = require('./submitFlow/experiment');
+const reviewEvidence = require('./mcpReviewEvidence');
 const {
   probeEndpointForTools,
   DEFAULT_ACCOUNTS_PATH,
@@ -75,6 +76,56 @@ function readSubmissionFile(id) {
   return { id: safeId, filePath, ...raw };
 }
 
+/** Stored data that cannot be read must not stop a reviewer from opening the submission or the queue. */
+function storedReview(sub) {
+  try {
+    return reviewEvidence.assess(sub);
+  } catch (err) {
+    console.error('MCP review result error:', sub.id, err.message);
+    return { status: 'unchecked', label: reviewEvidence.STATUSES.unchecked, reasons: ['The stored result could not be read'], checkedAt: null, checks: [] };
+  }
+}
+
+function reviewSummary(sub) {
+  const { status, label, reasons, checkedAt } = storedReview(sub);
+  return { status, label, reasons, checkedAt };
+}
+
+/** A damaged file stays visible in the queue, and the others keep working. */
+function readForList(id) {
+  try {
+    return readSubmissionFile(id);
+  } catch (err) {
+    console.error('MCP submission file error:', id, err.message);
+    return { id, serverName: `Damaged file: ${id}` };
+  }
+}
+
+const runningChecks = new Map(); // by submission, so that two clicks give one check
+
+/**
+ * Checks the addresses of a submission again. Changes that the reviewer typed are checked but not stored:
+ * the table says something about what was submitted.
+ */
+async function checkSubmission(id, body = {}, deps = undefined) {
+  const sub = readSubmissionFile(id);
+  if (!sub) return null;
+  const changes = sub.kind === 'webmcp' ? {} : reviewEvidence.realChanges(sub, body);
+  if (Object.keys(changes).length) {
+    const facts = await reviewEvidence.collectFacts(sub, { changes, deps });
+    return { saved: false, review: reviewEvidence.assess(sub, { facts, changes, deps }) };
+  }
+  if (!runningChecks.has(sub.id)) {
+    runningChecks.set(sub.id, reviewEvidence.collectFacts(sub, { deps }).then((facts) => {
+      // Read again: the submission can be approved or answered while the check runs.
+      const { filePath, id: fileId, ...data } = readSubmissionFile(sub.id);
+      fs.writeFileSync(filePath, `${JSON.stringify({ ...data, reviewFacts: facts }, null, 2)}\n`, 'utf8');
+    }).finally(() => runningChecks.delete(sub.id)));
+  }
+  await runningChecks.get(sub.id);
+  return { saved: true, review: reviewEvidence.assess(readSubmissionFile(sub.id), { deps }) };
+}
+
 function listSubmissions({ status } = {}) {
   ensureSubmissionsDir();
   const items = fs
@@ -82,7 +133,7 @@ function listSubmissions({ status } = {}) {
     .filter((f) => f.endsWith('.json'))
     .map((filename) => {
       const id = filename.replace(/\.json$/, '');
-      const full = readSubmissionFile(id);
+      const full = readForList(id);
       return {
         id,
         serverName: full.serverName,
@@ -102,6 +153,7 @@ function listSubmissions({ status } = {}) {
         checkLabel: LABELS[full.check?.label]?.text || '',
         sourceSafetyHigh: Number(full.sourceSafety?.highCount || 0),
         sourceSafetyMedium: Number(full.sourceSafety?.mediumCount || 0),
+        review: reviewSummary(full),
       };
     })
     .sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
@@ -582,7 +634,8 @@ async function approveSubmission(id, body = {}, reviewedBy = '') {
   return { server, slug: server.slug, pageUrl, emailSent, emailError, sourceSafety };
 }
 
-function registerMcpCatalogAdminRoutes(app, requireAdmin) {
+/** @param {{ reviewDeps?: object }} [options] reviewDeps replaces the network of the review checks in tests */
+function registerMcpCatalogAdminRoutes(app, requireAdmin, { reviewDeps } = {}) {
   if (typeof requireAdmin !== 'function') {
     throw new Error('registerMcpCatalogAdminRoutes requires requireAdmin middleware');
   }
@@ -615,6 +668,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
             });
       res.json({
         submission: redactSubmission(sub),
+        review: storedReview(sub),
         preview,
         sourceSafety,
         categories: website ? require('./submitFlow/submit').siteCategories() : [...getMcpCategories(), 'Other'],
@@ -708,6 +762,18 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
     } catch (err) {
       console.error('MCP dismiss error:', err);
       res.status(400).json({ error: err.message || 'Failed to dismiss submission' });
+    }
+  });
+
+  // Looks at the addresses for the reviewer. It decides nothing and sends nothing to the submitter.
+  app.post('/admin/api/mcp/submissions/:id/check', requireAuth, requireAdmin, async (req, res) => {
+    try {
+      const result = await checkSubmission(req.params.id, req.body || {}, reviewDeps);
+      if (!result) return res.status(404).json({ error: 'Submission not found' });
+      return res.json({ success: true, ...result });
+    } catch (err) {
+      console.error('MCP review check error:', err.message); // the error itself can hold an address with a key
+      return res.status(500).json({ error: 'The checks could not be finished. Nothing was changed.' });
     }
   });
 
@@ -954,6 +1020,7 @@ function registerMcpCatalogAdminRoutes(app, requireAdmin) {
 module.exports = {
   registerMcpCatalogAdminRoutes,
   listSubmissions,
+  checkSubmission,
   submissionToManualServer,
   upsertManualServer,
   approveSubmission,
