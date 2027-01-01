@@ -82,7 +82,7 @@ function storedReview(sub) {
     return reviewEvidence.assess(sub);
   } catch (err) {
     console.error('MCP review result error:', sub.id, err.message);
-    return { status: 'unchecked', label: reviewEvidence.STATUSES.unchecked, reasons: ['The stored result could not be read'], checkedAt: null, checks: [] };
+    return { status: 'unchecked', label: reviewEvidence.STATUSES.unchecked, reasons: ['The stored result could not be read'], checkedAt: null, checks: [], suggestions: [] };
   }
 }
 

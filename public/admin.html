@@ -453,6 +453,12 @@
     .mcp-check-body summary { color: #a1a1a6; cursor: pointer; font-size: 13px; margin-top: 4px; }
     .mcp-check-body details ul { color: #c7c7cc; font-size: 13px; list-style: disc; margin: 6px 0 0 18px; }
     .mcp-check-body a { color: #93c5fd; }
+    #mcpSuggestions { border-top: 1px solid #2a2a2a; margin-top: 4px; padding-top: 14px; }
+    #mcpSuggestions:focus { outline: none; }
+    #mcpSuggestions h4 { margin: 0; }
+    .mcp-suggestion-note { color: #a1a1a6; font-size: 13px; margin: 4px 0 0; }
+    .mcp-suggestion-value { background: #1f1f1f; border-radius: 4px; padding: 1px 6px; }
+    .mcp-suggestion-why { color: #a1a1a6; font-size: 13px; }
     .mcp-state { border: 1px solid currentColor; border-radius: 6px; display: inline-block; font-size: 12px; font-weight: 600; line-height: 1.4; padding: 2px 8px; }
     .mcp-state--verified, .mcp-state--ready { color: #34d399; }
     .mcp-state--clear, .mcp-state--claimed, .mcp-state--unknown, .mcp-state--unchecked, .mcp-state--local { color: #c7c7cc; }
@@ -951,6 +957,11 @@
           <button type="button" class="btn btn-sm btn-secondary" id="mcpRunChecksBtn" data-admin-action="runMcpReviewChecks">Check again</button>
         </div>
         <ul id="mcpReviewChecks"></ul>
+        <div id="mcpSuggestions" tabindex="-1" role="group" aria-labelledby="mcpSuggestionsTitle" hidden>
+          <h4 id="mcpSuggestionsTitle">Found for this listing</h4>
+          <p class="mcp-suggestion-note">Nothing is saved until you publish.</p>
+          <ul id="mcpSuggestionList"></ul>
+        </div>
       </section>
       <form id="mcpReviewForm" data-admin-submit="handleMcpApprove">
         <input type="hidden" id="mcpReviewId" />
@@ -3176,6 +3187,12 @@
     let mcpCheckingAll = false;
     let mcpLoadedFields = {}; // the form as it was opened
     let mcpCheckedFields = {}; // the form as it was last checked
+    const MCP_FILLABLE = { ...MCP_CHECKED_FIELDS, stars: 'mcpStars' };
+    let mcpReviewOpen = false; // an approved submission is not filled by itself
+    let mcpOpenedValues = {}; // what the fillable fields held when the submission was opened
+    let mcpFilled = {}; // values that came from the checks: they are not edits of the reviewer
+    let mcpTouched = {}; // fields that the reviewer typed in or chose with "Use this"
+    let mcpSuggestions = [];
     let mcpCheckRun = 0;
     let mcpOpening = 0;
 
@@ -3211,6 +3228,52 @@
           </div></li>`).join('');
     }
 
+    const mcpFillable = (name) => document.getElementById(MCP_FILLABLE[name]);
+
+    function putMcpSuggestion(item) {
+      mcpFillable(item.field).value = item.value;
+      mcpFilled[item.field] = mcpFillable(item.field).value.trim();
+    }
+
+    /** Fills what is missing and was not typed by the reviewer. The rest waits for "Use this". */
+    function applyMcpSuggestions(review) {
+      for (const [name, value] of Object.entries(mcpFilled)) { // the new result decides again
+        if (!mcpTouched[name] && mcpFillable(name).value.trim() === value) mcpFillable(name).value = mcpOpenedValues[name];
+        const known = (review.suggestions || []).some((item) => item.field === name && item.value === value);
+        if (!mcpTouched[name] || !known) delete mcpFilled[name];
+      }
+      mcpSuggestions = (review.suggestions || []).filter((item) => Object.hasOwn(MCP_FILLABLE, item.field) && typeof item.value === 'string')
+        .filter((item) => mcpFillable(item.field).value.trim() !== item.value || mcpFilled[item.field] === item.value);
+      for (const item of mcpSuggestions) {
+        if (item.fill && mcpReviewOpen && !mcpTouched[item.field]) putMcpSuggestion(item);
+      }
+      mcpCheckedFields = mcpFormFields();
+      showMcpSuggestions();
+    }
+
+    function showMcpSuggestions() {
+      document.getElementById('mcpSuggestions').hidden = !mcpSuggestions.length;
+      document.getElementById('mcpSuggestionList').innerHTML = mcpSuggestions.map((item, index) => {
+        const inForm = mcpFillable(item.field).value.trim() === item.value;
+        const value = /^https:\/\//i.test(item.value)
+          ? `<a href="${escapeHtml(item.value)}" target="_blank" rel="noopener noreferrer nofollow">${escapeHtml(item.value)}</a>`
+          : item.value ? `<code class="mcp-suggestion-value">${escapeHtml(item.value)}</code>` : 'leave empty';
+        return `<li class="mcp-check">
+          <div>${inForm ? mcpState('verified', 'In the form') : `<button type="button" class="btn btn-sm btn-secondary" aria-label="Use this ${escapeHtml(item.title)}" ${adminInvoke('useMcpSuggestion', [index])}>Use this</button>`}</div>
+          <div class="mcp-check-body"><strong>${escapeHtml(item.title)}:</strong> ${value}<div class="mcp-suggestion-why">${escapeHtml(item.why)}</div></div></li>`;
+      }).join('');
+    }
+
+    function useMcpSuggestion(index) {
+      const item = mcpSuggestions[Number(index)];
+      if (!item) return;
+      putMcpSuggestion(item);
+      mcpTouched[item.field] = true;
+      mcpCheckedFields[item.field] = mcpFilled[item.field]; // the check has read this address already
+      showMcpSuggestions();
+      document.getElementById('mcpSuggestions').focus({ preventScroll: true }); // the button is gone, and the list stays in view
+    }
+
     async function postMcpCheck(id, changes) {
       const res = await fetch(`/admin/api/mcp/submissions/${encodeURIComponent(id)}/check`, {
         method: 'POST',
@@ -3233,7 +3296,7 @@
       const btn = document.getElementById('mcpRunChecksBtn');
       const status = document.getElementById('mcpReviewDate');
       const fields = mcpFormFields();
-      const changes = Object.fromEntries(Object.entries(fields).filter(([name, value]) => value !== mcpLoadedFields[name]));
+      const changes = Object.fromEntries(Object.entries(fields).filter(([name, value]) => value !== mcpLoadedFields[name] && value !== mcpFilled[name]));
       const run = ++mcpCheckRun;
       const current = () => run === mcpCheckRun && document.getElementById('mcpReviewId').value === id;
       btn.disabled = true;
@@ -3241,8 +3304,11 @@
       try {
         const data = await postMcpCheck(id, changes);
         if (!current()) return;
-        mcpCheckedFields = fields;
         renderMcpReview(data.review, data.saved ? '' : 'Checked with your changes. This result is not stored.');
+        const sent = { ...mcpLoadedFields, ...changes };
+        applyMcpSuggestions(data.review);
+        // What this check read: the values sent, and the ones it found itself.
+        for (const name of Object.keys(sent)) if (mcpCheckedFields[name] !== mcpFilled[name]) mcpCheckedFields[name] = sent[name];
         noteMcpFieldChanges();
       } catch (err) {
         if (current()) status.textContent = err.message;
@@ -3259,6 +3325,10 @@
     }
     document.getElementById('mcpReviewForm').addEventListener('input', (event) => {
       if (Object.values(MCP_CHECKED_FIELDS).includes(event.target.id)) noteMcpFieldChanges();
+      const field = Object.keys(MCP_FILLABLE).find((name) => MCP_FILLABLE[name] === event.target.id);
+      if (!field) return;
+      mcpTouched[field] = true;
+      showMcpSuggestions();
     });
 
     function showMcpCheckAll() {
@@ -3435,10 +3505,14 @@
         }
 
         mcpLoadedFields = mcpFormFields();
-        mcpCheckedFields = mcpLoadedFields;
+        mcpReviewOpen = mcpIsOpen(sub.reviewStatus);
+        mcpOpenedValues = { ...mcpLoadedFields, stars: document.getElementById('mcpStars').value.trim() };
+        mcpFilled = {};
+        mcpTouched = {};
         mcpCheckRun += 1; // an answer for the submission that was open before is not shown here
         document.getElementById('mcpRunChecksBtn').disabled = false;
         renderMcpReview(data.review);
+        applyMcpSuggestions(data.review);
         document.getElementById('mcpReviewModal').classList.add('active');
         const age = Date.now() - new Date(data.review.checkedAt || 0).getTime();
         if (mcpIsOpen(sub.reviewStatus) && age > MCP_CHECKS_FRESH_MS) runMcpReviewChecks();
