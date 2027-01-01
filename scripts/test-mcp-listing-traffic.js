@@ -20,7 +20,6 @@ const {
   getWeeklyListingRanking,
   getHomeTopServersByTraffic,
   getListingViewCounts,
-  getDirectoryAudienceStats,
   buildWeeklyCongratsEmail,
   clearTrafficCache,
   weekKey,
@@ -126,26 +125,25 @@ async function main() {
   }
   await insertPageView(db, '/mcp/firecrawl', '10.9.9.9', at(start + 5000)); // arrives while counting
   const since = at(start - 30 * 86400 * 1000);
-  const wanted = await one(`SELECT COUNT(*) AS views, COUNT(DISTINCT ip_address) AS visitors, SUM(page LIKE '/mcp/%' AND page NOT LIKE '/mcp/%/%') AS listing FROM page_views WHERE created_at > '${since}'`);
+  const wanted = await one(`SELECT COUNT(*) AS views FROM page_views WHERE created_at > '${since}' AND page LIKE '/mcp/firecrawl'`);
   await new Promise((resolve, reject) => { // the index of the live database
     db.db.exec('CREATE INDEX IF NOT EXISTS idx_page_views_created ON page_views(created_at); CREATE INDEX IF NOT EXISTS idx_page_views_ip ON page_views(ip_address);', (err) => (err ? reject(err) : resolve()));
   });
   const plans = [];
   const realAll = db.db.all.bind(db.db);
   db.db.all = (sql, params, done) => realAll(`EXPLAIN QUERY PLAN ${sql}`, params, (err, rows) => { plans.push(...(rows || []).map((row) => row.detail)); realAll(sql, params, done); });
-  await getDirectoryAudienceStats({ days: 2 });
   await getListingViewCounts({ days: 2 });
   await getWeeklyListingRanking({ days: 2, useCache: false });
   delete db.db.all;
   const reads = plans.filter((plan) => /page_views/.test(plan));
-  assert.ok(reads.length >= 144 && reads.every((plan) => /idx_page_views_created/.test(plan)), `every hour is read by time, never the whole table: ${[...new Set(reads)]}`);
+  assert.ok(reads.length >= 96 && reads.every((plan) => /idx_page_views_created/.test(plan)), `every hour is read by time, never the whole table: ${[...new Set(reads)]}`);
   const order = [];
-  const [audience] = await Promise.all([
-    getDirectoryAudienceStats({ days: 30 }).then((stats) => { order.push('count'); return stats; }),
+  const [monthViews] = await Promise.all([
+    getListingViewCounts({ days: 30 }).then((stats) => { order.push('count'); return stats; }),
     new Promise((resolve) => { setImmediate(resolve); }).then(() => one('SELECT 1')).then(() => order.push('page')),
   ]);
   assert.deepEqual(order, ['page', 'count'], 'a page does not wait for the whole count');
-  assert.deepEqual([audience.page_views, audience.visitors, audience.listingViews], [wanted.views, wanted.visitors, wanted.listing]);
+  assert.equal(monthViews.firecrawl, wanted.views);
   const weekSince = at(start - 7 * 86400 * 1000);
   const week = await one(`SELECT COUNT(*) AS views, COUNT(DISTINCT ip_address) AS visitors FROM page_views WHERE created_at > '${weekSince}' AND page = '/mcp/firecrawl'`);
   const weekAnyCase = await one(`SELECT COUNT(*) AS views FROM page_views WHERE created_at > '${weekSince}' AND page LIKE '/mcp/firecrawl'`);

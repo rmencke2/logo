@@ -33,7 +33,6 @@ async function main() {
   assert.match(homeTpl, /run by one person/);
   assert.match(homeTpl, /No pay-to-rank/);
   assert.match(homeTpl, /home-board__audience/);
-  assert.match(homeTpl, /listing page views, last 30 days/);
   assert.doesNotMatch(homeTpl, /funded_usd/);
   assert.match(homeTpl, /home-sponsors/);
   assert.match(homeTpl, /mcp-sponsor-rail/);
@@ -119,8 +118,7 @@ async function main() {
 
   const kitOffer = getPromoteOffer(Date.now(), { includeMediaKit: true });
   assert.ok(kitOffer.media_kit);
-  assert.ok(kitOffer.media_kit.audience);
-  assert.equal(kitOffer.media_kit.audience.human_uv_7d, 8806);
+  assert.equal(kitOffer.media_kit.audience, null);
   assert.ok(kitOffer.media_kit.placements.some((p) => p.see_live === '/mcp'));
   assert.ok(kitOffer.prospects);
   assert.ok(kitOffer.prospects.items.length >= 1);

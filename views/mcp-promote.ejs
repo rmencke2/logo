@@ -48,35 +48,30 @@
       <% } %>
 
       <% const kit = typeof mediaKit !== 'undefined' && mediaKit ? mediaKit : (offer.media_kit || null); %>
-      <% if (kit && kit.audience) { %>
+      <% if (kit) { %>
         <section class="promote-kit" id="media-kit" aria-label="Sponsor media kit">
           <div class="promote-kit__head">
             <h2>Sponsor media kit</h2>
             <p class="promote-where__lead">
               <%= kit.pitch && kit.pitch.headline ? kit.pitch.headline : 'Reach MCP builders where they pick a server' %>.
-              Numbers as of <b><%= kit.as_of || 'latest pull' %></b>.
               API: <a href="/api/v1/promote/media-kit"><code>/api/v1/promote/media-kit</code></a>
             </p>
           </div>
           <div class="promote-kit__stats" role="list">
             <div class="promote-kit__stat" role="listitem">
-              <b><%= Number(kit.audience.human_uv_7d).toLocaleString() %></b>
-              <span>Human unique visitors · 7d</span>
-            </div>
-            <div class="promote-kit__stat" role="listitem">
-              <b><%= Number(kit.audience.human_pv_7d).toLocaleString() %></b>
-              <span>Human pageviews · 7d</span>
-            </div>
-            <div class="promote-kit__stat" role="listitem">
-              <b><%= kit.audience.typical_human_uv_per_day %></b>
-              <span>Human unique visitors / day</span>
+              <b><%= kit.live.https_hosts %></b>
+              <span>Top 100 · hosted over HTTPS</span>
             </div>
             <div class="promote-kit__stat" role="listitem">
               <b><%= kit.live.live_ok %></b>
               <span>Top 100 · live_ok now</span>
             </div>
+            <div class="promote-kit__stat" role="listitem">
+              <b><%= kit.live.auth_required %></b>
+              <span>Top 100 · answer, need sign-in</span>
+            </div>
           </div>
-          <p class="promote-kit__note"><%= kit.audience.note %> <%= kit.methodology %></p>
+          <p class="promote-kit__note">For builders using the MCP directory, handshake probe, install snippets, and scoreboard, not general consumer traffic.</p>
           <div class="promote-kit__cols">
             <div>
               <h3>Where the ad sits</h3>

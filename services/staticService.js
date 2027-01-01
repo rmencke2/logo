@@ -77,9 +77,9 @@ const {
 } = require('./mcpRecipeService');
 const { relatedSurfacesOrNull, publishedByOrNull, getVendorSitemapEntries } = require('./vendorPages');
 const { keepFresh, within } = require('../utils/keepFresh');
-const { getHomeTopServersByTraffic, getDirectoryAudienceStats, getListingViewCounts } = require('./mcpListingTrafficService');
+const { getHomeTopServersByTraffic, getListingViewCounts } = require('./mcpListingTrafficService');
 const { readHomePreviewSync } = require('./webmcp/homePreview');
-const { LIST_ORDER, DIRECTORY_SORT_CAPTIONS, homeListCaption, presentSponsorAudience } = require('./mcpListOrder');
+const { LIST_ORDER, DIRECTORY_SORT_CAPTIONS, homeListCaption } = require('./mcpListOrder');
 const { directoryQueryIsFiltered, toQueryString, describeResults, activeFilterCount, parseDirectoryQuery } = require('../public/js/mcp-directory-query');
 const { renderResultRows, renderCategoryPills } = require('../public/js/mcp-cards');
 const { searchDirectory } = require('./mcpSearchService');
@@ -499,15 +499,14 @@ function formatWeeklyViews(n) {
 
 // These count weeks of page views, which takes seconds on the live database, and longest right after a restart.
 const HOME_STATS_TTL_MS = 10 * 60 * 1000;
-/** Until the first count is done, the homepage shows the directory's own order and leaves the audience figures out. */
+/** Until the first count is done, the homepage shows the directory's own order. */
 const HOME_STATS_WAIT_MS = 150;
 const directoryViews = keepFresh(() => getListingViewCounts({ days: 7 }), { ttlMs: HOME_STATS_TTL_MS, name: 'directory view counts' });
 const homeTrafficTop = keepFresh(() => getHomeTopServersByTraffic(6, { days: 7 }), { ttlMs: HOME_STATS_TTL_MS, version: getAllMcpServers, name: 'home traffic ranking' });
-const homeAudience = keepFresh(() => getDirectoryAudienceStats({ days: 30 }), { ttlMs: HOME_STATS_TTL_MS, keep: (stats) => stats.available, name: 'home audience figures' });
 
 /** Called once at startup, so the figures are there soon. */
 async function warmHomeStats() {
-  await Promise.allSettled([homeTrafficTop(), homeAudience()]);
+  await Promise.allSettled([homeTrafficTop()]);
 }
 
 async function getHomeTopServers(limit = 6) {
@@ -749,10 +748,6 @@ async function renderHomepage(req, res, home = { variant: 'a', counted: false })
     startHere: getStartHereServers({ findBySlug: findMcpServerBySlug, limit: 8 }),
     scoreboard: buildScoreboard(),
     promoteOffer: getPromoteOffer(),
-    sponsorAudience: presentSponsorAudience({
-      ...(await within(HOME_STATS_WAIT_MS, homeAudience(), 'home audience figures').catch(() => ({ available: false }))),
-      slotsRemaining: getPromoteOffer().remaining,
-    }),
     sponsorRail: presentSponsorRail(),
     homeTestScript: counted,
     assetVersion: getHomeAssetVersion(),

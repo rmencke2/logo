@@ -12,7 +12,6 @@ const {
   getAllMcpServers,
 } = require('./mcpDirectoryService');
 const { isReservedMcpPath, mcpSlugAlias } = require('./mcpSubmissionService');
-const { SITE_TRAFFIC_SQL, classifyUserAgent } = require('./trafficAudience');
 
 const SUBMISSIONS_DIR = path.join(__dirname, '..', 'data', 'mcp-submissions');
 const MANUAL_PATH = path.join(__dirname, '..', 'data', 'mcp-servers-manual.json');
@@ -60,7 +59,7 @@ const SLICE_MS = 60 * 60 * 1000;
 /**
  * Reads the page views of the last `days` days one hour at a time. All queries share one connection, and while one runs,
  * any other makes the whole app wait. One count over a month can take many seconds after a restart; an hour is milliseconds.
- * `columns` and `groupBy` are fixed SQL from this file, never input. `onRow` also gets how many full days ago the hour was.
+ * `columns` and `groupBy` are fixed SQL from this file, never input.
  */
 async function eachHourOfViews(db, { days, columns, where = '', groupBy }, onRow) {
   const end = Date.now();
@@ -72,8 +71,7 @@ async function eachHourOfViews(db, { days, columns, where = '', groupBy }, onRow
       `SELECT ${columns} FROM page_views WHERE created_at > ?${last ? '' : ' AND created_at <= ?'} ${where} GROUP BY ${groupBy}`,
       last ? [asSql(from)] : [asSql(from), asSql(from + SLICE_MS)],
     );
-    const daysAgo = Math.floor((end - from - 1) / (24 * SLICE_MS));
-    rows.forEach((row) => onRow(row, daysAgo));
+    rows.forEach(onRow);
   }
 }
 
@@ -400,90 +398,6 @@ async function getHomeTopServersByTraffic(limit = 6, { days = 7 } = {}) {
   };
 }
 
-/**
- * Real page_views totals for the sponsor block. available is false when the
- * query cannot run — callers must hide the figures.
- */
-async function getDirectoryAudienceStats({ days = 30 } = {}) {
-  const windowDays = Math.max(1, Math.min(90, Number(days) || 30));
-  try {
-    const db = await getDatabase();
-    const visitors = new Set();
-    let pageViews = 0;
-    let listingViews = 0;
-    await eachHourOfViews(db, {
-      days: windowDays,
-      columns: "ip_address, COUNT(*) AS views, SUM(page LIKE '/mcp/%' AND page NOT LIKE '/mcp/%/%') AS listing_views",
-      groupBy: '+ip_address', // the plus keeps SQLite from reading the whole table through the index on addresses
-    }, (row) => {
-      if (row.ip_address != null) visitors.add(row.ip_address);
-      pageViews += row.views;
-      listingViews += row.listing_views;
-    });
-    return {
-      available: true,
-      days: windowDays,
-      visitors: visitors.size,
-      page_views: pageViews,
-      listingViews,
-    };
-  } catch (err) {
-    console.warn('Sponsor audience stats unavailable:', err.message || err);
-    return {
-      available: false,
-      days: windowDays,
-      visitors: null,
-      page_views: null,
-      listingViews: null,
-    };
-  }
-}
-
-/** Requests that are no visit to a page: files for machines, the footer that some pages load by themselves, and what scanners try. */
-const NOT_A_PAGE = /\.(txt|xml|md|json|php|env|ya?ml|rss|atom)$|^\/footer\.html$|^\/(wp-|\.)|\/(rss|feed|atom)\/?$/i;
-
-/**
- * Visits by people for the sponsor media kit: the last 7 and 30 days, and unique visitors for each of the last 7 days (24 hours each).
- * People are told from bots by user agent only. APIs, admin pages, health checks and NOT_A_PAGE are left out.
- * page_views has no status, so a visit to a page that does not exist still counts.
- * Throws when page_views cannot be read.
- */
-async function getHumanTrafficStats() {
-  const db = await getDatabase();
-  const kinds = new Map();
-  const isHuman = (userAgent) => {
-    if (!kinds.has(userAgent)) kinds.set(userAgent, classifyUserAgent(userAgent) === 'humans');
-    return kinds.get(userAgent);
-  };
-  const week = { views: 0, visitors: new Set() };
-  const month = { views: 0, visitors: new Set() };
-  const days = Array.from({ length: 7 }, () => new Set());
-  let weekAll = 0;
-  await eachHourOfViews(db, {
-    days: 30,
-    columns: 'ip_address, user_agent, page, COUNT(*) AS views',
-    where: `AND (${SITE_TRAFFIC_SQL})`,
-    groupBy: '+ip_address, user_agent, page', // the plus: see getDirectoryAudienceStats
-  }, (row, daysAgo) => {
-    if (NOT_A_PAGE.test(row.page)) return;
-    if (daysAgo < 7) weekAll += row.views;
-    if (!isHuman(row.user_agent)) return;
-    for (const span of daysAgo < 7 ? [week, month] : [month]) {
-      span.views += row.views;
-      if (row.ip_address != null) span.visitors.add(row.ip_address);
-    }
-    if (daysAgo < 7 && row.ip_address != null) days[daysAgo].add(row.ip_address);
-  });
-  return {
-    visitors_7d: week.visitors.size,
-    views_7d: week.views,
-    visitors_30d: month.visitors.size,
-    views_30d: month.views,
-    visitors_by_day: days.map((day) => day.size),
-    bot_share_7d_pct: weekAll ? Math.round((100 * (weekAll - week.views)) / weekAll) : null,
-  };
-}
-
 async function wasCongratsSent(db, week, slug, email) {
   const row = await dbGet(
     db,
@@ -727,8 +641,6 @@ module.exports = {
   getWeeklyListingRanking,
   getListingViewCounts,
   getHomeTopServersByTraffic,
-  getDirectoryAudienceStats,
-  getHumanTrafficStats,
   resolveListingContacts,
   sendWeeklyTrafficCongrats,
   buildWeeklyCongratsEmail,

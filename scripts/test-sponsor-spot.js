@@ -257,6 +257,16 @@ async function main() {
     await assert.rejects(() => promote.submitPromoteRequest(form()));
     assert.equal(fs.readFileSync(process.env.MCP_PROMOTE_REQUESTS_PATH, 'utf8'), '{broken');
 
+    // The offer makes no claim about traffic.
+    const offer = promote.getPromoteOffer(Date.now(), { includeMediaKit: true });
+    assert.deepEqual([offer.media_kit.audience, offer.media_kit.as_of, offer.media_kit.methodology], [null, null, '']);
+    const offerPage = await ejs.renderFile(path.join(root, 'views/mcp-promote.ejs'), {
+      pageTitle: 't', metaDescription: 'd', canonicalUrl: 'https://www.influzer.ai/mcp/promote', offer, mediaKit: offer.media_kit, prospects: offer.prospects,
+      sponsorRail: promote.presentSponsorRail(), paid: false, canceled: false, presetSlug: '', presetServer: null, limits: promote.LIMITS, assetVersion: '1', cspNonce: 'n', navPath: '/mcp/promote',
+    });
+    assert.match(offerPage, /Sponsor media kit/);
+    assert.match(offerPage, /Where the ad sits/);
+    assert.doesNotMatch(offerPage, /unique visitors|pageviews|Numbers as of|human UV/i);
     const terms = await ejs.renderFile(path.join(root, 'views/mcp-promote-terms.ejs'), { pageTitle: 't', metaDescription: 'd', canonicalUrl: 'https://www.influzer.ai/mcp/promote/terms', terms: promote.getPromoteTerms(), assetVersion: '1', cspNonce: 'n', navPath: '/mcp/promote/terms' });
     assert.match(terms, /refund the full amount/);
     assert.match(terms, /never part of an answer from our MCP server/);

@@ -11,7 +11,6 @@ const {
   LIST_ORDER,
   DIRECTORY_SORT_CAPTIONS,
   homeListCaption,
-  presentSponsorAudience,
 } = require('../services/mcpListOrder');
 
 const ROOT = path.join(__dirname, '..');
@@ -35,25 +34,10 @@ assert.strictEqual(DIRECTORY_SORT_CAPTIONS.popular, LIST_ORDER.directoryStars);
 assert.strictEqual(DIRECTORY_SORT_CAPTIONS.tools, LIST_ORDER.directoryTools);
 assert.strictEqual(DIRECTORY_SORT_CAPTIONS.quality, LIST_ORDER.directoryQuality);
 
-const hidden = presentSponsorAudience({ available: false, visitors: 99, listingViews: 99, slotsRemaining: 2 });
-assert.strictEqual(hidden.available, false);
-assert.strictEqual(hidden.visitorsLabel, null);
-
-const shown = presentSponsorAudience({ available: true, visitors: 1200, listingViews: 80, slotsRemaining: 1 });
-assert.strictEqual(shown.visitorsLabel, '1,200');
-assert.strictEqual(shown.listingViewsLabel, '80');
-assert.strictEqual(shown.slotsRemainingLabel, '1');
-assert.strictEqual(shown.slotsCaption, 'sponsor slot open');
-assert.strictEqual(shown.listingViewsCaption, 'listing page views, last 30 days');
-
-const zero = presentSponsorAudience({ available: true, visitors: 0, listingViews: 0, slotsRemaining: 2 });
-assert.strictEqual(zero.visitorsLabel, '0');
-assert.strictEqual(zero.slotsCaption, 'sponsor slots open');
-
 const home = read('views/home.ejs');
 assert.match(home, /<%= topServersCaption %>/);
 assert.match(home, /home-board__audience/);
-assert.match(home, /sponsorAudience\.listingViewsCaption/);
+assert.doesNotMatch(home, /visitors, last|page views, last/); // most visits are bots, so no traffic figures next to the sponsor offer
 assert.doesNotMatch(home, /funded_usd/);
 assert.doesNotMatch(home, /Rank stays catalog order/);
 assert.match(home, /Paying does not change rank/);
@@ -90,6 +74,5 @@ const traffic = read('services/mcpListingTrafficService.js');
 // What these counts give is checked against plain SQL in test-mcp-listing-traffic.js.
 assert.match(traffic, /sort\(\(a, b\) => b\.views - a\.views/);
 assert.match(traffic, /isSponsoredListing/);
-assert.match(traffic, /visitors: visitors\.size/);
 
 console.log('list order captions OK');
