@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # When npm ci fails in a deploy, npm install must run. Runs the real deploy.sh in a throwaway repository with a stand-in npm, pm2 and timeout.
 set -euo pipefail
+unset DEPLOY_SERVER GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE # so it stays in its own folder
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 T="$(mktemp -d "${TMPDIR:-/tmp}/deploy-install-test.XXXXXX")"
 trap 'rm -rf "${T}"' EXIT
