@@ -921,6 +921,24 @@ tasks:
       If main has newer data files first, take those and run scripts/apply-smithery-changes.js again.
       Rollback: revert the commits.
 
+  - id: PACKAGE-ADVISORIES-JAN
+    title: Update six packages with public security advisories
+    depends_on: []
+    owner: lead
+    status: review
+    acceptance:
+      - npm audit reports no vulnerabilities, and only these six entries of the lock file change
+      - The native checks pass with the new versions installed
+    evidence:
+      - package-lock.json
+    blockers: []
+    notes: >
+      ws 8.23.4, minimatch 11.0.31, glob 15.0.20, tar 8.2.3, path-scurry 4.1.8 and @isaacs/nonrecursive-glob-match 1.1.14,
+      all published before 30 Dec 2026; versions only hours old were left out on purpose. Low risk before the update: ws
+      talks only to the server's own Chrome, and no code of ours or of google-gax was found to use the others at run time.
+      Not tested with a real Chrome here. The deploy stops the app, runs npm ci and builds sqlite3, so the site is down
+      for minutes. Rollback: revert the commit, which needs the same long deploy.
+
   - id: MEMORY-RESTARTS
     title: Stop the restarts at the memory limit during a burst of page views
     depends_on: []

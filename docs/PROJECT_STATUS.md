@@ -24,6 +24,10 @@ Catalog seed, deterministic assessment, and test-mode entitlement remain behind 
 
 30 Dec 2026: the 448 listings whose Smithery hosting ended (`MCP-SMITHERY-LISTINGS`, `docs/server-page/smithery-changes.md`) are redirected, moved, given install steps or unlisted, merged and deployed (pull request 370, `c5d3a655`); all of their live pages were checked without problems. The last three, which waited for a test from our server, went live the same day (`06afb9b9`), and both addresses answer from the live site.
 
+## Package advisories
+
+1 Jan 2027: six packages with public security advisories are updated on `fix/package-advisories` (`PACKAGE-ADVISORIES-JAN`). Not merged or deployed. The deploy takes the site down for minutes, because it installs packages.
+
 ## Memory restarts
 
 30 Dec 2026: the live app restarted six times because it passed its limit of 800 MB, during bursts of page views and in normal use. The limit is now 1000 MB, and probe samples are saved at most once a minute instead of on every page view (`MEMORY-RESTARTS`). Merged and deployed at 13:10 UTC (pull request 375, `a8fcc08c`); the pages checked afterwards answer normally. Not proven yet: it needs a day or so of normal traffic without a new "max-memory-restart" line in the PM2 log.
