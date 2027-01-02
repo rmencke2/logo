@@ -26,7 +26,7 @@ esac
 if [[ -f "${f}" ]] && ! grep -q broken "${f}"; then printf 200; else printf 404; fi
 C
 chmod +x "${T}/bin/ssh" "${T}/bin/curl"
-publish() { PATH="${T}/bin:${PATH}" FAKE_HOME="${T}/home" PUBLISH_BASE_URL=http://site bash "${ROOT}/scripts/publish-content.sh" "$@" > "${T}/out" 2>&1; }
+publish() { PATH="${T}/bin:${PATH}" FAKE_HOME="${T}/home" PUBLISH_BASE_URL=http://site PUBLISH_VERIFY_ATTEMPTS=1 bash "${ROOT}/scripts/publish-content.sh" "$@" > "${T}/out" 2>&1; }
 
 git init -q --bare "${T}/origin"; git -C "${T}/origin" symbolic-ref HEAD refs/heads/main
 git init -q "${T}/dev"; cd "${T}/dev"; git symbolic-ref HEAD refs/heads/main; git remote add origin "${T}/origin"

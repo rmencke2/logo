@@ -87,6 +87,8 @@ if [[ "${MODE}" == dry-run ]]; then
 fi
 
 echo "==> Checking the live pages"
+ATTEMPTS="${PUBLISH_VERIFY_ATTEMPTS:-3}"
+DELAY_SEC="${PUBLISH_VERIFY_DELAY_SEC:-2}"
 while IFS= read -r file; do
   case "${file}" in
     content/blog/*.json) url="${BASE_URL}/insights/$(basename "${file}" .json)" ;;
@@ -95,7 +97,16 @@ while IFS= read -r file; do
     public/images/blog/*) url="${BASE_URL}/${file#public/}" ;;
     *) continue ;;
   esac
-  status="$(curl -s -o /dev/null -m 25 -w '%{http_code}' "${url}" </dev/null || true)"
+  status=000
+  attempt=1
+  while (( attempt <= ATTEMPTS )); do
+    status="$(curl -s -o /dev/null -m 25 -w '%{http_code}' "${url}" </dev/null || true)"
+    if [[ "${status}" == 200 || "${attempt}" -eq "${ATTEMPTS}" ]]; then
+      break
+    fi
+    sleep "${DELAY_SEC}"
+    attempt=$((attempt + 1))
+  done
   echo "    ${status} ${url}"
   [[ "${status}" == 200 ]] || failed=1
 done <<<"${changed}"

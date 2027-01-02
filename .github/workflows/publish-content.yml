@@ -1,0 +1,87 @@
+# Sync merged Insights content (blog, news, blog images) to the production
+# server without deploying code or restarting the app. Reuses
+# scripts/publish-content.sh over SSH.
+name: Publish content
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/blog/**'
+      - 'content/news/**'
+      - 'public/images/blog/**'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-content
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require publish secrets
+        env:
+          PUBLISH_SSH_KEY: ${{ secrets.PUBLISH_SSH_KEY }}
+          PUBLISH_SSH_HOST: ${{ secrets.PUBLISH_SSH_HOST }}
+          PUBLISH_SSH_USER: ${{ secrets.PUBLISH_SSH_USER }}
+          PUBLISH_SSH_KNOWN_HOSTS: ${{ secrets.PUBLISH_SSH_KNOWN_HOSTS }}
+        run: |
+          set +x
+          missing=()
+          [[ -n "${PUBLISH_SSH_KEY}" ]] || missing+=(PUBLISH_SSH_KEY)
+          [[ -n "${PUBLISH_SSH_HOST}" ]] || missing+=(PUBLISH_SSH_HOST)
+          [[ -n "${PUBLISH_SSH_USER}" ]] || missing+=(PUBLISH_SSH_USER)
+          [[ -n "${PUBLISH_SSH_KNOWN_HOSTS}" ]] || missing+=(PUBLISH_SSH_KNOWN_HOSTS)
+          if ((${#missing[@]} > 0)); then
+            echo "Missing required GitHub Actions secrets: ${missing[*]}" >&2
+            echo "Add them under Settings > Secrets and variables > Actions, then re-run this workflow." >&2
+            echo "Optional secrets: PUBLISH_SSH_PORT (default 22), PUBLISH_PATH (default logo)." >&2
+            exit 1
+          fi
+
+      - name: Configure SSH for content publish
+        env:
+          PUBLISH_SSH_KEY: ${{ secrets.PUBLISH_SSH_KEY }}
+          PUBLISH_SSH_HOST: ${{ secrets.PUBLISH_SSH_HOST }}
+          PUBLISH_SSH_USER: ${{ secrets.PUBLISH_SSH_USER }}
+          PUBLISH_SSH_KNOWN_HOSTS: ${{ secrets.PUBLISH_SSH_KNOWN_HOSTS }}
+          PUBLISH_SSH_PORT: ${{ secrets.PUBLISH_SSH_PORT }}
+        run: |
+          set +x
+          umask 077
+          mkdir -p "${HOME}/.ssh"
+          # Keep the private key out of logs; never echo it.
+          printf '%s\n' "${PUBLISH_SSH_KEY}" > "${HOME}/.ssh/publish_key"
+          printf '%s\n' "${PUBLISH_SSH_KNOWN_HOSTS}" > "${HOME}/.ssh/known_hosts"
+          port="${PUBLISH_SSH_PORT:-22}"
+          # Alias "influzer" so scripts/publish-content.sh works unchanged.
+          {
+            echo "Host influzer"
+            echo "  HostName ${PUBLISH_SSH_HOST}"
+            echo "  User ${PUBLISH_SSH_USER}"
+            echo "  Port ${port}"
+            echo "  IdentityFile ${HOME}/.ssh/publish_key"
+            echo "  IdentitiesOnly yes"
+            echo "  UserKnownHostsFile ${HOME}/.ssh/known_hosts"
+            echo "  StrictHostKeyChecking yes"
+          } > "${HOME}/.ssh/config"
+          chmod 700 "${HOME}/.ssh"
+          chmod 600 "${HOME}/.ssh/publish_key" "${HOME}/.ssh/known_hosts" "${HOME}/.ssh/config"
+
+      - name: Sync content to production
+        env:
+          # Use the SSH config alias; real host/user/key live only in ~/.ssh.
+          PUBLISH_SSH_HOST: influzer
+          PUBLISH_PATH: ${{ secrets.PUBLISH_PATH }}
+          PUBLISH_BASE_URL: https://www.influzer.ai
+          PUBLISH_VERIFY_ATTEMPTS: '5'
+          PUBLISH_VERIFY_DELAY_SEC: '3'
+        run: |
+          set -euo pipefail
+          export PUBLISH_PATH="${PUBLISH_PATH:-logo}"
+          bash scripts/publish-content.sh
