@@ -23,7 +23,8 @@ case "${path}" in
   /news/*) f="${s}/content/news/${path#/news/}.json" ;;
   *) f="${s}/public${path}" ;;
 esac
-if [[ -f "${f}" ]] && ! grep -q broken "${f}"; then printf 200; else printf 404; fi
+if [[ -f "${f}" ]] && grep -q slow "${f}" && [[ ! -e "${FAKE_HOME}/tried" ]]; then touch "${FAKE_HOME}/tried"; printf 503
+elif [[ -f "${f}" ]] && ! grep -q broken "${f}"; then printf 200; else printf 404; fi
 C
 chmod +x "${T}/bin/ssh" "${T}/bin/curl"
 publish() { PATH="${T}/bin:${PATH}" FAKE_HOME="${T}/home" PUBLISH_BASE_URL=http://site bash "${ROOT}/scripts/publish-content.sh" "$@" > "${T}/out" 2>&1; }
@@ -60,6 +61,8 @@ git -C "${S}" pull -q --ff-only origin main || fail "later pull"; ok "a later ca
 mkdir -p content/blog; echo broken > content/blog/bad.json; git add .; git commit -qm three; git push -q origin main
 if publish; then fail "a page that does not load must fail"; fi
 grep -q '404 http://site/insights/bad' "${T}/out" || fail "missing 404 line"; ok "a page that does not load fails the publish"
+if PUBLISH_VERIFY_FILES=content/blog/bad.json publish --articles-only; then fail "a repeated run must check the page again"; fi
+grep -q '404 http://site/insights/bad' "${T}/out" || fail "missing 404 line on repeat"; ok "a repeated run checks the listed pages again"
 git rm -q content/blog/bad.json; git commit -qm four; git push -q origin main; publish || fail "clean again"
 
 # The stand-in publisher "publishes" a recipe by writing it to db/, as the real one does to the database.
@@ -73,6 +76,10 @@ for (const f of fs.readdirSync('content/recipes')) {
 }
 J
 echo '{}' > content/recipes/r.json; git add .; git commit -qm five; git push -q origin main
+mkdir -p content/blog; echo slow > content/blog/slow.json; git add .; git commit -qm five-b; git push -q origin main
+PUBLISH_VERIFY_ATTEMPTS=3 PUBLISH_VERIFY_DELAY_SEC=0 publish --articles-only || fail "articles only"
+grep -q '200 http://site/insights/slow' "${T}/out" || fail "no retry"; ok "a page that loads on a later try passes"
+[[ ! -e "${S}/content/recipes/r.json" && ! -e "${S}/scripts/publish-recipes.js" && ! -e "${S}/db" ]] || fail "articles only touched recipes"; ok "articles only leaves recipes and their publisher alone"
 publish --dry-run && [[ ! -e "${S}/db" ]] || fail "dry run published a recipe"
 touch "${S}/break-recipes"
 if publish; then fail "a recipe failure must fail"; fi; grep -q 'recipes were not published' "${T}/out" || fail "recipe failure message"; ok "a recipe that cannot be published fails the publish"
@@ -82,4 +89,6 @@ publish && grep -q '200 http://site/recipes/r' "${T}/out" || fail "recipe retry"
 git rm -q content/recipes/r.json; git commit -qm six; git push -q origin main
 publish && grep -q 'still live' "${T}/out" || fail "deleted recipe"; ok "a deleted recipe says it is still live"
 
+mkdir -p content/recipes; echo '{}' > content/recipes/again.json; git add .; git commit -qm seven; git push -q origin main
+mkdir -p "${S}/content/recipes"; publish --articles-only && [[ ! -e "${S}/db/again" ]] || fail "articles only ran the recipe publisher"; ok "articles only never runs the recipe publisher"
 if PUBLISH_PATH=missing publish; then fail "server error must fail"; fi; ok "a server error fails the publish"

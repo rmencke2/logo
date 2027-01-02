@@ -1,0 +1,112 @@
+# Sync merged Insights content (blog, news, blog images) to the production
+# server without deploying code or restarting the app. Reuses
+# scripts/publish-content.sh over SSH, limited to those three folders.
+name: Publish content
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/blog/**'
+      - 'content/news/**'
+      - 'public/images/blog/**'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-content
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # A manual run from another branch would run that branch's script with production secrets.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require publish secrets
+        env:
+          PUBLISH_SSH_KEY: ${{ secrets.PUBLISH_SSH_KEY }}
+          PUBLISH_SSH_HOST: ${{ secrets.PUBLISH_SSH_HOST }}
+          PUBLISH_SSH_USER: ${{ secrets.PUBLISH_SSH_USER }}
+          PUBLISH_SSH_KNOWN_HOSTS: ${{ secrets.PUBLISH_SSH_KNOWN_HOSTS }}
+        run: |
+          set +x
+          missing=()
+          [[ -n "${PUBLISH_SSH_KEY}" ]] || missing+=(PUBLISH_SSH_KEY)
+          [[ -n "${PUBLISH_SSH_HOST}" ]] || missing+=(PUBLISH_SSH_HOST)
+          [[ -n "${PUBLISH_SSH_USER}" ]] || missing+=(PUBLISH_SSH_USER)
+          [[ -n "${PUBLISH_SSH_KNOWN_HOSTS}" ]] || missing+=(PUBLISH_SSH_KNOWN_HOSTS)
+          if ((${#missing[@]} > 0)); then
+            echo "Missing required GitHub Actions secrets: ${missing[*]}" >&2
+            echo "Add them under Settings > Secrets and variables > Actions, then re-run this workflow." >&2
+            echo "Optional secrets: PUBLISH_SSH_PORT (default 22), PUBLISH_PATH (default logo)." >&2
+            exit 1
+          fi
+
+      - name: Configure SSH for content publish
+        env:
+          PUBLISH_SSH_KEY: ${{ secrets.PUBLISH_SSH_KEY }}
+          PUBLISH_SSH_HOST: ${{ secrets.PUBLISH_SSH_HOST }}
+          PUBLISH_SSH_USER: ${{ secrets.PUBLISH_SSH_USER }}
+          PUBLISH_SSH_KNOWN_HOSTS: ${{ secrets.PUBLISH_SSH_KNOWN_HOSTS }}
+          PUBLISH_SSH_PORT: ${{ secrets.PUBLISH_SSH_PORT }}
+        run: |
+          set +x
+          umask 077
+          mkdir -p "${HOME}/.ssh"
+          # Keep the private key out of logs; never echo it.
+          printf '%s\n' "${PUBLISH_SSH_KEY}" | tr -d '\r' > "${HOME}/.ssh/publish_key"
+          printf '%s\n' "${PUBLISH_SSH_KNOWN_HOSTS}" | tr -d '\r' > "${HOME}/.ssh/known_hosts"
+          port="${PUBLISH_SSH_PORT:-22}"
+          # Alias "influzer" is the host name scripts/publish-content.sh expects.
+          {
+            echo "Host influzer"
+            echo "  HostName ${PUBLISH_SSH_HOST}"
+            echo "  User ${PUBLISH_SSH_USER}"
+            echo "  Port ${port}"
+            echo "  IdentityFile ${HOME}/.ssh/publish_key"
+            echo "  IdentitiesOnly yes"
+            echo "  UserKnownHostsFile ${HOME}/.ssh/known_hosts"
+            echo "  StrictHostKeyChecking yes"
+            echo "  BatchMode yes"
+            echo "  ConnectTimeout 20"
+          } > "${HOME}/.ssh/config"
+          chmod 700 "${HOME}/.ssh"
+          chmod 600 "${HOME}/.ssh/publish_key" "${HOME}/.ssh/known_hosts" "${HOME}/.ssh/config"
+
+      - name: Sync content to production
+        env:
+          # Use the SSH config alias; real host/user/key live only in ~/.ssh.
+          PUBLISH_SSH_HOST: influzer
+          PUBLISH_PATH: ${{ secrets.PUBLISH_PATH }}
+          PUBLISH_BASE_URL: https://www.influzer.ai
+          PUBLISH_VERIFY_ATTEMPTS: '5'
+          PUBLISH_VERIFY_DELAY_SEC: '3'
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          export PUBLISH_PATH="${PUBLISH_PATH:-logo}"
+
+          # Also check every file this push changed, so a re-run checks them again
+          # after an earlier attempt already copied them. Skip files main has since removed.
+          PUBLISH_VERIFY_FILES=""
+          if [[ "${GITHUB_EVENT_NAME}" == push && "${BEFORE_SHA}" =~ ^[0-9a-f]{40}$ && ! "${BEFORE_SHA}" =~ ^0+$ ]]; then
+            if git fetch --quiet --depth=1 origin "${BEFORE_SHA}" refs/heads/main:refs/remotes/origin/latest; then
+              PUBLISH_VERIFY_FILES="$(comm -12 \
+                <(git -c core.quotePath=false diff --no-renames --name-only --diff-filter=AM "${BEFORE_SHA}" "${GITHUB_SHA}" -- content/blog content/news public/images/blog | LC_ALL=C sort) \
+                <(git -c core.quotePath=false ls-tree -r --name-only origin/latest -- content/blog content/news public/images/blog | LC_ALL=C sort))"
+            else
+              echo "::warning::Could not read the commits of this push. Checking only the files copied now."
+            fi
+          fi
+          export PUBLISH_VERIFY_FILES
+
+          bash scripts/publish-content.sh --articles-only
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f "${HOME}/.ssh/publish_key"
