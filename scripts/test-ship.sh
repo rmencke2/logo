@@ -66,6 +66,10 @@ echo local > stray.txt
 ship --yes && merged post && [[ -e "${S}/content/blog/new.json" ]] && ! called '^deploy' && said 'uncommitted changes' || fail "content"; ok "a post goes live without a deploy"
 rm stray.txt; [[ "$(cat "${T}/title")" == "Add a post" ]] || fail "title"
 
+branch recipe; mkdir -p content/recipes; echo '{}' > content/recipes/r.json
+echo 'require("fs").appendFileSync(process.env.T + "/calls", "recipes\n")' > scripts/publish-recipes.js; save "Add a recipe"
+ship --yes && merged recipe && [[ -e "${S}/content/recipes/r.json" ]] && called '^recipes' && ! called '^deploy' || fail "recipe"; ok "a recipe goes live without a deploy"
+
 branch gone; git rm -q content/blog/old.json; save "Remove a post"
 ship --yes && [[ ! -e "${S}/content/blog/old.json" ]] && ! called '^deploy' || fail "removing a post"; ok "a removed post goes away without a deploy"
 
@@ -86,6 +90,9 @@ ship "${n}" --yes && ! called '^deploy' && said 'already has this change' || fai
 READY=503; export READY; if ship "${n}" --yes --redeploy; then fail "pages still wait"; fi; ! said "==> Live" && said "not ready: it answers 503" || fail "not ready"; ok "it is not live while pages still wait"
 READY=404; ship "${n}" --yes --redeploy && said "==> Live" || fail "older version"; unset READY; ok "a version without /readyz can still be deployed"
 ship "${n}" --yes --redeploy && said "==> Live" && called '^deploy' || fail "redeploy"; ok "--redeploy deploys anyway"
+
+branch mixed; echo v3 > server.js; echo '{"v":2}' > content/recipes/r.json; save "App and recipe"
+ship --yes && called '^deploy' && called '^recipes' || fail "recipe with app code"; ok "a recipe shipped with app code is published after the deploy"; git checkout -q main; git reset -q --hard origin/main
 
 if ship --yes; then fail "main"; fi; said 'You are on main' || fail "main"
 if ship code --yes; then fail "already merged"; fi; said 'already in main' || fail "already merged"

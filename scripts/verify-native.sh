@@ -171,6 +171,7 @@ bash scripts/test-host-health-swap.sh
 bash scripts/test-deploy-install-fallback.sh
 bash scripts/test-publish-content.sh
 bash scripts/test-ship.sh
+node scripts/test-publish-recipes.js
 bash scripts/test-mcp-nightly.sh
 node scripts/test-startup-gate.js
 node scripts/test-directory-load.js

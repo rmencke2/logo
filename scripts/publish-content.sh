@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 #
-# Publish merged blog posts, news briefs and their images without a deploy.
+# Publish merged blog posts, news briefs, blog images and recipes without a deploy.
 #
 # Copies only the content folders from origin/main to the server. The app reads
 # them from disk on every request, so nothing restarts and no code changes.
+# Recipes are the exception: the app reads them from its database, so
+# publish-recipes.js is copied too and puts new and edited ones there.
 #
 # Usage (from your laptop, after the content is merged to main):
 #   npm run content:publish
 #   npm run content:publish -- --dry-run    # list what would change
 #
 # Posts deleted from main are removed too. Files that were never in git, and exist
-# only on the server, are left alone.
+# only on the server, are left alone. A recipe deleted from main stays live until an
+# admin unpublishes it.
 #
 # Settings: PUBLISH_SSH_HOST (influzer), PUBLISH_PATH (logo, relative to the
 # server home folder), PUBLISH_BASE_URL (https://www.influzer.ai)
@@ -25,7 +28,7 @@ MODE=publish
 for arg in "$@"; do
   case "${arg}" in
     --dry-run) MODE=dry-run ;;
-    -h|--help) sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: ${arg} (try --help)" >&2; exit 1 ;;
   esac
 done
@@ -35,7 +38,7 @@ echo "==> Checking ${HOST} for new content"
 changed="$(ssh "${HOST}" "bash -s -- '${REMOTE_PATH}' '${MODE}'" <<'REMOTE'
 set -euo pipefail
 cd "$1"
-content=(content/blog content/news public/images/blog)
+content=(content/blog content/news public/images/blog content/recipes scripts/publish-recipes.js)
 git fetch --quiet origin main >&2
 # -R lists what origin/main would add (A) or modify (M).
 files="$(git -c core.quotePath=false diff -R --no-renames --name-only --diff-filter=AM origin/main -- "${content[@]}")"
@@ -43,33 +46,52 @@ files="$(git -c core.quotePath=false diff -R --no-renames --name-only --diff-fil
 removed="$(git -c core.quotePath=false diff --cached --no-renames --name-only --diff-filter=A origin/main -- "${content[@]}")"
 if [[ -n "${files}" && "$2" == publish ]]; then
   # Checkout, not restore: it also updates the index, so a later pull is clean.
-  git checkout --quiet origin/main -- "${content[@]}" >&2
+  # Only the paths main has: checkout fails on one it does not know.
+  present=()
+  for path in "${content[@]}"; do if git cat-file -e "origin/main:${path}" 2>/dev/null; then present+=("${path}"); fi; done
+  git checkout --quiet origin/main -- "${present[@]}" >&2
 fi
 if [[ -n "${removed}" && "$2" == publish ]]; then
   while IFS= read -r file; do git rm --quiet --force -- "${file}" >&2; done <<<"${removed}"
 fi
 [[ -z "${files}" ]] || printf '%s\n' "${files}"
 [[ -z "${removed}" ]] || sed 's/^/- /' <<<"${removed}"
+# Every time, not only when a file changed, so a run that failed here can be repeated.
+if [[ "$2" == publish && -d content/recipes && -f scripts/publish-recipes.js ]]; then
+  # stdin is this script, so node must not read it.
+  node scripts/publish-recipes.js </dev/null || echo "! recipes"
+fi
 REMOTE
 )"
+# A recipe can be listed twice: once as a copied file and once as published.
+changed="$(awk '!seen[$0]++' <<<"${changed}")"
+failed=0
+if grep -qx '! recipes' <<<"${changed}"; then
+  failed=1
+  changed="$(grep -vx '! recipes' <<<"${changed}" || true)"
+  echo "ERROR: The recipes were not published. The reason is above." >&2
+fi
 
-if [[ -z "${changed}" ]]; then
+if [[ -z "${changed}" && "${failed}" == 0 ]]; then
   echo "    Nothing to publish. The server already has the content in main."
   exit 0
 fi
 
-sed 's/^/    /' <<<"${changed}"
+[[ -z "${changed}" ]] || sed 's/^/    /' <<<"${changed}"
+if grep -q '^- content/recipes/' <<<"${changed}"; then
+  echo "NOTE: A deleted recipe is still live. Unpublish it in the admin."
+fi
 if [[ "${MODE}" == dry-run ]]; then
   echo "==> Dry run: nothing was changed"
   exit 0
 fi
 
 echo "==> Checking the live pages"
-failed=0
 while IFS= read -r file; do
   case "${file}" in
     content/blog/*.json) url="${BASE_URL}/insights/$(basename "${file}" .json)" ;;
     content/news/*.json) url="${BASE_URL}/news/$(basename "${file}" .json)" ;;
+    content/recipes/*.json) url="${BASE_URL}/recipes/$(basename "${file}" .json)" ;;
     public/images/blog/*) url="${BASE_URL}/${file#public/}" ;;
     *) continue ;;
   esac
@@ -79,7 +101,7 @@ while IFS= read -r file; do
 done <<<"${changed}"
 
 if [[ "${failed}" == 1 ]]; then
-  echo "ERROR: The files are on the server, but not every page loads. Check that the JSON is valid and the slug matches the file name." >&2
+  echo "ERROR: The files are on the server, but not everything is live. Check that the JSON is valid and the slug matches the file name." >&2
   exit 1
 fi
 echo "==> Published"
