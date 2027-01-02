@@ -258,7 +258,7 @@ tasks:
     title: Influzer Intelligence Foundation
     depends_on: []
     owner: lead
-    status: todo
+    status: review
     acceptance:
       - Read docs/assessment/PHASE_5A_HANDOFF.md before editing
       - Existing URLs, MCP contracts, finance, rubric weights, and the 85 gate stay unchanged
@@ -267,10 +267,19 @@ tasks:
       - Unsafe URLs are rejected before fetch
       - bash scripts/verify-native.sh passes
       - No deploy, no live billing, and no unrestricted catalog backfill
-    blockers: []
+    evidence:
+      - docs/assessment/PHASE_5A_CATALOG_AUDIT.md
+      - docs/assessment/PHASE_5A_RESULTS.md
+      - data/intelligence/pilot/
+      - data/intelligence/matching/
+      - scripts/test-intelligence-foundation.js
+    blockers:
+      - Human review is required before done
     notes: >
-      Not started. Do not begin with a database rewrite. The proposed schema is in
-      docs/assessment/VENDOR_INTELLIGENCE_REVIEW.md. Human review is required before done.
+      Implemented on cursor/phase-5a-intelligence-34b4 from main 3e389a6.
+      25 published catalog rows were enriched. Live submission files were unavailable.
+      Independent 95 percent accuracy is not claimed. bash scripts/verify-native.sh passed.
+      LIVE_BILLING stays off.
 
   - id: ASSESS-P1
     title: Free preview, premium report, sandbox $49 entitlement

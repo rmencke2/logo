@@ -1,6 +1,6 @@
 # Phase 5A handoff — Influzer Intelligence Foundation
 
-Read this file first. It describes the repository on 19 Dec 2026, Europe/Rome. Phase 5A has not been started. This handoff does not authorize deployment, live billing, or a catalog-wide backfill.
+Read this file first. It describes the repository on 19 Dec 2026, Europe/Rome. Phase 5A implementation is recorded in `docs/assessment/PHASE_5A_RESULTS.md` and is waiting for owner review. This handoff does not authorize deployment, live billing, or a catalog-wide backfill. `origin/main` at `3e389a6` already contains the assessment stack, so later work should start from current `main` rather than the older branch tip named below.
 
 A new agent should also read `AGENTS.md`, `docs/PRODUCT_SPEC.md`, `docs/ENGINEERING_HARNESS.md`, `docs/TASKS.yaml`, and `docs/PROJECT_STATUS.md` before editing.
 

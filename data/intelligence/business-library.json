@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "note": "Industry patterns are general knowledge for qualification. They are not confirmed facts about an individual customer.",
+  "industries": [
+    {
+      "id": "accounting",
+      "name": "Accounting and bookkeeping",
+      "processes": [
+        {
+          "id": "supplier-bill-entry",
+          "name": "Supplier bill capture and posting",
+          "kpis": ["hours per bill", "exception rate", "days to post"],
+          "required_capabilities": ["extract_document_data", "create_unpaid_supplier_bill", "human_approval"],
+          "qualification_questions": [
+            "Where do supplier bills arrive today?",
+            "Who posts the bill to the ledger?",
+            "Is automatic posting forbidden?"
+          ]
+        },
+        {
+          "id": "document-filing",
+          "name": "Client document filing",
+          "kpis": ["time to find a source document"],
+          "required_capabilities": ["read_files", "list_files"],
+          "qualification_questions": ["Where are client files stored?", "Who decides the folder?"]
+        }
+      ],
+      "automation_opportunities": [
+        "Draft extracted bill fields for a bookkeeper to review",
+        "Collect missing client documents with reminders left unsent until a person approves"
+      ]
+    },
+    {
+      "id": "ecommerce",
+      "name": "E-commerce",
+      "processes": [
+        {
+          "id": "order-status-support",
+          "name": "Order-status customer support",
+          "kpis": ["first response time", "tickets per order", "refund rate"],
+          "required_capabilities": ["retrieve_orders", "human_approval"],
+          "qualification_questions": [
+            "Which store system holds order status?",
+            "May software edit orders or issue refunds?",
+            "Must customer data stay in a named region?"
+          ]
+        },
+        {
+          "id": "catalog-ops",
+          "name": "Catalog and inventory operations",
+          "kpis": ["stockout rate"],
+          "required_capabilities": ["list_products"],
+          "qualification_questions": ["Who is allowed to change inventory?"]
+        }
+      ],
+      "automation_opportunities": [
+        "Look up order status and draft a reply for a person to send",
+        "Classify support tickets and escalate exceptions"
+      ]
+    },
+    {
+      "id": "professional-services",
+      "name": "Professional services",
+      "processes": [
+        {
+          "id": "client-intake",
+          "name": "Client document collection",
+          "kpis": ["days to complete intake", "missing-document rate"],
+          "required_capabilities": ["search_email", "draft_email", "human_approval"],
+          "qualification_questions": [
+            "Which documents are required before work starts?",
+            "Who may send a reminder?"
+          ]
+        },
+        {
+          "id": "engagement-reporting",
+          "name": "Report preparation and validation",
+          "kpis": ["hours per report", "revision cycles"],
+          "required_capabilities": ["read_files", "human_approval"],
+          "qualification_questions": ["Which figures must a person check before a report leaves the firm?"]
+        }
+      ],
+      "automation_opportunities": [
+        "Draft client updates and leave sending to a person",
+        "Prepare a report pack and stop for professional review"
+      ]
+    }
+  ]
+}

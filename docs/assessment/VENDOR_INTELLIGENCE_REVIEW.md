@@ -1,6 +1,6 @@
 # Vendor intelligence review
 
-Phase 5A entry point: `docs/assessment/PHASE_5A_HANDOFF.md`. The schema below is proposed. It is not implemented.
+Phase 5A entry point: `docs/assessment/PHASE_5A_HANDOFF.md`. The bounded implementation is in `docs/assessment/PHASE_5A_RESULTS.md`. The schema below was the pre-implementation proposal.
 
 This review records the catalog and submission architecture before any database redesign. The Phase 4B controlled experiment comes first. No migration, catalog-wide backfill, deployment, or billing change is included here.
 
