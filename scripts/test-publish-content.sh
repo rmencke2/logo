@@ -19,6 +19,7 @@ cat > "${T}/bin/curl" <<'C'
 url="${!#}"; path="${url#http://site}"; s="${FAKE_HOME}/logo"
 case "${path}" in
   /insights/*) f="${s}/content/blog/${path#/insights/}.json" ;;
+  /recipes/*) f="${s}/db/${path#/recipes/}" ;;
   /news/*) f="${s}/content/news/${path#/news/}.json" ;;
   *) f="${s}/public${path}" ;;
 esac
@@ -59,5 +60,26 @@ git -C "${S}" pull -q --ff-only origin main || fail "later pull"; ok "a later ca
 mkdir -p content/blog; echo broken > content/blog/bad.json; git add .; git commit -qm three; git push -q origin main
 if publish; then fail "a page that does not load must fail"; fi
 grep -q '404 http://site/insights/bad' "${T}/out" || fail "missing 404 line"; ok "a page that does not load fails the publish"
+git rm -q content/blog/bad.json; git commit -qm four; git push -q origin main; publish || fail "clean again"
+
+# The stand-in publisher "publishes" a recipe by writing it to db/, as the real one does to the database.
+mkdir -p content/recipes scripts
+cat > scripts/publish-recipes.js <<'J'
+const fs = require('fs'); fs.mkdirSync('db', { recursive: true });
+if (fs.existsSync('break-recipes')) { console.error('reason'); process.exit(1); }
+for (const f of fs.readdirSync('content/recipes')) {
+  const to = 'db/' + f.replace('.json', ''); const text = fs.readFileSync('content/recipes/' + f, 'utf8');
+  if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== text) { fs.writeFileSync(to, text); console.log('content/recipes/' + f); }
+}
+J
+echo '{}' > content/recipes/r.json; git add .; git commit -qm five; git push -q origin main
+publish --dry-run && [[ ! -e "${S}/db" ]] || fail "dry run published a recipe"
+touch "${S}/break-recipes"
+if publish; then fail "a recipe failure must fail"; fi; grep -q 'recipes were not published' "${T}/out" || fail "recipe failure message"; ok "a recipe that cannot be published fails the publish"
+rm "${S}/break-recipes"
+publish && grep -q '200 http://site/recipes/r' "${T}/out" || fail "recipe retry"; ok "running it again publishes the recipe, without a deploy"
+[[ "$(cat "${S}/server.js")" == v1 || "$(cat "${S}/server.js")" == v2 ]] && publish && grep -q 'Nothing to publish' "${T}/out" || fail "recipe second run"; ok "an unchanged recipe is left alone"
+git rm -q content/recipes/r.json; git commit -qm six; git push -q origin main
+publish && grep -q 'still live' "${T}/out" || fail "deleted recipe"; ok "a deleted recipe says it is still live"
 
 if PUBLISH_PATH=missing publish; then fail "server error must fail"; fi; ok "a server error fails the publish"

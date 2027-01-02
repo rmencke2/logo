@@ -3,7 +3,7 @@
 # Take a committed branch live: open the pull request, wait for its checks,
 # merge it, then do only what the change needs on the server.
 #
-#   Posts, briefs and blog images only   copied to the server, no restart
+#   Posts, briefs, images and recipes    copied to the server, no restart
 #   Docs, tests and CI only              nothing to do on the server
 #   Anything else                        full deploy, which restarts the app
 #
@@ -47,7 +47,7 @@ done
 # Keep the content folders the same as in publish-content.sh.
 needs() {
   case "$1" in
-    content/blog/*|content/news/*|public/images/blog/*) echo content ;;
+    content/blog/*|content/news/*|public/images/blog/*|content/recipes/*|scripts/publish-recipes.js) echo content ;;
     docs/*.md|docs/TASKS.yaml|README.md|AGENTS.md|.github/*|scripts/test-*|scripts/testing/*) echo nothing ;; # not all of docs/: the app reads a logo there
     scripts/ship.sh|scripts/publish-content.sh|scripts/verify*.sh) echo nothing ;; # run on a laptop or in CI only
     *) echo deploy ;;
@@ -163,16 +163,17 @@ if [[ "${STATE}" != MERGED ]]; then
 fi
 
 retry="To try again: npm run ship -- ${PR}"
+publish_content() {
+  # Run the copy in main, so this works from a branch that does not have it.
+  git fetch --quiet origin main
+  script="$(mktemp "${TMPDIR:-/tmp}/publish-content.XXXXXX")"
+  trap 'rm -f "${script}"' EXIT
+  git show origin/main:scripts/publish-content.sh > "${script}"
+  bash "${script}" || die "It is merged, but publishing failed. ${retry}"
+}
 case "${PLAN}" in
   nothing) echo "==> Done. It is in main, and the server needs nothing."; exit 0 ;;
-  content)
-    # Run the copy in main, so this works from a branch that does not have it.
-    git fetch --quiet origin main
-    script="$(mktemp "${TMPDIR:-/tmp}/publish-content.XXXXXX")"
-    trap 'rm -f "${script}"' EXIT
-    git show origin/main:scripts/publish-content.sh > "${script}"
-    bash "${script}" || die "It is merged, but publishing failed. ${retry}"
-    exit 0 ;;
+  content) publish_content; exit 0 ;;
 esac
 
 if (( ! REDEPLOY )) && ssh "${HOST}" "cd '${REMOTE_PATH}' && git merge-base --is-ancestor ${MERGE_SHA} HEAD 2>/dev/null" </dev/null; then
@@ -188,7 +189,12 @@ for _ in $(seq 1 12); do
   status="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "${BASE_URL}/readyz" </dev/null || true)"
   # An older version, for example after a revert, has no /readyz. deploy.sh has already checked it.
   if [[ "${status}" == 404 ]]; then status="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "${BASE_URL}/healthz" </dev/null || true)"; fi
-  if [[ "${status}" == 200 ]]; then echo "==> Live"; exit 0; fi
+  if [[ "${status}" == 200 ]]; then
+    echo "==> Live"
+    # A deploy brings the recipe files but does not put them in the database.
+    if grep -q '^content/recipes/' <<<"${files}"; then publish_content; fi
+    exit 0
+  fi
   sleep "${POLL_S}"
 done
 die "The deploy finished, but ${BASE_URL} is not ready: it answers ${status}"
