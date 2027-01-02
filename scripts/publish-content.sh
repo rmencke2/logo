@@ -18,27 +18,37 @@
 # Settings: PUBLISH_SSH_HOST (influzer), PUBLISH_PATH (logo, relative to the
 # server home folder), PUBLISH_BASE_URL (https://www.influzer.ai)
 #
+# For .github/workflows/publish-content.yml:
+#   --articles-only          only content/blog, content/news and public/images/blog:
+#                            no recipes, no scripts/publish-recipes.js, no database
+#   PUBLISH_VERIFY_ATTEMPTS  tries per live page (1)
+#   PUBLISH_VERIFY_DELAY_SEC seconds between tries (2)
+#   PUBLISH_VERIFY_FILES     more paths to check, one per line, even when already copied
+#
 set -euo pipefail
 
 HOST="${PUBLISH_SSH_HOST:-influzer}"
 REMOTE_PATH="${PUBLISH_PATH:-logo}"
 BASE_URL="${PUBLISH_BASE_URL:-https://www.influzer.ai}"
 MODE=publish
+SCOPE=all
 
 for arg in "$@"; do
   case "${arg}" in
     --dry-run) MODE=dry-run ;;
-    -h|--help) sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --articles-only) SCOPE=articles ;;
+    -h|--help) sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: ${arg} (try --help)" >&2; exit 1 ;;
   esac
 done
 
 echo "==> Checking ${HOST} for new content"
 # Prints one changed path per line, with "- " before a removed one. Everything else goes to stderr.
-changed="$(ssh "${HOST}" "bash -s -- '${REMOTE_PATH}' '${MODE}'" <<'REMOTE'
+changed="$(ssh "${HOST}" "bash -s -- '${REMOTE_PATH}' '${MODE}' '${SCOPE}'" <<'REMOTE'
 set -euo pipefail
 cd "$1"
-content=(content/blog content/news public/images/blog content/recipes scripts/publish-recipes.js)
+content=(content/blog content/news public/images/blog)
+if [[ "$3" != articles ]]; then content+=(content/recipes scripts/publish-recipes.js); fi
 git fetch --quiet origin main >&2
 # -R lists what origin/main would add (A) or modify (M).
 files="$(git -c core.quotePath=false diff -R --no-renames --name-only --diff-filter=AM origin/main -- "${content[@]}")"
@@ -57,7 +67,7 @@ fi
 [[ -z "${files}" ]] || printf '%s\n' "${files}"
 [[ -z "${removed}" ]] || sed 's/^/- /' <<<"${removed}"
 # Every time, not only when a file changed, so a run that failed here can be repeated.
-if [[ "$2" == publish && -d content/recipes && -f scripts/publish-recipes.js ]]; then
+if [[ "$3" != articles && "$2" == publish && -d content/recipes && -f scripts/publish-recipes.js ]]; then
   # stdin is this script, so node must not read it.
   node scripts/publish-recipes.js </dev/null || echo "! recipes"
 fi
@@ -72,7 +82,13 @@ if grep -qx '! recipes' <<<"${changed}"; then
   echo "ERROR: The recipes were not published. The reason is above." >&2
 fi
 
-if [[ -z "${changed}" && "${failed}" == 0 ]]; then
+# A repeated run finds the files already copied, but its pages may still not be live.
+recheck=""
+if [[ "${MODE}" == publish && -n "${PUBLISH_VERIFY_FILES:-}" ]]; then
+  recheck="$(grep -v '^$' <<<"${PUBLISH_VERIFY_FILES}" || true)"
+fi
+
+if [[ -z "${changed}" && -z "${recheck}" && "${failed}" == 0 ]]; then
   echo "    Nothing to publish. The server already has the content in main."
   exit 0
 fi
@@ -87,7 +103,7 @@ if [[ "${MODE}" == dry-run ]]; then
 fi
 
 echo "==> Checking the live pages"
-ATTEMPTS="${PUBLISH_VERIFY_ATTEMPTS:-3}"
+ATTEMPTS="${PUBLISH_VERIFY_ATTEMPTS:-1}"
 DELAY_SEC="${PUBLISH_VERIFY_DELAY_SEC:-2}"
 while IFS= read -r file; do
   case "${file}" in
@@ -109,7 +125,7 @@ while IFS= read -r file; do
   done
   echo "    ${status} ${url}"
   [[ "${status}" == 200 ]] || failed=1
-done <<<"${changed}"
+done < <(printf '%s\n%s\n' "${changed}" "${recheck}" | awk '!seen[$0]++')
 
 if [[ "${failed}" == 1 ]]; then
   echo "ERROR: The files are on the server, but not everything is live. Check that the JSON is valid and the slug matches the file name." >&2
