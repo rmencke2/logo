@@ -1,0 +1,453 @@
+{
+  "id": "chrome-162",
+  "version": "2026.12.29-2",
+  "verifiedAt": "2026-12-29",
+  "target": {
+    "milestone": 162,
+    "chromeVersion": "162.0.8243.0",
+    "legacyRemovalMilestone": 166,
+    "specCommit": "33c77fa7c2a20c1fec95dfae0eb287041d5b7980"
+  },
+  "sources": [
+    "https://github.com/chromium/chromium/blob/162.0.8243.0/third_party/blink/renderer/core/script_tools/tool_manager_tool.idl#L7-L17",
+    "https://github.com/chromium/chromium/blob/162.0.8243.0/third_party/blink/renderer/core/script_tools/tool_manager.idl#L13",
+    "https://github.com/webmachinelearning/webmcp/blob/33c77fa7c2a20c1fec95dfae0eb287041d5b7980/index.bs#L1553-L1559",
+    "https://github.com/webmachinelearning/webmcp/issues/441",
+    "https://chromestatus.com/feature/5117755740913664"
+  ],
+  "browser": {
+    "chromeArgs": [
+      "--enable-features=WebMCPv2"
+    ],
+    "legacyArgs": [
+      "--enable-blink-features=WebMCP,DeclarativeWebMCP"
+    ],
+    "note": "WebMCPv2 is still off by default in 162.0.8243.0, so the checker turns it on to model the planned M162 launch. The old API stays off unless the page has a working origin trial token."
+  },
+  "modes": {
+    "chrome162": {
+      "label": "Chrome 162",
+      "description": "Checks against what Chrome 162.0.8243.0 implements: one argument, options in the tool dictionary."
+    },
+    "spec": {
+      "label": "Spec draft",
+      "description": "Checks against index.bs on main: options in a second argument."
+    }
+  },
+  "entryPoints": {
+    "window.toolManager": {
+      "generation": "current"
+    },
+    "document.modelContext": {
+      "generation": "legacy"
+    },
+    "navigator.modelContext": {
+      "generation": "legacy"
+    }
+  },
+  "options": {
+    "current": [
+      "signal",
+      "exposedToOrigins",
+      "composedUnderAncestorOrigins"
+    ],
+    "deprecated": {
+      "exposedTo": "exposedToOrigins",
+      "compositionUnderAncestors": "composedUnderAncestorOrigins"
+    }
+  },
+  "toolShape": {
+    "naturalLanguageKey": "naturalLanguageProperties",
+    "requiredNaturalLanguageKeys": [
+      "description",
+      "inputSchema",
+      "outputSchema"
+    ],
+    "legacyTopLevelKeys": [
+      "description",
+      "inputSchema",
+      "outputSchema",
+      "title",
+      "annotations"
+    ]
+  },
+  "libraries": [
+    {
+      "id": "@mcp-b/global",
+      "patterns": [
+        "@mcp-b/global"
+      ],
+      "firstToolManagerVersion": null,
+      "checkedVersion": "7.1.2"
+    },
+    {
+      "id": "@mcp-b/webmcp-polyfill",
+      "patterns": [
+        "@mcp-b/webmcp-polyfill",
+        "[WebMCPPolyfill]"
+      ],
+      "firstToolManagerVersion": null,
+      "checkedVersion": "7.1.2"
+    },
+    {
+      "id": "@mcp-b/react-webmcp",
+      "patterns": [
+        "@mcp-b/react-webmcp"
+      ],
+      "firstToolManagerVersion": null,
+      "checkedVersion": "7.1.2"
+    },
+    {
+      "id": "@w3c/webmcp-polyfill",
+      "patterns": [
+        "@w3c/webmcp-polyfill",
+        "Cannot install WebMCP on this realm"
+      ],
+      "firstToolManagerVersion": null,
+      "checkedVersion": "0.2.2"
+    },
+    {
+      "id": "use-webmcp-tool",
+      "patterns": [
+        "use-webmcp-tool"
+      ],
+      "firstToolManagerVersion": null,
+      "checkedVersion": "0.5.0"
+    }
+  ],
+  "scoring": {
+    "start": 100,
+    "confidenceMultiplier": {
+      "high": 1,
+      "medium": 0.75,
+      "low": 0.3
+    },
+    "verdictCaps": {
+      "breaks": 30,
+      "partial": 85,
+      "works": 100
+    }
+  },
+  "rules": [
+    {
+      "id": "LEGACY_ONLY_ENTRY_POINT",
+      "title": "Only the old WebMCP entry point is used",
+      "severity": {
+        "chrome162": "error",
+        "spec": "error"
+      },
+      "penalty": 70,
+      "breaks": true,
+      "match": {
+        "signal": "site",
+        "where": {
+          "hasToolManagerPath": false,
+          "hasLegacyPath": true
+        }
+      },
+      "evidenceFrom": {
+        "signal": "entry-point",
+        "where": {
+          "generation": "legacy"
+        }
+      },
+      "explanation": "The page registers tools through {entries} and never through window.toolManager. navigator.modelContext does not exist in Chrome 162. document.modelContext exists only behind a flag or with a valid WebMCP origin trial token.",
+      "fix": "Register through window.toolManager first and keep the old entry point only as a fallback. The tool shape changed too: description and schemas now go inside naturalLanguageProperties.",
+      "example": "if (window.toolManager) {\n  await window.toolManager.registerTool({\n    name: 'search',\n    execute,\n    naturalLanguageProperties: { description, inputSchema, outputSchema },\n    signal,\n  });\n} else if (document.modelContext) {\n  await document.modelContext.registerTool({ name: 'search', description, inputSchema, execute }, { signal });\n}"
+    },
+    {
+      "id": "OPTIONS_IN_SECOND_ARG",
+      "title": "Options are in the second argument, which Chrome 162 ignores",
+      "severity": {
+        "chrome162": "error",
+        "spec": null
+      },
+      "penalty": 35,
+      "match": {
+        "signal": "option-placement",
+        "where": {
+          "entry": "window.toolManager",
+          "arg": 2,
+          "alsoInOtherArg": false,
+          "option": [
+            "signal",
+            "exposedToOrigins",
+            "composedUnderAncestorOrigins"
+          ]
+        }
+      },
+      "explanation": "Chrome 162 reads {options} from the first argument of toolManager.registerTool() and ignores a second argument without an error. The tool registers, but aborting the signal does not remove it and cross-origin settings have no effect. The spec draft still uses the second argument.",
+      "fix": "Pass the options in both places until Chrome and the spec agree. Each one ignores the copy it does not read.",
+      "example": "const options = { signal, exposedToOrigins };\nawait window.toolManager.registerTool({ ...tool, ...options }, options);"
+    },
+    {
+      "id": "OPTIONS_IN_FIRST_ARG",
+      "title": "Options are in the first argument, which the spec draft ignores",
+      "severity": {
+        "chrome162": null,
+        "spec": "error"
+      },
+      "penalty": 35,
+      "match": {
+        "signal": "option-placement",
+        "where": {
+          "entry": "window.toolManager",
+          "arg": 1,
+          "alsoInOtherArg": false,
+          "option": [
+            "signal",
+            "exposedToOrigins",
+            "composedUnderAncestorOrigins"
+          ]
+        }
+      },
+      "explanation": "The spec draft reads {options} from the second argument of registerTool(). A browser that follows the draft would ignore them in the first argument. This is correct for Chrome 162.",
+      "fix": "Pass the options in both places until Chrome and the spec agree.",
+      "example": "const options = { signal, exposedToOrigins };\nawait window.toolManager.registerTool({ ...tool, ...options }, options);"
+    },
+    {
+      "id": "LEGACY_TOOL_SHAPE",
+      "title": "The tool uses the old shape, so agents cannot see it",
+      "severity": {
+        "chrome162": "error",
+        "spec": "error"
+      },
+      "penalty": 60,
+      "match": {
+        "signal": "tool-shape",
+        "where": {
+          "entry": "window.toolManager",
+          "legacyTopLevel": true,
+          "hasNaturalLanguageProperties": false
+        }
+      },
+      "explanation": "description and inputSchema are at the top level of the tool passed to toolManager.registerTool(). Chrome 162 accepts the call but drops both, so the tool has no description or schema and is not offered to the browser's agent.",
+      "fix": "Move description, inputSchema, outputSchema, title and annotations into naturalLanguageProperties.",
+      "example": "await window.toolManager.registerTool({\n  name: 'search',\n  execute,\n  naturalLanguageProperties: {\n    description: 'Search the catalog',\n    inputSchema: { type: 'object', properties: { q: { type: 'string' } } },\n    outputSchema: { type: 'object' },\n  },\n});"
+    },
+    {
+      "id": "NO_AGENT_DESCRIPTION",
+      "title": "A tool has no description, so agents cannot see it",
+      "severity": {
+        "chrome162": "warning",
+        "spec": "warning"
+      },
+      "penalty": 15,
+      "match": {
+        "signal": "tool-shape",
+        "where": {
+          "entry": "window.toolManager",
+          "legacyTopLevel": false,
+          "hasNaturalLanguageProperties": false
+        }
+      },
+      "explanation": "The tool has no naturalLanguageProperties. Other pages can call it, but it is not offered to the browser's agent. This is fine if the tool is meant only for other pages.",
+      "fix": "Add naturalLanguageProperties if agents should use the tool.",
+      "example": "naturalLanguageProperties: { description: 'Search the catalog', inputSchema: { type: 'object' }, outputSchema: {} }"
+    },
+    {
+      "id": "INCOMPLETE_NATURAL_LANGUAGE_PROPERTIES",
+      "title": "naturalLanguageProperties is missing a required field",
+      "severity": {
+        "chrome162": "error",
+        "spec": "error"
+      },
+      "penalty": 50,
+      "match": {
+        "signal": "tool-shape",
+        "where": {
+          "entry": "window.toolManager",
+          "missingRequired": true
+        }
+      },
+      "explanation": "description, inputSchema and outputSchema are all required inside naturalLanguageProperties. Missing here: {missing}. Chrome 162 rejects the registration with a TypeError.",
+      "fix": "Add the missing fields. outputSchema can be an empty object if the output is not described.",
+      "example": "naturalLanguageProperties: { description, inputSchema: { type: 'object' }, outputSchema: {} }"
+    },
+    {
+      "id": "DEPRECATED_OPTION_NAME",
+      "title": "An option uses its old name",
+      "severity": {
+        "chrome162": "warning",
+        "spec": "warning"
+      },
+      "penalty": 10,
+      "match": {
+        "signal": "option-placement",
+        "where": {
+          "option": [
+            "exposedTo",
+            "compositionUnderAncestors"
+          ]
+        }
+      },
+      "explanation": "The code uses {options}. toolManager.registerTool() ignores the old names without an error. exposedTo is still the right name for the older document.modelContext API, but it must change when you move to toolManager.",
+      "fix": "Rename exposedTo to exposedToOrigins, and compositionUnderAncestors to composedUnderAncestorOrigins.",
+      "example": "await window.toolManager.registerTool({ ...tool, exposedToOrigins: ['https://app.example'] });"
+    },
+    {
+      "id": "UNREGISTER_TOOL_USED",
+      "title": "The code relies on unregisterTool()",
+      "severity": {
+        "chrome162": "warning",
+        "spec": "warning"
+      },
+      "penalty": 12,
+      "match": {
+        "signal": "method-call",
+        "where": {
+          "method": "unregisterTool"
+        }
+      },
+      "explanation": "unregisterTool() does not exist on any WebMCP object in Chrome 162. An unguarded call throws a TypeError, and a guarded one leaves the tool registered.",
+      "fix": "Pass an AbortSignal when registering, and abort it to remove the tool.",
+      "example": "const controller = new AbortController();\nawait window.toolManager.registerTool({ ...tool, signal: controller.signal });\n// later\ncontroller.abort();"
+    },
+    {
+      "id": "PROVIDE_CONTEXT_USED",
+      "title": "The code relies on provideContext()",
+      "severity": {
+        "chrome162": "warning",
+        "spec": "warning"
+      },
+      "penalty": 12,
+      "match": {
+        "signal": "method-call",
+        "where": {
+          "method": "provideContext"
+        }
+      },
+      "explanation": "provideContext() was removed from WebMCP and does not exist in Chrome 162.",
+      "fix": "Register each tool with registerTool().",
+      "example": "await Promise.all(tools.map((tool) => window.toolManager.registerTool(tool)));"
+    },
+    {
+      "id": "NO_TOOLS_REGISTERED",
+      "title": "WebMCP code is present but no tools registered",
+      "severity": {
+        "chrome162": "error",
+        "spec": null
+      },
+      "penalty": 45,
+      "match": {
+        "signal": "site",
+        "where": {
+          "codePresent": true,
+          "toolsRegistered": 0
+        }
+      },
+      "explanation": "The page contains WebMCP code, but no tool was registered with the browser while the checker watched. Tools that need a sign-in, a click or a longer wait would not appear.",
+      "fix": "Register tools on page load where possible. If they load late, tell the browser to wait with waitForToolsUntil().",
+      "example": "window.toolManager.waitForToolsUntil(registerAllTools());"
+    },
+    {
+      "id": "REGISTRATION_REJECTED",
+      "title": "Chrome rejected a tool registration",
+      "severity": {
+        "chrome162": "error",
+        "spec": null
+      },
+      "penalty": 30,
+      "match": {
+        "signal": "runtime-registration",
+        "where": {
+          "outcome": "rejected",
+          "duplicate": false,
+          "native": true
+        }
+      },
+      "explanation": "registerTool() was called but failed: {errors}.",
+      "fix": "Fix the reported error. Names may use only letters, digits, _, - and . (up to 128 characters), and origins must be secure.",
+      "example": "await window.toolManager.registerTool({ name: 'search-products', execute, naturalLanguageProperties });"
+    },
+    {
+      "id": "STALE_OR_DUPLICATE_REGISTRATION",
+      "title": "A tool is registered twice or outlives its page",
+      "severity": {
+        "chrome162": "warning",
+        "spec": "warning"
+      },
+      "penalty": 10,
+      "match": {
+        "signal": "stale-registration",
+        "where": {}
+      },
+      "explanation": "{reasons}. Chrome rejects a second registration of the same name, and a tool left over from an earlier view may act on the wrong page.",
+      "fix": "Tie each tool to an AbortSignal and abort it when the component or route goes away. Tools meant for the whole site can stay registered.",
+      "example": "useEffect(() => {\n  const c = new AbortController();\n  window.toolManager?.registerTool({ ...tool, signal: c.signal }).catch(() => {});\n  return () => c.abort();\n}, []);"
+    },
+    {
+      "id": "OUTDATED_POLYFILL",
+      "title": "A WebMCP library predates window.toolManager",
+      "severity": {
+        "chrome162": "warning",
+        "spec": "warning"
+      },
+      "penalty": 10,
+      "match": {
+        "signal": "library",
+        "where": {
+          "supportsToolManager": false
+        }
+      },
+      "explanation": "The page loads {libraries}, which has no support for window.toolManager in the version checked for this ruleset.",
+      "fix": "Look for a release that supports window.toolManager. Until there is one, register tools directly.",
+      "example": "const manager = window.toolManager;\nif (manager) await manager.registerTool(tool);"
+    },
+    {
+      "id": "POLYFILL_ONLY_REGISTRATION",
+      "title": "Tools are registered with a polyfill, not the browser",
+      "severity": {
+        "chrome162": "error",
+        "spec": null
+      },
+      "penalty": 45,
+      "match": {
+        "signal": "runtime-registration",
+        "where": {
+          "native": false,
+          "outcome": "ok",
+          "alsoNative": false
+        }
+      },
+      "explanation": "The tools went to an object the page created itself. Chrome's own agent reads only tools registered through its built-in API, so it will not see them.",
+      "fix": "Use the browser's window.toolManager when it exists, and the polyfill only when it does not.",
+      "example": "const native = 'toolManager' in window;\nif (!native) await import('./webmcp-polyfill.js');"
+    },
+    {
+      "id": "DECLARATIVE_TOOLS_TRIAL_ONLY",
+      "title": "Form-based tools are not part of the default Chrome 162 launch",
+      "severity": {
+        "chrome162": "warning",
+        "spec": "warning"
+      },
+      "penalty": 10,
+      "match": {
+        "signal": "declarative-form",
+        "where": {}
+      },
+      "explanation": "The page marks up {forms} with toolname. In Chrome 162.0.8243.0 this needs a flag or the WebMCP origin trial, separate from window.toolManager. The spec draft does not define it yet; only an explainer does.",
+      "fix": "Also register the same action through window.toolManager.",
+      "example": "<form toolname=\"search\" tooldescription=\"Search the catalog\">\n  <input name=\"q\" toolparamdescription=\"Search words\">\n</form>"
+    },
+    {
+      "id": "M166_REMOVAL_RISK",
+      "title": "Depends on an API Chrome plans to remove",
+      "severity": {
+        "chrome162": "info",
+        "spec": "info"
+      },
+      "penalty": 0,
+      "match": {
+        "signal": "site",
+        "where": {
+          "hasToolManagerPath": false,
+          "documentPath": true
+        }
+      },
+      "explanation": "document.modelContext is available only through an origin trial extended to milestone 166. Chrome plans to remove it around then.",
+      "fix": "Add a window.toolManager path before Chrome 166.",
+      "example": "const usesNewApi = 'toolManager' in window;"
+    }
+  ]
+}

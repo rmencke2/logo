@@ -1,0 +1,41 @@
+name: WebMCP checker
+
+on:
+  pull_request:
+    paths: ['webmcp-checker/**', '.github/workflows/webmcp-checker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: webmcp-checker
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm --filter @webmcp-checker/web build
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - run: corepack enable && pnpm install --frozen-lockfile
+      # Ubuntu 24.04 blocks the user namespaces that Chrome's own sandbox needs.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: pnpm chrome:install
+      - run: pnpm test:browser
