@@ -17,7 +17,7 @@ Phase 5A, Influzer Intelligence Foundation, has not been started. Do not deploy.
 
 ## Current base
 
-Assessment work is on `cursor/intelligence-experiment-aee2`, pull request https://github.com/rmencke2/logo/pull/254. Fetch that branch and start from its tip. The Phase 4B code commit is `5b7a15c`. The branch is stacked on `cursor/commercial-advisory-aee2`. `main` does not contain this assessment stack.
+The assessment baseline is `main` at `3e389a67e36e5c07dc2cf22a9d2037ccb5dd464a`. Fetch `main` and start from that commit or a later `main` commit that contains it. The assessment pull requests #234 through #254 are merged.
 
 ## Historical kickoff
 

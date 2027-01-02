@@ -8,22 +8,19 @@ A new agent should also read `AGENTS.md`, `docs/PRODUCT_SPEC.md`, `docs/ENGINEER
 
 | Item | Value |
 |---|---|
-| Assessment worktree used for this handoff | `/agent/repos/logo-phase3b` |
-| Default branch checkout | `origin/main` was `2bda649` on 19 Dec 2026 and does not contain `services/assessmentEngine/premium.js` |
-| Current branch | `cursor/intelligence-experiment-aee2` |
+| Authoritative baseline | `main` at `3e389a67e36e5c07dc2cf22a9d2037ccb5dd464a` |
+| Baseline merge | Pull request #254, merged 19 Dec 2026 at 09:45 Europe/Rome |
 | Phase 4B code commit | `5b7a15cdb6368d979409b9a1e767d07cd5bf87b3` |
-| Open pull request | https://github.com/rmencke2/logo/pull/254 |
-| Pull request base | `cursor/commercial-advisory-aee2` |
-| Recommended base for Phase 5A | Fetch `cursor/intelligence-experiment-aee2` and start from the branch tip. That tip includes this handoff on top of `5b7a15c`. |
-| CI on `5b7a15c` | Verify succeeded. Merge state was clean against PR #250. |
+| Recommended base for Phase 5A | Fetch `main` and start from the baseline commit above, or from a later `main` commit that still contains it |
+| Assessment pull requests | #234, #235, #237, #238, #239, #240, #242, #245, #247, #249, #250, and #254 are merged |
 
-Do not start Phase 5A from `main`. `main` does not contain the premium assessment engine.
+Start Phase 5A from `main`. The premium assessment engine is on `main`.
 
 Branch names created by a cloud agent must match `cursor/<descriptive-name>-aee2`.
 
 ## Pull request stack
 
-These assessment pull requests were open on 19 Dec 2026. Each one targets the branch below it. Integrate from the top of this stack. Do not merge them unless the owner asks.
+These assessment pull requests were merged into `main` on 19 Dec 2026. They are the historical stack. Do not reopen them to continue Phase 5A.
 
 | PR | Branch | Base | What it holds |
 |---|---|---|---|
@@ -181,7 +178,7 @@ Harbor profile facts used by the engine: 15 people, US, technical capability non
 
 ## Commands verified for this handoff
 
-Run these from the assessment worktree.
+Run these from a checkout of `main`.
 
 ```bash
 bash scripts/verify-native.sh
@@ -203,6 +200,8 @@ Results on 19 Dec 2026:
 - `node scripts/run-intelligence-experiment.js` with no arm exited 2.
 - `node scripts/verify-assessment-release.js` exited 1. Blockers included `model_evaluation_unconfigured`, `not_publishable`, and `independent_review_missing`.
 - `scripts/run-live-assessment.js` exited 2 when the provider, spend flag, and model ids were unset. No model call was made.
+
+The same native, harness, fixture, recommendation, and release commands were re-run on `main` at `3e389a6` on 19 Dec 2026. Native verification, the harness, the fixture test, and the recommendation test passed. The release command still exited 1. With `COMMERCIAL_ASSESSMENTS` unset, `/assessments`, `POST /api/v1/assessments`, and `POST /api/v1/billing/webhook` returned 404. The rejected Harbor PDF under `docs/assessments/` was not served.
 
 `npm test` runs `scripts/verify.sh`, which runs `scripts/verify-native.sh`. `npm run lint:js` is broken and is not a gate.
 
@@ -291,7 +290,7 @@ Phase 5A is the intelligence foundation. It is proposed work.
 
 ## First actions for the next agent
 
-1. Fetch `cursor/intelligence-experiment-aee2` and confirm the commit.
+1. Fetch `main` and confirm it contains `3e389a67e36e5c07dc2cf22a9d2037ccb5dd464a`.
 2. Read this handoff, the Phase 4B experiment record, and the vendor intelligence review.
 3. Run `bash scripts/verify-native.sh` and record the result.
 4. Write a short plan for the smallest intelligence slice. Do not implement until that plan names the store, the claim fields, and the tests.
